@@ -57,9 +57,9 @@ test('Owner bootstrap requires independent proof and TOTP; session rotation and 
  assert.equal(start.status,201);assert.match(start.data.secret,/^[A-Z2-7]{32}$/);
  const row=f.run('query','SELECT id,ciphertext,iv FROM admin_mfa_enrollments').results[0];assert.notEqual(row.ciphertext,start.data.secret);
  const seed=await unseal(row,f.key,f.student.id+':'+row.id);
- const counter=Math.floor(epoch()/30),firstCode=await totpCode(seed,counter-1);
+ const counter=Math.floor(epoch()/30),firstCode=await totpCode(seed,counter);
  assert.equal((await f.call('bootstrap/confirm',{method:'POST',b:{proof:randomToken(),enrollment_id:row.id,code:firstCode,recovery_code:start.data.recovery_code}})).status,403);
- const finish=await f.call('bootstrap/confirm',{method:'POST',b:{proof:f.proof,enrollment_id:row.id,code:firstCode}});
+ const finish=await f.call('bootstrap/confirm',{method:'POST',b:{proof:f.proof,enrollment_id:row.id,code:firstCode,recovery_code:start.data.recovery_code}});
  assert.equal(finish.status,201);assert.equal(finish.data.status,'owner_created');
  assert.equal(f.run('query',"SELECT count(*) n FROM user_roles WHERE role_code='owner'").results[0].n,1);
  assert.equal(f.run('query','SELECT count(*) n FROM admin_mfa_sessions').results[0].n,0);
@@ -69,7 +69,7 @@ test('Owner bootstrap requires independent proof and TOTP; session rotation and 
  f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(login),f.owner.id,now,now+3600]);
  assert.equal((await f.call('overview',{p:f.owner,session:login,handler:control})).status,403);
  assert.equal((await f.call('stepup',{p:f.owner,session:login,method:'POST',b:{code:firstCode}})).status,403);
- const second=await totpCode(seed,Math.floor(epoch()/30));
+ const second=await totpCode(seed,Math.max(counter+1,Math.floor(epoch()/30)));
  const verify=await f.call('stepup',{p:f.owner,session:login,method:'POST',b:{code:second}});
  assert.equal(verify.status,200);assert.match(verify.cookie,/Secure; HttpOnly; SameSite=Lax/);
  const fresh=verify.cookie.split(';')[0].split('=')[1];assert.notEqual(fresh,login);
@@ -106,7 +106,7 @@ test('Owner recovery requires fresh OAuth, consumes offline code, rotates TOTP a
  f.env.ADMIN_MFA_ENCRYPTION_KEY=randomToken();
  const re=await f.call('recovery/start',{p:f.owner,session:login,method:'POST',b:{proof:start.data.recovery_code}});assert.equal(re.status,201);
  const next=f.run('query','SELECT id,ciphertext,iv,new_hash FROM owner_recovery_enrollments').results[0];assert.equal(next.new_hash,await recoveryHash(re.data.recovery_code));
- const nextSeed=await unseal(next,f.env.ADMIN_MFA_ENCRYPTION_KEY,f.owner.id+':'+next.id),nextCode=await totpCode(nextSeed,Math.floor(epoch()/30)-1);
+ const nextSeed=await unseal(next,f.env.ADMIN_MFA_ENCRYPTION_KEY,f.owner.id+':'+next.id),nextCounter=Math.floor(epoch()/30),nextCode=await totpCode(nextSeed,nextCounter);
  const result=await f.call('recovery/confirm',{p:f.owner,session:login,method:'POST',b:{proof:start.data.recovery_code,enrollment_id:next.id,code:nextCode,recovery_code:re.data.recovery_code}});assert.equal(result.status,201);
  assert.equal((await f.call('status',{p:f.owner,session:login})).status,401);
  assert.equal(f.run('query','SELECT code_hash FROM owner_recovery_credentials').results[0].code_hash,await recoveryHash(re.data.recovery_code));
@@ -116,7 +116,7 @@ test('Owner recovery requires fresh OAuth, consumes offline code, rotates TOTP a
  const login2=randomToken(),ts=epoch();f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at,auth_at) VALUES (?,?,?,?,?)',[await hash(login2),f.owner.id,ts,ts+3600,ts]);
  // Old code is consumed and cannot initiate another recovery.
  assert.equal((await f.call('recovery/start',{p:f.owner,session:login2,method:'POST',b:{proof:start.data.recovery_code}})).status,403);
- const newOtp=await totpCode(nextSeed,Math.floor(epoch()/30));
+ const newOtp=await totpCode(nextSeed,Math.max(nextCounter+1,Math.floor(epoch()/30)));
  const verified=await f.call('stepup',{p:f.owner,session:login2,method:'POST',b:{code:newOtp}});assert.equal(verified.status,200);
  const newToken=verified.cookie.split(';')[0].split('=')[1];assert.equal(f.run('query','SELECT auth_at FROM sessions WHERE token_hash=?',[await hash(newToken)]).results[0].auth_at,ts);
  }finally{f.close()}});
