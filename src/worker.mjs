@@ -21,16 +21,26 @@ async function start(req,env){
  if(req.headers.get('X-Pharmosia-Auth')==='start')return json({authorizationUrl},200,{'Set-Cookie':stateCookie(state,ATTEMPT)});
  return redirect(authorizationUrl,[stateCookie(state,ATTEMPT)]);
 }
+function callbackFailure(env,reason){return redirect('/account/?error='+(env.PREVIEW_MODE==='true'?reason:'login'),[stateCookie('',0)])}
 async function callback(req,env,url){
  const state=url.searchParams.get('state'),code=url.searchParams.get('code');
- if(!tokenFormat(state)||state!==cookie(req,'__Host-pharmosia_oauth')||!code||code.length>4096||url.searchParams.has('error'))return redirect('/account/?error=login',[stateCookie('',0)]);
+ const providerError=url.searchParams.get('error');
+ if(providerError)return callbackFailure(env,providerError==='access_denied'?'google_access_denied': 'google_authorization_error');
+ if(!tokenFormat(state))return callbackFailure(env,'state_invalid');
+ const storedState=cookie(req,'__Host-pharmosia_oauth');
+ if(!storedState)return callbackFailure(env,'state_cookie_missing');
+ if(state!==storedState)return callbackFailure(env,'state_mismatch');
+ if(!code||code.length>4096)return callbackFailure(env,'code_missing');
  const attempt=await query(env.DB,'DELETE FROM oauth_attempts WHERE state_hash=? AND expires_at>? RETURNING verifier,nonce',await hash(state),epoch()).first();
- if(!attempt)return redirect('/account/?error=login',[stateCookie('',0)]);
+ if(!attempt)return callbackFailure(env,'state_expired_or_used');
+ let stage='google_exchange';
  try{
  const tokenRes=await fetch('https://oauth2.googleapis.com/token',{method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),body:new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,code,code_verifier:attempt.verifier,redirect_uri:env.PUBLIC_ORIGIN+'/api/auth/google/callback',grant_type:'authorization_code'})});
- if(!tokenRes.ok)throw Error('token exchange');const data=await tokenRes.json();
+ if(!tokenRes.ok){const error=await tokenRes.json().catch(()=>({}));const known=['invalid_client','invalid_grant','redirect_uri_mismatch','unauthorized_client','invalid_request'];return callbackFailure(env,known.includes(error.error)?'google_'+error.error:'google_exchange_failed')}const data=await tokenRes.json();
+ stage='identity_verification';
  const identity=await verifyGoogleToken(data.id_token,{clientId:env.GOOGLE_CLIENT_ID,nonce:attempt.nonce});
- if(env.PREVIEW_MODE==='true'&&!previewAllowed(identity,env.PREVIEW_TEST_EMAIL))return redirect('/account/?error=closed',[stateCookie('',0)]);
+ if(env.PREVIEW_MODE==='true'&&!previewAllowed(identity,env.PREVIEW_TEST_EMAIL))return callbackFailure(env,'account_not_allowed');
+ stage='database_user';
  let user=await query(env.DB,"SELECT u.id,u.status FROM identities i JOIN users u ON u.id=i.user_id WHERE i.provider='google' AND i.provider_subject=? AND i.verified_at IS NOT NULL",identity.subject).first();
  if(!user){
   if(env.REGISTRATION_ENABLED!=='true'&&env.PREVIEW_MODE!=='true')return redirect('/account/?error=closed',[stateCookie('',0)]);
@@ -39,12 +49,13 @@ async function callback(req,env,url){
   user={id,status:'active'};
  }
  if(user.status!=='active')return redirect('/account/?error=login',[stateCookie('',0)]);
+ stage='database_session';
  const token=randomToken(),now=epoch();const old=cookie(req,'__Host-pharmosia_session');
  const statements=[query(env.DB,'INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',await hash(token),user.id,now,now+SESSION)];
  if(tokenFormat(old))statements.push(query(env.DB,'UPDATE sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL',now,await hash(old)));
  await env.DB.batch(statements);
  return redirect('/account/',[stateCookie('',0),sessionCookie(token,SESSION)]);
- }catch{return redirect('/account/?error=login',[stateCookie('',0)])}
+ }catch{return callbackFailure(env,stage)}
 }
 export default {async fetch(req,env){
  const url=new URL(req.url);
