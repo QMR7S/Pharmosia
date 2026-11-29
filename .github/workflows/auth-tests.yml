@@ -11,5 +11,5 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: node --version
-      - run: node --check src/security.mjs && node --check src/worker.mjs && node --check public/account/account.js && node --check src/learn.mjs && node --check public/learn/learn.js && node --check src/studio.mjs && node --check public/studio/studio.js && node --check src/control.mjs && node --check public/control/control.js
-      - run: node --test tests/security.test.mjs tests/learn.test.mjs tests/studio.test.mjs tests/control.test.mjs
+      - run: node --check src/security.mjs && node --check src/worker.mjs && node --check public/account/account.js && node --check src/learn.mjs && node --check public/learn/learn.js && node --check src/studio.mjs && node --check public/studio/studio.js && node --check src/control.mjs && node --check public/control/control.js && node --check src/totp.mjs && node --check src/admin-mfa.mjs && node --check public/control/mfa.js
+      - run: node --test tests/security.test.mjs tests/learn.test.mjs tests/studio.test.mjs tests/control.test.mjs tests/admin-mfa.test.mjs

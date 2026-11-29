@@ -1,0 +1,89 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {adminMfa} from '../src/admin-mfa.mjs';
+import {control} from '../src/control.mjs';
+import {base32,totpCode,matchingCounter,seal,unseal} from '../src/totp.mjs';
+import {epoch,hash,randomToken} from '../src/security.mjs';
+const origin='https://example.test';
+const py=`import sys,json,sqlite3
+p=json.load(sys.stdin)
+con=sqlite3.connect(p['file'])
+con.row_factory=sqlite3.Row
+con.execute('PRAGMA foreign_keys=ON')
+if p['kind']=='script':
+ con.executescript(p['sql']); print('{}')
+else:
+ cur=con.execute(p['sql'],p['params'])
+ rows=[dict(x) for x in cur.fetchall()] if cur.description else []
+ print(json.dumps({'results':rows,'meta':{'changes':max(0,cur.rowcount)}}))
+con.commit()`;
+async function fixture(){
+ const dir=mkdtempSync(join(tmpdir(),'admin-mfa-')),file=join(dir,'db.sqlite'),now=epoch(),key=randomToken(),proof=randomToken(),token=randomToken();
+ function run(kind,sql,params=[]){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,kind,sql,params}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
+ for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ run('script',`INSERT INTO users(id,display_name,status) VALUES ('owner-candidate','Candidate','active'),('other','Other','active');
+ INSERT INTO user_roles(user_id,role_code) VALUES ('owner-candidate','student'),('other','student');
+ INSERT INTO identities(id,user_id,provider,provider_subject,verified_at) VALUES ('g1','owner-candidate','google','synthetic-subject',CURRENT_TIMESTAMP),('g2','other','google','other-subject',CURRENT_TIMESTAMP);
+ INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES ('${await hash(token)}','owner-candidate',${now-1},${now+3600});`);
+ const db={prepare(sql){return{bind(...params){return{all:async()=>run('query',sql,params),first:async()=>run('query',sql,params).results[0]||null,run:async()=>run('query',sql,params)}}}}};
+ const env={DB:db,ADMIN_MFA_ENABLED:'true',OWNER_BOOTSTRAP_ENABLED:'true',OWNER_BOOTSTRAP_USER_ID:'owner-candidate',OWNER_BOOTSTRAP_CODE_HASH:await hash(proof),ADMIN_MFA_ENCRYPTION_KEY:key,CONTROL_ENABLED:'true',PUBLIC_ORIGIN:origin,AUTH_RATE_LIMIT:{limit:async()=>({success:true})}};
+ const student={id:'owner-candidate',status:'active',roles:['student']},owner={...student,roles:['student','owner']};
+ async function call(path,{p=student,method='GET',b,session=token,requestOrigin=origin,handler=adminMfa}={}){const headers={Origin:requestOrigin,'CF-Connecting-IP':'192.0.2.1',Cookie:'__Host-pharmosia_session='+session};if(b!==undefined)headers['Content-Type']='application/json';const req=new Request(origin+(handler===control?'/api/control/':'/api/admin-mfa/')+path,{method,headers,body:b===undefined?undefined:JSON.stringify(b)});const res=await handler(req,env,p,(x,status=200,extra={})=>Response.json(x,{status,headers:extra}));return {status:res.status,data:await res.json(),cookie:res.headers.get('Set-Cookie')};}
+ return {run,call,env,student,owner,token,proof,key,close:()=>rmSync(dir,{recursive:true,force:true})};
+}
+test('RFC 6238 SHA-1 vectors, encoding, AES-GCM context and replay',async()=>{
+ const seed=new TextEncoder().encode('12345678901234567890');
+ for(const [ts,expected] of [[59,'94287082'],[1111111109,'07081804'],[1111111111,'14050471'],[1234567890,'89005924'],[2000000000,'69279037'],[20000000000,'65353130']])assert.equal(await totpCode(seed,Math.floor(ts/30),8),expected);
+ assert.equal(base32(new TextEncoder().encode('foo')),'MZXW6');
+ assert.equal(await matchingCounter(seed,'287082',59),1);
+ assert.equal(await matchingCounter(seed,'287082',59,1),null);
+ const key=randomToken(),sealed=await seal(seed,key,'test-context');
+ assert.deepEqual(await unseal(sealed,key,'test-context'),seed);
+ await assert.rejects(unseal(sealed,key,'wrong-context'));
+ await assert.rejects(unseal(sealed,randomToken(),'test-context'));
+});
+test('Owner bootstrap requires independent proof and TOTP; session rotation and replay denial',async()=>{const f=await fixture();try{
+ assert.equal((await f.call('status',{p:null})).status,401);
+ f.env.ADMIN_MFA_ENABLED='false';assert.equal((await f.call('status')).status,503);f.env.ADMIN_MFA_ENABLED='true';
+ assert.equal((await f.call('status')).data.bootstrap,true);
+ assert.equal((await f.call('bootstrap/start',{method:'POST',b:{proof:f.proof},requestOrigin:'https://evil.test'})).status,403);
+ assert.equal((await f.call('bootstrap/start',{method:'POST',b:{proof:randomToken()}})).status,403);
+ assert.equal(f.run('query',"SELECT count(*) n FROM user_roles WHERE role_code='owner'").results[0].n,0);
+ const start=await f.call('bootstrap/start',{method:'POST',b:{proof:f.proof}});
+ assert.equal(start.status,201);assert.match(start.data.secret,/^[A-Z2-7]{32}$/);
+ const row=f.run('query','SELECT id,ciphertext,iv FROM admin_mfa_enrollments').results[0];assert.notEqual(row.ciphertext,start.data.secret);
+ const seed=await unseal(row,f.key,f.student.id+':'+row.id);
+ const counter=Math.floor(epoch()/30),firstCode=await totpCode(seed,counter-1);
+ assert.equal((await f.call('bootstrap/confirm',{method:'POST',b:{proof:randomToken(),enrollment_id:row.id,code:firstCode}})).status,403);
+ const finish=await f.call('bootstrap/confirm',{method:'POST',b:{proof:f.proof,enrollment_id:row.id,code:firstCode}});
+ assert.equal(finish.status,201);assert.equal(finish.data.status,'owner_created');
+ assert.equal(f.run('query',"SELECT count(*) n FROM user_roles WHERE role_code='owner'").results[0].n,1);
+ assert.equal(f.run('query','SELECT count(*) n FROM admin_mfa_sessions').results[0].n,0);
+ assert.equal(f.run('query','SELECT count(*) n FROM admin_mfa_enrollments').results[0].n,0);
+ assert.equal((await f.call('status',{p:f.owner})).status,401);
+ const login=randomToken(),now=epoch();
+ f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(login),f.owner.id,now,now+3600]);
+ assert.equal((await f.call('overview',{p:f.owner,session:login,handler:control})).status,403);
+ assert.equal((await f.call('stepup',{p:f.owner,session:login,method:'POST',b:{code:firstCode}})).status,403);
+ const second=await totpCode(seed,Math.floor(epoch()/30));
+ const verify=await f.call('stepup',{p:f.owner,session:login,method:'POST',b:{code:second}});
+ assert.equal(verify.status,200);assert.match(verify.cookie,/Secure; HttpOnly; SameSite=Lax/);
+ const fresh=verify.cookie.split(';')[0].split('=')[1];assert.notEqual(fresh,login);
+ assert.equal((await f.call('overview',{p:f.owner,session:login,handler:control})).status,403);
+ assert.equal((await f.call('overview',{p:f.owner,session:fresh,handler:control})).status,200);
+ assert.equal((await f.call('stepup',{p:f.owner,session:fresh,method:'POST',b:{code:second}})).status,403);
+ assert.equal(f.run('query','SELECT count(*) n FROM admin_stepup_commands').results[0].n,0);
+ assert.equal(f.run('query',"SELECT count(*) n FROM audit_events WHERE action IN ('owner_bootstrap','admin_mfa_verified')").results[0].n,2);
+ }finally{f.close()}});
+test('Account-bound limit, designated user and fresh login requirements',async()=>{const f=await fixture();try{
+ f.env.OWNER_BOOTSTRAP_USER_ID='other';assert.equal((await f.call('status')).status,403);f.env.OWNER_BOOTSTRAP_USER_ID=f.student.id;
+ f.run('query','UPDATE sessions SET created_at=? WHERE token_hash=?',[epoch()-301,await hash(f.token)]);assert.equal((await f.call('status')).status,403);
+ f.run('query','UPDATE sessions SET created_at=? WHERE token_hash=?',[epoch()-1,await hash(f.token)]);
+ for(let i=0;i<5;i++)assert.equal((await f.call('bootstrap/start',{method:'POST',b:{proof:randomToken()}})).status,403);
+ assert.equal((await f.call('bootstrap/start',{method:'POST',b:{proof:f.proof}})).status,429);
+ assert.equal(f.run('query',"SELECT count(*) n FROM user_roles WHERE role_code='owner'").results[0].n,0);
+ }finally{f.close()}});
