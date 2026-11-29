@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {adminMfa,recoveryHash} from '../src/admin-mfa.mjs';
+import {staffEnroll} from '../src/staff.mjs';
 import {control} from '../src/control.mjs';
 import {base32,totpCode,matchingCounter,seal,unseal} from '../src/totp.mjs';
 import {epoch,hash,randomToken} from '../src/security.mjs';
@@ -32,7 +33,7 @@ async function fixture(){
  const db={prepare(sql){return{bind(...params){return{all:async()=>run('query',sql,params),first:async()=>run('query',sql,params).results[0]||null,run:async()=>run('query',sql,params)}}}}};
  const env={DB:db,ADMIN_MFA_ENABLED:'true',OWNER_BOOTSTRAP_ENABLED:'true',OWNER_BOOTSTRAP_USER_ID:'owner-candidate',OWNER_BOOTSTRAP_CODE_HASH:await hash(proof),ADMIN_MFA_ENCRYPTION_KEY:key,CONTROL_ENABLED:'true',PUBLIC_ORIGIN:origin,AUTH_RATE_LIMIT:{limit:async()=>({success:true})}};
  const student={id:'owner-candidate',status:'active',roles:['student']},owner={...student,roles:['student','owner']};
- async function call(path,{p=student,method='GET',b,session=token,requestOrigin=origin,handler=adminMfa}={}){const headers={Origin:requestOrigin,'CF-Connecting-IP':'192.0.2.1',Cookie:'__Host-pharmosia_session='+session};if(b!==undefined)headers['Content-Type']='application/json';const req=new Request(origin+(handler===control?'/api/control/':'/api/admin-mfa/')+path,{method,headers,body:b===undefined?undefined:JSON.stringify(b)});const res=await handler(req,env,p,(x,status=200,extra={})=>Response.json(x,{status,headers:extra}));return {status:res.status,data:await res.json(),cookie:res.headers.get('Set-Cookie')};}
+ async function call(path,{p=student,method='GET',b,session=token,requestOrigin=origin,handler=adminMfa}={}){const headers={Origin:requestOrigin,'CF-Connecting-IP':'192.0.2.1',Cookie:'__Host-pharmosia_session='+session};if(b!==undefined)headers['Content-Type']='application/json';const req=new Request(origin+(handler===control?'/api/control/':handler===staffEnroll?'/api/staff/':'/api/admin-mfa/')+path,{method,headers,body:b===undefined?undefined:JSON.stringify(b)});const res=await handler(req,env,p,(x,status=200,extra={})=>Response.json(x,{status,headers:extra}));return {status:res.status,data:await res.json(),cookie:res.headers.get('Set-Cookie')};}
  return {run,call,env,student,owner,token,proof,key,close:()=>rmSync(dir,{recursive:true,force:true})};
 }
 test('RFC 6238 SHA-1 vectors, encoding, AES-GCM context and replay',async()=>{
@@ -119,4 +120,55 @@ test('Owner recovery requires fresh OAuth, consumes offline code, rotates TOTP a
  const newOtp=await totpCode(nextSeed,Math.max(nextCounter+1,Math.floor(epoch()/30)));
  const verified=await f.call('stepup',{p:f.owner,session:login2,method:'POST',b:{code:newOtp}});assert.equal(verified.status,200);
  const newToken=verified.cookie.split(';')[0].split('=')[1];assert.equal(f.run('query','SELECT auth_at FROM sessions WHERE token_hash=?',[await hash(newToken)]).results[0].auth_at,ts);
+ }finally{f.close()}});
+
+test('Staff invitation, one-time enrollment, scoped support and revocation',async()=>{const f=await fixture();try{
+ f.env.STAFF_ENABLED='true';f.env.SUPPORT_ENABLED='true';
+ // Isolated fixture only; no real user is elevated.
+ f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('owner-candidate','owner')");
+ f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['owner-mfa',await hash(f.token),epoch()-1,epoch()+300]);
+ const other={id:'other',status:'active',roles:['student']},support={...other,roles:['student','support']};
+ const otherToken=randomToken(),ts=epoch();
+ f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at,auth_at) VALUES (?,?,?,?,?)',[await hash(otherToken),other.id,ts,ts+3600,ts]);
+ const ownerCall=(path,b)=>f.call(path,{p:f.owner,handler:control,method:b?'POST':'GET',b});
+ const staffCall=(path,b,session=otherToken,p=other)=>f.call(path,{p,session,handler:staffEnroll,method:b?'POST':'GET',b});
+ const request={user_id:'other',role_code:'support',reason:'Synthetic staff invitation'};
+ assert.equal((await ownerCall('staff/invite',{...request,user_id:'owner-candidate'})).status,409);
+ assert.equal((await ownerCall('staff/invite',{...request,role_code:'owner'})).status,400);
+ let invite=await ownerCall('staff/invite',request);assert.equal(invite.status,201);assert.match(invite.data.code,/^[A-Za-z0-9_-]{43}$/);
+ assert.equal((await ownerCall('staff/invite',request)).status,409);
+ const list=await ownerCall('staff');assert.equal(list.data.items.length,1);assert.equal('proof_hash' in list.data.items[0],false);assert.equal(JSON.stringify(list.data).includes(invite.data.code),false);
+ assert.equal((await staffCall('status')).data.eligible,true);
+ assert.equal((await staffCall('start',{proof:randomToken()})).status,403);
+ assert.equal((await staffCall('start',{proof:invite.data.code})).status,201);
+ const cancel=await ownerCall('staff/cancel',{invite_id:invite.data.id,reason:'Synthetic cancellation'});assert.equal(cancel.status,201);
+ assert.equal((await staffCall('status')).data.eligible,false);
+ assert.equal(f.run('query','SELECT count(*) n FROM staff_enrollments').results[0].n,0);
+ invite=await ownerCall('staff/invite',request);assert.equal(invite.status,201);
+ const start=await staffCall('start',{proof:invite.data.code});assert.equal(start.status,201);
+ const row=f.run('query','SELECT id,ciphertext,iv FROM staff_enrollments').results[0];
+ const seed=await unseal(row,f.key,other.id+':'+row.id);
+ const counter=Math.floor(epoch()/30),code=await totpCode(seed,counter);
+ const done=await staffCall('confirm',{proof:invite.data.code,enrollment_id:row.id,code});assert.equal(done.status,201);
+ assert.equal(f.run('query',"SELECT count(*) n FROM user_roles WHERE user_id='other' AND role_code='support'").results[0].n,1);
+ assert.equal((await staffCall('confirm',{proof:invite.data.code,enrollment_id:row.id,code})).status,403);
+ assert.equal(f.run('query','SELECT count(*) n FROM staff_activation_events').results[0].n,1);
+ const login=randomToken(),now=epoch();
+ f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at,auth_at) VALUES (?,?,?,?,?)',[await hash(login),other.id,now,now+3600,now]);
+ const supportCall=(path,b,session=login)=>f.call(path,{p:support,session,handler:control,method:b?'POST':'GET',b});
+ assert.equal((await supportCall('support')).status,403);
+ const nextCode=await totpCode(seed,Math.max(counter+1,Math.floor(epoch()/30)));
+ const step=await f.call('stepup',{p:support,session:login,method:'POST',b:{code:nextCode}});assert.equal(step.status,200);
+ const elevated=step.cookie.split(';')[0].split('=')[1];
+ assert.equal((await supportCall('access',undefined,elevated)).data.scope,'support');
+ for(const route of ['overview','users','staff','audit','enrollments','roles','applications'])assert.equal((await supportCall(route,undefined,elevated)).status,403,route);
+ assert.equal((await supportCall('support',undefined,elevated)).status,200);
+ f.run('query',"INSERT INTO support_tickets(id,user_id,category,subject,message) VALUES ('ticket','owner-candidate','technical','Test subject','Synthetic support message')");
+ f.run('query',"INSERT INTO support_tickets(id,user_id,category,subject,message) VALUES ('own-ticket','other','technical','Own ticket','Synthetic support message')");
+ assert.equal((await supportCall('support/resolve',{ticket_id:'own-ticket',reply:'Synthetic reply'},elevated)).status,409);
+ assert.equal((await supportCall('support/resolve',{ticket_id:'ticket',reply:'Synthetic reply'},elevated)).status,201);
+ assert.equal((await ownerCall('manage',{target_type:'role',target_id:'other',action:'revoke_support',reason:'Synthetic removal'})).status,201);
+ assert.equal(f.run('query',"SELECT count(*) n FROM admin_totp_credentials WHERE user_id='other'").results[0].n,0);
+ assert.equal((await supportCall('support',undefined,elevated)).status,403);
+ assert.equal((await ownerCall('staff/invite',{...request,role_code:'admin'})).status,201);
  }finally{f.close()}});
