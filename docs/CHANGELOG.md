@@ -23,3 +23,7 @@
 - Added tenant-isolated support tickets and MFA-protected resolution; support remains disabled pending staffing.
 - Added owner offline recovery with fresh OAuth timestamp, mandatory recovery code confirmation at bootstrap, atomic TOTP/recovery code rotation and session invalidation.
 - Applied 0007–0009 in isolated preview after successful CI and Time Travel checkpoints. Final CI 24/24; live unauthenticated smoke successful, no actual owner activation.
+
+## V0.6 staff and scoped permissions checkpoint
+- Owner-issued one-time staff invitations, independent staff TOTP enrollment, cancellation, revocation and support-only access implemented.
+- 0010 applied only on preview, verified database integrity and unchanged account data. CI 25/25, live anonymous smoke successful. No real invite or role granted.

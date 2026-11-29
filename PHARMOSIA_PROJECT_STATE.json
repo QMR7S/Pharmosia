@@ -3,18 +3,18 @@
   "verified_at": "2026-11-29",
   "deployed_preview_version": "0.6-gated",
   "development_target": "0.6",
-  "latest_verified_application_commit": "70dd46179ef3a278fa7022cec46b09bc3ad14b3f",
+  "latest_verified_application_commit": "0bec468a4d9c93cca83fd45d1438ec57a6d25e1c",
   "branch": "work/auth-v03",
   "pull_request": {
     "number": 1,
     "draft": true,
     "merged": false
   },
-  "preview_version_id": "aacd420d-d41f-4064-8582-1ba54f357331",
-  "preview_deployment_id": "f4875a39-6db2-4787-8660-8bf6562264bb",
+  "preview_version_id": "ce5d8376-d3ac-40d3-b070-53ea7c8f379d",
+  "preview_deployment_id": "8267cc98-3cb7-410a-9978-52fde4671397",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
-    "preview": "0001–0004 reconciled; 0005–0009 applied",
+    "preview": "0001–0004 reconciled; 0005–0010 applied",
     "production": "0001 schema observed; ledger absent",
     "integrity": "ok"
   },
@@ -30,10 +30,15 @@
     "Owner-only account and session management",
     "Academy lifecycle and role revocation",
     "Gated support tickets and resolution",
-    "Owner recovery candidate with code rotation and fresh OAuth"
+    "Owner recovery candidate with code rotation and fresh OAuth",
+    "Staff one-time invitation and MFA enrollment",
+    "Support-only administrative scope",
+    "Staff invite cancellation and revocation"
   ],
   "pending": [
-    "Control activation, additional staff enrollment, remaining management workflows and authenticated QA",
+    "Explicit first-owner ceremony, independent review and authenticated QA",
+    "Controlled multi-identity test setup",
+    "Remaining Control settings/rights/entitlement workflows",
     "Pay",
     "Stream",
     "Connect",
@@ -42,18 +47,18 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46282674193,
+    "run_id": 46283588173,
     "status": "success",
-    "passed": 24,
+    "passed": 25,
     "failed": 0,
     "skipped": 0
   },
   "live_smoke": {
     "version": "0.6",
     "pages": "account, learn, studio, control, MFA and support reachable",
+    "control_staff": 403,
+    "staff_status": 401,
     "control_access": 403,
-    "admin_mfa_status": 401,
-    "support_tickets": 401,
     "authenticated_e2e": "pending"
   },
   "data": {
@@ -63,13 +68,15 @@
     "elevated_roles": 0,
     "mfa_credentials": 0,
     "recovery_credentials": 0,
-    "support_tickets": 0
+    "support_tickets": 0,
+    "staff_invites": 0
   },
   "security_blockers": [
     "No active owner",
-    "Independent recovery and MFA review plus real authenticated E2E",
-    "Additional staff enrollment and scoped Support access",
-    "Remaining control workflows",
+    "Independent MFA/recovery review and actual D1 concurrency testing",
+    "Authenticated admin/instructor/staff E2E",
+    "Single allowed Google identity in preview; explicit separate approved test identity required",
+    "Remaining settings/content rights and entitlement workflows",
     "No commercial publishing"
   ],
   "external_approvals": [
@@ -83,5 +90,5 @@
     "Production ledger absent",
     "TOTP not phishing-resistant"
   ],
-  "next_task": "Secure owner enrollment ceremony and authenticated QA; additional staff/role workflows before Control acceptance"
+  "next_task": "Obtain explicit owner designation, provision secrets privately, complete controlled first-owner enrollment and real authenticated QA; keep all staff/support flags off until ready"
 }
