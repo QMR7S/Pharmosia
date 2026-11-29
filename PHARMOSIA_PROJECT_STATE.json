@@ -1,17 +1,17 @@
 {
   "project": "Pharmosia",
   "verified_at": "2026-11-29",
-  "deployed_preview_version": "0.6.6-control-acceptance-hardening",
+  "deployed_preview_version": "0.6.7-controlled-preview-identities",
   "development_target": "0.6",
-  "latest_verified_application_commit": "3fdb998ad1b88a83d32f2c27b1b27be7dc9a58c1",
+  "latest_verified_application_commit": "64d5a161480e909b3fd494109631bf0d52be926a",
   "branch": "work/auth-v03",
   "pull_request": {
     "number": 1,
     "draft": true,
     "merged": false
   },
-  "preview_version_id": "d4b34e5c-d380-41a4-8eaf-b698630a102c",
-  "preview_deployment_id": "7e9fa0e3-44e2-4133-ab67-79030c370915",
+  "preview_version_id": "97aefd29-8aee-43c2-8929-f058a12a44cd",
+  "preview_deployment_id": "17221fca-274d-428b-b6f3-c0fcedcfb247",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
     "preview": "0001–0004 reconciled; 0005–0016 applied",
@@ -54,7 +54,8 @@
     "Instructor application reference, revision-safe review, public feedback, information request and controlled reapplication",
     "Owner MFA versioned policy and issuance quota editor, atomic limit enforcement and audit history",
     "Full Worker synthetic multi-role request integration, administrative expiry UI cleanup and private asset protection",
-    "Reconciled non-sensitive preview Wrangler configuration in source; native asset activation still pending"
+    "Reconciled non-sensitive preview Wrangler configuration in source; native asset activation still pending",
+    "Explicitly authorized two additional exact verified Gmail Preview identities configured in runtime only, owner identity binding protected"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -68,16 +69,16 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46317171389,
+    "run_id": 46317972909,
     "status": "success",
-    "passed": 33,
+    "passed": 35,
     "failed": 0,
     "skipped": 0,
-    "job_id": 141516622397
+    "job_id": 141519200701
   },
   "live_smoke": {
-    "version": "0.6.6-control-acceptance-hardening",
-    "pages": "Account and Control content extracted",
+    "version": "0.6.7-controlled-preview-identities",
+    "pages": "Account page content extracted",
     "control_staff": 403,
     "staff_status": 401,
     "control_access": 401,
@@ -91,7 +92,7 @@
     "course_review_anonymous": 401,
     "codes_status_anonymous": 401,
     "control_codes_anonymous": 401,
-    "health": "configured; exact 0.6.6 returned",
+    "health": "configured; exact 0.6.7 returned",
     "codes_js_http": 200,
     "studio_overview_anonymous": 401,
     "source_limitation": "date-only acquisition; not browser trace",
@@ -102,7 +103,8 @@
     "control_application_anonymous": 401,
     "control_js_http": 200,
     "policy_anonymous": 401,
-    "policy_history_anonymous": 401
+    "policy_history_anonymous": 401,
+    "me_anonymous": 401
   },
   "data": {
     "users": 1,
@@ -134,7 +136,7 @@
   "security_blockers": [
     "Independent MFA/recovery review, broader concurrency/load and Worker/browser HTTP acceptance; basic actual D1 SQL contention passed",
     "Authenticated admin/instructor/staff E2E",
-    "Single allowed Google identity in preview; explicit separate approved test identity required",
+    "Two additional Google identities explicitly approved and runtime-configured; real login and role verification pending",
     "Remaining settings/content rights and entitlement workflows",
     "No commercial publishing"
   ],
@@ -150,7 +152,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Obtain explicit approved two separate Gmail test identities; narrow preview allowlist and Google OAuth test-user configuration; real authenticated browser Control acceptance, independent security review, actual policy contention, native assets; then private R2 Stream. Pay deferred.",
+  "next_task": "User performs real Google OAuth logins with approved teacher and student test identities; verify actual D1 counts and roles, identify teacher application/reference; controlled owner review and finite license lifecycle, independent security review, real cloud concurrency and native assets; then private R2 Stream. Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -311,20 +313,22 @@
   },
   "control_acceptance": {
     "synthetic_worker": "passed",
-    "real_oauth_browser": "pending_two_approved_separate_identities",
+    "real_oauth_browser": "approved_two_additional_identities_configured_waiting_for_real_login",
     "independent_review": "pending",
     "policy_cloud_concurrency": "not_run",
     "native_assets": "pending",
     "production_ready": false
   },
   "preview_identity_candidate": {
-    "status": "ci_pending_not_deployed",
+    "status": "ci_passed_preview_deployed_real_logins_pending",
     "approved_additional_count": 2,
     "roles_for_initial_login": "student_only",
     "runtime_binding": "PREVIEW_ADDITIONAL_TEST_EMAILS",
     "owner_binding_preserved": true,
-    "google_oauth_console": "not_verified",
-    "real_logins": "pending",
-    "addresses_stored_in_runtime_only": true
+    "google_oauth_console": "not_inspected_or_changed; basic OIDC scope exception may apply",
+    "real_logins": "pending user OAuth for both",
+    "addresses_stored_in_runtime_only": true,
+    "runtime_binding_verified": true,
+    "session_cleanup": "removing allowlist blocks new login; revoke existing sessions and suspend test accounts explicitly"
   }
 }
