@@ -1,22 +1,23 @@
 {
   "project": "Pharmosia",
   "verified_at": "2026-11-29",
-  "deployed_preview_version": "0.6-hardening-1",
+  "deployed_preview_version": "0.6-renewal-1",
   "development_target": "0.6",
-  "latest_verified_application_commit": "ebb369f6204e3c1b9d5899c68f46bbb08da4a9e9",
+  "latest_verified_application_commit": "c51ec2c7a81d9bbde2865365cb3c4a48e9b527d5",
   "branch": "work/auth-v03",
   "pull_request": {
     "number": 1,
     "draft": true,
     "merged": false
   },
-  "preview_version_id": "b1d2a06d-5895-4823-9067-83fb6fe855a7",
-  "preview_deployment_id": "3532e87e-b715-4115-adda-f16a102e2720",
+  "preview_version_id": "4533b677-2458-4724-90dc-bbdbe8c8f42c",
+  "preview_deployment_id": "20312226-5774-4d4c-8485-4e9426f8a407",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
-    "preview": "0001–0004 reconciled; 0005–0013 applied",
+    "preview": "0001–0004 reconciled; 0005–0014 applied",
     "production": "0001 schema observed; ledger absent",
-    "integrity": "ok"
+    "integrity": "ok",
+    "last_preview_bookmark": "00000022-00000000-00005132-f419605c4482a7d2af1c807d50912828"
   },
   "completed": [
     "Foundation",
@@ -45,7 +46,9 @@
     "Account-bound one-use redemption and owner license cancellation",
     "Code entry and issuance functional preview",
     "Fail-closed Studio license checks independent of code switches",
-    "Independent issuance/redemption/cancellation switches deployed in isolated preview"
+    "Independent issuance/redemption/cancellation switches deployed in isolated preview",
+    "Versioned atomic renewal engine with bound renewal intents and revocation mapping",
+    "Basic actual D1 SQL same-code contention and renewal/revocation races in isolated synthetic QA database"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -59,15 +62,15 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46292897625,
+    "run_id": 46293811431,
     "status": "success",
     "passed": 29,
     "failed": 0,
     "skipped": 0,
-    "job_id": 141440277396
+    "job_id": 141443141106
   },
   "live_smoke": {
-    "version": "0.6-hardening-1",
+    "version": "0.6-renewal-1",
     "pages": "account, learn, studio, control, MFA and support content extracted",
     "control_staff": 403,
     "staff_status": 401,
@@ -89,7 +92,7 @@
   },
   "data": {
     "users": 1,
-    "sessions": 6,
+    "sessions": 9,
     "pending_applications": 1,
     "elevated_roles": 1,
     "mfa_credentials": 1,
@@ -97,7 +100,7 @@
     "support_tickets": 0,
     "staff_invites": 0,
     "owners": 1,
-    "revoked_sessions": 5,
+    "revoked_sessions": 8,
     "active_mfa_sessions": 0,
     "stepups": 1,
     "disciplines": 11,
@@ -107,10 +110,12 @@
     "course_review_submissions": 0,
     "access_codes": 0,
     "instructor_licenses": 0,
-    "code_redemptions": 0
+    "code_redemptions": 0,
+    "code_renewals": 0,
+    "code_renewal_intents": 0
   },
   "security_blockers": [
-    "Independent MFA/recovery review and actual D1 concurrency testing",
+    "Independent MFA/recovery review, broader concurrency/load and Worker/browser HTTP acceptance; basic actual D1 SQL contention passed",
     "Authenticated admin/instructor/staff E2E",
     "Single allowed Google identity in preview; explicit separate approved test identity required",
     "Remaining settings/content rights and entitlement workflows",
@@ -126,9 +131,10 @@
     "Production ledger absent",
     "TOTP not phishing-resistant",
     "Wrangler configuration drift from live preview",
-    "Renewal overlap still rejected"
+    "No owner-facing renewal policy editor",
+    "Billing Read scope absent; total bill not verified"
   ],
-  "next_task": "Verify renewal candidate CI and review migration/restore safety; then preview migration and deployment if approved gates pass.",
+  "next_task": "Instructor code management UI/API filters and owner canonical license management/policy controls; instructor application reference workflow; multi-account E2E and Control acceptance, then Stream. Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -168,11 +174,11 @@
     "daily_course_codes_cap": 200,
     "commercial_publication": false,
     "remaining": [
-      "renewal extensions",
       "instructor list/cancel UI",
-      "actual authenticated QA and concurrency",
       "pricing/legal/refunds",
-      "private content delivery"
+      "private content delivery",
+      "authenticated browser/Worker HTTP concurrency and broader load tests",
+      "owner renewal policy management UI"
     ],
     "operations": {
       "issue": true,
@@ -180,6 +186,13 @@
       "cancel": true,
       "license_enforcement": "unconditional",
       "legacy_flag": "issue/redeem fallback only"
+    },
+    "renewal": {
+      "policy": "renewal-v1",
+      "mode": "carry_forward",
+      "instructor": true,
+      "course": true,
+      "owner_policy_ui": false
     }
   },
   "hardening_candidate": {
@@ -194,9 +207,22 @@
     "previous_version": "4da7698a-2eb7-4438-89ed-37440d00e9fd"
   },
   "renewal_candidate": {
-    "status": "code_candidate_ci_pending_not_deployed",
+    "status": "ci_passed_preview_migrated_deployed_d1_sql_qa_passed_browser_pending",
     "migration": "0014_code_renewals.sql",
     "policy": "renewal-v1",
-    "commercial_payments": false
+    "commercial_payments": false,
+    "migration_statements_including_ledger": 20,
+    "previous_version": "b1d2a06d-5895-4823-9067-83fb6fe855a7"
+  },
+  "d1_concurrency_qa": {
+    "status": "passed_basic_direct_sql",
+    "evidence": "docs/evidence/D1_RENEWAL_QA_20261129.json",
+    "groups": 4,
+    "attempts": 24,
+    "successes": 4,
+    "expected_denials": 20,
+    "unexpected": 0,
+    "revocation_races": 2,
+    "qa_database_deleted": true
   }
 }
