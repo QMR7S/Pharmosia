@@ -1,17 +1,17 @@
 {
   "project": "Pharmosia",
   "verified_at": "2026-11-29",
-  "deployed_preview_version": "0.6.10-recipient-status",
+  "deployed_preview_version": "0.6.11-account-context",
   "development_target": "0.6",
-  "latest_verified_application_commit": "e02129bf4a00bdd57e54c7cb54767484a0d9f49e",
+  "latest_verified_application_commit": "399e362e498a12f5fd5f3fca5750902f1890a420",
   "branch": "work/auth-v03",
   "pull_request": {
     "number": 1,
     "draft": true,
     "merged": false
   },
-  "preview_version_id": "29461242-bb89-44e1-a887-34d7597396cc",
-  "preview_deployment_id": "11efe8e9-2add-4fa5-befa-23b32ecf484b",
+  "preview_version_id": "0d1ac6d4-7e77-4d43-8db3-b6e570d15e3b",
+  "preview_deployment_id": "e27549d8-68da-44ef-83e4-18aba2ec3c7d",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
     "preview": "0001–0004 reconciled; 0005–0016 applied",
@@ -60,7 +60,8 @@
     "Control UI asynchronous license issuance and recoverable errors repair, reference search, countdown, explicit permanent license option, Studio application refresh; CI and Preview deployment verified",
     "Actual owner MFA-bound non-owner instructor approval and finite 365-day instructor code issuance observed in live Preview D1",
     "Redemption confirmation and explicit refresh, explicit permanent course code option, copy-once output preservation, tested and deployed",
-    "Recipient-specific pending instructor code metadata and approved instructor active-status eligibility, verified CI and deployed Preview"
+    "Recipient-specific pending instructor code metadata and approved instructor active-status eligibility, verified CI and deployed Preview",
+    "Diagnosed actual wrong-account screenshot against D1 and deployed clear role/switch guidance, administrative-only Studio UI guard"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -73,20 +74,20 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46323749154,
+    "run_id": 46324343179,
     "status": "success",
-    "passed": 37,
+    "passed": 38,
     "failed": 0,
     "skipped": 0,
-    "job_id": 141537649768
+    "job_id": 141539540307
   },
   "live_smoke": {
-    "version": "0.6.10-recipient-status",
-    "pages": "Studio content extracted",
+    "version": "0.6.11-account-context",
+    "pages": "Studio shell reachable",
     "control_staff": 403,
     "staff_status": 401,
     "control_access": 401,
-    "authenticated_e2e": "partial actual registration/approval/issuance observed; redemption pending",
+    "authenticated_e2e": "registration/approval/issuance observed; wrong-account denial reported and verified recipient mismatch; correct redemption pending",
     "control_overview": 401,
     "admin_mfa_status": 401,
     "service_status": 401,
@@ -96,7 +97,7 @@
     "course_review_anonymous": 401,
     "codes_status_anonymous": 401,
     "control_codes_anonymous": 401,
-    "health": "configured; exact 0.6.10 returned",
+    "health": "configured; exact 0.6.11 returned",
     "codes_js_http": 200,
     "studio_overview_anonymous": 401,
     "source_limitation": "date-only acquisition; not browser trace",
@@ -168,7 +169,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Await actual instructor redemption of existing unused code via normal authenticated Studio UI; verify D1 before next lifecycle step. If lost, owner cancels unused code and issues replacement in normal Control. No automatic redemption or duplicate issuance. Remaining renewal/revocation/revision acceptance, independent review, cloud contention, native assets, Stream; Pay deferred.",
+  "next_task": "User switches from owner to approved teacher Google identity via normal logout and chooser, confirms own pending code notice, redeems existing code. Verify D1; do not bypass or duplicate issuance.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -360,7 +361,8 @@
     "emails_persisted": false,
     "actual_browser_trace": false,
     "db_read_only": true,
-    "last_recheck": "2026-11-29 UTC, v0.6.10 deployed"
+    "last_recheck": "2026-11-29 UTC, v0.6.10 deployed",
+    "wrong_account_rejection_confirmed": true
   },
   "control_ui_repair_candidate": {
     "status": "ci_passed_preview_deployed_actual_approval_issuance_observed",
@@ -404,7 +406,7 @@
     "browser_test": "VM mock DOM and synthetic Worker request; not actual authenticated browser"
   },
   "account_context_candidate": {
-    "status": "ci_pending_not_deployed",
+    "status": "ci_passed_preview_deployed_teacher_retest_pending",
     "version": "0.6.11",
     "finding": "Actual user screenshot account ID matched bound owner, not issued code recipient; rejection expected and verified. Studio/account role and navigation context insufficient.",
     "features": [
@@ -413,6 +415,7 @@
       "hide administrative-only Studio redemption and application panels",
       "normal logout/account chooser"
     ],
-    "schema_changes": false
+    "schema_changes": false,
+    "actual_wrong_account_confirmed": true
   }
 }
