@@ -9,3 +9,7 @@
 - Implemented TOTP (not phishing-resistant) as initial independent MFA factor; prefer WebAuthn and tested recovery/key rotation before commercial release. First owner requires deliberate proof and exact configured internal user ID, fresh Google session and TOTP; no email-only promotion. Enable flags absent in deployed environment.
 - Baseline 0001–0004 migration names recorded only after comparing 31 schema definitions and seed roles/disciplines. Applied only additive 0005/0006 on preview.
 - Use generated preview asset fallback only if native asset binding is unavailable. Byte-for-byte CI checks; long-term standard Wrangler deployment. First attempted deployment was rolled back before retry.
+
+- Owner recovery uses a one-time 256-bit offline code, domain-separated hash and independent fresh OAuth exchange; requires saving a replacement code and verifying a new TOTP seed. Does not grant an elevated session by itself. Existing sessions auth_at defaults to zero; ordinary access retained, fresh OAuth required for setup/recovery.
+- Keep Support role excluded from the broader administrative API until separate scoped MFA enrollment is built; support intake remains off until a real administrator can handle tickets.
+- Do not automatically approve the existing pending instructor application or promote the current student. The same account cannot approve its own instructor application; separate controlled test identities may be necessary.

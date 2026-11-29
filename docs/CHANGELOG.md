@@ -17,3 +17,9 @@
 - Established verified preview migration baseline, applied 0005/0006 and preserved records.
 - First deploy failed old-page smoke tests, rolled back and verified recovery. Fixed missing asset binding via generated exact public asset fallback; redeployed and verified live pages, health and anonymous denial.
 - Latest CI 21/21. Administrative activation still disabled.
+
+## V0.6 management, support and recovery checkpoint
+- Added atomic account/session management, academy moderation and administrative role revocation.
+- Added tenant-isolated support tickets and MFA-protected resolution; support remains disabled pending staffing.
+- Added owner offline recovery with fresh OAuth timestamp, mandatory recovery code confirmation at bootstrap, atomic TOTP/recovery code rotation and session invalidation.
+- Applied 0007–0009 in isolated preview after successful CI and Time Travel checkpoints. Final CI 24/24; live unauthenticated smoke successful, no actual owner activation.

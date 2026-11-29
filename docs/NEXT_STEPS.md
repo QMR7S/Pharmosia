@@ -1,6 +1,6 @@
 # Next steps
-1. Review and test MFA recovery/key rotation, security bootstrap constraints and actual D1 transaction/concurrency behavior. Decide designated owner identity explicitly; owner must provision independent secrets through dashboard or secure local workflow, not chat.
-2. Enable only preview bootstrap in controlled ceremony, enroll TOTP and confirm fresh sign-in and step-up, then disable bootstrap and remove its proof hash. Keep production unchanged.
-3. Complete user/academy/role/support management and administrative UI, review pending actual application only after owner authorizes; test instructor browser flow.
-4. Complete authenticated end-to-end regression, then Control acceptance. Proceed to Pay V0.7 only after acceptance, financial/legal gates before real payments.
-5. Maintain draft PR, update docs after every verified change; later test standard Wrangler asset deployment.
+1. Independently review first-owner recovery and bootstrap constraints; actual D1 concurrency/recovery testing before privileged activation. Confirm designated owner identity explicitly; owner must provision independent secrets through Cloudflare dashboard/secure local workflow, not chat. No account elevation based only on email.
+2. Controlled preview ceremony: fresh OAuth, independent bootstrap proof, TOTP enrollment and offline recovery code verification, new login and step-up. Disable bootstrap and remove its proof hash after use. Production unchanged. Keep current pending application; no self-approval. A separate explicitly allowlisted test account may be needed for instructor E2E.
+3. Complete additional staff MFA enrollment and granular Admin/Support grants, remaining settings and management workflows; enable Support only when a responsible administrator is available. Perform actual authenticated browser QA and verify recovery without exposing secrets.
+4. Control acceptance before Pay V0.7; commercial publication remains blocked until content/delivery and legal/payment requirements are met.
+5. Keep PR draft; preserve standard Wrangler deployment as later validation task; document each verified change.
