@@ -18,11 +18,17 @@ export function verifyClaims(c,{clientId,nonce,now=epoch()}){
  c.nonce!==nonce||typeof nonce!=='string'||!nonce||typeof c.sub!=='string'||!c.sub||c.sub.length>255)throw Error('invalid identity claims');
  return {subject:c.sub,verifiedEmail:c.email_verified===true&&typeof c.email==='string'?c.email.toLowerCase():null,name:typeof c.name==='string'?c.name.trim().slice(0,120):''};
 }
+// Workers does not implement redirect:"error". Manual mode must never forward credentials.
+export async function fetchNoRedirect(url,init={},fetcher=fetch){
+ const response=await fetcher(url,{...init,redirect:'manual'});
+ if(response.redirected||response.type==='opaqueredirect'||(response.status>=300&&response.status<400))throw Error('unexpected upstream redirect');
+ return response;
+}
 export async function verifyGoogleToken(jwt,opts,fetcher=fetch){
  if(typeof jwt!=='string'||jwt.length>12000)throw Error('bad token');
  const parts=jwt.split('.');if(parts.length!==3)throw Error('bad token');
  const h=jsonPart(parts[0]);if(h.alg!=='RS256'||typeof h.kid!=='string'||!h.kid||h.crit!==undefined)throw Error('bad algorithm');
- const response=await fetcher('https://www.googleapis.com/oauth2/v3/certs',{redirect:'error',signal:AbortSignal.timeout(8000)});
+ const response=await fetchNoRedirect('https://www.googleapis.com/oauth2/v3/certs',{signal:AbortSignal.timeout(8000)},fetcher);
  if(!response.ok)throw Error('key service unavailable');
  const data=await response.json();const keys=Array.isArray(data.keys)?data.keys.filter(k=>k.kid===h.kid&&k.kty==='RSA'&&(!k.alg||k.alg==='RS256')&&(!k.use||k.use==='sig')):[];
  if(keys.length!==1)throw Error('unknown key');
