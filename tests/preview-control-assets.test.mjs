@@ -38,3 +38,12 @@ test('Control client keeps one-time code after successful asynchronous issue and
  responses.push(Response.json({error:'mfa_required'},{status:403}));await runInContext("load()",ctx);
  assert.equal(runInContext('accessEnded',ctx),true);assert.equal(get('#license-code').textContent,'');assert.equal(get('#panel').hidden,true);
 });
+
+test('Code redemption confirms success once and exposes explicit refresh instead of resubmission',async()=>{
+ const nodes=new Map();const make=()=>({hidden:false,textContent:'',disabled:false,handlers:{},elements:{},addEventListener(type,fn){this.handlers[type]=fn},querySelector(){return this.button??=make()},reset(){this.elements.code.value=''},replaceChildren(){},append(){}});
+ const get=id=>{if(['code-management','code-issue','copy-code','code-output'].includes(id))return null;if(!nodes.has(id))nodes.set(id,make());return nodes.get(id)};
+ const form=get('code-redeem');form.elements.code={value:'synthetic-code'};let calls=0,reloads=0;
+ const ctx=createContext({document:{getElementById:get,createElement:make},addEventListener(){},location:{reload(){reloads++}},fetch:async(url)=>{calls++;if(url==='/api/me')return Response.json({user:{id:'student',roles:['student']}});if(url==='/api/codes/status')return Response.json({active:false,features:{redeem:true}});if(url==='/api/codes/redeem')return Response.json({status:'activated',kind:'instructor'},{status:201});throw Error('unexpected path')}});
+ runInContext(readFileSync(new URL('../public/codes.js',import.meta.url),'utf8'),ctx);await new Promise(resolve=>setImmediate(resolve));
+ const event={preventDefault(){},currentTarget:form};await form.handlers.submit(event);assert.equal(form.hidden,true);assert.equal(form.button.disabled,true);assert.equal(get('code-continue').hidden,false);assert.match(get('code-status').textContent,/تم التفعيل بنجاح/);assert.equal(form.elements.code.value,'');await form.handlers.submit(event);assert.equal(calls,3);get('code-continue').handlers.click();assert.equal(reloads,1);
+});

@@ -364,5 +364,18 @@
     "browser_test": "VM mock DOM and Worker route integration; not a real browser",
     "previous_version": "97aefd29-8aee-43c2-8929-f058a12a44cd",
     "reported_issue_exact_cause": "not established; specific screen/error not provided"
+  },
+  "redemption_ui_candidate": {
+    "status": "ci_pending_not_deployed",
+    "version": "0.6.9",
+    "features": [
+      "explicit refresh after successful redemption",
+      "prevent duplicate redemption in same page",
+      "explicit lifetime choice for course codes",
+      "preserve one-time issued course code",
+      "clear stale code management list",
+      "approved unlicensed Studio guidance"
+    ],
+    "schema_changes": false
   }
 }
