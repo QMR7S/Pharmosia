@@ -1,0 +1,64 @@
+import {allowed,sameOrigin} from './security.mjs';
+const q=(db,sql,...params)=>db.prepare(sql).bind(...params);
+const idOk=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
+const str=(x,min,max)=>typeof x==='string'&&x.trim().length>=min&&x.trim().length<=max;
+const priceOk=x=>Number.isSafeInteger(x)&&x>=0&&x<=100000000;
+const own="a.owner_id=? AND a.status IN ('draft','active') AND EXISTS(SELECT 1 FROM instructor_profiles ip JOIN users u ON u.id=ip.user_id JOIN user_roles ur ON ur.user_id=u.id AND ur.role_code='instructor' WHERE ip.user_id=a.owner_id AND ip.verification_status='approved' AND u.status='active')";
+async function body(req){
+ if(!(req.headers.get('Content-Type')||'').toLowerCase().startsWith('application/json'))return null;
+ const reader=req.body?.getReader();if(!reader)return null;
+ const chunks=[];let size=0;
+ try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>16384){await reader.cancel();return null}chunks.push(value)}const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}const o=JSON.parse(new TextDecoder().decode(bytes));return o&&typeof o==='object'&&!Array.isArray(o)?o:null}catch{return null}
+}
+export async function studio(req,env,p,json){
+ if(!p||p.status!=='active')return json({error:'unauthenticated'},401);
+ const db=env.DB,uid=p.id,url=new URL(req.url),path=url.pathname,method=req.method,get=method==='GET';
+ if(!get&&method!=='POST')return json({error:'method'},405);
+ if(!get){if(!sameOrigin(req,env.PUBLIC_ORIGIN))return json({error:'request_origin_rejected'},403);const ip=req.headers.get('CF-Connecting-IP');if(!ip)return json({error:'client_ip_unavailable'},403);if(!(await env.AUTH_RATE_LIMIT.limit({key:'studio:'+ip})).success)return json({error:'rate_limited'},429)}
+ const invalid=()=>json({error:'invalid_input'},400),blocked=()=>json({error:'not_found_or_not_editable'},404);
+ if(path==='/api/studio/application'){
+  if(!allowed(p,['student','instructor']))return json({error:'forbidden'},403);
+  if(get){const row=await q(db,'SELECT specialization,institution,bio,status,submitted_at FROM instructor_applications WHERE user_id=?',uid).first();return json({application:row||null})}
+  const b=await body(req);if(!str(b?.specialization,2,150)||!str(b.institution,2,150)||!str(b.bio,10,2000))return invalid();
+  const r=await q(db,"INSERT OR IGNORE INTO instructor_applications(user_id,specialization,institution,bio) SELECT id,?,?,? FROM users WHERE id=? AND status='active' AND NOT EXISTS(SELECT 1 FROM instructor_profiles WHERE user_id=? AND verification_status IN ('approved','suspended'))",b.specialization.trim(),b.institution.trim(),b.bio.trim(),uid,uid).run();
+  return r.meta?.changes?json({status:'pending'},201):json({error:'application_exists_or_ineligible'},409);
+ }
+ if(!allowed(p,['instructor']))return json({error:'instructor_required'},403);
+ const verified=await q(db,"SELECT user_id FROM instructor_profiles WHERE user_id=? AND verification_status='approved'",uid).first();if(!verified)return json({error:'instructor_not_approved'},403);
+ if(get&&path==='/api/studio/overview'){
+ const academies=await q(db,"SELECT a.id,a.name,a.slug,a.status FROM academies a WHERE a.owner_id=? ORDER BY a.created_at DESC LIMIT 100",uid).all();
+ const courses=await q(db,"SELECT c.id,c.academy_id,c.discipline_id,c.title,c.description,c.price_iqd,c.status FROM courses c JOIN academies a ON a.id=c.academy_id WHERE a.owner_id=? ORDER BY c.created_at DESC LIMIT 200",uid).all();
+ const disciplines=await q(db,"SELECT id,name_ar,name_en FROM disciplines ORDER BY name_ar LIMIT 200").all();return json({academies:academies.results,courses:courses.results,disciplines:disciplines.results});
+ }
+ if(get&&path==='/api/studio/course'){
+ const id=url.searchParams.get('id');if(!idOk(id))return invalid();
+ const c=await q(db,"SELECT c.id,c.academy_id,c.discipline_id,c.title,c.description,c.price_iqd,c.status FROM courses c JOIN academies a ON a.id=c.academy_id WHERE a.owner_id=? AND c.id=?",uid,id).first();if(!c)return blocked();
+ const sections=await q(db,"SELECT s.id,s.title,s.position FROM sections s JOIN courses c ON c.id=s.course_id JOIN academies a ON a.id=c.academy_id WHERE a.owner_id=? AND c.id=? ORDER BY s.position LIMIT 100",uid,id).all();
+ const lessons=await q(db,"SELECT l.id,l.section_id,l.title,l.kind,l.preview,l.position FROM lessons l JOIN courses c ON c.id=l.course_id JOIN academies a ON a.id=c.academy_id WHERE a.owner_id=? AND c.id=? ORDER BY l.section_id,l.position LIMIT 500",uid,id).all();return json({course:c,sections:sections.results,lessons:lessons.results});
+ }
+ if(!get&&path==='/api/studio/academy'){
+ const b=await body(req);if(!str(b?.name,2,150))return invalid();const id=crypto.randomUUID();
+ const r=await q(db,"INSERT INTO academies(id,owner_id,slug,name) SELECT ?,u.id,?,? FROM users u JOIN instructor_profiles ip ON ip.user_id=u.id JOIN user_roles ur ON ur.user_id=u.id AND ur.role_code='instructor' WHERE u.id=? AND u.status='active' AND ip.verification_status='approved' AND (SELECT count(*) FROM academies WHERE owner_id=u.id)<100",id,id,b.name.trim(),uid).run();return r.meta?.changes?json({id,status:'draft'},201):blocked();
+ }
+ if(!get&&path==='/api/studio/course'){
+ const b=await body(req);if(!idOk(b?.academy_id)||!idOk(b.discipline_id)||!str(b.title,2,200)||!str(b.description,0,5000)||!priceOk(b.price_iqd))return invalid();const id=crypto.randomUUID();
+ const r=await q(db,"INSERT INTO courses(id,academy_id,discipline_id,slug,title,description,price_iqd) SELECT ?,a.id,d.id,?,?,?,? FROM academies a JOIN disciplines d ON d.id=? WHERE "+own+" AND a.id=? AND (SELECT count(*) FROM courses WHERE academy_id=a.id)<200",id,id,b.title.trim(),b.description.trim(),b.price_iqd,b.discipline_id,uid,b.academy_id).run();return r.meta?.changes?json({id,status:'draft'},201):blocked();
+ }
+ if(!get&&path==='/api/studio/course/update'){
+ const b=await body(req);if(!idOk(b?.course_id)||!idOk(b.discipline_id)||!str(b.title,2,200)||!str(b.description,0,5000)||!priceOk(b.price_iqd))return invalid();
+ const r=await q(db,"UPDATE courses SET title=?,description=?,price_iqd=?,discipline_id=? WHERE id=? AND status='draft' AND EXISTS(SELECT 1 FROM disciplines d WHERE d.id=?) AND EXISTS(SELECT 1 FROM academies a WHERE a.id=courses.academy_id AND "+own+")",b.title.trim(),b.description.trim(),b.price_iqd,b.discipline_id,b.course_id,b.discipline_id,uid).run();return r.meta?.changes?json({updated:true}):blocked();
+ }
+ if(!get&&path==='/api/studio/section'){
+ const b=await body(req);if(!idOk(b?.course_id)||!str(b.title,1,200))return invalid();const id=crypto.randomUUID();
+ const r=await q(db,"INSERT INTO sections(id,course_id,title,position) SELECT ?,c.id,?,COALESCE((SELECT max(position)+1 FROM sections WHERE course_id=c.id),0) FROM courses c JOIN academies a ON a.id=c.academy_id WHERE "+own+" AND c.id=? AND c.status='draft' AND (SELECT count(*) FROM sections WHERE course_id=c.id)<100",id,b.title.trim(),uid,b.course_id).run();return r.meta?.changes?json({id},201):blocked();
+ }
+ if(!get&&path==='/api/studio/lesson'){
+ const b=await body(req);if(!idOk(b?.section_id)||!str(b.title,1,200)||!['video','file','text','quiz'].includes(b.kind)||typeof b.preview!=='boolean')return invalid();const id=crypto.randomUUID();
+ const r=await q(db,"INSERT INTO lessons(id,course_id,section_id,title,position,kind,preview) SELECT ?,c.id,s.id,?,COALESCE((SELECT max(position)+1 FROM lessons WHERE section_id=s.id),0),?,? FROM sections s JOIN courses c ON c.id=s.course_id JOIN academies a ON a.id=c.academy_id WHERE "+own+" AND s.id=? AND c.status='draft' AND (SELECT count(*) FROM lessons WHERE course_id=c.id)<500",id,b.title.trim(),b.kind,b.preview?1:0,uid,b.section_id).run();return r.meta?.changes?json({id},201):blocked();
+ }
+ if(!get&&path==='/api/studio/course/submit'){
+ const b=await body(req);if(!idOk(b?.course_id))return invalid();
+ const r=await q(db,"UPDATE courses SET status='review' WHERE id=? AND status='draft' AND length(trim(description))>0 AND EXISTS(SELECT 1 FROM lessons l WHERE l.course_id=courses.id) AND EXISTS(SELECT 1 FROM academies a WHERE a.id=courses.academy_id AND "+own+")",b.course_id,uid).run();return r.meta?.changes?json({status:'review'}):blocked();
+ }
+ return json({error:'not_found'},404);
+}
