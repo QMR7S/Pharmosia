@@ -4,7 +4,7 @@ import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
-import {adminMfa} from '../src/admin-mfa.mjs';
+import {adminMfa,recoveryHash} from '../src/admin-mfa.mjs';
 import {control} from '../src/control.mjs';
 import {base32,totpCode,matchingCounter,seal,unseal} from '../src/totp.mjs';
 import {epoch,hash,randomToken} from '../src/security.mjs';
@@ -24,11 +24,11 @@ con.commit()`;
 async function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'admin-mfa-')),file=join(dir,'db.sqlite'),now=epoch(),key=randomToken(),proof=randomToken(),token=randomToken();
  function run(kind,sql,params=[]){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,kind,sql,params}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
- for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
  run('script',`INSERT INTO users(id,display_name,status) VALUES ('owner-candidate','Candidate','active'),('other','Other','active');
  INSERT INTO user_roles(user_id,role_code) VALUES ('owner-candidate','student'),('other','student');
  INSERT INTO identities(id,user_id,provider,provider_subject,verified_at) VALUES ('g1','owner-candidate','google','synthetic-subject',CURRENT_TIMESTAMP),('g2','other','google','other-subject',CURRENT_TIMESTAMP);
- INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES ('${await hash(token)}','owner-candidate',${now-1},${now+3600});`);
+ INSERT INTO sessions(token_hash,user_id,created_at,expires_at,auth_at) VALUES ('${await hash(token)}','owner-candidate',${now-1},${now+3600},${now-1});`);
  const db={prepare(sql){return{bind(...params){return{all:async()=>run('query',sql,params),first:async()=>run('query',sql,params).results[0]||null,run:async()=>run('query',sql,params)}}}}};
  const env={DB:db,ADMIN_MFA_ENABLED:'true',OWNER_BOOTSTRAP_ENABLED:'true',OWNER_BOOTSTRAP_USER_ID:'owner-candidate',OWNER_BOOTSTRAP_CODE_HASH:await hash(proof),ADMIN_MFA_ENCRYPTION_KEY:key,CONTROL_ENABLED:'true',PUBLIC_ORIGIN:origin,AUTH_RATE_LIMIT:{limit:async()=>({success:true})}};
  const student={id:'owner-candidate',status:'active',roles:['student']},owner={...student,roles:['student','owner']};
@@ -58,7 +58,7 @@ test('Owner bootstrap requires independent proof and TOTP; session rotation and 
  const row=f.run('query','SELECT id,ciphertext,iv FROM admin_mfa_enrollments').results[0];assert.notEqual(row.ciphertext,start.data.secret);
  const seed=await unseal(row,f.key,f.student.id+':'+row.id);
  const counter=Math.floor(epoch()/30),firstCode=await totpCode(seed,counter-1);
- assert.equal((await f.call('bootstrap/confirm',{method:'POST',b:{proof:randomToken(),enrollment_id:row.id,code:firstCode}})).status,403);
+ assert.equal((await f.call('bootstrap/confirm',{method:'POST',b:{proof:randomToken(),enrollment_id:row.id,code:firstCode,recovery_code:start.data.recovery_code}})).status,403);
  const finish=await f.call('bootstrap/confirm',{method:'POST',b:{proof:f.proof,enrollment_id:row.id,code:firstCode}});
  assert.equal(finish.status,201);assert.equal(finish.data.status,'owner_created');
  assert.equal(f.run('query',"SELECT count(*) n FROM user_roles WHERE role_code='owner'").results[0].n,1);
@@ -81,9 +81,42 @@ test('Owner bootstrap requires independent proof and TOTP; session rotation and 
  }finally{f.close()}});
 test('Account-bound limit, designated user and fresh login requirements',async()=>{const f=await fixture();try{
  f.env.OWNER_BOOTSTRAP_USER_ID='other';assert.equal((await f.call('status')).status,403);f.env.OWNER_BOOTSTRAP_USER_ID=f.student.id;
- f.run('query','UPDATE sessions SET created_at=? WHERE token_hash=?',[epoch()-301,await hash(f.token)]);assert.equal((await f.call('status')).status,403);
- f.run('query','UPDATE sessions SET created_at=? WHERE token_hash=?',[epoch()-1,await hash(f.token)]);
+ f.run('query','UPDATE sessions SET auth_at=? WHERE token_hash=?',[epoch()-301,await hash(f.token)]);assert.equal((await f.call('status')).status,403);
+ f.run('query','UPDATE sessions SET auth_at=? WHERE token_hash=?',[epoch()-1,await hash(f.token)]);
  for(let i=0;i<5;i++)assert.equal((await f.call('bootstrap/start',{method:'POST',b:{proof:randomToken()}})).status,403);
  assert.equal((await f.call('bootstrap/start',{method:'POST',b:{proof:f.proof}})).status,429);
  assert.equal(f.run('query',"SELECT count(*) n FROM user_roles WHERE role_code='owner'").results[0].n,0);
+ }finally{f.close()}});
+
+test('Owner recovery requires fresh OAuth, consumes offline code, rotates TOTP and revokes sessions',async()=>{const f=await fixture();try{
+ const start=await f.call('bootstrap/start',{method:'POST',b:{proof:f.proof}});assert.equal(start.status,201);
+ const row=f.run('query','SELECT id,ciphertext,iv,recovery_hash FROM admin_mfa_enrollments').results[0];
+ assert.equal(row.recovery_hash,await recoveryHash(start.data.recovery_code));assert.notEqual(row.recovery_hash,start.data.recovery_code);
+ const seed=await unseal(row,f.key,f.student.id+':'+row.id),code=await totpCode(seed,Math.floor(epoch()/30));
+ assert.equal((await f.call('bootstrap/confirm',{method:'POST',b:{proof:f.proof,enrollment_id:row.id,code,recovery_code:randomToken()}})).status,403);
+ assert.equal((await f.call('bootstrap/confirm',{method:'POST',b:{proof:f.proof,enrollment_id:row.id,code,recovery_code:start.data.recovery_code}})).status,201);
+ const login=randomToken(),now=epoch();
+ f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at,auth_at) VALUES (?,?,?,?,?)',[await hash(login),f.owner.id,now,now+3600,now-301]);
+ assert.equal((await f.call('status',{p:f.owner,session:login})).data.recovery,false);
+ assert.equal((await f.call('recovery/start',{p:f.owner,session:login,method:'POST',b:{proof:start.data.recovery_code}})).status,403);
+ f.run('query','UPDATE sessions SET auth_at=? WHERE token_hash=?',[epoch(),await hash(login)]);
+ assert.equal((await f.call('status',{p:f.owner,session:login})).data.recovery,true);
+ assert.equal((await f.call('recovery/start',{p:f.owner,session:login,method:'POST',b:{proof:randomToken()}})).status,403);
+ // Simulate key loss: a new key can encrypt a replacement without decrypting the old seed.
+ f.env.ADMIN_MFA_ENCRYPTION_KEY=randomToken();
+ const re=await f.call('recovery/start',{p:f.owner,session:login,method:'POST',b:{proof:start.data.recovery_code}});assert.equal(re.status,201);
+ const next=f.run('query','SELECT id,ciphertext,iv,new_hash FROM owner_recovery_enrollments').results[0];assert.equal(next.new_hash,await recoveryHash(re.data.recovery_code));
+ const nextSeed=await unseal(next,f.env.ADMIN_MFA_ENCRYPTION_KEY,f.owner.id+':'+next.id),nextCode=await totpCode(nextSeed,Math.floor(epoch()/30)-1);
+ const result=await f.call('recovery/confirm',{p:f.owner,session:login,method:'POST',b:{proof:start.data.recovery_code,enrollment_id:next.id,code:nextCode,recovery_code:re.data.recovery_code}});assert.equal(result.status,201);
+ assert.equal((await f.call('status',{p:f.owner,session:login})).status,401);
+ assert.equal(f.run('query','SELECT code_hash FROM owner_recovery_credentials').results[0].code_hash,await recoveryHash(re.data.recovery_code));
+ assert.equal(f.run('query','SELECT count(*) n FROM owner_recovery_enrollments').results[0].n,0);
+ assert.equal(f.run('query',"SELECT count(*) n FROM audit_events WHERE action='owner_mfa_recovered'").results[0].n,1);
+ assert.throws(()=>f.run('query','DELETE FROM owner_recovery_events'),/owner_recovery_immutable/);
+ const login2=randomToken(),ts=epoch();f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at,auth_at) VALUES (?,?,?,?,?)',[await hash(login2),f.owner.id,ts,ts+3600,ts]);
+ // Old code is consumed and cannot initiate another recovery.
+ assert.equal((await f.call('recovery/start',{p:f.owner,session:login2,method:'POST',b:{proof:start.data.recovery_code}})).status,403);
+ const newOtp=await totpCode(nextSeed,Math.floor(epoch()/30));
+ const verified=await f.call('stepup',{p:f.owner,session:login2,method:'POST',b:{code:newOtp}});assert.equal(verified.status,200);
+ const newToken=verified.cookie.split(';')[0].split('=')[1];assert.equal(f.run('query','SELECT auth_at FROM sessions WHERE token_hash=?',[await hash(newToken)]).results[0].auth_at,ts);
  }finally{f.close()}});

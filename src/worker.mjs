@@ -57,7 +57,7 @@ async function callback(req,env,url){
  if(user.status!=='active')return redirect('/account/?error=login',[stateCookie('',0)]);
  stage='database_session';
  const token=randomToken(),now=epoch();const old=cookie(req,'__Host-pharmosia_session');
- const statements=[query(env.DB,'INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',await hash(token),user.id,now,now+SESSION)];
+ const statements=[query(env.DB,'INSERT INTO sessions(token_hash,user_id,created_at,expires_at,auth_at) VALUES (?,?,?,?,?)',await hash(token),user.id,now,now+SESSION,now)];
  if(tokenFormat(old))statements.push(query(env.DB,'UPDATE sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL',now,await hash(old)));
  await env.DB.batch(statements);
  return redirect('/account/',[stateCookie('',0),sessionCookie(token,SESSION)]);
