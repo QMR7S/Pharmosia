@@ -224,5 +224,16 @@
     "unexpected": 0,
     "revocation_races": 2,
     "qa_database_deleted": true
+  },
+  "code_management_candidate": {
+    "status": "ci_pending_not_deployed",
+    "features": [
+      "scoped code list and filters",
+      "canonical entitlement status",
+      "owner license list",
+      "renewal history",
+      "read-only policy",
+      "copy-once and cancellation UI"
+    ]
   }
 }

@@ -36,7 +36,7 @@ export async function control(req,env,p,json){
  const code=await codeAdmin(req,env,p,mfa,json);if(code)return code;
  const catalog=await catalogAdmin(req,env,p,mfa,json);if(catalog)return catalog;
  const managed=await management(req,env,p,mfa,json);if(managed)return managed;
- if(method==='GET'&&path==='/api/control/access')return json({user:{id:p.id,display_name:p.display_name,roles:p.roles},mfa:'verified',features:{codes:Object.values(codeFeatures(env)).some(Boolean),code_operations:codeFeatures(env),staff:env.STAFF_ENABLED==='true',support:env.SUPPORT_ENABLED==='true'}});
+ if(method==='GET'&&path==='/api/control/access')return json({user:{id:p.id,display_name:p.display_name,roles:p.roles},mfa:'verified',features:{codes:true,code_operations:codeFeatures(env),staff:env.STAFF_ENABLED==='true',support:env.SUPPORT_ENABLED==='true'}});
  if(method==='GET'&&path==='/api/control/overview'){
  const counts=await q(db,"SELECT (SELECT count(*) FROM users) AS users,(SELECT count(*) FROM instructor_applications WHERE status='pending') AS pending_applications,(SELECT count(*) FROM instructor_profiles WHERE verification_status='approved') AS approved_instructors,(SELECT count(*) FROM academies) AS academies,(SELECT count(*) FROM courses WHERE status='review') AS courses_in_review,(SELECT count(*) FROM courses WHERE status='published') AS published_courses,(SELECT count(*) FROM disciplines) AS disciplines,(SELECT count(*) FROM enrollment_grants WHERE revoked_at IS NULL AND starts_at<=? AND (ends_at IS NULL OR ends_at>?)) AS active_enrollments",now,now).first();
  return json({counts,commercial_publishing:false,payments:'not_available'});
