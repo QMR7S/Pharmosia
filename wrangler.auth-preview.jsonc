@@ -11,7 +11,9 @@
   },
   "vars": {
     "AUTH_ENABLED": "false",
-    "REGISTRATION_ENABLED": "false"
+    "REGISTRATION_ENABLED": "false",
+    "PREVIEW_MODE": "true",
+    "PUBLIC_ORIGIN": "https://pharmosia-auth-preview.mahmoudqmr7s.workers.dev"
   },
   "workers_dev": false,
   "d1_databases": [
@@ -20,6 +22,16 @@
       "database_name": "pharmosia-auth-test",
       "database_id": "3a850e48-5327-4ffc-92f5-5672bf19a761",
       "migrations_dir": "database/migrations"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "AUTH_RATE_LIMIT",
+      "namespace_id": "303031",
+      "simple": {
+        "limit": 12,
+        "period": 60
+      }
     }
   ]
 }
