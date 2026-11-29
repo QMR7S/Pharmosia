@@ -62,7 +62,8 @@
     "Redemption confirmation and explicit refresh, explicit permanent course code option, copy-once output preservation, tested and deployed",
     "Recipient-specific pending instructor code metadata and approved instructor active-status eligibility, verified CI and deployed Preview",
     "Diagnosed actual wrong-account screenshot against D1 and deployed clear role/switch guidance, administrative-only Studio UI guard",
-    "Exact recipient session verified in live D1; full Worker Studio lifecycle synthetic regression passed"
+    "Exact recipient session verified in live D1; full Worker Studio lifecycle synthetic regression passed",
+    "Actual account-bound instructor code redemption and exact 365-day active license verified, including correct audit record"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -90,7 +91,7 @@
     "control_staff": 403,
     "staff_status": 401,
     "control_access": 401,
-    "authenticated_e2e": "registration/approval/issuance observed; wrong-account denial reported and verified recipient mismatch; correct redemption pending",
+    "authenticated_e2e": "actual registration, approval, issuance, redemption confirmed in D1; content lifecycle pending",
     "control_overview": 401,
     "admin_mfa_status": 401,
     "service_status": 401,
@@ -135,8 +136,8 @@
     "published_courses": 0,
     "course_review_submissions": 0,
     "access_codes": 1,
-    "instructor_licenses": 0,
-    "code_redemptions": 0,
+    "instructor_licenses": 1,
+    "code_redemptions": 1,
     "code_renewals": 0,
     "code_renewal_intents": 0,
     "application_metadata": 2,
@@ -152,12 +153,15 @@
     "courses": 0,
     "enrollment_grants": 0,
     "registration_audits": 3,
-    "control_decisions": 1
+    "control_decisions": 1,
+    "sections": 0,
+    "lessons": 0,
+    "active_instructor_licenses": 1
   },
   "security_blockers": [
     "Independent MFA/recovery review, broader concurrency/load and Worker/browser HTTP acceptance; basic actual D1 SQL contention passed",
     "Authenticated admin/instructor/staff E2E",
-    "Actual verified registrations, owner approval and finite code issuance observed; actual redemption and lifecycle acceptance pending",
+    "Actual redemption verified; content, renewal/revocation and independent security acceptance pending",
     "Remaining settings/content rights and entitlement workflows",
     "No commercial publishing"
   ],
@@ -173,7 +177,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Correct instructor recipient session verified. User privately enters existing original code in Studio, continues after success; verify actual redemption, then create test draft academy/course. If original code lost, cancel/replace through owner MFA. Independent review and actual lifecycle pending.",
+  "next_task": "Licensed instructor creates labeled test draft academy/course/section/lesson in Studio, price 0, no upload or public publication; verify D1 ownership and draft isolation before review. Actual renewal/revocation, revision workflow, independent security review, cloud contention, native assets pending.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -333,7 +337,7 @@
   },
   "control_acceptance": {
     "synthetic_worker": "passed",
-    "real_oauth_browser": "actual registrations, non-owner approval and account-bound finite code issuance observed; redemption pending",
+    "real_oauth_browser": "actual registrations, owner approval, finite code issuance and successful audited redemption confirmed in D1; authenticated browser trace and lifecycle pending",
     "independent_review": "pending",
     "policy_cloud_concurrency": "not_run",
     "native_assets": "pending",
@@ -358,16 +362,20 @@
     "owner_approval_mfa_recorded": true,
     "finite_instructor_code_issued": 1,
     "duration_days": 365,
-    "code_consumed": false,
+    "code_consumed": true,
     "code_revoked": false,
-    "licenses": 0,
+    "licenses": 1,
     "request_info_revision_live": false,
     "emails_persisted": false,
     "actual_browser_trace": false,
     "db_read_only": true,
-    "last_recheck": "2026-11-29 UTC, recipient session verified; no redemption",
+    "last_recheck": "2026-11-29 UTC, actual redemption and active license verified",
     "wrong_account_rejection_confirmed": true,
-    "correct_recipient_session_verified": true
+    "correct_recipient_session_verified": true,
+    "actual_redemption_verified": true,
+    "redemption_audit_verified": true,
+    "license_recipient_verified": true,
+    "license_duration_seconds": 31536000
   },
   "control_ui_repair_candidate": {
     "status": "ci_passed_preview_deployed_actual_approval_issuance_observed",
@@ -385,7 +393,7 @@
     "reported_issue_exact_cause": "not established; specific screen/error not provided"
   },
   "redemption_ui_candidate": {
-    "status": "ci_passed_preview_deployed_real_redemption_pending",
+    "status": "ci_passed_preview_deployed_actual_redemption_verified",
     "version": "0.6.9",
     "features": [
       "explicit refresh after successful redemption",
@@ -399,7 +407,7 @@
     "browser_test": "VM mock DOM; not actual browser"
   },
   "recipient_status_candidate": {
-    "status": "ci_passed_preview_deployed_actual_redemption_pending",
+    "status": "ci_passed_preview_deployed_actual_redemption_verified",
     "version": "0.6.10",
     "features": [
       "own pending instructor code duration and expiry only",
@@ -411,7 +419,7 @@
     "browser_test": "VM mock DOM and synthetic Worker request; not actual authenticated browser"
   },
   "account_context_candidate": {
-    "status": "ci_passed_preview_deployed_teacher_retest_pending",
+    "status": "ci_passed_preview_deployed_actual_redemption_verified",
     "version": "0.6.11",
     "finding": "Actual user screenshot account ID matched bound owner, not issued code recipient; rejection expected and verified. Studio/account role and navigation context insufficient.",
     "features": [
@@ -424,12 +432,12 @@
     "actual_wrong_account_confirmed": true
   },
   "acceptance_recheck": {
-    "status": "correct_recipient_session_verified_actual_redemption_pending",
+    "status": "actual_redemption_verified_content_creation_pending",
     "active_session_roles_at_inspection": [
       "instructor"
     ],
-    "unused_instructor_code": 1,
-    "active_licenses": 0,
+    "unused_instructor_code": 0,
+    "active_licenses": 1,
     "anonymous_protected_endpoints_401": 5,
     "source_review": "self-review, not independent or authenticated browser",
     "deployment_changed": false,
