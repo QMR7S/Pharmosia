@@ -23,7 +23,7 @@ con.commit()`;
 async function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'control-')),file=join(dir,'db.sqlite');
  function run(kind,sql,params=[]){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,kind,sql,params}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
- for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
  run('script',`INSERT INTO users(id,display_name,status) VALUES ('admin','Admin','active'),('student','Student','active'),('other','Other','active'),('support','Support','active');
  INSERT INTO user_roles(user_id,role_code) VALUES ('admin','admin'),('student','student'),('other','student'),('support','support');
  INSERT INTO instructor_applications(user_id,specialization,institution,bio) VALUES ('student','Medicine','University','Synthetic test biography'),('other','Science','University','Synthetic test biography');
@@ -152,4 +152,36 @@ test('Support tickets are tenant-scoped, bounded and resolved only through MFA a
  assert.equal((await call(other,otherToken)).data.items.length,0);
  assert.equal((await call(student,studentToken,'POST',b)).status,201);
  assert.throws(()=>f.run('query','DELETE FROM support_resolutions'),/support_resolution_immutable/);
+ }finally{f.close()}});
+
+test('Owner catalog management, audit visibility and non-financial entitlement revocation',async()=>{const f=await fixture();try{
+ f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['mfa',await hash(token),now,now+300]);
+ const owner={...f.admin,roles:['owner']};
+ const b={action:'discipline_create',slug:'test-design',name_ar:'تصميم تجريبي',name_en:'Test design',reason:'Synthetic catalog test'};
+ assert.equal((await f.call('catalog/decision',f.admin,'POST',b)).status,403);
+ assert.equal((await f.call('service-status',f.admin)).status,403);
+ assert.equal((await f.call('catalog/decision',owner,'POST',b)).status,403);
+ f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner')");
+ const created=await f.call('catalog/decision',owner,'POST',b);assert.equal(created.status,201);
+ const id=created.data.target_id;
+ assert.equal((await f.call('catalog/decision',owner,'POST',b)).status,409);
+ const ren={action:'discipline_rename',target_id:id,previous_ar:b.name_ar,previous_en:b.name_en,name_ar:'تصميم جديد',name_en:'New design',reason:'Synthetic rename'};
+ assert.equal((await f.call('catalog/decision',owner,'POST',ren)).status,201);
+ assert.equal((await f.call('catalog/decision',owner,'POST',ren)).status,409);
+ assert.equal(f.run('query','SELECT slug,name_en FROM disciplines WHERE id=?',[id]).results[0].name_en,'New design');
+ assert.equal((await f.call('service-status',owner)).data.items[0].commercial_publishing,false);
+ assert.equal((await f.call('access',owner)).data.features.staff,false);
+ assert.equal((await f.call('decision',owner,'POST',{target_type:'instructor',target_id:'student',action:'approve',reason:'Synthetic approval'})).status,201);
+ f.run('query',"INSERT INTO academies(id,owner_id,slug,name) VALUES ('academy','student','academy','Test academy')");
+ f.run('query',"INSERT INTO courses(id,academy_id,discipline_id,slug,title) VALUES ('course','academy',?,'course','Synthetic course')",[id]);
+ for(const source of ['manual','purchase'])f.run('query',"INSERT INTO enrollment_grants(id,user_id,course_id,source,source_ref,starts_at) VALUES (?,'other','course',?,?,?)",[source,source,source,now-1]);
+ const revoke={action:'entitlement_revoke',target_id:'manual',reason:'Synthetic revocation'};
+ assert.equal((await f.call('catalog/decision',owner,'POST',{...revoke,target_id:'purchase'})).status,409);
+ assert.equal((await f.call('catalog/decision',owner,'POST',revoke)).status,201);
+ assert.equal((await f.call('catalog/decision',owner,'POST',revoke)).status,409);
+ assert.notEqual(f.run('query',"SELECT revoked_at FROM enrollment_grants WHERE id='manual'").results[0].revoked_at,null);
+ assert.equal(f.run('query',"SELECT revoked_at FROM enrollment_grants WHERE id='purchase'").results[0].revoked_at,null);
+ assert.equal((await f.call('catalog-audit',owner)).data.items.length,3);
+ assert.ok((await f.call('system-audit',owner)).data.items.some(x=>x.action==='entitlement_revoke'));
+ assert.throws(()=>f.run('query','DELETE FROM catalog_decisions'),/catalog_audit_immutable/);
  }finally{f.close()}});
