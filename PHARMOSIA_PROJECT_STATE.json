@@ -10,8 +10,8 @@
     "draft": true,
     "merged": false
   },
-  "preview_version_id": "0dfe2765-408a-41bd-969e-f09f861562b9",
-  "preview_deployment_id": "ce21e5d0-8305-4961-91b1-830d18437d59",
+  "preview_version_id": "beebcfec-1057-4816-b363-e31dfcb8778a",
+  "preview_deployment_id": "718e0c34-e225-495c-87d4-c97ffb80f81c",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
     "preview": "0001–0004 reconciled; 0005–0010 applied",
@@ -36,7 +36,7 @@
     "Staff invite cancellation and revocation"
   ],
   "pending": [
-    "Explicit first-owner ceremony, independent review and authenticated QA",
+    "Owner dashboard step-up, independent review and authenticated QA",
     "Controlled multi-identity test setup",
     "Remaining Control settings/rights/entitlement workflows",
     "Pay",
@@ -58,21 +58,25 @@
     "pages": "account, learn, studio, control, MFA and support reachable",
     "control_staff": 403,
     "staff_status": 401,
-    "control_access": 403,
-    "authenticated_e2e": "pending"
+    "control_access": 401,
+    "authenticated_e2e": "owner enrollment verified; dashboard step-up pending",
+    "control_overview": 401,
+    "admin_mfa_status": 401
   },
   "data": {
     "users": 1,
-    "sessions": 1,
+    "sessions": 2,
     "pending_applications": 1,
-    "elevated_roles": 0,
-    "mfa_credentials": 0,
-    "recovery_credentials": 0,
+    "elevated_roles": 1,
+    "mfa_credentials": 1,
+    "recovery_credentials": 1,
     "support_tickets": 0,
-    "staff_invites": 0
+    "staff_invites": 0,
+    "owners": 1,
+    "revoked_sessions": 2,
+    "active_mfa_sessions": 0
   },
   "security_blockers": [
-    "No active owner",
     "Independent MFA/recovery review and actual D1 concurrency testing",
     "Authenticated admin/instructor/staff E2E",
     "Single allowed Google identity in preview; explicit separate approved test identity required",
@@ -80,7 +84,6 @@
     "No commercial publishing"
   ],
   "external_approvals": [
-    "Owner enrollment ceremony",
     "Payment providers",
     "Legal/operator setup",
     "Cost approval if necessary"
@@ -90,17 +93,19 @@
     "Production ledger absent",
     "TOTP not phishing-resistant"
   ],
-  "next_task": "Operator completes first-owner enrollment; verify audit/role/credential counts and close bootstrap, then authenticated Control QA.",
+  "next_task": "Verify real owner TOTP step-up and dashboard access; complete independent security review and remaining Control workflows before Pay.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
     "preview_identity_binding": "configured and verified",
-    "owner_role_granted": false,
+    "owner_role_granted": true,
     "secret_bindings_provisioned": true,
-    "bootstrap_enabled": true,
-    "next": "personal enrollment in official preview MFA page, verify owner and disable bootstrap",
+    "bootstrap_enabled": false,
+    "next": "fresh personal login and TOTP step-up; authenticated dashboard QA",
     "secret_values_verified": false,
     "admin_mfa_enabled": true,
-    "control_enabled": false
+    "control_enabled": true,
+    "bootstrap_proof_binding_removed": true,
+    "enrollment_verified": true
   }
 }
