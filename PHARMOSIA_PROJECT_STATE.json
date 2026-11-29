@@ -1,17 +1,17 @@
 {
   "project": "Pharmosia",
   "verified_at": "2026-11-29",
-  "deployed_preview_version": "0.6.9-redemption-ui",
+  "deployed_preview_version": "0.6.10-recipient-status",
   "development_target": "0.6",
-  "latest_verified_application_commit": "89391ef43db3fccab54c38c81bf2b3f12b67222e",
+  "latest_verified_application_commit": "e02129bf4a00bdd57e54c7cb54767484a0d9f49e",
   "branch": "work/auth-v03",
   "pull_request": {
     "number": 1,
     "draft": true,
     "merged": false
   },
-  "preview_version_id": "15c50bde-9cb8-42ea-b438-249a8faf6d10",
-  "preview_deployment_id": "3ae7a278-ee7f-4f01-9d7e-5a29b1bd392a",
+  "preview_version_id": "29461242-bb89-44e1-a887-34d7597396cc",
+  "preview_deployment_id": "11efe8e9-2add-4fa5-befa-23b32ecf484b",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
     "preview": "0001–0004 reconciled; 0005–0016 applied",
@@ -59,7 +59,8 @@
     "Actual Preview D1 evidence of two new verified Google registrations and one separate non-owner pending instructor application",
     "Control UI asynchronous license issuance and recoverable errors repair, reference search, countdown, explicit permanent license option, Studio application refresh; CI and Preview deployment verified",
     "Actual owner MFA-bound non-owner instructor approval and finite 365-day instructor code issuance observed in live Preview D1",
-    "Redemption confirmation and explicit refresh, explicit permanent course code option, copy-once output preservation, tested and deployed"
+    "Redemption confirmation and explicit refresh, explicit permanent course code option, copy-once output preservation, tested and deployed",
+    "Recipient-specific pending instructor code metadata and approved instructor active-status eligibility, verified CI and deployed Preview"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -72,16 +73,16 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46323205527,
+    "run_id": 46323749154,
     "status": "success",
     "passed": 37,
     "failed": 0,
     "skipped": 0,
-    "job_id": 141535885755
+    "job_id": 141537649768
   },
   "live_smoke": {
-    "version": "0.6.9-redemption-ui",
-    "pages": "Learn and Studio content extracted",
+    "version": "0.6.10-recipient-status",
+    "pages": "Studio content extracted",
     "control_staff": 403,
     "staff_status": 401,
     "control_access": 401,
@@ -95,7 +96,7 @@
     "course_review_anonymous": 401,
     "codes_status_anonymous": 401,
     "control_codes_anonymous": 401,
-    "health": "configured; exact 0.6.9 returned",
+    "health": "configured; exact 0.6.10 returned",
     "codes_js_http": 200,
     "studio_overview_anonymous": 401,
     "source_limitation": "date-only acquisition; not browser trace",
@@ -167,7 +168,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Instructor personally redeems existing 365-day unused code, refreshes Studio, creates clearly labeled test draft academy/course; verify actual D1 and continue renewal/revocation acceptance. If code lost, owner cancels unused code and issues replacement in normal UI. Request-info revision live, independent review, cloud contention, native assets and Stream pending; Pay deferred.",
+  "next_task": "Await actual instructor redemption of existing unused code via normal authenticated Studio UI; verify D1 before next lifecycle step. If lost, owner cancels unused code and issues replacement in normal Control. No automatic redemption or duplicate issuance. Remaining renewal/revocation/revision acceptance, independent review, cloud contention, native assets, Stream; Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -358,7 +359,8 @@
     "request_info_revision_live": false,
     "emails_persisted": false,
     "actual_browser_trace": false,
-    "db_read_only": true
+    "db_read_only": true,
+    "last_recheck": "2026-11-29 UTC, v0.6.10 deployed"
   },
   "control_ui_repair_candidate": {
     "status": "ci_passed_preview_deployed_actual_approval_issuance_observed",
@@ -390,7 +392,7 @@
     "browser_test": "VM mock DOM; not actual browser"
   },
   "recipient_status_candidate": {
-    "status": "ci_pending_not_deployed",
+    "status": "ci_passed_preview_deployed_actual_redemption_pending",
     "version": "0.6.10",
     "features": [
       "own pending instructor code duration and expiry only",
@@ -398,6 +400,7 @@
       "case-sensitive code entry guidance",
       "recipient isolation regression"
     ],
-    "schema_changes": false
+    "schema_changes": false,
+    "browser_test": "VM mock DOM and synthetic Worker request; not actual authenticated browser"
   }
 }
