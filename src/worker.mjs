@@ -11,13 +11,15 @@ async function principal(req,db){
  if(!rows.results.length)return null;const p=rows.results[0];return {id:p.id,display_name:p.display_name,locale:p.locale,status:p.status,roles:rows.results.map(r=>r.role_code).filter(Boolean)};
 }
 async function start(req,env){
- if(!sameOrigin(req,env.PUBLIC_ORIGIN))return json({error:'origin'},403);
+ if(!sameOrigin(req,env.PUBLIC_ORIGIN))return json({error:'request_origin_rejected'},403);
  const state=randomToken(),verifier=randomToken(),nonce=randomToken(),now=epoch();
  // Cap cleanup work and require edge rate limiting before production.
  await query(env.DB,'DELETE FROM oauth_attempts WHERE state_hash IN (SELECT state_hash FROM oauth_attempts WHERE expires_at<=? LIMIT 100)',now).run();
  await query(env.DB,'INSERT INTO oauth_attempts(state_hash,verifier,nonce,expires_at) VALUES (?,?,?,?)',await hash(state),verifier,nonce,now+ATTEMPT).run();
  const p=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:env.PUBLIC_ORIGIN+'/api/auth/google/callback',response_type:'code',scope:env.PREVIEW_MODE==='true'?'openid profile email':'openid profile',state,nonce,code_challenge:await hash(verifier),code_challenge_method:'S256',access_type:'online'});
- return redirect('https://accounts.google.com/o/oauth2/v2/auth?'+p,[stateCookie(state,ATTEMPT)]);
+ const authorizationUrl='https://accounts.google.com/o/oauth2/v2/auth?'+p;
+ if(req.headers.get('X-Pharmosia-Auth')==='start')return json({authorizationUrl},200,{'Set-Cookie':stateCookie(state,ATTEMPT)});
+ return redirect(authorizationUrl,[stateCookie(state,ATTEMPT)]);
 }
 async function callback(req,env,url){
  const state=url.searchParams.get('state'),code=url.searchParams.get('code');
@@ -49,14 +51,14 @@ export default {async fetch(req,env){
  if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(req);
  if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.3',authentication:authReady(env)?'configured':'disabled'});
  if(!authReady(env))return json({error:'authentication_unavailable'},503);
- if(url.origin!==env.PUBLIC_ORIGIN)return json({error:'origin'},403);
+ if(url.origin!==env.PUBLIC_ORIGIN)return json({error:'host_origin_rejected'},403);
  try{
-  if(url.pathname.startsWith('/api/auth/')){const ip=req.headers.get('CF-Connecting-IP');if(!ip)return json({error:'origin'},403);const limit=await env.AUTH_RATE_LIMIT.limit({key:ip});if(!limit.success)return json({error:'rate_limited'},429,{'Retry-After':'60'});}
+  if(url.pathname.startsWith('/api/auth/')){const ip=req.headers.get('CF-Connecting-IP');if(!ip)return json({error:'client_ip_unavailable'},403);const limit=await env.AUTH_RATE_LIMIT.limit({key:ip});if(!limit.success)return json({error:'rate_limited'},429,{'Retry-After':'60'});}
   if(env.PREVIEW_MODE==='true'&&['/api/control/access','/api/studio/access'].includes(url.pathname))return json({error:'forbidden'},403);
   if(url.pathname==='/api/auth/google/start'&&req.method==='POST')return await start(req,env);
   if(url.pathname==='/api/auth/google/callback'&&req.method==='GET')return await callback(req,env,url);
   if(url.pathname==='/api/auth/logout'&&req.method==='POST'){
-   if(!sameOrigin(req,env.PUBLIC_ORIGIN))return json({error:'origin'},403);
+   if(!sameOrigin(req,env.PUBLIC_ORIGIN))return json({error:'request_origin_rejected'},403);
    const token=cookie(req,'__Host-pharmosia_session');if(tokenFormat(token))await query(env.DB,'UPDATE sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL',epoch(),await hash(token)).run();
    return redirect('/account/',[sessionCookie('',0)]);
   }
