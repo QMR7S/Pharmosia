@@ -22,7 +22,7 @@ con.commit()`;
 async function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'control-')),file=join(dir,'db.sqlite');
  function run(kind,sql,params=[]){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,kind,sql,params}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
- for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
  run('script',`INSERT INTO users(id,display_name,status) VALUES ('admin','Admin','active'),('student','Student','active'),('other','Other','active'),('support','Support','active');
  INSERT INTO user_roles(user_id,role_code) VALUES ('admin','admin'),('student','student'),('other','student'),('support','support');
  INSERT INTO instructor_applications(user_id,specialization,institution,bio) VALUES ('student','Medicine','University','Synthetic test biography'),('other','Science','University','Synthetic test biography');
@@ -88,4 +88,40 @@ test('Course moderation and transaction rollback are guarded by SQL',async()=>{c
  f.run('query',"DELETE FROM admin_mfa_sessions WHERE id='mfa'");
  assert.equal(f.run('query','SELECT count(*) n FROM control_decisions').results[0].n,3);
  assert.equal((await f.call('overview')).status,403);
+ }finally{f.close()}});
+
+test('Owner-only management, protected roles, session revocation and academy state transitions',async()=>{const f=await fixture();try{
+ f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['mfa',await hash(token),now,now+300]);
+ const body={target_type:'user',target_id:'student',action:'suspend',reason:'Synthetic policy test'};
+ assert.equal((await f.call('users')).status,403);
+ assert.equal((await f.call('manage',f.admin,'POST',body)).status,403);
+ // Claiming owner in memory is insufficient: SQL rechecks current role.
+ const owner={...f.admin,roles:['owner']};
+ assert.equal((await f.call('manage',owner,'POST',body)).status,409);
+ f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner')");
+ assert.equal((await f.call('users',owner)).status,200);
+ f.run('query',"INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES ('student-test','student',?,?)",[now-1,now+3600]);
+ assert.equal((await f.call('manage',owner,'POST',body)).status,201);
+ assert.equal(f.run('query',"SELECT status FROM users WHERE id='student'").results[0].status,'suspended');
+ assert.notEqual(f.run('query',"SELECT revoked_at FROM sessions WHERE token_hash='student-test'").results[0].revoked_at,null);
+ assert.equal((await f.call('manage',owner,'POST',body)).status,409);
+ assert.equal((await f.call('manage',owner,'POST',{...body,action:'reactivate'})).status,201);
+ assert.equal((await f.call('manage',owner,'POST',{...body,target_id:'admin'})).status,409);
+ assert.equal((await f.call('manage',owner,'POST',{...body,target_id:'support'})).status,409);
+ assert.equal((await f.call('manage',owner,'POST',{...body,target_type:'role',target_id:'support',action:'grant_owner'})).status,409);
+ assert.equal((await f.call('manage',owner,'POST',{...body,target_type:'role',target_id:'support',action:'revoke_support'})).status,201);
+ assert.equal(f.run('query',"SELECT count(*) n FROM user_roles WHERE user_id='support' AND role_code='support'").results[0].n,0);
+ assert.equal((await f.call('decision',owner,'POST',{target_type:'instructor',target_id:'student',action:'approve',reason:'Verified synthetic credentials'})).status,201);
+ f.run('query',"INSERT INTO academies(id,owner_id,slug,name) VALUES ('academy','student','academy','Test academy')");
+ const academy={target_type:'academy',target_id:'academy',action:'activate',reason:'Synthetic academy review'};
+ assert.equal((await f.call('manage',owner,'POST',academy)).status,201);
+ assert.equal((await f.call('manage',owner,'POST',{...academy,action:'suspend'})).status,201);
+ assert.equal((await f.call('manage',owner,'POST',{...academy,action:'restore_draft'})).status,201);
+ assert.equal(f.run('query',"SELECT status FROM academies WHERE id='academy'").results[0].status,'draft');
+ assert.throws(()=>f.run('query','DELETE FROM management_decisions'),/management_audit_immutable/);
+ assert.equal((await f.call('management-audit',owner)).data.items.length,6);
+ // Fail the core audit insert and ensure user state and detailed audit roll back.
+ f.run('script',"CREATE TRIGGER test_fail_management BEFORE INSERT ON audit_events WHEN NEW.target_id='other' BEGIN SELECT RAISE(ABORT,'test management rollback'); END;");
+ await assert.rejects(f.call('manage',owner,'POST',{...body,target_id:'other'}),/test management rollback/);
+ assert.equal(f.run('query',"SELECT status FROM users WHERE id='other'").results[0].status,'active');
  }finally{f.close()}});

@@ -1,3 +1,4 @@
+import {management} from './management.mjs';
 import {allowed,cookie,tokenFormat,hash,epoch,sameOrigin} from './security.mjs';
 const q=(db,sql,...params)=>db.prepare(sql).bind(...params);
 const idOk=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
@@ -10,7 +11,7 @@ export function transition(type,action){
  return [...transitions[type][action]];
 }
 export async function control(req,env,p,json){
- // Deployment gate is independent of OAuth and roles. No MFA issuer exists in this slice.
+ // Deployment gate is independent of OAuth and roles.
  if(!p||p.status!=='active')return json({error:'unauthenticated'},401);
  if(!allowed(p,['owner','admin']))return json({error:'forbidden'},403);
  if(env.CONTROL_ENABLED!=='true')return json({error:'control_disabled'},503);
@@ -24,6 +25,7 @@ export async function control(req,env,p,json){
  if(!(await env.AUTH_RATE_LIMIT.limit({key:'control:'+ip})).success)return json({error:'rate_limited'},429);
  const mfa=await q(db,"SELECT m.id FROM admin_mfa_sessions m JOIN sessions s ON s.token_hash=m.session_hash JOIN users u ON u.id=s.user_id JOIN user_roles ur ON ur.user_id=u.id WHERE m.session_hash=? AND u.id=? AND u.status='active' AND ur.role_code IN ('owner','admin') AND s.revoked_at IS NULL AND s.expires_at>? AND m.revoked_at IS NULL AND m.verified_at<=? AND m.expires_at>?",await hash(token),p.id,now,now,now).first();
  if(!mfa)return json({error:'mfa_required'},403);
+ const managed=await management(req,env,p,mfa,json);if(managed)return managed;
  if(method==='GET'&&path==='/api/control/access')return json({user:{id:p.id,display_name:p.display_name,roles:p.roles},mfa:'verified'});
  if(method==='GET'&&path==='/api/control/overview'){
  const counts=await q(db,"SELECT (SELECT count(*) FROM users) AS users,(SELECT count(*) FROM instructor_applications WHERE status='pending') AS pending_applications,(SELECT count(*) FROM instructor_profiles WHERE verification_status='approved') AS approved_instructors,(SELECT count(*) FROM academies) AS academies,(SELECT count(*) FROM courses WHERE status='review') AS courses_in_review,(SELECT count(*) FROM courses WHERE status='published') AS published_courses,(SELECT count(*) FROM disciplines) AS disciplines,(SELECT count(*) FROM enrollment_grants WHERE revoked_at IS NULL AND starts_at<=? AND (ends_at IS NULL OR ends_at>?)) AS active_enrollments",now,now).first();
