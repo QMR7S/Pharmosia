@@ -25,7 +25,7 @@ con.commit()`;
 async function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'control-')),file=join(dir,'db.sqlite');
  function run(kind,sql,params=[]){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,kind,sql,params}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
- for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql','0013_access_codes.sql','0014_code_renewals.sql','0015_application_workflow.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql','0013_access_codes.sql','0014_code_renewals.sql','0015_application_workflow.sql','0016_code_policy_control.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
  run('script',`INSERT INTO users(id,display_name,status) VALUES ('admin','Admin','active'),('student','Student','active'),('other','Other','active'),('support','Support','active');
  INSERT INTO user_roles(user_id,role_code) VALUES ('admin','admin'),('student','student'),('other','student'),('support','support');
  INSERT INTO instructor_applications(user_id,specialization,institution,bio) VALUES ('student','Medicine','University','Synthetic test biography'),('other','Science','University','Synthetic test biography');
@@ -325,4 +325,58 @@ test('Application reference, revision-safe review, applicant-scoped feedback and
  assert.throws(()=>f.run('query',"DELETE FROM instructor_application_revisions"),/application_audit_immutable/);
  assert.equal(f.run('query',"SELECT count(*) n FROM instructor_licenses").results[0].n,0);
  assert.equal((await f.call('decision',f.admin,'POST',{...cmd,target_id:'admin'})).status,409);
+ }finally{f.close()}});
+
+test('Owner policy changes enforce bounded issuance atomically and preserve existing terms',async()=>{const f=await fixture();try{
+ f.env.CODES_ENABLED='true';
+ f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['mfa',await hash(token),now,now+300]);
+ f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner')");
+ const owner={...f.admin,roles:['owner']};
+ const teacher={id:'student',status:'active',roles:['student','instructor']},student={id:'other',status:'active',roles:['student']},tt='b'.repeat(43),ot='c'.repeat(43);
+ assert.equal((await f.call('decision',owner,'POST',{target_type:'instructor',target_id:'student',action:'approve',reason:'Synthetic teacher approval'})).status,201);
+ for(const [u,t] of [[teacher,tt],[student,ot]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(t),u.id,now-1,now+3600]);
+ async function call(p,tk,path,b){const req=new Request(origin+'/api/codes/'+path,{method:b===undefined?'GET':'POST',headers:{Origin:origin,'CF-Connecting-IP':'192.0.2.1',Cookie:'__Host-pharmosia_session='+tk,...(b===undefined?{}:{'Content-Type':'application/json'})},body:b===undefined?undefined:JSON.stringify(b)});const r=await codes(req,f.env,p,(x,status=200)=>Response.json(x,{status}));return {status:r.status,data:await r.json()}}
+ const issue={recipient_id:'student',duration_days:365,reason:'Synthetic instructor license'};
+ const first=await f.call('codes/issue',owner,'POST',issue);assert.equal(first.status,201);
+ assert.equal((await call(teacher,tt,'redeem',{code:first.data.code})).status,201);
+ const originalEnd=f.run('query','SELECT ends_at FROM instructor_licenses WHERE id=?',[first.data.id]).results[0].ends_at;
+ const pending=await f.call('codes/issue',owner,'POST',{...issue,duration_days:5});assert.equal(pending.status,201);
+ const base=(await f.call('codes/policy',owner)).data.items[0];assert.equal(base.pending_renewals,1);
+ const cmd={expected_issuance_version:base.issuance_version,expected_renewal_version:base.version,instructor_enabled:true,course_enabled:true,unused_course_cap:1,daily_course_cap:2,validity_days:2,max_duration_days:10,instructor_lifetime:false,course_lifetime:false,acknowledge_renewal_invalidation:false,reason:'Synthetic limit adjustment'};
+ assert.equal((await f.call('codes/policy',f.admin,'POST',cmd)).status,403);
+ assert.equal((await f.call('codes/policy',owner,'POST',{...cmd,daily_course_cap:201})).status,400);
+ assert.equal((await f.call('codes/policy',owner,'POST',{...cmd,course_enabled:false})).status,409);
+ const changed=await f.call('codes/policy',owner,'POST',cmd);assert.equal(changed.status,201);
+ assert.equal((await f.call('codes/policy',owner,'POST',cmd)).status,409);
+ const policy=(await f.call('codes/policy',owner)).data.items[0];assert.equal(policy.version,base.version);assert.equal(policy.issuance_version,changed.data.reference);assert.equal(policy.pending_renewals,1);
+ assert.equal((await call(teacher,tt,'redeem',{code:pending.data.code})).status,201);
+ assert.equal(f.run('query','SELECT ends_at FROM instructor_licenses WHERE id=?',[first.data.id]).results[0].ends_at,originalEnd+5*86400);
+ assert.equal((await f.call('codes/issue',owner,'POST',{...issue,duration_days:11})).status,409);
+ assert.equal((await f.call('codes/issue',owner,'POST',{...issue,duration_days:null})).status,409);
+ const next=await f.call('codes/issue',owner,'POST',{...issue,duration_days:2});assert.equal(next.status,201);
+ assert.ok(Math.abs(next.data.expires_at-Math.floor(Date.now()/1000)-2*86400)<=5);
+ f.run('script',`INSERT INTO academies(id,owner_id,slug,name,status) VALUES ('pol-academy','student','pol-academy','Policy academy','active');
+ INSERT INTO courses(id,academy_id,discipline_id,slug,title,status,reviewed_by,reviewed_at) VALUES ('pol-course1','pol-academy','medicine','pol-course1','Policy course 1','published','admin',CURRENT_TIMESTAMP),('pol-course2','pol-academy','medicine','pol-course2','Policy course 2','published','admin',CURRENT_TIMESTAMP),('pol-course3','pol-academy','medicine','pol-course3','Policy course 3','published','admin',CURRENT_TIMESTAMP');`);
+ const course={recipient_id:'other',course_id:'pol-course1',duration_days:2,reason:'Synthetic course issuance'};
+ assert.equal((await call(teacher,tt,'issue',{...course,duration_days:null})).status,409);
+ const c1=await call(teacher,tt,'issue',course);assert.equal(c1.status,201);
+ assert.equal((await call(teacher,tt,'issue',{...course,course_id:'pol-course2'})).status,409);
+ assert.equal((await call(teacher,tt,'cancel',{code_id:c1.data.id,reason:'Synthetic cancellation'})).status,201);
+ const c2=await call(teacher,tt,'issue',{...course,course_id:'pol-course2'});assert.equal(c2.status,201);
+ assert.equal((await call(student,ot,'redeem',{code:c2.data.code})).status,201);
+ assert.equal((await call(teacher,tt,'issue',{...course,course_id:'pol-course3'})).status,409);
+ const listing=await call(teacher,tt,'list');assert.equal(listing.data.limits.daily,2);assert.equal(listing.data.limits.unused,1);
+ const toggle={...cmd,expected_issuance_version:policy.issuance_version,expected_renewal_version:policy.version,course_enabled:false,unused_course_cap:0,acknowledge_renewal_invalidation:true};
+ const toggled=await f.call('codes/policy',owner,'POST',toggle);assert.equal(toggled.status,201);
+ assert.equal((await f.call('codes/policy',owner)).data.items[0].version,toggled.data.reference);
+ assert.equal((await call(teacher,tt,'redeem',{code:next.data.code})).status,409);
+ assert.equal((await f.call('codes/list?q='+next.data.id,owner)).data.items[0].renewal_policy_stale,1);
+ assert.equal(f.run('query','SELECT ends_at FROM instructor_licenses WHERE id=?',[first.data.id]).results[0].ends_at,originalEnd+5*86400);
+ assert.equal(f.run('query','SELECT revoked_at FROM enrollment_grants WHERE id=?',[c2.data.id]).results[0].revoked_at,null);
+ const history=await f.call('codes/policy-history',owner);assert.equal(history.data.items.length,2);assert.ok(history.data.items.every(x=>!('session_hash' in x)&&!('mfa_id' in x)));
+ assert.equal((await f.call('codes/policy-history',f.admin)).status,403);
+ assert.throws(()=>f.run('query','DELETE FROM code_policy_changes'),/code_audit_immutable/);
+ assert.throws(()=>f.run('query','UPDATE code_issuance_policies SET daily_course_cap=200'),/code_audit_immutable/);
+ f.run('query',"UPDATE admin_mfa_sessions SET revoked_at=unixepoch() WHERE id='mfa'");
+ assert.equal((await f.call('codes/policy',owner,'POST',toggle)).status,403);
  }finally{f.close()}});

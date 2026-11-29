@@ -258,5 +258,16 @@
       "immutable revision history"
     ],
     "migration_statements_including_ledger": 18
+  },
+  "policy_management_candidate": {
+    "status": "ci_pending_not_deployed",
+    "migration": "0016_code_policy_control.sql",
+    "features": [
+      "versioned issuance limits",
+      "owner MFA update",
+      "immutable history",
+      "quota-only preserves pending renewals",
+      "explicit renewal invalidation acknowledgement"
+    ]
   }
 }

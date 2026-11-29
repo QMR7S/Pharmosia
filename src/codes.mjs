@@ -4,6 +4,11 @@ const idOk=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const reasonOk=x=>typeof x==='string'&&x.trim().length>=3&&x.trim().length<=500;
 const durationOk=x=>x===null||(Number.isInteger(x)&&x>=1&&x<=3650);
 const codeHash=x=>hash('pharmosia-access-code:v1:'+x);
+const intRange=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max;
+const boolFields=['instructor_enabled','course_enabled','instructor_lifetime','course_lifetime','acknowledge_renewal_invalidation'];
+async function issuancePolicy(db){return q(db,"SELECT p.version AS issuance_version,p.unused_course_cap AS unused,p.daily_course_cap AS daily,p.validity_days,p.max_duration_days,p.instructor_lifetime,p.course_lifetime FROM code_issuance_policies p JOIN code_issuance_settings s ON s.active_version=p.version WHERE s.singleton=1").first()}
+async function currentPolicy(db){return q(db,"SELECT r.version,r.instructor_enabled,r.course_enabled,r.mode,r.created_at,p.version AS issuance_version,p.unused_course_cap AS unused_course_code_cap,p.daily_course_cap AS daily_course_code_cap,p.validity_days AS unused_code_valid_days,p.max_duration_days AS max_custom_duration_days,p.instructor_lifetime,p.course_lifetime,(SELECT count(*) FROM code_renewal_intents i JOIN access_codes c ON c.id=i.code_id WHERE i.policy_version=r.version AND c.consumed_at IS NULL AND c.revoked_at IS NULL AND c.expires_at>unixepoch()) AS pending_renewals FROM code_renewal_settings rs JOIN code_renewal_policies r ON r.version=rs.active_version CROSS JOIN code_issuance_settings s JOIN code_issuance_policies p ON p.version=s.active_version WHERE rs.singleton=1 AND s.singleton=1").first()}
+async function policyHistory(db,url,json){const page=pagination(url);if(page===null)return json({error:'invalid_filter'},400);const rows=await q(db,"SELECT c.id,c.actor_id,c.expected_issuance_version,c.expected_renewal_version,c.instructor_enabled,c.course_enabled,c.unused_course_cap,c.daily_course_cap,c.validity_days,c.max_duration_days,c.instructor_lifetime,c.course_lifetime,c.acknowledge_renewal_invalidation,c.reason,c.created_at,CASE WHEN EXISTS(SELECT 1 FROM code_renewal_policies p WHERE p.version=c.id) THEN c.id ELSE c.expected_renewal_version END AS resulting_renewal_version FROM code_policy_changes c ORDER BY c.created_at DESC,c.id DESC LIMIT 31 OFFSET ?",page*30).all();return json({items:rows.results.slice(0,30),has_more:rows.results.length>30})}
 export const licensePredicate="EXISTS(SELECT 1 FROM instructor_licenses lic WHERE lic.user_id=a.owner_id AND lic.revoked_at IS NULL AND lic.starts_at<=unixepoch() AND (lic.ends_at IS NULL OR lic.ends_at>unixepoch()))";
 export async function activeLicense(db,uid){return !!await q(db,"SELECT id FROM instructor_licenses WHERE user_id=? AND revoked_at IS NULL AND starts_at<=unixepoch() AND (ends_at IS NULL OR ends_at>unixepoch()) LIMIT 1",uid).first()}
 async function body(req){if((req.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase()!=='application/json')return null;try{const reader=req.body?.getReader();if(!reader)return null;let size=0;const chunks=[];while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>4096){await reader.cancel();return null}chunks.push(value)}const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}const b=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));return b&&typeof b==='object'&&!Array.isArray(b)?b:null}catch{return null}}
@@ -33,10 +38,11 @@ async function listCodes(db,url,p,owner,json){
  if(course){where.push('c.course_id=?');params.push(course)}
  if(search){where.push("(c.id=? OR c.recipient_id=? OR c.course_id=? OR instr(lower(COALESCE(co.title,'')),lower(?))>0)");params.push(search,search,search,search)}
  if(status){where.push('('+codeState+')=?');params.push(status)}
- const fields="c.id,c.kind,c.issuer_id,c.recipient_id,c.course_id,co.title AS course_title,c.duration_days,c.expires_at,c.created_at,c.consumed_at,c.revoked_at,"+codeState+" AS status,COALESCE(l.id,g.id) AS entitlement_id,COALESCE(l.starts_at,g.starts_at) AS entitlement_starts_at,CASE WHEN l.id IS NOT NULL THEN l.ends_at ELSE g.ends_at END AS entitlement_ends_at,COALESCE("+termState('l')+","+termState('g')+") AS entitlement_status,r.mode AS renewal_mode";
+ const fields="c.id,c.kind,c.issuer_id,c.recipient_id,c.course_id,co.title AS course_title,c.duration_days,c.expires_at,c.created_at,c.consumed_at,c.revoked_at,"+codeState+" AS status,COALESCE(l.id,g.id) AS entitlement_id,COALESCE(l.starts_at,g.starts_at) AS entitlement_starts_at,CASE WHEN l.id IS NOT NULL THEN l.ends_at ELSE g.ends_at END AS entitlement_ends_at,COALESCE("+termState('l')+","+termState('g')+") AS entitlement_status,r.mode AS renewal_mode,CASE WHEN c.consumed_at IS NULL AND c.revoked_at IS NULL AND c.expires_at>unixepoch() AND EXISTS(SELECT 1 FROM code_renewal_intents i JOIN code_renewal_settings s ON s.singleton=1 WHERE i.code_id=c.id AND i.policy_version<>s.active_version) THEN 1 ELSE 0 END AS renewal_policy_stale";
  const rows=await q(db,"SELECT "+fields+listFrom+" WHERE "+where.join(' AND ')+" ORDER BY c.created_at DESC,c.id DESC LIMIT 31 OFFSET ?",...params,page*30).all();
  const counts=await q(db,"SELECT count(*) AS total,COALESCE(sum(("+codeState+")='unused'),0) AS unused,COALESCE(sum(("+codeState+")='redeemed'),0) AS redeemed,COALESCE(sum(("+codeState+")='expired'),0) AS expired,COALESCE(sum(("+codeState+")='revoked'),0) AS revoked,COALESCE(sum(c.created_at>=unixepoch()-86400),0) AS issued_24h FROM access_codes c WHERE "+scope.join(' AND '),...baseParams).first();
- return json({items:rows.results.slice(0,30),has_more:rows.results.length>30,counts,limits:owner?null:{unused:50,daily:200}});
+ const limits=await issuancePolicy(db);if(!limits)return json({error:'code_policy_unavailable'},503);
+ return json({items:rows.results.slice(0,30),has_more:rows.results.length>30,counts,limits});
 }
 async function listLicenses(db,url,json){
  const page=pagination(url),status=filterValue(url,'status',['active','expiring','lifetime','expired','revoked','scheduled']),search=searchValue(url);
@@ -64,23 +70,33 @@ async function perform(req,env,p,json,{owner=false,mfa=null}={}){
  const sh=await hash(token),now=epoch();
  if(req.method==='GET'&&op==='status'){
  const rows=await q(db,"SELECT starts_at,ends_at FROM instructor_licenses WHERE user_id=? AND revoked_at IS NULL AND starts_at<=? AND (ends_at IS NULL OR ends_at>?) ORDER BY ends_at IS NULL DESC,ends_at DESC LIMIT 1",p.id,now,now).first();
- return json({active:!!rows,license:rows||null,features:codeFeatures(env)});
+ const policy=await issuancePolicy(db);if(!policy)return json({error:'code_policy_unavailable'},503);
+ return json({active:!!rows,license:rows||null,features:codeFeatures(env),limits:{unused:policy.unused,daily:policy.daily,validity_days:policy.validity_days,max_duration_days:policy.max_duration_days,course_lifetime:policy.course_lifetime}});
  }
  if(req.method==='GET'&&op==='list')return listCodes(db,url,p,owner,json);
  if(req.method==='GET'&&op==='renewals')return listRenewals(db,url,p,owner,json);
  if(req.method==='GET'&&owner&&op==='licenses')return listLicenses(db,url,json);
  if(req.method==='GET'&&owner&&op==='policy'){
- const row=await q(db,"SELECT p.version,p.instructor_enabled,p.course_enabled,p.mode,p.created_at FROM code_renewal_policies p JOIN code_renewal_settings s ON s.active_version=p.version WHERE s.singleton=1").first();
- return json({items:row?[{...row,unused_course_code_cap:50,daily_course_code_cap:200,unused_code_valid_days:30,max_custom_duration_days:3650}]:[],has_more:false});
+ const row=await currentPolicy(db);if(!row)return json({error:'code_policy_unavailable'},503);
+ return json({items:[row],has_more:false});
  }
- if(req.method!=='POST'||!['issue','redeem','cancel'].includes(op))return json({error:'method'},405);
+ if(req.method==='GET'&&owner&&op==='policy-history')return policyHistory(db,url,json);
+ if(req.method!=='POST'||!['issue','redeem','cancel','policy'].includes(op))return json({error:'method'},405);
  const b=await body(req);if(!b)return json({error:'invalid_input'},400);
  try{
+ if(op==='policy'){
+ if(!owner||!mfa)return json({error:'forbidden'},403);
+ if(!idOk(b.expected_issuance_version)||!idOk(b.expected_renewal_version)||!reasonOk(b.reason)||!boolFields.every(k=>typeof b[k]==='boolean')||!intRange(b.unused_course_cap,0,50)||!intRange(b.daily_course_cap,0,200)||!intRange(b.validity_days,1,30)||!intRange(b.max_duration_days,1,3650))return json({error:'invalid_input'},400);
+ const id=crypto.randomUUID();
+ await q(db,"INSERT INTO code_policy_changes(id,actor_id,session_hash,mfa_id,expected_issuance_version,expected_renewal_version,instructor_enabled,course_enabled,unused_course_cap,daily_course_cap,validity_days,max_duration_days,instructor_lifetime,course_lifetime,acknowledge_renewal_invalidation,reason) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",id,p.id,sh,mfa.id,b.expected_issuance_version,b.expected_renewal_version,Number(b.instructor_enabled),Number(b.course_enabled),b.unused_course_cap,b.daily_course_cap,b.validity_days,b.max_duration_days,Number(b.instructor_lifetime),Number(b.course_lifetime),Number(b.acknowledge_renewal_invalidation),b.reason.trim()).run();
+ return json({reference:id,status:'updated'},201);
+ }
  if(op==='issue'){
  if(!idOk(b.recipient_id)||!durationOk(b.duration_days)||!reasonOk(b.reason)||(!owner&&!idOk(b.course_id)))return json({error:'invalid_input'},400);
  const id=crypto.randomUUID(),code=randomToken(),kind=owner?'instructor':'course';
- await q(db,"INSERT INTO access_codes(id,kind,issuer_id,recipient_id,course_id,session_hash,mfa_id,code_hash,duration_days,expires_at,reason) VALUES (?,?,?,?,?,?,?,?,?,?,?)",id,kind,p.id,b.recipient_id,owner?null:b.course_id,sh,mfa?.id??null,await codeHash(code),b.duration_days,now+2592000,b.reason.trim()).run();
- return json({id,code,kind,expires_at:now+2592000,duration_days:b.duration_days},201);
+ const row=await q(db,"INSERT INTO access_codes(id,kind,issuer_id,recipient_id,course_id,session_hash,mfa_id,code_hash,duration_days,expires_at,reason) SELECT ?,?,?,?,?,?,?,?,?,unixepoch()+p.validity_days*86400,? FROM code_issuance_settings s JOIN code_issuance_policies p ON p.version=s.active_version WHERE s.singleton=1 RETURNING expires_at",id,kind,p.id,b.recipient_id,owner?null:b.course_id,sh,mfa?.id??null,await codeHash(code),b.duration_days,b.reason.trim()).first();
+ if(!row)return json({error:'code_policy_unavailable'},503);
+ return json({id,code,kind,expires_at:row.expires_at,duration_days:b.duration_days},201);
  }
  if(op==='cancel'){
  if(!idOk(b.code_id)||!reasonOk(b.reason))return json({error:'invalid_input'},400);
@@ -89,13 +105,13 @@ async function perform(req,env,p,json,{owner=false,mfa=null}={}){
  if(owner||!tokenFormat(b.code))return json({error:'invalid_code'},400);
  const row=await q(db,"SELECT id,kind FROM access_codes WHERE code_hash=? AND recipient_id=?",await codeHash(b.code),p.id).first();if(!row)return json({error:'code_unavailable'},409);
  const id=crypto.randomUUID();await q(db,"INSERT INTO code_redemptions(id,code_id,user_id,session_hash) VALUES (?,?,?,?)",id,row.id,p.id,sh).run();const renewal=await q(db,'SELECT mode,result_starts_at,result_ends_at,policy_version FROM code_renewals WHERE redemption_id=?',id).first();return json({reference:id,kind:row.kind,status:renewal?'renewed':'activated',renewal:renewal||null},201);
- }catch(e){if(/code_(issue|redeem|cancel)_denied|UNIQUE constraint failed: code_redemptions/.test(String(e)))return json({error:'code_unavailable'},409);throw e}
+ }catch(e){if(/code_policy_denied/.test(String(e)))return json({error:'policy_conflict_or_denied'},409);if(/code_policy_limit_denied/.test(String(e)))return json({error:'code_policy_limit_reached'},409);if(/code_(issue|redeem|cancel)_denied|UNIQUE constraint failed: code_redemptions/.test(String(e)))return json({error:'code_unavailable'},409);throw e}
 }
 export async function codeAdmin(req,env,p,mfa,json){
  const path=new URL(req.url).pathname;
  if(!path.startsWith('/api/control/codes/'))return null;
  if(!allowed(p,['owner']))return json({error:'forbidden'},403);
- if(!['list','issue','cancel','licenses','renewals','policy'].some(op=>path==='/api/control/codes/'+op))return json({error:'not_found'},404);
+ if(!['list','issue','cancel','licenses','renewals','policy','policy-history'].some(op=>path==='/api/control/codes/'+op))return json({error:'not_found'},404);
  if(!operationEnabled(req,env))return json({error:'codes_disabled'},503);
  return perform(req,env,p,json,{owner:true,mfa});
 }
