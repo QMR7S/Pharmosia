@@ -3,18 +3,18 @@
   "verified_at": "2026-11-29",
   "deployed_preview_version": "0.6-gated",
   "development_target": "0.6",
-  "latest_verified_application_commit": "0bec468a4d9c93cca83fd45d1438ec57a6d25e1c",
+  "latest_verified_application_commit": "a9f1a9cafff52b6b02d3b6cac013c21e256d7693",
   "branch": "work/auth-v03",
   "pull_request": {
     "number": 1,
     "draft": true,
     "merged": false
   },
-  "preview_version_id": "beebcfec-1057-4816-b363-e31dfcb8778a",
-  "preview_deployment_id": "718e0c34-e225-495c-87d4-c97ffb80f81c",
+  "preview_version_id": "9f53ec0d-faae-4274-b36d-88e763020c62",
+  "preview_deployment_id": "cfabcdc2-8ca6-4b8d-abe8-35e6c49b6c88",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
-    "preview": "0001–0004 reconciled; 0005–0010 applied",
+    "preview": "0001–0004 reconciled; 0005–0011 applied",
     "production": "0001 schema observed; ledger absent",
     "integrity": "ok"
   },
@@ -33,10 +33,14 @@
     "Owner recovery candidate with code rotation and fresh OAuth",
     "Staff one-time invitation and MFA enrollment",
     "Support-only administrative scope",
-    "Staff invite cancellation and revocation"
+    "Staff invite cancellation and revocation",
+    "Real owner enrollment and MFA step-up",
+    "Owner catalog creation and rename",
+    "Manual/free grant revocation",
+    "Owner system audit and configuration status"
   ],
   "pending": [
-    "Owner dashboard step-up, independent review and authenticated QA",
+    "Independent review and authenticated regression of latest Control",
     "Controlled multi-identity test setup",
     "Remaining Control settings/rights/entitlement workflows",
     "Pay",
@@ -47,9 +51,9 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46283588173,
+    "run_id": 46287079009,
     "status": "success",
-    "passed": 25,
+    "passed": 26,
     "failed": 0,
     "skipped": 0
   },
@@ -59,13 +63,16 @@
     "control_staff": 403,
     "staff_status": 401,
     "control_access": 401,
-    "authenticated_e2e": "owner enrollment verified; dashboard step-up pending",
+    "authenticated_e2e": "owner enrollment and step-up verified; latest catalog UI authenticated regression pending",
     "control_overview": 401,
-    "admin_mfa_status": 401
+    "admin_mfa_status": 401,
+    "service_status": 401,
+    "system_audit": 401,
+    "catalog_audit": 401
   },
   "data": {
     "users": 1,
-    "sessions": 2,
+    "sessions": 6,
     "pending_applications": 1,
     "elevated_roles": 1,
     "mfa_credentials": 1,
@@ -73,8 +80,11 @@
     "support_tickets": 0,
     "staff_invites": 0,
     "owners": 1,
-    "revoked_sessions": 2,
-    "active_mfa_sessions": 0
+    "revoked_sessions": 5,
+    "active_mfa_sessions": 0,
+    "stepups": 1,
+    "disciplines": 11,
+    "catalog_decisions": 0
   },
   "security_blockers": [
     "Independent MFA/recovery review and actual D1 concurrency testing",
@@ -93,7 +103,7 @@
     "Production ledger absent",
     "TOTP not phishing-resistant"
   ],
-  "next_task": "Verify real owner TOTP step-up and dashboard access; complete independent security review and remaining Control workflows before Pay.",
+  "next_task": "Separate approved Google test identities for instructor/staff QA, independent security and actual D1 concurrency review, remaining rights/entitlement workflows before Pay.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -101,11 +111,12 @@
     "owner_role_granted": true,
     "secret_bindings_provisioned": true,
     "bootstrap_enabled": false,
-    "next": "fresh personal login and TOTP step-up; authenticated dashboard QA",
+    "next": "independent review and authenticated regression of updated dashboard",
     "secret_values_verified": false,
     "admin_mfa_enabled": true,
     "control_enabled": true,
     "bootstrap_proof_binding_removed": true,
-    "enrollment_verified": true
+    "enrollment_verified": true,
+    "stepup_verified": true
   }
 }
