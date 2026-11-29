@@ -1,3 +1,4 @@
+import {staffEnroll} from './staff.mjs';
 import {previewControlAsset} from './preview-control-assets.mjs';
 import {support} from './support.mjs';
 import {adminMfa} from './admin-mfa.mjs';
@@ -79,6 +80,7 @@ export default {async fetch(req,env){
    const token=cookie(req,'__Host-pharmosia_session');if(tokenFormat(token))await query(env.DB,'UPDATE sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL',epoch(),await hash(token)).run();
    return redirect('/account/',[sessionCookie('',0)]);
   }
+  if(url.pathname.startsWith('/api/staff/'))return await staffEnroll(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/admin-mfa/'))return await adminMfa(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/support/'))return await support(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/control/'))return await control(req,env,await principal(req,env.DB),json);

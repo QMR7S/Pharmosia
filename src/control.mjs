@@ -1,3 +1,4 @@
+import {staffOwner} from './staff.mjs';
 import {supportAdmin} from './support.mjs';
 import {management} from './management.mjs';
 import {allowed,cookie,tokenFormat,hash,epoch,sameOrigin} from './security.mjs';
@@ -14,7 +15,8 @@ export function transition(type,action){
 export async function control(req,env,p,json){
  // Deployment gate is independent of OAuth and roles.
  if(!p||p.status!=='active')return json({error:'unauthenticated'},401);
- if(!allowed(p,['owner','admin']))return json({error:'forbidden'},403);
+ const path0=new URL(req.url).pathname,staffOnly=!allowed(p,['owner','admin'])&&allowed(p,['support']);
+ if(!allowed(p,['owner','admin'])&&!(staffOnly&&env.STAFF_ENABLED==='true'&&['/api/control/access','/api/control/support','/api/control/support/resolve'].includes(path0)))return json({error:'forbidden'},403);
  if(env.CONTROL_ENABLED!=='true')return json({error:'control_disabled'},503);
  const token=cookie(req,'__Host-pharmosia_session');
  if(!tokenFormat(token))return json({error:'mfa_required'},403);
@@ -24,9 +26,11 @@ export async function control(req,env,p,json){
  const ip=req.headers.get('CF-Connecting-IP');
  if(!ip)return json({error:'client_ip_unavailable'},403);
  if(!(await env.AUTH_RATE_LIMIT.limit({key:'control:'+ip})).success)return json({error:'rate_limited'},429);
- const mfa=await q(db,"SELECT m.id FROM admin_mfa_sessions m JOIN sessions s ON s.token_hash=m.session_hash JOIN users u ON u.id=s.user_id JOIN user_roles ur ON ur.user_id=u.id WHERE m.session_hash=? AND u.id=? AND u.status='active' AND ur.role_code IN ('owner','admin') AND s.revoked_at IS NULL AND s.expires_at>? AND m.revoked_at IS NULL AND m.verified_at<=? AND m.expires_at>?",await hash(token),p.id,now,now,now).first();
+ const mfa=await q(db,"SELECT m.id FROM admin_mfa_sessions m JOIN sessions s ON s.token_hash=m.session_hash JOIN users u ON u.id=s.user_id JOIN user_roles ur ON ur.user_id=u.id WHERE m.session_hash=? AND u.id=? AND u.status='active' AND ur.role_code IN ('owner','admin','support') AND s.revoked_at IS NULL AND s.expires_at>? AND m.revoked_at IS NULL AND m.verified_at<=? AND m.expires_at>?",await hash(token),p.id,now,now,now).first();
  if(!mfa)return json({error:'mfa_required'},403);
  const ticket=await supportAdmin(req,env,p,mfa,json);if(ticket)return ticket;
+ if(staffOnly){if(method==='GET'&&path==='/api/control/access')return json({user:{id:p.id,display_name:p.display_name,roles:p.roles},mfa:'verified',scope:'support'});return json({error:'forbidden'},403);}
+ const staff=await staffOwner(req,env,p,mfa,json);if(staff)return staff;
  const managed=await management(req,env,p,mfa,json);if(managed)return managed;
  if(method==='GET'&&path==='/api/control/access')return json({user:{id:p.id,display_name:p.display_name,roles:p.roles},mfa:'verified'});
  if(method==='GET'&&path==='/api/control/overview'){

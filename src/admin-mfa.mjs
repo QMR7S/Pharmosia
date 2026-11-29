@@ -16,7 +16,7 @@ export async function adminMfa(req,env,p,json){
  const db=env.DB,uid=p.id,now=epoch(),sh=await hash(token),path=new URL(req.url).pathname;
  const session=await q(db,"SELECT s.created_at,s.expires_at,s.auth_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.user_id=? AND s.revoked_at IS NULL AND s.expires_at>? AND u.status='active'",sh,uid,now).first();
  if(!session)return json({error:'unauthenticated'},401);
- const admin=allowed(p,['owner','admin']);
+ const admin=allowed(p,['owner','admin'])||(env.STAFF_ENABLED==='true'&&allowed(p,['support']));
  const fresh=session.auth_at>=now-300&&session.auth_at<=now;
  const eligible=bootstrapReady(env,p)&&fresh&&!!await q(db,"SELECT 1 AS ok FROM identities WHERE user_id=? AND provider='google' AND verified_at IS NOT NULL AND NOT EXISTS(SELECT 1 FROM user_roles WHERE role_code='owner') AND NOT EXISTS(SELECT 1 FROM owner_bootstrap_events)",uid).first();
  const canRecover=allowed(p,['owner'])&&fresh&&!!await q(db,'SELECT user_id FROM owner_recovery_credentials WHERE user_id=?',uid).first();

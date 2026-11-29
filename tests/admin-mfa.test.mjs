@@ -24,7 +24,7 @@ con.commit()`;
 async function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'admin-mfa-')),file=join(dir,'db.sqlite'),now=epoch(),key=randomToken(),proof=randomToken(),token=randomToken();
  function run(kind,sql,params=[]){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,kind,sql,params}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
- for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
  run('script',`INSERT INTO users(id,display_name,status) VALUES ('owner-candidate','Candidate','active'),('other','Other','active');
  INSERT INTO user_roles(user_id,role_code) VALUES ('owner-candidate','student'),('other','student');
  INSERT INTO identities(id,user_id,provider,provider_subject,verified_at) VALUES ('g1','owner-candidate','google','synthetic-subject',CURRENT_TIMESTAMP),('g2','other','google','other-subject',CURRENT_TIMESTAMP);
