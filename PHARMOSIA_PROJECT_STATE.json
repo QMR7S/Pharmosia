@@ -316,5 +316,15 @@
     "policy_cloud_concurrency": "not_run",
     "native_assets": "pending",
     "production_ready": false
+  },
+  "preview_identity_candidate": {
+    "status": "ci_pending_not_deployed",
+    "approved_additional_count": 2,
+    "roles_for_initial_login": "student_only",
+    "runtime_binding": "PREVIEW_ADDITIONAL_TEST_EMAILS",
+    "owner_binding_preserved": true,
+    "google_oauth_console": "not_verified",
+    "real_logins": "pending",
+    "addresses_stored_in_runtime_only": true
   }
 }

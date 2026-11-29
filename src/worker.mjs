@@ -6,7 +6,7 @@ import {adminMfa} from './admin-mfa.mjs';
 import {control} from './control.mjs';
 import {studio} from './studio.mjs';
 import {learn} from './learn.mjs';
-import {epoch,randomToken,hash,cookie,sessionCookie,stateCookie,tokenFormat,sameOrigin,allowed,verifyGoogleToken,previewAllowed,fetchNoRedirect} from './security.mjs';
+import {epoch,randomToken,hash,cookie,sessionCookie,stateCookie,tokenFormat,sameOrigin,allowed,verifyGoogleToken,previewAllowed,previewIdentityBound,fetchNoRedirect} from './security.mjs';
 const SESSION=12*3600, ATTEMPT=300;
 const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"};
 const json=(value,status=200,extra={})=>new Response(JSON.stringify(value),{status,headers:{...headers,...extra}});
@@ -25,6 +25,7 @@ async function start(req,env){
  await query(env.DB,'DELETE FROM oauth_attempts WHERE state_hash IN (SELECT state_hash FROM oauth_attempts WHERE expires_at<=? LIMIT 100)',now).run();
  await query(env.DB,'INSERT INTO oauth_attempts(state_hash,verifier,nonce,expires_at) VALUES (?,?,?,?)',await hash(state),verifier,nonce,now+ATTEMPT).run();
  const p=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:env.PUBLIC_ORIGIN+'/api/auth/google/callback',response_type:'code',scope:env.PREVIEW_MODE==='true'?'openid profile email':'openid profile',state,nonce,code_challenge:await hash(verifier),code_challenge_method:'S256',access_type:'online'});
+ if(env.PREVIEW_MODE==='true')p.set('prompt','select_account');
  const authorizationUrl='https://accounts.google.com/o/oauth2/v2/auth?'+p;
  if(req.headers.get('X-Pharmosia-Auth')==='start')return json({authorizationUrl},200,{'Set-Cookie':stateCookie(state,ATTEMPT)});
  return redirect(authorizationUrl,[stateCookie(state,ATTEMPT)]);
@@ -47,9 +48,10 @@ async function callback(req,env,url){
  if(!tokenRes.ok){const error=await tokenRes.json().catch(()=>({}));const known=['invalid_client','invalid_grant','redirect_uri_mismatch','unauthorized_client','invalid_request'];return callbackFailure(env,known.includes(error.error)?'google_'+error.error:'google_exchange_failed')}const data=await tokenRes.json();
  stage='identity_verification';
  const identity=await verifyGoogleToken(data.id_token,{clientId:env.GOOGLE_CLIENT_ID,nonce:attempt.nonce});
- if(env.PREVIEW_MODE==='true'&&!previewAllowed(identity,env.PREVIEW_TEST_EMAIL))return callbackFailure(env,'account_not_allowed');
+ if(env.PREVIEW_MODE==='true'&&!previewAllowed(identity,env.PREVIEW_TEST_EMAIL,env.PREVIEW_ADDITIONAL_TEST_EMAILS))return callbackFailure(env,'account_not_allowed');
  stage='database_user';
  let user=await query(env.DB,"SELECT u.id,u.status FROM identities i JOIN users u ON u.id=i.user_id WHERE i.provider='google' AND i.provider_subject=? AND i.verified_at IS NOT NULL",identity.subject).first();
+ if(env.PREVIEW_MODE==='true'&&!previewIdentityBound(identity,env.PREVIEW_TEST_EMAIL,user?.id??null,env.OWNER_BOOTSTRAP_USER_ID))return callbackFailure(env,'account_not_allowed');
  if(!user){
   if(env.REGISTRATION_ENABLED!=='true'&&env.PREVIEW_MODE!=='true')return redirect('/account/?error=closed',[stateCookie('',0)]);
   const id=crypto.randomUUID();
@@ -68,7 +70,7 @@ async function callback(req,env,url){
 export default {async fetch(req,env){
  const url=new URL(req.url);
  if(url.pathname!=='/api'&&!url.pathname.startsWith('/api/')){if(env.PREVIEW_MODE==='true'){const asset=previewControlAsset(req,{fallback:!env.ASSETS||typeof env.ASSETS.fetch!=='function'});if(asset)return asset;}if(!env.ASSETS||typeof env.ASSETS.fetch!=='function')return json({error:'assets_unavailable'},503);return env.ASSETS.fetch(req);}
- if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.6.6',authentication:authReady(env)?'configured':'disabled'});
+ if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.6.7',authentication:authReady(env)?'configured':'disabled'});
  if(!authReady(env))return json({error:'authentication_unavailable'},503);
  if(url.origin!==env.PUBLIC_ORIGIN)return json({error:'host_origin_rejected'},403);
  try{

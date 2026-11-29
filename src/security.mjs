@@ -37,4 +37,22 @@ export async function verifyGoogleToken(jwt,opts,fetcher=fetch){
  return verifyClaims(jsonPart(parts[1]),opts);
 }
 
-export function previewAllowed(identity,email){return typeof email==='string'&&email.endsWith('@gmail.com')&&identity?.verifiedEmail===email.toLowerCase()}
+// Accept only exact verified Gmail addresses. Additional identities are optional,
+// capped at two and configured outside source control. Malformed additions fail
+// closed without locking out the pre-existing primary identity.
+const previewEmail=x=>typeof x==='string'&&x.length<=254&&/^[a-z0-9]+(?:\.[a-z0-9]+)*@gmail\.com$/.test(x);
+export function previewAdditionalEmails(primary,raw){
+ if(!previewEmail(primary)||typeof raw!=='string'||raw.length>600)return [];
+ try{const a=JSON.parse(raw);return Array.isArray(a)&&a.length<=2&&a.every(x=>previewEmail(x)&&x!==primary)&&new Set(a).size===a.length?a:[]}catch{return []}
+}
+export function previewAllowed(identity,email,additional){
+ if(!previewEmail(email)||!previewEmail(identity?.verifiedEmail))return false;
+ return identity.verifiedEmail===email||previewAdditionalEmails(email,additional).includes(identity.verifiedEmail);
+}
+// The designated owner account cannot be recreated or reached via a test
+// identity, even if a verified email on an existing Google subject changes.
+export function previewIdentityBound(identity,primary,userId,ownerId){
+ if(!previewEmail(primary)||!previewEmail(identity?.verifiedEmail))return false;
+ if(typeof ownerId!=='string'||!ownerId)return identity.verifiedEmail===primary;
+ return identity.verifiedEmail===primary?userId===ownerId:userId!==ownerId;
+}
