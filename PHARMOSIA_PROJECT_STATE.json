@@ -1,17 +1,17 @@
 {
   "project": "Pharmosia",
   "verified_at": "2026-11-29",
-  "deployed_preview_version": "0.6-renewal-1",
+  "deployed_preview_version": "0.6.3-code-management",
   "development_target": "0.6",
-  "latest_verified_application_commit": "c51ec2c7a81d9bbde2865365cb3c4a48e9b527d5",
+  "latest_verified_application_commit": "a0ffbe07464b5ba39909c4d5dd0ab456f6562d6e",
   "branch": "work/auth-v03",
   "pull_request": {
     "number": 1,
     "draft": true,
     "merged": false
   },
-  "preview_version_id": "4533b677-2458-4724-90dc-bbdbe8c8f42c",
-  "preview_deployment_id": "20312226-5774-4d4c-8485-4e9426f8a407",
+  "preview_version_id": "f02c6078-c6ff-48b4-8c7c-1ce01ee7f8e3",
+  "preview_deployment_id": "b0c1d7fa-fb20-4e72-ba5f-86212bb5ec40",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
     "preview": "0001–0004 reconciled; 0005–0014 applied",
@@ -48,7 +48,9 @@
     "Fail-closed Studio license checks independent of code switches",
     "Independent issuance/redemption/cancellation switches deployed in isolated preview",
     "Versioned atomic renewal engine with bound renewal intents and revocation mapping",
-    "Basic actual D1 SQL same-code contention and renewal/revocation races in isolated synthetic QA database"
+    "Basic actual D1 SQL same-code contention and renewal/revocation races in isolated synthetic QA database",
+    "Instructor scoped code management and renewal history functional UI/API",
+    "Owner license list, filters, renewal history and read-only policy summary"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -62,20 +64,20 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46293811431,
+    "run_id": 46295460379,
     "status": "success",
     "passed": 29,
     "failed": 0,
     "skipped": 0,
-    "job_id": 141443141106
+    "job_id": 141448305979
   },
   "live_smoke": {
-    "version": "0.6-renewal-1",
-    "pages": "account, learn, studio, control, MFA and support content extracted",
+    "version": "0.6.3-code-management",
+    "pages": "Studio and Control content extracted",
     "control_staff": 403,
     "staff_status": 401,
     "control_access": 401,
-    "authenticated_e2e": "pending; no new authenticated browser tests",
+    "authenticated_e2e": "pending",
     "control_overview": 401,
     "admin_mfa_status": 401,
     "service_status": 401,
@@ -88,7 +90,8 @@
     "health": "configured",
     "codes_js_http": 200,
     "studio_overview_anonymous": 401,
-    "source_limitation": "external extraction dated 2026-11-29 only; no JS execution or trace to commit"
+    "source_limitation": "date-only acquisition; JS not executed",
+    "code_management_anonymous": 401
   },
   "data": {
     "users": 1,
@@ -134,7 +137,7 @@
     "No owner-facing renewal policy editor",
     "Billing Read scope absent; total bill not verified"
   ],
-  "next_task": "Instructor code management UI/API filters and owner canonical license management/policy controls; instructor application reference workflow; multi-account E2E and Control acceptance, then Stream. Pay deferred.",
+  "next_task": "Instructor application reference and review workflow, owner policy and quotas editor, multi-account E2E, then Stream; Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -174,11 +177,12 @@
     "daily_course_codes_cap": 200,
     "commercial_publication": false,
     "remaining": [
-      "instructor list/cancel UI",
       "pricing/legal/refunds",
       "private content delivery",
       "authenticated browser/Worker HTTP concurrency and broader load tests",
-      "owner renewal policy management UI"
+      "owner renewal policy management UI",
+      "owner policy/quotas editor",
+      "application workflow"
     ],
     "operations": {
       "issue": true,
@@ -226,7 +230,7 @@
     "qa_database_deleted": true
   },
   "code_management_candidate": {
-    "status": "ci_pending_not_deployed",
+    "status": "ci_passed_preview_deployed_browser_pending",
     "features": [
       "scoped code list and filters",
       "canonical entitlement status",

@@ -41,3 +41,8 @@ Evidence (2026-11-29): application commit c51ec2c7a81d9bbde2865365cb3c4a48e9b527
 
 ## V0.6.3 code management candidate — not yet deployed
 Scoped, filtered and paginated code records, canonical entitlement status, scoped renewal history, owner license list and policy view, Studio cancellation of unused codes and copy-once UI, and regression cases. Approved expired instructors retain own read/cancel access for containment; no issuance without license; suspended profiles denied. Policy editing and full application workflow pending. CI pending.
+
+## V0.6.3 — Code management verified Preview
+V0.6.3 code management deployed and CI-verified in Preview. Owner canonical license list, code state versus entitlement state, scoped renewal history, read-only policy summary and Studio management UI available. No database changes. Next: application reference and review workflow, owner policy controls, real browser acceptance, then Stream.
+
+Evidence (2026-11-29): application commit a0ffbe07464b5ba39909c4d5dd0ab456f6562d6e; https://github.com/QMR7S/Pharmosia/actions/runs/46295460379; Preview version f02c6078-c6ff-48b4-8c7c-1ce01ee7f8e3, deployment b0c1d7fa-fb20-4e72-ba5f-86212bb5ec40 (100%); previous version 4533b677-2458-4724-90dc-bbdbe8c8f42c. Production version 09327df4-c036-4370-921e-7ee0c2830f0d unchanged. D1 0014 remains current; no schema/data writes in this deployment. Registration/bootstrap closed; Control/MFA/codes enabled; Staff/Support disabled; secret bindings preserved. No new paid service enabled; total bill not verified.
