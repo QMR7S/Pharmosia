@@ -1,17 +1,17 @@
 {
   "project": "Pharmosia",
   "verified_at": "2026-11-29",
-  "deployed_preview_version": "0.6.7-controlled-preview-identities",
+  "deployed_preview_version": "0.6.8-control-repair",
   "development_target": "0.6",
-  "latest_verified_application_commit": "64d5a161480e909b3fd494109631bf0d52be926a",
+  "latest_verified_application_commit": "1d3bd25fc0101bf646e095fc916b742ee70b88ee",
   "branch": "work/auth-v03",
   "pull_request": {
     "number": 1,
     "draft": true,
     "merged": false
   },
-  "preview_version_id": "97aefd29-8aee-43c2-8929-f058a12a44cd",
-  "preview_deployment_id": "17221fca-274d-428b-b6f3-c0fcedcfb247",
+  "preview_version_id": "95ea6e60-8ab1-443f-9c30-bf9bd2be667e",
+  "preview_deployment_id": "1a61888f-0798-4407-b3cd-c4719dede16c",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
     "preview": "0001–0004 reconciled; 0005–0016 applied",
@@ -56,7 +56,8 @@
     "Full Worker synthetic multi-role request integration, administrative expiry UI cleanup and private asset protection",
     "Reconciled non-sensitive preview Wrangler configuration in source; native asset activation still pending",
     "Explicitly authorized two additional exact verified Gmail Preview identities configured in runtime only, owner identity binding protected",
-    "Actual Preview D1 evidence of two new verified Google registrations and one separate non-owner pending instructor application"
+    "Actual Preview D1 evidence of two new verified Google registrations and one separate non-owner pending instructor application",
+    "Control UI asynchronous license issuance and recoverable errors repair, reference search, countdown, explicit permanent license option, Studio application refresh; CI and Preview deployment verified"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -69,20 +70,20 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46317972909,
+    "run_id": 46322210208,
     "status": "success",
-    "passed": 35,
+    "passed": 36,
     "failed": 0,
     "skipped": 0,
-    "job_id": 141519200701
+    "job_id": 141532684129
   },
   "live_smoke": {
-    "version": "0.6.7-controlled-preview-identities",
-    "pages": "Account page content extracted",
+    "version": "0.6.8-control-repair",
+    "pages": "Control and Studio content extracted",
     "control_staff": 403,
     "staff_status": 401,
     "control_access": 401,
-    "authenticated_e2e": "partial: actual verified registrations and non-owner submission observed in D1; review/license and direct browser trace pending",
+    "authenticated_e2e": "partial actual registration; new UI authenticated retest pending",
     "control_overview": 401,
     "admin_mfa_status": 401,
     "service_status": 401,
@@ -92,7 +93,7 @@
     "course_review_anonymous": 401,
     "codes_status_anonymous": 401,
     "control_codes_anonymous": 401,
-    "health": "configured; exact 0.6.7 returned",
+    "health": "configured; exact 0.6.8 returned",
     "codes_js_http": 200,
     "studio_overview_anonymous": 401,
     "source_limitation": "date-only acquisition; not browser trace",
@@ -104,7 +105,8 @@
     "control_js_http": 200,
     "policy_anonymous": 401,
     "policy_history_anonymous": 401,
-    "me_anonymous": 401
+    "me_anonymous": 401,
+    "control_application_reference_anonymous": 401
   },
   "data": {
     "users": 3,
@@ -162,7 +164,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Match new non-owner application reference in teacher's Studio; owner personally completes MFA and requests information, teacher revises, owner approves and issues finite test license through normal UI; verify D1 audit. Then remaining acceptance, independent review, cloud concurrency, native assets and Stream. Pay deferred.",
+  "next_task": "Owner performs MFA and exact reference search, requests info from non-owner applicant, applicant replies, owner approves matching revision and issues finite test license through normal UI. If user sees errors, capture non-secret exact error or screenshot. Remaining acceptance, independent review, cloud concurrency, native assets and Stream; Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -349,7 +351,7 @@
     "db_read_only": true
   },
   "control_ui_repair_candidate": {
-    "status": "ci_pending_not_deployed",
+    "status": "ci_passed_preview_deployed_real_browser_retest_pending",
     "version": "0.6.8",
     "findings": [
       "async event.currentTarget reset after successful license issue",
@@ -358,6 +360,9 @@
       "blank duration interpreted as permanent",
       "unclear application refresh and API error feedback"
     ],
-    "schema_changes": false
+    "schema_changes": false,
+    "browser_test": "VM mock DOM and Worker route integration; not a real browser",
+    "previous_version": "97aefd29-8aee-43c2-8929-f058a12a44cd",
+    "reported_issue_exact_cause": "not established; specific screen/error not provided"
   }
 }
