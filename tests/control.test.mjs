@@ -458,3 +458,38 @@ test('Actual reported scenario regression: owner with student role cannot consum
  assert.equal((await call('/api/studio/overview',st)).status,403);
  assert.equal(f.run('query',"SELECT count(*) n FROM user_roles WHERE role_code='owner'").results[0].n,1);
  }finally{f.close()}});
+
+test('Licensed Studio lifecycle via full Worker: draft creation, review freeze, student isolation and revocation',async()=>{const f=await fixture();try{
+ Object.assign(f.env,{AUTH_ENABLED:'true',PREVIEW_MODE:'true',PREVIEW_TEST_EMAIL:'tester@gmail.com',GOOGLE_CLIENT_ID:'synthetic',GOOGLE_CLIENT_SECRET:'synthetic',CODES_ENABLED:'true',ADMIN_MFA_ENABLED:'true',REGISTRATION_ENABLED:'false',OWNER_BOOTSTRAP_ENABLED:'false'});
+ const tt='b'.repeat(43),st='c'.repeat(43);
+ f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner'),('admin','student')");
+ for(const [u,t] of [['student',tt],['other',st]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(t),u,now-1,now+3600]);
+ f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['studio-lifecycle-mfa',await hash(token),now,now+300]);
+ f.run('query',"INSERT INTO disciplines(id,slug,name_ar,name_en) VALUES ('qa-studio','qa-studio','اختبار','Synthetic QA')");
+ async function call(path,session,b){const headers={'CF-Connecting-IP':'192.0.2.1',Origin:origin,Cookie:'__Host-pharmosia_session='+session,...(b===undefined?{}:{'Content-Type':'application/json'})};const r=await worker.fetch(new Request(origin+path,{method:b===undefined?'GET':'POST',headers,body:b===undefined?undefined:JSON.stringify(b)}),f.env);assert.equal(r.headers.get('Cache-Control'),'no-store');return {status:r.status,data:await r.json()};}
+ const app=(await call('/api/studio/application',tt)).data.application;
+ assert.equal((await call('/api/control/decision',token,{target_type:'instructor',target_id:'student',action:'approve',expected_revision:app.revision,reason:'Synthetic lifecycle approval'})).status,201);
+ assert.equal((await call('/api/studio/academy',tt,{name:'Synthetic academy'})).status,403);
+ const issue=await call('/api/control/codes/issue',token,{recipient_id:'student',duration_days:365,reason:'Synthetic lifecycle license'});assert.equal(issue.status,201);
+ assert.equal((await call('/api/codes/redeem',tt,{code:issue.data.code})).status,201);
+ const academy=await call('/api/studio/academy',tt,{name:'Synthetic academy',owner_id:'other'});assert.equal(academy.status,201);
+ const a=academy.data.id;assert.equal(f.run('query','SELECT owner_id,status FROM academies WHERE id=?',[a]).results[0].owner_id,'student');
+ const course={academy_id:a,discipline_id:'qa-studio',title:'Synthetic course',description:'Synthetic QA only',price_iqd:0,status:'published'};
+ const created=await call('/api/studio/course',tt,course);assert.equal(created.status,201);assert.equal(created.data.status,'draft');const id=created.data.id;
+ const section=await call('/api/studio/section',tt,{course_id:id,title:'Synthetic section'});assert.equal(section.status,201);
+ const lesson=await call('/api/studio/lesson',tt,{section_id:section.data.id,title:'Synthetic lesson',kind:'video',preview:true});assert.equal(lesson.status,201);
+ assert.equal((await call('/api/learn/course?id='+id,st)).status,404);
+ assert.ok(!(await call('/api/learn/catalog',st)).data.courses.some(x=>x.id===id));
+ assert.equal((await call('/api/studio/course?id='+id,st)).status,403);
+ assert.equal((await call('/api/studio/course/submit',tt,{course_id:id})).status,400);
+ assert.equal((await call('/api/studio/course/submit',tt,{course_id:id,rights_confirmed:true})).status,200);
+ const detail=await call('/api/studio/course?id='+id,tt);assert.equal(detail.status,200);assert.equal(detail.data.course.status,'review');assert.equal(detail.data.lessons.length,1);
+ assert.equal((await call('/api/studio/course/update',tt,{...course,course_id:id})).status,404);
+ assert.equal((await call('/api/learn/course?id='+id,st)).status,404);
+ assert.equal((await call('/api/control/codes/cancel',token,{code_id:issue.data.id,reason:'Synthetic lifecycle revocation'})).status,201);
+ assert.equal((await call('/api/studio/overview',tt)).status,403);
+ assert.equal((await call('/api/studio/academy',tt,{name:'Forbidden after revocation'})).status,403);
+ assert.equal(f.run('query','SELECT status FROM courses WHERE id=?',[id]).results[0].status,'review');
+ assert.equal(f.run('query','SELECT count(*) n FROM enrollment_grants').results[0].n,0);
+ assert.equal(f.run('query',"SELECT count(*) n FROM user_roles WHERE role_code='owner'").results[0].n,1);
+ }finally{f.close()}});
