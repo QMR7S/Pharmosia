@@ -1,5 +1,5 @@
 import {activeLicense,licensePredicate} from './codes.mjs';
-import {allowed,sameOrigin} from './security.mjs';
+import {allowed,sameOrigin,cookie,tokenFormat,hash} from './security.mjs';
 const q=(db,sql,...params)=>db.prepare(sql).bind(...params);
 const idOk=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const str=(x,min,max)=>typeof x==='string'&&x.trim().length>=min&&x.trim().length<=max;
@@ -18,12 +18,25 @@ export async function studio(req,env,p,json){
  if(!get&&method!=='POST')return json({error:'method'},405);
  if(!get){if(!sameOrigin(req,env.PUBLIC_ORIGIN))return json({error:'request_origin_rejected'},403);const ip=req.headers.get('CF-Connecting-IP');if(!ip)return json({error:'client_ip_unavailable'},403);if(!(await env.AUTH_RATE_LIMIT.limit({key:'studio:'+ip})).success)return json({error:'rate_limited'},429)}
  const invalid=()=>json({error:'invalid_input'},400),blocked=()=>json({error:'not_found_or_not_editable'},404);
- if(path==='/api/studio/application'){
+ if(path==='/api/studio/application'||path==='/api/studio/application/respond'){
   if(!allowed(p,['student','instructor']))return json({error:'forbidden'},403);
-  if(get){const row=await q(db,'SELECT specialization,institution,bio,status,submitted_at FROM instructor_applications WHERE user_id=?',uid).first();return json({application:row||null})}
+  if(get&&path==='/api/studio/application'){
+   const row=await q(db,"SELECT a.specialization,a.institution,a.bio,a.status,a.submitted_at,a.reviewed_at,m.reference,m.revision,m.action_required,m.public_message,ip.verification_status AS profile_status,CASE WHEN ip.verification_status='suspended' THEN 'suspended' WHEN ip.verification_status='approved' AND EXISTS(SELECT 1 FROM user_roles r WHERE r.user_id=a.user_id AND r.role_code='instructor') THEN CASE WHEN EXISTS(SELECT 1 FROM instructor_licenses l WHERE l.user_id=a.user_id AND l.revoked_at IS NULL AND l.starts_at<=unixepoch() AND (l.ends_at IS NULL OR l.ends_at>unixepoch())) THEN 'licensed' WHEN EXISTS(SELECT 1 FROM instructor_licenses l WHERE l.user_id=a.user_id AND l.revoked_at IS NULL AND l.ends_at<=unixepoch()) THEN 'expired' WHEN EXISTS(SELECT 1 FROM instructor_licenses l WHERE l.user_id=a.user_id AND l.revoked_at IS NOT NULL) THEN 'revoked' ELSE 'approved_unlicensed' END ELSE 'not_approved' END AS license_state FROM instructor_applications a JOIN instructor_application_state m ON m.user_id=a.user_id LEFT JOIN instructor_profiles ip ON ip.user_id=a.user_id WHERE a.user_id=?",uid).first();
+   return json({application:row||null,support_email:'supportpharmosia@gmail.com'});
+  }
+  if(get)return json({error:'method'},405);
   const b=await body(req);if(!str(b?.specialization,2,150)||!str(b.institution,2,150)||!str(b.bio,10,2000))return invalid();
+  if(path==='/api/studio/application/respond'){
+   if(!Number.isSafeInteger(b.expected_revision)||b.expected_revision<1)return invalid();
+   const token=cookie(req,'__Host-pharmosia_session');if(!tokenFormat(token))return json({error:'unauthenticated'},401);
+   const id=crypto.randomUUID();
+   try{await q(db,"INSERT INTO instructor_application_events(id,user_id,actor_id,action,expected_revision,session_hash,specialization,institution,bio) VALUES (?,?,?,'submit_revision',?,?,?,?,?)",id,uid,uid,b.expected_revision,await hash(token),b.specialization.trim(),b.institution.trim(),b.bio.trim()).run();}
+   catch(e){if(/application_workflow_denied/.test(String(e)))return json({error:'application_revision_denied'},409);throw e}
+   return json({status:'pending',revision:b.expected_revision+1,reference:(await q(db,'SELECT reference FROM instructor_application_state WHERE user_id=?',uid).first())?.reference},201);
+  }
   const r=await q(db,"INSERT OR IGNORE INTO instructor_applications(user_id,specialization,institution,bio) SELECT id,?,?,? FROM users WHERE id=? AND status='active' AND NOT EXISTS(SELECT 1 FROM instructor_profiles WHERE user_id=? AND verification_status IN ('approved','suspended'))",b.specialization.trim(),b.institution.trim(),b.bio.trim(),uid,uid).run();
-  return r.meta?.changes?json({status:'pending'},201):json({error:'application_exists_or_ineligible'},409);
+  if(!r.meta?.changes)return json({error:'application_exists_or_ineligible'},409);
+  const meta=await q(db,'SELECT reference,revision FROM instructor_application_state WHERE user_id=?',uid).first();return json({status:'pending',...meta},201);
  }
  if(!allowed(p,['instructor']))return json({error:'instructor_required'},403);
  const verified=await q(db,"SELECT user_id FROM instructor_profiles WHERE user_id=? AND verification_status='approved'",uid).first();if(!verified)return json({error:'instructor_not_approved'},403);

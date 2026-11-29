@@ -239,5 +239,17 @@
       "read-only policy",
       "copy-once and cancellation UI"
     ]
+  },
+  "application_workflow_candidate": {
+    "status": "ci_pending_not_deployed",
+    "migration": "0015_application_workflow.sql",
+    "features": [
+      "stable reference",
+      "revision-safe review",
+      "separate applicant feedback",
+      "request information",
+      "explicit reapplication authorization",
+      "immutable revision history"
+    ]
   }
 }

@@ -25,7 +25,7 @@ con.commit()`;
 async function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'control-')),file=join(dir,'db.sqlite');
  function run(kind,sql,params=[]){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,kind,sql,params}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
- for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql','0013_access_codes.sql','0014_code_renewals.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql','0013_access_codes.sql','0014_code_renewals.sql','0015_application_workflow.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
  run('script',`INSERT INTO users(id,display_name,status) VALUES ('admin','Admin','active'),('student','Student','active'),('other','Other','active'),('support','Support','active');
  INSERT INTO user_roles(user_id,role_code) VALUES ('admin','admin'),('student','student'),('other','student'),('support','support');
  INSERT INTO instructor_applications(user_id,specialization,institution,bio) VALUES ('student','Medicine','University','Synthetic test biography'),('other','Science','University','Synthetic test biography');
@@ -33,7 +33,7 @@ async function fixture(){
  const db={prepare(sql){return{bind(...params){return{all:async()=>run('query',sql,params),first:async()=>run('query',sql,params).results[0]||null,run:async()=>run('query',sql,params)}}}}};
  const env={DB:db,CONTROL_ENABLED:'true',PUBLIC_ORIGIN:origin,AUTH_RATE_LIMIT:{limit:async()=>({success:true})}};
  const admin={id:'admin',status:'active',roles:['admin']};
- async function call(path,p=admin,method='GET',b,reqOrigin=origin){const headers={Origin:reqOrigin,'CF-Connecting-IP':'192.0.2.1',Cookie:'__Host-pharmosia_session='+token};if(b!==undefined)headers['Content-Type']='application/json';const req=new Request(origin+'/api/control/'+path,{method,headers,body:b===undefined?undefined:JSON.stringify(b)});const res=await control(req,env,p,(x,status=200)=>Response.json(x,{status}));return {status:res.status,data:await res.json()};}
+ async function call(path,p=admin,method='GET',b,reqOrigin=origin){if(path==='decision'&&b?.target_type==='instructor'&&['approve','reject','request_info','allow_reapply'].includes(b.action)&&!Object.hasOwn(b,'expected_revision'))b={...b,expected_revision:run('query','SELECT revision FROM instructor_application_state WHERE user_id=?',[b.target_id]).results[0]?.revision??1};const headers={Origin:reqOrigin,'CF-Connecting-IP':'192.0.2.1',Cookie:'__Host-pharmosia_session='+token};if(b!==undefined)headers['Content-Type']='application/json';const req=new Request(origin+'/api/control/'+path,{method,headers,body:b===undefined?undefined:JSON.stringify(b)});const res=await control(req,env,p,(x,status=200)=>Response.json(x,{status}));return {status:res.status,data:await res.json()};}
  return {run,call,env,admin,close:()=>rmSync(dir,{recursive:true,force:true})};
 }
 test('Control fails closed, MFA binds to active session, role and Origin',async()=>{const f=await fixture();try{
@@ -288,4 +288,41 @@ test('One-time activation codes are account-bound, scope-bound, audited and sepa
  assert.equal((await call(teacher,tt,'issue',b)).status,403);
  f.run('query',"UPDATE instructor_profiles SET verification_status='suspended' WHERE user_id='student'");
  assert.equal((await call(teacher,tt,'list')).status,403);
+ }finally{f.close()}});
+
+test('Application reference, revision-safe review, applicant-scoped feedback and controlled reapplication',async()=>{const f=await fixture();try{
+ const stu={id:'student',status:'active',roles:['student']},oth={id:'other',status:'active',roles:['student']},st='b'.repeat(43),ot='c'.repeat(43);
+ for(const [u,t] of [[stu,st],[oth,ot]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(t),u.id,now-1,now+3600]);
+ async function app(p,tk,path='application',b,requestOrigin=origin){const req=new Request(origin+'/api/studio/'+path,{method:b===undefined?'GET':'POST',headers:{Origin:requestOrigin,'CF-Connecting-IP':'192.0.2.1',Cookie:'__Host-pharmosia_session='+tk,...(b===undefined?{}:{'Content-Type':'application/json'})},body:b===undefined?undefined:JSON.stringify(b)});const r=await studio(req,f.env,p,(x,status=200)=>Response.json(x,{status}));return {status:r.status,data:await r.json()}}
+ const a=(await app(stu,st)).data.application,other=(await app(oth,ot)).data.application;assert.match(a.reference,/^PHM-[A-F0-9]{20}$/);assert.notEqual(a.reference,other.reference);assert.equal(a.revision,1);assert.equal(a.license_state,'not_approved');
+ const cmd={target_type:'instructor',target_id:'student',action:'request_info',reason:'Internal review note not for applicant',applicant_message:'Please clarify teaching experience',expected_revision:1};
+ assert.equal((await f.call('decision',f.admin,'POST',cmd)).status,403);
+ f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['mfa',await hash(token),now,now+300]);
+ assert.equal((await f.call('decision',f.admin,'POST',{...cmd,applicant_message:null})).status,400);
+ assert.equal((await f.call('decision',f.admin,'POST',cmd)).status,201);
+ assert.equal((await f.call('decision',f.admin,'POST',cmd)).status,409);
+ const pending=(await app(stu,st)).data.application;assert.equal(pending.action_required,'info');assert.equal(pending.public_message,cmd.applicant_message);assert.ok(!JSON.stringify(pending).includes(cmd.reason));assert.equal((await app(oth,ot)).data.application.public_message,null);
+ assert.equal((await f.call('decision',f.admin,'POST',{...cmd,action:'approve'})).status,409);
+ const revision={expected_revision:1,specialization:'Clinical medicine',institution:'University',bio:'Updated professional teaching biography'};
+ assert.equal((await app(oth,st,'application/respond',revision)).status,409);
+ assert.equal((await app(stu,st,'application/respond',revision,'https://evil.test')).status,403);
+ assert.equal((await app(stu,st,'application/respond',revision)).status,201);
+ assert.equal((await app(stu,st,'application/respond',revision)).status,409);
+ const revised=(await app(stu,st)).data.application;assert.equal(revised.reference,a.reference);assert.equal(revised.revision,2);assert.equal(revised.action_required,'none');assert.equal(revised.specialization,revision.specialization);
+ assert.equal(f.run('query',"SELECT specialization FROM instructor_application_revisions WHERE user_id='student' AND revision=1").results[0].specialization,'Medicine');
+ assert.equal((await f.call('decision',f.admin,'POST',{...cmd,action:'reject'})).status,409);
+ const reject={...cmd,action:'reject',expected_revision:2,applicant_message:'Please provide further professional experience'};
+ assert.equal((await f.call('decision',f.admin,'POST',reject)).status,201);
+ assert.equal((await app(stu,st)).data.application.public_message,reject.applicant_message);
+ assert.equal((await app(stu,st,'application/respond',{...revision,expected_revision:2})).status,409);
+ assert.equal((await f.call('decision',f.admin,'POST',{...reject,action:'allow_reapply',applicant_message:'You may submit updated information'})).status,201);
+ assert.equal((await app(stu,st,'application/respond',{...revision,expected_revision:2})).status,201);
+ const final=(await app(stu,st)).data.application;assert.equal(final.revision,3);assert.equal(final.status,'pending');assert.equal(final.reference,a.reference);
+ assert.equal((await f.call('decision',f.admin,'POST',{...cmd,action:'approve',expected_revision:null})).status,400);
+ assert.equal((await f.call('decision',f.admin,'POST',{...cmd,action:'approve',expected_revision:3,applicant_message:'Application approved'})).status,201);
+ assert.equal((await app(stu,st)).data.application.license_state,'approved_unlicensed');
+ assert.throws(()=>f.run('query',"DELETE FROM instructor_application_events"),/application_audit_immutable/);
+ assert.throws(()=>f.run('query',"DELETE FROM instructor_application_revisions"),/application_audit_immutable/);
+ assert.equal(f.run('query',"SELECT count(*) n FROM instructor_licenses").results[0].n,0);
+ assert.equal((await f.call('decision',f.admin,'POST',{...cmd,target_id:'admin'})).status,409);
  }finally{f.close()}});

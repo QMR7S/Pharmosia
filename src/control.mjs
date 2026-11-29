@@ -52,7 +52,7 @@ export async function control(req,env,p,json){
  const page=Number(url.searchParams.get('page')||'0');
  if(!Number.isInteger(page)||page<0||page>1000)return json({error:'invalid_page'},400);
  const listing={
- '/api/control/applications':"SELECT a.user_id,u.display_name,a.specialization,a.institution,a.bio,a.status,a.submitted_at FROM instructor_applications a JOIN users u ON u.id=a.user_id ORDER BY a.submitted_at DESC,a.user_id",
+ '/api/control/applications':"SELECT a.user_id,u.display_name,a.specialization,a.institution,a.bio,a.status,a.submitted_at,a.reviewed_at,m.reference,m.revision,m.action_required,m.public_message FROM instructor_applications a JOIN instructor_application_state m ON m.user_id=a.user_id JOIN users u ON u.id=a.user_id ORDER BY a.submitted_at DESC,a.user_id",
  '/api/control/instructors':"SELECT p.user_id,u.display_name,p.institution,p.verification_status FROM instructor_profiles p JOIN users u ON u.id=p.user_id ORDER BY p.user_id",
  '/api/control/courses':"SELECT c.id,c.title,c.status,c.price_iqd,a.name AS academy,(SELECT count(*) FROM lessons l WHERE l.course_id=c.id) AS lessons FROM courses c JOIN academies a ON a.id=c.academy_id ORDER BY c.created_at DESC,c.id",
  '/api/control/audit':"SELECT id,actor_id,target_type,target_id,action,previous_status,next_status,reason,created_at FROM control_decisions ORDER BY created_at DESC,id"
@@ -69,10 +69,19 @@ export async function control(req,env,p,json){
  const parts=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>4096){await reader.cancel();return json({error:'invalid_input'},400)}parts.push(value)}
  const data=new Uint8Array(size);let offset=0;for(const part of parts){data.set(part,offset);offset+=part.length}b=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data));}catch{return json({error:'invalid_input'},400)}
  if(!b||typeof b!=='object'||Array.isArray(b)||typeof b.target_type!=='string'||typeof b.action!=='string'||!idOk(b.target_id)||typeof b.reason!=='string'||b.reason.trim().length<3||b.reason.trim().length>500)return json({error:'invalid_input'},400);
- const next=transition(b.target_type,b.action);if(!next)return json({error:'transition_unavailable'},409);
+ const appDecision=b.target_type==='instructor'&&['approve','reject','request_info','allow_reapply'].includes(b.action);
+ const message=b.applicant_message==null||b.applicant_message===''?null:typeof b.applicant_message==='string'?b.applicant_message.trim():false;
+ if(appDecision&&(!Number.isSafeInteger(b.expected_revision)||b.expected_revision<1||message===false||(message!==null&&(message.length<3||message.length>500))))return json({error:'invalid_application_revision'},400);
  const id=crypto.randomUUID();
- try{await q(db,"INSERT INTO control_decisions(id,actor_id,mfa_id,target_type,target_id,action,previous_status,next_status,reason) VALUES (?,?,?,?,?,?,?,?,?)",id,p.id,mfa.id,b.target_type,b.target_id,b.action,...next,b.reason.trim()).run();}
- catch(e){if(/control_(actor|target|transition)_denied/.test(String(e)))return json({error:'decision_denied'},409);throw e;}
+ if(b.target_type==='instructor'&&['request_info','allow_reapply'].includes(b.action)){
+  if(!message)return json({error:'applicant_message_required'},400);
+  try{await q(db,"INSERT INTO instructor_application_events(id,user_id,actor_id,action,expected_revision,session_hash,mfa_id,reason,public_message) VALUES (?,?,?,?,?,?,?,?,?)",id,b.target_id,p.id,b.action,b.expected_revision,await hash(token),mfa.id,b.reason.trim(),message).run();}
+  catch(e){if(/application_workflow_denied/.test(String(e)))return json({error:'decision_denied'},409);throw e}
+  return json({reference:id,status:b.action==='request_info'?'needs_info':'reapply_allowed'},201);
+ }
+ const next=transition(b.target_type,b.action);if(!next)return json({error:'transition_unavailable'},409);
+ try{await q(db,"INSERT INTO control_decisions(id,actor_id,mfa_id,target_type,target_id,action,previous_status,next_status,reason,application_revision,applicant_message) VALUES (?,?,?,?,?,?,?,?,?,?,?)",id,p.id,mfa.id,b.target_type,b.target_id,b.action,...next,b.reason.trim(),appDecision?b.expected_revision:null,appDecision?message:null).run();}
+ catch(e){if(/control_(actor|target|transition)_denied|application_workflow_denied/.test(String(e)))return json({error:'decision_denied'},409);throw e;}
  return json({reference:id,status:next[1]},201);
  }
  return json({error:'not_found'},404);
