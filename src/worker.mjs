@@ -1,10 +1,10 @@
-import {epoch,randomToken,hash,cookie,sessionCookie,stateCookie,tokenFormat,sameOrigin,allowed,verifyGoogleToken} from './security.mjs';
+import {epoch,randomToken,hash,cookie,sessionCookie,stateCookie,tokenFormat,sameOrigin,allowed,verifyGoogleToken,previewAllowed} from './security.mjs';
 const SESSION=12*3600, ATTEMPT=300;
 const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"};
 const json=(value,status=200,extra={})=>new Response(JSON.stringify(value),{status,headers:{...headers,...extra}});
 function redirect(location,cookies=[]){const h=new Headers({...headers,Location:location});for(const c of cookies)h.append('Set-Cookie',c);return new Response(null,{status:303,headers:h})}
 const query=(db,sql,...params)=>db.prepare(sql).bind(...params);
-const authReady=env=>env.AUTH_ENABLED==='true'&&!!env.DB&&!!env.GOOGLE_CLIENT_ID&&!!env.GOOGLE_CLIENT_SECRET&&!!env.PUBLIC_ORIGIN;
+const authReady=env=>env.AUTH_ENABLED==='true'&&!!env.DB&&!!env.GOOGLE_CLIENT_ID&&!!env.GOOGLE_CLIENT_SECRET&&!!env.PUBLIC_ORIGIN&&!!env.AUTH_RATE_LIMIT&&(env.PREVIEW_MODE!=='true'||!!env.PREVIEW_TEST_EMAIL);
 async function principal(req,db){
  const token=cookie(req,'__Host-pharmosia_session');if(!tokenFormat(token))return null;
  const rows=await query(db,'SELECT u.id,u.display_name,u.locale,u.status,r.role_code FROM sessions s JOIN users u ON u.id=s.user_id LEFT JOIN user_roles r ON r.user_id=u.id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? AND u.status=\'active\'',await hash(token),epoch()).all();
@@ -16,7 +16,7 @@ async function start(req,env){
  // Cap cleanup work and require edge rate limiting before production.
  await query(env.DB,'DELETE FROM oauth_attempts WHERE state_hash IN (SELECT state_hash FROM oauth_attempts WHERE expires_at<=? LIMIT 100)',now).run();
  await query(env.DB,'INSERT INTO oauth_attempts(state_hash,verifier,nonce,expires_at) VALUES (?,?,?,?)',await hash(state),verifier,nonce,now+ATTEMPT).run();
- const p=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:env.PUBLIC_ORIGIN+'/api/auth/google/callback',response_type:'code',scope:'openid profile',state,nonce,code_challenge:await hash(verifier),code_challenge_method:'S256',access_type:'online'});
+ const p=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:env.PUBLIC_ORIGIN+'/api/auth/google/callback',response_type:'code',scope:env.PREVIEW_MODE==='true'?'openid profile email':'openid profile',state,nonce,code_challenge:await hash(verifier),code_challenge_method:'S256',access_type:'online'});
  return redirect('https://accounts.google.com/o/oauth2/v2/auth?'+p,[stateCookie(state,ATTEMPT)]);
 }
 async function callback(req,env,url){
@@ -28,9 +28,10 @@ async function callback(req,env,url){
  const tokenRes=await fetch('https://oauth2.googleapis.com/token',{method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),body:new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,code,code_verifier:attempt.verifier,redirect_uri:env.PUBLIC_ORIGIN+'/api/auth/google/callback',grant_type:'authorization_code'})});
  if(!tokenRes.ok)throw Error('token exchange');const data=await tokenRes.json();
  const identity=await verifyGoogleToken(data.id_token,{clientId:env.GOOGLE_CLIENT_ID,nonce:attempt.nonce});
+ if(env.PREVIEW_MODE==='true'&&!previewAllowed(identity,env.PREVIEW_TEST_EMAIL))return redirect('/account/?error=closed',[stateCookie('',0)]);
  let user=await query(env.DB,"SELECT u.id,u.status FROM identities i JOIN users u ON u.id=i.user_id WHERE i.provider='google' AND i.provider_subject=? AND i.verified_at IS NOT NULL",identity.subject).first();
  if(!user){
-  if(env.REGISTRATION_ENABLED!=='true')return redirect('/account/?error=closed',[stateCookie('',0)]);
+  if(env.REGISTRATION_ENABLED!=='true'&&env.PREVIEW_MODE!=='true')return redirect('/account/?error=closed',[stateCookie('',0)]);
   const id=crypto.randomUUID();
   await env.DB.batch([query(env.DB,"INSERT INTO users(id,display_name,status) VALUES (?,?,'active')",id,identity.name||'Student'),query(env.DB,"INSERT INTO identities(id,user_id,provider,provider_subject,verified_at) VALUES (?,?,'google',?,CURRENT_TIMESTAMP)",crypto.randomUUID(),id,identity.subject),query(env.DB,"INSERT INTO user_roles(user_id,role_code) VALUES (?,'student')",id),query(env.DB,"INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,'register','user',?)",crypto.randomUUID(),id,id)]);
   user={id,status:'active'};
@@ -50,6 +51,8 @@ export default {async fetch(req,env){
  if(!authReady(env))return json({error:'authentication_unavailable'},503);
  if(url.origin!==env.PUBLIC_ORIGIN)return json({error:'origin'},403);
  try{
+  if(url.pathname.startsWith('/api/auth/')){const ip=req.headers.get('CF-Connecting-IP');if(!ip)return json({error:'origin'},403);const limit=await env.AUTH_RATE_LIMIT.limit({key:ip});if(!limit.success)return json({error:'rate_limited'},429,{'Retry-After':'60'});}
+  if(env.PREVIEW_MODE==='true'&&['/api/control/access','/api/studio/access'].includes(url.pathname))return json({error:'forbidden'},403);
   if(url.pathname==='/api/auth/google/start'&&req.method==='POST')return await start(req,env);
   if(url.pathname==='/api/auth/google/callback'&&req.method==='GET')return await callback(req,env,url);
   if(url.pathname==='/api/auth/logout'&&req.method==='POST'){
