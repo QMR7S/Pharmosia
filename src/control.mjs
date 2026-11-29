@@ -39,6 +39,14 @@ export async function control(req,env,p,json){
  const counts=await q(db,"SELECT (SELECT count(*) FROM users) AS users,(SELECT count(*) FROM instructor_applications WHERE status='pending') AS pending_applications,(SELECT count(*) FROM instructor_profiles WHERE verification_status='approved') AS approved_instructors,(SELECT count(*) FROM academies) AS academies,(SELECT count(*) FROM courses WHERE status='review') AS courses_in_review,(SELECT count(*) FROM courses WHERE status='published') AS published_courses,(SELECT count(*) FROM disciplines) AS disciplines,(SELECT count(*) FROM enrollment_grants WHERE revoked_at IS NULL AND starts_at<=? AND (ends_at IS NULL OR ends_at>?)) AS active_enrollments",now,now).first();
  return json({counts,commercial_publishing:false,payments:'not_available'});
  }
+ if(method==='GET'&&path==='/api/control/course-review'){
+ const id=url.searchParams.get('id');if(!idOk(id))return json({error:'invalid_course'},400);
+ const course=await q(db,"SELECT c.id,c.title,c.description,c.status,c.price_iqd,a.name AS academy,a.status AS academy_status,a.owner_id,u.display_name AS instructor,ip.verification_status,d.name_ar,d.name_en FROM courses c JOIN academies a ON a.id=c.academy_id JOIN users u ON u.id=a.owner_id LEFT JOIN instructor_profiles ip ON ip.user_id=u.id JOIN disciplines d ON d.id=c.discipline_id WHERE c.id=?",id).first();if(!course)return json({error:'not_found'},404);
+ const sections=await q(db,"SELECT id,title,position FROM sections WHERE course_id=? ORDER BY position LIMIT 100",id).all();
+ const lessons=await q(db,"SELECT l.id,l.section_id,l.title,l.position,l.kind,l.preview,(SELECT count(*) FROM assets a WHERE a.lesson_id=l.id AND a.status='ready' AND a.bytes>0) AS ready_asset_records,(SELECT count(*) FROM assets a WHERE a.lesson_id=l.id AND a.status='quarantined') AS quarantined_records FROM lessons l JOIN sections s ON s.id=l.section_id AND s.course_id=l.course_id WHERE l.course_id=? ORDER BY s.position,l.position LIMIT 500",id).all();
+ const declaration=await q(db,"SELECT policy_version,created_at FROM course_review_submissions WHERE course_id=? ORDER BY created_at DESC,id DESC LIMIT 1",id).first();
+ return json({course,sections:sections.results,lessons:lessons.results,declaration:declaration||null,rights_verified:false,delivery_verified:false,publication_allowed:false});
+ }
  const page=Number(url.searchParams.get('page')||'0');
  if(!Number.isInteger(page)||page<0||page>1000)return json({error:'invalid_page'},400);
  const listing={

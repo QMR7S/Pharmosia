@@ -23,7 +23,7 @@ con.commit()
 function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'learn-')),file=join(dir,'db.sqlite');
  function run(kind,sql,params=[]){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,kind,sql,params}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
- for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0012_course_review.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
  run('script',`INSERT INTO users(id,display_name,status) VALUES ('s1','Student 1','active'),('s2','Student 2','active'),('teacher','Teacher','active'),('reviewer','Reviewer','active');
  INSERT INTO instructor_profiles(user_id,verification_status,reviewed_by,reviewed_at) VALUES ('teacher','approved','reviewer',CURRENT_TIMESTAMP);
  INSERT INTO disciplines VALUES ('med','med','طب','Medicine');
@@ -62,17 +62,21 @@ test('Studio application, instructor authorization, tenant isolation, draft work
  r=await f.call('course','teacher2','POST',{...course,price_iqd:-1});assert.equal(r.status,400);
  r=await f.call('course','teacher2','POST',course);assert.equal(r.status,201);const c=r.data.id;assert.equal(r.data.status,'draft');
  r=await f.call('course?id='+c,'teacher');assert.equal(r.status,404);
- r=await f.call('course/submit','teacher2','POST',{course_id:c});assert.equal(r.status,404);
+ r=await f.call('course/submit','teacher2','POST',{course_id:c,rights_confirmed:true});assert.equal(r.status,404);
  r=await f.call('section','teacher','POST',{course_id:c,title:'Forbidden'});assert.equal(r.status,404);
  r=await f.call('section','teacher2','POST',{course_id:c,title:'Section'});assert.equal(r.status,201);const sec=r.data.id;
  r=await f.call('lesson','teacher','POST',{section_id:sec,title:'Forbidden',kind:'video',preview:false});assert.equal(r.status,404);
  r=await f.call('lesson','teacher2','POST',{section_id:sec,title:'Lesson',kind:'video',preview:true});assert.equal(r.status,201);
  r=await f.call('course/update','teacher2','POST',{...course,course_id:c,title:'Updated'});assert.equal(r.status,200);
- r=await f.call('course/submit','teacher2','POST',{course_id:c});assert.equal(r.status,200);
+ r=await f.call('course/submit','teacher2','POST',{course_id:c});assert.equal(r.status,400);
+ r=await f.call('course/submit','teacher','POST',{course_id:c,rights_confirmed:true});assert.equal(r.status,404);
+ r=await f.call('course/submit','teacher2','POST',{course_id:c,rights_confirmed:true});assert.equal(r.status,200);
+ assert.equal(f.run('query','SELECT count(*) n FROM course_review_submissions WHERE course_id=?',[c]).results[0].n,1);
+ assert.throws(()=>f.run('query','DELETE FROM course_review_submissions'),/course_submission_immutable/);
  r=await f.call('course?id='+c,'teacher2');assert.equal(r.data.course.status,'review');assert.equal(r.data.lessons.length,1);assert.equal(r.data.course.title,'Updated');
  r=await f.call('course/update','teacher2','POST',{...course,course_id:c});assert.equal(r.status,404);
  r=await f.call('lesson','teacher2','POST',{section_id:sec,title:'Late edit',kind:'video',preview:false});assert.equal(r.status,404);
- r=await f.call('course/submit','teacher2','POST',{course_id:c});assert.equal(r.status,404);
+ r=await f.call('course/submit','teacher2','POST',{course_id:c,rights_confirmed:true});assert.equal(r.status,404);
  f.run('query',"UPDATE instructor_profiles SET verification_status='suspended' WHERE user_id='teacher2'");
  r=await f.call('overview','teacher2');assert.equal(r.status,403);
  }finally{f.close()}});

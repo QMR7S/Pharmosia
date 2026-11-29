@@ -23,7 +23,7 @@ con.commit()`;
 async function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'control-')),file=join(dir,'db.sqlite');
  function run(kind,sql,params=[]){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,kind,sql,params}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
- for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
  run('script',`INSERT INTO users(id,display_name,status) VALUES ('admin','Admin','active'),('student','Student','active'),('other','Other','active'),('support','Support','active');
  INSERT INTO user_roles(user_id,role_code) VALUES ('admin','admin'),('student','student'),('other','student'),('support','support');
  INSERT INTO instructor_applications(user_id,specialization,institution,bio) VALUES ('student','Medicine','University','Synthetic test biography'),('other','Science','University','Synthetic test biography');
@@ -184,4 +184,21 @@ test('Owner catalog management, audit visibility and non-financial entitlement r
  assert.equal((await f.call('catalog-audit',owner)).data.items.length,3);
  assert.ok((await f.call('system-audit',owner)).data.items.some(x=>x.action==='entitlement_revoke'));
  assert.throws(()=>f.run('query','DELETE FROM catalog_decisions'),/catalog_audit_immutable/);
+ }finally{f.close()}});
+
+test('Course review detail requires MFA, shows metadata and never exposes private storage paths or publication approval',async()=>{const f=await fixture();try{
+ assert.equal((await f.call('course-review?id=course')).status,403);
+ f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['mfa',await hash(token),now,now+300]);
+ assert.equal((await f.call('decision',f.admin,'POST',{target_type:'instructor',target_id:'student',action:'approve',reason:'Synthetic review'})).status,201);
+ f.run('script',`INSERT INTO academies(id,owner_id,slug,name) VALUES ('academy','student','academy','Test academy');
+ INSERT INTO courses(id,academy_id,discipline_id,slug,title,description) VALUES ('course','academy','medicine','course','Test course','Synthetic description');
+ INSERT INTO sections(id,course_id,title,position) VALUES ('sec','course','Section',0);
+ INSERT INTO lessons(id,course_id,section_id,title,position,kind) VALUES ('lesson','course','sec','Lecture',0,'video');
+ INSERT INTO assets(id,lesson_id,object_key,media_type,bytes,status) VALUES ('asset','lesson','private/key','video/mp4',100,'ready');
+ INSERT INTO course_review_submissions(id,course_id,instructor_id,policy_version) VALUES ('submission','course','student','rights-v1');`);
+ const r=await f.call('course-review?id=course');assert.equal(r.status,200);assert.equal(r.data.course.status,'review');assert.equal(r.data.declaration.policy_version,'rights-v1');assert.equal(r.data.lessons[0].ready_asset_records,1);
+ assert.equal(r.data.rights_verified,false);assert.equal(r.data.delivery_verified,false);assert.equal(r.data.publication_allowed,false);assert.equal(JSON.stringify(r.data).includes('private/key'),false);
+ assert.equal((await f.call('course-review?id=missing')).status,404);
+ assert.equal((await f.call('course-review?id=course',{id:'student',status:'active',roles:['student']})).status,403);
+ assert.equal((await f.call('decision',f.admin,'POST',{target_type:'course',target_id:'course',action:'publish',reason:'Synthetic attempt'})).status,409);
  }finally{f.close()}});

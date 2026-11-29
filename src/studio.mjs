@@ -57,8 +57,8 @@ export async function studio(req,env,p,json){
  const r=await q(db,"INSERT INTO lessons(id,course_id,section_id,title,position,kind,preview) SELECT ?,c.id,s.id,?,COALESCE((SELECT max(position)+1 FROM lessons WHERE section_id=s.id),0),?,? FROM sections s JOIN courses c ON c.id=s.course_id JOIN academies a ON a.id=c.academy_id WHERE "+own+" AND s.id=? AND c.status='draft' AND (SELECT count(*) FROM lessons WHERE course_id=c.id)<500",id,b.title.trim(),b.kind,b.preview?1:0,uid,b.section_id).run();return r.meta?.changes?json({id},201):blocked();
  }
  if(!get&&path==='/api/studio/course/submit'){
- const b=await body(req);if(!idOk(b?.course_id))return invalid();
- const r=await q(db,"UPDATE courses SET status='review' WHERE id=? AND status='draft' AND length(trim(description))>0 AND EXISTS(SELECT 1 FROM lessons l WHERE l.course_id=courses.id) AND EXISTS(SELECT 1 FROM academies a WHERE a.id=courses.academy_id AND "+own+")",b.course_id,uid).run();return r.meta?.changes?json({status:'review'}):blocked();
+ const b=await body(req);if(!idOk(b?.course_id))return invalid();if(b.rights_confirmed!==true)return json({error:'rights_confirmation_required'},400);
+ const id=crypto.randomUUID();try{await q(db,"INSERT INTO course_review_submissions(id,course_id,instructor_id,policy_version) VALUES (?,?,?,'rights-v1')",id,b.course_id,uid).run();}catch(e){if(/course_submission_denied/.test(String(e)))return blocked();throw e}return json({status:'review',reference:id});
  }
  return json({error:'not_found'},404);
 }
