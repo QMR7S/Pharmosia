@@ -1,17 +1,17 @@
 {
   "project": "Pharmosia",
   "verified_at": "2026-11-29",
-  "deployed_preview_version": "0.6-gated",
+  "deployed_preview_version": "0.6-hardening-1",
   "development_target": "0.6",
-  "latest_verified_application_commit": "002570a1215135bfeceebfdcfef09296fcf44d2c",
+  "latest_verified_application_commit": "ebb369f6204e3c1b9d5899c68f46bbb08da4a9e9",
   "branch": "work/auth-v03",
   "pull_request": {
     "number": 1,
     "draft": true,
     "merged": false
   },
-  "preview_version_id": "4da7698a-2eb7-4438-89ed-37440d00e9fd",
-  "preview_deployment_id": "85335da7-f779-48f2-85d0-95f7320f0c3e",
+  "preview_version_id": "b1d2a06d-5895-4823-9067-83fb6fe855a7",
+  "preview_deployment_id": "3532e87e-b715-4115-adda-f16a102e2720",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
     "preview": "0001–0004 reconciled; 0005–0013 applied",
@@ -43,7 +43,9 @@
     "MFA-protected course review detail without storage keys",
     "Code-first instructor licenses and course access code engine",
     "Account-bound one-use redemption and owner license cancellation",
-    "Code entry and issuance functional preview"
+    "Code entry and issuance functional preview",
+    "Fail-closed Studio license checks independent of code switches",
+    "Independent issuance/redemption/cancellation switches deployed in isolated preview"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -57,19 +59,20 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46290092223,
+    "run_id": 46292897625,
     "status": "success",
     "passed": 29,
     "failed": 0,
-    "skipped": 0
+    "skipped": 0,
+    "job_id": 141440277396
   },
   "live_smoke": {
-    "version": "0.6",
-    "pages": "account, learn, studio, control, MFA and support reachable",
+    "version": "0.6-hardening-1",
+    "pages": "account, learn, studio, control, MFA and support content extracted",
     "control_staff": 403,
     "staff_status": 401,
     "control_access": 401,
-    "authenticated_e2e": "owner enrollment/step-up verified previously; code browser and actual instructor/student redemption pending",
+    "authenticated_e2e": "pending; no new authenticated browser tests",
     "control_overview": 401,
     "admin_mfa_status": 401,
     "service_status": 401,
@@ -78,7 +81,11 @@
     "learn_disciplines_anonymous": 401,
     "course_review_anonymous": 401,
     "codes_status_anonymous": 401,
-    "control_codes_anonymous": 401
+    "control_codes_anonymous": 401,
+    "health": "configured",
+    "codes_js_http": 200,
+    "studio_overview_anonymous": 401,
+    "source_limitation": "external extraction dated 2026-11-29 only; no JS execution or trace to commit"
   },
   "data": {
     "users": 1,
@@ -117,9 +124,11 @@
   "known_issues": [
     "Native preview ASSETS binding missing after content-only update; verified exact fallback",
     "Production ledger absent",
-    "TOTP not phishing-resistant"
+    "TOTP not phishing-resistant",
+    "Wrangler configuration drift from live preview",
+    "Renewal overlap still rejected"
   ],
-  "next_task": "Verify hardening candidate CI; resolve runtime configuration drift and deploy only to preview after checks; then renewal engine and authenticated QA.",
+  "next_task": "Build safe renewal engine with revocation policy and isolated regression, then instructor/owner code management and application workflow. Actual browser E2E and D1 concurrency remain mandatory; then Stream; no merchant approval dependency.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -159,22 +168,29 @@
     "daily_course_codes_cap": 200,
     "commercial_publication": false,
     "remaining": [
-      "fail-closed independent license enforcement",
       "renewal extensions",
       "instructor list/cancel UI",
       "actual authenticated QA and concurrency",
       "pricing/legal/refunds",
       "private content delivery"
-    ]
+    ],
+    "operations": {
+      "issue": true,
+      "redeem": true,
+      "cancel": true,
+      "license_enforcement": "unconditional",
+      "legacy_flag": "issue/redeem fallback only"
+    }
   },
   "hardening_candidate": {
-    "status": "code_candidate_ci_pending_not_deployed",
+    "status": "ci_passed_preview_deployed_smoke_partial_authenticated_e2e_pending",
     "changes": [
       "unconditional Studio license checks",
       "independent issuance and redemption switches with legacy fallback",
       "independent cancellation default enabled",
       "regression test expansion"
     ],
-    "baseline_reverified": true
+    "baseline_reverified": true,
+    "previous_version": "4da7698a-2eb7-4438-89ed-37440d00e9fd"
   }
 }
