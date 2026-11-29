@@ -1,3 +1,4 @@
+import {previewControlAsset} from './preview-control-assets.mjs';
 import {adminMfa} from './admin-mfa.mjs';
 import {control} from './control.mjs';
 import {studio} from './studio.mjs';
@@ -63,8 +64,8 @@ async function callback(req,env,url){
 }
 export default {async fetch(req,env){
  const url=new URL(req.url);
- if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(req);
- if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.5',authentication:authReady(env)?'configured':'disabled'});
+ if(!url.pathname.startsWith('/api/')){if(env.PREVIEW_MODE==='true'){const asset=previewControlAsset(req);if(asset)return asset;}return env.ASSETS.fetch(req);}
+ if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.6',authentication:authReady(env)?'configured':'disabled'});
  if(!authReady(env))return json({error:'authentication_unavailable'},503);
  if(url.origin!==env.PUBLIC_ORIGIN)return json({error:'host_origin_rejected'},403);
  try{

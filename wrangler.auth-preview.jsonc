@@ -10,12 +10,16 @@
     ]
   },
   "vars": {
-    "AUTH_ENABLED": "false",
+    "AUTH_ENABLED": "true",
     "REGISTRATION_ENABLED": "false",
     "PREVIEW_MODE": "true",
-    "PUBLIC_ORIGIN": "https://pharmosia-auth-preview.mahmoudqmr7s.workers.dev"
+    "PUBLIC_ORIGIN": "https://pharmosia-auth-preview.mahmoudqmr7s.workers.dev",
+    "PREVIEW_TEST_EMAIL": "supportpharmosia@gmail.com",
+    "CONTROL_ENABLED": "false",
+    "ADMIN_MFA_ENABLED": "false",
+    "OWNER_BOOTSTRAP_ENABLED": "false"
   },
-  "workers_dev": false,
+  "workers_dev": true,
   "d1_databases": [
     {
       "binding": "DB",
@@ -33,5 +37,11 @@
         "period": 60
       }
     }
-  ]
+  ],
+  "secrets": {
+    "required": [
+      "GOOGLE_CLIENT_ID",
+      "GOOGLE_CLIENT_SECRET"
+    ]
+  }
 }
