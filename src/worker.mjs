@@ -1,0 +1,72 @@
+import {epoch,randomToken,hash,cookie,sessionCookie,stateCookie,tokenFormat,sameOrigin,allowed,verifyGoogleToken} from './security.mjs';
+const SESSION=12*3600, ATTEMPT=300;
+const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"};
+const json=(value,status=200,extra={})=>new Response(JSON.stringify(value),{status,headers:{...headers,...extra}});
+function redirect(location,cookies=[]){const h=new Headers({...headers,Location:location});for(const c of cookies)h.append('Set-Cookie',c);return new Response(null,{status:303,headers:h})}
+const query=(db,sql,...params)=>db.prepare(sql).bind(...params);
+const authReady=env=>env.AUTH_ENABLED==='true'&&!!env.DB&&!!env.GOOGLE_CLIENT_ID&&!!env.GOOGLE_CLIENT_SECRET&&!!env.PUBLIC_ORIGIN;
+async function principal(req,db){
+ const token=cookie(req,'__Host-pharmosia_session');if(!tokenFormat(token))return null;
+ const rows=await query(db,'SELECT u.id,u.display_name,u.locale,u.status,r.role_code FROM sessions s JOIN users u ON u.id=s.user_id LEFT JOIN user_roles r ON r.user_id=u.id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? AND u.status=\'active\'',await hash(token),epoch()).all();
+ if(!rows.results.length)return null;const p=rows.results[0];return {id:p.id,display_name:p.display_name,locale:p.locale,status:p.status,roles:rows.results.map(r=>r.role_code).filter(Boolean)};
+}
+async function start(req,env){
+ if(!sameOrigin(req,env.PUBLIC_ORIGIN))return json({error:'origin'},403);
+ const state=randomToken(),verifier=randomToken(),nonce=randomToken(),now=epoch();
+ // Cap cleanup work and require edge rate limiting before production.
+ await query(env.DB,'DELETE FROM oauth_attempts WHERE state_hash IN (SELECT state_hash FROM oauth_attempts WHERE expires_at<=? LIMIT 100)',now).run();
+ await query(env.DB,'INSERT INTO oauth_attempts(state_hash,verifier,nonce,expires_at) VALUES (?,?,?,?)',await hash(state),verifier,nonce,now+ATTEMPT).run();
+ const p=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:env.PUBLIC_ORIGIN+'/api/auth/google/callback',response_type:'code',scope:'openid profile',state,nonce,code_challenge:await hash(verifier),code_challenge_method:'S256',access_type:'online'});
+ return redirect('https://accounts.google.com/o/oauth2/v2/auth?'+p,[stateCookie(state,ATTEMPT)]);
+}
+async function callback(req,env,url){
+ const state=url.searchParams.get('state'),code=url.searchParams.get('code');
+ if(!tokenFormat(state)||state!==cookie(req,'__Host-pharmosia_oauth')||!code||code.length>4096||url.searchParams.has('error'))return redirect('/account/?error=login',[stateCookie('',0)]);
+ const attempt=await query(env.DB,'DELETE FROM oauth_attempts WHERE state_hash=? AND expires_at>? RETURNING verifier,nonce',await hash(state),epoch()).first();
+ if(!attempt)return redirect('/account/?error=login',[stateCookie('',0)]);
+ try{
+ const tokenRes=await fetch('https://oauth2.googleapis.com/token',{method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),body:new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,code,code_verifier:attempt.verifier,redirect_uri:env.PUBLIC_ORIGIN+'/api/auth/google/callback',grant_type:'authorization_code'})});
+ if(!tokenRes.ok)throw Error('token exchange');const data=await tokenRes.json();
+ const identity=await verifyGoogleToken(data.id_token,{clientId:env.GOOGLE_CLIENT_ID,nonce:attempt.nonce});
+ let user=await query(env.DB,"SELECT u.id,u.status FROM identities i JOIN users u ON u.id=i.user_id WHERE i.provider='google' AND i.provider_subject=? AND i.verified_at IS NOT NULL",identity.subject).first();
+ if(!user){
+  if(env.REGISTRATION_ENABLED!=='true')return redirect('/account/?error=closed',[stateCookie('',0)]);
+  const id=crypto.randomUUID();
+  await env.DB.batch([query(env.DB,"INSERT INTO users(id,display_name,status) VALUES (?,?,'active')",id,identity.name||'Student'),query(env.DB,"INSERT INTO identities(id,user_id,provider,provider_subject,verified_at) VALUES (?,?,'google',?,CURRENT_TIMESTAMP)",crypto.randomUUID(),id,identity.subject),query(env.DB,"INSERT INTO user_roles(user_id,role_code) VALUES (?,'student')",id),query(env.DB,"INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,'register','user',?)",crypto.randomUUID(),id,id)]);
+  user={id,status:'active'};
+ }
+ if(user.status!=='active')return redirect('/account/?error=login',[stateCookie('',0)]);
+ const token=randomToken(),now=epoch();const old=cookie(req,'__Host-pharmosia_session');
+ const statements=[query(env.DB,'INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',await hash(token),user.id,now,now+SESSION)];
+ if(tokenFormat(old))statements.push(query(env.DB,'UPDATE sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL',now,await hash(old)));
+ await env.DB.batch(statements);
+ return redirect('/account/',[stateCookie('',0),sessionCookie(token,SESSION)]);
+ }catch{return redirect('/account/?error=login',[stateCookie('',0)])}
+}
+export default {async fetch(req,env){
+ const url=new URL(req.url);
+ if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(req);
+ if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.3',authentication:authReady(env)?'configured':'disabled'});
+ if(!authReady(env))return json({error:'authentication_unavailable'},503);
+ if(url.origin!==env.PUBLIC_ORIGIN)return json({error:'origin'},403);
+ try{
+  if(url.pathname==='/api/auth/google/start'&&req.method==='POST')return await start(req,env);
+  if(url.pathname==='/api/auth/google/callback'&&req.method==='GET')return await callback(req,env,url);
+  if(url.pathname==='/api/auth/logout'&&req.method==='POST'){
+   if(!sameOrigin(req,env.PUBLIC_ORIGIN))return json({error:'origin'},403);
+   const token=cookie(req,'__Host-pharmosia_session');if(tokenFormat(token))await query(env.DB,'UPDATE sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL',epoch(),await hash(token)).run();
+   return redirect('/account/',[sessionCookie('',0)]);
+  }
+  if(['/api/me','/api/studio/access','/api/control/access'].includes(url.pathname)&&req.method==='GET'){
+   const p=await principal(req,env.DB);if(!p)return json({error:'unauthenticated'},401);
+   if(url.pathname==='/api/control/access'&&!allowed(p,['admin','owner']))return json({error:'forbidden'},403);
+   if(url.pathname==='/api/studio/access'){
+    if(!allowed(p,['instructor']))return json({error:'forbidden'},403);
+    const profile=await query(env.DB,"SELECT user_id FROM instructor_profiles WHERE user_id=? AND verification_status='approved'",p.id).first();
+    if(!profile)return json({error:'instructor_not_approved'},403);
+   }
+   return json({user:p});
+  }
+  return json({error:'not_found'},404);
+ }catch{return json({error:'temporarily_unavailable'},503)}
+}};
