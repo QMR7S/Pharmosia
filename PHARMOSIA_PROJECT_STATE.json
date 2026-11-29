@@ -3,15 +3,15 @@
   "verified_at": "2026-11-29",
   "deployed_preview_version": "0.6-gated",
   "development_target": "0.6",
-  "latest_verified_application_commit": "a9f1a9cafff52b6b02d3b6cac013c21e256d7693",
+  "latest_verified_application_commit": "a30cd150f685bf8aa7b0948b8d7bdca4e28cc870",
   "branch": "work/auth-v03",
   "pull_request": {
     "number": 1,
     "draft": true,
     "merged": false
   },
-  "preview_version_id": "9f53ec0d-faae-4274-b36d-88e763020c62",
-  "preview_deployment_id": "cfabcdc2-8ca6-4b8d-abe8-35e6c49b6c88",
+  "preview_version_id": "8f15dd08-90be-4306-9d42-541a8b0cfd47",
+  "preview_deployment_id": "018c3a86-88c8-445e-9e45-e0ecd34879fc",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
     "preview": "0001–0004 reconciled; 0005–0011 applied",
@@ -37,7 +37,8 @@
     "Real owner enrollment and MFA step-up",
     "Owner catalog creation and rename",
     "Manual/free grant revocation",
-    "Owner system audit and configuration status"
+    "Owner system audit and configuration status",
+    "Demand-driven visible discipline catalogue"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -51,9 +52,9 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46287079009,
+    "run_id": 46288214131,
     "status": "success",
-    "passed": 26,
+    "passed": 27,
     "failed": 0,
     "skipped": 0
   },
@@ -63,12 +64,13 @@
     "control_staff": 403,
     "staff_status": 401,
     "control_access": 401,
-    "authenticated_e2e": "owner enrollment and step-up verified; latest catalog UI authenticated regression pending",
+    "authenticated_e2e": "owner enrollment/step-up verified previously; latest Learn/Control authenticated regression pending",
     "control_overview": 401,
     "admin_mfa_status": 401,
     "service_status": 401,
     "system_audit": 401,
-    "catalog_audit": 401
+    "catalog_audit": 401,
+    "learn_disciplines_anonymous": 401
   },
   "data": {
     "users": 1,
@@ -84,7 +86,9 @@
     "active_mfa_sessions": 0,
     "stepups": 1,
     "disciplines": 11,
-    "catalog_decisions": 0
+    "catalog_decisions": 0,
+    "visible_disciplines": 0,
+    "published_courses": 0
   },
   "security_blockers": [
     "Independent MFA/recovery review and actual D1 concurrency testing",
@@ -118,5 +122,16 @@
     "bootstrap_proof_binding_removed": true,
     "enrollment_verified": true,
     "stepup_verified": true
+  },
+  "marketplace_requirements": {
+    "discipline_visibility": "published courses from eligible instructors only",
+    "internal_taxonomy": "retained",
+    "deferred": [
+      "course covers and validated media",
+      "course classification refinements",
+      "rich previews",
+      "verified-enrollment ratings and reviews",
+      "final visual design"
+    ]
   }
 }
