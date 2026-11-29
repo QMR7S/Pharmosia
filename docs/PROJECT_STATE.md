@@ -49,3 +49,8 @@ Evidence (2026-11-29): application commit a0ffbe07464b5ba39909c4d5dd0ab456f6562d
 
 ## V0.6.4 application workflow candidate — CI pending
 Additive migration 0015 backfills stable references for existing applications, revision-safe review, separated public feedback and internal reasons, request-more-info and explicit authorized reapplication, immutable revision/event history. No live migration or deployment yet. Existing approvals and license requirement preserved; no identity or role changes. Prior Worker rollback may fail closed for approve/reject until compatible code restored.
+
+## V0.6.4 — Application workflow verified Preview
+V0.6.4 application workflow is CI-verified, migrated and deployed in isolated Preview. Stable application reference, revision-safe review, separated applicant feedback, request information and explicit admin-authorized reapplication. Existing real pending owner application preserved, metadata reference backfilled. Next: editable renewal policy and quota controls, then browser acceptance and Stream.
+
+Evidence (2026-11-29): application commit c3a5a87ca87df3229e79c98b772ee53acbaadc94; https://github.com/QMR7S/Pharmosia/actions/runs/46296136890; Preview version dc28ed1e-047a-4b92-a3b6-f08174518112, deployment 29d6e514-a03b-4b3a-a992-ae10cf1bf857 (100%); previous version f02c6078-c6ff-48b4-8c7c-1ce01ee7f8e3. Production version 09327df4-c036-4370-921e-7ee0c2830f0d unchanged. D1 ledger 0001–0015, integrity OK and zero foreign key errors. One user, owner, MFA credential, recovery credential, pending application and matching initial reference metadata; zero application events and codes. Existing secret names and closed registration/bootstrap preserved. No new paid service enabled; total bill not verified.

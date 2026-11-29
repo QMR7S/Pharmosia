@@ -1,23 +1,23 @@
 {
   "project": "Pharmosia",
   "verified_at": "2026-11-29",
-  "deployed_preview_version": "0.6.3-code-management",
+  "deployed_preview_version": "0.6.4-application-workflow",
   "development_target": "0.6",
-  "latest_verified_application_commit": "a0ffbe07464b5ba39909c4d5dd0ab456f6562d6e",
+  "latest_verified_application_commit": "c3a5a87ca87df3229e79c98b772ee53acbaadc94",
   "branch": "work/auth-v03",
   "pull_request": {
     "number": 1,
     "draft": true,
     "merged": false
   },
-  "preview_version_id": "f02c6078-c6ff-48b4-8c7c-1ce01ee7f8e3",
-  "preview_deployment_id": "b0c1d7fa-fb20-4e72-ba5f-86212bb5ec40",
+  "preview_version_id": "dc28ed1e-047a-4b92-a3b6-f08174518112",
+  "preview_deployment_id": "29d6e514-a03b-4b3a-a992-ae10cf1bf857",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
-    "preview": "0001–0004 reconciled; 0005–0014 applied",
+    "preview": "0001–0004 reconciled; 0005–0015 applied",
     "production": "0001 schema observed; ledger absent",
     "integrity": "ok",
-    "last_preview_bookmark": "00000022-00000000-00005132-f419605c4482a7d2af1c807d50912828"
+    "last_preview_bookmark": "00000025-00000004-00005132-1b7df43698fa8665e89fd0d85650e255"
   },
   "completed": [
     "Foundation",
@@ -50,7 +50,8 @@
     "Versioned atomic renewal engine with bound renewal intents and revocation mapping",
     "Basic actual D1 SQL same-code contention and renewal/revocation races in isolated synthetic QA database",
     "Instructor scoped code management and renewal history functional UI/API",
-    "Owner license list, filters, renewal history and read-only policy summary"
+    "Owner license list, filters, renewal history and read-only policy summary",
+    "Instructor application reference, revision-safe review, public feedback, information request and controlled reapplication"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -64,15 +65,15 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46295460379,
+    "run_id": 46296136890,
     "status": "success",
-    "passed": 29,
+    "passed": 30,
     "failed": 0,
     "skipped": 0,
-    "job_id": 141448305979
+    "job_id": 141450430920
   },
   "live_smoke": {
-    "version": "0.6.3-code-management",
+    "version": "0.6.4-application-workflow",
     "pages": "Studio and Control content extracted",
     "control_staff": 403,
     "staff_status": 401,
@@ -91,7 +92,11 @@
     "codes_js_http": 200,
     "studio_overview_anonymous": 401,
     "source_limitation": "date-only acquisition; JS not executed",
-    "code_management_anonymous": 401
+    "code_management_anonymous": 401,
+    "studio_js_http": 200,
+    "application_anonymous": 401,
+    "application_response_anonymous": 401,
+    "control_application_anonymous": 401
   },
   "data": {
     "users": 1,
@@ -115,7 +120,9 @@
     "instructor_licenses": 0,
     "code_redemptions": 0,
     "code_renewals": 0,
-    "code_renewal_intents": 0
+    "code_renewal_intents": 0,
+    "application_metadata": 1,
+    "application_events": 0
   },
   "security_blockers": [
     "Independent MFA/recovery review, broader concurrency/load and Worker/browser HTTP acceptance; basic actual D1 SQL contention passed",
@@ -137,7 +144,7 @@
     "No owner-facing renewal policy editor",
     "Billing Read scope absent; total bill not verified"
   ],
-  "next_task": "Instructor application reference and review workflow, owner policy and quotas editor, multi-account E2E, then Stream; Pay deferred.",
+  "next_task": "Owner MFA policy and quota editor; multi-account E2E and Control acceptance, then Stream. Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -181,8 +188,7 @@
       "private content delivery",
       "authenticated browser/Worker HTTP concurrency and broader load tests",
       "owner renewal policy management UI",
-      "owner policy/quotas editor",
-      "application workflow"
+      "owner policy/quotas editor"
     ],
     "operations": {
       "issue": true,
@@ -241,7 +247,7 @@
     ]
   },
   "application_workflow_candidate": {
-    "status": "ci_pending_not_deployed",
+    "status": "ci_passed_preview_migrated_deployed_browser_pending",
     "migration": "0015_application_workflow.sql",
     "features": [
       "stable reference",
@@ -250,6 +256,7 @@
       "request information",
       "explicit reapplication authorization",
       "immutable revision history"
-    ]
+    ],
+    "migration_statements_including_ledger": 18
   }
 }
