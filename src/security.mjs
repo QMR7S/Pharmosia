@@ -16,7 +16,7 @@ export function verifyClaims(c,{clientId,nonce,now=epoch()}){
  if(!c||!['https://accounts.google.com','accounts.google.com'].includes(c.iss)||c.aud!==clientId||
  (c.azp!==undefined&&c.azp!==clientId)||!Number.isInteger(c.exp)||c.exp<=now||!Number.isInteger(c.iat)||c.iat>now+60||c.iat<now-900||
  c.nonce!==nonce||typeof nonce!=='string'||!nonce||typeof c.sub!=='string'||!c.sub||c.sub.length>255)throw Error('invalid identity claims');
- return {subject:c.sub,name:typeof c.name==='string'?c.name.trim().slice(0,120):''};
+ return {subject:c.sub,verifiedEmail:c.email_verified===true&&typeof c.email==='string'?c.email.toLowerCase():null,name:typeof c.name==='string'?c.name.trim().slice(0,120):''};
 }
 export async function verifyGoogleToken(jwt,opts,fetcher=fetch){
  if(typeof jwt!=='string'||jwt.length>12000)throw Error('bad token');
@@ -30,3 +30,5 @@ export async function verifyGoogleToken(jwt,opts,fetcher=fetch){
  if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decode(parts[2]),enc.encode(parts[0]+'.'+parts[1])))throw Error('bad signature');
  return verifyClaims(jsonPart(parts[1]),opts);
 }
+
+export function previewAllowed(identity,email){return typeof email==='string'&&email.endsWith('@gmail.com')&&identity?.verifiedEmail===email.toLowerCase()}
