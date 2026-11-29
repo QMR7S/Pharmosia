@@ -47,3 +47,13 @@ test('Code redemption confirms success once and exposes explicit refresh instead
  runInContext(readFileSync(new URL('../public/codes.js',import.meta.url),'utf8'),ctx);await new Promise(resolve=>setImmediate(resolve));
  assert.match(get('code-pending').textContent,/365/);const event={preventDefault(){},currentTarget:form};await form.handlers.submit(event);assert.equal(get('code-pending').textContent,'');assert.equal(form.hidden,true);assert.equal(form.button.disabled,true);assert.equal(get('code-continue').hidden,false);assert.match(get('code-status').textContent,/تم التفعيل بنجاح/);assert.equal(form.elements.code.value,'');await form.handlers.submit(event);assert.equal(calls,3);get('code-continue').handlers.click();assert.equal(reloads,1);
 });
+
+test('Studio administrative-only account cannot submit the instructor redemption form',async()=>{
+ const nodes=new Map();const make=()=>({hidden:true,textContent:'',disabled:false,handlers:{},elements:{},addEventListener(type,fn){this.handlers[type]=fn},querySelector(){return this.button??=make()},reset(){},replaceChildren(){},append(){}});
+ const get=id=>{if(['code-management','code-issue','copy-code','code-output'].includes(id))return null;if(!nodes.has(id))nodes.set(id,make());return nodes.get(id)};
+ let requests=[];const ctx=createContext({document:{getElementById:get,createElement:make},addEventListener(){},location:{reload(){}},fetch:async(url)=>{requests.push(url);if(url==='/api/me')return Response.json({user:{id:'synthetic-owner',roles:['owner','student']}});throw Error('unexpected path')}});
+ runInContext(readFileSync(new URL('../public/codes.js',import.meta.url),'utf8'),ctx);await new Promise(resolve=>setImmediate(resolve));
+ const form=get('code-redeem');form.elements.code={value:'synthetic-code'};
+ await form.handlers.submit({preventDefault(){},currentTarget:form});
+ assert.equal(get('code-panel').hidden,true);assert.deepEqual(requests,['/api/me']);
+});

@@ -402,5 +402,17 @@
     ],
     "schema_changes": false,
     "browser_test": "VM mock DOM and synthetic Worker request; not actual authenticated browser"
+  },
+  "account_context_candidate": {
+    "status": "ci_pending_not_deployed",
+    "version": "0.6.11",
+    "finding": "Actual user screenshot account ID matched bound owner, not issued code recipient; rejection expected and verified. Studio/account role and navigation context insufficient.",
+    "features": [
+      "role label on account and Studio",
+      "administrative-only account Studio switch guidance",
+      "hide administrative-only Studio redemption and application panels",
+      "normal logout/account chooser"
+    ],
+    "schema_changes": false
   }
 }
