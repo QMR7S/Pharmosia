@@ -1,4 +1,5 @@
 import {previewControlAsset} from './preview-control-assets.mjs';
+import {support} from './support.mjs';
 import {adminMfa} from './admin-mfa.mjs';
 import {control} from './control.mjs';
 import {studio} from './studio.mjs';
@@ -79,6 +80,7 @@ export default {async fetch(req,env){
    return redirect('/account/',[sessionCookie('',0)]);
   }
   if(url.pathname.startsWith('/api/admin-mfa/'))return await adminMfa(req,env,await principal(req,env.DB),json);
+  if(url.pathname.startsWith('/api/support/'))return await support(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/control/'))return await control(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/studio/')&&url.pathname!=='/api/studio/access')return await studio(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/learn/'))return await learn(req,env,await principal(req,env.DB),json);

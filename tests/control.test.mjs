@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {support} from '../src/support.mjs';
 import {control,transition} from '../src/control.mjs';
 import {hash} from '../src/security.mjs';
 import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
@@ -22,7 +23,7 @@ con.commit()`;
 async function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'control-')),file=join(dir,'db.sqlite');
  function run(kind,sql,params=[]){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,kind,sql,params}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
- for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
  run('script',`INSERT INTO users(id,display_name,status) VALUES ('admin','Admin','active'),('student','Student','active'),('other','Other','active'),('support','Support','active');
  INSERT INTO user_roles(user_id,role_code) VALUES ('admin','admin'),('student','student'),('other','student'),('support','support');
  INSERT INTO instructor_applications(user_id,specialization,institution,bio) VALUES ('student','Medicine','University','Synthetic test biography'),('other','Science','University','Synthetic test biography');
@@ -124,4 +125,31 @@ test('Owner-only management, protected roles, session revocation and academy sta
  f.run('script',"CREATE TRIGGER test_fail_management BEFORE INSERT ON audit_events WHEN NEW.target_id='other' BEGIN SELECT RAISE(ABORT,'test management rollback'); END;");
  await assert.rejects(f.call('manage',owner,'POST',{...body,target_id:'other'}),/test management rollback/);
  assert.equal(f.run('query',"SELECT status FROM users WHERE id='other'").results[0].status,'active');
+ }finally{f.close()}});
+
+test('Support tickets are tenant-scoped, bounded and resolved only through MFA administration',async()=>{const f=await fixture();try{
+ f.env.SUPPORT_ENABLED='true';
+ const student={id:'student',status:'active',roles:['student']},other={id:'other',status:'active',roles:['student']};
+ const studentToken='b'.repeat(43),otherToken='c'.repeat(43);
+ for(const [u,t] of [['student',studentToken],['other',otherToken]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(t),u,now-1,now+3600]);
+ async function call(p,tk,method='GET',b,requestOrigin=origin){const headers={Origin:requestOrigin,'CF-Connecting-IP':'192.0.2.1',Cookie:'__Host-pharmosia_session='+tk};if(b)headers['Content-Type']='application/json';const req=new Request(origin+'/api/support/tickets',{method,headers,body:b?JSON.stringify(b):undefined});const res=await support(req,f.env,p,(x,status=200)=>Response.json(x,{status}));return {status:res.status,data:await res.json()}}
+ const b={category:'technical',subject:'Test ticket',message:'Synthetic support request'};
+ assert.equal((await call(null,studentToken)).status,401);
+ assert.equal((await call(student,studentToken,'POST',b,'https://evil.test')).status,403);
+ assert.equal((await call(student,otherToken,'POST',b)).status,401);
+ const first=await call(student,studentToken,'POST',b);assert.equal(first.status,201);
+ for(let i=0;i<4;i++)assert.equal((await call(student,studentToken,'POST',b)).status,201);
+ assert.equal((await call(student,studentToken,'POST',b)).status,429);
+ assert.equal((await call(other,otherToken)).data.items.length,0);
+ assert.equal((await call(student,studentToken)).data.items.length,5);
+ assert.equal((await f.call('support',f.admin)).status,403);
+ f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['mfa',await hash(token),now,now+300]);
+ assert.equal((await f.call('support',f.admin)).data.items.length,5);
+ assert.equal((await f.call('support/resolve',student,'POST',{ticket_id:first.data.id,reply:'Test reply'})).status,403);
+ assert.equal((await f.call('support/resolve',f.admin,'POST',{ticket_id:first.data.id,reply:'Test reply'})).status,201);
+ assert.equal((await f.call('support/resolve',f.admin,'POST',{ticket_id:first.data.id,reply:'Duplicate reply'})).status,409);
+ const item=(await call(student,studentToken)).data.items.find(x=>x.id===first.data.id);assert.equal(item.status,'closed');assert.equal(item.reply,'Test reply');
+ assert.equal((await call(other,otherToken)).data.items.length,0);
+ assert.equal((await call(student,studentToken,'POST',b)).status,201);
+ assert.throws(()=>f.run('query','DELETE FROM support_resolutions'),/support_resolution_immutable/);
  }finally{f.close()}});
