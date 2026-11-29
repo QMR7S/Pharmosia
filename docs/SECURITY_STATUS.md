@@ -1,0 +1,2 @@
+# Security status
+Baseline CI success on 0.5, not a penetration test. Verified preview secret binding names only; DB isolated; registration false; no elevated roles. Control access must require active server-side role, same session-bound recent MFA, rate limits and Origin checks on mutation. Owner bootstrap must be deliberate, tied to verified subject, not merely email. Remaining: real MFA enrollment and recovery, admin session revocation, browser instructor test, transaction/concurrency tests, full QA.

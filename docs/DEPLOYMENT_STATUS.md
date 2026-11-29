@@ -1,0 +1,2 @@
+# Deployment status — read-only audit
+Production worker pharmosia: 09327df4-c036-4370-921e-7ee0c2830f0d (100%), no DB/Google bindings returned. Preview pharmosia-auth-preview: c8c0cfbd-b812-444b-9c61-435d37e93172 (100%), AUTH_ENABLED=true, REGISTRATION_ENABLED=false, PREVIEW_MODE=true, preview D1 and OAuth secret bindings present. Repo preview config has AUTH_ENABLED=false and workers_dev=false: reconcile explicitly before deploy; never overwrite secrets or registration safeguards. No changes to either Worker.

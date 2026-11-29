@@ -1,0 +1,2 @@
+# Handoff
+Canonical repository QMR7S/Pharmosia, branch work/auth-v03, draft PR #1. Start from latest branch HEAD, not a new repo. Read PROJECT_STATE, SECURITY_STATUS, KNOWN_ISSUES, DEPLOYMENT_STATUS and NEXT_STEPS. Latest verified deployed baseline commit d5fafc9f3c15aaab1986ed48449ee146a8da313f. Preserve the one existing preview account and pending application, OAuth secret bindings, and production. Do not equate development commit with deployed version. Never record secrets in Git.

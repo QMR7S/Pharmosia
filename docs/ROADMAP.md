@@ -1,0 +1,2 @@
+# Roadmap
+0.6 Control: secure owner bootstrap, MFA issuance/revocation, admin workflow, audit, course moderation (publishing locked until real content). 0.7 Pay: configurable commission, ledger, sandbox and provider approval. 0.8 Stream: private R2, secure content pipeline with cost gates. 0.9 Connect: Telegram bot/Mini App and current platform policy. 0.10 Design System 2.0: approved visual review then RTL/LTR implementation. 0.11 QA: full security, performance, recovery and browser tests. 1.0: commercial only after legal/payment/content/operational clearance.

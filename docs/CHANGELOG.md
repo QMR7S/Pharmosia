@@ -1,0 +1,11 @@
+# Changelog
+## 0.6 development checkpoint
+- Verified actual GitHub PR, previous CI, Cloudflare versions, bindings and D1 counts; added project continuity records. No production modification.
+## 0.5
+- Studio applications and draft builder, isolated CI successful at d5fafc9f3c15aaab1986ed48449ee146a8da313f.
+## 0.4
+- Learn catalogue, library, favorites and manual progress.
+## 0.3.4
+- Google OIDC preview login (prior real login reported); no general registration.
+## 0.2 / 0.1
+- Core schema / official foundation landing.

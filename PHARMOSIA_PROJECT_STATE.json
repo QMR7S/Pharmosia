@@ -1,0 +1,52 @@
+{
+  "project": "Pharmosia",
+  "verified_at": "2026-11-29",
+  "deployed_preview_version": "0.5",
+  "development_target": "0.6",
+  "latest_verified_baseline_commit": "d5fafc9f3c15aaab1986ed48449ee146a8da313f",
+  "branch": "work/auth-v03",
+  "pull_request": 1,
+  "preview_version_id": "c8c0cfbd-b812-444b-9c61-435d37e93172",
+  "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
+  "migrations": {
+    "preview": "0001–0004 schema observed; ledger absent",
+    "production": "0001 schema observed; ledger absent"
+  },
+  "completed": [
+    "Foundation",
+    "Core",
+    "Auth preview",
+    "Learn",
+    "Studio"
+  ],
+  "pending": [
+    "Control",
+    "Pay",
+    "Stream",
+    "Connect",
+    "Design 2.0",
+    "QA",
+    "Launch"
+  ],
+  "previous_ci": {
+    "run_id": 46278349244,
+    "status": "success"
+  },
+  "new_ci": "not yet verified",
+  "known_issues": [
+    "migration ledger absent",
+    "preview config differs from live",
+    "instructor browser test pending"
+  ],
+  "security_blockers": [
+    "Owner bootstrap",
+    "Administrative MFA",
+    "Control review"
+  ],
+  "external_approvals": [
+    "Payment providers",
+    "Legal/operator setup",
+    "Cost approval if necessary"
+  ],
+  "next_task": "Control V0.6 candidate and security tests"
+}
