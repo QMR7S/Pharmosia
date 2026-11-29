@@ -1,17 +1,17 @@
 {
   "project": "Pharmosia",
   "verified_at": "2026-11-29",
-  "deployed_preview_version": "0.6.5-owner-policy-management",
+  "deployed_preview_version": "0.6.6-control-acceptance-hardening",
   "development_target": "0.6",
-  "latest_verified_application_commit": "1f628e9e057049cf9a47669ad84204c4783d5412",
+  "latest_verified_application_commit": "3fdb998ad1b88a83d32f2c27b1b27be7dc9a58c1",
   "branch": "work/auth-v03",
   "pull_request": {
     "number": 1,
     "draft": true,
     "merged": false
   },
-  "preview_version_id": "f1106df7-cb1b-42d0-beea-a16d43ef50e5",
-  "preview_deployment_id": "fa500ef7-1578-4064-9b30-c133ec88b145",
+  "preview_version_id": "d4b34e5c-d380-41a4-8eaf-b698630a102c",
+  "preview_deployment_id": "7e9fa0e3-44e2-4133-ab67-79030c370915",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
     "preview": "0001–0004 reconciled; 0005–0016 applied",
@@ -52,7 +52,9 @@
     "Instructor scoped code management and renewal history functional UI/API",
     "Owner license list, filters, renewal history and read-only policy summary",
     "Instructor application reference, revision-safe review, public feedback, information request and controlled reapplication",
-    "Owner MFA versioned policy and issuance quota editor, atomic limit enforcement and audit history"
+    "Owner MFA versioned policy and issuance quota editor, atomic limit enforcement and audit history",
+    "Full Worker synthetic multi-role request integration, administrative expiry UI cleanup and private asset protection",
+    "Reconciled non-sensitive preview Wrangler configuration in source; native asset activation still pending"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -66,18 +68,16 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46315956136,
+    "run_id": 46317171389,
     "status": "success",
-    "passed": 31,
+    "passed": 33,
     "failed": 0,
     "skipped": 0,
-    "job_id": 141512751211,
-    "previous_failed_run": 46315850966,
-    "previous_failure": "synthetic fixture SQL quote corrected"
+    "job_id": 141516622397
   },
   "live_smoke": {
-    "version": "0.6.5-owner-policy-management",
-    "pages": "Studio and Control content extracted",
+    "version": "0.6.6-control-acceptance-hardening",
+    "pages": "Account and Control content extracted",
     "control_staff": 403,
     "staff_status": 401,
     "control_access": 401,
@@ -91,10 +91,10 @@
     "course_review_anonymous": 401,
     "codes_status_anonymous": 401,
     "control_codes_anonymous": 401,
-    "health": "configured",
+    "health": "configured; exact 0.6.6 returned",
     "codes_js_http": 200,
     "studio_overview_anonymous": 401,
-    "source_limitation": "date-only acquisition; JS not executed",
+    "source_limitation": "date-only acquisition; not browser trace",
     "code_management_anonymous": 401,
     "studio_js_http": 200,
     "application_anonymous": 401,
@@ -147,10 +147,10 @@
     "Native preview ASSETS binding missing after content-only update; verified exact fallback",
     "Production ledger absent",
     "TOTP not phishing-resistant",
-    "Wrangler configuration drift from live preview",
-    "Billing Read scope absent; total bill not verified"
+    "Billing Read scope absent; total bill not verified",
+    "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Control acceptance: approved separate test identities, authenticated browser E2E, independent review, actual policy concurrency and configuration reconciliation; then private R2 Stream. Pay deferred.",
+  "next_task": "Obtain explicit approved two separate Gmail test identities; narrow preview allowlist and Google OAuth test-user configuration; real authenticated browser Control acceptance, independent security review, actual policy contention, native assets; then private R2 Stream. Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -295,13 +295,26 @@
     "course_renewal": true
   },
   "control_acceptance_candidate": {
-    "status": "ci_pending_not_deployed",
+    "status": "ci_passed_preview_deployed_real_browser_pending",
     "features": [
       "Wrangler non-sensitive configuration alignment",
       "private asset route hardening",
       "MFA expiry UI cleanup",
       "full Worker request path synthetic integration",
       "role-gated Control link"
-    ]
+    ],
+    "native_assets": {
+      "status": "not_activated",
+      "reason": "direct uploader requires asset JWT Authorization header, current connector does not support custom headers",
+      "fallback_verified": true
+    }
+  },
+  "control_acceptance": {
+    "synthetic_worker": "passed",
+    "real_oauth_browser": "pending_two_approved_separate_identities",
+    "independent_review": "pending",
+    "policy_cloud_concurrency": "not_run",
+    "native_assets": "pending",
+    "production_ready": false
   }
 }

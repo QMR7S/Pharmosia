@@ -1,0 +1,31 @@
+# Control V0.6 acceptance — current evidence and gated runbook
+
+## Baseline
+V0.6.6 deployed to isolated Preview only. CI 33/33. D1 0016, integrity ok, zero FK errors. Real owner and pending application retained. No real codes or policy changes. Production unchanged.
+
+## Tested in CI (synthetic identities, actual SQLite migrations)
+- Resolve principal from hashed test session and DB roles via Worker fetch; deny ambiguous cookies, anonymous access, wrong host, cross-origin mutation, missing/revoked MFA.
+- Applicant isolation and revision-safe review; approval is not licensing; instructor cannot enter Studio until licensed.
+- Owner issues account-bound synthetic instructor code; wrong account denied, correct account redeemed, Studio usable, revocation blocks Studio; no code/hash leaked in listing.
+- Student and support cannot enter Control, support is disabled, logout invalidates synthetic session.
+- Policy and renewal tests cover bounded limits, stale version, atomic guards, lifetime, existing term preservation, owner MFA.
+- Exact generated static fallback bytes and no-store private assets, configuration assertions.
+
+## Actual Preview read-only evidence
+- Health returns exact 0.6.6 and configured authentication, Control/Account page extraction, anonymous Control access/policy/application HTTP 401.
+- Live version and bindings compared; no changes/extra bindings; owner binding present, registration/bootstrap closed, staff/support remain disabled.
+- No authenticated browser interaction in this run.
+
+## Required controlled acceptance (not executed)
+Prerequisite: explicit owner authorization of two distinct test Gmail addresses (instructor, student). No passwords, OTP, recovery codes, OAuth secrets or cookie values requested. Add only approved identities to a narrowly scoped Preview allowlist and OAuth test-user list; do not enable public registration. Preserve owner email/subject binding and existing pending owner application. Verify no test roles granted automatically by login.
+1. Owner OAuth and existing MFA; verify policy view, history, account link and client expiry; test cross-origin/revoked session denial, no self-approval.
+2. Instructor test identity OAuth and application reference; owner requests information; instructor responds; stale review denied; owner approves; instructor remains unlicensed.
+3. Issue a finite instructor code to test instructor only; wrong account denied; correct redeem; duplicate denied; Studio access; renewal extends prior term; revoke at end. No real commercial course publication.
+4. Draft academy/course and rights declaration, owner review; verify no publishing or asset access without Stream. Use isolated synthetic fixture for published-course enrollment tests until commercial publishing gate is deliberately reviewed; do not enable actual publication merely for test.
+5. Student test identity OAuth; validate own application, course metadata visibility, isolation and no cross-tenant access. Course code issuance/redemption/renewal in synthetic published fixture only until publication allowed.
+6. Owner MFA policy update and audit, restore original settings via new audited update only if specifically authorized; keep all real policy values unchanged during read-only acceptance by default. Test policy concurrency in isolated QA, not real live codes.
+7. Remove test access via controlled account/session revocation, retain audit, no deletion of real records. Verify owner still active; no other elevated roles.
+8. Record browser evidence (no secrets), independent security review, actual cloud concurrency and native asset restoration evidence. Do not mark production ready without these gates.
+
+## Native assets
+Current fallback remains verified. Official direct upload requires per-upload JWT authorization; connector does not expose custom headers. Use verified Wrangler or compatible uploader, stage then verify bindings before activating. Keep production unchanged. See official Cloudflare documentation linked in DEPLOYMENT.md.
