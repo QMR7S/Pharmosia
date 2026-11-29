@@ -58,6 +58,13 @@ export async function control(req,env,p,json){
  '/api/control/audit':"SELECT id,actor_id,target_type,target_id,action,previous_status,next_status,reason,created_at FROM control_decisions ORDER BY created_at DESC,id"
  };
  if(method==='GET'&&Object.hasOwn(listing,path)){
+ const reference=url.searchParams.get('reference');
+ if(path==='/api/control/applications'&&reference!==null&&reference!==''){
+  if(!/^PHM-[A-F0-9]{20}$/.test(reference))return json({error:'invalid_reference'},400);
+  const sql=listing[path].replace(' ORDER BY a.submitted_at DESC,a.user_id',' WHERE m.reference=? ORDER BY a.submitted_at DESC,a.user_id');
+  const rows=await q(db,sql+" LIMIT 31 OFFSET ?",reference,page*30).all();
+  return json({items:rows.results.slice(0,30),has_more:rows.results.length>30});
+ }
  const rows=await q(db,listing[path]+" LIMIT 31 OFFSET ?",page*30).all();
  return json({items:rows.results.slice(0,30),has_more:rows.results.length>30});
  }

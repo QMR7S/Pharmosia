@@ -388,7 +388,7 @@ test('Full Worker request path isolates owner, instructor, student, support and 
  for(const [u,t] of [['student',tt],['other',st],['support',su]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(t),u,now-1,now+3600]);
  f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner')");
  async function call(path,session,b,opts={}){const headers={'CF-Connecting-IP':'192.0.2.1',Origin:opts.origin??origin,...(session?{Cookie:'__Host-pharmosia_session='+session}:{}),...(b===undefined?{}:{'Content-Type':'application/json'}),...opts.headers};const r=await worker.fetch(new Request((opts.host??origin)+path,{method:opts.method??(b===undefined?'GET':'POST'),headers,body:b===undefined?undefined:JSON.stringify(b)}),f.env);const data=await r.json().catch(()=>null);assert.equal(r.headers.get('Cache-Control'),'no-store',path);return {status:r.status,data,headers:r.headers};}
- assert.equal((await call('/api/health')).data.version,'0.6.7');
+ assert.equal((await call('/api/health')).data.version,'0.6.8');
  for(const path of ['/api/me','/api/control/access','/api/control/codes/policy','/api/studio/application','/api/codes/status','/api/learn/catalog'])assert.equal((await call(path)).status,401,path);
  assert.equal((await call('/api/me',token,undefined,{headers:{Cookie:'__Host-pharmosia_session='+token+'; __Host-pharmosia_session='+tt}})).status,401);
  assert.equal((await call('/api/me',token,undefined,{host:'https://other.test'})).status,403);
@@ -400,6 +400,7 @@ test('Full Worker request path isolates owner, instructor, student, support and 
  assert.equal((await call('/api/control/access',su)).status,403);
  const application=(await call('/api/studio/application',tt)).data.application;assert.equal(application.status,'pending');
  const other=(await call('/api/studio/application',st)).data.application;assert.notEqual(application.reference,other.reference);
+ const filtered=await call('/api/control/applications?reference='+application.reference,token);assert.equal(filtered.status,200);assert.equal(filtered.data.items.length,1);assert.equal(filtered.data.items[0].user_id,'student');assert.equal((await call('/api/control/applications?reference='+application.reference,tt)).status,403);assert.equal((await call('/api/control/applications?reference=invalid',token)).status,400);assert.equal((await call('/api/control/applications?reference=PHM-00000000000000000000',token)).data.items.length,0);
  const decision={target_type:'instructor',target_id:'student',action:'approve',expected_revision:application.revision,reason:'Synthetic full path acceptance'};
  assert.equal((await call('/api/control/decision',token,decision,{origin:'https://evil.test'})).status,403);
  assert.equal((await call('/api/control/decision',token,decision)).status,201);

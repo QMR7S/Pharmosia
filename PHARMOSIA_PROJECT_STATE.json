@@ -347,5 +347,17 @@
     "emails_persisted": false,
     "actual_browser_trace": false,
     "db_read_only": true
+  },
+  "control_ui_repair_candidate": {
+    "status": "ci_pending_not_deployed",
+    "version": "0.6.8",
+    "findings": [
+      "async event.currentTarget reset after successful license issue",
+      "rate limit previously ended client administrative access",
+      "application reference lookup missing",
+      "blank duration interpreted as permanent",
+      "unclear application refresh and API error feedback"
+    ],
+    "schema_changes": false
   }
 }

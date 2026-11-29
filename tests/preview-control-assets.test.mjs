@@ -19,3 +19,22 @@ test('All preview pages work with missing asset binding; bytes match source, hea
 });
 
 test('Preview deployment configuration keeps private Worker routes and closed public gates',()=>{const c=JSON.parse(readFileSync(new URL('../wrangler.auth-preview.jsonc',import.meta.url),'utf8'));assert.equal(c.name,'pharmosia-auth-preview');assert.equal(c.keep_vars,true);assert.equal(c.assets.binding,'ASSETS');for(const path of ['/api','/api/*','/control','/control/*','/account','/account/*','/studio','/studio/*','/learn','/learn/*','/support','/support/*','/codes.js'])assert.ok(c.assets.run_worker_first.includes(path),path);for(const k of ['REGISTRATION_ENABLED','OWNER_BOOTSTRAP_ENABLED','STAFF_ENABLED','SUPPORT_ENABLED'])assert.equal(c.vars[k],'false',k);for(const k of ['AUTH_ENABLED','PREVIEW_MODE','CONTROL_ENABLED','ADMIN_MFA_ENABLED','CODES_ENABLED','CODES_ISSUE_ENABLED','CODES_REDEEM_ENABLED','CODES_CANCEL_ENABLED'])assert.equal(c.vars[k],'true',k);assert.ok(c.secrets.required.includes('ADMIN_MFA_ENCRYPTION_KEY'));assert.ok(!Object.hasOwn(c.vars,'OWNER_BOOTSTRAP_CODE_HASH'));});
+
+import {createContext,runInContext} from 'node:vm';
+test('Control client keeps one-time code after successful asynchronous issue and handles rate limits without ending MFA',async()=>{
+ const nodes=new Map();const make=()=>({hidden:false,textContent:'',disabled:false,required:false,checked:false,value:'',handlers:{},elements:{},addEventListener(type,fn){this.handlers[type]=fn},querySelector(){return this.button??=(make())},querySelectorAll(){return[]},replaceChildren(){this.textContent=''},append(){},reset(){this.resetCount=(this.resetCount||0)+1}});
+ const get=id=>{if(!nodes.has(id))nodes.set(id,make());return nodes.get(id)};
+ const form=get('#license-issue');form.elements={days:make(),lifetime:make(),recipient_id:make()};form.elements.days.value='7';form.elements.lifetime.checked=false;
+ const responses=[];let calls=0;const never=new Promise(()=>{});
+ const ctx=createContext({document:{querySelector:get,querySelectorAll:()=>[],addEventListener(){},createElement:make},addEventListener(){},performance:{now:()=>1},setTimeout:()=>1,clearTimeout(){},setInterval:()=>1,clearInterval(){},URLSearchParams,FormData:class{get(k){return {days:'7',recipient_id:'student',reason:'Synthetic test'}[k]??null}},location:{reload(){}},confirm:()=>true,fetch:async()=>{calls++;if(calls===1)return never;return responses.shift();}});
+ runInContext(readFileSync(new URL('../public/control/control.js',import.meta.url),'utf8'),ctx);
+ runInContext("owner=true;view='codes/list';codeOps={issue:true};",ctx);
+ const event={preventDefault(){},currentTarget:form};responses.push(Response.json({code:'synthetic-once'}));
+ const pending=form.handlers.submit(event);event.currentTarget=null;await pending;
+ assert.equal(get('#license-code').textContent,'synthetic-once');assert.equal(get('#license-copy').hidden,false);assert.equal(form.resetCount,1);assert.match(get('#status').textContent,/تم إصدار الكود/);
+ assert.equal(calls,2,'no automatic follow-up request after successful issuance');
+ responses.push(Response.json({error:'rate_limited'},{status:429}));await runInContext("load()",ctx);
+ assert.equal(runInContext('accessEnded',ctx),false);assert.equal(get('#license-code').textContent,'synthetic-once');assert.match(get('#status').textContent,/طلبات كثيرة/);
+ responses.push(Response.json({error:'mfa_required'},{status:403}));await runInContext("load()",ctx);
+ assert.equal(runInContext('accessEnded',ctx),true);assert.equal(get('#license-code').textContent,'');assert.equal(get('#panel').hidden,true);
+});
