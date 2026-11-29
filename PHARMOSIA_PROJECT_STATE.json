@@ -74,12 +74,14 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46324343179,
+    "run_id": 46324876702,
     "status": "success",
-    "passed": 38,
+    "passed": 39,
     "failed": 0,
     "skipped": 0,
-    "job_id": 141539540307
+    "job_id": 141541238377,
+    "test_commit": "8ea312a08917e6b688fb08922061397434658f56",
+    "application_unchanged": true
   },
   "live_smoke": {
     "version": "0.6.11-account-context",
@@ -110,7 +112,8 @@
     "policy_anonymous": 401,
     "policy_history_anonymous": 401,
     "me_anonymous": 401,
-    "control_application_reference_anonymous": 401
+    "control_application_reference_anonymous": 401,
+    "learn_catalog_anonymous": 401
   },
   "data": {
     "users": 3,
@@ -169,7 +172,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "User switches from owner to approved teacher Google identity via normal logout and chooser, confirms own pending code notice, redeems existing code. Verify D1; do not bypass or duplicate issuance.",
+  "next_task": "Switch to approved instructor account, verify role/pending code notice, redeem original valid code in authenticated Studio. Verify actual D1 before next milestone; avoid redundant releases. Independent security review and actual lifecycle pending.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -417,5 +420,16 @@
     ],
     "schema_changes": false,
     "actual_wrong_account_confirmed": true
+  },
+  "acceptance_recheck": {
+    "status": "synthetic_reported_scenario_passed_actual_redemption_pending",
+    "active_session_roles_at_inspection": [
+      "owner"
+    ],
+    "unused_instructor_code": 1,
+    "active_licenses": 0,
+    "anonymous_protected_endpoints_401": 5,
+    "source_review": "self-review, not independent or authenticated browser",
+    "deployment_changed": false
   }
 }
