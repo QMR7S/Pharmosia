@@ -431,3 +431,30 @@ test('Full Worker request path isolates owner, instructor, student, support and 
  assert.equal((await call('/api/learn/catalog',st)).status,200);
  assert.equal((await call('/api/support/tickets',st)).status,503);
  }finally{f.close()}});
+
+test('Actual reported scenario regression: owner with student role cannot consume another instructor license',async()=>{const f=await fixture();try{
+ Object.assign(f.env,{AUTH_ENABLED:'true',PREVIEW_MODE:'true',PREVIEW_TEST_EMAIL:'tester@gmail.com',GOOGLE_CLIENT_ID:'synthetic',GOOGLE_CLIENT_SECRET:'synthetic',CODES_ENABLED:'true',ADMIN_MFA_ENABLED:'true',REGISTRATION_ENABLED:'false',OWNER_BOOTSTRAP_ENABLED:'false'});
+ const tt='b'.repeat(43),st='c'.repeat(43);
+ f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner'),('admin','student')");
+ for(const [u,t] of [['student',tt],['other',st]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(t),u,now-1,now+3600]);
+ f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['reported-mfa',await hash(token),now,now+300]);
+ async function call(path,session,b,method=b===undefined?'GET':'POST'){const headers={'CF-Connecting-IP':'192.0.2.1',Origin:origin,...(session?{Cookie:'__Host-pharmosia_session='+session}:{}),...(b===undefined?{}:{'Content-Type':'application/json'})};const r=await worker.fetch(new Request(origin+path,{method,headers,body:b===undefined?undefined:JSON.stringify(b)}),f.env);assert.equal(r.headers.get('Cache-Control'),'no-store');return {status:r.status,data:await r.json().catch(()=>null),headers:r.headers};}
+ const application=(await call('/api/studio/application',tt)).data.application;
+ assert.equal((await call('/api/control/decision',token,{target_type:'instructor',target_id:'student',action:'approve',expected_revision:application.revision,reason:'Synthetic account context regression'})).status,201);
+ const issued=await call('/api/control/codes/issue',token,{recipient_id:'student',duration_days:365,reason:'Synthetic account context regression'});assert.equal(issued.status,201);
+ assert.equal((await call('/api/me',token)).data.user.roles.includes('student'),true);
+ for(const wrong of [token,st]){const status=await call('/api/codes/status',wrong);assert.equal(status.data.pending_instructor_code,null);assert.equal((await call('/api/codes/redeem',wrong,{code:issued.data.code})).status,409);}
+ assert.equal(f.run('query','SELECT count(*) n FROM code_redemptions').results[0].n,0);
+ assert.equal(f.run('query','SELECT count(*) n FROM instructor_licenses').results[0].n,0);
+ assert.equal(f.run('query','SELECT consumed_at FROM access_codes WHERE id=?',[issued.data.id]).results[0].consumed_at,null);
+ const logout=await call('/api/auth/logout',token,undefined,'POST');assert.equal(logout.status,303);assert.match(logout.headers.get('Set-Cookie'),/Max-Age=0/);
+ assert.equal((await call('/api/codes/redeem',token,{code:issued.data.code})).status,401);
+ const pending=await call('/api/codes/status',tt);assert.equal(pending.data.pending_instructor_code.duration_days,365);
+ assert.equal((await call('/api/codes/redeem',tt,{code:issued.data.code})).status,201);
+ assert.equal((await call('/api/codes/redeem',tt,{code:issued.data.code})).status,409);
+ assert.equal(f.run('query','SELECT count(*) n FROM code_redemptions').results[0].n,1);
+ const license=f.run('query','SELECT user_id,starts_at,ends_at FROM instructor_licenses').results[0];assert.equal(license.user_id,'student');assert.equal(license.ends_at-license.starts_at,365*86400);
+ assert.equal((await call('/api/studio/overview',tt)).status,200);
+ assert.equal((await call('/api/studio/overview',st)).status,403);
+ assert.equal(f.run('query',"SELECT count(*) n FROM user_roles WHERE role_code='owner'").results[0].n,1);
+ }finally{f.close()}});
