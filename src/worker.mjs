@@ -64,7 +64,7 @@ async function callback(req,env,url){
 }
 export default {async fetch(req,env){
  const url=new URL(req.url);
- if(!url.pathname.startsWith('/api/')){if(env.PREVIEW_MODE==='true'){const asset=previewControlAsset(req);if(asset)return asset;}return env.ASSETS.fetch(req);}
+ if(!url.pathname.startsWith('/api/')){if(env.PREVIEW_MODE==='true'){const asset=previewControlAsset(req,{fallback:!env.ASSETS||typeof env.ASSETS.fetch!=='function'});if(asset)return asset;}return env.ASSETS.fetch(req);}
  if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.6',authentication:authReady(env)?'configured':'disabled'});
  if(!authReady(env))return json({error:'authentication_unavailable'},503);
  if(url.origin!==env.PUBLIC_ORIGIN)return json({error:'host_origin_rejected'},403);
