@@ -1,5 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {codes} from '../src/codes.mjs';
+import {studio} from '../src/studio.mjs';
 import {support} from '../src/support.mjs';
 import {control,transition} from '../src/control.mjs';
 import {hash} from '../src/security.mjs';
@@ -23,7 +25,7 @@ con.commit()`;
 async function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'control-')),file=join(dir,'db.sqlite');
  function run(kind,sql,params=[]){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,kind,sql,params}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
- for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql','0013_access_codes.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
  run('script',`INSERT INTO users(id,display_name,status) VALUES ('admin','Admin','active'),('student','Student','active'),('other','Other','active'),('support','Support','active');
  INSERT INTO user_roles(user_id,role_code) VALUES ('admin','admin'),('student','student'),('other','student'),('support','support');
  INSERT INTO instructor_applications(user_id,specialization,institution,bio) VALUES ('student','Medicine','University','Synthetic test biography'),('other','Science','University','Synthetic test biography');
@@ -201,4 +203,41 @@ test('Course review detail requires MFA, shows metadata and never exposes privat
  assert.equal((await f.call('course-review?id=missing')).status,404);
  assert.equal((await f.call('course-review?id=course',{id:'student',status:'active',roles:['student']})).status,403);
  assert.equal((await f.call('decision',f.admin,'POST',{target_type:'course',target_id:'course',action:'publish',reason:'Synthetic attempt'})).status,409);
+ }finally{f.close()}});
+
+test('One-time activation codes are account-bound, scope-bound, audited and separate from payments',async()=>{const f=await fixture();try{
+ f.env.CODES_ENABLED='true';
+ f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['mfa',await hash(token),now,now+300]);
+ f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner')");
+ const owner={...f.admin,roles:['owner']};
+ const issue={recipient_id:'student',duration_days:365,reason:'Synthetic license'};
+ assert.equal((await f.call('codes/issue',owner,'POST',issue)).status,409);
+ assert.equal((await f.call('decision',owner,'POST',{target_type:'instructor',target_id:'student',action:'approve',reason:'Synthetic approval'})).status,201);
+ const teacher={id:'student',status:'active',roles:['student','instructor']},student={id:'other',status:'active',roles:['student']};
+ const tt='b'.repeat(43),ot='c'.repeat(43);
+ for(const [u,tk] of [[teacher,tt],[student,ot]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(tk),u.id,now-1,now+3600]);
+ async function call(p,tk,path,b,origin0=origin,handler=codes){const prefix=handler===studio?'/api/studio/':'/api/codes/';const req=new Request(origin+prefix+path,{method:b===undefined?'GET':'POST',headers:{Origin:origin0,'CF-Connecting-IP':'192.0.2.1',Cookie:'__Host-pharmosia_session='+tk,...(b===undefined?{}:{'Content-Type':'application/json'})},body:b===undefined?undefined:JSON.stringify(b)});const res=await handler(req,f.env,p,(x,status=200)=>Response.json(x,{status}));return {status:res.status,data:await res.json()}}
+ assert.equal((await call(teacher,tt,'overview',undefined,origin,studio)).status,403);
+ const lic=await f.call('codes/issue',owner,'POST',issue);assert.equal(lic.status,201);
+ assert.equal((await f.call('codes/issue',owner,'POST',issue)).status,409);
+ assert.equal((await call(student,ot,'redeem',{code:lic.data.code})).status,409);
+ assert.equal((await call(teacher,tt,'redeem',{code:lic.data.code},'https://evil.test')).status,403);
+ assert.equal((await call(teacher,tt,'redeem',{code:lic.data.code})).status,201);
+ assert.equal((await call(teacher,tt,'redeem',{code:lic.data.code})).status,409);
+ assert.equal((await call(teacher,tt,'status')).data.active,true);
+ assert.equal((await call(teacher,tt,'overview',undefined,origin,studio)).status,200);
+ f.run('query',"INSERT INTO academies(id,owner_id,slug,name,status) VALUES ('academy','student','academy','Test academy','active')");
+ f.run('query',"INSERT INTO courses(id,academy_id,discipline_id,slug,title,status,reviewed_by,reviewed_at) VALUES ('course','academy','medicine','course','Test course','published','admin',CURRENT_TIMESTAMP)");
+ const b={recipient_id:'other',course_id:'course',duration_days:null,reason:'Synthetic enrollment'};
+ assert.equal((await call(student,ot,'issue',b)).status,403);
+ assert.equal((await call(teacher,tt,'issue',{...b,course_id:'wrong'})).status,409);
+ const code=await call(teacher,tt,'issue',b);assert.equal(code.status,201);
+ assert.equal((await call(student,ot,'redeem',{code:code.data.code})).status,201);
+ assert.equal((await call(student,ot,'redeem',{code:code.data.code})).status,409);
+ assert.equal(f.run('query',"SELECT ends_at,source,revoked_at FROM enrollment_grants WHERE id=?",[code.data.id]).results[0].ends_at,null);
+ assert.equal((await f.call('codes/cancel',owner,'POST',{code_id:lic.data.id,reason:'Synthetic license withdrawal'})).status,201);
+ assert.equal((await call(teacher,tt,'overview',undefined,origin,studio)).status,403);
+ assert.equal(f.run('query','SELECT revoked_at FROM enrollment_grants WHERE id=?',[code.data.id]).results[0].revoked_at,null);
+ const list=await f.call('codes/list',owner);assert.equal(list.data.items.length,2);assert.equal(JSON.stringify(list.data).includes(lic.data.code),false);
+ assert.equal('code_hash' in list.data.items[0],false);
  }finally{f.close()}});
