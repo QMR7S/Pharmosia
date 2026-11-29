@@ -3,18 +3,18 @@
   "verified_at": "2026-11-29",
   "deployed_preview_version": "0.6-gated",
   "development_target": "0.6",
-  "latest_verified_application_commit": "a30cd150f685bf8aa7b0948b8d7bdca4e28cc870",
+  "latest_verified_application_commit": "78b0ad5942b1c0bc63c6bb877a61fe7b5cead3f2",
   "branch": "work/auth-v03",
   "pull_request": {
     "number": 1,
     "draft": true,
     "merged": false
   },
-  "preview_version_id": "8f15dd08-90be-4306-9d42-541a8b0cfd47",
-  "preview_deployment_id": "018c3a86-88c8-445e-9e45-e0ecd34879fc",
+  "preview_version_id": "dc467c82-e4c8-4e03-a8f3-ff67bb3c617d",
+  "preview_deployment_id": "c0b1aa54-1556-41a8-bc1f-497c0f289932",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
-    "preview": "0001–0004 reconciled; 0005–0011 applied",
+    "preview": "0001–0004 reconciled; 0005–0012 applied",
     "production": "0001 schema observed; ledger absent",
     "integrity": "ok"
   },
@@ -38,7 +38,9 @@
     "Owner catalog creation and rename",
     "Manual/free grant revocation",
     "Owner system audit and configuration status",
-    "Demand-driven visible discipline catalogue"
+    "Demand-driven visible discipline catalogue",
+    "Preliminary course rights declaration and atomic metadata submission",
+    "MFA-protected course review detail without storage keys"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -52,9 +54,9 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46288214131,
+    "run_id": 46288828506,
     "status": "success",
-    "passed": 27,
+    "passed": 28,
     "failed": 0,
     "skipped": 0
   },
@@ -64,13 +66,14 @@
     "control_staff": 403,
     "staff_status": 401,
     "control_access": 401,
-    "authenticated_e2e": "owner enrollment/step-up verified previously; latest Learn/Control authenticated regression pending",
+    "authenticated_e2e": "owner enrollment/step-up verified previously; latest review UI authenticated regression pending",
     "control_overview": 401,
     "admin_mfa_status": 401,
     "service_status": 401,
     "system_audit": 401,
     "catalog_audit": 401,
-    "learn_disciplines_anonymous": 401
+    "learn_disciplines_anonymous": 401,
+    "course_review_anonymous": 401
   },
   "data": {
     "users": 1,
@@ -88,7 +91,8 @@
     "disciplines": 11,
     "catalog_decisions": 0,
     "visible_disciplines": 0,
-    "published_courses": 0
+    "published_courses": 0,
+    "course_review_submissions": 0
   },
   "security_blockers": [
     "Independent MFA/recovery review and actual D1 concurrency testing",
@@ -107,7 +111,7 @@
     "Production ledger absent",
     "TOTP not phishing-resistant"
   ],
-  "next_task": "Separate approved Google test identities for instructor/staff QA, independent security and actual D1 concurrency review, remaining rights/entitlement workflows before Pay.",
+  "next_task": "Controlled separate test identity for instructor/staff QA, independent security and actual D1 concurrency/recovery review; complete remaining Control acceptance before Pay. Actual rights evidence and media delivery require later implementation.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
