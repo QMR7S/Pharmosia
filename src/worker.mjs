@@ -1,3 +1,4 @@
+import {learn} from './learn.mjs';
 import {epoch,randomToken,hash,cookie,sessionCookie,stateCookie,tokenFormat,sameOrigin,allowed,verifyGoogleToken,previewAllowed,fetchNoRedirect} from './security.mjs';
 const SESSION=12*3600, ATTEMPT=300;
 const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"};
@@ -60,7 +61,7 @@ async function callback(req,env,url){
 export default {async fetch(req,env){
  const url=new URL(req.url);
  if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(req);
- if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.3',authentication:authReady(env)?'configured':'disabled'});
+ if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.4',authentication:authReady(env)?'configured':'disabled'});
  if(!authReady(env))return json({error:'authentication_unavailable'},503);
  if(url.origin!==env.PUBLIC_ORIGIN)return json({error:'host_origin_rejected'},403);
  try{
@@ -73,6 +74,7 @@ export default {async fetch(req,env){
    const token=cookie(req,'__Host-pharmosia_session');if(tokenFormat(token))await query(env.DB,'UPDATE sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL',epoch(),await hash(token)).run();
    return redirect('/account/',[sessionCookie('',0)]);
   }
+  if(url.pathname.startsWith('/api/learn/'))return await learn(req,env,await principal(req,env.DB),json);
   if(['/api/me','/api/studio/access','/api/control/access'].includes(url.pathname)&&req.method==='GET'){
    const p=await principal(req,env.DB);if(!p)return json({error:'unauthenticated'},401);
    if(url.pathname==='/api/control/access'&&!allowed(p,['admin','owner']))return json({error:'forbidden'},403);
