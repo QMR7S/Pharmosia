@@ -46,7 +46,7 @@ async function perform(req,env,p,json,{owner=false,mfa=null}={}){
  }
  if(owner||!tokenFormat(b.code))return json({error:'invalid_code'},400);
  const row=await q(db,"SELECT id,kind FROM access_codes WHERE code_hash=? AND recipient_id=?",await codeHash(b.code),p.id).first();if(!row)return json({error:'code_unavailable'},409);
- const id=crypto.randomUUID();await q(db,"INSERT INTO code_redemptions(id,code_id,user_id,session_hash) VALUES (?,?,?,?)",id,row.id,p.id,sh).run();return json({reference:id,kind:row.kind,status:'activated'},201);
+ const id=crypto.randomUUID();await q(db,"INSERT INTO code_redemptions(id,code_id,user_id,session_hash) VALUES (?,?,?,?)",id,row.id,p.id,sh).run();const renewal=await q(db,'SELECT mode,result_starts_at,result_ends_at,policy_version FROM code_renewals WHERE redemption_id=?',id).first();return json({reference:id,kind:row.kind,status:renewal?'renewed':'activated',renewal:renewal||null},201);
  }catch(e){if(/code_(issue|redeem|cancel)_denied|UNIQUE constraint failed: code_redemptions/.test(String(e)))return json({error:'code_unavailable'},409);throw e}
 }
 export async function codeAdmin(req,env,p,mfa,json){

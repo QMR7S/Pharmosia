@@ -128,7 +128,7 @@
     "Wrangler configuration drift from live preview",
     "Renewal overlap still rejected"
   ],
-  "next_task": "Build safe renewal engine with revocation policy and isolated regression, then instructor/owner code management and application workflow. Actual browser E2E and D1 concurrency remain mandatory; then Stream; no merchant approval dependency.",
+  "next_task": "Verify renewal candidate CI and review migration/restore safety; then preview migration and deployment if approved gates pass.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -192,5 +192,11 @@
     ],
     "baseline_reverified": true,
     "previous_version": "4da7698a-2eb7-4438-89ed-37440d00e9fd"
+  },
+  "renewal_candidate": {
+    "status": "code_candidate_ci_pending_not_deployed",
+    "migration": "0014_code_renewals.sql",
+    "policy": "renewal-v1",
+    "commercial_payments": false
   }
 }
