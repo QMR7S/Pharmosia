@@ -10,8 +10,8 @@
     "draft": true,
     "merged": false
   },
-  "preview_version_id": "ce5d8376-d3ac-40d3-b070-53ea7c8f379d",
-  "preview_deployment_id": "8267cc98-3cb7-410a-9978-52fde4671397",
+  "preview_version_id": "bab92a8f-b1b0-4b27-9832-8ef08dc0726f",
+  "preview_deployment_id": "ab01cf95-b619-4d67-b8a1-0ae01f06d21e",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
     "preview": "0001–0004 reconciled; 0005–0010 applied",
@@ -90,5 +90,14 @@
     "Production ledger absent",
     "TOTP not phishing-resistant"
   ],
-  "next_task": "Obtain explicit owner designation, provision secrets privately, complete controlled first-owner enrollment and real authenticated QA; keep all staff/support flags off until ready"
+  "next_task": "Operator privately provisions two secrets; verify binding names, security review and controlled first-owner enrollment. No elevation by direct DB mutation.",
+  "owner_activation": {
+    "designation": "explicitly approved",
+    "candidate": "supportpharmosia@gmail.com",
+    "preview_identity_binding": "configured and verified",
+    "owner_role_granted": false,
+    "secret_bindings_provisioned": false,
+    "bootstrap_enabled": false,
+    "next": "private operator secret entry, verify names, controlled enrollment"
+  }
 }
