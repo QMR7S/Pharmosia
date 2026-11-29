@@ -1,17 +1,17 @@
 {
   "project": "Pharmosia",
   "verified_at": "2026-11-29",
-  "deployed_preview_version": "0.6.8-control-repair",
+  "deployed_preview_version": "0.6.9-redemption-ui",
   "development_target": "0.6",
-  "latest_verified_application_commit": "1d3bd25fc0101bf646e095fc916b742ee70b88ee",
+  "latest_verified_application_commit": "89391ef43db3fccab54c38c81bf2b3f12b67222e",
   "branch": "work/auth-v03",
   "pull_request": {
     "number": 1,
     "draft": true,
     "merged": false
   },
-  "preview_version_id": "95ea6e60-8ab1-443f-9c30-bf9bd2be667e",
-  "preview_deployment_id": "1a61888f-0798-4407-b3cd-c4719dede16c",
+  "preview_version_id": "15c50bde-9cb8-42ea-b438-249a8faf6d10",
+  "preview_deployment_id": "3ae7a278-ee7f-4f01-9d7e-5a29b1bd392a",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
     "preview": "0001–0004 reconciled; 0005–0016 applied",
@@ -57,7 +57,9 @@
     "Reconciled non-sensitive preview Wrangler configuration in source; native asset activation still pending",
     "Explicitly authorized two additional exact verified Gmail Preview identities configured in runtime only, owner identity binding protected",
     "Actual Preview D1 evidence of two new verified Google registrations and one separate non-owner pending instructor application",
-    "Control UI asynchronous license issuance and recoverable errors repair, reference search, countdown, explicit permanent license option, Studio application refresh; CI and Preview deployment verified"
+    "Control UI asynchronous license issuance and recoverable errors repair, reference search, countdown, explicit permanent license option, Studio application refresh; CI and Preview deployment verified",
+    "Actual owner MFA-bound non-owner instructor approval and finite 365-day instructor code issuance observed in live Preview D1",
+    "Redemption confirmation and explicit refresh, explicit permanent course code option, copy-once output preservation, tested and deployed"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -70,20 +72,20 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46322210208,
+    "run_id": 46323205527,
     "status": "success",
-    "passed": 36,
+    "passed": 37,
     "failed": 0,
     "skipped": 0,
-    "job_id": 141532684129
+    "job_id": 141535885755
   },
   "live_smoke": {
-    "version": "0.6.8-control-repair",
-    "pages": "Control and Studio content extracted",
+    "version": "0.6.9-redemption-ui",
+    "pages": "Learn and Studio content extracted",
     "control_staff": 403,
     "staff_status": 401,
     "control_access": 401,
-    "authenticated_e2e": "partial actual registration; new UI authenticated retest pending",
+    "authenticated_e2e": "partial actual registration/approval/issuance observed; redemption pending",
     "control_overview": 401,
     "admin_mfa_status": 401,
     "service_status": 401,
@@ -93,7 +95,7 @@
     "course_review_anonymous": 401,
     "codes_status_anonymous": 401,
     "control_codes_anonymous": 401,
-    "health": "configured; exact 0.6.8 returned",
+    "health": "configured; exact 0.6.9 returned",
     "codes_js_http": 200,
     "studio_overview_anonymous": 401,
     "source_limitation": "date-only acquisition; not browser trace",
@@ -110,23 +112,23 @@
   },
   "data": {
     "users": 3,
-    "sessions": 14,
-    "pending_applications": 2,
+    "sessions": 18,
+    "pending_applications": 1,
     "elevated_roles": 1,
     "mfa_credentials": 1,
     "recovery_credentials": 1,
     "support_tickets": 0,
     "staff_invites": 0,
     "owners": 1,
-    "revoked_sessions": 13,
+    "revoked_sessions": 17,
     "active_mfa_sessions": 0,
-    "stepups": 7,
+    "stepups": 9,
     "disciplines": 11,
     "catalog_decisions": 0,
     "visible_disciplines": 0,
     "published_courses": 0,
     "course_review_submissions": 0,
-    "access_codes": 0,
+    "access_codes": 1,
     "instructor_licenses": 0,
     "code_redemptions": 0,
     "code_renewals": 0,
@@ -136,19 +138,20 @@
     "policy_changes": 0,
     "verified_google_identities": 3,
     "student_roles": 3,
-    "instructor_roles": 0,
+    "instructor_roles": 1,
     "active_users": 3,
     "active_sessions": 1,
-    "instructor_profiles": 0,
+    "instructor_profiles": 1,
     "academies": 0,
     "courses": 0,
     "enrollment_grants": 0,
-    "registration_audits": 3
+    "registration_audits": 3,
+    "control_decisions": 1
   },
   "security_blockers": [
     "Independent MFA/recovery review, broader concurrency/load and Worker/browser HTTP acceptance; basic actual D1 SQL contention passed",
     "Authenticated admin/instructor/staff E2E",
-    "Two new verified Google registrations observed; match teacher application reference in Studio; owner MFA review and lifecycle acceptance pending",
+    "Actual verified registrations, owner approval and finite code issuance observed; actual redemption and lifecycle acceptance pending",
     "Remaining settings/content rights and entitlement workflows",
     "No commercial publishing"
   ],
@@ -164,7 +167,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Owner performs MFA and exact reference search, requests info from non-owner applicant, applicant replies, owner approves matching revision and issues finite test license through normal UI. If user sees errors, capture non-secret exact error or screenshot. Remaining acceptance, independent review, cloud concurrency, native assets and Stream; Pay deferred.",
+  "next_task": "Instructor personally redeems existing 365-day unused code, refreshes Studio, creates clearly labeled test draft academy/course; verify actual D1 and continue renewal/revocation acceptance. If code lost, owner cancels unused code and issues replacement in normal UI. Request-info revision live, independent review, cloud contention, native assets and Stream pending; Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -324,14 +327,14 @@
   },
   "control_acceptance": {
     "synthetic_worker": "passed",
-    "real_oauth_browser": "actual two new verified registrations and non-owner application observed; owner MFA review and licensing pending",
+    "real_oauth_browser": "actual registrations, non-owner approval and account-bound finite code issuance observed; redemption pending",
     "independent_review": "pending",
     "policy_cloud_concurrency": "not_run",
     "native_assets": "pending",
     "production_ready": false
   },
   "preview_identity_candidate": {
-    "status": "real_registration_db_verified_application_pending",
+    "status": "real_registration_db_verified_instructor_approved",
     "approved_additional_count": 2,
     "roles_for_initial_login": "student_only",
     "runtime_binding": "PREVIEW_ADDITIONAL_TEST_EMAILS",
@@ -344,14 +347,21 @@
   },
   "real_acceptance_checkpoint": {
     "verified_nonowner_registrations": 2,
-    "nonowner_pending_applications": 1,
+    "nonowner_approved_applications": 1,
     "owner_pending_application_preserved": true,
+    "owner_approval_mfa_recorded": true,
+    "finite_instructor_code_issued": 1,
+    "duration_days": 365,
+    "code_consumed": false,
+    "code_revoked": false,
+    "licenses": 0,
+    "request_info_revision_live": false,
     "emails_persisted": false,
     "actual_browser_trace": false,
     "db_read_only": true
   },
   "control_ui_repair_candidate": {
-    "status": "ci_passed_preview_deployed_real_browser_retest_pending",
+    "status": "ci_passed_preview_deployed_actual_approval_issuance_observed",
     "version": "0.6.8",
     "findings": [
       "async event.currentTarget reset after successful license issue",
@@ -366,7 +376,7 @@
     "reported_issue_exact_cause": "not established; specific screen/error not provided"
   },
   "redemption_ui_candidate": {
-    "status": "ci_pending_not_deployed",
+    "status": "ci_passed_preview_deployed_real_redemption_pending",
     "version": "0.6.9",
     "features": [
       "explicit refresh after successful redemption",
@@ -376,6 +386,7 @@
       "clear stale code management list",
       "approved unlicensed Studio guidance"
     ],
-    "schema_changes": false
+    "schema_changes": false,
+    "browser_test": "VM mock DOM; not actual browser"
   }
 }
