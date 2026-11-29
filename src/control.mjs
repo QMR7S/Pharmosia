@@ -28,15 +28,15 @@ export async function control(req,env,p,json){
  const ip=req.headers.get('CF-Connecting-IP');
  if(!ip)return json({error:'client_ip_unavailable'},403);
  if(!(await env.AUTH_RATE_LIMIT.limit({key:'control:'+ip})).success)return json({error:'rate_limited'},429);
- const mfa=await q(db,"SELECT m.id FROM admin_mfa_sessions m JOIN sessions s ON s.token_hash=m.session_hash JOIN users u ON u.id=s.user_id JOIN user_roles ur ON ur.user_id=u.id WHERE m.session_hash=? AND u.id=? AND u.status='active' AND ((?=1 AND ur.role_code='support') OR (?=0 AND ur.role_code IN ('owner','admin'))) AND s.revoked_at IS NULL AND s.expires_at>? AND m.revoked_at IS NULL AND m.verified_at<=? AND m.expires_at>?",await hash(token),p.id,staffOnly?1:0,staffOnly?1:0,now,now,now).first();
+ const mfa=await q(db,"SELECT m.id,m.expires_at FROM admin_mfa_sessions m JOIN sessions s ON s.token_hash=m.session_hash JOIN users u ON u.id=s.user_id JOIN user_roles ur ON ur.user_id=u.id WHERE m.session_hash=? AND u.id=? AND u.status='active' AND ((?=1 AND ur.role_code='support') OR (?=0 AND ur.role_code IN ('owner','admin'))) AND s.revoked_at IS NULL AND s.expires_at>? AND m.revoked_at IS NULL AND m.verified_at<=? AND m.expires_at>?",await hash(token),p.id,staffOnly?1:0,staffOnly?1:0,now,now,now).first();
  if(!mfa)return json({error:'mfa_required'},403);
  const ticket=await supportAdmin(req,env,p,mfa,json);if(ticket)return ticket;
- if(staffOnly){if(method==='GET'&&path==='/api/control/access')return json({user:{id:p.id,display_name:p.display_name,roles:p.roles},mfa:'verified',scope:'support'});return json({error:'forbidden'},403);}
+ if(staffOnly){if(method==='GET'&&path==='/api/control/access')return json({user:{id:p.id,display_name:p.display_name,roles:p.roles},mfa:'verified',mfa_expires_at:mfa.expires_at,mfa_expires_in:Math.max(0,mfa.expires_at-now),scope:'support'});return json({error:'forbidden'},403);}
  const staff=await staffOwner(req,env,p,mfa,json);if(staff)return staff;
  const code=await codeAdmin(req,env,p,mfa,json);if(code)return code;
  const catalog=await catalogAdmin(req,env,p,mfa,json);if(catalog)return catalog;
  const managed=await management(req,env,p,mfa,json);if(managed)return managed;
- if(method==='GET'&&path==='/api/control/access')return json({user:{id:p.id,display_name:p.display_name,roles:p.roles},mfa:'verified',features:{codes:true,code_operations:codeFeatures(env),staff:env.STAFF_ENABLED==='true',support:env.SUPPORT_ENABLED==='true'}});
+ if(method==='GET'&&path==='/api/control/access')return json({user:{id:p.id,display_name:p.display_name,roles:p.roles},mfa:'verified',mfa_expires_at:mfa.expires_at,mfa_expires_in:Math.max(0,mfa.expires_at-now),features:{codes:true,code_operations:codeFeatures(env),staff:env.STAFF_ENABLED==='true',support:env.SUPPORT_ENABLED==='true'}});
  if(method==='GET'&&path==='/api/control/overview'){
  const counts=await q(db,"SELECT (SELECT count(*) FROM users) AS users,(SELECT count(*) FROM instructor_applications WHERE status='pending') AS pending_applications,(SELECT count(*) FROM instructor_profiles WHERE verification_status='approved') AS approved_instructors,(SELECT count(*) FROM academies) AS academies,(SELECT count(*) FROM courses WHERE status='review') AS courses_in_review,(SELECT count(*) FROM courses WHERE status='published') AS published_courses,(SELECT count(*) FROM disciplines) AS disciplines,(SELECT count(*) FROM enrollment_grants WHERE revoked_at IS NULL AND starts_at<=? AND (ends_at IS NULL OR ends_at>?)) AS active_enrollments",now,now).first();
  return json({counts,commercial_publishing:false,payments:'not_available'});

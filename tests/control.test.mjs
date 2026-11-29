@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {codes} from '../src/codes.mjs';
+import worker from '../src/worker.mjs';
 import {studio} from '../src/studio.mjs';
 import {support} from '../src/support.mjs';
 import {control,transition} from '../src/control.mjs';
@@ -379,4 +380,47 @@ test('Owner policy changes enforce bounded issuance atomically and preserve exis
  assert.throws(()=>f.run('query','UPDATE code_issuance_policies SET daily_course_cap=200'),/code_audit_immutable/);
  f.run('query',"UPDATE admin_mfa_sessions SET revoked_at=unixepoch() WHERE id='mfa'");
  assert.equal((await f.call('codes/policy',owner,'POST',toggle)).status,403);
+ }finally{f.close()}});
+
+test('Full Worker request path isolates owner, instructor, student, support and revoked sessions',async()=>{const f=await fixture();try{
+ Object.assign(f.env,{AUTH_ENABLED:'true',PREVIEW_MODE:'true',PREVIEW_TEST_EMAIL:'tester@gmail.com',GOOGLE_CLIENT_ID:'synthetic',GOOGLE_CLIENT_SECRET:'synthetic',CODES_ENABLED:'true',ADMIN_MFA_ENABLED:'true',STAFF_ENABLED:'false',SUPPORT_ENABLED:'false',REGISTRATION_ENABLED:'false',OWNER_BOOTSTRAP_ENABLED:'false'});
+ const tt='b'.repeat(43),st='c'.repeat(43),su='d'.repeat(43);
+ for(const [u,t] of [['student',tt],['other',st],['support',su]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(t),u,now-1,now+3600]);
+ f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner')");
+ async function call(path,session,b,opts={}){const headers={'CF-Connecting-IP':'192.0.2.1',Origin:opts.origin??origin,...(session?{Cookie:'__Host-pharmosia_session='+session}:{}),...(b===undefined?{}:{'Content-Type':'application/json'}),...opts.headers};const r=await worker.fetch(new Request((opts.host??origin)+path,{method:opts.method??(b===undefined?'GET':'POST'),headers,body:b===undefined?undefined:JSON.stringify(b)}),f.env);const data=await r.json().catch(()=>null);assert.equal(r.headers.get('Cache-Control'),'no-store',path);return {status:r.status,data,headers:r.headers};}
+ assert.equal((await call('/api/health')).data.version,'0.6.6');
+ for(const path of ['/api/me','/api/control/access','/api/control/codes/policy','/api/studio/application','/api/codes/status','/api/learn/catalog'])assert.equal((await call(path)).status,401,path);
+ assert.equal((await call('/api/me',token,undefined,{headers:{Cookie:'__Host-pharmosia_session='+token+'; __Host-pharmosia_session='+tt}})).status,401);
+ assert.equal((await call('/api/me',token,undefined,{host:'https://other.test'})).status,403);
+ assert.equal((await call('/api/me',token)).data.user.roles.includes('owner'),true);
+ assert.equal((await call('/api/control/access',token)).status,403);
+ f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['worker-mfa',await hash(token),now,now+300]);
+ const access=await call('/api/control/access',token);assert.equal(access.status,200);assert.ok(access.data.mfa_expires_in>0&&access.data.mfa_expires_in<=300);assert.equal(access.data.mfa_expires_at,now+300);
+ assert.equal((await call('/api/control/access',tt)).status,403);
+ assert.equal((await call('/api/control/access',su)).status,403);
+ const application=(await call('/api/studio/application',tt)).data.application;assert.equal(application.status,'pending');
+ const other=(await call('/api/studio/application',st)).data.application;assert.notEqual(application.reference,other.reference);
+ const decision={target_type:'instructor',target_id:'student',action:'approve',expected_revision:application.revision,reason:'Synthetic full path acceptance'};
+ assert.equal((await call('/api/control/decision',token,decision,{origin:'https://evil.test'})).status,403);
+ assert.equal((await call('/api/control/decision',token,decision)).status,201);
+ assert.equal((await call('/api/me',tt)).data.user.roles.includes('instructor'),true);
+ assert.equal((await call('/api/studio/overview',tt)).status,403);
+ const lic=await call('/api/control/codes/issue',token,{recipient_id:'student',duration_days:365,reason:'Synthetic full path license'});assert.equal(lic.status,201);
+ assert.equal((await call('/api/codes/redeem',st,{code:lic.data.code})).status,409);
+ assert.equal((await call('/api/codes/redeem',tt,{code:lic.data.code})).status,201);
+ assert.equal((await call('/api/studio/overview',tt)).status,200);
+ assert.equal((await call('/api/studio/academy',tt,{name:'Synthetic full path academy'})).status,201);
+ assert.equal((await call('/api/studio/overview',st)).status,403);
+ assert.equal((await call('/api/control/codes/policy',tt)).status,403);
+ assert.equal((await call('/api/control/codes/policy',token)).status,200);
+ const listing=await call('/api/control/codes/list',token);assert.equal(listing.status,200);assert.equal(listing.data.items.length,1);assert.ok(!JSON.stringify(listing.data).includes(lic.data.code));
+ assert.equal((await call('/api/control/codes/cancel',token,{code_id:lic.data.id,reason:'Synthetic full path revocation'})).status,201);
+ assert.equal((await call('/api/studio/overview',tt)).status,403);
+ f.run('query',"UPDATE admin_mfa_sessions SET revoked_at=unixepoch() WHERE id='worker-mfa'");
+ assert.equal((await call('/api/control/access',token)).status,403);
+ const logout=await call('/api/auth/logout',tt,undefined,{method:'POST'});assert.equal(logout.status,303);assert.match(logout.headers.get('Set-Cookie'),/Max-Age=0/);
+ assert.equal((await call('/api/me',tt)).status,401);
+ assert.equal((await call('/api/studio/application',tt)).status,401);
+ assert.equal((await call('/api/learn/catalog',st)).status,200);
+ assert.equal((await call('/api/support/tickets',st)).status,503);
  }finally{f.close()}});

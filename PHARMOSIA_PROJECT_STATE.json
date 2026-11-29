@@ -293,5 +293,15 @@
     "course_lifetime": true,
     "instructor_renewal": true,
     "course_renewal": true
+  },
+  "control_acceptance_candidate": {
+    "status": "ci_pending_not_deployed",
+    "features": [
+      "Wrangler non-sensitive configuration alignment",
+      "private asset route hardening",
+      "MFA expiry UI cleanup",
+      "full Worker request path synthetic integration",
+      "role-gated Control link"
+    ]
   }
 }

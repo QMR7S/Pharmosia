@@ -6,7 +6,19 @@
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": [
-      "/api/*"
+      "/api",
+      "/api/*",
+      "/control",
+      "/control/*",
+      "/account",
+      "/account/*",
+      "/studio",
+      "/studio/*",
+      "/learn",
+      "/learn/*",
+      "/support",
+      "/support/*",
+      "/codes.js"
     ]
   },
   "vars": {
@@ -15,11 +27,15 @@
     "PREVIEW_MODE": "true",
     "PUBLIC_ORIGIN": "https://pharmosia-auth-preview.mahmoudqmr7s.workers.dev",
     "PREVIEW_TEST_EMAIL": "supportpharmosia@gmail.com",
-    "CONTROL_ENABLED": "false",
-    "ADMIN_MFA_ENABLED": "false",
+    "CONTROL_ENABLED": "true",
+    "ADMIN_MFA_ENABLED": "true",
     "OWNER_BOOTSTRAP_ENABLED": "false",
     "SUPPORT_ENABLED": "false",
-    "STAFF_ENABLED": "false"
+    "STAFF_ENABLED": "false",
+    "CODES_ENABLED": "true",
+    "CODES_ISSUE_ENABLED": "true",
+    "CODES_REDEEM_ENABLED": "true",
+    "CODES_CANCEL_ENABLED": "true"
   },
   "workers_dev": true,
   "d1_databases": [
@@ -43,7 +59,9 @@
   "secrets": {
     "required": [
       "GOOGLE_CLIENT_ID",
-      "GOOGLE_CLIENT_SECRET"
+      "GOOGLE_CLIENT_SECRET",
+      "ADMIN_MFA_ENCRYPTION_KEY"
     ]
-  }
+  },
+  "keep_vars": true
 }
