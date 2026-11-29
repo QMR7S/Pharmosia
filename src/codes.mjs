@@ -69,9 +69,13 @@ async function perform(req,env,p,json,{owner=false,mfa=null}={}){
  if(!tokenFormat(token))return json({error:'unauthenticated'},401);
  const sh=await hash(token),now=epoch();
  if(req.method==='GET'&&op==='status'){
- const rows=await q(db,"SELECT starts_at,ends_at FROM instructor_licenses WHERE user_id=? AND revoked_at IS NULL AND starts_at<=? AND (ends_at IS NULL OR ends_at>?) ORDER BY ends_at IS NULL DESC,ends_at DESC LIMIT 1",p.id,now,now).first();
+ const eligible=await q(db,"SELECT 1 AS eligible FROM instructor_profiles ip JOIN users u ON u.id=ip.user_id JOIN user_roles r ON r.user_id=u.id AND r.role_code='instructor' WHERE ip.user_id=? AND ip.verification_status='approved' AND u.status='active'",p.id).first();
+ const rows=eligible?await q(db,"SELECT starts_at,ends_at FROM instructor_licenses WHERE user_id=? AND revoked_at IS NULL AND starts_at<=? AND (ends_at IS NULL OR ends_at>?) ORDER BY ends_at IS NULL DESC,ends_at DESC LIMIT 1",p.id,now,now).first():null;
+ // Only safe metadata for the authenticated approved instructor's own unused code.
+ // A pending code is not a guarantee of successful redemption (policy/entitlement may change).
+ const pending=eligible?await q(db,"SELECT c.duration_days,c.expires_at,CASE WHEN EXISTS(SELECT 1 FROM code_renewal_intents i JOIN code_renewal_settings s ON s.singleton=1 WHERE i.code_id=c.id AND i.policy_version<>s.active_version) THEN 1 ELSE 0 END AS renewal_policy_stale FROM access_codes c WHERE c.recipient_id=? AND c.kind='instructor' AND c.consumed_at IS NULL AND c.revoked_at IS NULL AND c.expires_at>? ORDER BY c.created_at DESC,c.id DESC LIMIT 1",p.id,now).first():null;
  const policy=await issuancePolicy(db);if(!policy)return json({error:'code_policy_unavailable'},503);
- return json({active:!!rows,license:rows||null,features:codeFeatures(env),limits:{unused:policy.unused,daily:policy.daily,validity_days:policy.validity_days,max_duration_days:policy.max_duration_days,course_lifetime:policy.course_lifetime}});
+ return json({active:!!rows,license:rows||null,pending_instructor_code:pending||null,features:codeFeatures(env),limits:{unused:policy.unused,daily:policy.daily,validity_days:policy.validity_days,max_duration_days:policy.max_duration_days,course_lifetime:policy.course_lifetime}});
  }
  if(req.method==='GET'&&op==='list')return listCodes(db,url,p,owner,json);
  if(req.method==='GET'&&op==='renewals')return listRenewals(db,url,p,owner,json);

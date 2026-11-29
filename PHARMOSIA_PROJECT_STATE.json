@@ -388,5 +388,16 @@
     ],
     "schema_changes": false,
     "browser_test": "VM mock DOM; not actual browser"
+  },
+  "recipient_status_candidate": {
+    "status": "ci_pending_not_deployed",
+    "version": "0.6.10",
+    "features": [
+      "own pending instructor code duration and expiry only",
+      "approved instructor eligibility required for active license indicator",
+      "case-sensitive code entry guidance",
+      "recipient isolation regression"
+    ],
+    "schema_changes": false
   }
 }

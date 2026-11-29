@@ -388,7 +388,7 @@ test('Full Worker request path isolates owner, instructor, student, support and 
  for(const [u,t] of [['student',tt],['other',st],['support',su]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(t),u,now-1,now+3600]);
  f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner')");
  async function call(path,session,b,opts={}){const headers={'CF-Connecting-IP':'192.0.2.1',Origin:opts.origin??origin,...(session?{Cookie:'__Host-pharmosia_session='+session}:{}),...(b===undefined?{}:{'Content-Type':'application/json'}),...opts.headers};const r=await worker.fetch(new Request((opts.host??origin)+path,{method:opts.method??(b===undefined?'GET':'POST'),headers,body:b===undefined?undefined:JSON.stringify(b)}),f.env);const data=await r.json().catch(()=>null);assert.equal(r.headers.get('Cache-Control'),'no-store',path);return {status:r.status,data,headers:r.headers};}
- assert.equal((await call('/api/health')).data.version,'0.6.9');
+ assert.equal((await call('/api/health')).data.version,'0.6.10');
  for(const path of ['/api/me','/api/control/access','/api/control/codes/policy','/api/studio/application','/api/codes/status','/api/learn/catalog'])assert.equal((await call(path)).status,401,path);
  assert.equal((await call('/api/me',token,undefined,{headers:{Cookie:'__Host-pharmosia_session='+token+'; __Host-pharmosia_session='+tt}})).status,401);
  assert.equal((await call('/api/me',token,undefined,{host:'https://other.test'})).status,403);
@@ -407,9 +407,15 @@ test('Full Worker request path isolates owner, instructor, student, support and 
  assert.equal((await call('/api/me',tt)).data.user.roles.includes('instructor'),true);
  assert.equal((await call('/api/studio/overview',tt)).status,403);
  const lic=await call('/api/control/codes/issue',token,{recipient_id:'student',duration_days:365,reason:'Synthetic full path license'});assert.equal(lic.status,201);
+ const ownPending=await call('/api/codes/status',tt);assert.equal(ownPending.data.active,false);assert.equal(ownPending.data.pending_instructor_code.duration_days,365);assert.equal(ownPending.data.pending_instructor_code.expires_at,lic.data.expires_at);assert.deepEqual(Object.keys(ownPending.data.pending_instructor_code).sort(),['duration_days','expires_at','renewal_policy_stale']);assert.ok(!JSON.stringify(ownPending.data).includes(lic.data.code));
+ assert.equal((await call('/api/codes/status',st)).data.pending_instructor_code,null);
  assert.equal((await call('/api/codes/redeem',st,{code:lic.data.code})).status,409);
  assert.equal((await call('/api/codes/redeem',tt,{code:lic.data.code})).status,201);
+ const activated=await call('/api/codes/status',tt);assert.equal(activated.data.active,true);assert.equal(activated.data.pending_instructor_code,null);assert.equal(activated.data.license.ends_at-activated.data.license.starts_at,365*86400);
  assert.equal((await call('/api/studio/overview',tt)).status,200);
+ f.run('query',"UPDATE instructor_profiles SET verification_status='suspended' WHERE user_id='student'");
+ const suspended=await call('/api/codes/status',tt);assert.equal(suspended.data.active,false);assert.equal(suspended.data.license,null);assert.equal(suspended.data.pending_instructor_code,null);assert.equal((await call('/api/studio/overview',tt)).status,403);
+ f.run('query',"UPDATE instructor_profiles SET verification_status='approved' WHERE user_id='student'");
  assert.equal((await call('/api/studio/academy',tt,{name:'Synthetic full path academy'})).status,201);
  assert.equal((await call('/api/studio/overview',st)).status,403);
  assert.equal((await call('/api/control/codes/policy',tt)).status,403);
