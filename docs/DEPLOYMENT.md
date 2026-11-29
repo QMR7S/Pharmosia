@@ -1,0 +1,4 @@
+# Deployment
+Use Cloudflare Workers static assets with the root wrangler.jsonc. Connect this GitHub repository through Cloudflare dashboard > Workers & Pages > Create > Import repository; grant only this repository. Select main, root directory, no build command (or true), deploy command npx wrangler deploy. Do not select paid products or add payment credentials merely to deploy the landing. The generated workers.dev URL must be checked publicly before sending to FIB. Alternative CLI: npx wrangler deploy from repo root after owner authenticates Wrangler. No R2, D1 or payment secrets are needed for this phase.
+## Preflight
+Check desktop/mobile RTL, language switch, YouTube link, legal preview, asset responses, manifest and offline shell. Verify install behavior separately on Android/iOS; SVG-only PWA icon is provisional and may require dedicated PNG icons. Production payment onboarding is blocked pending provider approval and operator/legal details.
