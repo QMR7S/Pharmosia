@@ -1,7 +1,6 @@
 # Next steps
-1. Review V0.6 candidate code and CI, validate migration in isolated DB.
-2. Implement and independently test owner bootstrap and MFA (prefer phishing-resistant WebAuthn), recovery/revocation; no account elevation by email.
-3. Complete admin UI and moderation/permissions, verify atomic audit and no publish bypass.
-4. Snapshot preview, reconcile schema migration baseline and config, then deploy gated preview retaining secrets; smoke-test old routes and role denial.
-5. Perform deliberate owner setup with owner participation before administrative access.
-6. Proceed to Pay only after Control acceptance.
+1. Review and test MFA recovery/key rotation, security bootstrap constraints and actual D1 transaction/concurrency behavior. Decide designated owner identity explicitly; owner must provision independent secrets through dashboard or secure local workflow, not chat.
+2. Enable only preview bootstrap in controlled ceremony, enroll TOTP and confirm fresh sign-in and step-up, then disable bootstrap and remove its proof hash. Keep production unchanged.
+3. Complete user/academy/role/support management and administrative UI, review pending actual application only after owner authorizes; test instructor browser flow.
+4. Complete authenticated end-to-end regression, then Control acceptance. Proceed to Pay V0.7 only after acceptance, financial/legal gates before real payments.
+5. Maintain draft PR, update docs after every verified change; later test standard Wrangler asset deployment.

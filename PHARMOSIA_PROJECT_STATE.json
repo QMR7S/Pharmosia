@@ -1,26 +1,35 @@
 {
   "project": "Pharmosia",
   "verified_at": "2026-11-29",
-  "deployed_preview_version": "0.5",
+  "deployed_preview_version": "0.6-gated",
   "development_target": "0.6",
-  "latest_verified_baseline_commit": "d5fafc9f3c15aaab1986ed48449ee146a8da313f",
+  "latest_verified_application_commit": "a7c9f6b13d057163c907396d248eddf6b50dc1d5",
   "branch": "work/auth-v03",
-  "pull_request": 1,
-  "preview_version_id": "c8c0cfbd-b812-444b-9c61-435d37e93172",
+  "pull_request": {
+    "number": 1,
+    "draft": true,
+    "merged": false
+  },
+  "preview_version_id": "a4f79fd2-0e52-43e5-8c8e-9d78a814a10a",
+  "preview_deployment_id": "991c2fc7-03fb-45ff-87f4-41cd1460ba68",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
-    "preview": "0001–0004 schema observed; ledger absent",
-    "production": "0001 schema observed; ledger absent"
+    "preview": "0001–0004 reconciled; 0005–0006 applied",
+    "production": "0001 schema observed; ledger absent",
+    "integrity": "ok"
   },
   "completed": [
     "Foundation",
     "Core",
     "Auth preview",
     "Learn",
-    "Studio"
+    "Studio",
+    "Control gated API/UI",
+    "first-owner TOTP candidate",
+    "preview schema reconciliation"
   ],
   "pending": [
-    "Control",
+    "Control activation and remaining management workflows",
     "Pay",
     "Stream",
     "Connect",
@@ -28,25 +37,44 @@
     "QA",
     "Launch"
   ],
-  "previous_ci": {
-    "run_id": 46278349244,
-    "status": "success"
+  "ci": {
+    "run_id": 46281173629,
+    "status": "success",
+    "passed": 21,
+    "failed": 0,
+    "skipped": 0
   },
-  "new_ci": "not yet verified",
-  "known_issues": [
-    "migration ledger absent",
-    "preview config differs from live",
-    "instructor browser test pending"
-  ],
+  "live_smoke": {
+    "version": "0.6",
+    "pages": "reachable",
+    "control_access": 403,
+    "me": 401,
+    "authenticated_e2e": "pending"
+  },
+  "data": {
+    "users": 1,
+    "sessions": 1,
+    "pending_applications": 1,
+    "elevated_roles": 0,
+    "mfa_credentials": 0
+  },
   "security_blockers": [
-    "Owner bootstrap",
-    "Administrative MFA",
-    "Control review"
+    "No active owner",
+    "MFA recovery and key rotation review",
+    "authenticated admin/instructor E2E",
+    "remaining RBAC management",
+    "no commercial publishing"
   ],
   "external_approvals": [
+    "Owner enrollment ceremony",
     "Payment providers",
     "Legal/operator setup",
     "Cost approval if necessary"
   ],
-  "next_task": "Control V0.6 candidate and security tests"
+  "known_issues": [
+    "Native preview ASSETS binding missing after content-only update; verified exact fallback",
+    "Production ledger absent",
+    "TOTP not phishing-resistant"
+  ],
+  "next_task": "Complete administrative recovery and permission management; deliberate owner setup and live QA"
 }

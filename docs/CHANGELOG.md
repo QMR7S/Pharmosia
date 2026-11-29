@@ -11,3 +11,9 @@
 - Core schema / official foundation landing.
 
 - Control candidate: atomic decisions, access gate, audit and functional preview UI; fixed legacy preview 403 regression identified by CI. No live deployment.
+
+## V0.6 gated preview deployment
+- Added TOTP first-owner bootstrap with independent proof, AES-GCM encryption, replay prevention, rate limiting, rotation and audit.
+- Established verified preview migration baseline, applied 0005/0006 and preserved records.
+- First deploy failed old-page smoke tests, rolled back and verified recovery. Fixed missing asset binding via generated exact public asset fallback; redeployed and verified live pages, health and anonymous denial.
+- Latest CI 21/21. Administrative activation still disabled.

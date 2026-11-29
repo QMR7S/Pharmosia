@@ -1,6 +1,7 @@
 # Known issues
-- d1_migrations absent in both DBs, although baseline tables exist. Reconcile schema/indexes and establish tracked baseline before migration.
-- One actual pending application; do not approve until independently authorized administrator and MFA are established.
-- Preview config differs from actual Worker bindings; blind Wrangler deployment could disable preview auth.
-- No live instructor browser session or new end-to-end regression yet.
-- R2/Pay/Telegram not implemented; no commercial content readiness.
+- Control disabled until safe owner enrollment and recovery/key rotation review; no first owner configured.
+- Additional administrator enrollment, Owner/Admin/Support role management, user suspension workflows, academy management, support and subscription operations incomplete.
+- Real browser Google login regression and instructor/admin end-to-end testing outstanding.
+- Static native ASSETS binding unavailable after content-only upload; fallback covers 19 UTF-8 files; normal Wrangler asset deployment/recovery should be validated before launch.
+- Production D1 still base schema without migration ledger; do not modify until separate release readiness review.
+- Commercial publication disabled, payments/storage/Telegram not implemented. TOTP not phishing resistant; WebAuthn/recovery review needed. CI runner checkout action has Node 20 deprecation warning.
