@@ -356,7 +356,7 @@ test('Owner policy changes enforce bounded issuance atomically and preserve exis
  const next=await f.call('codes/issue',owner,'POST',{...issue,duration_days:2});assert.equal(next.status,201);
  assert.ok(Math.abs(next.data.expires_at-Math.floor(Date.now()/1000)-2*86400)<=5);
  f.run('script',`INSERT INTO academies(id,owner_id,slug,name,status) VALUES ('pol-academy','student','pol-academy','Policy academy','active');
- INSERT INTO courses(id,academy_id,discipline_id,slug,title,status,reviewed_by,reviewed_at) VALUES ('pol-course1','pol-academy','medicine','pol-course1','Policy course 1','published','admin',CURRENT_TIMESTAMP),('pol-course2','pol-academy','medicine','pol-course2','Policy course 2','published','admin',CURRENT_TIMESTAMP),('pol-course3','pol-academy','medicine','pol-course3','Policy course 3','published','admin',CURRENT_TIMESTAMP');`);
+ INSERT INTO courses(id,academy_id,discipline_id,slug,title,status,reviewed_by,reviewed_at) VALUES ('pol-course1','pol-academy','medicine','pol-course1','Policy course 1','published','admin',CURRENT_TIMESTAMP),('pol-course2','pol-academy','medicine','pol-course2','Policy course 2','published','admin',CURRENT_TIMESTAMP),('pol-course3','pol-academy','medicine','pol-course3','Policy course 3','published','admin',CURRENT_TIMESTAMP);`);
  const course={recipient_id:'other',course_id:'pol-course1',duration_days:2,reason:'Synthetic course issuance'};
  assert.equal((await call(teacher,tt,'issue',{...course,duration_days:null})).status,409);
  const c1=await call(teacher,tt,'issue',course);assert.equal(c1.status,201);
