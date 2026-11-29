@@ -3,18 +3,18 @@
   "verified_at": "2026-11-29",
   "deployed_preview_version": "0.6-gated",
   "development_target": "0.6",
-  "latest_verified_application_commit": "78b0ad5942b1c0bc63c6bb877a61fe7b5cead3f2",
+  "latest_verified_application_commit": "002570a1215135bfeceebfdcfef09296fcf44d2c",
   "branch": "work/auth-v03",
   "pull_request": {
     "number": 1,
     "draft": true,
     "merged": false
   },
-  "preview_version_id": "dc467c82-e4c8-4e03-a8f3-ff67bb3c617d",
-  "preview_deployment_id": "c0b1aa54-1556-41a8-bc1f-497c0f289932",
+  "preview_version_id": "4da7698a-2eb7-4438-89ed-37440d00e9fd",
+  "preview_deployment_id": "85335da7-f779-48f2-85d0-95f7320f0c3e",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
-    "preview": "0001–0004 reconciled; 0005–0012 applied",
+    "preview": "0001–0004 reconciled; 0005–0013 applied",
     "production": "0001 schema observed; ledger absent",
     "integrity": "ok"
   },
@@ -40,13 +40,16 @@
     "Owner system audit and configuration status",
     "Demand-driven visible discipline catalogue",
     "Preliminary course rights declaration and atomic metadata submission",
-    "MFA-protected course review detail without storage keys"
+    "MFA-protected course review detail without storage keys",
+    "Code-first instructor licenses and course access code engine",
+    "Account-bound one-use redemption and owner license cancellation",
+    "Code entry and issuance functional preview"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
     "Controlled multi-identity test setup",
     "Remaining Control settings/rights/entitlement workflows",
-    "Pay",
+    "Pay (merchant payment integration deferred; financial design retained)",
     "Stream",
     "Connect",
     "Design 2.0",
@@ -54,9 +57,9 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46288828506,
+    "run_id": 46290092223,
     "status": "success",
-    "passed": 28,
+    "passed": 29,
     "failed": 0,
     "skipped": 0
   },
@@ -66,14 +69,16 @@
     "control_staff": 403,
     "staff_status": 401,
     "control_access": 401,
-    "authenticated_e2e": "owner enrollment/step-up verified previously; latest review UI authenticated regression pending",
+    "authenticated_e2e": "owner enrollment/step-up verified previously; code browser and actual instructor/student redemption pending",
     "control_overview": 401,
     "admin_mfa_status": 401,
     "service_status": 401,
     "system_audit": 401,
     "catalog_audit": 401,
     "learn_disciplines_anonymous": 401,
-    "course_review_anonymous": 401
+    "course_review_anonymous": 401,
+    "codes_status_anonymous": 401,
+    "control_codes_anonymous": 401
   },
   "data": {
     "users": 1,
@@ -92,7 +97,10 @@
     "catalog_decisions": 0,
     "visible_disciplines": 0,
     "published_courses": 0,
-    "course_review_submissions": 0
+    "course_review_submissions": 0,
+    "access_codes": 0,
+    "instructor_licenses": 0,
+    "code_redemptions": 0
   },
   "security_blockers": [
     "Independent MFA/recovery review and actual D1 concurrency testing",
@@ -111,7 +119,7 @@
     "Production ledger absent",
     "TOTP not phishing-resistant"
   ],
-  "next_task": "Controlled separate test identity for instructor/staff QA, independent security and actual D1 concurrency/recovery review; complete remaining Control acceptance before Pay. Actual rights evidence and media delivery require later implementation.",
+  "next_task": "Harden code-first licensing, test with separately authorized accounts and actual D1 concurrency; finish Control acceptance and private content delivery; merchant payment integration deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -136,6 +144,27 @@
       "rich previews",
       "verified-enrollment ratings and reviews",
       "final visual design"
+    ]
+  },
+  "access_strategy": {
+    "mode": "code-first",
+    "preview_enabled": true,
+    "merchant_integration": "deferred",
+    "actual_payments_enabled": false,
+    "license_and_grants_separate": true,
+    "code_expiry_days": 30,
+    "annual_duration_days": 365,
+    "custom_duration_days_max": 3650,
+    "outstanding_course_codes_cap": 50,
+    "daily_course_codes_cap": 200,
+    "commercial_publication": false,
+    "remaining": [
+      "fail-closed independent license enforcement",
+      "renewal extensions",
+      "instructor list/cancel UI",
+      "actual authenticated QA and concurrency",
+      "pricing/legal/refunds",
+      "private content delivery"
     ]
   }
 }
