@@ -1,23 +1,23 @@
 {
   "project": "Pharmosia",
   "verified_at": "2026-11-29",
-  "deployed_preview_version": "0.6.4-application-workflow",
+  "deployed_preview_version": "0.6.5-owner-policy-management",
   "development_target": "0.6",
-  "latest_verified_application_commit": "c3a5a87ca87df3229e79c98b772ee53acbaadc94",
+  "latest_verified_application_commit": "1f628e9e057049cf9a47669ad84204c4783d5412",
   "branch": "work/auth-v03",
   "pull_request": {
     "number": 1,
     "draft": true,
     "merged": false
   },
-  "preview_version_id": "dc28ed1e-047a-4b92-a3b6-f08174518112",
-  "preview_deployment_id": "29d6e514-a03b-4b3a-a992-ae10cf1bf857",
+  "preview_version_id": "f1106df7-cb1b-42d0-beea-a16d43ef50e5",
+  "preview_deployment_id": "fa500ef7-1578-4064-9b30-c133ec88b145",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
-    "preview": "0001–0004 reconciled; 0005–0015 applied",
+    "preview": "0001–0004 reconciled; 0005–0016 applied",
     "production": "0001 schema observed; ledger absent",
     "integrity": "ok",
-    "last_preview_bookmark": "00000025-00000004-00005132-1b7df43698fa8665e89fd0d85650e255"
+    "last_preview_bookmark": "00000028-00000000-00005132-a5f7b7c3ecbb6a9a0f57a4d5abb05505"
   },
   "completed": [
     "Foundation",
@@ -51,7 +51,8 @@
     "Basic actual D1 SQL same-code contention and renewal/revocation races in isolated synthetic QA database",
     "Instructor scoped code management and renewal history functional UI/API",
     "Owner license list, filters, renewal history and read-only policy summary",
-    "Instructor application reference, revision-safe review, public feedback, information request and controlled reapplication"
+    "Instructor application reference, revision-safe review, public feedback, information request and controlled reapplication",
+    "Owner MFA versioned policy and issuance quota editor, atomic limit enforcement and audit history"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -65,15 +66,17 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46296136890,
+    "run_id": 46315956136,
     "status": "success",
-    "passed": 30,
+    "passed": 31,
     "failed": 0,
     "skipped": 0,
-    "job_id": 141450430920
+    "job_id": 141512751211,
+    "previous_failed_run": 46315850966,
+    "previous_failure": "synthetic fixture SQL quote corrected"
   },
   "live_smoke": {
-    "version": "0.6.4-application-workflow",
+    "version": "0.6.5-owner-policy-management",
     "pages": "Studio and Control content extracted",
     "control_staff": 403,
     "staff_status": 401,
@@ -96,7 +99,10 @@
     "studio_js_http": 200,
     "application_anonymous": 401,
     "application_response_anonymous": 401,
-    "control_application_anonymous": 401
+    "control_application_anonymous": 401,
+    "control_js_http": 200,
+    "policy_anonymous": 401,
+    "policy_history_anonymous": 401
   },
   "data": {
     "users": 1,
@@ -122,7 +128,8 @@
     "code_renewals": 0,
     "code_renewal_intents": 0,
     "application_metadata": 1,
-    "application_events": 0
+    "application_events": 0,
+    "policy_changes": 0
   },
   "security_blockers": [
     "Independent MFA/recovery review, broader concurrency/load and Worker/browser HTTP acceptance; basic actual D1 SQL contention passed",
@@ -141,10 +148,9 @@
     "Production ledger absent",
     "TOTP not phishing-resistant",
     "Wrangler configuration drift from live preview",
-    "No owner-facing renewal policy editor",
     "Billing Read scope absent; total bill not verified"
   ],
-  "next_task": "Owner MFA policy and quota editor; multi-account E2E and Control acceptance, then Stream. Pay deferred.",
+  "next_task": "Control acceptance: approved separate test identities, authenticated browser E2E, independent review, actual policy concurrency and configuration reconciliation; then private R2 Stream. Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -187,8 +193,7 @@
       "pricing/legal/refunds",
       "private content delivery",
       "authenticated browser/Worker HTTP concurrency and broader load tests",
-      "owner renewal policy management UI",
-      "owner policy/quotas editor"
+      "owner renewal policy management UI"
     ],
     "operations": {
       "issue": true,
@@ -260,7 +265,7 @@
     "migration_statements_including_ledger": 18
   },
   "policy_management_candidate": {
-    "status": "ci_pending_not_deployed",
+    "status": "ci_passed_preview_migrated_deployed_browser_pending",
     "migration": "0016_code_policy_control.sql",
     "features": [
       "versioned issuance limits",
@@ -268,6 +273,25 @@
       "immutable history",
       "quota-only preserves pending renewals",
       "explicit renewal invalidation acknowledgement"
-    ]
+    ],
+    "migration_statements_including_ledger": 13,
+    "actual_d1_qa": {
+      "schema_migrations": 16,
+      "seed": "blocked by tool safety checks",
+      "concurrency": "not run",
+      "temporary_db_deleted_after_empty_unbound_verification": true
+    }
+  },
+  "active_code_policy": {
+    "issuance_version": "issuance-v1",
+    "renewal_version": "renewal-v1",
+    "unused_course_cap": 50,
+    "daily_course_cap": 200,
+    "validity_days": 30,
+    "max_duration_days": 3650,
+    "instructor_lifetime": true,
+    "course_lifetime": true,
+    "instructor_renewal": true,
+    "course_renewal": true
   }
 }

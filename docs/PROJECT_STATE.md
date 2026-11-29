@@ -57,3 +57,8 @@ Evidence (2026-11-29): application commit c3a5a87ca87df3229e79c98b772ee53acbaadc
 
 ## V0.6.5 owner policy candidate — CI pending
 Additive migration 0016 and owner MFA policy control, immutable audit, expected-version checks, bounded issuance caps, validity and lifetime controls. Quota-only updates preserve renewal version; explicit renewal toggle changes invalidate old pending renewal intents while preserving issued rights. Not migrated or deployed yet.
+
+## V0.6.5 — Owner policy management verified Preview
+V0.6.5 owner policy editor is CI-verified, migrated and deployed in isolated Preview. Owner MFA update and history, bounded issuance limits and lifetime toggles; quota-only update preserves renewal version, renewal toggle requires explicit acknowledgement of invalidation of pending renewal intents. Real defaults unchanged; no real policy edits. Next: Control acceptance, authenticated separate identities, configuration reconciliation, security review, then private Stream.
+
+Evidence (2026-11-29 UTC): application commit 1f628e9e057049cf9a47669ad84204c4783d5412; https://github.com/QMR7S/Pharmosia/actions/runs/46315956136; Preview version f1106df7-cb1b-42d0-beea-a16d43ef50e5, deployment fa500ef7-1578-4064-9b30-c133ec88b145 (100%); previous version dc28ed1e-047a-4b92-a3b6-f08174518112. Production version 09327df4-c036-4370-921e-7ee0c2830f0d unchanged. D1 ledger 0001–0016, quick_check ok and zero FK errors. One user, owner, MFA credential, recovery credential, pending application and metadata; zero policy changes, codes, renewals and licenses. Existing secret names and closed registration/bootstrap preserved. No new paid service enabled; total bill not verified.
