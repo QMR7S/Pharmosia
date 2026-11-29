@@ -10,7 +10,8 @@ CREATE TABLE admin_mfa_sessions (
 CREATE TABLE control_decisions (
  id TEXT PRIMARY KEY NOT NULL,
  actor_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
- mfa_id TEXT NOT NULL REFERENCES admin_mfa_sessions(id) ON DELETE RESTRICT,
+ -- Historical reference only; expired MFA/session records may be cleaned up.
+ mfa_id TEXT NOT NULL,
  target_type TEXT NOT NULL CHECK(target_type IN ('instructor','course')),
  target_id TEXT NOT NULL,
  action TEXT NOT NULL CHECK(action IN ('approve','reject','suspend','reactivate','return','archive')),

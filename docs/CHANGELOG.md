@@ -9,3 +9,5 @@
 - Google OIDC preview login (prior real login reported); no general registration.
 ## 0.2 / 0.1
 - Core schema / official foundation landing.
+
+- Control candidate: atomic decisions, access gate, audit and functional preview UI; fixed legacy preview 403 regression identified by CI. No live deployment.

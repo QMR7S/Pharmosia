@@ -68,7 +68,7 @@ export default {async fetch(req,env){
  if(url.origin!==env.PUBLIC_ORIGIN)return json({error:'host_origin_rejected'},403);
  try{
   if(url.pathname.startsWith('/api/auth/')){const ip=req.headers.get('CF-Connecting-IP');if(!ip)return json({error:'client_ip_unavailable'},403);const limit=await env.AUTH_RATE_LIMIT.limit({key:ip});if(!limit.success)return json({error:'rate_limited'},429,{'Retry-After':'60'});}
-  if(env.PREVIEW_MODE==='true'&&url.pathname==='/api/studio/access')return json({error:'forbidden'},403);
+  if(env.PREVIEW_MODE==='true'&&(url.pathname==='/api/studio/access'||(url.pathname.startsWith('/api/control/')&&env.CONTROL_ENABLED!=='true')))return json({error:'forbidden'},403);
   if(url.pathname==='/api/auth/google/start'&&req.method==='POST')return await start(req,env);
   if(url.pathname==='/api/auth/google/callback'&&req.method==='GET')return await callback(req,env,url);
   if(url.pathname==='/api/auth/logout'&&req.method==='POST'){

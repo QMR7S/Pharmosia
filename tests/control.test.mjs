@@ -65,3 +65,27 @@ test('Control atomic decisions, replay denial, immutable audit, no publication',
  f.run('query',"UPDATE sessions SET revoked_at=? WHERE user_id='admin'",[now]);
  assert.equal((await f.call('decision',f.admin,'POST',{...body,action:'suspend'})).status,403);
  }finally{f.close()}});
+
+test('Course moderation and transaction rollback are guarded by SQL',async()=>{const f=await fixture();try{
+ f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['mfa',await hash(token),now,now+300]);
+ const app={target_type:'instructor',target_id:'student',action:'approve',reason:'Synthetic verification'};
+ assert.equal((await f.call('decision',f.admin,'POST',app)).status,201);
+ f.run('script',`INSERT INTO academies(id,owner_id,slug,name) VALUES ('academy','student','academy','Test academy');
+ INSERT INTO courses(id,academy_id,discipline_id,slug,title,status) VALUES ('course','academy','medicine','course','Test course','review');`);
+ const course={target_type:'course',target_id:'course',action:'return',reason:'Content incomplete'};
+ let res=await f.call('decision',f.admin,'POST',course);assert.equal(res.status,201);
+ assert.equal(f.run('query',"SELECT status FROM courses WHERE id='course'").results[0].status,'draft');
+ assert.equal((await f.call('decision',f.admin,'POST',course)).status,409);
+ f.run('query',"UPDATE courses SET status='review' WHERE id='course'");
+ assert.equal((await f.call('decision',f.admin,'POST',{...course,action:'reject'})).status,201);
+ assert.equal(f.run('query',"SELECT status FROM courses WHERE id='course'").results[0].status,'rejected');
+ // Fail the core audit insert and verify the entire approval is rolled back.
+ f.run('script',"CREATE TRIGGER test_fail_audit BEFORE INSERT ON audit_events WHEN NEW.target_id='other' BEGIN SELECT RAISE(ABORT,'test audit failure'); END;");
+ await assert.rejects(f.call('decision',f.admin,'POST',{...app,target_id:'other'}),/test audit failure/);
+ assert.equal(f.run('query',"SELECT status FROM instructor_applications WHERE user_id='other'").results[0].status,'pending');
+ assert.equal(f.run('query',"SELECT count(*) n FROM user_roles WHERE user_id='other' AND role_code='instructor'").results[0].n,0);
+ assert.equal(f.run('query',"SELECT count(*) n FROM control_decisions WHERE target_id='other'").results[0].n,0);
+ f.run('query',"DELETE FROM admin_mfa_sessions WHERE id='mfa'");
+ assert.equal(f.run('query','SELECT count(*) n FROM control_decisions').results[0].n,3);
+ assert.equal((await f.call('overview')).status,403);
+ }finally{f.close()}});
