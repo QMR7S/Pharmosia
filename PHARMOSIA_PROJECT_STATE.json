@@ -61,7 +61,8 @@
     "Actual owner MFA-bound non-owner instructor approval and finite 365-day instructor code issuance observed in live Preview D1",
     "Redemption confirmation and explicit refresh, explicit permanent course code option, copy-once output preservation, tested and deployed",
     "Recipient-specific pending instructor code metadata and approved instructor active-status eligibility, verified CI and deployed Preview",
-    "Diagnosed actual wrong-account screenshot against D1 and deployed clear role/switch guidance, administrative-only Studio UI guard"
+    "Diagnosed actual wrong-account screenshot against D1 and deployed clear role/switch guidance, administrative-only Studio UI guard",
+    "Exact recipient session verified in live D1; full Worker Studio lifecycle synthetic regression passed"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -74,13 +75,13 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46324876702,
+    "run_id": 46325362267,
     "status": "success",
-    "passed": 39,
+    "passed": 40,
     "failed": 0,
     "skipped": 0,
-    "job_id": 141541238377,
-    "test_commit": "8ea312a08917e6b688fb08922061397434658f56",
+    "job_id": 141542779430,
+    "test_commit": "cd98bf39876dd1818f1a3b6495b2980465201e9a",
     "application_unchanged": true
   },
   "live_smoke": {
@@ -172,7 +173,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Switch to approved instructor account, verify role/pending code notice, redeem original valid code in authenticated Studio. Verify actual D1 before next milestone; avoid redundant releases. Independent security review and actual lifecycle pending.",
+  "next_task": "Correct instructor recipient session verified. User privately enters existing original code in Studio, continues after success; verify actual redemption, then create test draft academy/course. If original code lost, cancel/replace through owner MFA. Independent review and actual lifecycle pending.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -364,8 +365,9 @@
     "emails_persisted": false,
     "actual_browser_trace": false,
     "db_read_only": true,
-    "last_recheck": "2026-11-29 UTC, v0.6.10 deployed",
-    "wrong_account_rejection_confirmed": true
+    "last_recheck": "2026-11-29 UTC, recipient session verified; no redemption",
+    "wrong_account_rejection_confirmed": true,
+    "correct_recipient_session_verified": true
   },
   "control_ui_repair_candidate": {
     "status": "ci_passed_preview_deployed_actual_approval_issuance_observed",
@@ -422,14 +424,17 @@
     "actual_wrong_account_confirmed": true
   },
   "acceptance_recheck": {
-    "status": "synthetic_reported_scenario_passed_actual_redemption_pending",
+    "status": "correct_recipient_session_verified_actual_redemption_pending",
     "active_session_roles_at_inspection": [
-      "owner"
+      "instructor"
     ],
     "unused_instructor_code": 1,
     "active_licenses": 0,
     "anonymous_protected_endpoints_401": 5,
     "source_review": "self-review, not independent or authenticated browser",
-    "deployment_changed": false
+    "deployment_changed": false,
+    "active_session_matches_code_recipient": true,
+    "studio_full_worker_lifecycle_synthetic": "passed",
+    "actual_content_creation": false
   }
 }
