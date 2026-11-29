@@ -55,11 +55,11 @@
     "Owner MFA versioned policy and issuance quota editor, atomic limit enforcement and audit history",
     "Full Worker synthetic multi-role request integration, administrative expiry UI cleanup and private asset protection",
     "Reconciled non-sensitive preview Wrangler configuration in source; native asset activation still pending",
-    "Explicitly authorized two additional exact verified Gmail Preview identities configured in runtime only, owner identity binding protected"
+    "Explicitly authorized two additional exact verified Gmail Preview identities configured in runtime only, owner identity binding protected",
+    "Actual Preview D1 evidence of two new verified Google registrations and one separate non-owner pending instructor application"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
-    "Controlled multi-identity test setup",
     "Remaining Control settings/rights/entitlement workflows",
     "Pay (merchant payment integration deferred; financial design retained)",
     "Stream",
@@ -82,7 +82,7 @@
     "control_staff": 403,
     "staff_status": 401,
     "control_access": 401,
-    "authenticated_e2e": "pending",
+    "authenticated_e2e": "partial: actual verified registrations and non-owner submission observed in D1; review/license and direct browser trace pending",
     "control_overview": 401,
     "admin_mfa_status": 401,
     "service_status": 401,
@@ -107,18 +107,18 @@
     "me_anonymous": 401
   },
   "data": {
-    "users": 1,
-    "sessions": 9,
-    "pending_applications": 1,
+    "users": 3,
+    "sessions": 14,
+    "pending_applications": 2,
     "elevated_roles": 1,
     "mfa_credentials": 1,
     "recovery_credentials": 1,
     "support_tickets": 0,
     "staff_invites": 0,
     "owners": 1,
-    "revoked_sessions": 8,
+    "revoked_sessions": 13,
     "active_mfa_sessions": 0,
-    "stepups": 1,
+    "stepups": 7,
     "disciplines": 11,
     "catalog_decisions": 0,
     "visible_disciplines": 0,
@@ -129,14 +129,24 @@
     "code_redemptions": 0,
     "code_renewals": 0,
     "code_renewal_intents": 0,
-    "application_metadata": 1,
+    "application_metadata": 2,
     "application_events": 0,
-    "policy_changes": 0
+    "policy_changes": 0,
+    "verified_google_identities": 3,
+    "student_roles": 3,
+    "instructor_roles": 0,
+    "active_users": 3,
+    "active_sessions": 1,
+    "instructor_profiles": 0,
+    "academies": 0,
+    "courses": 0,
+    "enrollment_grants": 0,
+    "registration_audits": 3
   },
   "security_blockers": [
     "Independent MFA/recovery review, broader concurrency/load and Worker/browser HTTP acceptance; basic actual D1 SQL contention passed",
     "Authenticated admin/instructor/staff E2E",
-    "Two additional Google identities explicitly approved and runtime-configured; real login and role verification pending",
+    "Two new verified Google registrations observed; match teacher application reference in Studio; owner MFA review and lifecycle acceptance pending",
     "Remaining settings/content rights and entitlement workflows",
     "No commercial publishing"
   ],
@@ -152,7 +162,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "User performs real Google OAuth logins with approved teacher and student test identities; verify actual D1 counts and roles, identify teacher application/reference; controlled owner review and finite license lifecycle, independent security review, real cloud concurrency and native assets; then private R2 Stream. Pay deferred.",
+  "next_task": "Match new non-owner application reference in teacher's Studio; owner personally completes MFA and requests information, teacher revises, owner approves and issues finite test license through normal UI; verify D1 audit. Then remaining acceptance, independent review, cloud concurrency, native assets and Stream. Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -194,8 +204,7 @@
     "remaining": [
       "pricing/legal/refunds",
       "private content delivery",
-      "authenticated browser/Worker HTTP concurrency and broader load tests",
-      "owner renewal policy management UI"
+      "authenticated browser/Worker HTTP concurrency and broader load tests"
     ],
     "operations": {
       "issue": true,
@@ -209,7 +218,7 @@
       "mode": "carry_forward",
       "instructor": true,
       "course": true,
-      "owner_policy_ui": false
+      "owner_policy_ui": true
     }
   },
   "hardening_candidate": {
@@ -313,22 +322,30 @@
   },
   "control_acceptance": {
     "synthetic_worker": "passed",
-    "real_oauth_browser": "approved_two_additional_identities_configured_waiting_for_real_login",
+    "real_oauth_browser": "actual two new verified registrations and non-owner application observed; owner MFA review and licensing pending",
     "independent_review": "pending",
     "policy_cloud_concurrency": "not_run",
     "native_assets": "pending",
     "production_ready": false
   },
   "preview_identity_candidate": {
-    "status": "ci_passed_preview_deployed_real_logins_pending",
+    "status": "real_registration_db_verified_application_pending",
     "approved_additional_count": 2,
     "roles_for_initial_login": "student_only",
     "runtime_binding": "PREVIEW_ADDITIONAL_TEST_EMAILS",
     "owner_binding_preserved": true,
     "google_oauth_console": "not_inspected_or_changed; basic OIDC scope exception may apply",
-    "real_logins": "pending user OAuth for both",
+    "real_logins": "two distinct verified non-owner registrations observed; email mapping not persisted; actual browser trace not captured",
     "addresses_stored_in_runtime_only": true,
     "runtime_binding_verified": true,
     "session_cleanup": "removing allowlist blocks new login; revoke existing sessions and suspend test accounts explicitly"
+  },
+  "real_acceptance_checkpoint": {
+    "verified_nonowner_registrations": 2,
+    "nonowner_pending_applications": 1,
+    "owner_pending_application_preserved": true,
+    "emails_persisted": false,
+    "actual_browser_trace": false,
+    "db_read_only": true
   }
 }
