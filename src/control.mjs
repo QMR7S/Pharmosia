@@ -1,0 +1,59 @@
+import {allowed,cookie,tokenFormat,hash,epoch,sameOrigin} from './security.mjs';
+const q=(db,sql,...params)=>db.prepare(sql).bind(...params);
+const idOk=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
+const transitions=Object.freeze({
+ instructor:Object.freeze({approve:['pending','approved'],reject:['pending','rejected'],suspend:['approved','suspended'],reactivate:['suspended','approved']}),
+ course:Object.freeze({return:['review','draft'],reject:['review','rejected'],archive:['published','archived']})
+});
+export function transition(type,action){
+ if(!Object.hasOwn(transitions,type)||!Object.hasOwn(transitions[type],action))return null;
+ return [...transitions[type][action]];
+}
+export async function control(req,env,p,json){
+ // Deployment gate is independent of OAuth and roles. No MFA issuer exists in this slice.
+ if(!p||p.status!=='active')return json({error:'unauthenticated'},401);
+ if(!allowed(p,['owner','admin']))return json({error:'forbidden'},403);
+ if(env.CONTROL_ENABLED!=='true')return json({error:'control_disabled'},503);
+ const token=cookie(req,'__Host-pharmosia_session');
+ if(!tokenFormat(token))return json({error:'mfa_required'},403);
+ const db=env.DB,now=epoch(),url=new URL(req.url),path=url.pathname,method=req.method;
+ if(method!=='GET'&&method!=='POST')return json({error:'method'},405);
+ if(method==='POST'&&!sameOrigin(req,env.PUBLIC_ORIGIN))return json({error:'request_origin_rejected'},403);
+ const ip=req.headers.get('CF-Connecting-IP');
+ if(!ip)return json({error:'client_ip_unavailable'},403);
+ if(!(await env.AUTH_RATE_LIMIT.limit({key:'control:'+ip})).success)return json({error:'rate_limited'},429);
+ const mfa=await q(db,"SELECT m.id FROM admin_mfa_sessions m JOIN sessions s ON s.token_hash=m.session_hash JOIN users u ON u.id=s.user_id JOIN user_roles ur ON ur.user_id=u.id WHERE m.session_hash=? AND u.id=? AND u.status='active' AND ur.role_code IN ('owner','admin') AND s.revoked_at IS NULL AND s.expires_at>? AND m.revoked_at IS NULL AND m.verified_at<=? AND m.expires_at>?",await hash(token),p.id,now,now,now).first();
+ if(!mfa)return json({error:'mfa_required'},403);
+ if(method==='GET'&&path==='/api/control/access')return json({user:{id:p.id,display_name:p.display_name,roles:p.roles},mfa:'verified'});
+ if(method==='GET'&&path==='/api/control/overview'){
+ const counts=await q(db,"SELECT (SELECT count(*) FROM users) AS users,(SELECT count(*) FROM instructor_applications WHERE status='pending') AS pending_applications,(SELECT count(*) FROM instructor_profiles WHERE verification_status='approved') AS approved_instructors,(SELECT count(*) FROM academies) AS academies,(SELECT count(*) FROM courses WHERE status='review') AS courses_in_review,(SELECT count(*) FROM courses WHERE status='published') AS published_courses,(SELECT count(*) FROM disciplines) AS disciplines,(SELECT count(*) FROM enrollment_grants WHERE revoked_at IS NULL AND starts_at<=? AND (ends_at IS NULL OR ends_at>?)) AS active_enrollments",now,now).first();
+ return json({counts,commercial_publishing:false,payments:'not_available'});
+ }
+ const page=Number(url.searchParams.get('page')||'0');
+ if(!Number.isInteger(page)||page<0||page>1000)return json({error:'invalid_page'},400);
+ const listing={
+ '/api/control/applications':"SELECT a.user_id,u.display_name,a.specialization,a.institution,a.bio,a.status,a.submitted_at FROM instructor_applications a JOIN users u ON u.id=a.user_id ORDER BY a.submitted_at DESC,a.user_id",
+ '/api/control/instructors':"SELECT p.user_id,u.display_name,p.institution,p.verification_status FROM instructor_profiles p JOIN users u ON u.id=p.user_id ORDER BY p.user_id",
+ '/api/control/courses':"SELECT c.id,c.title,c.status,c.price_iqd,a.name AS academy,(SELECT count(*) FROM lessons l WHERE l.course_id=c.id) AS lessons FROM courses c JOIN academies a ON a.id=c.academy_id ORDER BY c.created_at DESC,c.id",
+ '/api/control/audit':"SELECT id,actor_id,target_type,target_id,action,previous_status,next_status,reason,created_at FROM control_decisions ORDER BY created_at DESC,id"
+ };
+ if(method==='GET'&&Object.hasOwn(listing,path)){
+ const rows=await q(db,listing[path]+" LIMIT 31 OFFSET ?",page*30).all();
+ return json({items:rows.results.slice(0,30),has_more:rows.results.length>30});
+ }
+ if(method==='POST'&&path==='/api/control/decision'){
+ const ct=(req.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase();
+ if(ct!=='application/json')return json({error:'invalid_input'},400);
+ let b;
+ try{const reader=req.body?.getReader();if(!reader)return json({error:'invalid_input'},400);
+ const parts=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>4096){await reader.cancel();return json({error:'invalid_input'},400)}parts.push(value)}
+ const data=new Uint8Array(size);let offset=0;for(const part of parts){data.set(part,offset);offset+=part.length}b=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data));}catch{return json({error:'invalid_input'},400)}
+ if(!b||typeof b!=='object'||Array.isArray(b)||typeof b.target_type!=='string'||typeof b.action!=='string'||!idOk(b.target_id)||typeof b.reason!=='string'||b.reason.trim().length<3||b.reason.trim().length>500)return json({error:'invalid_input'},400);
+ const next=transition(b.target_type,b.action);if(!next)return json({error:'transition_unavailable'},409);
+ const id=crypto.randomUUID();
+ try{await q(db,"INSERT INTO control_decisions(id,actor_id,mfa_id,target_type,target_id,action,previous_status,next_status,reason) VALUES (?,?,?,?,?,?,?,?,?)",id,p.id,mfa.id,b.target_type,b.target_id,b.action,...next,b.reason.trim()).run();}
+ catch(e){if(/control_(actor|target|transition)_denied/.test(String(e)))return json({error:'decision_denied'},409);throw e;}
+ return json({reference:id,status:next[1]},201);
+ }
+ return json({error:'not_found'},404);
+}

@@ -1,3 +1,4 @@
+import {control} from './control.mjs';
 import {studio} from './studio.mjs';
 import {learn} from './learn.mjs';
 import {epoch,randomToken,hash,cookie,sessionCookie,stateCookie,tokenFormat,sameOrigin,allowed,verifyGoogleToken,previewAllowed,fetchNoRedirect} from './security.mjs';
@@ -67,7 +68,7 @@ export default {async fetch(req,env){
  if(url.origin!==env.PUBLIC_ORIGIN)return json({error:'host_origin_rejected'},403);
  try{
   if(url.pathname.startsWith('/api/auth/')){const ip=req.headers.get('CF-Connecting-IP');if(!ip)return json({error:'client_ip_unavailable'},403);const limit=await env.AUTH_RATE_LIMIT.limit({key:ip});if(!limit.success)return json({error:'rate_limited'},429,{'Retry-After':'60'});}
-  if(env.PREVIEW_MODE==='true'&&['/api/control/access','/api/studio/access'].includes(url.pathname))return json({error:'forbidden'},403);
+  if(env.PREVIEW_MODE==='true'&&url.pathname==='/api/studio/access')return json({error:'forbidden'},403);
   if(url.pathname==='/api/auth/google/start'&&req.method==='POST')return await start(req,env);
   if(url.pathname==='/api/auth/google/callback'&&req.method==='GET')return await callback(req,env,url);
   if(url.pathname==='/api/auth/logout'&&req.method==='POST'){
@@ -75,11 +76,11 @@ export default {async fetch(req,env){
    const token=cookie(req,'__Host-pharmosia_session');if(tokenFormat(token))await query(env.DB,'UPDATE sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL',epoch(),await hash(token)).run();
    return redirect('/account/',[sessionCookie('',0)]);
   }
+  if(url.pathname.startsWith('/api/control/'))return await control(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/studio/')&&url.pathname!=='/api/studio/access')return await studio(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/learn/'))return await learn(req,env,await principal(req,env.DB),json);
-  if(['/api/me','/api/studio/access','/api/control/access'].includes(url.pathname)&&req.method==='GET'){
+  if(['/api/me','/api/studio/access'].includes(url.pathname)&&req.method==='GET'){
    const p=await principal(req,env.DB);if(!p)return json({error:'unauthenticated'},401);
-   if(url.pathname==='/api/control/access'&&!allowed(p,['admin','owner']))return json({error:'forbidden'},403);
    if(url.pathname==='/api/studio/access'){
     if(!allowed(p,['instructor']))return json({error:'forbidden'},403);
     const profile=await query(env.DB,"SELECT user_id FROM instructor_profiles WHERE user_id=? AND verification_status='approved'",p.id).first();

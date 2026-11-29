@@ -1,0 +1,67 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {control,transition} from '../src/control.mjs';
+import {hash} from '../src/security.mjs';
+import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
+const origin='https://example.test',token='a'.repeat(43),now=Math.floor(Date.now()/1000);
+const py=`import sys,json,sqlite3
+p=json.load(sys.stdin)
+con=sqlite3.connect(p['file'])
+con.row_factory=sqlite3.Row
+con.execute('PRAGMA foreign_keys=ON')
+if p['kind']=='script':
+ con.executescript(p['sql']); print('{}')
+else:
+ cur=con.execute(p['sql'],p['params'])
+ rows=[dict(x) for x in cur.fetchall()] if cur.description else []
+ print(json.dumps({'results':rows,'meta':{'changes':max(0,cur.rowcount)}}))
+con.commit()`;
+async function fixture(){
+ const dir=mkdtempSync(join(tmpdir(),'control-')),file=join(dir,'db.sqlite');
+ function run(kind,sql,params=[]){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,kind,sql,params}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
+ for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ run('script',`INSERT INTO users(id,display_name,status) VALUES ('admin','Admin','active'),('student','Student','active'),('other','Other','active'),('support','Support','active');
+ INSERT INTO user_roles(user_id,role_code) VALUES ('admin','admin'),('student','student'),('other','student'),('support','support');
+ INSERT INTO instructor_applications(user_id,specialization,institution,bio) VALUES ('student','Medicine','University','Synthetic test biography'),('other','Science','University','Synthetic test biography');
+ INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES ('${await hash(token)}','admin',${now-1},${now+3600});`);
+ const db={prepare(sql){return{bind(...params){return{all:async()=>run('query',sql,params),first:async()=>run('query',sql,params).results[0]||null,run:async()=>run('query',sql,params)}}}}};
+ const env={DB:db,CONTROL_ENABLED:'true',PUBLIC_ORIGIN:origin,AUTH_RATE_LIMIT:{limit:async()=>({success:true})}};
+ const admin={id:'admin',status:'active',roles:['admin']};
+ async function call(path,p=admin,method='GET',b,reqOrigin=origin){const headers={Origin:reqOrigin,'CF-Connecting-IP':'192.0.2.1',Cookie:'__Host-pharmosia_session='+token};if(b!==undefined)headers['Content-Type']='application/json';const req=new Request(origin+'/api/control/'+path,{method,headers,body:b===undefined?undefined:JSON.stringify(b)});const res=await control(req,env,p,(x,status=200)=>Response.json(x,{status}));return {status:res.status,data:await res.json()};}
+ return {run,call,env,admin,close:()=>rmSync(dir,{recursive:true,force:true})};
+}
+test('Control fails closed, MFA binds to active session, role and Origin',async()=>{const f=await fixture();try{
+ assert.equal((await f.call('overview',null)).status,401);
+ for(const role of ['student','instructor','support'])assert.equal((await f.call('overview',{id:'student',status:'active',roles:[role]})).status,403);
+ f.env.CONTROL_ENABLED='false';assert.equal((await f.call('overview')).status,503);f.env.CONTROL_ENABLED='true';
+ assert.equal((await f.call('overview')).data.error,'mfa_required');
+ f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['mfa',await hash(token),now,now+300]);
+ assert.equal((await f.call('overview')).data.counts.pending_applications,2);
+ assert.equal((await f.call('overview',{id:'other',status:'active',roles:['admin']})).status,403);
+ assert.equal((await f.call('decision',f.admin,'POST',{},'https://evil.test')).status,403);
+ f.run('query',"UPDATE admin_mfa_sessions SET revoked_at=? WHERE id='mfa'",[now]);
+ assert.equal((await f.call('overview')).status,403);
+ }finally{f.close()}});
+test('Control atomic decisions, replay denial, immutable audit, no publication',async()=>{const f=await fixture();try{
+ f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['mfa',await hash(token),now,now+300]);
+ const body={target_type:'instructor',target_id:'student',action:'approve',reason:'Verified synthetic credentials',actor_id:'student',next_status:'owner'};
+ let res=await f.call('decision',f.admin,'POST',body);assert.equal(res.status,201);
+ assert.equal(f.run('query',"SELECT status FROM instructor_applications WHERE user_id='student'").results[0].status,'approved');
+ assert.equal(f.run('query',"SELECT verification_status FROM instructor_profiles WHERE user_id='student'").results[0].verification_status,'approved');
+ assert.equal(f.run('query',"SELECT count(*) n FROM user_roles WHERE user_id='student' AND role_code='instructor'").results[0].n,1);
+ assert.equal(f.run('query',"SELECT actor_id FROM audit_events WHERE id=?",[res.data.reference]).results[0].actor_id,'admin');
+ assert.equal((await f.call('decision',f.admin,'POST',body)).status,409);
+ assert.equal((await f.call('decision',f.admin,'POST',{...body,action:'suspend'})).status,201);
+ assert.equal(f.run('query',"SELECT count(*) n FROM user_roles WHERE user_id='student' AND role_code='instructor'").results[0].n,0);
+ assert.equal((await f.call('decision',f.admin,'POST',{...body,action:'reactivate'})).status,201);
+ assert.equal((await f.call('decision',f.admin,'POST',{...body,target_id:'other',action:'reject'})).status,201);
+ assert.throws(()=>f.run('query','DELETE FROM control_decisions'),/control_audit_immutable/);
+ assert.equal(f.run('query','SELECT count(*) n FROM control_decisions').results[0].n,4);
+ assert.equal(transition('course','publish'),null);assert.equal(transition('__proto__','approve'),null);
+ assert.equal((await f.call('decision',f.admin,'POST',{...body,target_type:'course',action:'publish'})).status,409);
+ f.run('query',"UPDATE sessions SET revoked_at=? WHERE user_id='admin'",[now]);
+ assert.equal((await f.call('decision',f.admin,'POST',{...body,action:'suspend'})).status,403);
+ }finally{f.close()}});
