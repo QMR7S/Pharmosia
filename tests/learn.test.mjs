@@ -25,6 +25,7 @@ function fixture(){
  function run(kind,sql,params=[]){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,kind,sql,params}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
  for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
  run('script',`INSERT INTO users(id,display_name,status) VALUES ('s1','Student 1','active'),('s2','Student 2','active'),('teacher','Teacher','active'),('reviewer','Reviewer','active');
+ INSERT INTO user_roles(user_id,role_code) VALUES ('teacher','instructor');
  INSERT INTO instructor_profiles(user_id,verification_status,reviewed_by,reviewed_at) VALUES ('teacher','approved','reviewer',CURRENT_TIMESTAMP);
  INSERT INTO disciplines VALUES ('med','med','طب','Medicine');
  INSERT INTO academies(id,owner_id,slug,name,status) VALUES ('a','teacher','a','Academy','active');
@@ -68,4 +69,28 @@ test('real SQLite Learn integration: catalogue, isolation, grants, favorites, pr
  r=await f.call('favorites','s2');assert.deepEqual(r.data.courses,[]);
  f.run('query',"UPDATE academies SET status='suspended' WHERE id='a'");
  r=await f.call('catalog');assert.deepEqual(r.data.courses,[]);
+ }finally{f.close()}});
+
+test('Disciplines follow visible course supply, not predefined categories or unapproved instructors',async()=>{const f=fixture();try{
+ f.run('script',`INSERT INTO disciplines VALUES ('pharm','pharm','صيدلة','Pharmacy'),('dent','dent','أسنان','Dentistry'),('eng','eng','هندسة','Engineering');
+ INSERT INTO users(id,display_name,status) VALUES ('teacher2','Teacher 2','active');
+ INSERT INTO user_roles(user_id,role_code) VALUES ('teacher2','instructor');
+ INSERT INTO instructor_profiles(user_id,verification_status,reviewed_by,reviewed_at) VALUES ('teacher2','approved','reviewer',CURRENT_TIMESTAMP);
+ INSERT INTO academies(id,owner_id,slug,name,status) VALUES ('a2','teacher2','a2','Academy 2','active');
+ INSERT INTO courses(id,academy_id,discipline_id,slug,title,status,reviewed_by,reviewed_at) VALUES ('p1','a','pharm','p1','Pharmacy','published','reviewer',CURRENT_TIMESTAMP),('p2','a','pharm','p2','Pharmacy second','published','reviewer',CURRENT_TIMESTAMP),('d1','a2','dent','d1','Dentistry','draft',NULL,NULL);`);
+ const categories=async()=>Object.fromEntries((await f.call('disciplines')).data.disciplines.map(x=>[x.id,[x.course_count,x.instructor_count]]));
+ assert.deepEqual(await categories(),{med:[1,1],pharm:[2,1]});
+ assert.deepEqual((await f.call('catalog?discipline=dent')).data.courses,[]);
+ f.run('query',"UPDATE courses SET status='published',reviewed_by='reviewer',reviewed_at=CURRENT_TIMESTAMP WHERE id='d1'");
+ assert.deepEqual(await categories(),{med:[1,1],pharm:[2,1],dent:[1,1]});
+ f.run('query',"UPDATE instructor_profiles SET verification_status='suspended' WHERE user_id='teacher2'");
+ assert.equal((await categories()).dent,undefined);
+ f.run('query',"UPDATE instructor_profiles SET verification_status='approved' WHERE user_id='teacher2'");
+ f.run('query',"DELETE FROM user_roles WHERE user_id='teacher2' AND role_code='instructor'");
+ assert.equal((await categories()).dent,undefined);
+ assert.equal((await f.call('course?id=d1')).status,404);
+ f.run('query',"UPDATE academies SET status='suspended' WHERE id='a'");
+ assert.deepEqual(await categories(),{});
+ assert.deepEqual((await f.call('catalog')).data.courses,[]);
+ assert.equal((await f.call('disciplines',null)).status,401);
  }finally{f.close()}});
