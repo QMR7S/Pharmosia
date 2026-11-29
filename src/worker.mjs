@@ -1,4 +1,4 @@
-import {codes} from './codes.mjs';
+import {codes,activeLicense} from './codes.mjs';
 import {staffEnroll} from './staff.mjs';
 import {previewControlAsset} from './preview-control-assets.mjs';
 import {support} from './support.mjs';
@@ -94,6 +94,7 @@ export default {async fetch(req,env){
     if(!allowed(p,['instructor']))return json({error:'forbidden'},403);
     const profile=await query(env.DB,"SELECT user_id FROM instructor_profiles WHERE user_id=? AND verification_status='approved'",p.id).first();
     if(!profile)return json({error:'instructor_not_approved'},403);
+    if(!await activeLicense(env.DB,p.id))return json({error:'instructor_license_required'},403);
    }
    return json({user:p});
   }

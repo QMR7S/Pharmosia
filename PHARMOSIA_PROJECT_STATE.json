@@ -119,7 +119,7 @@
     "Production ledger absent",
     "TOTP not phishing-resistant"
   ],
-  "next_task": "Harden code-first licensing, test with separately authorized accounts and actual D1 concurrency; finish Control acceptance and private content delivery; merchant payment integration deferred.",
+  "next_task": "Verify hardening candidate CI; resolve runtime configuration drift and deploy only to preview after checks; then renewal engine and authenticated QA.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -166,5 +166,15 @@
       "pricing/legal/refunds",
       "private content delivery"
     ]
+  },
+  "hardening_candidate": {
+    "status": "code_candidate_ci_pending_not_deployed",
+    "changes": [
+      "unconditional Studio license checks",
+      "independent issuance and redemption switches with legacy fallback",
+      "independent cancellation default enabled",
+      "regression test expansion"
+    ],
+    "baseline_reverified": true
   }
 }

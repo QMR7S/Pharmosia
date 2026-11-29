@@ -23,7 +23,7 @@ con.commit()
 function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'learn-')),file=join(dir,'db.sqlite');
  function run(kind,sql,params=[]){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,kind,sql,params}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
- for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0012_course_review.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql','0013_access_codes.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
  run('script',`INSERT INTO users(id,display_name,status) VALUES ('s1','Student 1','active'),('s2','Student 2','active'),('teacher','Teacher','active'),('reviewer','Reviewer','active');
  INSERT INTO instructor_profiles(user_id,verification_status,reviewed_by,reviewed_at) VALUES ('teacher','approved','reviewer',CURRENT_TIMESTAMP);
  INSERT INTO disciplines VALUES ('med','med','طب','Medicine');
@@ -39,13 +39,17 @@ function fixture(){
  const json=(b,status=200)=>Response.json(b,{status});
  const principal=id=>({id,status:'active',roles:id==='teacher'||id==='teacher2'?['instructor']:['student']});
  async function call(path,id='s1',method='GET',body,requestOrigin=origin){const headers={Origin:requestOrigin,'CF-Connecting-IP':'192.0.2.1'};if(body!==undefined)headers['Content-Type']='application/json';const req=new Request(origin+'/api/studio/'+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});const p=id===null?null:principal(id);const res=await studio(req,env,p,json);return {status:res.status,data:await res.json()}}
- return {call,run,close:()=>rmSync(dir,{recursive:true,force:true})}
+ return {call,run,env,close:()=>rmSync(dir,{recursive:true,force:true})}
 }
 
 test('Studio application, instructor authorization, tenant isolation, draft workflow and review gates',async()=>{const f=fixture();try{
  f.run('script',`INSERT INTO users(id,display_name,status) VALUES ('teacher2','Other teacher','active');
  INSERT INTO instructor_profiles(user_id,verification_status,reviewed_by,reviewed_at) VALUES ('teacher2','approved','reviewer',CURRENT_TIMESTAMP);
- INSERT INTO user_roles(user_id,role_code) VALUES ('teacher','instructor'),('teacher2','instructor');`);
+ INSERT INTO user_roles(user_id,role_code) VALUES ('teacher','instructor'),('teacher2','instructor'),('teacher','student'),('teacher2','student'),('reviewer','owner');
+ INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES ('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','reviewer',unixepoch()-1,unixepoch()+3600),('bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb','teacher',unixepoch()-1,unixepoch()+3600),('ccccccccccccccccccccccccccccccccccccccccccc','teacher2',unixepoch()-1,unixepoch()+3600);
+ INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES ('fixture-mfa','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',unixepoch()-1,unixepoch()+300);
+ INSERT INTO access_codes(id,kind,issuer_id,recipient_id,session_hash,mfa_id,code_hash,duration_days,expires_at,reason) VALUES ('lic1','instructor','reviewer','teacher','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','fixture-mfa','ddddddddddddddddddddddddddddddddddddddddddd',365,unixepoch()+300,'Synthetic fixture'),('lic2','instructor','reviewer','teacher2','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','fixture-mfa','eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',365,unixepoch()+300,'Synthetic fixture');
+ INSERT INTO code_redemptions(id,code_id,user_id,session_hash) VALUES ('red1','lic1','teacher','bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'),('red2','lic2','teacher2','ccccccccccccccccccccccccccccccccccccccccccc');`);
  let r=await f.call('application',null);assert.equal(r.status,401);
  const app={specialization:'Medicine',institution:'University',bio:'A synthetic application for testing',status:'approved',role:'owner',user_id:'s2'};
  r=await f.call('application','s1','POST',app,'https://evil.test');assert.equal(r.status,403);
@@ -55,6 +59,7 @@ test('Studio application, instructor authorization, tenant isolation, draft work
  r=await f.call('application','s1','POST',app);assert.equal(r.status,409);
  assert.equal(f.run('query',"SELECT count(*) AS n FROM user_roles WHERE user_id='s1'").results[0].n,0);
  r=await f.call('overview','s1');assert.equal(r.status,403);
+ f.env.CODES_ENABLED='false'; // Licensed instructors retain Studio when issuance is paused.
  r=await f.call('academy','teacher2','POST',{name:'Other Academy',owner_id:'teacher'});assert.equal(r.status,201);const a=r.data.id;
  r=await f.call('overview','teacher');assert.deepEqual(r.data.academies.map(x=>x.id),['a']);
  const course={academy_id:a,discipline_id:'med',title:'New test course',description:'Synthetic description',price_iqd:5000,status:'published'};

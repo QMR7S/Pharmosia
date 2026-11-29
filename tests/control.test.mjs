@@ -217,11 +217,13 @@ test('One-time activation codes are account-bound, scope-bound, audited and sepa
  const tt='b'.repeat(43),ot='c'.repeat(43);
  for(const [u,tk] of [[teacher,tt],[student,ot]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(tk),u.id,now-1,now+3600]);
  async function call(p,tk,path,b,origin0=origin,handler=codes){const prefix=handler===studio?'/api/studio/':'/api/codes/';const req=new Request(origin+prefix+path,{method:b===undefined?'GET':'POST',headers:{Origin:origin0,'CF-Connecting-IP':'192.0.2.1',Cookie:'__Host-pharmosia_session='+tk,...(b===undefined?{}:{'Content-Type':'application/json'})},body:b===undefined?undefined:JSON.stringify(b)});const res=await handler(req,f.env,p,(x,status=200)=>Response.json(x,{status}));return {status:res.status,data:await res.json()}}
- assert.equal((await call(teacher,tt,'overview',undefined,origin,studio)).status,403);
+ for(const flag of [undefined,'false','true']){f.env.CODES_ENABLED=flag;const denied=await call(teacher,tt,'overview',undefined,origin,studio);assert.equal(denied.status,403);assert.equal(denied.data.error,'instructor_license_required');assert.equal((await call(teacher,tt,'academy',{name:'Unauthorized academy'},origin,studio)).status,403);}
+ f.env.CODES_ENABLED='true';
  const lic=await f.call('codes/issue',owner,'POST',issue);assert.equal(lic.status,201);
  assert.equal((await f.call('codes/issue',owner,'POST',issue)).status,409);
  assert.equal((await call(student,ot,'redeem',{code:lic.data.code})).status,409);
  assert.equal((await call(teacher,tt,'redeem',{code:lic.data.code},'https://evil.test')).status,403);
+ f.env.CODES_REDEEM_ENABLED='false';assert.equal((await call(teacher,tt,'redeem',{code:lic.data.code})).status,503);delete f.env.CODES_REDEEM_ENABLED;
  assert.equal((await call(teacher,tt,'redeem',{code:lic.data.code})).status,201);
  assert.equal((await call(teacher,tt,'redeem',{code:lic.data.code})).status,409);
  assert.equal((await call(teacher,tt,'status')).data.active,true);
@@ -231,10 +233,14 @@ test('One-time activation codes are account-bound, scope-bound, audited and sepa
  const b={recipient_id:'other',course_id:'course',duration_days:null,reason:'Synthetic enrollment'};
  assert.equal((await call(student,ot,'issue',b)).status,403);
  assert.equal((await call(teacher,tt,'issue',{...b,course_id:'wrong'})).status,409);
+ f.env.CODES_ISSUE_ENABLED='false';assert.equal((await call(teacher,tt,'issue',b)).status,503);delete f.env.CODES_ISSUE_ENABLED;
  const code=await call(teacher,tt,'issue',b);assert.equal(code.status,201);
  assert.equal((await call(student,ot,'redeem',{code:code.data.code})).status,201);
  assert.equal((await call(student,ot,'redeem',{code:code.data.code})).status,409);
  assert.equal(f.run('query',"SELECT ends_at,source,revoked_at FROM enrollment_grants WHERE id=?",[code.data.id]).results[0].ends_at,null);
+ f.env.CODES_ENABLED='false';
+ assert.equal((await call(teacher,tt,'overview',undefined,origin,studio)).status,200);
+ f.env.CODES_CANCEL_ENABLED='false';assert.equal((await f.call('codes/cancel',owner,'POST',{code_id:lic.data.id,reason:'Synthetic license withdrawal'})).status,503);delete f.env.CODES_CANCEL_ENABLED;
  assert.equal((await f.call('codes/cancel',owner,'POST',{code_id:lic.data.id,reason:'Synthetic license withdrawal'})).status,201);
  assert.equal((await call(teacher,tt,'overview',undefined,origin,studio)).status,403);
  assert.equal(f.run('query','SELECT revoked_at FROM enrollment_grants WHERE id=?',[code.data.id]).results[0].revoked_at,null);

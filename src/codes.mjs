@@ -7,6 +7,16 @@ const codeHash=x=>hash('pharmosia-access-code:v1:'+x);
 export const licensePredicate="EXISTS(SELECT 1 FROM instructor_licenses lic WHERE lic.user_id=a.owner_id AND lic.revoked_at IS NULL AND lic.starts_at<=unixepoch() AND (lic.ends_at IS NULL OR lic.ends_at>unixepoch()))";
 export async function activeLicense(db,uid){return !!await q(db,"SELECT id FROM instructor_licenses WHERE user_id=? AND revoked_at IS NULL AND starts_at<=unixepoch() AND (ends_at IS NULL OR ends_at>unixepoch()) LIMIT 1",uid).first()}
 async function body(req){if((req.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase()!=='application/json')return null;try{const reader=req.body?.getReader();if(!reader)return null;let size=0;const chunks=[];while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>4096){await reader.cancel();return null}chunks.push(value)}const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}const b=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));return b&&typeof b==='object'&&!Array.isArray(b)?b:null}catch{return null}}
+// Legacy CODES_ENABLED remains a fallback for issuance/redemption only.
+// Revocation stays available during an issuance/redemption outage unless explicitly disabled.
+export function codeFeatures(env){
+ return {issue:(env.CODES_ISSUE_ENABLED??env.CODES_ENABLED)==='true',redeem:(env.CODES_REDEEM_ENABLED??env.CODES_ENABLED)==='true',cancel:(env.CODES_CANCEL_ENABLED??'true')==='true'};
+}
+function operationEnabled(req,env){
+ const op=new URL(req.url).pathname.split('/').at(-1);
+ const features=codeFeatures(env);
+ return !Object.hasOwn(features,op)||features[op];
+}
 const publicFields='id,kind,issuer_id,recipient_id,course_id,duration_days,expires_at,created_at,consumed_at,revoked_at';
 async function perform(req,env,p,json,{owner=false,mfa=null}={}){
  const db=env.DB,url=new URL(req.url),op=url.pathname.split('/').at(-1),token=cookie(req,'__Host-pharmosia_session');
@@ -14,7 +24,7 @@ async function perform(req,env,p,json,{owner=false,mfa=null}={}){
  const sh=await hash(token),now=epoch();
  if(req.method==='GET'&&op==='status'){
  const rows=await q(db,"SELECT starts_at,ends_at FROM instructor_licenses WHERE user_id=? AND revoked_at IS NULL AND starts_at<=? AND (ends_at IS NULL OR ends_at>?) ORDER BY ends_at IS NULL DESC,ends_at DESC LIMIT 1",p.id,now,now).first();
- return json({active:!!rows,license:rows||null});
+ return json({active:!!rows,license:rows||null,features:codeFeatures(env)});
  }
  if(req.method==='GET'&&op==='list'){
  const page=Number(url.searchParams.get('page')||'0');if(!Number.isInteger(page)||page<0||page>1000)return json({error:'invalid_page'},400);
@@ -42,12 +52,12 @@ async function perform(req,env,p,json,{owner=false,mfa=null}={}){
 export async function codeAdmin(req,env,p,mfa,json){
  if(!new URL(req.url).pathname.startsWith('/api/control/codes/'))return null;
  if(!allowed(p,['owner']))return json({error:'forbidden'},403);
- if(env.CODES_ENABLED!=='true')return json({error:'codes_disabled'},503);
+ if(!operationEnabled(req,env))return json({error:'codes_disabled'},503);
  return perform(req,env,p,json,{owner:true,mfa});
 }
 export async function codes(req,env,p,json){
  if(!p||p.status!=='active')return json({error:'unauthenticated'},401);
- if(env.CODES_ENABLED!=='true')return json({error:'codes_disabled'},503);
+ if(!operationEnabled(req,env))return json({error:'codes_disabled'},503);
  const path=new URL(req.url).pathname;
  if(!['/api/codes/status','/api/codes/redeem','/api/codes/issue','/api/codes/list','/api/codes/cancel'].includes(path))return json({error:'not_found'},404);
  if(!allowed(p,['student']))return json({error:'forbidden'},403);
