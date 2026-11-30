@@ -80,7 +80,8 @@
     "Source-only uncertain quarantine reconciliation and upload status regression passed",
     "Offline scanner CLI contract tests passed; exact source blobs real local FFmpeg decode passed with mock antivirus",
     "Real ClamAV 1.5.4 and FFmpeg 6.1.1 non-root scanner CLI acceptance in CI with generated clean media, EICAR, malformed input and incorrect checksum; separate scratch size and pipe output limits",
-    "Real Chromium read-only anonymous Preview acceptance at desktop 1280 and mobile-width 390 across Account, Studio, Learn and Control"
+    "Real Chromium read-only anonymous Preview acceptance at desktop 1280 and mobile-width 390 across Account, Studio, Learn and Control",
+    "Strict JSON media type and fatal UTF-8 decoding for Stream release decisions; synthetic regression CI passed"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -200,7 +201,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Verify latest Stream parser CI. Actual authenticated instructor metadata submission and owner MFA review with truthful rights declaration; independently review security; design isolated private scanner transport and real R2 pilot after budget approval; large-file asynchronous upload, native assets, marketplace UI and design. Bot/Connect frozen, Pay deferred.",
+  "next_task": "Actual authenticated instructor metadata submission and owner MFA review with truthful rights declaration; independently review security; design isolated private scanner transport and real R2 pilot after budget approval; large-file asynchronous upload, native assets, marketplace UI and design. Bot/Connect frozen, Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -737,7 +738,7 @@
     "production_changed": false
   },
   "stream_release_parser_candidate": {
-    "status": "source_only_regression_ci_pending_at_checkpoint",
+    "status": "source_only_regression_ci_passed_not_deployed",
     "commit": "997056af2dc8c4800bfcefa694f8bb25e3ea245a",
     "run_id": 46362382532,
     "changes": [
