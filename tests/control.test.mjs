@@ -1049,6 +1049,22 @@ test('Unrouted multipart adapter: verified parts, private identifiers, completio
  assert.equal(f.run('query','SELECT count(*) n FROM multipart_quarantined_objects').results[0].n,1);
  assert.throws(()=>f.run('query','DELETE FROM multipart_owner_actions'),/multipart_audit_immutable/);
  r=await adminCall('list');assert.equal(r.status,200);assert.equal(r.data.items.length,4);assert.ok(!JSON.stringify(r.data).includes('provider-only'));assert.ok(!JSON.stringify(r.data).includes('observed_etag'));
+
+ const verification={reservation_id:lostComplete,reason:'Synthetic full integrity request',confirm:true};
+ assert.equal((await adminCall('verify',{...verification,reservation_id:id})).status,409);
+ r=await adminCall('verify',verification);assert.equal(r.status,201);const job=r.data.reference;
+ assert.equal((await adminCall('verify',verification)).status,409);
+ assert.equal((await call('status?id='+lostComplete)).data.status,'integrity_queued');
+ let gets=0,verifierCalls=0;
+ bucket.get=async(key,opt)=>{gets++;assert.equal(opt.onlyIf.etagMatches,'recovered-etag');return {key,etag:'recovered-etag',size:all.length,httpMetadata:{contentType:'video/mp4'},body:new Response(all).body};};
+ Object.assign(f.env,{MULTIPART_INTEGRITY_ENABLED:'true',MULTIPART_INTEGRITY:{fetch:async(url,opt)=>{
+ verifierCalls++;assert.equal(url,'https://integrity.internal/verify');assert.equal(opt.redirect,'manual');assert.equal(opt.headers['X-Expected-Bytes'],String(all.length));assert.equal(opt.headers['X-Content-SHA256'],manifest.sha256);
+ assert.ok(opt.body instanceof ReadableStream);const data=new Uint8Array(await new Response(opt.body).arrayBuffer());assert.equal(await sha(data),manifest.sha256);
+ return Response.json({bytes:all.length,sha256:manifest.sha256,integrity_verified:true});}}});
+ assert.equal((await runMultipartIntegrity(f.env,job)).status,'integrity_verified_scan_required');
+ assert.equal((await runMultipartIntegrity(f.env,job)).status,'not_claimed');assert.equal(gets,1);assert.equal(verifierCalls,1);
+ assert.equal((await call('status?id='+lostComplete)).data.status,'integrity_verified_scan_required');
+ assert.equal(f.run('query','SELECT count(*) n FROM assets').results[0].n,0);
  f.run('query',"UPDATE admin_mfa_sessions SET revoked_at=unixepoch() WHERE id='adapter-mfa'");
  assert.equal((await adminCall('list')).status,403);
  assert.equal((await adminCall('freeze',{reservation_id:lostCreate,reason:'Synthetic MFA denied',confirm:true})).status,403);
@@ -1057,3 +1073,5 @@ test('Unrouted multipart adapter: verified parts, private identifiers, completio
  }finally{f.close()}});
 
 import {multipartOwner} from '../src/stream-multipart-owner.mjs';
+
+import {runMultipartIntegrity} from '../src/stream-multipart-integrity.mjs';
