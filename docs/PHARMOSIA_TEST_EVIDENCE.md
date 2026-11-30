@@ -26,3 +26,26 @@ The SEO audit failed crawlability because the review candidate declares noindex.
 Initial validation detected a language button accessible-name mismatch, an unwanted scroll restoration after the modal closed, and a desktop CLS above 0.1. Updated the label, modal history/focus flow and initial language rendering. The table reflects reruns after those corrections.
 
 The first GitHub browser run passed 44 layouts, nine axe checks and four functional suites. Its offline test observed that Chromium 141 can leave the service worker's network target online when Playwright changes the document network state. The fixture now drops loopback document and worker requests at the server during this test. The production service worker is identical to the locally validated implementation.
+
+## RC evidence — commit `78df68e`
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Generated pages, embedded Worker assets, JS syntax and whitespace | PASS | Generator checks, `node --check` on public/Worker sources and `git diff --check`. |
+| Repository and auth regression | PASS | 71 tests passed locally. [Auth security checks](https://github.com/QMR7S/Pharmosia/actions/runs/46439964286) passed. |
+| Chromium viewport and functional matrix | PASS | 44 viewport combinations, seven functional groups, nine axe scans with zero reported violations. [Public site browser checks](https://github.com/QMR7S/Pharmosia/actions/runs/46439964699) passed and produced screenshots. |
+| Reflow and keyboard | PASS | Reproduced and fixed page overflow using 320 CSS px and 200% simulated root font size. Verified both languages, skip link focus and navigation on a short landscape viewport. |
+| PWA cache lifecycle | PASS | Synthetic prior worker remains active while a new version waits. Closing the old client activates the candidate and cleans the prior public cache. The unrelated cache remains. All 11 public pages reload offline, including slashless help with a query and FAQ fragment. App entry shows one localized offline heading. |
+| PWA device guidance | PASS | Chromium profiles for Pixel 7, iPhone 13, iPad Mini and desktop. Tested selection, prompt success/failure and simulated iOS standalone indicators. |
+| Native PWA migration and assistive technology | NOT TESTED | Existing OS installations, native browser prompt/launch/upgrade/uninstall, Telegram In-App Browser and physical Apple/Android, NVDA, VoiceOver and TalkBack. |
+| Official social destinations | BLOCKED | All four configured link strings passed. YouTube opened and displayed Pharmosia. Cloud browser could not reach the Telegram pages. Instagram presented a login wall. |
+| Live release verification | OWNER APPROVAL REQUIRED | Current preview is Phase 1. Worker candidate validation used the local fallback. |
+
+### Current Lighthouse 13.6.0 lab measurements
+
+| Profile | Performance | Accessibility | Best practices | SEO | LCP | CLS | TBT |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Mobile simulated | 100 | 100 | 100 | 66 | 1.36 s | 0.017 | 0 ms |
+| Desktop simulated | 100 | 100 | 100 | 66 | 0.36 s | 0.001 | 0 ms |
+
+The review candidate declares noindex. Production indexing and field INP remain unverified. Raw lab JSON and 22 real Chromium captures are included in the RC evidence package.

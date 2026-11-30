@@ -5,3 +5,22 @@ The public site now has the 11 agreed sections, a direct language and theme swit
 ## Rollback
 
 The source recovery point is `c62c63727c6dcd058c28b4cc7d48895acd37bcfb`. The review branch is stacked on phase one. If a future approved preview release must be reverted, restore Worker version `42ab144c-5884-4268-baff-c129f11cbcf5` or roll back only to the recorded preceding version after validating its assets and bindings. For an already installed candidate worker, test the rollback cache version and offline behavior on-device before rollout. Production baseline remains `09327df4-c036-4370-921e-7ee0c2830f0d`, with separate legacy install identity.
+
+## RC at `78df68e`
+
+- Added offline navigation for every fixed public page and bilingual offline fallback for app entry. Added accessible guidance when the native installation prompt fails.
+- Balanced the hero title, constrained decorative graphics at high text scale and kept the header out of the way in short landscape. Tab selection scrolls horizontally within the tab strip.
+- Expanded the browser workflow evidence to cover 200% reflow, keyboard skip, simulated device profiles and standalone state, public response headers, update lifecycle and private cache isolation.
+- Code restore point for this batch is `62faf20ee9827ef1b7000a1305618e18323aa38b`. Revert the RC code commit on the review branch if needed. Keep the verified Preview Worker version until a preview deployment is approved.
+
+### Release checklist
+
+| Gate | State |
+| --- | --- |
+| Node, GitHub Actions, Chromium matrix, axe, local Lighthouse | PASS |
+| Physical PWA install/update and real screen readers | NOT TESTED |
+| Raw vector/transparent master, original 1024px app icon and permission-cleared screenshots | BLOCKED — source assets needed |
+| Live Cloudflare Prism smoke and OAuth handoff | OWNER APPROVAL REQUIRED — preview deployment |
+| Production canonical, localized indexing and sharing | OWNER APPROVAL REQUIRED — production origin and public routes |
+| Production PWA migration | OWNER APPROVAL REQUIRED — preserve legacy identity or approve the migration |
+| Public data contract, legal wording, merge and production deployment | OWNER APPROVAL REQUIRED |

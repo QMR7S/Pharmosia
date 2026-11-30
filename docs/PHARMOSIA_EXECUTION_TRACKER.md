@@ -18,3 +18,11 @@
 
 - Chromium, axe, Node regression and Lighthouse completed in the local Worker harness. Recorded the findings and fixes in `PHARMOSIA_TEST_EVIDENCE.md`. The review candidate is held in draft PR #3.
 - No deployment or D1 write. Remaining approvals and device tests are in `PHARMOSIA_NEXT_STEPS.md`. GitHub branch history contains the recoverable checkpoint, implementation and verification edits.
+
+## RC continuation — 30 November 2026
+
+- Resumed at verified remote `62faf20ee9827ef1b7000a1305618e18323aa38b`, with PR #3 open as a mergeable draft against `work/pharmosia-phase-1`. The prior local checkout matched that remote tree. The remote commit and local tag `prism-v2-rc-baseline-62faf20` are recovery points.
+- Read back both Cloudflare deployments. The live preview serves Phase 1. The Prism candidate is in GitHub at `78df68e1dc58d2dc9adf1fe8b70b9cdb05ccf187`. The two Workers and PWA identities are documented in `PHARMOSIA_PUBLIC_WEBSITE_STATUS.md`.
+- Refined headline wrapping and short landscape navigation. Isolated tab scrolling from page scrolling. Fixed horizontal page overflow at 320 CSS px with simulated 200% text scaling in both languages. Made the install prompt failure actionable and localized offline fallback content.
+- Cached all 11 fixed public pages without credentials. Tested normal activation with a synthetic prior worker, public route fallback and private cache isolation. The real installed-app migration and native device checks remain release gates.
+- Recaptured browser evidence and reran Node, browser, axe and Lighthouse. GitHub Actions completed successfully for the public browser and auth regression checks. See `PHARMOSIA_TEST_EVIDENCE.md`.

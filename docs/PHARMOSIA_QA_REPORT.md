@@ -19,3 +19,22 @@ The original public production and auth preview Workers are distinct. Read-only 
 See `PHARMOSIA_TEST_EVIDENCE.md` for numbers, `PHARMOSIA_REQUIREMENTS_MATRIX.json` for individual status and remaining issues, `PHARMOSIA_HANDOFF.md` for reproducibility, `PHARMOSIA_RELEASE_NOTES.md` for recovery and `PHARMOSIA_NEXT_STEPS.md` for the continuation prompt.
 
 The requirement percentage counts individually verified registry entries. It does not infer verification from section headers, estimates, partial states or implementation alone.
+
+## RC final audit — `78df68e`
+
+The browser showed Phase 1 on the live preview. The candidate below was reviewed locally through the existing Worker fallback in both languages and themes. See the screenshots and raw reports beside the QA summary and the links in `PHARMOSIA_TEST_EVIDENCE.md`.
+
+| Public surface | Verified in the current round | Outstanding |
+| --- | --- | --- |
+| Navigation | Keyboard skip, modal Escape and Back, existing section anchors and short landscape flow | Physical safe areas and screen readers |
+| Hero | Balanced language-specific heading, four locale/theme variants and 200% narrow reflow | Owner visual acceptance |
+| Product showcase | Nine labeled demo panels, keyboard and simulated touch, scoped horizontal scrolling | Permission-cleared product captures |
+| Academic ecosystem | Signed-in catalog entry, accessible public copy and no public catalog exposure in the source diff | Approved public data contract before live loading, empty, and error states |
+| Students and instructors | Existing signup URLs and role parameter respond, documented current access policy | Authenticated OAuth handoff on the deployed candidate |
+| How it works | Both journeys, current registration policy and localized layout | Owner review of intended launch policy |
+| Trust and security | Local public headers and cache isolation, auth regression | Live Prism header checks and legal review |
+| Installation | Prompt feedback, profiles and synthetic cache update, 11 offline public pages | Native installs and migration from the deployed preview and production identities |
+| Help | Search, categories, missing result and direct FAQ anchors | Live deployment smoke |
+| Footer and legal pages | Bilingual views and internal route health, official link configuration and YouTube destination | Instagram and Telegram destinations, approval of legal text |
+
+The acceptance status is a draft release candidate. Approval for staging is the next runnable release gate.

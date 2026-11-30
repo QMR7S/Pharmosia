@@ -2,14 +2,14 @@
   "source": "docs/PHARMOSIA_PRISM_MASTER_SPECIFICATION.md",
   "granularity": "49 primary headings plus subordinate source entries. Section headings are not promoted based on partial evidence.",
   "counts": {
-    "NOT_STARTED": 1003,
+    "NOT_STARTED": 991,
     "IN_PROGRESS": 19,
-    "VERIFIED": 155,
-    "BLOCKED": 44,
-    "IMPLEMENTED": 28,
-    "TESTED": 25
+    "VERIFIED": 167,
+    "BLOCKED": 41,
+    "IMPLEMENTED": 27,
+    "TESTED": 29
   },
-  "verified_percentage": 12.17,
+  "verified_percentage": 13.11,
   "requirements": [
     {
       "id": "PRISM-01",
@@ -8620,14 +8620,13 @@
       "implementation_status": "TESTED",
       "modified_files": [
         "public/site/install.js",
-        "public/sw.js",
         "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 782: اكتشاف الجهاز عند الإمكان.",
       "source_line": 782,
       "test_status": "PARTIAL",
-      "verification_evidence": "Chromium desktop device choices and synthetic install event; open link available.",
-      "remaining_issues": "Native install prompt, detection on real hardware and Telegram browser pending."
+      "verification_evidence": "RC 78df68e. Device detection with Pixel 7, iPhone 13, iPad Mini and desktop Chromium profiles; mock iOS standalone state.",
+      "remaining_issues": "Real devices, native prompts and installation still need verification."
     },
     {
       "id": "PRISM-22-014",
@@ -8764,17 +8763,16 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "IMPLEMENTED",
+      "implementation_status": "TESTED",
       "modified_files": [
         "public/site/install.js",
-        "public/sw.js",
         "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 789: دعم Standalone Mode.",
       "source_line": 789,
-      "test_status": "PENDING",
-      "verification_evidence": "Standalone display query, iOS standalone detection and CSS safe area insets.",
-      "remaining_issues": "Install and launch on physical devices."
+      "test_status": "PARTIAL",
+      "verification_evidence": "RC 78df68e. Device detection with Pixel 7, iPhone 13, iPad Mini and desktop Chromium profiles; mock iOS standalone state.",
+      "remaining_issues": "Real devices, native prompts and installation still need verification."
     },
     {
       "id": "PRISM-22-021",
@@ -9145,19 +9143,18 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "BLOCKED",
+      "implementation_status": "TESTED",
       "modified_files": [
-        "public/site/install.js",
         "public/sw.js",
-        "tests/public-prism-browser.cjs",
-        "public/manifest.webmanifest",
-        "public/site/"
+        "public/site/offline.html",
+        "tests/public-prism-server.mjs",
+        "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 808: Update Strategy.",
       "source_line": 808,
-      "test_status": "PENDING",
-      "verification_evidence": "Preview identity unchanged; production differs.",
-      "remaining_issues": "Native installation and real update/migration acceptance remain pending."
+      "test_status": "PARTIAL",
+      "verification_evidence": "RC 78df68e. A synthetic older public worker waits then activates normally; the prior cache is cleaned and an unrelated cache survives.",
+      "remaining_issues": "Native installation upgrade and migration from the live workers remain pending."
     },
     {
       "id": "PRISM-22-038",
@@ -9170,16 +9167,15 @@
       ],
       "implementation_status": "VERIFIED",
       "modified_files": [
-        "public/site/install.js",
         "public/sw.js",
-        "tests/public-prism-browser.cjs",
-        "public/manifest.webmanifest",
-        "public/site/"
+        "public/site/offline.html",
+        "tests/public-prism-server.mjs",
+        "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 809: Offline Behavior.",
       "source_line": 809,
       "test_status": "PASS",
-      "verification_evidence": "Live manifest comparison and browser candidate offline navigation, cache allowlist and public shell.",
+      "verification_evidence": "RC 78df68e. All 11 credential-free public pages reload offline. Private responses are absent from the candidate public cache. App entry displays a generic localized fallback in Chromium.",
       "remaining_issues": ""
     },
     {
@@ -9216,16 +9212,15 @@
       ],
       "implementation_status": "VERIFIED",
       "modified_files": [
-        "public/site/install.js",
         "public/sw.js",
-        "tests/public-prism-browser.cjs",
-        "public/manifest.webmanifest",
-        "public/site/"
+        "public/site/offline.html",
+        "tests/public-prism-server.mjs",
+        "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 813: لا تخزن بيانات الحسابات الخاصة بطريقة غير آمنة.",
       "source_line": 813,
       "test_status": "PASS",
-      "verification_evidence": "Live manifest comparison and browser candidate offline navigation, cache allowlist and public shell.",
+      "verification_evidence": "RC 78df68e. All 11 credential-free public pages reload offline. Private responses are absent from the candidate public cache. App entry displays a generic localized fallback in Chromium.",
       "remaining_issues": ""
     },
     {
@@ -13950,16 +13945,16 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "BLOCKED",
+      "implementation_status": "TESTED",
       "modified_files": [
-        "tests/public-prism-browser.cjs",
-        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+        "public/site.css",
+        "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 1192: Text Scaling.",
       "source_line": 1192,
-      "test_status": "PENDING",
-      "verification_evidence": "Chromium viewport emulation and automated accessibility checks ran.",
-      "remaining_issues": "Native devices, standby/installed mode, screen readers and zoom pending."
+      "test_status": "PARTIAL",
+      "verification_evidence": "RC 78df68e. 200% simulated root font scaling at 320 CSS px in en/ar, with no horizontal overflow.",
+      "remaining_issues": "Native browser zoom/text sizing and physical assistive technology remain pending."
     },
     {
       "id": "PRISM-32-015",
@@ -14010,13 +14005,15 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "NOT_STARTED",
-      "modified_files": [],
+      "implementation_status": "VERIFIED",
+      "modified_files": [
+        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+      ],
       "acceptance_criteria": "Satisfy and verify specification line 1196: لا تعتمد على Lighthouse وحده لإعلان التوافق الكامل.",
       "source_line": 1196,
-      "test_status": "PENDING",
-      "verification_evidence": "",
-      "remaining_issues": "Criterion awaits item-level review."
+      "test_status": "PASS",
+      "verification_evidence": "RC 78df68e. Evidence records automation, emulation and unavailable native checks separately.",
+      "remaining_issues": ""
     },
     {
       "id": "PRISM-32-018",
@@ -14027,13 +14024,15 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "NOT_STARTED",
-      "modified_files": [],
+      "implementation_status": "VERIFIED",
+      "modified_files": [
+        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+      ],
       "acceptance_criteria": "Satisfy and verify specification line 1198: وثق الاختبارات اليدوية والآلية التي أجريت بالفعل.",
       "source_line": 1198,
-      "test_status": "PENDING",
-      "verification_evidence": "",
-      "remaining_issues": "Criterion awaits item-level review."
+      "test_status": "PASS",
+      "verification_evidence": "RC 78df68e. Evidence records automation, emulation and unavailable native checks separately.",
+      "remaining_issues": ""
     },
     {
       "id": "PRISM-33",
@@ -14540,13 +14539,16 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "NOT_STARTED",
-      "modified_files": [],
+      "implementation_status": "VERIFIED",
+      "modified_files": [
+        "public/_headers",
+        "tests/public-prism-browser.cjs"
+      ],
       "acceptance_criteria": "Satisfy and verify specification line 1238: CSP.",
       "source_line": 1238,
-      "test_status": "PENDING",
-      "verification_evidence": "",
-      "remaining_issues": "Criterion awaits item-level review."
+      "test_status": "PASS",
+      "verification_evidence": "RC 78df68e. Candidate Worker fallback browser checks assert noindex, CSP frame and object restrictions, nosniff, frame policy and Permissions Policy.",
+      "remaining_issues": "Recheck the actual preview host after authorized deployment."
     },
     {
       "id": "PRISM-34-007",
@@ -14591,13 +14593,16 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "NOT_STARTED",
-      "modified_files": [],
+      "implementation_status": "VERIFIED",
+      "modified_files": [
+        "public/_headers",
+        "tests/public-prism-browser.cjs"
+      ],
       "acceptance_criteria": "Satisfy and verify specification line 1241: Security Headers.",
       "source_line": 1241,
-      "test_status": "PENDING",
-      "verification_evidence": "",
-      "remaining_issues": "Criterion awaits item-level review."
+      "test_status": "PASS",
+      "verification_evidence": "RC 78df68e. Candidate Worker fallback browser checks assert noindex, CSP frame and object restrictions, nosniff, frame policy and Permissions Policy.",
+      "remaining_issues": "Recheck the actual preview host after authorized deployment."
     },
     {
       "id": "PRISM-34-010",
@@ -14659,13 +14664,18 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "NOT_STARTED",
-      "modified_files": [],
+      "implementation_status": "VERIFIED",
+      "modified_files": [
+        "public/sw.js",
+        "public/site/offline.html",
+        "tests/public-prism-server.mjs",
+        "tests/public-prism-browser.cjs"
+      ],
       "acceptance_criteria": "Satisfy and verify specification line 1245: Service Worker.",
       "source_line": 1245,
-      "test_status": "PENDING",
-      "verification_evidence": "",
-      "remaining_issues": "Criterion awaits item-level review."
+      "test_status": "PASS",
+      "verification_evidence": "RC 78df68e. All 11 credential-free public pages reload offline. Private responses are absent from the candidate public cache. App entry displays a generic localized fallback in Chromium.",
+      "remaining_issues": ""
     },
     {
       "id": "PRISM-34-014",
@@ -14676,13 +14686,18 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "NOT_STARTED",
-      "modified_files": [],
+      "implementation_status": "VERIFIED",
+      "modified_files": [
+        "public/sw.js",
+        "public/site/offline.html",
+        "tests/public-prism-server.mjs",
+        "tests/public-prism-browser.cjs"
+      ],
       "acceptance_criteria": "Satisfy and verify specification line 1246: Cache Isolation.",
       "source_line": 1246,
-      "test_status": "PENDING",
-      "verification_evidence": "",
-      "remaining_issues": "Criterion awaits item-level review."
+      "test_status": "PASS",
+      "verification_evidence": "RC 78df68e. All 11 credential-free public pages reload offline. Private responses are absent from the candidate public cache. App entry displays a generic localized fallback in Chromium.",
+      "remaining_issues": ""
     },
     {
       "id": "PRISM-34-015",
@@ -14761,13 +14776,15 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "NOT_STARTED",
-      "modified_files": [],
+      "implementation_status": "VERIFIED",
+      "modified_files": [
+        "docs/PHARMOSIA_SECURITY_REVIEW.md"
+      ],
       "acceptance_criteria": "Satisfy and verify specification line 1255: لا تغير قواعد البيانات أو البنية التشغيلية دون حاجة مثبتة وموافقة مناسبة.",
       "source_line": 1255,
-      "test_status": "PENDING",
-      "verification_evidence": "",
-      "remaining_issues": "Criterion awaits item-level review."
+      "test_status": "PASS",
+      "verification_evidence": "RC 78df68e. Repository diff and live Cloudflare readback verify no database, configuration, deployment or binding changes in this RC.",
+      "remaining_issues": ""
     },
     {
       "id": "PRISM-35",
@@ -17789,13 +17806,16 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "NOT_STARTED",
-      "modified_files": [],
+      "implementation_status": "VERIFIED",
+      "modified_files": [
+        "docs/PHARMOSIA_VISUAL_ACCEPTANCE.md",
+        "tests/public-prism-browser.cjs"
+      ],
       "acceptance_criteria": "Satisfy and verify specification line 1549: التقط صورًا فعلية للموقع المنفذ.",
       "source_line": 1549,
-      "test_status": "PENDING",
-      "verification_evidence": "",
-      "remaining_issues": "Criterion awaits item-level review."
+      "test_status": "PASS",
+      "verification_evidence": "RC 78df68e. Current browser workflow passed and 22 Chromium image captures provide viewport, full-page and component views for the repaired layouts.",
+      "remaining_issues": ""
     },
     {
       "id": "PRISM-40-002",
@@ -17825,13 +17845,13 @@
       ],
       "implementation_status": "VERIFIED",
       "modified_files": [
-        "tests/public-prism-browser.cjs",
-        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+        "docs/PHARMOSIA_VISUAL_ACCEPTANCE.md",
+        "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 1553: Mobile Arabic Dark.",
       "source_line": 1553,
       "test_status": "PASS",
-      "verification_evidence": "Screenshot of the actual candidate in Chromium is present in the evidence package.",
+      "verification_evidence": "RC 78df68e. Current browser workflow passed and 22 Chromium image captures provide viewport, full-page and component views for the repaired layouts.",
       "remaining_issues": ""
     },
     {
@@ -17845,13 +17865,13 @@
       ],
       "implementation_status": "VERIFIED",
       "modified_files": [
-        "tests/public-prism-browser.cjs",
-        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+        "docs/PHARMOSIA_VISUAL_ACCEPTANCE.md",
+        "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 1554: Mobile Arabic Light.",
       "source_line": 1554,
       "test_status": "PASS",
-      "verification_evidence": "Screenshot of the actual candidate in Chromium is present in the evidence package.",
+      "verification_evidence": "RC 78df68e. Current browser workflow passed and 22 Chromium image captures provide viewport, full-page and component views for the repaired layouts.",
       "remaining_issues": ""
     },
     {
@@ -17865,13 +17885,13 @@
       ],
       "implementation_status": "VERIFIED",
       "modified_files": [
-        "tests/public-prism-browser.cjs",
-        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+        "docs/PHARMOSIA_VISUAL_ACCEPTANCE.md",
+        "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 1555: Mobile English Dark.",
       "source_line": 1555,
       "test_status": "PASS",
-      "verification_evidence": "Screenshot of the actual candidate in Chromium is present in the evidence package.",
+      "verification_evidence": "RC 78df68e. Current browser workflow passed and 22 Chromium image captures provide viewport, full-page and component views for the repaired layouts.",
       "remaining_issues": ""
     },
     {
@@ -17885,13 +17905,13 @@
       ],
       "implementation_status": "VERIFIED",
       "modified_files": [
-        "tests/public-prism-browser.cjs",
-        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+        "docs/PHARMOSIA_VISUAL_ACCEPTANCE.md",
+        "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 1556: Mobile English Light.",
       "source_line": 1556,
       "test_status": "PASS",
-      "verification_evidence": "Screenshot of the actual candidate in Chromium is present in the evidence package.",
+      "verification_evidence": "RC 78df68e. Current browser workflow passed and 22 Chromium image captures provide viewport, full-page and component views for the repaired layouts.",
       "remaining_issues": ""
     },
     {
@@ -17905,13 +17925,13 @@
       ],
       "implementation_status": "VERIFIED",
       "modified_files": [
-        "tests/public-prism-browser.cjs",
-        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+        "docs/PHARMOSIA_VISUAL_ACCEPTANCE.md",
+        "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 1557: Desktop Arabic Dark.",
       "source_line": 1557,
       "test_status": "PASS",
-      "verification_evidence": "Screenshot of the actual candidate in Chromium is present in the evidence package.",
+      "verification_evidence": "RC 78df68e. Current browser workflow passed and 22 Chromium image captures provide viewport, full-page and component views for the repaired layouts.",
       "remaining_issues": ""
     },
     {
@@ -17925,13 +17945,13 @@
       ],
       "implementation_status": "VERIFIED",
       "modified_files": [
-        "tests/public-prism-browser.cjs",
-        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+        "docs/PHARMOSIA_VISUAL_ACCEPTANCE.md",
+        "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 1558: Desktop Arabic Light.",
       "source_line": 1558,
       "test_status": "PASS",
-      "verification_evidence": "Screenshot of the actual candidate in Chromium is present in the evidence package.",
+      "verification_evidence": "RC 78df68e. Current browser workflow passed and 22 Chromium image captures provide viewport, full-page and component views for the repaired layouts.",
       "remaining_issues": ""
     },
     {
@@ -17945,13 +17965,13 @@
       ],
       "implementation_status": "VERIFIED",
       "modified_files": [
-        "tests/public-prism-browser.cjs",
-        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+        "docs/PHARMOSIA_VISUAL_ACCEPTANCE.md",
+        "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 1559: Desktop English Dark.",
       "source_line": 1559,
       "test_status": "PASS",
-      "verification_evidence": "Screenshot of the actual candidate in Chromium is present in the evidence package.",
+      "verification_evidence": "RC 78df68e. Current browser workflow passed and 22 Chromium image captures provide viewport, full-page and component views for the repaired layouts.",
       "remaining_issues": ""
     },
     {
@@ -17965,13 +17985,13 @@
       ],
       "implementation_status": "VERIFIED",
       "modified_files": [
-        "tests/public-prism-browser.cjs",
-        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+        "docs/PHARMOSIA_VISUAL_ACCEPTANCE.md",
+        "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 1560: Desktop English Light.",
       "source_line": 1560,
       "test_status": "PASS",
-      "verification_evidence": "Screenshot of the actual candidate in Chromium is present in the evidence package.",
+      "verification_evidence": "RC 78df68e. Current browser workflow passed and 22 Chromium image captures provide viewport, full-page and component views for the repaired layouts.",
       "remaining_issues": ""
     },
     {
@@ -17985,13 +18005,13 @@
       ],
       "implementation_status": "VERIFIED",
       "modified_files": [
-        "tests/public-prism-browser.cjs",
-        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+        "docs/PHARMOSIA_VISUAL_ACCEPTANCE.md",
+        "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 1561: Mobile Navigation.",
       "source_line": 1561,
       "test_status": "PASS",
-      "verification_evidence": "Screenshot of the actual candidate in Chromium is present in the evidence package.",
+      "verification_evidence": "RC 78df68e. Current browser workflow passed and 22 Chromium image captures provide viewport, full-page and component views for the repaired layouts.",
       "remaining_issues": ""
     },
     {
@@ -18005,13 +18025,13 @@
       ],
       "implementation_status": "VERIFIED",
       "modified_files": [
-        "tests/public-prism-browser.cjs",
-        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+        "docs/PHARMOSIA_VISUAL_ACCEPTANCE.md",
+        "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 1562: Interactive App Showcase.",
       "source_line": 1562,
       "test_status": "PASS",
-      "verification_evidence": "Screenshot of the actual candidate in Chromium is present in the evidence package.",
+      "verification_evidence": "RC 78df68e. Current browser workflow passed and 22 Chromium image captures provide viewport, full-page and component views for the repaired layouts.",
       "remaining_issues": ""
     },
     {
@@ -18025,13 +18045,13 @@
       ],
       "implementation_status": "VERIFIED",
       "modified_files": [
-        "tests/public-prism-browser.cjs",
-        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+        "docs/PHARMOSIA_VISUAL_ACCEPTANCE.md",
+        "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 1563: Student Experience.",
       "source_line": 1563,
       "test_status": "PASS",
-      "verification_evidence": "Screenshot of the actual candidate in Chromium is present in the evidence package.",
+      "verification_evidence": "RC 78df68e. Current browser workflow passed and 22 Chromium image captures provide viewport, full-page and component views for the repaired layouts.",
       "remaining_issues": ""
     },
     {
@@ -18045,13 +18065,13 @@
       ],
       "implementation_status": "VERIFIED",
       "modified_files": [
-        "tests/public-prism-browser.cjs",
-        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+        "docs/PHARMOSIA_VISUAL_ACCEPTANCE.md",
+        "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 1564: Instructor Experience.",
       "source_line": 1564,
       "test_status": "PASS",
-      "verification_evidence": "Screenshot of the actual candidate in Chromium is present in the evidence package.",
+      "verification_evidence": "RC 78df68e. Current browser workflow passed and 22 Chromium image captures provide viewport, full-page and component views for the repaired layouts.",
       "remaining_issues": ""
     },
     {
@@ -18065,13 +18085,13 @@
       ],
       "implementation_status": "VERIFIED",
       "modified_files": [
-        "tests/public-prism-browser.cjs",
-        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+        "docs/PHARMOSIA_VISUAL_ACCEPTANCE.md",
+        "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 1565: Help Center.",
       "source_line": 1565,
       "test_status": "PASS",
-      "verification_evidence": "Screenshot of the actual candidate in Chromium is present in the evidence package.",
+      "verification_evidence": "RC 78df68e. Current browser workflow passed and 22 Chromium image captures provide viewport, full-page and component views for the repaired layouts.",
       "remaining_issues": ""
     },
     {
@@ -18085,13 +18105,13 @@
       ],
       "implementation_status": "VERIFIED",
       "modified_files": [
-        "tests/public-prism-browser.cjs",
-        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+        "docs/PHARMOSIA_VISUAL_ACCEPTANCE.md",
+        "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 1566: PWA Installation Experience.",
       "source_line": 1566,
       "test_status": "PASS",
-      "verification_evidence": "Screenshot of the actual candidate in Chromium is present in the evidence package.",
+      "verification_evidence": "RC 78df68e. Current browser workflow passed and 22 Chromium image captures provide viewport, full-page and component views for the repaired layouts.",
       "remaining_issues": ""
     },
     {
@@ -18392,13 +18412,16 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "NOT_STARTED",
-      "modified_files": [],
+      "implementation_status": "VERIFIED",
+      "modified_files": [
+        "docs/PHARMOSIA_VISUAL_ACCEPTANCE.md",
+        "tests/public-prism-browser.cjs"
+      ],
       "acceptance_criteria": "Satisfy and verify specification line 1588: صحح المشكلات وأعد التقاط المعاينات بعد الإصلاح.",
       "source_line": 1588,
-      "test_status": "PENDING",
-      "verification_evidence": "",
-      "remaining_issues": "Criterion awaits item-level review."
+      "test_status": "PASS",
+      "verification_evidence": "RC 78df68e. Current browser workflow passed and 22 Chromium image captures provide viewport, full-page and component views for the repaired layouts.",
+      "remaining_issues": ""
     },
     {
       "id": "PRISM-40-035",
@@ -18409,13 +18432,16 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "NOT_STARTED",
-      "modified_files": [],
+      "implementation_status": "VERIFIED",
+      "modified_files": [
+        "docs/PHARMOSIA_VISUAL_ACCEPTANCE.md",
+        "tests/public-prism-browser.cjs"
+      ],
       "acceptance_criteria": "Satisfy and verify specification line 1590: لا تقدم صورًا مولدة على أنها لقطات حقيقية للموقع.",
       "source_line": 1590,
-      "test_status": "PENDING",
-      "verification_evidence": "",
-      "remaining_issues": "Criterion awaits item-level review."
+      "test_status": "PASS",
+      "verification_evidence": "RC 78df68e. Current browser workflow passed and 22 Chromium image captures provide viewport, full-page and component views for the repaired layouts.",
+      "remaining_issues": ""
     },
     {
       "id": "PRISM-41",
@@ -18512,8 +18538,8 @@
       "acceptance_criteria": "Satisfy and verify specification line 1600: الحسابات الرسمية.",
       "source_line": 1600,
       "test_status": "PENDING",
-      "verification_evidence": "Instagram presented a login gate; Telegram blocked direct verification.",
-      "remaining_issues": "Verify remaining external profiles in an accessible browser."
+      "verification_evidence": "RC 78df68e. All four configured URLs passed literal checks. YouTube opened with the Pharmosia title and handle in the cloud browser.",
+      "remaining_issues": "Cloud browser could not reach either Telegram page. Instagram redirected to login."
     },
     {
       "id": "PRISM-41-005",
@@ -18767,19 +18793,18 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "BLOCKED",
+      "implementation_status": "TESTED",
       "modified_files": [
-        "public/site/install.js",
         "public/sw.js",
-        "tests/public-prism-browser.cjs",
-        "public/manifest.webmanifest",
-        "public/site/"
+        "public/site/offline.html",
+        "tests/public-prism-server.mjs",
+        "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 1612: تحديث التطبيق.",
       "source_line": 1612,
-      "test_status": "PENDING",
-      "verification_evidence": "Preview identity unchanged; production differs.",
-      "remaining_issues": "Native installation and real update/migration acceptance remain pending."
+      "test_status": "PARTIAL",
+      "verification_evidence": "RC 78df68e. A synthetic older public worker waits then activates normally; the prior cache is cleaned and an unrelated cache survives.",
+      "remaining_issues": "Native installation upgrade and migration from the live workers remain pending."
     },
     {
       "id": "PRISM-41-017",
@@ -18792,16 +18817,15 @@
       ],
       "implementation_status": "VERIFIED",
       "modified_files": [
-        "public/site/install.js",
         "public/sw.js",
-        "tests/public-prism-browser.cjs",
-        "public/manifest.webmanifest",
-        "public/site/"
+        "public/site/offline.html",
+        "tests/public-prism-server.mjs",
+        "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 1613: حالات انقطاع الاتصال.",
       "source_line": 1613,
       "test_status": "PASS",
-      "verification_evidence": "Live manifest comparison and browser candidate offline navigation, cache allowlist and public shell.",
+      "verification_evidence": "RC 78df68e. All 11 credential-free public pages reload offline. Private responses are absent from the candidate public cache. App entry displays a generic localized fallback in Chromium.",
       "remaining_issues": ""
     },
     {
@@ -18953,13 +18977,15 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "NOT_STARTED",
-      "modified_files": [],
+      "implementation_status": "VERIFIED",
+      "modified_files": [
+        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+      ],
       "acceptance_criteria": "Satisfy and verify specification line 1622: لا تسجل اختبارًا ناجحًا إذا لم يتم تشغيله فعليًا.",
       "source_line": 1622,
-      "test_status": "PENDING",
-      "verification_evidence": "",
-      "remaining_issues": "Criterion awaits item-level review."
+      "test_status": "PASS",
+      "verification_evidence": "RC 78df68e. Evidence records automation, emulation and unavailable native checks separately.",
+      "remaining_issues": ""
     },
     {
       "id": "PRISM-41-026",
@@ -18970,13 +18996,15 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "NOT_STARTED",
-      "modified_files": [],
+      "implementation_status": "VERIFIED",
+      "modified_files": [
+        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+      ],
       "acceptance_criteria": "Satisfy and verify specification line 1624: ميز بين الاختبارات الآلية واليدوية والمتعذرة.",
       "source_line": 1624,
-      "test_status": "PENDING",
-      "verification_evidence": "",
-      "remaining_issues": "Criterion awaits item-level review."
+      "test_status": "PASS",
+      "verification_evidence": "RC 78df68e. Evidence records automation, emulation and unavailable native checks separately.",
+      "remaining_issues": ""
     },
     {
       "id": "PRISM-42",
