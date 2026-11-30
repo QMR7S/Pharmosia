@@ -457,5 +457,27 @@
     ],
     "schema_changes": false,
     "browser_test": "VM mock DOM and synthetic Worker/SQLite, not real browser"
+  },
+  "stream_foundation_candidate": {
+    "status": "source_only_ci_pending",
+    "routed": false,
+    "deployed": false,
+    "r2_provisioned": false,
+    "features": [
+      "session-bound authorization",
+      "published and rights declaration gate",
+      "grant or authenticated preview",
+      "private R2 metadata/ETag/range",
+      "no-store and rate limit",
+      "provisional 512 MiB cap"
+    ],
+    "remaining": [
+      "real Control acceptance",
+      "final rights approval",
+      "upload quarantine and integrity",
+      "actual R2 and player",
+      "cost approval",
+      "independent review"
+    ]
   }
 }

@@ -500,3 +500,43 @@ test('Licensed Studio lifecycle via full Worker: draft creation, review freeze, 
  assert.equal(f.run('query','SELECT count(*) n FROM enrollment_grants').results[0].n,0);
  assert.equal(f.run('query',"SELECT count(*) n FROM user_roles WHERE role_code='owner'").results[0].n,1);
  }finally{f.close()}});
+
+import {parseVideoRange,streamVideo} from '../src/stream.mjs';
+test('Stream candidate parses bounded single byte ranges and rejects ambiguous or unsatisfiable input',()=>{
+ assert.equal(parseVideoRange(null,10),null);
+ for(const [input,expected] of [['bytes=0-0',{offset:0,length:1}],['bytes=3-',{offset:3,length:7}],['bytes=-4',{offset:6,length:4}],['bytes=-100',{offset:0,length:10}],['bytes=8-99',{offset:8,length:2}]])assert.deepEqual(parseVideoRange(input,10),expected,input);
+ for(const input of ['bytes=10-','bytes=9-8','bytes=-0','bytes=-','bytes=0-1,3-4','items=0-1','bytes=9007199254740992-','bytes=+1-2','bytes=0--1'])assert.equal(parseVideoRange(input,10),false,input);
+ assert.equal(parseVideoRange('bytes=0-',0),false);
+});
+test('Unrouted Stream candidate: private R2 read, range, entitlement, isolation and metadata safety',async()=>{const f=await fixture();try{
+ f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner'),('admin','instructor')");
+ f.run('query',"INSERT INTO instructor_profiles(user_id,verification_status,reviewed_by,reviewed_at) VALUES ('admin','approved','admin',CURRENT_TIMESTAMP)");
+ f.run('query',"INSERT INTO disciplines(id,slug,name_ar,name_en) VALUES ('qa-stream','qa-stream','اختبار','Synthetic')");
+ f.run('script',`INSERT INTO academies(id,owner_id,slug,name,status) VALUES ('qa-a','admin','qa-a','Synthetic','active');
+ INSERT INTO courses(id,academy_id,discipline_id,slug,title,description,status) VALUES ('qa-c','qa-a','qa-stream','qa-c','Synthetic','Synthetic QA only','draft');
+ INSERT INTO sections(id,course_id,title,position) VALUES ('qa-s','qa-c','Synthetic',0);
+ INSERT INTO lessons(id,course_id,section_id,title,position,kind,preview) VALUES ('qa-l','qa-c','qa-s','Private',0,'video',0),('qa-p','qa-c','qa-s','Preview',1,'video',1);
+ INSERT INTO assets(id,lesson_id,object_key,media_type,bytes,status) VALUES ('qa-v','qa-l','video/qa/private.mp4','video/mp4',10,'ready'),('qa-vp','qa-p','video/qa/preview.mp4','video/mp4',10,'ready');
+ INSERT INTO course_review_submissions(id,course_id,instructor_id,policy_version) VALUES ('qa-review','qa-c','admin','rights-v1');
+ UPDATE courses SET status='published',reviewed_by='admin',reviewed_at=CURRENT_TIMESTAMP WHERE id='qa-c';
+ INSERT INTO enrollment_grants(id,user_id,course_id,source,source_ref,starts_at) VALUES ('qa-g','student','qa-c','manual','qa-g',unixepoch()-1);`);
+ const tt='b'.repeat(43),st='c'.repeat(43);
+ for(const [u,t] of [['student',tt],['other',st]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(t),u,now-1,now+3600]);
+ const bytes=new TextEncoder().encode('0123456789');let heads=0,gets=0,metadataType='video/mp4',etag='synthetic-etag',changeOnGet=false,rate=true;
+ const meta=()=>({size:10,etag,httpEtag:'"'+etag+'"',httpMetadata:{contentType:metadataType}});
+ Object.assign(f.env,{STREAM_ENABLED:'true',STREAM_RATE_LIMIT:{limit:async()=>({success:rate})},VIDEO_PRIVATE:{head:async()=>{heads++;return meta()},get:async(key,opt)=>{gets++;assert.ok(key.startsWith('video/qa/'));assert.equal(opt.onlyIf.etagMatches,etag);if(changeOnGet)return {...meta(),etag:'changed'};const r=opt.range;const data=r?bytes.slice(r.offset,r.offset+r.length):bytes;return {...meta(),range:r,body:new Response(data).body};}}});
+ const p=id=>({id,status:'active',roles:['student']});
+ async function call(id='qa-l',session=tt,principal=p('student'),extra={},method='GET'){return streamVideo(new Request(origin+'/api/stream/video?lesson='+id,{method,headers:{...(session?{Cookie:'__Host-pharmosia_session='+session}:{}),...extra}}),f.env,principal);}
+ f.env.STREAM_ENABLED='false';assert.equal((await call()).status,503);f.env.STREAM_ENABLED='true';
+ assert.equal((await call('qa-l',null,null)).status,401);assert.equal((await call('qa-l',st,p('other'))).status,404);assert.equal((await call('qa-l',st,p('student'))).status,404);assert.equal(heads,0);
+ let r=await call('qa-l',tt,p('student'),{Range:'bytes=2-5'});assert.equal(r.status,206);assert.equal(r.headers.get('Content-Range'),'bytes 2-5/10');assert.equal(r.headers.get('Content-Length'),'4');assert.match(r.headers.get('Cache-Control'),/no-store/);assert.equal(r.headers.get('Cross-Origin-Resource-Policy'),'same-origin');assert.equal(await r.text(),'2345');assert.ok(!JSON.stringify([...r.headers]).includes('video/qa/'));
+ r=await call('qa-l',tt,p('student'),{},'HEAD');assert.equal(r.status,200);assert.equal(r.headers.get('Content-Length'),'10');assert.equal(await r.text(),'');
+ r=await call('qa-l',tt,p('student'),{Range:'bytes=99-'});assert.equal(r.status,416);assert.equal(r.headers.get('Content-Range'),'bytes */10');
+ r=await call('qa-l',tt,p('student'),{Range:'bytes=0-1','If-Range':'"different"'});assert.equal(r.status,200);assert.equal(await r.text(),'0123456789');
+ r=await call('qa-p',st,p('other'));assert.equal(r.status,200);assert.equal(await r.text(),'0123456789');
+ metadataType='text/html';assert.equal((await call()).status,404);metadataType='video/mp4';changeOnGet=true;assert.equal((await call()).status,503);changeOnGet=false;
+ rate=false;assert.equal((await call()).status,429);rate=true;
+ f.run('query',"UPDATE enrollment_grants SET revoked_at=unixepoch() WHERE id='qa-g'");const before=heads;assert.equal((await call()).status,404);assert.equal(heads,before);
+ f.run('query',"UPDATE academies SET status='suspended' WHERE id='qa-a'");assert.equal((await call('qa-p',st,p('other'))).status,404);assert.equal(heads,before);
+ assert.ok(gets>=3);
+ }finally{f.close()}});
