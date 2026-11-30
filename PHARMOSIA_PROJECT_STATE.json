@@ -87,7 +87,10 @@
     "Preview-only candidate route registry with explicit master/feature gates; full Worker integration regression passed",
     "Account-bound rating history including archived courses; student course widget, history and owner moderation interfaces; real Chromium synthetic API acceptance at mobile and desktop widths",
     "Strict private scanner binding client: fixed URL, no redirects, bounded JSON, exact verdict fields, full request/body deadline; regression CI passed",
-    "Source-only multipart planning and manifest/receipt validator for provisional 512 MiB lectures; no storage or upload route enabled"
+    "Source-only multipart planning and manifest/receipt validator for provisional 512 MiB lectures; no storage or upload route enabled",
+    "Multipart candidate journal: atomic license/session/ownership and quota reservation, exact manifest, serial claim and server receipt, completion intent, cross-exclusion with small-file upload; concurrent independent SQLite claim race passed",
+    "Bounded streaming whole-object SHA-256 verifier: exact length, rejects modified, excess and truncated bytes; real Python process fixtures passed",
+    "Internal multipart uncertainty status and expired claim denial added; latest CI pending at checkpoint"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -100,14 +103,14 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46364996641,
+    "run_id": 46371649078,
     "status": "success",
-    "passed": 61,
+    "passed": 64,
     "failed": 0,
     "skipped": 0,
     "cancelled": 0,
-    "job_id": 141668538070,
-    "test_commit": "79b066175ce99d8e46ee5ecafaab45dd5574dd40",
+    "job_id": 141689625097,
+    "test_commit": "fe298b1d3833fa6f850f2967ce1d9dbbfd6d144f",
     "includes_unrouted_candidates": false,
     "nested_python_passed": 3,
     "nested_python_skipped": 1,
@@ -208,7 +211,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Actual authenticated instructor metadata submission and owner MFA review with truthful rights declaration; independently review security; implement private scanner service and real R2 pilot after budget approval; multipart durable reservation/lease and storage journal, full SHA256 and asynchronous scan, native assets, catalogue cards and final design. Bot/Connect frozen, Pay deferred.",
+  "next_task": "Verify latest uncertainty/expiry CI. Implement source-only authorized storage adapter, durable initiation and completion receipts, MFA reconciliation/abort policy and async scanner transport; actual instructor metadata submission and owner MFA review with truthful rights declaration; independently review security; real R2 pilot after budget approval; native assets, catalogue cards and final design. Bot/Connect frozen, Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -802,7 +805,7 @@
     "response_max_bytes": 4096
   },
   "stream_multipart_candidate": {
-    "status": "source_only_planner_ci_passed_not_deployed",
+    "status": "source_only_journal_and_verifier_ci_passed_not_deployed",
     "commit": "79b066175ce99d8e46ee5ecafaab45dd5574dd40",
     "run_id": 46364996641,
     "part_bytes": 8388608,
@@ -810,8 +813,35 @@
     "max_parts": 64,
     "upload_route": false,
     "storage_provisioned": false,
-    "full_object_verifier": false,
-    "async_scanner": false
+    "full_object_verifier": true,
+    "async_scanner": false,
+    "journal": {
+      "commit": "c51214ed3649d6f1581a6d388170407048c50a7e",
+      "run_id": 46371510147,
+      "sqlite_race_commit": "a211a26e63cdc1c2b38361d5e7bb7b70da8cced4",
+      "sqlite_race_run": 46371568864,
+      "atomic_reservation": true,
+      "one_claim_per_part": true,
+      "one_inflight_per_reservation": true,
+      "lease_max_seconds": 120,
+      "automatic_retry": false,
+      "quota_provisional": true,
+      "daily_owner_bytes": 1073741824,
+      "daily_global_bytes": 4294967296,
+      "cumulative_owner_bytes": 2147483648,
+      "cumulative_global_bytes": 8589934592,
+      "daily_owner_attempts": 4,
+      "applied": false
+    },
+    "full_object_verifier_deployed": false,
+    "verifier_commit": "fe298b1d3833fa6f850f2967ce1d9dbbfd6d144f",
+    "verifier_test_run": 46371649078,
+    "verifier_chunk_bytes": 1048576,
+    "uncertainty_view": {
+      "commit": "8307664b7c91adfd863674fb3c25c279eba4d144",
+      "run_id": 46371827760,
+      "status": "source_only_ci_pending"
+    }
   },
   "latest_live_recheck": {
     "preview_version_id": "0517185f-2d27-470d-9295-35a2a753ade6",
