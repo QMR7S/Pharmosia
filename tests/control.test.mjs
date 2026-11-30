@@ -1025,4 +1025,35 @@ test('Unrouted multipart adapter: verified parts, private identifiers, completio
 
  assert.equal(f.run('query','SELECT count(*) n FROM assets').results[0].n,0);
  assert.equal(f.run('query','SELECT count(*) n FROM multipart_completion_receipts').results[0].n,1);
+ Object.assign(f.env,{MULTIPART_OWNER_ENABLED:'true'});
+ const owner={id:'admin',status:'active',roles:['owner']};
+ let heads=0,badHead=true;
+ bucket.head=async key=>{heads++;return {key,size:badHead?1:all.length,etag:'recovered-etag',httpMetadata:{contentType:'video/mp4'}};};
+ async function adminCall(op,b,who=owner,t=token,reqOrigin=origin){const r=await multipartOwner(new Request(origin+'/api/control/multipart/'+op,{method:op.startsWith('list')?'GET':'POST',headers:{Origin:reqOrigin,Cookie:'__Host-pharmosia_session='+t,'Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)}),f.env,who);return {status:r.status,data:await r.json()};}
+ const recovery={reservation_id:lostComplete,reason:'Synthetic lost completion response',confirm:true};
+ assert.equal((await adminCall('recover',recovery,teacher,tt)).status,403);
+ assert.equal((await adminCall('recover',recovery,owner,token,'https://evil.test')).status,403);
+ assert.equal((await adminCall('recover',{...recovery,confirm:false})).status,400);
+ assert.equal(heads,0);
+ assert.equal((await adminCall('recover',recovery)).status,409);
+ badHead=false;
+ assert.equal((await adminCall('recover',recovery)).status,201);
+ assert.equal((await adminCall('recover',recovery)).status,409);assert.equal(heads,2);assert.equal(completes,2);
+ assert.equal((await call('status?id='+lostComplete)).data.status,'quarantined_integrity_pending');
+ assert.equal(f.run('query','SELECT count(*) n FROM multipart_quarantined_objects').results[0].n,2);
+ assert.equal((await adminCall('freeze',{reservation_id:lostPart,reason:'Synthetic stop',confirm:true})).status,201);
+ assert.equal((await call('status?id='+lostPart)).data.status,'frozen_reconciliation_required');
+ assert.equal((await call('part?id='+lostPart+'&part=2',last)).status,409);
+ assert.equal((await adminCall('freeze',{reservation_id:lostPart,reason:'Synthetic duplicate',confirm:true})).status,409);
+ assert.equal((await adminCall('freeze',{reservation_id:id,reason:'Synthetic hold completed upload',confirm:true})).status,201);
+ assert.equal(f.run('query','SELECT count(*) n FROM multipart_quarantined_objects').results[0].n,1);
+ assert.throws(()=>f.run('query','DELETE FROM multipart_owner_actions'),/multipart_audit_immutable/);
+ r=await adminCall('list');assert.equal(r.status,200);assert.equal(r.data.items.length,4);assert.ok(!JSON.stringify(r.data).includes('provider-only'));assert.ok(!JSON.stringify(r.data).includes('observed_etag'));
+ f.run('query',"UPDATE admin_mfa_sessions SET revoked_at=unixepoch() WHERE id='adapter-mfa'");
+ assert.equal((await adminCall('list')).status,403);
+ assert.equal((await adminCall('freeze',{reservation_id:lostCreate,reason:'Synthetic MFA denied',confirm:true})).status,403);
+ assert.equal(f.run('query','SELECT count(*) n FROM assets').results[0].n,0);
+
  }finally{f.close()}});
+
+import {multipartOwner} from '../src/stream-multipart-owner.mjs';
