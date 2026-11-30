@@ -745,9 +745,25 @@ test('Unrouted Marketplace API: student submission, private status, MFA moderati
  r=await call('/api/control/ratings/list',owner,token);const list=await r.json();assert.equal(list.items.length,1);assert.ok(!JSON.stringify(list).includes('session_hash'));assert.ok(!Object.hasOwn(list.items[0],'user_id'));
  assert.equal((await call('/api/control/ratings/decision',owner,token,{rating_id:rating.id,decision:'approve',reason:'Synthetic moderation'})).status,201);
  r=await call('/api/marketplace/ratings/summary?course=market-c');assert.deepEqual(await r.json(),{course_id:'market-c',rating_count:null,average_stars:null,minimum_ratings:3});
- assert.equal((await call('/api/control/ratings/withdraw',owner,token,{rating_id:rating.id,reason:'Synthetic withdrawal'})).status,201);
+ const selfBody={rating_id:rating.id,confirm:true};
+ assert.equal((await call('/api/marketplace/ratings/withdraw',other,ot,selfBody)).status,409);
+ assert.equal((await call('/api/marketplace/ratings/withdraw',student,ot,selfBody)).status,401);
+ assert.equal((await call('/api/marketplace/ratings/withdraw',student,tt,{...selfBody,confirm:false})).status,400);
+ assert.equal((await call('/api/marketplace/ratings/withdraw',student,tt,selfBody,'https://evil.test')).status,403);
+ f.run('query',"UPDATE enrollment_grants SET revoked_at=unixepoch() WHERE id='market-g'");
+ assert.equal((await call('/api/marketplace/ratings/withdraw',student,tt,selfBody)).status,201);
+ assert.equal((await call('/api/marketplace/ratings/withdraw',student,tt,selfBody)).status,409);
  r=await call('/api/marketplace/ratings/mine?course=market-c');assert.equal((await r.json()).rating.status,'withdrawn');
- assert.equal(f.run('query',"SELECT count(*) n FROM audit_events WHERE action IN ('marketplace_rating_submitted','marketplace_rating_approve','marketplace_rating_withdrawn')").results[0].n,3);
+ assert.equal(f.run('query','SELECT count(*) n FROM marketplace_rating_summary').results[0].n,0);
+ assert.equal(f.run('query','SELECT count(*) n FROM marketplace_ratings').results[0].n,1);
+ assert.throws(()=>f.run('query','DELETE FROM marketplace_rating_self_withdrawals'),/rating_audit_immutable/);
+ assert.equal(f.run('query',"SELECT count(*) n FROM audit_events WHERE action IN ('marketplace_rating_submitted','marketplace_rating_approve','marketplace_rating_self_withdrawn')").results[0].n,3);
+ f.run('script',`INSERT INTO courses(id,academy_id,discipline_id,slug,title,status,reviewed_by,reviewed_at) VALUES ('market-pending','market-a','market-d','market-pending','Synthetic','published','admin',CURRENT_TIMESTAMP);
+ INSERT INTO enrollment_grants(id,user_id,course_id,source,source_ref,starts_at) VALUES ('market-pending-grant','student','market-pending','manual','market-pending-grant',unixepoch()-1);`);
+ r=await call('/api/marketplace/ratings/submit',student,tt,{course_id:'market-pending',stars:3});assert.equal(r.status,201);const pending=await r.json();
+ assert.equal((await call('/api/marketplace/ratings/withdraw',student,tt,{rating_id:pending.id,confirm:true})).status,201);
+ assert.equal((await call('/api/control/ratings/decision',owner,token,{rating_id:pending.id,decision:'approve',reason:'Synthetic stale approval'})).status,409);
+ r=await call('/api/control/ratings/list',owner,token);assert.ok((await r.json()).items.every(x=>x.status==='withdrawn'));
  }finally{f.close()}});
 
 import {streamPromotion} from '../src/stream-promotion.mjs';
