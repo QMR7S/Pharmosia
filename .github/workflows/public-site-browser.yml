@@ -68,7 +68,7 @@ jobs:
                   assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme),colorScheme);
                   await page.locator('footer a[href="#privacy"]').click();
                   assert.equal(await page.locator('#privacy').evaluate(el => el.open),true);
-                  assert.equal(await page.locator('.nav a[href="#policies"]').getAttribute('aria-current'),'location');
+                  await page.locator('.nav a[href="#policies"][aria-current="location"]').waitFor();
                   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth>innerWidth),false);
                   assert.deepEqual(errors,[]);
                   console.log('Passed width '+width+' with '+locale+' / '+colorScheme);
