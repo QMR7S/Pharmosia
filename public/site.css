@@ -1,0 +1,52 @@
+:root{color-scheme:light;--navy:#0c1928;--mint:#52e5c5;--teal:#0f766e;--paper:#f4f7fa;--ink:#152939;--muted:#496170;--line:#d6e2e7}
+*{box-sizing:border-box}
+html{scroll-padding-top:1.2rem}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.65 Cairo,Arial,sans-serif}
+html[lang=en] body{font-family:"Space Grotesk",system-ui,sans-serif}
+a{color:var(--teal)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #159d89;outline-offset:4px}
+.skip{position:absolute;top:-10rem;z-index:4;background:white;padding:.6rem}
+.skip:focus{top:.5rem}
+.wrap{width:min(1100px,calc(100% - 2.5rem));margin-inline:auto}
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.bar,.brand,.actions,.foot{display:flex;align-items:center;gap:1rem}
+.bar{justify-content:space-between;min-height:76px}
+.brand{gap:.65rem;text-decoration:none;color:var(--navy);font-weight:700;font-family:"Space Grotesk",system-ui,sans-serif}
+.bar nav{display:flex;align-items:center;gap:clamp(.55rem,3vw,2rem)}
+.bar nav a,.foot a{text-decoration:none;color:var(--ink);font-weight:650}
+.locale{cursor:pointer;border:1px solid var(--line);background:white;border-radius:12px;padding:.45rem .8rem;color:var(--ink);font:inherit;min-height:44px}
+.hero{background:radial-gradient(ellipse at 20% 15%,#134c52,transparent 57%),var(--navy);color:#f4f7fa}
+.hero-grid{display:grid;grid-template-columns:1.13fr 1fr;align-items:center;gap:clamp(1.5rem,6vw,5rem);padding-block:clamp(3rem,9vw,7rem)}
+.overline{color:var(--mint);font-weight:700;margin:0 0 .9rem}
+h1,h2,h3,p{margin-block-start:0}
+h1{font-weight:800;letter-spacing:-.025em;font-size:clamp(2.5rem,6vw,5rem);line-height:1.08;margin-block-end:1.25rem}
+h2{font-size:clamp(1.5rem,3.6vw,2.3rem);line-height:1.25;margin-block-end:1.3rem}
+.intro{font-size:clamp(1rem,2vw,1.2rem);color:#d1e3e8;max-width:34rem;margin-block-end:1.6rem}
+.actions{flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;border:1px solid transparent;padding:.5rem 1.15rem;border-radius:14px;font-weight:750;text-decoration:none}
+.primary{background:var(--mint);color:var(--navy)}
+.outline{border-color:#88a6ad;color:#f4f7fa}
+.notice{margin:.9rem 0 0;color:#b5cbd1;font-size:.85rem}
+.product{border:1px solid #71949b;border-radius:24px;background:#f4f7fa;color:var(--ink);box-shadow:0 24px 70px #030c18aa;overflow:hidden}
+.product-bar{display:flex;align-items:center;gap:.75rem;padding:.8rem 1rem;background:white;border-bottom:1px solid var(--line)}
+.product-inner{padding:clamp(1rem,4vw,1.8rem)}
+.product-kicker{font-size:.85rem;color:var(--teal);font-weight:700}
+.product h2{margin:.22em 0 .75em}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}
+.tiles div{display:grid;align-content:start;gap:.45rem;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.55rem;font-size:.82rem}
+.tiles svg{width:23px;color:var(--teal);fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.section{padding-block:clamp(2rem,5vw,4rem)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.split article,details{background:white;border:1px solid var(--line);border-radius:16px;padding:1.2rem}
+.split h3{margin-block-end:.4rem}
+.split p,details p{color:var(--muted)}
+.split a{font-weight:700}
+.install-panel{background:#e3f5f1;border:1px solid #bcdbd5;border-radius:20px;padding:clamp(1rem,4vw,2.4rem);display:flex;gap:1.1rem;align-items:start}
+.install-panel img{flex:none;border-radius:16px}
+.install-panel h2{margin-block-end:.6rem}
+.install-panel .primary{background:var(--teal);color:white}
+details+details{margin-block-start:.6rem}
+summary{cursor:pointer;font-weight:700}
+details p{margin:.65rem 0 0}
+.foot{justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);min-height:72px;font-size:.9rem}
+@media(max-width:720px){.hero-grid,.split{grid-template-columns:1fr}.hero-grid{gap:2rem}.bar nav{display:none}.install-panel img{width:54px;height:54px}.install-panel{gap:.7rem}}

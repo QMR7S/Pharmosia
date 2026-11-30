@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#e6f6f3">
+  <meta name="color-scheme" content="light dark">
+  <title>Pharmosia | الحساب</title>
+  <link rel="icon" href="/brand.svg">
+  <link rel="apple-touch-icon" href="/app/icon-180.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/app/fonts.css">
+  <link rel="stylesheet" href="/app/auth.css">
+  <script src="/app/auth.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#auth-title" data-ar="انتقل إلى التسجيل" data-en="Skip to sign-in">انتقل إلى التسجيل</a>
+  <header class="top">
+    <a class="logo" href="/" aria-label="Pharmosia"><img src="/brand.svg" width="44" height="44" alt=""><span>Pharmosia</span></a>
+    <div class="tools">
+      <div class="seg glass" role="group" aria-label="Language">
+        <button type="button" id="ar" aria-pressed="true" lang="ar">ع</button>
+        <button type="button" id="en" aria-pressed="false" lang="en">EN</button>
+      </div>
+      <button type="button" class="glass theme" id="theme" aria-label="المظهر الداكن" aria-pressed="false" data-ar-label="المظهر الداكن" data-en-label="Dark appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13.3A9 9 0 1 1 10.7 3 7.3 7.3 0 0 0 21 13.3Z"/></svg></button>
+    </div>
+  </header>
+  <main class="layout">
+    <aside class="intro">
+      <h2 data-ar="تعلّم الطب من الدكاترة اللي يدرّسوه" data-en="Learn medicine from the doctors who teach it">تعلّم الطب من الدكاترة اللي يدرّسوه</h2>
+      <p data-ar="كورسات وملفات وقنوات تواصل في مكان واحد." data-en="Courses, resources and course communities in one place.">كورسات وملفات وقنوات تواصل في مكان واحد.</p>
+      <ul class="features">
+        <li><span class="feature-icon glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4v5c0 4-3 7-8 9-5-2-8-5-8-9V7z M8.5 12l2.5 2.5 4.5-5"/></svg></span><div><b data-ar="دكاترة معتمدون" data-en="Verified instructors">دكاترة معتمدون</b><span data-ar="تراجع الإدارة كل طلب قبل النشر." data-en="Each instructor application is reviewed before publishing.">تراجع الإدارة كل طلب قبل النشر.</span></div></li>
+        <li><span class="feature-icon glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z M10 9l5 3-5 3z"/></svg></span><div><b data-ar="فيديو وملفات وتيليجرام" data-en="Video, resources and Telegram">فيديو وملفات وتيليجرام</b><span data-ar="الدروس والمواد التعليمية في مساحة واحدة." data-en="Lessons and study resources in one place.">الدروس والمواد التعليمية في مساحة واحدة.</span></div></li>
+        <li><span class="feature-icon glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3 M5 11h14v9H5z M12 14v3"/></svg></span><div><b data-ar="وصول من حسابك" data-en="Access from your account">وصول من حسابك</b><span data-ar="تابع كورساتك وتقدّمك من مكان واحد." data-en="Find your courses and learning progress in one place.">تابع كورساتك وتقدّمك من مكان واحد.</span></div></li>
+      </ul>
+      <div class="preview">
+        <div class="sample glass">
+          <div class="sample-video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l12 7-12 7z"/></svg></div>
+          <div><span data-ar="معاينة الدرس" data-en="Lesson preview">معاينة الدرس</span><b data-ar="مساحتك الدراسية" data-en="Your study space">مساحتك الدراسية</b></div>
+        </div>
+        <span class="sample-tag glass" data-ar="فيديو وملفات" data-en="Videos and resources">فيديو وملفات</span>
+      </div>
+    </aside>
+    <section class="glass card" id="auth-card" aria-labelledby="auth-title">
+      <div id="anonymous">
+        <div class="seg tabs" role="group" aria-label="Account action">
+          <button type="button" id="login" aria-pressed="true" data-ar="تسجيل الدخول" data-en="Sign in">تسجيل الدخول</button>
+          <button type="button" id="signup" aria-pressed="false" data-ar="إنشاء حساب" data-en="Create account">إنشاء حساب</button>
+        </div>
+        <div id="signup-steps" hidden>
+          <ol class="steps">
+            <li aria-current="step" data-ar="الحساب" data-en="Account">الحساب</li>
+            <li data-ar="التحقق" data-en="Verification">التحقق</li>
+            <li data-ar="المتابعة" data-en="Continue">المتابعة</li>
+          </ol>
+        </div>
+        <h1 id="auth-title" tabindex="-1" data-ar="أهلًا بعودتك" data-en="Welcome back">أهلًا بعودتك</h1>
+        <p class="sub" id="auth-subtitle" data-ar="سجّل الدخول إلى حسابك في Pharmosia." data-en="Sign in to your Pharmosia account.">سجّل الدخول إلى حسابك في Pharmosia.</p>
+        <form id="auth-form">
+          <div class="stack" id="signup-fields" hidden>
+            <div class="seg" role="group" aria-label="Account role">
+              <button type="button" id="student" aria-pressed="true" data-ar="طالب" data-en="Student">طالب</button>
+              <button type="button" id="doctor" aria-pressed="false" data-ar="دكتور" data-en="Instructor">دكتور</button>
+            </div>
+            <p class="sub" id="doctor-note" hidden data-ar="بعد التحقق من حسابك تفتح تعليمات طلب فتح أول كورس." data-en="After verifying your account, you can read the instructions for your first course application.">بعد التحقق من حسابك تفتح تعليمات طلب فتح أول كورس.</p>
+            <label class="consent"><input id="terms-consent" type="checkbox"><span><span data-ar="أوافق على" data-en="I agree to the">أوافق على</span> <a href="/#terms" target="_blank" rel="noopener" data-ar="شروط المعاينة" data-en="preview terms">شروط المعاينة</a></span></label>
+          </div>
+          <button class="primary" id="google" type="submit" disabled><b aria-hidden="true">G</b> <span data-ar="المتابعة باستخدام Google" data-en="Continue with Google">المتابعة باستخدام Google</span></button>
+          <p class="status" id="auth-status" role="status" aria-live="polite"></p>
+        </form>
+        <details class="methods">
+          <summary data-ar="طرق التسجيل الأخرى" data-en="Other sign-in methods">طرق التسجيل الأخرى</summary>
+          <p data-ar="الدخول بالبريد وكلمة المرور أو الهاتف أو Telegram أو البصمة غير متاح في هذه المعاينة." data-en="Email and password, phone, Telegram and biometric sign-in are unavailable in this preview.">الدخول بالبريد وكلمة المرور أو الهاتف أو Telegram أو البصمة غير متاح في هذه المعاينة.</p>
+        </details>
+      </div>
+      <div id="authenticated" hidden>
+        <h2 id="session-title" tabindex="-1" data-ar="حسابك في Pharmosia" data-en="Your Pharmosia account">حسابك في Pharmosia</h2>
+        <p id="display-name"></p>
+        <div id="doctor-instructions" hidden>
+          <h3 data-ar="تعليمات طلب فتح أول كورس" data-en="Instructions for opening your first course">تعليمات طلب فتح أول كورس</h3>
+          <ol>
+            <li data-ar="جهّز معلومات التواصل والتخصص والمرحلة والقسم ووصف الكورس." data-en="Prepare your contact details, specialty, level, department and course description.">جهّز معلومات التواصل والتخصص والمرحلة والقسم ووصف الكورس.</li>
+            <li data-ar="حضّر عينة شرح فيديو وملفًا اختياريًا تملك حق مشاركته." data-en="Prepare a teaching video and an optional resource you have permission to share.">حضّر عينة شرح فيديو وملفًا اختياريًا تملك حق مشاركته.</li>
+            <li data-ar="بعد اعتماد الطلب يراجع المالك تفعيل ترخيصك السنوي." data-en="After your application is approved, the owner reviews annual license activation.">بعد اعتماد الطلب يراجع المالك تفعيل ترخيصك السنوي.</li>
+          </ol>
+          <p class="sub" data-ar="فتح وإرسال الطلب التفصيلي يتوفر في المرحلة التالية." data-en="The full application form and submission will be available in the next phase.">فتح وإرسال الطلب التفصيلي يتوفر في المرحلة التالية.</p>
+        </div>
+        <div class="stack">
+          <a class="primary" id="learn" href="/learn/" hidden data-ar="افتح كورساتي" data-en="Open my courses">افتح كورساتي</a>
+          <a class="secondary" id="studio" href="/studio/" hidden data-ar="افتح مساحة الدكتور" data-en="Open instructor studio">افتح مساحة الدكتور</a>
+          <a class="secondary" id="instructions-link" href="/app/?role=doctor" hidden data-ar="تعليمات طلب الانضمام كدكتور" data-en="Instructor application instructions">تعليمات طلب الانضمام كدكتور</a>
+          <a class="secondary" id="control" href="/control/mfa.html" hidden data-ar="افتح الإدارة" data-en="Open control">افتح الإدارة</a>
+          <form method="post" action="/api/auth/logout?return=app"><button class="secondary" type="submit" data-ar="تسجيل الخروج" data-en="Sign out">تسجيل الخروج</button></form>
+        </div>
+      </div>
+      <footer class="card-foot">
+        <a href="/#terms" data-ar="الشروط" data-en="Terms">الشروط</a>
+        <a href="/#privacy" data-ar="الخصوصية" data-en="Privacy">الخصوصية</a>
+        <a href="/#help" data-ar="المساعدة" data-en="Help">المساعدة</a>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
