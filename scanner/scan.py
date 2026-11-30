@@ -7,16 +7,19 @@ import math
 import os
 import re
 import resource
+import selectors
 import signal
 import subprocess
 import sys
 import tempfile
+import time
 from fractions import Fraction
 from pathlib import Path
 
 VERSION = "pharmosia-scanner-v1"
 LIMIT = 8 * 1024 * 1024
 LOG_LIMIT = 128 * 1024
+SCRATCH_FILE_LIMIT = 64 * 1024 * 1024
 CLAM = "/usr/bin/clamscan"
 PROBE = "/usr/bin/ffprobe"
 DECODE = "/usr/bin/ffmpeg"
@@ -27,33 +30,56 @@ class Rejected(Exception):
 def child_limits():
     # Supplement, not replace, external container/cgroup isolation.
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
-    resource.setrlimit(resource.RLIMIT_FSIZE, (LOG_LIMIT, LOG_LIMIT))
+    resource.setrlimit(resource.RLIMIT_FSIZE, (SCRATCH_FILE_LIMIT, SCRATCH_FILE_LIMIT))
     resource.setrlimit(resource.RLIMIT_NOFILE, (64, 64))
 
 def run_tool(argv, timeout, workdir):
     if argv[0] not in (CLAM, PROBE, DECODE):
         raise Rejected("tool_not_allowed")
-    with tempfile.TemporaryFile(dir=workdir) as out, tempfile.TemporaryFile(dir=workdir) as err:
-        proc = subprocess.Popen(
-            argv, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
-            cwd=workdir, env={"PATH": "/usr/bin:/bin", "LC_ALL": "C", "HOME": workdir, "TMPDIR": workdir},
-            start_new_session=True, preexec_fn=child_limits,
-        )
-        try:
-            code = proc.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            try:
-                os.killpg(proc.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            proc.wait()
+    # The scanner needs scratch files up to its configured scan size. Limit
+    # diagnostic output independently, using pipes rather than scratch files.
+    proc = subprocess.Popen(
+        argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        cwd=workdir, env={"PATH": "/usr/bin:/bin", "LC_ALL": "C", "HOME": workdir, "TMPDIR": workdir},
+        start_new_session=True, preexec_fn=child_limits,
+    )
+    deadline = time.monotonic() + timeout
+    output = [bytearray(), bytearray()]
+    try:
+        with selectors.DefaultSelector() as sel:
+            sel.register(proc.stdout, selectors.EVENT_READ, 0)
+            sel.register(proc.stderr, selectors.EVENT_READ, 1)
+            while sel.get_map():
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise Rejected("tool_timeout")
+                for key, _ in sel.select(remaining):
+                    chunk = os.read(key.fileobj.fileno(), 8192)
+                    if not chunk:
+                        sel.unregister(key.fileobj)
+                        continue
+                    target = output[key.data]
+                    if len(target) + len(chunk) >= LOG_LIMIT:
+                        raise Rejected("tool_output_limit")
+                    target.extend(chunk)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
             raise Rejected("tool_timeout")
-        out.seek(0)
-        err.seek(0)
-        stdout, stderr = out.read(LOG_LIMIT + 1), err.read(LOG_LIMIT + 1)
-        if len(stdout) >= LOG_LIMIT or len(stderr) >= LOG_LIMIT:
-            raise Rejected("tool_output_limit")
-        return subprocess.CompletedProcess(argv, code, stdout, stderr)
+        try:
+            code = proc.wait(timeout=remaining)
+        except subprocess.TimeoutExpired as exc:
+            raise Rejected("tool_timeout") from exc
+        return subprocess.CompletedProcess(argv, code, bytes(output[0]), bytes(output[1]))
+    finally:
+        # Even if the direct child has exited, terminate remaining children in
+        # its process group. External sandbox supervision is still mandatory.
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        proc.wait()
+        proc.stdout.close()
+        proc.stderr.close()
 
 def exact_profile(data):
     try:
