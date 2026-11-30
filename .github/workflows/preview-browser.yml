@@ -1,12 +1,15 @@
 name: Preview real-browser anonymous acceptance
 on:
   workflow_dispatch:
-  push:
-    branches: ['work/auth-v03']
+  pull_request:
+    branches: ['main']
     paths:
       - '.github/workflows/preview-browser.yml'
 permissions:
   contents: read
+concurrency:
+  group: preview-browser-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   preview:
     runs-on: ubuntu-24.04
@@ -28,13 +31,34 @@ jobs:
           async function check() {
             const browser = await chromium.launch({ headless: true });
             try {
-              for (const viewport of [{width:1280,height:800},{width:390,height:844}]) {
+              for (const viewport of [{width:1280,height:800},{width:390,height:844},{width:320,height:720}]) {
                 const context = await browser.newContext({viewport, serviceWorkers:'block'});
                 try {
                   const page = await context.newPage();
                   const errors = [];
                   page.on('pageerror', e => errors.push(e.message));
                   // All navigation is read-only. Never start OAuth, submit forms, or use real cookies.
+                  const health = await context.request.get(origin+'/api/health',{timeout:15000});
+                  assert.equal(health.status(),200,'health');
+                  const state=await health.json();
+                  assert.equal(state.service,'pharmosia');
+                  assert.equal(state.authentication,'configured');
+                  assert.match(state.version,/^\d+\.\d+\.\d+$/);
+                  for(const [path,type] of [['/styles.css','text/css'],['/brand.svg','image/svg+xml'],['/app.js','application/javascript'],['/manifest.webmanifest','application/manifest+json'],['/sw.js','application/javascript'],['/account/account.js','application/javascript'],['/studio/studio.js','application/javascript'],['/learn/learn.js','application/javascript'],['/control/control.js','application/javascript'],['/control/mfa.js','application/javascript'],['/codes.js','application/javascript']]){
+                    const res=await context.request.get(origin+path,{timeout:15000});
+                    assert.equal(res.status(),200,path);
+                    assert.ok((res.headers()['content-type']||'').includes(type),path+' wrong MIME');
+                    assert.ok((await res.body()).length>0,path+' empty asset');
+                  }
+                  const root=await page.goto(origin+'/',{waitUntil:'domcontentloaded',timeout:20000});
+                  assert.equal(root.status(),200,'landing shell');
+                  assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
+                  await page.locator('#lang').click();
+                  assert.equal(await page.locator('html').getAttribute('dir'),'ltr');
+                  await page.locator('#lang').click();
+                  assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
+                  assert.deepEqual(errors,[],'landing runtime errors');
+                  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'landing horizontal overflow');
                   for (const [path,hidden,endpoint,expected] of [
                     ['/account/',['#logout','#controlLink','#learnLink','#studioLink'],'/api/me',401],
                     ['/studio/',['#workspace','#application','#code-panel'],'/api/studio/overview',401],
@@ -59,13 +83,20 @@ jobs:
                     assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
                     assert.deepEqual(errors,[],path+' runtime errors');
                     const width=await page.evaluate(()=>({body:document.documentElement.scrollWidth,viewport:innerWidth}));
+                    assert.ok(width.body<=width.viewport,path+' horizontal overflow at '+viewport.width+'px');
                     console.log(JSON.stringify({path,viewport:viewport.width,overflow:width.body>width.viewport,anonymousGate:expected,finalPath:new URL(page.url()).pathname}));
                   }
                   for(const path of ['/api/control/audit','/api/codes/status','/api/learn/disciplines','/api/admin-mfa/status']){
                     const r=await context.request.get(origin+path,{timeout:15000});
                     assert.equal(r.status(),401,path);
                   }
-                  console.log('Anonymous access and hidden controls verified at '+viewport.width+'px.');
+                  const mfa=await page.goto(origin+'/control/mfa.html',{waitUntil:'domcontentloaded',timeout:20000});
+                  assert.equal(mfa.status(),200,'MFA shell');
+                  await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('أعد تسجيل الدخول'),{},{timeout:10000});
+                  for(const selector of ['#bootstrap','#recovery','#enroll','#staff','#staff-enroll','#stepup'])assert.equal(await page.locator(selector).isVisible(),false,selector+' exposed');
+                  assert.deepEqual(errors,[],'MFA runtime errors');
+                  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'MFA horizontal overflow');
+                  console.log('Anonymous access, assets, locale, width and hidden controls verified at '+viewport.width+'px.');
                 } finally {await context.close();}
               }
             } finally {await browser.close();}
