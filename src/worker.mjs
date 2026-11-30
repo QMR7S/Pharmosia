@@ -1,5 +1,6 @@
 import {codes,activeLicense} from './codes.mjs';
 import {candidateHandler} from './candidate-routes.mjs';
+import {scheduledIntegrity} from './stream-multipart-scheduler.mjs';
 import {staffEnroll} from './staff.mjs';
 import {previewControlAsset} from './preview-control-assets.mjs';
 import {support} from './support.mjs';
@@ -68,7 +69,7 @@ async function callback(req,env,url){
  return redirect('/account/',[stateCookie('',0),sessionCookie(token,SESSION)]);
  }catch{return callbackFailure(env,stage)}
 }
-export default {async fetch(req,env){
+export default {async scheduled(controller,env){await scheduledIntegrity(controller,env);},async fetch(req,env){
  const url=new URL(req.url);
  if(url.pathname!=='/api'&&!url.pathname.startsWith('/api/')){if(env.PREVIEW_MODE==='true'){const asset=previewControlAsset(req,{fallback:!env.ASSETS||typeof env.ASSETS.fetch!=='function'});if(asset)return asset;}if(!env.ASSETS||typeof env.ASSETS.fetch!=='function')return json({error:'assets_unavailable'},503);return env.ASSETS.fetch(req);}
  if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.6.14',authentication:authReady(env)?'configured':'disabled'});
