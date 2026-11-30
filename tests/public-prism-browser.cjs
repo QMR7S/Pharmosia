@@ -9,7 +9,7 @@ const widths = process.env.PHARMOSIA_FUNCTION_ONLY ? [] : [320, 360, 375, 390, 4
 const report = { viewports: [], functional: [], axe: [] };
 const origin = new URL(url).origin;
 const fixture = new URL(url).hostname === '127.0.0.1';
-const candidateCache = 'pharmosia-public-prism-v2-2';
+const candidateCache = 'pharmosia-public-prism-v2-3';
 const priorCache = 'pharmosia-public-prism-fixture-prior';
 
 async function screenshot(locator, name, options = {}) {
@@ -191,6 +191,15 @@ async function run() {
       assert.equal(await page.locator('details:visible').count(),2);
       await page.locator('#faq-category').selectOption('all');
       await page.goto(url+'/help/');
+      const metadata = key => page.locator(`meta[property="${key}"]`).getAttribute('content');
+      assert.match(await page.locator('meta[name="description"]').getAttribute('content'), /installation/);
+      assert.equal(await metadata('og:title'), 'Help | Pharmosia');
+      assert.equal(await metadata('og:locale'), 'en_US');
+      await page.locator('#language').click();
+      assert.equal(await metadata('og:title'), 'المساعدة | Pharmosia');
+      assert.equal(await metadata('og:locale'), 'ar_IQ');
+      assert.match(await metadata('og:description'), /التفعيل/);
+      await page.locator('#device-defaults').click();
       await screenshot(page,'help-center');
       await audit(page,'help-center');
     });

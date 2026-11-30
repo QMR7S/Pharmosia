@@ -1,4 +1,4 @@
-const CACHE = 'pharmosia-public-prism-v2-2';
+const CACHE = 'pharmosia-public-prism-v2-3';
 const OFFLINE = '/site/offline.html';
 const PUBLIC_ROUTES = new Set([
   '/', '/about/', '/help/', '/install/', '/privacy/', '/terms/',

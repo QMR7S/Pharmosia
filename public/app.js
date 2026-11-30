@@ -9,7 +9,7 @@ const themeColors = [...document.querySelectorAll('meta[name="theme-color"]')];
 const originalQueries = themeColors.map(meta => meta.media);
 const textNodes = [...document.querySelectorAll('[data-ar][data-en]')];
 const labels = [...document.querySelectorAll('[data-ar-label][data-en-label]')];
-const description = document.querySelector('meta[name="description"]');
+const localizedMetadata = document.querySelectorAll('meta[data-ar-content][data-en-content]');
 const menu = document.querySelector('#mobile-menu');
 const menuButton = document.querySelector('#menu-toggle');
 const faqSearch = document.querySelector('#faq-search');
@@ -38,7 +38,9 @@ function renderPreferences() {
   const dark = root.dataset.color === 'dark';
   for (const node of textNodes) node.textContent = node.dataset[root.lang];
   for (const node of labels) node.setAttribute('aria-label', arabic ? node.dataset.arLabel : node.dataset.enLabel);
-  description.content = arabic ? description.dataset.arContent : description.dataset.enContent;
+  for (const meta of localizedMetadata) {
+    meta.content = arabic ? meta.dataset.arContent : meta.dataset.enContent;
+  }
   languageButton.lang = arabic ? 'en' : 'ar';
   languageButton.setAttribute('aria-label', arabic ? 'EN — Switch to English' : 'ع — التبديل إلى العربية');
   themeButton.setAttribute('aria-label', arabic
