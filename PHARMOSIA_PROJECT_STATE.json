@@ -486,5 +486,24 @@
     "commit": "07a07828d6b0675082a6730e2bb0a39a80f1fc32",
     "test_count": 2,
     "test_environment": "synthetic SQLite and mock R2, not real R2/browser"
+  },
+  "stream_integrity_candidate": {
+    "status": "source_only_ci_pending",
+    "routed": false,
+    "deployed": false,
+    "migration_applied": false,
+    "features": [
+      "bounded progressive MP4 preflight",
+      "immutable verified object identity and SHA256",
+      "owner MFA-bound per-asset release and withdrawal",
+      "native player controller source only"
+    ],
+    "limitations": [
+      "trusted scanner and upload pipeline missing",
+      "approval API missing",
+      "real R2 and browser untested",
+      "no DRM",
+      "no billing activation"
+    ]
   }
 }
