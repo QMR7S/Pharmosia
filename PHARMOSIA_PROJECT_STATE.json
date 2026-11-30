@@ -108,7 +108,10 @@
     "Scheduler source candidate passed both dedicated tests and complete 67/67 Node CI run 46397595676; verified Cloudflare has no configured cron for either existing Worker, Preview and Production deployments unchanged.",
     "Separate immutable large scanner claims/results and watchdog after exact integrity; synthetic R2/SQLite lifecycle, strict malformed verdicts and timeout: 69/69 CI passed.",
     "Private local Unix large scan adapter and actual socket/sha256 contract tests with mocked AV/codec; CI passed. Offline isolated 512 MiB boundary workflow now accessible through existing PR, pending.",
-    "Exact multipart routes and scan-aware account/owner status committed, all switches false; latest CI pending. No cloud changes."
+    "Exact multipart routes and scan-aware account/owner status committed, all switches false; latest CI pending. No cloud changes.",
+    "Confirmed isolated real AV/decode 16 MiB and exact 512 MiB padded-byte boundary passed (46398991844); not full-duration/load benchmark.",
+    "Fixed failing candidate route namespace fallthrough; 69/69 CI passed (46400224840).",
+    "Strengthened anonymous deployed-preview Chromium QA (46400609333 pending). No cloud deployment, data writes or payments."
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -121,14 +124,14 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46398792097,
+    "run_id": 46400224840,
     "status": "success",
     "passed": 69,
     "failed": 0,
     "skipped": 0,
     "cancelled": 0,
-    "job_id": 141779545255,
-    "test_commit": "57d4e3bc5f62f53fdf0b41e4100ef24990a68544",
+    "job_id": 141784466756,
+    "test_commit": "f22495bf4292a808fbbb3efcf1eea7916c75a3f7",
     "includes_unrouted_candidates": false,
     "nested_python_passed": 3,
     "nested_python_skipped": 1,
@@ -229,7 +232,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Verify latest route CI 46399269659 and boundary CI 46398991844; trusted cloud-to-socket gateway and supervised recovery, safe abort/reconciliation, large-object promotion/release; authenticated owner/instructor workflows, rights and real R2 after budget approval; marketplace aggregate integration and design, native assets, final QA. Bot/Connect frozen, Pay deferred.",
+  "next_task": "Stability-first: verify actual live browser QA 46400609333, reproduce user-visible issues and correct critical defects before feature expansion; authenticated instructor/owner acceptance with real sessions, native assets, independent security review. Stream gateway, safe recovery, promotion, real R2/cost approval remain blocked. Bot/Connect frozen, Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -823,7 +826,7 @@
     "response_max_bytes": 4096
   },
   "stream_multipart_candidate": {
-    "status": "source_only_async_scan_journal_and_consumer_ci_passed_routes_pending",
+    "status": "source_only_scan_and_candidate_routes_ci_passed_not_deployed",
     "commit": "79b066175ce99d8e46ee5ecafaab45dd5574dd40",
     "run_id": 46364996641,
     "part_bytes": 8388608,
@@ -946,10 +949,11 @@
       "new_contract_run_status": "success",
       "latest_contract_run": 46382646866,
       "max_boundary_test_commit": "18edb7506d20bfca63fad0c672f1763e175b78dd",
-      "max_boundary_test_status": "in_progress",
+      "max_boundary_test_status": "passed_isolated_synthetic_padded_512_mib",
       "max_boundary_test_fixture": "synthetic padded short MP4; not full-duration or throughput benchmark",
       "max_boundary_run": 46398991844,
-      "max_boundary_job": 141780235269
+      "max_boundary_job": 141780235269,
+      "actual_max_byte_boundary_test": true
     },
     "scheduler": {
       "status": "source_only_candidate_ci_passed_not_deployed",
@@ -990,13 +994,17 @@
       "external_supervisor_required": true
     },
     "routes_candidate": {
-      "status": "source_only_committed_ci_pending",
+      "status": "source_only_route_fallthrough_fixed_ci_passed_not_deployed",
       "route_commit": "407c28be09e684e0dc28ab2d1085826edd486729",
       "status_view_commit": "58230aca68ef003b73cd8677fe96bb44c2d2239a",
       "default_off_commit": "afa53e93e578201e17b4b783443507f661855373",
       "test_commit": "aab14861c3f7c9d8c8fe53484016994a7ffde31a",
-      "ci_run": 46399269659,
-      "live": false
+      "ci_run": 46400224840,
+      "live": false,
+      "failed_run": 46399269659,
+      "failed_reason": "Disabled multipart namespace fell through to generic Studio auth and returned 401 instead of 404",
+      "fix_commit": "f22495bf4292a808fbbb3efcf1eea7916c75a3f7",
+      "ci_job": 141784466756
     }
   },
   "latest_live_recheck": {
@@ -1011,5 +1019,34 @@
     "status": "ci_passed",
     "observed_failure_run": 46379319971,
     "reason": "fixed-window test crossed 300-second boundary; test-only fixed Date.now and persisted counter assertion; runtime unchanged"
+  },
+  "stability_audit": {
+    "status": "repair_first",
+    "reported_by_user": "2026-11-30: multiple project errors, specific reproduction details not yet supplied",
+    "confirmed_regression": {
+      "failed": 46399269659,
+      "fix": "f22495bf4292a808fbbb3efcf1eea7916c75a3f7",
+      "passed": 46400224840
+    },
+    "preview_browser": {
+      "commit": "fde587b564f9e0a7379483ac2b0c5e1edf741b97",
+      "run": 46400609333,
+      "status": "in_progress_at_checkpoint",
+      "scope": "anonymous real deployed preview; health, resource MIME, landing locale, mobile overflow, account/Studio/Learn/Control/MFA; no OAuth or authenticated writes"
+    },
+    "live_config": {
+      "preview_version": "0517185f-2d27-470d-9295-35a2a753ade6",
+      "production_version": "09327df4-c036-4370-921e-7ee0c2830f0d",
+      "native_assets_binding": false,
+      "local_http_probe": "DNS resolution unavailable in execution environment",
+      "changed": false
+    },
+    "remaining": [
+      "Reproduce user-observed defects, not infer symptoms",
+      "Authenticated browser acceptance",
+      "Native asset binding and deployment review",
+      "Independent security review",
+      "Freeze new features until critical defects addressed"
+    ]
   }
 }
