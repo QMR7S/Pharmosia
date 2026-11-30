@@ -101,7 +101,10 @@
     "Previous MFA fixed-clock, reason and freeze regression CI passed",
     "Private Unix socket integrity verifier and large scanner contract tests passed (12/12 Python tests); actual small scanner acceptance passed; later malformed-header test socket close race fixed",
     "Internal one-job integrity dispatcher and read-only watchdog candidate CI passed (65/65 Node tests)",
-    "Large offline scanner implemented, 16 MiB isolated clean fixture rejected on ClamAV system file-limit warnings; explicit large-only 768 MiB subprocess cap fix committed, real acceptance pending"
+    "Large offline scanner implemented, 16 MiB isolated clean fixture rejected on ClamAV system file-limit warnings; explicit large-only 768 MiB subprocess cap fix committed, real acceptance pending",
+    "Verified previous isolated large-scanner fix run 46382566079 and real contract runs 46382566222, 46382646866 completed successfully; 16 MiB synthetic padded MP4 only.",
+    "Added exact 512 MiB boundary CI candidate and max+1 denial, streamed test fixture; result pending.",
+    "Added source-only preview-gated one-job scheduled dispatcher candidate and explicit false switches; new CI pending; no cron or binding provisioned."
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -222,7 +225,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Verify isolated large-scanner fix run 46382566079 and final contract run 46382566222; update stale diagnostic docs after result. Implement trusted private gateway and scheduler, async antivirus/codec consumer for verified objects, safe abort/reconciliation; actual instructor metadata submission and owner MFA review with truthful rights declaration; independently review security; real R2 pilot after budget approval; native assets, catalogue cards and final design. Bot/Connect frozen, Pay deferred.",
+  "next_task": "Verify exact max boundary isolated CI and new scheduler regression; trusted gateway/supervised deployment, async malware and codec consumer, safe abort/reconciliation; authenticated instructor metadata submission and owner MFA review with truthful rights declaration; independent security review; R2 pilot after budget approval; native assets, marketplace and design. Bot/Connect frozen, Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -901,14 +904,15 @@
       "latest_reason_freeze_status": "ci_passed"
     },
     "integrity_local_service": {
-      "status": "source_only_local_socket_tests_passed_final_race_fix_ci_pending",
+      "status": "source_only_local_socket_tests_and_followup_ci_passed_not_deployed",
       "commit": "73524c604e860df658024f2a3b8e65dafa7d0365",
       "test_run": 46382059055,
       "python_tests_passed": 12,
       "last_socket_race_fix": "f08ccb9d70eded2d47643ce49d94991617f1e9cf",
       "tcp_listener": false,
       "cloud_binding_live": false,
-      "external_supervisor_required": true
+      "external_supervisor_required": true,
+      "latest_contract_run": 46382646866
     },
     "dispatcher": {
       "status": "source_only_ci_passed",
@@ -921,7 +925,7 @@
       "scheduled_trigger_live": false
     },
     "large_scanner": {
-      "status": "source_only_contract_passed_isolated_limit_fix_ci_pending",
+      "status": "source_only_16_mib_isolated_ci_passed_max_boundary_pending",
       "commit": "00bc20c477e3c8f18a3941517dc7b74a0becb876",
       "contract_run": 46382059055,
       "failed_isolated_run": 46382132409,
@@ -933,7 +937,24 @@
       "small_child_scratch_cap_bytes": 67108864,
       "max_duration_seconds": 900,
       "actual_max_load_test": false,
-      "live": false
+      "live": false,
+      "new_isolated_run_status": "success",
+      "new_contract_run_status": "success",
+      "latest_contract_run": 46382646866,
+      "max_boundary_test_commit": "18edb7506d20bfca63fad0c672f1763e175b78dd",
+      "max_boundary_test_status": "committed_ci_not_verified",
+      "max_boundary_test_fixture": "synthetic padded short MP4; not full-duration or throughput benchmark"
+    },
+    "scheduler": {
+      "status": "source_only_candidate_committed_ci_pending",
+      "module_commit": "7c0f15908813c3d137630ef52e57ff28190289a6",
+      "tests_commit": "9d429296e8bfb898e26905573057064278ce505a",
+      "worker_commit": "ef5531181092a88a073795f0d1710d1f0fbad33a",
+      "default_off_config_commit": "a2dc33537b0592994ddf6b6415db54323698cd96",
+      "cron_candidate": "*/5 * * * *",
+      "cron_provisioned": false,
+      "live": false,
+      "automatic_retry": false
     }
   },
   "latest_live_recheck": {
