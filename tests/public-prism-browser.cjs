@@ -9,7 +9,7 @@ const widths = process.env.PHARMOSIA_FUNCTION_ONLY ? [] : [320, 360, 375, 390, 4
 const report = { viewports: [], functional: [], axe: [] };
 const origin = new URL(url).origin;
 const fixture = new URL(url).hostname === '127.0.0.1';
-const candidateCache = 'pharmosia-public-prism-v21-2';
+const candidateCache = 'pharmosia-public-prism-v22';
 const priorCache = 'pharmosia-public-prism-fixture-prior';
 
 async function screenshot(locator, name, options = {}) {
@@ -89,6 +89,28 @@ async function run() {
     const root = page.locator('html');
     const menu = page.locator('#mobile-menu');
     const menuToggle = page.locator('#menu-toggle');
+    await functional('Approved hero order on phone, split layout on desktop', async () => {
+      for (const locale of ['ar-IQ','en-US']) {
+        const view = await browser.newPage({ locale, viewport: { width:390, height:844 } });
+        try {
+          await view.goto(url);
+          await view.locator('.hero-art').waitFor();
+          const positions = () => view.evaluate(() => {
+            const actions = document.querySelector('.hero-actions');
+            const art = document.querySelector('.hero-art');
+            const a = actions.getBoundingClientRect();
+            const r = art.getBoundingClientRect();
+            return { dom: !!(actions.compareDocumentPosition(art) & Node.DOCUMENT_POSITION_FOLLOWING),
+              stacked: a.bottom <= r.top, split: a.right <= r.left };
+          });
+          assert.deepEqual(await positions(), { dom:true, stacked:true, split:false }, locale);
+          await view.setViewportSize({ width:1200, height:900 });
+          assert.deepEqual(await positions(), { dom:true, stacked:false, split:true }, locale);
+        } finally {
+          await view.close();
+        }
+      }
+    });
     await functional('Preferences, persistence, system changes, unsupported locale', async () => {
       await page.locator('#language').click();
       await page.locator('#appearance').click();

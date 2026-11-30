@@ -171,7 +171,7 @@ body:has(.menu[open]) { overflow: hidden; }
 .menu-action { flex:none; padding: .4rem .35rem .1rem; }
 .menu-action .btn { width: 100%; }
 
-.hero { direction: ltr; display: grid; grid-template-areas: "copy" "art" "actions"; align-items: center; gap: clamp(.85rem, 3vw, 2.5rem); padding-block: clamp(1.1rem, 4vw, 4rem) clamp(1.45rem, 4vw, 4rem); }
+.hero { direction: ltr; display: grid; grid-template-areas: "copy" "actions" "art"; align-items: center; gap: clamp(.85rem, 3vw, 2.5rem); padding-block: clamp(1.1rem, 4vw, 4rem) clamp(1.45rem, 4vw, 4rem); }
 .hero-copy { grid-area: copy; }
 .hero-art { grid-area: art; }
 .hero-actions { grid-area: actions; min-inline-size: 0; }

@@ -309,6 +309,10 @@ hero=f'''
       <h1 id="hero-title">{t("span","المعرفة بلا حدود.","Knowledge without limits.")} {t("span","مستقبلك يبدأ هنا.","Your academic journey, reimagined.","class=hero-accent")}</h1>
       {t("p","منصة تجمع الطلاب والأساتذة والمحتوى الجامعي ضمن تجربة تعليمية واحدة، صُممت لتواكب طموحك.","A connected learning experience that brings students, instructors and university education together.","class=intro")}
     </div>
+    <div class="hero-actions">
+      <div class="actions">{link("/app/","افتح التطبيق","Open app","btn primary","enter")}{link("#explore","استكشف المنصة","Explore the platform","btn secondary","compass")}</div>
+      <div class="availability">{svg("lock")}<div>{t("strong","التسجيل العام مغلق","Public registration closed")}{t("p","الدخول للحسابات المعتمدة.","Access for approved accounts.")}</div>{link("/help/#account-help","التفاصيل","Details","text-link","help")}</div>
+    </div>
     <figure class="hero-art">
       <div class="device-stage">
         <div class="device-orbit" aria-hidden="true"></div>
@@ -321,10 +325,6 @@ hero=f'''
       </div>
       {t("figcaption","تصور توضيحي لواجهة التعلّم","Illustration of the learning interface")}
     </figure>
-    <div class="hero-actions">
-      <div class="actions">{link("/app/","افتح التطبيق","Open app","btn primary","enter")}{link("#explore","استكشف المنصة","Explore the platform","btn secondary","compass")}</div>
-      <div class="availability">{svg("lock")}<div>{t("strong","التسجيل العام مغلق","Public registration closed")}{t("p","الدخول للحسابات المعتمدة.","Access for approved accounts.")}</div>{link("/help/#account-help","التفاصيل","Details","text-link","help")}</div>
-    </div>
   </section>'''
 tabs=''.join(button(ar,en,f'id="preview-{i}" role="tab" aria-controls="panel-{i}" aria-selected="{str(n==0).lower()}" tabindex="{0 if n==0 else -1}"',topic_icons[i]) for n,(i,ar,en,*_) in enumerate(topics))
 panels=''.join(f'<div class="preview-panel" id="panel-{i}" role="tabpanel" tabindex="0" aria-labelledby="preview-{i}"'+(' hidden' if n else '')+'><div class="preview-copy">'+t('h3',a,e)+t('p',p,q)+'</div>'+preview_canvas(i,(a,e),rows)+'</div>' for n,(i,ar,en,a,e,p,q,rows) in enumerate(topics))
