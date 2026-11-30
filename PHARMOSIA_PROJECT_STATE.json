@@ -653,7 +653,7 @@
     "rollback": "old Worker course review decisions fail closed after migration; forward fix required"
   },
   "stream_reconciliation_candidate": {
-    "status": "source_only_ci_pending",
+    "status": "source_only_ci_passed_not_deployed",
     "routed": false,
     "applied": false,
     "features": [
@@ -668,6 +668,27 @@
       "missing object resolution and deletion still require separate operator workflow",
       "real R2 tests pending",
       "publication HEAD pilot 20 lessons per request"
+    ],
+    "latest_verified_candidate_commit": "ce01a50f3ce313f83502d80f86ebeb4c87711f7c"
+  },
+  "stream_scanner_candidate": {
+    "status": "source_only_ci_pending",
+    "service_deployed": false,
+    "actual_antivirus_test": false,
+    "version": "pharmosia-scanner-v1",
+    "features": [
+      "bounded SHA256 checked input",
+      "ClamAV fail-closed wrapper",
+      "FFprobe profile",
+      "full FFmpeg decode",
+      "bounded subprocess and output",
+      "no raw metadata disclosure"
+    ],
+    "limitations": [
+      "isolated runtime and trusted private transport not implemented",
+      "genuine ClamAV integration untested",
+      "pilot 8 MiB, duration and codec constraints provisional",
+      "long videos need asynchronous pipeline"
     ]
   }
 }

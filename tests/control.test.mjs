@@ -811,3 +811,8 @@ test('Unrouted Stream promotion and course publication: trusted scanner, immutab
  assert.equal(video.status,200);assert.equal((await video.arrayBuffer()).byteLength,bytes.length);
  assert.equal(f.run('query',"SELECT count(*) n FROM stream_course_publications").results[0].n,1);
  }finally{f.close()}});
+
+test('Offline scanner contract and real FFmpeg test when installed (antivirus mocked)',()=>{
+ const result=spawnSync('python3',['-m','unittest','discover','-s','scanner','-p','test_scan.py','-v'],{encoding:'utf8',env:{...process.env,PYTHONDONTWRITEBYTECODE:'1'},timeout:60000});
+ assert.equal(result.status,0,result.stderr||String(result.error));console.log(result.stderr);
+});
