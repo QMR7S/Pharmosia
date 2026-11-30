@@ -64,7 +64,8 @@
     "Diagnosed actual wrong-account screenshot against D1 and deployed clear role/switch guidance, administrative-only Studio UI guard",
     "Exact recipient session verified in live D1; full Worker Studio lifecycle synthetic regression passed",
     "Actual account-bound instructor code redemption and exact 365-day active license verified, including correct audit record",
-    "Studio and Learn stability improvements deployed; full Worker renewal/revocation lifecycle regression passed"
+    "Studio and Learn stability improvements deployed; full Worker renewal/revocation lifecycle regression passed",
+    "Prepared and tested source-only private Stream read foundation; explicitly unrouted and unprovisioned"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -77,12 +78,15 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46353683752,
+    "run_id": 46354214913,
     "status": "success",
-    "passed": 41,
+    "passed": 43,
     "failed": 0,
     "skipped": 0,
-    "job_id": 141632722522
+    "cancelled": 0,
+    "job_id": 141634413961,
+    "test_commit": "07a07828d6b0675082a6730e2bb0a39a80f1fc32",
+    "includes_unrouted_stream_candidate": true
   },
   "live_smoke": {
     "version": "0.6.12-studio-stability",
@@ -176,7 +180,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Actual licensed instructor draft creation, review and controlled renewal/revocation; independent review, cloud contention and native assets pending. Stream code-only preparation permitted; no live activation until acceptance.",
+  "next_task": "Actual licensed instructor creates draft academy/course/section/lesson; confirm D1 and review/renewal/revocation. Complete independent Control acceptance before Stream integration; Stream read candidate tested source-only. Upload/quarantine, rights approval, immutable storage, player and real R2/cost validation pending.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -459,7 +463,7 @@
     "browser_test": "VM mock DOM and synthetic Worker/SQLite, not real browser"
   },
   "stream_foundation_candidate": {
-    "status": "source_only_ci_pending",
+    "status": "source_only_ci_passed_not_deployed",
     "routed": false,
     "deployed": false,
     "r2_provisioned": false,
@@ -478,6 +482,9 @@
       "actual R2 and player",
       "cost approval",
       "independent review"
-    ]
+    ],
+    "commit": "07a07828d6b0675082a6730e2bb0a39a80f1fc32",
+    "test_count": 2,
+    "test_environment": "synthetic SQLite and mock R2, not real R2/browser"
   }
 }
