@@ -11,7 +11,7 @@ async function body(req){
 }
 export async function multipartOwner(req,env,p){
  const url=new URL(req.url),op=url.pathname.split('/').at(-1);
- if(!['list','freeze','recover'].includes(op)||url.pathname!=='/api/control/multipart/'+op)return json({error:'not_found'},404);
+ if(!['list','freeze','recover','verify'].includes(op)||url.pathname!=='/api/control/multipart/'+op)return json({error:'not_found'},404);
  if(req.method!==(op==='list'?'GET':'POST'))return json({error:'method'},405);
  if(env.PREVIEW_MODE!=='true'||env.STREAM_MULTIPART_ENABLED!=='true'||env.MULTIPART_OWNER_ENABLED!=='true'||env.CONTROL_ENABLED!=='true'||env.ADMIN_MFA_ENABLED!=='true'||!env.DB||!env.STREAM_RATE_LIMIT||!env.VIDEO_QUARANTINE||!env.VIDEO_PRIVATE||env.VIDEO_QUARANTINE===env.VIDEO_PRIVATE)return json({error:'disabled'},503);
  if(url.origin!==env.PUBLIC_ORIGIN||(op!=='list'&&!sameOrigin(req,env.PUBLIC_ORIGIN)))return json({error:'origin'},403);
@@ -34,6 +34,12 @@ export async function multipartOwner(req,env,p){
   await q(db,"INSERT INTO multipart_owner_actions(id,reservation_id,actor_id,session_hash,mfa_id,action,reason) VALUES (?,?,?,?,?,'freeze',?)",id,b.reservation_id,p.id,sh,m.id,b.reason.trim()).run();
   return json({reference:id,status:'frozen_reconciliation_required'},201);
  }
+ if(op==='verify'){
+  const t=await q(db,"SELECT q.reservation_id,q.bytes,q.sha256,q.etag FROM multipart_quarantined_objects q JOIN multipart_reservations r ON r.id=q.reservation_id WHERE q.reservation_id=? AND r.owner_id<>?",b.reservation_id,p.id).first();
+  if(!t)return json({error:'reconciliation_conflict'},409);
+  await q(db,'INSERT INTO multipart_integrity_jobs(id,reservation_id,actor_id,session_hash,mfa_id,bytes,sha256,etag) VALUES (?,?,?,?,?,?,?,?)',id,t.reservation_id,p.id,sh,m.id,t.bytes,t.sha256,t.etag).run();
+  return json({reference:id,status:'integrity_queued'},201);
+ }
  const t=await q(db,"SELECT r.id,r.object_key,r.bytes FROM multipart_reservations r JOIN multipart_completion_intents i ON i.reservation_id=r.id WHERE r.id=? AND r.owner_id<>? AND NOT EXISTS(SELECT 1 FROM multipart_completion_receipts x WHERE x.reservation_id=r.id) AND NOT EXISTS(SELECT 1 FROM multipart_owner_actions a WHERE a.reservation_id=r.id)",b.reservation_id,p.id).first();
  if(!t||t.object_key!=='quarantine/multipart/'+t.id+'.mp4')return json({error:'reconciliation_conflict'},409);
  const o=await env.VIDEO_QUARANTINE.head(t.object_key);
@@ -41,5 +47,5 @@ export async function multipartOwner(req,env,p){
  // HEAD establishes observed metadata only; independent full SHA-256 and scanning remain required.
  await q(db,"INSERT INTO multipart_owner_actions(id,reservation_id,actor_id,session_hash,mfa_id,action,reason,observed_bytes,observed_etag) VALUES (?,?,?,?,?,'recover_completion',?,?,?)",id,t.id,p.id,sh,m.id,b.reason.trim(),o.size,o.etag).run();
  return json({reference:id,status:'quarantined_integrity_pending'},201);
- }catch(e){if(/multipart_owner_denied|UNIQUE constraint|FOREIGN KEY constraint/.test(String(e)))return json({error:'reconciliation_conflict'},409);return json({error:'unavailable'},503);}
+ }catch(e){if(/multipart_owner_denied|multipart_integrity_job_denied|UNIQUE constraint|FOREIGN KEY constraint/.test(String(e)))return json({error:'reconciliation_conflict'},409);return json({error:'unavailable'},503);}
 }

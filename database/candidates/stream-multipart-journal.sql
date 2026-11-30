@@ -187,6 +187,53 @@ CREATE VIEW multipart_quarantined_objects AS
  AND (x.etag IS NULL OR a.observed_etag IS NULL OR x.etag=a.observed_etag)
  AND NOT EXISTS(SELECT 1 FROM multipart_owner_actions f WHERE f.reservation_id=r.id AND f.action='freeze');
 
+-- Integrity jobs are durable, separate from HTTP requests and from malware/codec approval.
+CREATE TABLE multipart_integrity_jobs (
+ id TEXT PRIMARY KEY NOT NULL,
+ reservation_id TEXT NOT NULL UNIQUE REFERENCES multipart_reservations(id) ON DELETE RESTRICT,
+ actor_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+ session_hash TEXT NOT NULL,
+ mfa_id TEXT NOT NULL,
+ bytes INTEGER NOT NULL,
+ sha256 TEXT NOT NULL,
+ etag TEXT NOT NULL,
+ created_at INTEGER NOT NULL DEFAULT (unixepoch())
+);
+CREATE TRIGGER multipart_integrity_job_guard BEFORE INSERT ON multipart_integrity_jobs BEGIN
+ SELECT CASE WHEN NEW.created_at<>unixepoch() OR NOT EXISTS(
+ SELECT 1 FROM admin_mfa_sessions m JOIN sessions s ON s.token_hash=m.session_hash JOIN users u ON u.id=s.user_id JOIN user_roles ur ON ur.user_id=u.id AND ur.role_code='owner'
+ WHERE m.id=NEW.mfa_id AND m.session_hash=NEW.session_hash AND u.id=NEW.actor_id AND u.status='active'
+ AND s.revoked_at IS NULL AND s.expires_at>unixepoch() AND m.revoked_at IS NULL AND m.verified_at<=unixepoch() AND m.expires_at>unixepoch())
+ OR NOT EXISTS(SELECT 1 FROM multipart_quarantined_objects q JOIN multipart_reservations r ON r.id=q.reservation_id WHERE q.reservation_id=NEW.reservation_id AND r.owner_id<>NEW.actor_id AND q.bytes=NEW.bytes AND q.sha256=NEW.sha256 AND q.etag=NEW.etag)
+ THEN RAISE(ABORT,'multipart_integrity_job_denied') END;
+END;
+CREATE TABLE multipart_integrity_claims (
+ job_id TEXT PRIMARY KEY NOT NULL REFERENCES multipart_integrity_jobs(id) ON DELETE RESTRICT,
+ created_at INTEGER NOT NULL DEFAULT (unixepoch())
+);
+CREATE TRIGGER multipart_integrity_claim_guard BEFORE INSERT ON multipart_integrity_claims BEGIN
+ SELECT CASE WHEN NEW.created_at<>unixepoch() OR NOT EXISTS(SELECT 1 FROM multipart_integrity_jobs j JOIN multipart_quarantined_objects q ON q.reservation_id=j.reservation_id AND q.etag=j.etag AND q.sha256=j.sha256 AND q.bytes=j.bytes WHERE j.id=NEW.job_id)
+ THEN RAISE(ABORT,'multipart_integrity_claim_denied') END;
+END;
+CREATE TABLE multipart_integrity_results (
+ job_id TEXT PRIMARY KEY NOT NULL REFERENCES multipart_integrity_claims(job_id) ON DELETE RESTRICT,
+ outcome TEXT NOT NULL CHECK(outcome IN ('verified','unverified')),
+ created_at INTEGER NOT NULL DEFAULT (unixepoch())
+);
+CREATE TRIGGER multipart_integrity_result_guard BEFORE INSERT ON multipart_integrity_results BEGIN
+ SELECT CASE WHEN NEW.created_at<>unixepoch() OR (NEW.outcome='verified' AND NOT EXISTS(SELECT 1 FROM multipart_integrity_jobs j JOIN multipart_quarantined_objects q ON q.reservation_id=j.reservation_id AND q.etag=j.etag AND q.sha256=j.sha256 AND q.bytes=j.bytes WHERE j.id=NEW.job_id))
+ THEN RAISE(ABORT,'multipart_integrity_result_denied') END;
+END;
+CREATE TRIGGER multipart_integrity_job_audit AFTER INSERT ON multipart_integrity_jobs BEGIN
+ INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES(NEW.id,NEW.actor_id,'multipart_integrity_queued','upload',NEW.reservation_id);
+END;
+CREATE TRIGGER multipart_integrity_jobs_no_update BEFORE UPDATE ON multipart_integrity_jobs BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
+CREATE TRIGGER multipart_integrity_jobs_no_delete BEFORE DELETE ON multipart_integrity_jobs BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
+CREATE TRIGGER multipart_integrity_claims_no_update BEFORE UPDATE ON multipart_integrity_claims BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
+CREATE TRIGGER multipart_integrity_claims_no_delete BEFORE DELETE ON multipart_integrity_claims BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
+CREATE TRIGGER multipart_integrity_results_no_update BEFORE UPDATE ON multipart_integrity_results BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
+CREATE TRIGGER multipart_integrity_results_no_delete BEFORE DELETE ON multipart_integrity_results BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
+
 -- Internal operational view: no storage keys, provider upload IDs, session hashes or raw digests.
 -- This is NOT a readiness or publication verdict; completion itself remains unconfirmed.
 CREATE VIEW multipart_journal_status AS
@@ -195,6 +242,10 @@ CREATE VIEW multipart_journal_status AS
  (SELECT count(*) FROM multipart_completion_parts p WHERE p.reservation_id=r.id) AS received_parts,
  CASE
  WHEN EXISTS(SELECT 1 FROM multipart_owner_actions f WHERE f.reservation_id=r.id AND f.action='freeze') THEN 'frozen_reconciliation_required'
+ WHEN EXISTS(SELECT 1 FROM multipart_integrity_jobs j JOIN multipart_integrity_results x ON x.job_id=j.id WHERE j.reservation_id=r.id AND x.outcome='verified') THEN 'integrity_verified_scan_required'
+ WHEN EXISTS(SELECT 1 FROM multipart_integrity_jobs j JOIN multipart_integrity_results x ON x.job_id=j.id WHERE j.reservation_id=r.id AND x.outcome='unverified') THEN 'integrity_unverified_reconciliation_required'
+ WHEN EXISTS(SELECT 1 FROM multipart_integrity_jobs j JOIN multipart_integrity_claims x ON x.job_id=j.id WHERE j.reservation_id=r.id) THEN 'integrity_check_unconfirmed'
+ WHEN EXISTS(SELECT 1 FROM multipart_integrity_jobs j WHERE j.reservation_id=r.id) THEN 'integrity_queued'
  WHEN EXISTS(SELECT 1 FROM multipart_quarantined_objects x WHERE x.reservation_id=r.id) THEN 'quarantined_integrity_pending'
  WHEN EXISTS(SELECT 1 FROM multipart_completion_intents i WHERE i.reservation_id=r.id) THEN 'completion_unconfirmed'
  WHEN r.expires_at<=unixepoch() THEN 'expired_reconciliation_required'
