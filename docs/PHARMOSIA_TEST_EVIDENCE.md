@@ -1,0 +1,26 @@
+# Pharmosia Prism V2 test evidence
+
+Candidate tested through the existing Worker fallback at a local HTTP loopback URL. Cloudflare was inspected read-only. Raw Lighthouse, browser JSON and 14 screenshots are supplied in the standalone browser evidence package.
+
+| Test | Observed outcome |
+| --- | --- |
+| Supplied prototype | 32 Chromium viewport combinations and 14 functional checks passed after switching to a working Chromium binary and local server. |
+| Node repository regression | 71 passed, zero failed, cancelled or skipped. |
+| Generated page/assets, JS syntax and diff | Reproducible page and Worker asset generation; syntax and diff whitespace checks passed. |
+| Candidate responsive matrix | 44 combinations passed across 11 requested widths, 2 languages and 2 system themes, with no tested overflow, page exception or HTTP resource failure. Portrait mobile plus landscape tablet/desktop viewports. |
+| Candidate functionality | 5 suites passed covering persistence, preferences fallback/system change, mobile dialog, keyboard and Back, anchor positioning, 9 showcase views, simulated touch swipe, journey, official routes/literal account links, FAQ filter, app link shell, install guidance, mocked prompt and offline. |
+| Accessibility automation | Nine axe checks returned zero violations within the tested WCAG tags. Manual screen readers, text scaling and physical hardware remain pending. |
+| PWA | Existing Preview manifest identity and public cache isolation verified. Offline app navigation used a generic offline page, and the offline public shell loaded. Native prompts, OS installation/update and real standalone launch remain pending. |
+| Git diff scope | Manifest, auth/app internals, account, Learn, Studio, Control, Support, database migrations, Worker source and deployment configuration match the baseline source. |
+| External account links | YouTube title matched Pharmosia. Instagram presented a login wall. Telegram endpoints returned HTTP 403 to the direct client. All four owner-supplied URLs are rendered exactly as configured. |
+
+## Lighthouse 13.6.0
+
+| Profile | Performance | Accessibility | Best practices | SEO | LCP | CLS | TBT |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Mobile simulated | 100 | 100 | 100 | 66 | 1.35 s | 0.017 | 74 ms |
+| Desktop simulated | 100 | 100 | 100 | 66 | 0.37 s | 0.037 | 0 ms |
+
+The SEO audit failed crawlability because the review candidate declares noindex. Production SEO, multilingual indexing and sharing have not been verified. Measurements came from a local lab run, with simulated throttling. Field INP is unmeasured and is distinct from lab TBT.
+
+Initial validation detected a language button accessible-name mismatch, an unwanted scroll restoration after the modal closed, and a desktop CLS above 0.1. Updated the label, modal history/focus flow and initial language rendering. The table reflects reruns after those corrections.

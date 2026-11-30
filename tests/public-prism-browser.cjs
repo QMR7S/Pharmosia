@@ -5,7 +5,7 @@ const path = require('node:path');
 
 const url = process.env.PHARMOSIA_TEST_URL || 'http://127.0.0.1:8765';
 const evidence = process.env.PHARMOSIA_EVIDENCE_DIR;
-const widths = [320, 360, 375, 390, 412, 430, 768, 1024, 1280, 1440, 1920];
+const widths = process.env.PHARMOSIA_FUNCTION_ONLY ? [] : [320, 360, 375, 390, 412, 430, 768, 1024, 1280, 1440, 1920];
 const report = { viewports: [], functional: [], axe: [] };
 const origin = new URL(url).origin;
 
@@ -116,11 +116,20 @@ async function run() {
       await menuToggle.click();
       await menu.locator('a[href="/#how"]').click();
       await page.waitForURL('**/#how');
-      assert.equal(await menuToggle.getAttribute('aria-expanded'),'false');
+      await page.locator('#menu-toggle[aria-expanded=false]').waitFor();
       assert.equal(await page.locator('.nav a[href="/#how"]').getAttribute('aria-current'),'location');
-      const header = await page.locator('.bar').boundingBox();
-      const heading = await page.locator('#how-title').boundingBox();
-      assert.ok(heading.y > header.y + header.height);
+      await page.waitForFunction(() => {
+        const header = document.querySelector('.bar').getBoundingClientRect();
+        const heading = document.querySelector('#how-title').getBoundingClientRect();
+        return heading.top >= header.bottom && heading.bottom <= innerHeight;
+      },{},{timeout:4000}).catch(async error => {
+        console.error(await page.evaluate(() => ({
+          scrollY, viewport: innerHeight,
+          headerBottom: document.querySelector('.bar').getBoundingClientRect().bottom,
+          headingTop: document.querySelector('#how-title').getBoundingClientRect().top,
+        })));
+        throw error;
+      });
     });
     await functional('Nine previews, keyboard traversal, touch swipe and alternate journey', async () => {
       assert.equal(await page.locator('#explore [role="tab"]').count(), 9);
@@ -132,6 +141,7 @@ async function run() {
       assert.equal(await page.locator('#panel-courses').isVisible(), true);
       const panel = page.locator('#panel-courses');
       const cdp = await context.newCDPSession(page);
+      await panel.scrollIntoViewIfNeeded();
       const bounds = await panel.boundingBox();
       const y = Math.round(bounds.y + 60);
       await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:280,y}]});

@@ -22,7 +22,8 @@ function filterQuestions() {
   const words = normalize(faqSearch.value).split(/\s+/);
   let matches = 0;
   for (const item of faqItems) {
-    const content = normalize(item.textContent);
+    const content = normalize([...item.querySelectorAll('.locale-' + root.lang)]
+      .map(node => node.textContent).join(' '));
     const visible = (faqTopic.value === 'all' || item.dataset.category === faqTopic.value)
       && words.every(word => content.includes(word));
     item.hidden = !visible;
@@ -89,11 +90,17 @@ menu.querySelectorAll('a').forEach(link => link.addEventListener('click', event 
   if (link.pathname === location.pathname && link.hash && history.state?.prismMenu) {
     event.preventDefault();
     const destination = link.hash;
-    window.addEventListener('popstate', () => {
-      location.hash = destination;
-      document.getElementById(destination.slice(1))?.scrollIntoView();
-    }, { once: true });
+    const { prismMenu, ...rest } = history.state;
+    history.replaceState(rest, '', destination);
     menu.close();
+    menuButton.setAttribute('aria-expanded', 'false');
+    const target = document.getElementById(destination.slice(1));
+    if (target) {
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'start' });
+    }
+    fragment();
   }
 }));
 matchMedia('(min-width: 950px)').addEventListener('change', event => {

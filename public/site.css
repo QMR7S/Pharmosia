@@ -62,7 +62,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-[hidden] { display: none !important; }
+[hidden], html[lang="ar"] .locale-en, html[lang="en"] .locale-ar { display: none !important; }
 html { scroll-padding-block-start: calc(var(--sticky) + env(safe-area-inset-top)); }
 body {
   margin: 0;
@@ -146,6 +146,7 @@ body:has(.menu[open]) { overflow: hidden; }
 .hero-copy, .role-copy { min-width: 0; }
 .overline { margin-bottom: .75rem; font-weight: 750; color: var(--accent); font-size: .92rem; }
 .hero-accent { display: block; color: var(--accent); }
+html[lang="en"] .hero h1 { font-size: clamp(2.4rem, 4.7vw, 4.6rem); }
 .hero .intro { max-width: 34rem; margin-block: 1.1rem 1.3rem; font-size: clamp(1.02rem, 2vw, 1.22rem); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .72rem; }
 .btn, .text-link {

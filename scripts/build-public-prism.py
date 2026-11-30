@@ -13,7 +13,12 @@ def write(path, content):
         path.parent.mkdir(exist_ok=True)
         path.write_text(content)
 def t(tag, ar, en, attr=''):
-    return f'<{tag}{(" "+attr) if attr else ""} data-ar="{escape(ar,quote=True)}" data-en="{escape(en,quote=True)}">{escape(ar)}</{tag}>'
+    attrs = f' {attr}' if attr else ''
+    if tag == 'title':
+        return f'<title data-ar="{escape(ar, quote=True)}" data-en="{escape(en, quote=True)}">{escape(ar)}</title>'
+    return (f'<{tag}{attrs}><span class="locale-ar">{escape(ar)}</span>'
+            f'<span class="locale-en">{escape(en)}</span></{tag}>')
+
 def button(ar,en,attr=''):
     return t('button',ar,en,'type="button" '+attr)
 def link(href,ar,en,cls=''):
