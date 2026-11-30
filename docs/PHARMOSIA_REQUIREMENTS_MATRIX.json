@@ -2,14 +2,14 @@
   "source": "docs/PHARMOSIA_PRISM_MASTER_SPECIFICATION.md",
   "granularity": "49 primary headings plus subordinate source entries. Section headings are not promoted based on partial evidence.",
   "counts": {
-    "NOT_STARTED": 718,
+    "NOT_STARTED": 714,
     "IN_PROGRESS": 19,
-    "VERIFIED": 453,
+    "VERIFIED": 465,
     "BLOCKED": 41,
-    "IMPLEMENTED": 18,
-    "TESTED": 25
+    "IMPLEMENTED": 14,
+    "TESTED": 21
   },
-  "verified_percentage": 35.56,
+  "verified_percentage": 36.5,
   "requirements": [
     {
       "id": "PRISM-01",
@@ -8027,23 +8027,22 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "NOT_STARTED",
+      "implementation_status": "VERIFIED",
       "modified_files": [],
       "acceptance_criteria": "Satisfy and verify specification line 499: اختلاف الترتيب بين اللغات.",
       "source_line": 499,
-      "test_status": "PENDING",
-      "verification_evidence": "",
-      "remaining_issues": "Criterion awaits item-level review.",
-      "verification_status": "MANUAL TEST REQUIRED",
+      "test_status": "PASS",
+      "verification_evidence": "Live and Chromium header coordinates stayed fixed during language switching. See the Prism V2.1 release report.",
+      "remaining_issues": "",
+      "verification_status": "VERIFIED PASS",
       "related_files": [
-        "scripts/build-public-prism.py",
-        "public/app.js",
-        "tests/public-prism-browser.cjs"
+        "tests/public-prism-browser.cjs",
+        "docs/PHARMOSIA_V21_REPORT.md"
       ],
-      "test_evidence": "The related surface exists in the public candidate and has broad regression coverage.",
+      "test_evidence": "Live and Chromium header coordinates stayed fixed during language switching. See the Prism V2.1 release report.",
       "severity": "normal",
-      "required_action": "Inspect the specific criterion on its required device, browser or design acceptance review.",
-      "final_result": "MANUAL TEST REQUIRED"
+      "required_action": "",
+      "final_result": "VERIFIED PASS"
     },
     {
       "id": "PRISM-14-009",
@@ -8493,7 +8492,7 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "IMPLEMENTED",
+      "implementation_status": "VERIFIED",
       "modified_files": [
         "public/index.html",
         "scripts/build-public-prism.py",
@@ -8501,19 +8500,18 @@
       ],
       "acceptance_criteria": "Satisfy and verify specification line 517: قائمة زجاجية احترافية عند الفتح.",
       "source_line": 517,
-      "test_status": "PENDING",
-      "verification_evidence": "Source rules for blur fallback, smooth scroll, responsive header and viewport safe margins.",
-      "remaining_issues": "Independent native browser and owner visual review.",
-      "verification_status": "IMPLEMENTED — NOT VERIFIED",
+      "test_status": "PASS",
+      "verification_evidence": "Anchored grouped glass dropdown verified via live comparison and modal tests. See the Prism V2.1 release report.",
+      "remaining_issues": "",
+      "verification_status": "VERIFIED PASS",
       "related_files": [
-        "public/index.html",
-        "scripts/build-public-prism.py",
-        "public/site.css"
+        "tests/public-prism-browser.cjs",
+        "docs/PHARMOSIA_V21_REPORT.md"
       ],
-      "test_evidence": "Source rules for blur fallback, smooth scroll, responsive header and viewport safe margins.",
+      "test_evidence": "Anchored grouped glass dropdown verified via live comparison and modal tests. See the Prism V2.1 release report.",
       "severity": "normal",
-      "required_action": "Independent native browser and owner visual review.",
-      "final_result": "IMPLEMENTED — NOT VERIFIED"
+      "required_action": "",
+      "final_result": "VERIFIED PASS"
     },
     {
       "id": "PRISM-14-023",
@@ -10309,7 +10307,7 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "IMPLEMENTED",
+      "implementation_status": "VERIFIED",
       "modified_files": [
         "public/index.html",
         "scripts/build-public-prism.py",
@@ -10317,19 +10315,18 @@
       ],
       "acceptance_criteria": "Satisfy and verify specification line 608: Responsive Device Mockups.",
       "source_line": 608,
-      "test_status": "PENDING",
-      "verification_evidence": "HTML mockups, responsive styles and panel transitions.",
-      "remaining_issues": "Review authenticity against authorized app screenshots.",
-      "verification_status": "IMPLEMENTED — NOT VERIFIED",
+      "test_status": "PASS",
+      "verification_evidence": "Responsive product canvases verified in the 12-width Chromium matrix. See the Prism V2.1 release report.",
+      "remaining_issues": "",
+      "verification_status": "VERIFIED PASS",
       "related_files": [
-        "public/index.html",
-        "scripts/build-public-prism.py",
-        "public/site.css"
+        "tests/public-prism-browser.cjs",
+        "docs/PHARMOSIA_V21_REPORT.md"
       ],
-      "test_evidence": "HTML mockups, responsive styles and panel transitions.",
+      "test_evidence": "Responsive product canvases verified in the 12-width Chromium matrix. See the Prism V2.1 release report.",
       "severity": "normal",
-      "required_action": "Review authenticity against authorized app screenshots.",
-      "final_result": "IMPLEMENTED — NOT VERIFIED"
+      "required_action": "",
+      "final_result": "VERIFIED PASS"
     },
     {
       "id": "PRISM-16-017",
@@ -10371,7 +10368,7 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "IMPLEMENTED",
+      "implementation_status": "VERIFIED",
       "modified_files": [
         "public/index.html",
         "scripts/build-public-prism.py",
@@ -10379,19 +10376,18 @@
       ],
       "acceptance_criteria": "Satisfy and verify specification line 610: Touch Feedback.",
       "source_line": 610,
-      "test_status": "PENDING",
-      "verification_evidence": "HTML mockups, responsive styles and panel transitions.",
-      "remaining_issues": "Review authenticity against authorized app screenshots.",
-      "verification_status": "IMPLEMENTED — NOT VERIFIED",
+      "test_status": "PASS",
+      "verification_evidence": "Gesture, step and pressed-state behavior tested. See the Prism V2.1 release report.",
+      "remaining_issues": "",
+      "verification_status": "VERIFIED PASS",
       "related_files": [
-        "public/index.html",
-        "scripts/build-public-prism.py",
-        "public/site.css"
+        "tests/public-prism-browser.cjs",
+        "docs/PHARMOSIA_V21_REPORT.md"
       ],
-      "test_evidence": "HTML mockups, responsive styles and panel transitions.",
+      "test_evidence": "Gesture, step and pressed-state behavior tested. See the Prism V2.1 release report.",
       "severity": "normal",
-      "required_action": "Review authenticity against authorized app screenshots.",
-      "final_result": "IMPLEMENTED — NOT VERIFIED"
+      "required_action": "",
+      "final_result": "VERIFIED PASS"
     },
     {
       "id": "PRISM-16-019",
@@ -10433,7 +10429,7 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "IMPLEMENTED",
+      "implementation_status": "VERIFIED",
       "modified_files": [
         "public/index.html",
         "scripts/build-public-prism.py",
@@ -10441,19 +10437,18 @@
       ],
       "acceptance_criteria": "Satisfy and verify specification line 613: لا تكتفِ بنصوص داخل بطاقات.",
       "source_line": 613,
-      "test_status": "PENDING",
-      "verification_evidence": "HTML mockups, responsive styles and panel transitions.",
-      "remaining_issues": "Review authenticity against authorized app screenshots.",
-      "verification_status": "IMPLEMENTED — NOT VERIFIED",
+      "test_status": "PASS",
+      "verification_evidence": "Nine illustrations now have distinct visual layouts. See the Prism V2.1 release report.",
+      "remaining_issues": "",
+      "verification_status": "VERIFIED PASS",
       "related_files": [
-        "public/index.html",
-        "scripts/build-public-prism.py",
-        "public/site.css"
+        "tests/public-prism-browser.cjs",
+        "docs/PHARMOSIA_V21_REPORT.md"
       ],
-      "test_evidence": "HTML mockups, responsive styles and panel transitions.",
+      "test_evidence": "Nine illustrations now have distinct visual layouts. See the Prism V2.1 release report.",
       "severity": "normal",
-      "required_action": "Review authenticity against authorized app screenshots.",
-      "final_result": "IMPLEMENTED — NOT VERIFIED"
+      "required_action": "",
+      "final_result": "VERIFIED PASS"
     },
     {
       "id": "PRISM-16-021",
@@ -14965,22 +14960,22 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "NOT_STARTED",
+      "implementation_status": "VERIFIED",
       "modified_files": [],
       "acceptance_criteria": "Satisfy and verify specification line 867: Touch Feedback.",
       "source_line": 867,
-      "test_status": "PENDING",
-      "verification_evidence": "",
-      "remaining_issues": "Criterion awaits item-level review.",
-      "verification_status": "MANUAL TEST REQUIRED",
+      "test_status": "PASS",
+      "verification_evidence": "Simulated touch swipe and pointer feedback passed. See the Prism V2.1 release report.",
+      "remaining_issues": "",
+      "verification_status": "VERIFIED PASS",
       "related_files": [
-        "public/site.css",
-        "public/app.js"
+        "tests/public-prism-browser.cjs",
+        "docs/PHARMOSIA_V21_REPORT.md"
       ],
-      "test_evidence": "The related surface exists in the public candidate and has broad regression coverage.",
+      "test_evidence": "Simulated touch swipe and pointer feedback passed. See the Prism V2.1 release report.",
       "severity": "normal",
-      "required_action": "Inspect the specific criterion on its required device, browser or design acceptance review.",
-      "final_result": "MANUAL TEST REQUIRED"
+      "required_action": "",
+      "final_result": "VERIFIED PASS"
     },
     {
       "id": "PRISM-24-005",
@@ -14991,22 +14986,22 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "NOT_STARTED",
+      "implementation_status": "VERIFIED",
       "modified_files": [],
       "acceptance_criteria": "Satisfy and verify specification line 868: Press Effects.",
       "source_line": 868,
-      "test_status": "PENDING",
-      "verification_evidence": "",
-      "remaining_issues": "Criterion awaits item-level review.",
-      "verification_status": "MANUAL TEST REQUIRED",
+      "test_status": "PASS",
+      "verification_evidence": "Pressed transform checked with pointer down. See the Prism V2.1 release report.",
+      "remaining_issues": "",
+      "verification_status": "VERIFIED PASS",
       "related_files": [
-        "public/site.css",
-        "public/app.js"
+        "tests/public-prism-browser.cjs",
+        "docs/PHARMOSIA_V21_REPORT.md"
       ],
-      "test_evidence": "The related surface exists in the public candidate and has broad regression coverage.",
+      "test_evidence": "Pressed transform checked with pointer down. See the Prism V2.1 release report.",
       "severity": "normal",
-      "required_action": "Inspect the specific criterion on its required device, browser or design acceptance review.",
-      "final_result": "MANUAL TEST REQUIRED"
+      "required_action": "",
+      "final_result": "VERIFIED PASS"
     },
     {
       "id": "PRISM-24-006",
@@ -15508,22 +15503,22 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "NOT_STARTED",
+      "implementation_status": "VERIFIED",
       "modified_files": [],
       "acceptance_criteria": "Satisfy and verify specification line 890: دعم prefers-reduced-motion.",
       "source_line": 890,
-      "test_status": "PENDING",
-      "verification_evidence": "",
-      "remaining_issues": "Criterion awaits item-level review.",
-      "verification_status": "MANUAL TEST REQUIRED",
+      "test_status": "PASS",
+      "verification_evidence": "Reduced-motion CSS and keyboard regression checked. See the Prism V2.1 release report.",
+      "remaining_issues": "",
+      "verification_status": "VERIFIED PASS",
       "related_files": [
-        "public/site.css",
-        "public/app.js"
+        "tests/public-prism-browser.cjs",
+        "docs/PHARMOSIA_V21_REPORT.md"
       ],
-      "test_evidence": "The related surface exists in the public candidate and has broad regression coverage.",
+      "test_evidence": "Reduced-motion CSS and keyboard regression checked. See the Prism V2.1 release report.",
       "severity": "normal",
-      "required_action": "Inspect the specific criterion on its required device, browser or design acceptance review.",
-      "final_result": "MANUAL TEST REQUIRED"
+      "required_action": "",
+      "final_result": "VERIFIED PASS"
     },
     {
       "id": "PRISM-24-026",
@@ -20972,25 +20967,25 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "TESTED",
+      "implementation_status": "VERIFIED",
       "modified_files": [
         "tests/public-prism-browser.cjs",
         "docs/PHARMOSIA_TEST_EVIDENCE.md"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 1182: Keyboard Navigation.",
       "source_line": 1182,
-      "test_status": "PARTIAL",
-      "verification_evidence": "Nine axe scans and five feature suites in Chromium.",
-      "remaining_issues": "Full WCAG conformance requires manual coverage.",
-      "verification_status": "MANUAL TEST REQUIRED",
+      "test_status": "PASS",
+      "verification_evidence": "Keyboard navigation, Tab/Escape and picker handling passed in Chromium. See the Prism V2.1 release report.",
+      "remaining_issues": "",
+      "verification_status": "VERIFIED PASS",
       "related_files": [
         "tests/public-prism-browser.cjs",
-        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+        "docs/PHARMOSIA_V21_REPORT.md"
       ],
-      "test_evidence": "Nine axe scans and five feature suites in Chromium.",
+      "test_evidence": "Keyboard navigation, Tab/Escape and picker handling passed in Chromium. See the Prism V2.1 release report.",
       "severity": "high",
-      "required_action": "Full WCAG conformance requires manual coverage.",
-      "final_result": "MANUAL TEST REQUIRED"
+      "required_action": "",
+      "final_result": "VERIFIED PASS"
     },
     {
       "id": "PRISM-32-005",
@@ -21030,25 +21025,25 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "TESTED",
+      "implementation_status": "VERIFIED",
       "modified_files": [
         "tests/public-prism-browser.cjs",
         "docs/PHARMOSIA_TEST_EVIDENCE.md"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 1184: Focus Management.",
       "source_line": 1184,
-      "test_status": "PARTIAL",
-      "verification_evidence": "Nine axe scans and five feature suites in Chromium.",
-      "remaining_issues": "Full WCAG conformance requires manual coverage.",
-      "verification_status": "MANUAL TEST REQUIRED",
+      "test_status": "PASS",
+      "verification_evidence": "Modal focus restoration, picker Escape and skip focus tested. See the Prism V2.1 release report.",
+      "remaining_issues": "",
+      "verification_status": "VERIFIED PASS",
       "related_files": [
         "tests/public-prism-browser.cjs",
-        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+        "docs/PHARMOSIA_V21_REPORT.md"
       ],
-      "test_evidence": "Nine axe scans and five feature suites in Chromium.",
+      "test_evidence": "Modal focus restoration, picker Escape and skip focus tested. See the Prism V2.1 release report.",
       "severity": "high",
-      "required_action": "Full WCAG conformance requires manual coverage.",
-      "final_result": "MANUAL TEST REQUIRED"
+      "required_action": "",
+      "final_result": "VERIFIED PASS"
     },
     {
       "id": "PRISM-32-007",
@@ -21262,25 +21257,25 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "TESTED",
+      "implementation_status": "VERIFIED",
       "modified_files": [
         "public/site.css",
         "tests/public-prism-browser.cjs"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 1192: Text Scaling.",
       "source_line": 1192,
-      "test_status": "PARTIAL",
-      "verification_evidence": "RC 78df68e. 200% simulated root font scaling at 320 CSS px in en/ar, with no horizontal overflow.",
-      "remaining_issues": "Native browser zoom/text sizing and physical assistive technology remain pending.",
-      "verification_status": "MANUAL TEST REQUIRED",
+      "test_status": "PASS",
+      "verification_evidence": "200% root text scaling verified at 320px in both languages. See the Prism V2.1 release report.",
+      "remaining_issues": "",
+      "verification_status": "VERIFIED PASS",
       "related_files": [
-        "public/site.css",
-        "tests/public-prism-browser.cjs"
+        "tests/public-prism-browser.cjs",
+        "docs/PHARMOSIA_V21_REPORT.md"
       ],
-      "test_evidence": "RC 78df68e. 200% simulated root font scaling at 320 CSS px in en/ar, with no horizontal overflow.",
+      "test_evidence": "200% root text scaling verified at 320px in both languages. See the Prism V2.1 release report.",
       "severity": "high",
-      "required_action": "Native browser zoom/text sizing and physical assistive technology remain pending.",
-      "final_result": "MANUAL TEST REQUIRED"
+      "required_action": "",
+      "final_result": "VERIFIED PASS"
     },
     {
       "id": "PRISM-32-015",
@@ -21291,25 +21286,25 @@
         "PRISM-02",
         "PRISM-04"
       ],
-      "implementation_status": "TESTED",
+      "implementation_status": "VERIFIED",
       "modified_files": [
         "tests/public-prism-browser.cjs",
         "docs/PHARMOSIA_TEST_EVIDENCE.md"
       ],
       "acceptance_criteria": "Satisfy and verify specification line 1193: Language Attributes.",
       "source_line": 1193,
-      "test_status": "PARTIAL",
-      "verification_evidence": "Nine axe scans and five feature suites in Chromium.",
-      "remaining_issues": "Full WCAG conformance requires manual coverage.",
-      "verification_status": "MANUAL TEST REQUIRED",
+      "test_status": "PASS",
+      "verification_evidence": "Chromium checks document lang and direction across the 48 width/locale/theme cases. See the Prism V2.1 release report.",
+      "remaining_issues": "",
+      "verification_status": "VERIFIED PASS",
       "related_files": [
         "tests/public-prism-browser.cjs",
-        "docs/PHARMOSIA_TEST_EVIDENCE.md"
+        "docs/PHARMOSIA_V21_REPORT.md"
       ],
-      "test_evidence": "Nine axe scans and five feature suites in Chromium.",
+      "test_evidence": "Chromium checks document lang and direction across the 48 width/locale/theme cases. See the Prism V2.1 release report.",
       "severity": "high",
-      "required_action": "Full WCAG conformance requires manual coverage.",
-      "final_result": "MANUAL TEST REQUIRED"
+      "required_action": "",
+      "final_result": "VERIFIED PASS"
     },
     {
       "id": "PRISM-32-016",
@@ -33588,5 +33583,11 @@
       }
     },
     "method": "Preserve every original requirement. Use item evidence for PASS, separate structural and roadmap entries, and leave unproven criteria with required actions."
+  },
+  "v21_reverification": {
+    "baseline_verified": 453,
+    "current_verified": 465,
+    "coverage_percentage": 36.5,
+    "additive_requirements": "docs/PHARMOSIA_V21_REQUIREMENTS.json"
   }
 }

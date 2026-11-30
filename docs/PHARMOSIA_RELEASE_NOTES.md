@@ -29,3 +29,8 @@ The source recovery point is `c62c63727c6dcd058c28b4cc7d48895acd37bcfb`. The rev
 
 - Bilingual descriptions and share metadata now reflect each official route. Added the footer exploration link and a new public-cache namespace.
 - See [the live staging report](PHARMOSIA_STAGING_REPORT.md) for the active deployment, rollback IDs and updated release checklist.
+
+## Prism V2.1 — preview version 45
+
+- Compact fixed-order bilingual controls, anchored grouped navigation with pinned app action, custom glass selection, nine purpose-built showcase examples, visual registration status, differentiated role and trust sections, connected journey, installation, help and grouped footer.
+- Source `3da6345cd0973aec2e3bf9a1107f325208f96726`. Release and rollback information is in [the V2.1 report](PHARMOSIA_V21_REPORT.md).

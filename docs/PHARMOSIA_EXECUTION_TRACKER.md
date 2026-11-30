@@ -32,3 +32,9 @@
 - The owner approved deployment to `pharmosia-auth-preview`. Starting version 41 was recorded before activating the initial Prism release. The refined version 43 was activated after local regression and strict binding comparison. The [staging report](PHARMOSIA_STAGING_REPORT.md) records both restores, evidence, findings and production gates.
 - Improved localized page descriptions and share metadata, added the missing footer exploration link and exercised the cache update on the live origin.
 - Preserved and classified all 1,274 requirements in the matrix. Verified totals require a cited observation, while material, manual, policy and out-of-scope dependencies remain visible.
+
+## V2.1 refinement
+
+- Reproduced mobile header displacement and delayed product art in deployed version 43. Preserved the current public build, routes and approved artwork.
+- Published version 44, then version 45 after a live review of navigation action visibility and the showcase tab overflow treatment.
+- Established an attributed checklist, addendum and separate V2.1 registry. [Release, test and rollback evidence](PHARMOSIA_V21_REPORT.md) and [owner decisions](PHARMOSIA_V21_OWNER_DECISIONS.md) record the handoff.

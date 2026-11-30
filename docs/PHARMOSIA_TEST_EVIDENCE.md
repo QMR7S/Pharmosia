@@ -71,3 +71,7 @@ The review candidate declares noindex. Production indexing and field INP remain 
 | Repeat | Desktop | 94 | 100 | 100 | 66 | 0.298 s | 0.0006 |
 
 The live performance target of 95+ remains open. Lighthouse traces showed the repeat main-document network request finishing around 6.8 s mobile and 3.7 s desktop in the proxied lab. Individual page subresources followed within about 250 ms. The simulated LCP values are distinct from observed lab network timing. Verify the effect of the external network with an authorized independent run before tuning frontend assets. Field INP remains unmeasured.
+
+## Prism V2.1
+
+See [the V2.1 report](PHARMOSIA_V21_REPORT.md) for both live release iterations, explicit comparison with version 43, Lighthouse by profile/run, verification counts and native acceptance gaps. The V2.1 archive contains raw live geometry, screenshot, performance, HTTP and service worker lifecycle evidence.

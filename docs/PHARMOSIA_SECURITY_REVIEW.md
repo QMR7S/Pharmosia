@@ -18,3 +18,7 @@ The public redesign reuses the existing Worker, preview fallback and authenticat
 ## Published staging
 
 Confirmed the active staging Worker serves `471a4c2a-83c2-4047-8d9f-f544d6de1a36` at 100%. The prior version's 19 binding definitions, runtime and handlers matched the uploaded version. Verified SHA-256 for all retained Worker modules. Live responses carry noindex and the tested CSP, referrer, permissions, MIME and frame policies. The updated Service Worker delivered offline public help and a generic app fallback in an existing browser profile. The app and auth sources remained outside the release diff.
+
+## Prism V2.1
+
+[The V2.1 report](PHARMOSIA_V21_REPORT.md) records the current live preview version 45, before/after review, the tested scope and remaining release gates. Earlier sections preserve the V2 baseline.

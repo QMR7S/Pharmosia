@@ -1878,3 +1878,9 @@ URL: https://www.youtube.com/@Pharmosia
 الهدف النهائي ليس نسخ النموذج المرفق، وإنما إنتاج موقع رسمي أكثر تطورًا وجمالًا واحترافية منه، مع الالتزام بالهوية التي اعتمدناها.
 
 **ابدأ الآن باستعادة المشروع وفحص آخر حالة صحيحة، ثم استكمل تنفيذ جميع مراحل Pharmosia Prism — Official Website V2 وفق هذه المواصفات.**
+
+## Prism V2.1 addendum
+
+The 49 original specification sections remain the baseline. The V2.1 addendum revises the public visual and interaction layer, using a compact anchored navigation dropdown, fixed visual coordinates for language and appearance controls, purpose-built product canvases, six install contexts, grouped footer and an explicit second preview review.
+
+The [V2.1 requirement register](PHARMOSIA_V21_REQUIREMENTS.json) records separate criteria and verification. See the [V2.1 release report](PHARMOSIA_V21_REPORT.md) and [owner decision register](PHARMOSIA_V21_OWNER_DECISIONS.md). All earlier rules for accounts, protected catalog, data and Worker configuration, preview noindex, production identity and owner approval continue to apply.

@@ -14,3 +14,7 @@ Production HTML and its manifest are served from a different Worker. Do not prom
 On 30 November both Worker versions were confirmed current at 100%. Preview version has D1 and no R2 binding. The production Worker reported no application bindings. No custom Worker domains were listed for either. The current preview homepage lacks crawler exclusion signals, which the candidate supplies via HTTP header and HTML.
 
 After owner-approved staging deployment, version 43 serves Prism with the existing preview manifest identity and noindex. The version and rollback identifiers are in [the staging report](PHARMOSIA_STAGING_REPORT.md). The preceding paragraphs record the predeployment baseline.
+
+## Prism V2.1
+
+[The V2.1 report](PHARMOSIA_V21_REPORT.md) records the current live preview version 45, before/after review, the tested scope and remaining release gates. Earlier sections preserve the V2 baseline.
