@@ -48,15 +48,18 @@ jobs:
                     assert.equal(api.status(),expected,endpoint);
                     assert.match(api.headers()['cache-control']||'',/no-store/i,endpoint);
                     assert.ok(!api.headers()['access-control-allow-origin'],endpoint+' unexpected CORS');
-                    if(path==='/account/') await page.locator('#login').waitFor({state:'visible',timeout:10000});
-                    for(const selector of hidden){
+                    const redirects = path==='/studio/' || path==='/learn/';
+                    if(redirects) await page.waitForURL(origin+'/account/',{timeout:10000});
+                    if(path==='/account/'||redirects) await page.locator('#login').waitFor({state:'visible',timeout:10000});
+                    if(path==='/control/') await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('سجّل الدخول'),{},{timeout:10000});
+                    for(const selector of redirects?['#logout','#controlLink','#learnLink','#studioLink']:hidden){
                       assert.equal(await page.locator(selector).count(),1,path+' '+selector);
                       assert.equal(await page.locator(selector).isVisible(),false,path+' '+selector+' exposed');
                     }
                     assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
                     assert.deepEqual(errors,[],path+' runtime errors');
                     const width=await page.evaluate(()=>({body:document.documentElement.scrollWidth,viewport:innerWidth}));
-                    console.log(JSON.stringify({path,viewport:viewport.width,overflow:width.body>width.viewport,anonymousGate:expected}));
+                    console.log(JSON.stringify({path,viewport:viewport.width,overflow:width.body>width.viewport,anonymousGate:expected,finalPath:new URL(page.url()).pathname}));
                   }
                   for(const path of ['/api/control/audit','/api/codes/status','/api/learn/disciplines','/api/admin-mfa/status']){
                     const r=await context.request.get(origin+path,{timeout:15000});
