@@ -564,6 +564,13 @@ test('Unrouted Stream candidate: private R2 read, range, entitlement, isolation 
  f.run('query',"UPDATE enrollment_grants SET revoked_at=unixepoch() WHERE id='qa-g'");const before=heads;assert.equal((await call()).status,404);assert.equal(heads,before);
  f.run('query',"UPDATE academies SET status='suspended' WHERE id='qa-a'");assert.equal((await call('qa-p',st,p('other'))).status,404);assert.equal(heads,before);
  assert.ok(gets>=3);
+ // A later review invalidates earlier release approval even if the course returns to published.
+ f.run('query',"UPDATE academies SET status='active' WHERE id='qa-a'");
+ f.run('query',"UPDATE courses SET status='draft' WHERE id='qa-c'");
+ f.run('query',"INSERT INTO course_review_submissions(id,course_id,instructor_id,policy_version) VALUES ('qa-review-new','qa-c','admin','rights-v1')");
+ f.run('query',"UPDATE courses SET status='published' WHERE id='qa-c'");
+ f.run('query',"UPDATE enrollment_grants SET revoked_at=NULL WHERE id='qa-g'");
+ const oldApprovalReads=heads;assert.equal((await call()).status,404);assert.equal(heads,oldApprovalReads);
  }finally{f.close()}});
 
 test('MP4 candidate performs bounded preflight and never claims codec or malware verification',async()=>{
@@ -693,4 +700,36 @@ test('Unrouted Connect link: signed claim, separate Google session consent, repl
  r=await call('status',student,tt,{},'GET');assert.equal((await r.json()).link.active,0);
  assert.equal(f.run('query',"SELECT count(*) n FROM user_roles WHERE user_id='student'").results[0].n,1);
  assert.equal(f.run('query',"SELECT count(*) n FROM identities WHERE provider='telegram'").results[0].n,0);
+ }finally{f.close()}});
+
+import {marketplaceRatings} from '../src/marketplace-ratings.mjs';
+test('Unrouted Marketplace API: student submission, private status, MFA moderation and low-count privacy',async()=>{const f=await fixture();try{
+ f.run('script',readFileSync(new URL('../database/candidates/marketplace-ratings.sql',import.meta.url),'utf8'));
+ f.run('script',`INSERT INTO users(id,display_name,status) VALUES ('teacher','Synthetic teacher','active');
+ INSERT INTO user_roles(user_id,role_code) VALUES ('teacher','instructor'),('admin','owner');
+ INSERT INTO instructor_profiles(user_id,verification_status,reviewed_by,reviewed_at) VALUES ('teacher','approved','admin',CURRENT_TIMESTAMP);
+ INSERT INTO disciplines(id,slug,name_ar,name_en) VALUES ('market-d','market-d','اختبار','Synthetic');
+ INSERT INTO academies(id,owner_id,slug,name,status) VALUES ('market-a','teacher','market-a','Synthetic','active');
+ INSERT INTO courses(id,academy_id,discipline_id,slug,title,status,reviewed_by,reviewed_at) VALUES ('market-c','market-a','market-d','market-c','Synthetic','published','admin',CURRENT_TIMESTAMP);
+ INSERT INTO enrollment_grants(id,user_id,course_id,source,source_ref,starts_at) VALUES ('market-g','student','market-c','manual','market-g',unixepoch()-1);`);
+ const tt='b'.repeat(43),ot='c'.repeat(43);
+ for(const [u,t] of [['student',tt],['other',ot]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(t),u,now-1,now+3600]);
+ Object.assign(f.env,{RATINGS_ENABLED:'true',ADMIN_MFA_ENABLED:'true',RATINGS_RATE_LIMIT:{limit:async()=>({success:true})}});
+ const student={id:'student',roles:['student'],status:'active'},other={...student,id:'other'},owner={...f.admin,roles:['owner']};
+ const call=(path,p=student,t=tt,b,reqOrigin=origin)=>marketplaceRatings(new Request(origin+path,{method:b===undefined?'GET':'POST',headers:{Origin:reqOrigin,Cookie:'__Host-pharmosia_session='+t,'Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)}),f.env,p);
+ const body={course_id:'market-c',stars:4};
+ assert.equal((await call('/api/marketplace/ratings/submit',other,ot,body)).status,409);
+ assert.equal((await call('/api/marketplace/ratings/submit',student,tt,body,'https://evil.test')).status,403);
+ let r=await call('/api/marketplace/ratings/submit',student,tt,body);assert.equal(r.status,201);const rating=await r.json();assert.equal(rating.status,'pending');
+ assert.equal((await call('/api/marketplace/ratings/submit',student,tt,body)).status,409);
+ r=await call('/api/marketplace/ratings/mine?course=market-c',other,ot);assert.equal((await r.json()).rating,null);
+ r=await call('/api/marketplace/ratings/mine?course=market-c');assert.equal((await r.json()).rating.stars,4);
+ assert.equal((await call('/api/control/ratings/list',owner,token)).status,403);
+ f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['market-mfa',await hash(token),now,now+300]);
+ r=await call('/api/control/ratings/list',owner,token);const list=await r.json();assert.equal(list.items.length,1);assert.ok(!JSON.stringify(list).includes('session_hash'));assert.ok(!Object.hasOwn(list.items[0],'user_id'));
+ assert.equal((await call('/api/control/ratings/decision',owner,token,{rating_id:rating.id,decision:'approve',reason:'Synthetic moderation'})).status,201);
+ r=await call('/api/marketplace/ratings/summary?course=market-c');assert.deepEqual(await r.json(),{course_id:'market-c',rating_count:null,average_stars:null,minimum_ratings:3});
+ assert.equal((await call('/api/control/ratings/withdraw',owner,token,{rating_id:rating.id,reason:'Synthetic withdrawal'})).status,201);
+ r=await call('/api/marketplace/ratings/mine?course=market-c');assert.equal((await r.json()).rating.status,'withdrawn');
+ assert.equal(f.run('query',"SELECT count(*) n FROM audit_events WHERE action IN ('marketplace_rating_submitted','marketplace_rating_approve','marketplace_rating_withdrawn')").results[0].n,3);
  }finally{f.close()}});

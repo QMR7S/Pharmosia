@@ -519,7 +519,8 @@
       "no billing activation"
     ],
     "commit": "9a6d96e2cd36b27efc4216e407d5b8882c3c432a",
-    "test_environment": "synthetic SQLite, mock R2, generated MP4 top-level box layout, mock video element"
+    "test_environment": "synthetic SQLite, mock R2, generated MP4 top-level box layout, mock video element",
+    "latest_review_bound": true
   },
   "stream_upload_candidate": {
     "status": "source_only_ci_pending",
@@ -560,7 +561,7 @@
     "unlink_candidate": true
   },
   "marketplace_ratings_candidate": {
-    "status": "source_only_ci_pending",
+    "status": "source_only_api_ci_pending",
     "schema_applied": false,
     "routed": false,
     "features": [
@@ -571,11 +572,13 @@
       "aggregate only for visible courses"
     ],
     "remaining": [
-      "HTTP API",
-      "student edit/delete policy",
-      "moderation UI",
-      "public listing integration",
+      "student and moderation UI",
+      "edit/delete/retention policy",
+      "catalogue integration",
+      "independent review",
       "real acceptance"
-    ]
+    ],
+    "api_candidate": true,
+    "privacy_threshold": 3
   }
 }
