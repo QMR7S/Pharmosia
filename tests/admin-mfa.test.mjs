@@ -80,12 +80,13 @@ test('Owner bootstrap requires independent proof and TOTP; session rotation and 
  assert.equal(f.run('query','SELECT count(*) n FROM admin_stepup_commands').results[0].n,0);
  assert.equal(f.run('query',"SELECT count(*) n FROM audit_events WHERE action IN ('owner_bootstrap','admin_mfa_verified')").results[0].n,2);
  }finally{f.close()}});
-test('Account-bound limit, designated user and fresh login requirements',async()=>{const f=await fixture();try{
+test('Account-bound limit, designated user and fresh login requirements',async t=>{const fixed=Date.now();t.mock.method(Date,'now',()=>fixed);const f=await fixture();try{
  f.env.OWNER_BOOTSTRAP_USER_ID='other';assert.equal((await f.call('status')).status,403);f.env.OWNER_BOOTSTRAP_USER_ID=f.student.id;
  f.run('query','UPDATE sessions SET auth_at=? WHERE token_hash=?',[epoch()-301,await hash(f.token)]);assert.equal((await f.call('status')).status,403);
  f.run('query','UPDATE sessions SET auth_at=? WHERE token_hash=?',[epoch()-1,await hash(f.token)]);
  for(let i=0;i<5;i++)assert.equal((await f.call('bootstrap/start',{method:'POST',b:{proof:randomToken()}})).status,403);
  assert.equal((await f.call('bootstrap/start',{method:'POST',b:{proof:f.proof}})).status,429);
+ assert.deepEqual(f.run('query',"SELECT window,attempts FROM admin_mfa_attempts WHERE user_id='owner-candidate' AND purpose='bootstrap'").results,[{window:Math.floor(fixed/300000),attempts:5}]);
  assert.equal(f.run('query',"SELECT count(*) n FROM user_roles WHERE role_code='owner'").results[0].n,0);
  }finally{f.close()}});
 
