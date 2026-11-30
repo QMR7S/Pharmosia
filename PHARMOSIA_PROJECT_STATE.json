@@ -100,14 +100,14 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46364825036,
+    "run_id": 46364996641,
     "status": "success",
-    "passed": 58,
+    "passed": 61,
     "failed": 0,
     "skipped": 0,
     "cancelled": 0,
-    "job_id": 141667977320,
-    "test_commit": "159afe4519e5969e05dbec82bc0229d540c410da",
+    "job_id": 141668538070,
+    "test_commit": "79b066175ce99d8e46ee5ecafaab45dd5574dd40",
     "includes_unrouted_candidates": false,
     "nested_python_passed": 3,
     "nested_python_skipped": 1,
@@ -208,7 +208,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Verify multipart CI. Actual authenticated instructor metadata submission and owner MFA review with truthful rights declaration; independently review security; implement private scanner service and real R2 pilot after budget approval; multipart durable reservation/lease and storage journal, full SHA256 and asynchronous scan, native assets, catalogue cards and final design. Bot/Connect frozen, Pay deferred.",
+  "next_task": "Actual authenticated instructor metadata submission and owner MFA review with truthful rights declaration; independently review security; implement private scanner service and real R2 pilot after budget approval; multipart durable reservation/lease and storage journal, full SHA256 and asynchronous scan, native assets, catalogue cards and final design. Bot/Connect frozen, Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -802,7 +802,7 @@
     "response_max_bytes": 4096
   },
   "stream_multipart_candidate": {
-    "status": "source_only_planner_ci_pending",
+    "status": "source_only_planner_ci_passed_not_deployed",
     "commit": "79b066175ce99d8e46ee5ecafaab45dd5574dd40",
     "run_id": 46364996641,
     "part_bytes": 8388608,
