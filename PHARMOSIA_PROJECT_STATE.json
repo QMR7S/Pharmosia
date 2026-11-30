@@ -621,7 +621,8 @@
     ],
     "commit": "2613acc26b687ffe27b19b55dc9610965c51649e",
     "latest_verified_candidate_commit": "3a4e2e8fb7cab1352f8ebd80f0cefe55585177d3",
-    "test_environment": "synthetic SQLite and mock R2/scanner, not real scanner or storage"
+    "test_environment": "synthetic SQLite and mock R2/scanner, not real scanner or storage",
+    "publication_storage_recheck": "candidate_ci_pending"
   },
   "course_review_hardening": {
     "status": "ci_passed_preview_deployed_actual_review_pending",
@@ -636,5 +637,17 @@
       "moderation record does not yet persist expected review reference as a separate field",
       "actual browser test pending"
     ]
+  },
+  "course_review_audit_candidate": {
+    "status": "ci_pending_not_deployed",
+    "version": "0.6.14",
+    "migration": "0017_course_review_audit.sql",
+    "features": [
+      "immutable decision submission foreign key",
+      "database-level current review guard",
+      "audit list includes reference",
+      "legacy records preserved without invented references"
+    ],
+    "rollback": "old Worker course review decisions fail closed after migration; forward fix required"
   }
 }

@@ -26,7 +26,7 @@ con.commit()`;
 async function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'control-')),file=join(dir,'db.sqlite');
  function run(kind,sql,params=[]){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,kind,sql,params}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
- for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql','0013_access_codes.sql','0014_code_renewals.sql','0015_application_workflow.sql','0016_code_policy_control.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql','0013_access_codes.sql','0014_code_renewals.sql','0015_application_workflow.sql','0016_code_policy_control.sql','0017_course_review_audit.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
  run('script',`INSERT INTO users(id,display_name,status) VALUES ('admin','Admin','active'),('student','Student','active'),('other','Other','active'),('support','Support','active');
  INSERT INTO user_roles(user_id,role_code) VALUES ('admin','admin'),('student','student'),('other','student'),('support','support');
  INSERT INTO instructor_applications(user_id,specialization,institution,bio) VALUES ('student','Medicine','University','Synthetic test biography'),('other','Science','University','Synthetic test biography');
@@ -81,13 +81,15 @@ test('Course moderation and transaction rollback are guarded by SQL',async()=>{c
  INSERT INTO course_review_submissions(id,course_id,instructor_id,policy_version) VALUES ('review-one','course','student','rights-v1');`);
  const course={target_type:'course',target_id:'course',action:'return',reason:'Content incomplete',expected_submission_id:'review-one'};
  assert.equal((await f.call('decision',f.admin,'POST',{...course,expected_submission_id:null})).status,400);
- let res=await f.call('decision',f.admin,'POST',course);assert.equal(res.status,201);assert.equal(res.data.review_reference,'review-one');
+ let res=await f.call('decision',f.admin,'POST',course);assert.equal(res.status,201);assert.equal(res.data.review_reference,'review-one');assert.equal(f.run('query','SELECT review_submission_id FROM control_decisions WHERE id=?',[res.data.reference]).results[0].review_submission_id,'review-one');
  assert.equal(f.run('query',"SELECT status FROM courses WHERE id='course'").results[0].status,'draft');
  assert.equal((await f.call('decision',f.admin,'POST',course)).status,409);
  f.run('query',"INSERT INTO course_review_submissions(id,course_id,instructor_id,policy_version) VALUES ('review-two','course','student','rights-v1')");
  assert.equal((await f.call('decision',f.admin,'POST',{...course,action:'reject'})).status,409);
  assert.equal(f.run('query',"SELECT status FROM courses WHERE id='course'").results[0].status,'review');
+ assert.throws(()=>f.run('query',"INSERT INTO control_decisions(id,actor_id,mfa_id,target_type,target_id,action,previous_status,next_status,reason,review_submission_id) VALUES ('stale-db','admin','mfa','course','course','reject','review','rejected','Synthetic stale review','review-one')"),/course_review_reference_denied/);
  assert.equal((await f.call('decision',f.admin,'POST',{...course,action:'reject',expected_submission_id:'review-two'})).status,201);
+ const decisions=(await f.call('audit')).data.items.filter(x=>x.target_type==='course');assert.deepEqual(decisions.map(x=>x.review_submission_id).sort(),['review-one','review-two']);
  assert.equal(f.run('query',"SELECT status FROM courses WHERE id='course'").results[0].status,'rejected');
  // Fail the core audit insert and verify the entire approval is rolled back.
  f.run('script',"CREATE TRIGGER test_fail_audit BEFORE INSERT ON audit_events WHEN NEW.target_id='other' BEGIN SELECT RAISE(ABORT,'test audit failure'); END;");
@@ -394,7 +396,7 @@ test('Full Worker request path isolates owner, instructor, student, support and 
  for(const [u,t] of [['student',tt],['other',st],['support',su]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(t),u,now-1,now+3600]);
  f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner')");
  async function call(path,session,b,opts={}){const headers={'CF-Connecting-IP':'192.0.2.1',Origin:opts.origin??origin,...(session?{Cookie:'__Host-pharmosia_session='+session}:{}),...(b===undefined?{}:{'Content-Type':'application/json'}),...opts.headers};const r=await worker.fetch(new Request((opts.host??origin)+path,{method:opts.method??(b===undefined?'GET':'POST'),headers,body:b===undefined?undefined:JSON.stringify(b)}),f.env);const data=await r.json().catch(()=>null);assert.equal(r.headers.get('Cache-Control'),'no-store',path);return {status:r.status,data,headers:r.headers};}
- assert.equal((await call('/api/health')).data.version,'0.6.13');
+ assert.equal((await call('/api/health')).data.version,'0.6.14');
  for(const path of ['/api/me','/api/control/access','/api/control/codes/policy','/api/studio/application','/api/codes/status','/api/learn/catalog'])assert.equal((await call(path)).status,401,path);
  assert.equal((await call('/api/me',token,undefined,{headers:{Cookie:'__Host-pharmosia_session='+token+'; __Host-pharmosia_session='+tt}})).status,401);
  assert.equal((await call('/api/me',token,undefined,{host:'https://other.test'})).status,403);
@@ -780,6 +782,7 @@ test('Unrouted Stream promotion and course publication: trusted scanner, immutab
  assert.equal((await call('approve',{asset_id:'pub-up',submission_id:review.data.reference,rights_confirmed:true,reason:'Synthetic release'},owner,token,streamControl)).status,201);
  assert.equal((await call('publish',{...publish,delivery_confirmed:false})).status,400);
  f.env.STREAM_PUBLICATION_ENABLED='false';assert.equal((await call('publish',publish)).status,503);f.env.STREAM_PUBLICATION_ENABLED='true';
+ const savedDest=dest;dest=null;assert.equal((await call('publish',publish)).status,409);assert.equal(f.run('query',"SELECT status FROM courses WHERE id='pub-c'").results[0].status,'review');dest={...savedDest,etag:'changed'};assert.equal((await call('publish',publish)).status,409);dest=savedDest;
  assert.equal((await call('publish',publish)).status,201);
  assert.equal(f.run('query',"SELECT status FROM courses WHERE id='pub-c'").results[0].status,'published');
  assert.equal(f.run('query',"SELECT status FROM academies WHERE id='pub-a'").results[0].status,'active');

@@ -57,7 +57,7 @@ export async function control(req,env,p,json){
  '/api/control/applications':"SELECT a.user_id,u.display_name,a.specialization,a.institution,a.bio,a.status,a.submitted_at,a.reviewed_at,m.reference,m.revision,m.action_required,m.public_message FROM instructor_applications a JOIN instructor_application_state m ON m.user_id=a.user_id JOIN users u ON u.id=a.user_id ORDER BY a.submitted_at DESC,a.user_id",
  '/api/control/instructors':"SELECT p.user_id,u.display_name,p.institution,p.verification_status FROM instructor_profiles p JOIN users u ON u.id=p.user_id ORDER BY p.user_id",
  '/api/control/courses':"SELECT c.id,c.title,c.status,c.price_iqd,a.name AS academy,(SELECT count(*) FROM lessons l WHERE l.course_id=c.id) AS lessons FROM courses c JOIN academies a ON a.id=c.academy_id ORDER BY c.created_at DESC,c.id",
- '/api/control/audit':"SELECT id,actor_id,target_type,target_id,action,previous_status,next_status,reason,created_at FROM control_decisions ORDER BY created_at DESC,id"
+ '/api/control/audit':"SELECT id,actor_id,target_type,target_id,action,previous_status,next_status,reason,created_at,review_submission_id FROM control_decisions ORDER BY created_at DESC,id"
  };
  if(method==='GET'&&Object.hasOwn(listing,path)){
  const reference=url.searchParams.get('reference');
@@ -92,12 +92,12 @@ export async function control(req,env,p,json){
  const courseReview=b.target_type==='course'&&['return','reject'].includes(b.action);
  if(courseReview&&!idOk(b.expected_submission_id))return json({error:'invalid_review_reference'},400);
  try{
- const fields="INSERT INTO control_decisions(id,actor_id,mfa_id,target_type,target_id,action,previous_status,next_status,reason,application_revision,applicant_message)";
- const args=[id,p.id,mfa.id,b.target_type,b.target_id,b.action,...next,b.reason.trim(),appDecision?b.expected_revision:null,appDecision?message:null];
- const result=courseReview?await q(db,fields+" SELECT ?,?,?,?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM courses c WHERE c.id=? AND c.status='review' AND ?=(SELECT cr.id FROM course_review_submissions cr WHERE cr.course_id=c.id ORDER BY cr.created_at DESC,cr.rowid DESC LIMIT 1))",...args,b.target_id,b.expected_submission_id).run():await q(db,fields+" VALUES (?,?,?,?,?,?,?,?,?,?,?)",...args).run();
+ const fields="INSERT INTO control_decisions(id,actor_id,mfa_id,target_type,target_id,action,previous_status,next_status,reason,application_revision,applicant_message,review_submission_id)";
+ const args=[id,p.id,mfa.id,b.target_type,b.target_id,b.action,...next,b.reason.trim(),appDecision?b.expected_revision:null,appDecision?message:null,courseReview?b.expected_submission_id:null];
+ const result=courseReview?await q(db,fields+" SELECT ?,?,?,?,?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM courses c WHERE c.id=? AND c.status='review' AND ?=(SELECT cr.id FROM course_review_submissions cr WHERE cr.course_id=c.id ORDER BY cr.created_at DESC,cr.rowid DESC LIMIT 1))",...args,b.target_id,b.expected_submission_id).run():await q(db,fields+" VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",...args).run();
  if(courseReview&&!result.meta?.changes)return json({error:'review_changed'},409);
  }
- catch(e){if(/control_(actor|target|transition)_denied|application_workflow_denied/.test(String(e)))return json({error:'decision_denied'},409);throw e;}
+ catch(e){if(/control_(actor|target|transition)_denied|application_workflow_denied|course_review_reference_denied/.test(String(e)))return json({error:'decision_denied'},409);throw e;}
  return json({reference:id,status:next[1],...(courseReview?{review_reference:b.expected_submission_id}:{})},201);
  }
  return json({error:'not_found'},404);

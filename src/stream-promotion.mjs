@@ -31,6 +31,10 @@ export async function streamPromotion(req,env,p){
   const b=await body(req);
   if(publish){
    if(!idOk(b?.course_id)||!idOk(b.submission_id)||typeof b.reason!=='string'||b.reason.trim().length<3||b.reason.trim().length>500||b.rights_confirmed!==true||b.delivery_confirmed!==true)return json({error:'invalid_input'},400);
+   // Storage existence and exact immutable metadata must still be checked at publication time.
+   const rows=await q(db,"SELECT v.object_key,v.bytes,sv.etag,sv.sha256 FROM assets v JOIN lessons l ON l.id=v.lesson_id JOIN courses c ON c.id=l.course_id JOIN stream_asset_verifications sv ON sv.asset_id=v.id AND sv.object_key=v.object_key AND sv.bytes=v.bytes JOIN stream_release_approvals ra ON ra.asset_id=v.id WHERE c.id=? AND c.status='review' AND l.kind='video' AND v.status='ready' AND v.media_type='video/mp4' AND ra.submission_id=? AND NOT EXISTS(SELECT 1 FROM stream_release_revocations rr WHERE rr.approval_id=ra.id) LIMIT 501",b.course_id,b.submission_id).all();
+   if(!rows.results.length||rows.results.length>500)return json({error:'delivery_not_verified'},409);
+   for(const a of rows.results){if(typeof a.object_key!=='string'||!/^video\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*\.mp4$/.test(a.object_key))return json({error:'delivery_not_verified'},409);const o=await env.VIDEO_PRIVATE.head(a.object_key);if(!metadataMatches(o,a)||o.etag!==a.etag)return json({error:'delivery_not_verified'},409);}
    const id=crypto.randomUUID();
    await q(db,'INSERT INTO stream_course_publications(id,course_id,submission_id,actor_id,session_hash,mfa_id,reason,rights_confirmed,delivery_confirmed) VALUES (?,?,?,?,?,?,?,1,1)',id,b.course_id,b.submission_id,p.id,sh,m.id,b.reason.trim()).run();
    return json({reference:id,status:'published'},201);
