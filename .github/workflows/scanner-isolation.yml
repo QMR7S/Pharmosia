@@ -99,6 +99,23 @@ jobs:
               data=media+struct.pack(">I4s",pad,b"free")+bytes(pad-8)
               assert len(data)>8*1024*1024
               r=scan(data)
+              if r.returncode != 0:
+                  # Diagnostics ONLY for the generated CI fixture; never expose user media output.
+                  diagnostic = """import sys
+          from scan_large import scan_stream
+          from scan import run_tool
+          def runner(argv,timeout,workdir):
+              r=run_tool(argv,timeout,workdir)
+              print(argv[0],r.returncode,repr(r.stdout[:1000]),repr(r.stderr[:1000]),file=sys.stderr,flush=True)
+              return r
+          try:
+              print(scan_stream(sys.stdin.buffer,int(sys.argv[1]),sys.argv[2],runner))
+          except Exception as e:
+              print(type(e).__name__,str(e),file=sys.stderr,flush=True)
+              raise SystemExit(1)
+          """
+                  dres=subprocess.run(docker[:-1]+["-c",diagnostic,str(len(data)),hashlib.sha256(data).hexdigest()],input=data,capture_output=True,timeout=180)
+                  print("Synthetic-only diagnostic:",dres.stdout[:1500],dres.stderr[:3000],flush=True)
               assert r.returncode==0,("large clean rejected",r.returncode,r.stdout[:200],r.stderr[:200])
               assert json.loads(r.stdout)=={"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),"scanner_version":"pharmosia-large-scanner-v1","malware_clean":True,"codec_profile":"h264-aac","container_valid":True}
               for sample,n,digest in [(data,len(data),"0"*64),(data[:-1],len(data),None),(data+b"x",len(data),None),(b"x"*(8*1024*1024+1),None,None)]:
