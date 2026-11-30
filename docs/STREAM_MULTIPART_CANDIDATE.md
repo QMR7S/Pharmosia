@@ -1,0 +1,12 @@
+# Large lecture upload — source-only design gate
+
+No resource activation, migration, route or increase to the current 8 MiB live pilot. The pure planner is an independently testable candidate, not an upload implementation. Provisional upper limit: 512 MiB, fixed 8 MiB parts except last, at most 64 parts. The Cloudflare R2 multipart API supports this part layout: https://developers.cloudflare.com/r2/objects/upload-objects/ and https://developers.cloudflare.com/r2/platform/limits/. Actual costs and quotas must be approved before provisioning.
+
+Required lifecycle:
+1. Authenticated licensed instructor reserves quota for one draft lesson in an atomic journal, binding immutable total bytes, full SHA-256 and ordered part manifest to account and course. Generate private key and upload ID on server; never trust a client-supplied key or receipt.
+2. Upload one bounded part at a time; authorize session, current ownership, license and expiry before touching storage. Verify bytes and SHA-256 independently. Persist exact server receipt. Do not retry an uncertain storage mutation blindly; reconcile or explicitly abort. Prevent competing writes to the same part with a lease and fencing token.
+3. Complete only with exact ordered, server-recorded receipts; verify the whole object's length and independently recompute full SHA-256 using a bounded streaming process. Multipart ETag is not a full-file SHA-256. All uploaded bytes stay in private quarantine.
+4. Scan asynchronously with an isolated, credential-free process, fresh signatures, resource caps, and authenticated service transport. The current synchronous 8 MiB scanner cannot accept 512 MiB merely by changing a constant. Extend full decode, scratch, time and quota policy separately. No public media delivery until independent rights and MFA release.
+5. Reserve daily and global bytes, bound request counts, reconcile orphaned upload IDs and objects through audited operator workflow, expire incomplete attempts only under explicit retention policy. No automated deletion of unrelated files. Test crash/retry, concurrent part writes, duplicate receipts, object mismatches, revoked license, expired session, ownership changes, unavailable scanner, quota exhaustion and cost alarms.
+
+Provider choice remains R2 private storage with D1 metadata; select the async job mechanism after verifying account plan, actual pricing and operator budget. No new paid service or public bucket has been provisioned.
