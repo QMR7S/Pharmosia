@@ -973,7 +973,7 @@ print(json.dumps(out))
 
 import {multipartUpload} from '../src/stream-multipart-upload.mjs';
 test('Unrouted multipart adapter: verified parts, private identifiers, completion and uncertain mutation never replayed',async()=>{const f=await fixture();try{
- for(const name of ['stream-quarantine.sql','stream-multipart-journal.sql'])f.run('script',readFileSync(new URL('../database/candidates/'+name,import.meta.url),'utf8'));
+ for(const name of ['stream-quarantine.sql','stream-multipart-journal.sql','stream-multipart-scan.sql'])f.run('script',readFileSync(new URL('../database/candidates/'+name,import.meta.url),'utf8'));
  f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner'),('admin','student')");
  const tt='b'.repeat(43),ot='c'.repeat(43),th=await hash(tt),oh=await hash(ot),ah=await hash(token);
  for(const [u,h] of [['student',th],['other',oh]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[h,u,now-1,now+3600]);
@@ -1072,6 +1072,23 @@ test('Unrouted multipart adapter: verified parts, private identifiers, completio
  assert.equal((await runMultipartIntegrity(f.env,job)).status,'not_claimed');assert.equal(gets,1);assert.equal(verifierCalls,1);
  assert.equal((await call('status?id='+lostComplete)).data.status,'integrity_verified_scan_required');
  assert.equal(f.run('query','SELECT count(*) n FROM assets').results[0].n,0);
+ // Independent malware/codec scan is only eligible after exact integrity verification.
+ assert.equal((await runNextMultipartScan(f.env)).status,'disabled');
+ let scans=0;
+ Object.assign(f.env,{MULTIPART_SCAN_ENABLED:'true',MULTIPART_SCAN_DISPATCH_ENABLED:'true',MULTIPART_SCAN_VERSION:'pharmosia-large-scanner-v1',MULTIPART_SCANNER:{fetch:async(url,opt)=>{
+ scans++;assert.equal(url,'https://large-scanner.internal/scan');assert.equal(opt.redirect,'manual');assert.equal(opt.headers['X-Content-SHA256'],manifest.sha256);
+ assert.equal(await sha(new Uint8Array(await new Response(opt.body).arrayBuffer())),manifest.sha256);
+ return Response.json({bytes:all.length,sha256:manifest.sha256,scanner_version:'pharmosia-large-scanner-v1',malware_clean:true,codec_profile:'h264-aac',container_valid:true});}}});
+ assert.equal((await runMultipartScan(f.env,frozenJob)).status,'not_claimed');
+ assert.throws(()=>f.run('query',"INSERT INTO multipart_scan_claims(job_id,scanner_version) VALUES (?,'pharmosia-large-scanner-v1')",[frozenJob]),/multipart_scan_claim_denied/);
+ assert.equal((await runNextMultipartScan(f.env)).status,'scan_verified_release_required');
+ assert.equal((await runMultipartScan(f.env,job)).status,'not_claimed');
+ assert.equal((await runNextMultipartScan(f.env)).status,'idle');assert.equal(scans,1);
+ assert.equal(f.run('query','SELECT status FROM multipart_scan_watchdog WHERE job_id=?',[job]).results[0].status,'scan_verified_release_required');
+ assert.throws(()=>f.run('query','DELETE FROM multipart_scan_results'),/multipart_audit_immutable/);
+ assert.equal(f.run('query','SELECT count(*) n FROM assets').results[0].n,0);
+ assert.equal((await adminCall('freeze',{reservation_id:lostComplete,reason:'Synthetic post-scan hold',confirm:true})).status,201);
+ assert.equal(f.run('query','SELECT status FROM multipart_scan_watchdog WHERE job_id=?',[job]).results[0].status,'blocked_frozen_or_changed');
  f.run('query',"UPDATE admin_mfa_sessions SET revoked_at=unixepoch() WHERE id='adapter-mfa'");
  assert.equal((await adminCall('list')).status,403);
  assert.equal((await adminCall('freeze',{reservation_id:lostCreate,reason:'Synthetic MFA denied',confirm:true})).status,403);
@@ -1082,3 +1099,5 @@ test('Unrouted multipart adapter: verified parts, private identifiers, completio
 import {multipartOwner} from '../src/stream-multipart-owner.mjs';
 
 import {runMultipartIntegrity,runNextMultipartIntegrity} from '../src/stream-multipart-integrity.mjs';
+
+import {runMultipartScan,runNextMultipartScan} from '../src/stream-multipart-scan.mjs';
