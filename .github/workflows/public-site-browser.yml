@@ -38,6 +38,7 @@ jobs:
                 try {
                   const page = await context.newPage();
                   const errors = [];
+                  await page.addInitScript(value => localStorage.setItem('pharmosia-language',value),locale.startsWith('ar')?'en':'ar');
                   page.on('pageerror', error => errors.push(error.message));
                   await page.goto(url);
                   const root = page.locator('html');

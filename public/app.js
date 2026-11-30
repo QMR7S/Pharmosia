@@ -4,7 +4,7 @@ const appearanceMenu = document.getElementById('appearance-menu');
 const languageSelect = document.getElementById('language');
 const appearanceSelect = document.getElementById('appearance');
 const languageValue = document.getElementById('language-value');
-const languageKey = 'pharmosia-language';
+const languageKey = 'pharmosia-site-language';
 const appearanceKey = 'pharmosia-site-appearance';
 const headings = {
   ar: 'Pharmosia | فارموسيا',
