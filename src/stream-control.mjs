@@ -4,9 +4,9 @@ const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
 const idOk=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const json=(value,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"}});
 async function body(req){
- if(!(req.headers.get('Content-Type')||'').toLowerCase().startsWith('application/json'))return null;
+ if((req.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase()!=='application/json')return null;
  const reader=req.body?.getReader();if(!reader)return null;let size=0;const chunks=[];
- try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>4096){await reader.cancel();return null;}chunks.push(value);}const buf=new Uint8Array(size);let off=0;for(const b of chunks){buf.set(b,off);off+=b.length;}const o=JSON.parse(new TextDecoder().decode(buf));return o&&typeof o==='object'&&!Array.isArray(o)?o:null;}catch{return null;}
+ try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>4096){await reader.cancel();return null;}chunks.push(value);}const buf=new Uint8Array(size);let off=0;for(const b of chunks){buf.set(b,off);off+=b.length;}const o=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(buf));return o&&typeof o==='object'&&!Array.isArray(o)?o:null;}catch{return null;}
 }
 export async function streamControl(req,env,p){
  const url=new URL(req.url),path=url.pathname,approve=path==='/api/control/stream/approve',revoke=path==='/api/control/stream/revoke';
