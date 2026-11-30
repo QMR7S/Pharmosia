@@ -78,7 +78,9 @@
     "V0.6.14 immutable course review reference persisted and protected by database trigger; Preview migration 0017 applied",
     "Source-only Stream publication HEAD integrity checks tested against missing and changed objects",
     "Source-only uncertain quarantine reconciliation and upload status regression passed",
-    "Offline scanner CLI contract tests passed; exact source blobs real local FFmpeg decode passed with mock antivirus"
+    "Offline scanner CLI contract tests passed; exact source blobs real local FFmpeg decode passed with mock antivirus",
+    "Real ClamAV 1.5.4 and FFmpeg 6.1.1 non-root scanner CLI acceptance in CI with generated clean media, EICAR, malformed input and incorrect checksum; separate scratch size and pipe output limits",
+    "Real Chromium read-only anonymous Preview acceptance at desktop 1280 and mobile-width 390 across Account, Studio, Learn and Control"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -198,7 +200,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Actual licensed instructor submits truthful Introduction metadata for review; owner performs appropriate MFA return/reject. Complete live Control acceptance, actual scanner/ClamAV and trusted transport, isolated deployment, real R2 and cost gates, large upload, independent review, native assets, marketplace UI and design. Bot/Connect frozen, Pay deferred.",
+  "next_task": "Verify latest Stream parser CI. Actual authenticated instructor metadata submission and owner MFA review with truthful rights declaration; independently review security; design isolated private scanner transport and real R2 pilot after budget approval; large-file asynchronous upload, native assets, marketplace UI and design. Bot/Connect frozen, Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -677,9 +679,9 @@
     "latest_verified_candidate_commit": "ce01a50f3ce313f83502d80f86ebeb4c87711f7c"
   },
   "stream_scanner_candidate": {
-    "status": "source_only_ci_and_local_ffmpeg_passed_not_deployed",
+    "status": "source_only_real_cli_acceptance_passed_not_deployed",
     "service_deployed": false,
-    "actual_antivirus_test": false,
+    "actual_antivirus_test": true,
     "version": "pharmosia-scanner-v1",
     "features": [
       "bounded SHA256 checked input",
@@ -690,13 +692,57 @@
       "no raw metadata disclosure"
     ],
     "limitations": [
-      "isolated runtime and trusted private transport not implemented",
-      "genuine ClamAV integration untested",
-      "pilot 8 MiB, duration and codec constraints provisional",
-      "long videos need asynchronous pipeline"
+      "CI-generated fixtures only; isolated production runtime, private transport, real R2 and concurrent load not verified",
+      "pilot 8 MiB and synchronous timeout are provisional; large lectures need asynchronous pipeline"
     ],
-    "latest_verified_candidate_commit": "d91dfd1bb9003be5f0e2fe9a4db060b8ae0b28b5",
+    "latest_verified_candidate_commit": "989a8d893c03170a4999716e11954150c8493fa9",
     "actual_ffmpeg_test": true,
-    "local_evidence": "docs/evidence/SCANNER_QA_20261130.json"
+    "local_evidence": "docs/evidence/SCANNER_QA_20261130.json",
+    "real_ci": {
+      "run_id": 46362224310,
+      "job_id": 141659730002,
+      "python_tests": 7,
+      "clamav": "1.5.4",
+      "ffmpeg": "6.1.1",
+      "clean_media": true,
+      "eicar": true,
+      "malformed_media_denied": true,
+      "digest_mismatch_denied": true,
+      "non_root": true
+    },
+    "scratch_file_limit_bytes": 67108864,
+    "per_pipe_output_limit_bytes": 131072
+  },
+  "anonymous_browser_acceptance": {
+    "status": "passed_real_chromium",
+    "run_id": 46362273157,
+    "job_id": 141659874117,
+    "commit": "18bd87ce97755c713bc9342f10c700c8ab9a7da3",
+    "viewports": [
+      1280,
+      390
+    ],
+    "pages": [
+      "Account",
+      "Studio",
+      "Learn",
+      "Control"
+    ],
+    "anonymous_gate": 401,
+    "studio_learn_redirect_to_account": true,
+    "control_hidden": true,
+    "overflow_observed": false,
+    "authenticated_browser": false,
+    "mfa_e2e": false,
+    "production_changed": false
+  },
+  "stream_release_parser_candidate": {
+    "status": "source_only_regression_ci_pending_at_checkpoint",
+    "commit": "997056af2dc8c4800bfcefa694f8bb25e3ea245a",
+    "run_id": 46362382532,
+    "changes": [
+      "exact JSON media type; strict UTF-8; regression for malformed types/bytes"
+    ],
+    "deployed": false
   }
 }
