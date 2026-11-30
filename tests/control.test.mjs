@@ -997,7 +997,7 @@ test('Unrouted multipart adapter: verified parts, private identifiers, completio
  };
  Object.assign(f.env,{STREAM_MULTIPART_ENABLED:'true',STREAM_RATE_LIMIT:{limit:async()=>({success:true})},VIDEO_QUARANTINE:bucket,VIDEO_PRIVATE:{}});
  const teacher={id:'student',status:'active',roles:['instructor']},other={id:'other',status:'active',roles:['instructor']};
- async function call(path,b,who=teacher,t=tt,reqOrigin=origin){const get=path.startsWith('status'),binary=b instanceof Uint8Array;const req=new Request(origin+'/api/studio/multipart/'+path,{method:get?'GET':'POST',headers:{Origin:reqOrigin,Cookie:'__Host-pharmosia_session='+t,...(binary?{'Content-Type':'application/octet-stream','Content-Length':String(b.length)}:b!==undefined?{'Content-Type':'application/json'}:{})},body:b===undefined?undefined:binary?b:JSON.stringify(b)});const r=await multipartUpload(req,f.env,who);return {status:r.status,data:await r.json()};}
+ async function call(path,b,who=teacher,t=tt,reqOrigin=origin){const get=path.startsWith('status')||path.startsWith('list'),binary=b instanceof Uint8Array;const req=new Request(origin+'/api/studio/multipart/'+path,{method:get?'GET':'POST',headers:{Origin:reqOrigin,Cookie:'__Host-pharmosia_session='+t,...(binary?{'Content-Type':'application/octet-stream','Content-Length':String(b.length)}:b!==undefined?{'Content-Type':'application/json'}:{})},body:b===undefined?undefined:binary?b:JSON.stringify(b)});const r=await multipartUpload(req,f.env,who);return {status:r.status,data:await r.json()};}
  const reserve=lesson=>call('reserve',{...manifest,lesson_id:lesson});
  assert.equal((await call('reserve',{...manifest,lesson_id:'ad-l1'},other,ot)).status,401);assert.equal(creates,0);
  assert.equal((await call('reserve',{...manifest,lesson_id:'ad-l1'},teacher,tt,'https://evil.test')).status,403);
@@ -1019,6 +1019,10 @@ test('Unrouted multipart adapter: verified parts, private identifiers, completio
  assert.equal((await call('part?id='+lostComplete+'&part=1',big)).status,201);assert.equal((await call('part?id='+lostComplete+'&part=2',last)).status,201);
  failComplete=true;assert.equal((await call('complete?id='+lostComplete)).status,503);assert.equal((await call('complete?id='+lostComplete)).status,409);assert.equal(completes,2);
  assert.equal((await call('status?id='+lostComplete)).data.status,'completion_unconfirmed');
+ r=await call('list');assert.equal(r.status,200);assert.equal(r.data.items.length,4);assert.ok(r.data.items.some(x=>x.reservation_id===lostCreate));assert.ok(!JSON.stringify(r.data).includes('provider-only'));assert.ok(!JSON.stringify(r.data).includes('session_hash'));
+ assert.equal((await call('list?page=0&page=1')).status,400);
+ assert.equal((await call('list',undefined,other,ot)).status,401);
+
  assert.equal(f.run('query','SELECT count(*) n FROM assets').results[0].n,0);
  assert.equal(f.run('query','SELECT count(*) n FROM multipart_completion_receipts').results[0].n,1);
  }finally{f.close()}});

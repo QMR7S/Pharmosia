@@ -22,10 +22,10 @@ const uncertain=id=>json({id,status:'reconciliation_required'},503);
 const keyFor=id=>'quarantine/multipart/'+id+'.mp4';
 export async function multipartUpload(req,env,p){
  const url=new URL(req.url),op=url.pathname.split('/').at(-1);
- if(!['reserve','part','complete','status'].includes(op)||url.pathname!=='/api/studio/multipart/'+op)return json({error:'not_found'},404);
- if(req.method!==(op==='status'?'GET':'POST'))return json({error:'method'},405);
+ if(!['reserve','part','complete','status','list'].includes(op)||url.pathname!=='/api/studio/multipart/'+op)return json({error:'not_found'},404);
+ if(req.method!==(['status','list'].includes(op)?'GET':'POST'))return json({error:'method'},405);
  if(env.PREVIEW_MODE!=='true'||env.STREAM_MULTIPART_ENABLED!=='true'||!env.DB||!env.STREAM_RATE_LIMIT||!env.VIDEO_QUARANTINE||!env.VIDEO_PRIVATE||env.VIDEO_QUARANTINE===env.VIDEO_PRIVATE)return json({error:'disabled'},503);
- if(url.origin!==env.PUBLIC_ORIGIN||(op!=='status'&&!sameOrigin(req,env.PUBLIC_ORIGIN)))return json({error:'origin'},403);
+ if(url.origin!==env.PUBLIC_ORIGIN||(!['status','list'].includes(op)&&!sameOrigin(req,env.PUBLIC_ORIGIN)))return json({error:'origin'},403);
  if(!allowed(p,['instructor']))return json({error:'forbidden'},p?403:401);
  const token=cookie(req,'__Host-pharmosia_session');if(!tokenFormat(token))return json({error:'unauthenticated'},401);
  const db=env.DB,bucket=env.VIDEO_QUARANTINE,sh=await hash(token);
@@ -44,6 +44,12 @@ export async function multipartUpload(req,env,p){
     await q(db,'INSERT INTO multipart_storage_receipts(reservation_id,upload_id) VALUES (?,?)',id,upload.uploadId).run();
     return json({id,status:'awaiting_parts',parts:m.parts.length},201);
    }catch{return uncertain(id);}
+  }
+  if(op==='list'){
+   const raw=url.searchParams.get('page')??'0',page=Number(raw);
+   if(!/^(0|[1-9][0-9]{0,2})$/.test(raw)||page>100||url.searchParams.getAll('page').length>1)return json({error:'invalid_page'},400);
+   const rows=await q(db,'SELECT reservation_id,lesson_id,bytes,expires_at,expected_parts,received_parts,status FROM multipart_journal_status WHERE owner_id=? ORDER BY expires_at DESC,reservation_id LIMIT 31 OFFSET ?',p.id,page*30).all();
+   return json({items:rows.results.slice(0,30),has_more:rows.results.length>30});
   }
   const id=url.searchParams.get('id');if(!idOk(id)||url.searchParams.getAll('id').length!==1)return json({error:'invalid_id'},400);
   if(op==='status'){
