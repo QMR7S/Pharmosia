@@ -9,7 +9,7 @@ const widths = process.env.PHARMOSIA_FUNCTION_ONLY ? [] : [320, 360, 375, 390, 4
 const report = { viewports: [], functional: [], axe: [] };
 const origin = new URL(url).origin;
 const fixture = new URL(url).hostname === '127.0.0.1';
-const candidateCache = 'pharmosia-public-prism-v21-1';
+const candidateCache = 'pharmosia-public-prism-v21-2';
 const priorCache = 'pharmosia-public-prism-fixture-prior';
 
 async function screenshot(locator, name, options = {}) {
@@ -115,6 +115,9 @@ async function run() {
       const coordinates = await headerCoordinates();
       await menuToggle.click();
       await menu.waitFor({state:'visible'});
+      const menuBounds = await menu.boundingBox();
+      const actionBounds = await menu.locator('.menu-action .btn').boundingBox();
+      assert.ok(actionBounds.y + actionBounds.height <= menuBounds.y + menuBounds.height);
       await screenshot(page, 'mobile-navigation');
       await menu.locator('[data-menu-language]').click();
       assert.equal(await root.getAttribute('lang'),'ar');
@@ -152,6 +155,7 @@ async function run() {
     });
     await functional('Nine previews, keyboard traversal, touch swipe and alternate journey', async () => {
       assert.equal(await page.locator('#explore [role="tab"]').count(), 9);
+      assert.ok(await page.locator('#explore [role="tablist"]').evaluate(node => node.hasAttribute('data-more-after')));
       await page.locator('#preview-study').click();
       assert.equal(await page.locator('#panel-study').isVisible(), true);
       await page.keyboard.press('ArrowRight');

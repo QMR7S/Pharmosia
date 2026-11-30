@@ -147,19 +147,19 @@ svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-wi
 #appearance .sun, :root[data-color="dark"] #appearance .moon { display: none; }
 :root[data-color="dark"] #appearance .sun { display: block; }
 .menu { position: fixed; inset: calc(66px + env(safe-area-inset-top)) 0 auto; margin: 0 auto; width: min(34rem, calc(100% - 2 * var(--gutter))); max-block-size: min(37rem, calc(100dvh - 78px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); overscroll-behavior: contain; border-radius: var(--radius); padding: .6rem; color: var(--ink); }
-.menu[open] { animation: drop-in var(--step) var(--ease); }
+.menu[open] { display:flex; flex-direction:column; overflow:hidden; animation: drop-in var(--step) var(--ease); }
 @keyframes drop-in { from { opacity: 0; transform: translateY(-7px) scale(.985); } to { opacity: 1; transform: none; } }
 .menu::backdrop { background: var(--scrim); background: color-mix(in srgb, var(--scrim) 60%, transparent); }
 body:has(.menu[open]) { overflow: hidden; }
-.menu-top { direction:ltr; display: flex; flex-wrap: wrap; gap: .3rem; justify-content: space-between; margin-block-end: .35rem; padding-inline: .35rem; align-items: center; }
+.menu-top { direction:ltr; display: flex; flex:none; flex-wrap: wrap; gap: .3rem; justify-content: space-between; margin-block-end: .35rem; padding-inline: .35rem; align-items: center; }
 .menu-top .control { font-size: .8rem; }
 .menu-top [data-menu-close] span { position: absolute; clip-path: inset(50%); }
-.menu-links { display: grid; gap: .35rem; }
+.menu-links { display: grid; gap: .35rem; overflow:auto; min-block-size:0; overscroll-behavior:contain; }
 .menu-group > p { font-weight: 750; font-size: .82rem; margin-block: .3rem .1rem; padding-inline: .6rem; }
 .menu-links .menu-group { border-block-end: 1px solid var(--line); padding-block-end: .3rem; }
 .menu-links a { gap: .6rem; border-radius: .7rem; padding-inline: .6rem; }
 .menu-links a svg { color: var(--accent); inline-size: var(--icon-size); }
-.menu-action { padding: .4rem .35rem .1rem; }
+.menu-action { flex:none; padding: .4rem .35rem .1rem; }
 .menu-action .btn { width: 100%; }
 
 .hero { direction: ltr; display: grid; grid-template-areas: "copy" "art" "actions"; align-items: center; gap: clamp(.85rem, 3vw, 2.5rem); padding-block: clamp(1.1rem, 4vw, 4rem) clamp(1.45rem, 4vw, 4rem); }
@@ -258,6 +258,9 @@ html[lang="ar"] .hero .intro { margin-left: auto; }
   scrollbar-width: none;
 }
 .preview-controls::-webkit-scrollbar { display: none; }
+.preview-controls[data-more-before] { mask-image:linear-gradient(to right, transparent, black 1rem); }
+.preview-controls[data-more-after] { mask-image:linear-gradient(to right, black calc(100% - 1rem), transparent); }
+.preview-controls[data-more-before][data-more-after] { mask-image:linear-gradient(to right, transparent, black 1rem, black calc(100% - 1rem), transparent); }
 [role="tab"] {
   display: inline-flex;
   align-items: center;

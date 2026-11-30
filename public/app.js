@@ -131,11 +131,16 @@ function setupTabs(container) {
   const panel = tab => document.getElementById(tab.getAttribute('aria-controls'));
   const indicator = container.querySelector('[data-tab-index]');
   let selected = 0;
+  function markTabOverflow() {
+    tablist.toggleAttribute('data-more-before', tablist.scrollLeft > 1);
+    tablist.toggleAttribute('data-more-after', tablist.scrollWidth - tablist.clientWidth - tablist.scrollLeft > 1);
+  }
   function exposeTab() {
     const bounds = tablist.getBoundingClientRect();
     const tabBounds = tabs[selected].getBoundingClientRect();
     const offset = Math.min(tabBounds.left - bounds.left, 0) + Math.max(tabBounds.right - bounds.right, 0);
     if (offset) tablist.scrollBy({ left: offset });
+    markTabOverflow();
   }
   function select(index, focus = false) {
     selected = (index + tabs.length) % tabs.length;
@@ -151,6 +156,9 @@ function setupTabs(container) {
     if (indicator) indicator.textContent = `${selected + 1} / ${tabs.length}`;
   }
   document.addEventListener('prism-language', exposeTab);
+  tablist.addEventListener('scroll', markTabOverflow, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(markTabOverflow).observe(tablist);
+  markTabOverflow();
   tabs.forEach((tab, i) => tab.addEventListener('click', () => select(i)));
   container.querySelectorAll('[data-tab-step]').forEach(button => {
     button.addEventListener('click', () => select(selected + Number(button.dataset.tabStep)));
