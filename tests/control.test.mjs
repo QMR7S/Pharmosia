@@ -859,6 +859,18 @@ test('Candidate routes require explicit Preview master and per-feature gates; ne
  assert.equal((await worker.fetch(new Request('https://evil.test'+video),f.env)).status,403);
  assert.equal(candidateHandler('/api/connect/challenge',f.env),null);assert.equal(candidateHandler('/api/pay/checkout',f.env),null);
  assert.equal(candidateHandler('/api/control/stream/publish/extra',f.env),null);
+ const mp='/api/studio/multipart/list',mpOwner='/api/control/multipart/list';
+ assert.equal((await request(mp)).status,404);
+ f.env.CANDIDATE_MULTIPART_ROUTES_ENABLED='true';f.env.CANDIDATE_STREAM_ROUTES_ENABLED='false';
+ assert.equal(candidateHandler(mp,f.env),null);
+ f.env.CANDIDATE_STREAM_ROUTES_ENABLED='true';
+ assert.equal(candidateHandler(mp,f.env),multipartUpload);
+ assert.equal(candidateHandler(mpOwner,f.env),multipartOwner);
+ assert.equal(candidateHandler('/api/studio/multipart/list/extra',f.env),null);
+ assert.equal((await request(mp)).status,503);
+ Object.assign(f.env,{STREAM_MULTIPART_ENABLED:'true',VIDEO_QUARANTINE:{},MULTIPART_OWNER_ENABLED:'true',CONTROL_ENABLED:'true',ADMIN_MFA_ENABLED:'true'});
+ assert.equal((await request(mp)).status,401);assert.equal((await request(mpOwner)).status,401);
+
  f.env.PREVIEW_MODE='false';assert.equal((await request(video)).status,404);assert.equal((await request(rating)).status,404);
  }finally{f.close()}});
 
@@ -1079,12 +1091,18 @@ test('Unrouted multipart adapter: verified parts, private identifiers, completio
  scans++;assert.equal(url,'https://large-scanner.internal/scan');assert.equal(opt.redirect,'manual');assert.equal(opt.headers['X-Content-SHA256'],manifest.sha256);
  assert.equal(await sha(new Uint8Array(await new Response(opt.body).arrayBuffer())),manifest.sha256);
  return Response.json({bytes:all.length,sha256:manifest.sha256,scanner_version:'pharmosia-large-scanner-v1',malware_clean:true,codec_profile:'h264-aac',container_valid:true});}}});
+ assert.equal((await call('status?id='+lostComplete)).data.status,'scan_queued');
  assert.equal((await runMultipartScan(f.env,frozenJob)).status,'not_claimed');
  assert.throws(()=>f.run('query',"INSERT INTO multipart_scan_claims(job_id,scanner_version) VALUES (?,'pharmosia-large-scanner-v1')",[frozenJob]),/multipart_scan_claim_denied/);
  assert.equal((await runNextMultipartScan(f.env)).status,'scan_verified_release_required');
  assert.equal((await runMultipartScan(f.env,job)).status,'not_claimed');
  assert.equal((await runNextMultipartScan(f.env)).status,'idle');assert.equal(scans,1);
  assert.equal(f.run('query','SELECT status FROM multipart_scan_watchdog WHERE job_id=?',[job]).results[0].status,'scan_verified_release_required');
+ assert.equal((await call('status?id='+lostComplete)).data.status,'scan_verified_release_required');
+ const scanOwnerList=await adminCall('list');assert.equal(scanOwnerList.status,200);
+ assert.equal(scanOwnerList.data.items.find(x=>x.reservation_id===lostComplete).status,'scan_verified_release_required');
+ assert.ok(!JSON.stringify(scanOwnerList.data).includes(manifest.sha256));
+
  assert.throws(()=>f.run('query','DELETE FROM multipart_scan_results'),/multipart_audit_immutable/);
  assert.equal(f.run('query','SELECT count(*) n FROM assets').results[0].n,0);
  assert.equal((await adminCall('freeze',{reservation_id:lostComplete,reason:'Synthetic post-scan hold',confirm:true})).status,201);
