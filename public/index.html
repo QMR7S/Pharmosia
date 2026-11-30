@@ -19,7 +19,7 @@
   <a class="skip" href="#main" data-ar="انتقل إلى المحتوى" data-en="Skip to content">انتقل إلى المحتوى</a>
   <header class="top">
     <div class="wrap bar">
-      <a class="brand" href="/" aria-label="Pharmosia"><img src="/site/icon-64.png" alt="" width="44" height="44"><span><strong>Pharmosia</strong><small lang="ar">فارموسيا</small></span></a>
+      <a class="brand" href="/" aria-label="Pharmosia"><img src="/site/icon-192.png" alt="" width="44" height="44"><strong data-ar="فارموسيا" data-en="Pharmosia">فارموسيا</strong></a>
       <nav class="glass nav" aria-label="التنقل الرئيسي" data-ar-label="التنقل الرئيسي" data-en-label="Primary navigation">
         <a href="#explore" data-ar="استكشف" data-en="Explore">استكشف</a>
         <a href="#how" data-ar="كيف تعمل" data-en="How it works">كيف تعمل</a>
@@ -27,28 +27,14 @@
         <a href="#policies" data-ar="المساعدة" data-en="Help">المساعدة</a>
       </nav>
       <div class="preferences">
-        <details class="preference" id="language-menu">
-          <summary class="glass" id="lang" aria-label="اللغة / Language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"/></svg><span id="language-value">ع</span></summary>
-          <div class="choice-panel">
-            <label for="language" data-ar="لغة الموقع" data-en="Site language">لغة الموقع</label>
-            <select id="language">
-              <option value="system" data-ar="حسب الجهاز" data-en="Device default">حسب الجهاز</option>
-              <option value="ar" lang="ar">العربية</option>
-              <option value="en" lang="en">English</option>
-            </select>
-          </div>
-        </details>
-        <details class="preference" id="appearance-menu">
-          <summary class="glass" aria-label="المظهر" data-ar-label="المظهر" data-en-label="Appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10 7.2 7.2 0 0 0 10 10Z"/></svg></summary>
-          <div class="choice-panel">
-            <label for="appearance" data-ar="مظهر الموقع" data-en="Site appearance">مظهر الموقع</label>
-            <select id="appearance">
-              <option value="system" data-ar="حسب الجهاز" data-en="Device default">حسب الجهاز</option>
-              <option value="light" data-ar="فاتح" data-en="Light">فاتح</option>
-              <option value="dark" data-ar="داكن" data-en="Dark">داكن</option>
-            </select>
-          </div>
-        </details>
+        <div class="language-switch glass" role="group" aria-label="لغة الموقع" data-ar-label="لغة الموقع" data-en-label="Site language">
+          <button type="button" data-language="ar" lang="ar" aria-label="العربية">ع</button>
+          <button type="button" data-language="en" lang="en" aria-label="English">EN</button>
+        </div>
+        <button id="appearance" type="button" class="theme-switch glass">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="moon"><path d="M21 13a9 9 0 1 1-10-10 7.2 7.2 0 0 0 10 10Z"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+        </button>
       </div>
     </div>
   </header>
@@ -67,13 +53,14 @@
       </div>
       <figure class="hero-art glass">
         <img src="/site/pharmosia-brand.webp" width="1536" height="864" alt="Pharmosia | فارموسيا" fetchpriority="high">
+        <figcaption><a href="#explore"><span data-ar="جولة داخل المنصة" data-en="Tour the platform">جولة داخل المنصة</span><span aria-hidden="true">↓</span></a></figcaption>
       </figure>
     </section>
 
     <section class="wrap section" id="explore" aria-labelledby="explore-title">
       <div class="section-head">
-        <h2 id="explore-title" data-ar="شوف شلون تشتغل Pharmosia" data-en="Explore how Pharmosia works">شوف شلون تشتغل Pharmosia</h2>
-        <p data-ar="بدّل بين المعاينات لتشوف رحلة الكورس من الاكتشاف إلى الدراسة." data-en="Switch between previews to see how a course goes from discovery to study.">بدّل بين المعاينات لتشوف رحلة الكورس من الاكتشاف إلى الدراسة.</p>
+        <h2 id="explore-title" data-ar="داخل فارموسيا" data-en="Explore how Pharmosia works">داخل فارموسيا</h2>
+        <p data-ar="استكشف ما يظهر للطالب عند اختيار المقرر، ثم انتقل إلى الدرس أو مساحة التدريس." data-en="Switch between previews to see how a course goes from discovery to study.">استكشف ما يظهر للطالب عند اختيار المقرر، ثم انتقل إلى الدرس أو مساحة التدريس.</p>
       </div>
       <div class="showcase glass">
         <div class="preview-controls" role="group" aria-label="معاينات التطبيق" data-ar-label="معاينات التطبيق" data-en-label="App previews">
@@ -82,7 +69,7 @@
           <button id="preview-instructor" type="button" aria-pressed="false" aria-controls="panel-instructor" data-preview="instructor"><span data-ar="الدكاترة" data-en="Instructors">الدكاترة</span></button>
         </div>
         <div class="preview-panel" id="panel-courses" aria-labelledby="preview-courses">
-          <div class="preview-copy"><h3 data-ar="اكتشف كورس حسب تخصصك" data-en="Find a course in your specialty">اكتشف كورس حسب تخصصك</h3><p data-ar="تظهر التخصصات في التطبيق عند توفر كورسات منشورة فيها. وتجمع صفحة الكورس اسم الدكتور والمنهج والعينة ومعلومات الاشتراك." data-en="Specialties appear in the app when they have published courses. Course pages bring together the instructor, syllabus, preview and enrollment details.">تظهر التخصصات في التطبيق عند توفر كورسات منشورة فيها. وتجمع صفحة الكورس اسم الدكتور والمنهج والعينة ومعلومات الاشتراك.</p></div>
+          <div class="preview-copy"><h3 data-ar="اختر مقرراً في تخصصك" data-en="Find a course in your specialty">اختر مقرراً في تخصصك</h3><p data-ar="تظهر التخصصات في التطبيق عند توفر كورسات منشورة فيها. وتجمع صفحة الكورس اسم الدكتور والمنهج والعينة ومعلومات الاشتراك." data-en="Specialties appear in the app when they have published courses. Course pages bring together the instructor, syllabus, preview and enrollment details.">تظهر التخصصات في التطبيق عند توفر كورسات منشورة فيها. وتجمع صفحة الكورس اسم الدكتور والمنهج والعينة ومعلومات الاشتراك.</p></div>
           <div class="demo">
             <p data-ar="معاينة توضيحية" data-en="Illustrative preview">معاينة توضيحية</p>
             <strong data-ar="استكشف التخصصات" data-en="Explore specialties">استكشف التخصصات</strong>
@@ -90,7 +77,7 @@
           </div>
         </div>
         <div class="preview-panel" id="panel-study" aria-labelledby="preview-study" hidden>
-          <div class="preview-copy"><h3 data-ar="ارجع للدرس من كورساتي" data-en="Return to a lesson from My Courses">ارجع للدرس من كورساتي</h3><p data-ar="بعد تفعيل الكورس، يصير المنهج والفيديو والملفات المرتبطة بالدرس في مساحة واحدة." data-en="Once a course is activated, its syllabus, videos and lesson resources are together in one place.">بعد تفعيل الكورس، يصير المنهج والفيديو والملفات المرتبطة بالدرس في مساحة واحدة.</p></div>
+          <div class="preview-copy"><h3 data-ar="تابع الدرس من «مقرراتي»" data-en="Return to a lesson from My Courses">تابع الدرس من «مقرراتي»</h3><p data-ar="بعد تفعيل الكورس، يصير المنهج والفيديو والملفات المرتبطة بالدرس في مساحة واحدة." data-en="Once a course is activated, its syllabus, videos and lesson resources are together in one place.">بعد تفعيل الكورس، يصير المنهج والفيديو والملفات المرتبطة بالدرس في مساحة واحدة.</p></div>
           <div class="demo"><p data-ar="معاينة توضيحية" data-en="Illustrative preview">معاينة توضيحية</p><strong data-ar="تابع الدراسة" data-en="Continue studying">تابع الدراسة</strong><div class="demo-tags"><span data-ar="الفيديو" data-en="Video">الفيديو</span><span data-ar="الملفات" data-en="Resources">الملفات</span><span data-ar="التقدم" data-en="Progress">التقدم</span></div></div>
         </div>
         <div class="preview-panel" id="panel-instructor" aria-labelledby="preview-instructor" hidden>
@@ -128,13 +115,17 @@
         <details class="glass" id="terms"><summary data-ar="الحساب وشروط المعاينة" data-en="Accounts and preview terms">الحساب وشروط المعاينة</summary><p data-ar="المعاينة مخصصة للحسابات المعتمدة. استخدم حسابك الشخصي واحفظ رمز الدخول وأكواد التفعيل لنفسك. تُراجع طلبات الدكاترة والكورسات قبل اعتمادها، والمحتوى للتعلّم الجامعي." data-en="The preview is for approved accounts. Use your own account and keep sign-in and activation codes private. Instructor and course applications are reviewed before approval. Content is for university learning.">المعاينة مخصصة للحسابات المعتمدة. استخدم حسابك الشخصي واحفظ رمز الدخول وأكواد التفعيل لنفسك. تُراجع طلبات الدكاترة والكورسات قبل اعتمادها، والمحتوى للتعلّم الجامعي.</p></details>
         <details class="glass" id="privacy"><summary data-ar="الخصوصية وبيانات الحساب" data-en="Privacy and account data">الخصوصية وبيانات الحساب</summary><p data-ar="يستخدم التطبيق Google عند تسجيل الدخول وملفات الارتباط للجلسة. يحفظ المتصفح اختيار اللغة والمظهر عند تغييرهما. للاستفسار عن بيانات حسابك تواصل مع الدعم من دون إرسال كلمة المرور أو رمز التحقق." data-en="The app uses Google for sign-in and cookies for your session. Your browser saves language and appearance choices when you change them. For account-data questions, contact support without sending your password or verification code.">يستخدم التطبيق Google عند تسجيل الدخول وملفات الارتباط للجلسة. يحفظ المتصفح اختيار اللغة والمظهر عند تغييرهما. للاستفسار عن بيانات حسابك تواصل مع الدعم من دون إرسال كلمة المرور أو رمز التحقق.</p></details>
         <details class="glass" id="subscriptions"><summary data-ar="التفعيل والاشتراكات" data-en="Activation and subscriptions">التفعيل والاشتراكات</summary><p data-ar="الشراء داخل التطبيق غير متاح في المعاينة. عند إتاحة الاشتراكات، تظهر المدة والسعر وحدود الوصول وشروط الاسترداد قبل الدفع. إذا تعطل كود، أرسل رقم الطلب إلى الدعم وخَلِّ الكود نفسه خاصًا." data-en="In-app purchasing is unavailable in this preview. When subscriptions open, duration, price, access limits and refund terms will be shown before payment. For a failed code, share the request reference with support and keep the code private.">الشراء داخل التطبيق غير متاح في المعاينة. عند إتاحة الاشتراكات، تظهر المدة والسعر وحدود الوصول وشروط الاسترداد قبل الدفع. إذا تعطل كود، أرسل رقم الطلب إلى الدعم وخَلِّ الكود نفسه خاصًا.</p></details>
-        <details class="glass" id="help"><summary data-ar="التواصل والمساعدة" data-en="Contact and help">التواصل والمساعدة</summary><p data-ar="إذا تواجه مشكلة بالتثبيت أو الدخول، اذكر نوع جهازك والمتصفح والرسالة الظاهرة." data-en="For installation or sign-in issues, include your device type, browser and the message you see.">إذا تواجه مشكلة بالتثبيت أو الدخول، اذكر نوع جهازك والمتصفح والرسالة الظاهرة.</p><div class="help-links"><a href="https://t.me/PharmosiaSupport" data-ar="دعم Pharmosia على Telegram" data-en="Pharmosia support on Telegram">دعم Pharmosia على Telegram</a><a href="https://www.youtube.com/@Pharmosia" data-ar="قناة Pharmosia على YouTube" data-en="Pharmosia on YouTube">قناة Pharmosia على YouTube</a></div></details>
+        <details class="glass" id="activation-help"><summary data-ar="ما الذي أتحقق منه قبل دفع رسوم المقرر؟" data-en="What should I check before paying?">ما الذي أتحقق منه قبل دفع رسوم المقرر؟</summary><p data-ar="عند فتح الاشتراكات، تحقّق من اسم الدكتور والمقرر والمرحلة ومدة الوصول وطريقة التواصل المنشورة في صفحة المقرر. احتفظ بإثبات الدفع، وأدخل الكود من حساب الطالب الذي ستدرس به." data-en="When enrollment opens, confirm the instructor, course, study year, access period and contact listed on the course page. Keep your payment receipt and redeem the code from the student account you will use.">عند فتح الاشتراكات، تحقّق من اسم الدكتور والمقرر والمرحلة ومدة الوصول وطريقة التواصل المنشورة في صفحة المقرر. احتفظ بإثبات الدفع، وأدخل الكود من حساب الطالب الذي ستدرس به.</p></details>
+        <details class="glass" id="instructor-guide"><summary data-ar="ما الذي أجهّزه لطلب نشر مقرر؟" data-en="What should I prepare for a course application?">ما الذي أجهّزه لطلب نشر مقرر؟</summary><p data-ar="جهّز اسم المقرر وتخصصه ومرحلته ووصفاً للمنهج ووسيلة تواصل وعينة شرح يمكنك مشاركتها للمراجعة. تأكد من حقك في نشر الفيديوهات والملفات، وأزل بيانات المرضى من الأمثلة التعليمية." data-en="Prepare the course title, specialty, study year, syllabus overview, a contact method and a sample lesson for review. Check that you have permission to publish your material and remove patient identifiers from teaching cases.">جهّز اسم المقرر وتخصصه ومرحلته ووصفاً للمنهج ووسيلة تواصل وعينة شرح يمكنك مشاركتها للمراجعة. تأكد من حقك في نشر الفيديوهات والملفات، وأزل بيانات المرضى من الأمثلة التعليمية.</p></details>
+        <details class="glass" id="code-help"><summary data-ar="ماذا أفعل إذا تعذّر تفعيل الكود؟" data-en="What if my code does not work?">ماذا أفعل إذا تعذّر تفعيل الكود؟</summary><p data-ar="تحقّق من الحساب واسم المقرر المكتوب في رسالة الدكتور. إذا استمر الخطأ، أرسل للدعم اسم المقرر ومرجع الدفع ونص الخطأ. احتفظ بالكود ورموز تسجيل الدخول بسرية." data-en="Check the account and the course named in the instructor’s message. If the issue persists, send support the course title, payment reference and error message. Keep activation and sign-in codes private.">تحقّق من الحساب واسم المقرر المكتوب في رسالة الدكتور. إذا استمر الخطأ، أرسل للدعم اسم المقرر ومرجع الدفع ونص الخطأ. احتفظ بالكود ورموز تسجيل الدخول بسرية.</p></details>
+        <details class="glass" id="help"><summary data-ar="التواصل والمساعدة" data-en="Contact and help">التواصل والمساعدة</summary><p data-ar="عند تعذّر التثبيت أو الدخول، أرسل للدعم نوع الجهاز واسم المتصفح ونص الرسالة الظاهرة. أخفِ بياناتك الشخصية من أي لقطة شاشة." data-en="For installation or sign-in issues, include your device, browser and the message shown. Hide personal details in screenshots.">عند تعذّر التثبيت أو الدخول، أرسل للدعم نوع الجهاز واسم المتصفح ونص الرسالة الظاهرة. أخفِ بياناتك الشخصية من أي لقطة شاشة.</p><div class="help-links"><a href="https://t.me/PharmosiaSupport" data-ar="دعم Pharmosia على Telegram" data-en="Pharmosia support on Telegram">دعم Pharmosia على Telegram</a><a href="https://www.youtube.com/@Pharmosia" data-ar="قناة Pharmosia على YouTube" data-en="Pharmosia on YouTube">قناة Pharmosia على YouTube</a></div></details>
       </div>
     </section>
   </main>
 
   <footer class="wrap foot">
     <strong>Pharmosia © 2026</strong>
+    <button type="button" id="device-defaults" hidden data-ar="استعادة إعدادات الجهاز" data-en="Use device settings">استعادة إعدادات الجهاز</button>
     <a href="#help" data-ar="الدعم" data-en="Support">الدعم</a>
     <a href="#privacy" data-ar="الخصوصية" data-en="Privacy">الخصوصية</a>
     <a href="#terms" data-ar="الشروط" data-en="Terms">الشروط</a>

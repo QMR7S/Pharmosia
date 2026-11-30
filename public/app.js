@@ -1,9 +1,8 @@
 const page = document.documentElement;
-const languageMenu = document.getElementById('language-menu');
-const appearanceMenu = document.getElementById('appearance-menu');
-const languageSelect = document.getElementById('language');
-const appearanceSelect = document.getElementById('appearance');
-const languageValue = document.getElementById('language-value');
+const languages = [...document.querySelectorAll('[data-language]')];
+const themeButton = document.getElementById('appearance');
+const restore = document.getElementById('device-defaults');
+const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const languageKey = 'pharmosia-site-language';
 const appearanceKey = 'pharmosia-site-appearance';
 const headings = {
@@ -44,7 +43,9 @@ function setLanguage(choice) {
   for (const element of document.querySelectorAll('[data-ar-label][data-en-label]')) {
     element.setAttribute('aria-label', language === 'ar' ? element.dataset.arLabel : element.dataset.enLabel);
   }
-  languageValue.textContent = language === 'ar' ? 'ع' : 'EN';
+  for (const button of languages) {
+    button.setAttribute('aria-pressed', String(button.dataset.language === language));
+  }
 }
 
 function setAppearance(choice) {
@@ -60,39 +61,43 @@ function setAppearance(choice) {
 for (const element of document.querySelectorAll('meta[name="theme-color"]')) {
   element.dataset.originalMedia = element.media;
 }
-languageSelect.value = preference(languageKey, ['ar', 'en']);
-appearanceSelect.value = preference(appearanceKey, ['light', 'dark']);
-setLanguage(languageSelect.value);
-setAppearance(appearanceSelect.value);
+let languageChoice = preference(languageKey, ['ar', 'en']);
+let themeChoice = preference(appearanceKey, ['light', 'dark']);
 
-languageSelect.addEventListener('change', () => {
-  savePreference(languageKey, languageSelect.value);
-  setLanguage(languageSelect.value);
-});
-appearanceSelect.addEventListener('change', () => {
-  savePreference(appearanceKey, appearanceSelect.value);
-  setAppearance(appearanceSelect.value);
-});
-window.addEventListener('languagechange', () => {
-  if (languageSelect.value === 'system') setLanguage('system');
-});
-
-for (const menu of [languageMenu, appearanceMenu]) {
-  menu.addEventListener('toggle', () => {
-    if (menu.open) (menu === languageMenu ? appearanceMenu : languageMenu).open = false;
-  });
-  menu.addEventListener('keydown', event => {
-    if (event.key === 'Escape') {
-      menu.open = false;
-      menu.querySelector('summary').focus();
-    }
+function refreshPreferences() {
+  setLanguage(languageChoice);
+  setAppearance(themeChoice);
+  const dark = themeChoice === 'system' ? systemTheme.matches : themeChoice === 'dark';
+  themeButton.classList.toggle('is-dark', dark);
+  const label = page.lang === 'ar'
+    ? (dark ? 'تفعيل المظهر الفاتح' : 'تفعيل المظهر الداكن')
+    : (dark ? 'Switch to light mode' : 'Switch to dark mode');
+  themeButton.setAttribute('aria-label', label);
+  themeButton.title = label;
+  restore.hidden = languageChoice === 'system' && themeChoice === 'system';
+}
+for (const button of languages) {
+  button.addEventListener('click', () => {
+    languageChoice = button.dataset.language;
+    savePreference(languageKey, languageChoice);
+    refreshPreferences();
   });
 }
-document.addEventListener('click', event => {
-  for (const menu of [languageMenu, appearanceMenu]) {
-    if (menu.open && !menu.contains(event.target)) menu.open = false;
-  }
+themeButton.addEventListener('click', () => {
+  themeChoice = themeButton.classList.contains('is-dark') ? 'light' : 'dark';
+  savePreference(appearanceKey, themeChoice);
+  refreshPreferences();
 });
+restore.addEventListener('click', () => {
+  languageChoice = themeChoice = 'system';
+  savePreference(languageKey, 'system');
+  savePreference(appearanceKey, 'system');
+  refreshPreferences();
+  languages.find(button => button.dataset.language === page.lang).focus();
+});
+systemTheme.addEventListener('change', refreshPreferences);
+window.addEventListener('languagechange', refreshPreferences);
+refreshPreferences();
 
 const previews = Array.from(document.querySelectorAll('[data-preview]'));
 for (const button of previews) {
