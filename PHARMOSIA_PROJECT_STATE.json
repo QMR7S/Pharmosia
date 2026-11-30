@@ -105,7 +105,10 @@
     "Verified previous isolated large-scanner fix run 46382566079 and real contract runs 46382566222, 46382646866 completed successfully; 16 MiB synthetic padded MP4 only.",
     "Added exact 512 MiB boundary CI candidate and max+1 denial, streamed test fixture; result pending.",
     "Added source-only preview-gated one-job scheduled dispatcher candidate and explicit false switches; new CI pending; no cron or binding provisioned.",
-    "Scheduler source candidate passed both dedicated tests and complete 67/67 Node CI run 46397595676; verified Cloudflare has no configured cron for either existing Worker, Preview and Production deployments unchanged."
+    "Scheduler source candidate passed both dedicated tests and complete 67/67 Node CI run 46397595676; verified Cloudflare has no configured cron for either existing Worker, Preview and Production deployments unchanged.",
+    "Separate immutable large scanner claims/results and watchdog after exact integrity; synthetic R2/SQLite lifecycle, strict malformed verdicts and timeout: 69/69 CI passed.",
+    "Private local Unix large scan adapter and actual socket/sha256 contract tests with mocked AV/codec; CI passed. Offline isolated 512 MiB boundary workflow now accessible through existing PR, pending.",
+    "Exact multipart routes and scan-aware account/owner status committed, all switches false; latest CI pending. No cloud changes."
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -118,14 +121,14 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46397595676,
+    "run_id": 46398792097,
     "status": "success",
-    "passed": 67,
+    "passed": 69,
     "failed": 0,
     "skipped": 0,
     "cancelled": 0,
-    "job_id": 141775460805,
-    "test_commit": "a2dc33537b0592994ddf6b6415db54323698cd96",
+    "job_id": 141779545255,
+    "test_commit": "57d4e3bc5f62f53fdf0b41e4100ef24990a68544",
     "includes_unrouted_candidates": false,
     "nested_python_passed": 3,
     "nested_python_skipped": 1,
@@ -226,7 +229,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Verify exact max boundary isolated CI (push workflow; connector PR-only listing does not expose run ID); trusted gateway/supervised deployment, async malware and codec consumer, safe abort/reconciliation; authenticated instructor metadata submission and owner MFA review with truthful rights declaration; independent security review; R2 pilot after budget approval; native assets, marketplace and design. Bot/Connect frozen, Pay deferred.",
+  "next_task": "Verify latest route CI 46399269659 and boundary CI 46398991844; trusted cloud-to-socket gateway and supervised recovery, safe abort/reconciliation, large-object promotion/release; authenticated owner/instructor workflows, rights and real R2 after budget approval; marketplace aggregate integration and design, native assets, final QA. Bot/Connect frozen, Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -820,7 +823,7 @@
     "response_max_bytes": 4096
   },
   "stream_multipart_candidate": {
-    "status": "source_only_owner_recovery_and_integrity_consumer_ci_passed_not_deployed",
+    "status": "source_only_async_scan_journal_and_consumer_ci_passed_routes_pending",
     "commit": "79b066175ce99d8e46ee5ecafaab45dd5574dd40",
     "run_id": 46364996641,
     "part_bytes": 8388608,
@@ -829,7 +832,7 @@
     "upload_route": false,
     "storage_provisioned": false,
     "full_object_verifier": true,
-    "async_scanner": false,
+    "async_scanner": true,
     "journal": {
       "commit": "c51214ed3649d6f1581a6d388170407048c50a7e",
       "run_id": 46371510147,
@@ -943,8 +946,10 @@
       "new_contract_run_status": "success",
       "latest_contract_run": 46382646866,
       "max_boundary_test_commit": "18edb7506d20bfca63fad0c672f1763e175b78dd",
-      "max_boundary_test_status": "committed_ci_not_verified",
-      "max_boundary_test_fixture": "synthetic padded short MP4; not full-duration or throughput benchmark"
+      "max_boundary_test_status": "in_progress",
+      "max_boundary_test_fixture": "synthetic padded short MP4; not full-duration or throughput benchmark",
+      "max_boundary_run": 46398991844,
+      "max_boundary_job": 141780235269
     },
     "scheduler": {
       "status": "source_only_candidate_ci_passed_not_deployed",
@@ -959,6 +964,39 @@
       "ci_run": 46397595676,
       "ci_job": 141775460805,
       "test_count": 2
+    },
+    "async_scan_candidate": {
+      "status": "source_only_mock_r2_binding_ci_passed_not_deployed",
+      "schema_commit": "8d297c2ec57a77ec01053fd16d8917ad29c5b9dc",
+      "consumer_commit": "763e1211847db07665e470a3ece421c00fad2f5d",
+      "integration_test_commit": "6f01e216af89d34622b43f7c9cca884bd57cbae6",
+      "negative_test_commit": "636c010f6e542821f8531bb494135f9ed4b666da",
+      "ci_run": 46398792097,
+      "ci_job": 141779545255,
+      "pinned_version": "pharmosia-large-scanner-v1",
+      "timeout_ms": 900000,
+      "global_serial_claim": true,
+      "automatic_retry": false,
+      "release": false,
+      "live": false
+    },
+    "large_scan_socket": {
+      "status": "source_only_socket_contract_ci_passed_mock_av_codec",
+      "adapter_commit": "eaaa163a0288df8b625e3dffc0eed1c4927977d5",
+      "tests_commit": "a5bdf380a419254cea4bb1288aad5bffd303362c",
+      "ci_run": 46398991890,
+      "docker_package_commit": "b6749555fb2182c39cbbdc467aedc2331b8fe357",
+      "gateway_live": false,
+      "external_supervisor_required": true
+    },
+    "routes_candidate": {
+      "status": "source_only_committed_ci_pending",
+      "route_commit": "407c28be09e684e0dc28ab2d1085826edd486729",
+      "status_view_commit": "58230aca68ef003b73cd8677fe96bb44c2d2239a",
+      "default_off_commit": "afa53e93e578201e17b4b783443507f661855373",
+      "test_commit": "aab14861c3f7c9d8c8fe53484016994a7ffde31a",
+      "ci_run": 46399269659,
+      "live": false
     }
   },
   "latest_live_recheck": {
