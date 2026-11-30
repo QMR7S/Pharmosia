@@ -1,5 +1,5 @@
 import {codes,activeLicense} from './codes.mjs';
-import {candidateHandler} from './candidate-routes.mjs';
+import {candidateHandler,isCandidatePath} from './candidate-routes.mjs';
 import {scheduledIntegrity} from './stream-multipart-scheduler.mjs';
 import {staffEnroll} from './staff.mjs';
 import {previewControlAsset} from './preview-control-assets.mjs';
@@ -87,6 +87,7 @@ export default {async scheduled(controller,env){await scheduledIntegrity(control
   }
   // Preview-only candidate dispatch, disabled unless both master and feature route flags are explicit.
   const candidate=candidateHandler(url.pathname,env);if(candidate)return await candidate(req,env,await principal(req,env.DB));
+  if(isCandidatePath(url.pathname))return json({error:'not_found'},404);
   if(url.pathname.startsWith('/api/codes/'))return await codes(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/staff/'))return await staffEnroll(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/admin-mfa/'))return await adminMfa(req,env,await principal(req,env.DB),json);
