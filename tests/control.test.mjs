@@ -969,3 +969,56 @@ print(json.dumps(out))
  f.run('query',"UPDATE instructor_licenses SET revoked_at=unixepoch() WHERE user_id='student'");
  assert.throws(()=>reserve('revoked','mp-l4'),/multipart_reservation_denied/);
  }finally{f.close()}});
+
+
+import {multipartUpload} from '../src/stream-multipart-upload.mjs';
+test('Unrouted multipart adapter: verified parts, private identifiers, completion and uncertain mutation never replayed',async()=>{const f=await fixture();try{
+ for(const name of ['stream-quarantine.sql','stream-multipart-journal.sql'])f.run('script',readFileSync(new URL('../database/candidates/'+name,import.meta.url),'utf8'));
+ f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner'),('admin','student')");
+ const tt='b'.repeat(43),ot='c'.repeat(43),th=await hash(tt),oh=await hash(ot),ah=await hash(token);
+ for(const [u,h] of [['student',th],['other',oh]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[h,u,now-1,now+3600]);
+ f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['adapter-mfa',ah,now,now+300]);
+ Object.assign(f.env,{AUTH_ENABLED:'true',PREVIEW_MODE:'true',PREVIEW_TEST_EMAIL:'tester@gmail.com',GOOGLE_CLIENT_ID:'synthetic',GOOGLE_CLIENT_SECRET:'synthetic',CODES_ENABLED:'true',ADMIN_MFA_ENABLED:'true',REGISTRATION_ENABLED:'false',OWNER_BOOTSTRAP_ENABLED:'false'});
+ async function workerCall(path,session,b){const r=await worker.fetch(new Request(origin+path,{method:'POST',headers:{Origin:origin,'CF-Connecting-IP':'192.0.2.1',Cookie:'__Host-pharmosia_session='+session,'Content-Type':'application/json'},body:JSON.stringify(b)}),f.env);return {status:r.status,data:await r.json()};}
+ assert.equal((await workerCall('/api/control/decision',token,{target_type:'instructor',target_id:'student',action:'approve',expected_revision:1,reason:'Synthetic adapter test'})).status,201);
+ const code=await workerCall('/api/control/codes/issue',token,{recipient_id:'student',duration_days:365,reason:'Synthetic adapter test'});assert.equal(code.status,201);assert.equal((await workerCall('/api/codes/redeem',tt,{code:code.data.code})).status,201);
+ f.run('script',`INSERT INTO disciplines(id,slug,name_ar,name_en) VALUES ('ad-d','ad-d','اختبار','Synthetic');
+ INSERT INTO academies(id,owner_id,slug,name) VALUES ('ad-a','student','ad-a','Synthetic');
+ INSERT INTO courses(id,academy_id,discipline_id,slug,title,description) VALUES ('ad-c','ad-a','ad-d','ad-c','Synthetic','Synthetic');
+ INSERT INTO sections(id,course_id,title,position) VALUES ('ad-s','ad-c','Synthetic',0);
+ INSERT INTO lessons(id,course_id,section_id,title,position,kind) VALUES ('ad-l1','ad-c','ad-s','Synthetic',0,'video'),('ad-l2','ad-c','ad-s','Synthetic',1,'video'),('ad-l3','ad-c','ad-s','Synthetic',2,'video'),('ad-l4','ad-c','ad-s','Synthetic',3,'video');`);
+ const big=new Uint8Array(8388608).fill(42),last=new Uint8Array([5]),all=new Uint8Array(big.length+1);all.set(big);all.set(last,big.length);
+ const sha=async data=>sha256Hex(await crypto.subtle.digest('SHA-256',data));
+ const manifest={bytes:all.length,sha256:await sha(all),parts:[{partNumber:1,bytes:big.length,sha256:await sha(big)},{partNumber:2,bytes:1,sha256:await sha(last)}]};
+ let creates=0,writes=0,completes=0,failCreate=false,failWrite=false,failComplete=false;
+ const map=new Map(),bucket={
+  async createMultipartUpload(key,opt){creates++;assert.equal(opt.httpMetadata.contentType,'video/mp4');const uploadId='provider-only-'+creates;map.set(key,uploadId);if(failCreate)throw Error('lost create result');return {key,uploadId};},
+  resumeMultipartUpload(key,uploadId){assert.equal(map.get(key),uploadId);return {async uploadPart(n,bytes){writes++;assert.ok(bytes instanceof Uint8Array);if(failWrite)throw Error('lost write result');return {partNumber:n,etag:'part-'+n};},async complete(parts){completes++;assert.deepEqual(parts,[{partNumber:1,etag:'part-1'},{partNumber:2,etag:'part-2'}]);if(failComplete)throw Error('lost completion result');return {key,size:all.length,etag:'complete-etag',httpMetadata:{contentType:'video/mp4'}};}};}
+ };
+ Object.assign(f.env,{STREAM_MULTIPART_ENABLED:'true',STREAM_RATE_LIMIT:{limit:async()=>({success:true})},VIDEO_QUARANTINE:bucket,VIDEO_PRIVATE:{}});
+ const teacher={id:'student',status:'active',roles:['instructor']},other={id:'other',status:'active',roles:['instructor']};
+ async function call(path,b,who=teacher,t=tt,reqOrigin=origin){const get=path.startsWith('status'),binary=b instanceof Uint8Array;const req=new Request(origin+'/api/studio/multipart/'+path,{method:get?'GET':'POST',headers:{Origin:reqOrigin,Cookie:'__Host-pharmosia_session='+t,...(binary?{'Content-Type':'application/octet-stream','Content-Length':String(b.length)}:b!==undefined?{'Content-Type':'application/json'}:{})},body:b===undefined?undefined:binary?b:JSON.stringify(b)});const r=await multipartUpload(req,f.env,who);return {status:r.status,data:await r.json()};}
+ const reserve=lesson=>call('reserve',{...manifest,lesson_id:lesson});
+ assert.equal((await call('reserve',{...manifest,lesson_id:'ad-l1'},other,ot)).status,401);assert.equal(creates,0);
+ assert.equal((await call('reserve',{...manifest,lesson_id:'ad-l1'},teacher,tt,'https://evil.test')).status,403);
+ f.env.STREAM_MULTIPART_ENABLED='false';assert.equal((await reserve('ad-l1')).status,503);f.env.STREAM_MULTIPART_ENABLED='true';
+ let r=await reserve('ad-l1');assert.equal(r.status,201);const id=r.data.id;assert.equal(creates,1);assert.ok(!JSON.stringify(r.data).includes('provider-only'));
+ assert.equal((await reserve('ad-l1')).status,409);assert.equal(creates,1);
+ assert.equal((await call('complete?id='+id)).status,409);assert.equal(completes,0);
+ assert.equal((await call('part?id='+id+'&part=1',new Uint8Array(big.length))).status,422);assert.equal(writes,0);
+ assert.equal((await call('part?id='+id+'&part=1',big)).status,201);assert.equal(writes,1);
+ assert.equal((await call('part?id='+id+'&part=1',big)).status,409);assert.equal(writes,1);
+ assert.equal((await call('part?id='+id+'&part=2',last)).status,201);assert.equal(writes,2);
+ r=await call('complete?id='+id);assert.equal(r.status,201);assert.equal(r.data.status,'quarantined_integrity_pending');
+ assert.equal((await call('complete?id='+id)).status,409);assert.equal(completes,1);
+ r=await call('status?id='+id);assert.equal(r.data.status,'quarantined_integrity_pending');assert.ok(!JSON.stringify(r.data).includes('provider-only'));assert.ok(!JSON.stringify(r.data).includes('sha256'));
+ failCreate=true;r=await reserve('ad-l2');assert.equal(r.status,503);const lostCreate=r.data.id;assert.equal((await call('status?id='+lostCreate)).data.status,'storage_creation_unconfirmed');assert.equal((await reserve('ad-l2')).status,409);assert.equal(creates,2);failCreate=false;
+ r=await reserve('ad-l3');assert.equal(r.status,201);const lostPart=r.data.id;failWrite=true;
+ assert.equal((await call('part?id='+lostPart+'&part=1',big)).status,503);assert.equal((await call('part?id='+lostPart+'&part=1',big)).status,409);assert.equal(writes,3);failWrite=false;
+ r=await reserve('ad-l4');assert.equal(r.status,201);const lostComplete=r.data.id;
+ assert.equal((await call('part?id='+lostComplete+'&part=1',big)).status,201);assert.equal((await call('part?id='+lostComplete+'&part=2',last)).status,201);
+ failComplete=true;assert.equal((await call('complete?id='+lostComplete)).status,503);assert.equal((await call('complete?id='+lostComplete)).status,409);assert.equal(completes,2);
+ assert.equal((await call('status?id='+lostComplete)).data.status,'completion_unconfirmed');
+ assert.equal(f.run('query','SELECT count(*) n FROM assets').results[0].n,0);
+ assert.equal(f.run('query','SELECT count(*) n FROM multipart_completion_receipts').results[0].n,1);
+ }finally{f.close()}});
