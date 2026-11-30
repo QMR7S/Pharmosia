@@ -4,7 +4,7 @@ const root = document.documentElement;
 const preferences = window.pharmosiaPreferences;
 const languageButton = document.querySelector('#language');
 const themeButton = document.querySelector('#appearance');
-const resetButton = document.querySelector('#device-defaults');
+const resetButtons = document.querySelectorAll('[data-device-defaults]');
 const themeColors = [...document.querySelectorAll('meta[name="theme-color"]')];
 const originalQueries = themeColors.map(meta => meta.media);
 const textNodes = [...document.querySelectorAll('[data-ar][data-en]')];
@@ -58,7 +58,7 @@ function renderPreferences() {
       ? originalQueries[index]
       : (originalQueries[index].includes(root.dataset.theme) ? 'all' : 'not all');
   });
-  resetButton.hidden = preferences.isAutomatic();
+  resetButtons.forEach(button => { button.hidden = preferences.isAutomatic(); });
   filterQuestions();
 }
 
@@ -78,12 +78,12 @@ function switchTheme() {
 }
 languageButton.addEventListener('click', switchLanguage);
 themeButton.addEventListener('click', switchTheme);
-resetButton.addEventListener('click', () => {
+resetButtons.forEach(button => button.addEventListener('click', () => {
   preferences.setLanguage('system');
   preferences.setTheme('system');
   renderPreferences();
-  languageButton.focus({ preventScroll: true });
-});
+  (menu.open ? menu.querySelector('[data-menu-close]') : languageButton).focus({ preventScroll: true });
+}));
 preferences.media.addEventListener('change', renderPreferences);
 window.addEventListener('languagechange', renderPreferences);
 
@@ -135,7 +135,7 @@ function closeMenu(destination) {
       else history.replaceState(rest, '', destination);
       focusDestination(fragment());
     } else {
-      (desktop.matches ? bar.querySelector('.brand') : menuButton).focus({ preventScroll: true });
+      menuButton.focus({ preventScroll: true });
       if (history.state?.prismMenu) history.back();
     }
   };
@@ -145,10 +145,19 @@ function closeMenu(destination) {
   else finish();
 }
 menuButton.addEventListener('click', () => {
-  if (menu.open || desktop.matches) return;
+  if (menu.open) return;
   if (!history.state?.prismMenu) history.pushState({ ...history.state, prismMenu: true }, '');
+  menu.toggleAttribute('data-rail', desktop.matches && compactRail);
+  railButton.setAttribute('aria-pressed', String(compactRail));
   menu.showModal();
   menuButton.setAttribute('aria-expanded', 'true');
+});
+let compactRail = false;
+const railButton = menu.querySelector('[data-menu-rail]');
+railButton.addEventListener('click', () => {
+  compactRail = !compactRail;
+  menu.toggleAttribute('data-rail', compactRail);
+  railButton.setAttribute('aria-pressed', String(compactRail));
 });
 menu.querySelector('[data-menu-close]').addEventListener('click', () => closeMenu());
 menu.addEventListener('cancel', event => {
@@ -165,7 +174,7 @@ menu.addEventListener('click', event => {
 });
 menu.addEventListener('keydown', event => {
   if (event.key !== 'Tab') return;
-  const controls = [...menu.querySelectorAll('a[href], button:not([disabled])')];
+  const controls = [...menu.querySelectorAll('a[href], button:not([disabled])')].filter(item => item.getClientRects().length);
   const edge = event.shiftKey ? controls.at(0) : controls.at(-1);
   if (document.activeElement !== edge) return;
   event.preventDefault();
@@ -178,7 +187,7 @@ menu.querySelectorAll('a').forEach(link => link.addEventListener('click', event 
     closeMenu(link.hash);
   }
 }));
-desktop.addEventListener('change', event => { if (event.matches) closeMenu(); });
+desktop.addEventListener('change', event => { menu.toggleAttribute('data-rail', event.matches && compactRail); });
 reducedMotion.addEventListener('change', event => { if (event.matches) menuExit?.(); });
 
 function setupTabs(container) {
@@ -187,9 +196,7 @@ function setupTabs(container) {
   const panel = tab => document.getElementById(tab.getAttribute('aria-controls'));
   const indicator = container.querySelector('[data-tab-index]');
   const stepButtons = [...container.querySelectorAll('[data-tab-step]')];
-  const journey = container.hasAttribute('data-journey');
   let selected = 0;
-  let journeyStep = 0;
 
   function markTabOverflow() {
     const bounds = tablist.getBoundingClientRect();
@@ -202,22 +209,6 @@ function setupTabs(container) {
     const offset = Math.min(tabBounds.left - bounds.left - 5, 0) + Math.max(tabBounds.right - bounds.right + 5, 0);
     if (offset) tablist.scrollBy({ left: offset, behavior: 'instant' });
     markTabOverflow();
-  }
-  function showJourneyStep() {
-    if (!journey) return;
-    const steps = [...panel(tabs[selected]).querySelectorAll('[data-journey-step]')];
-    steps.forEach((step, index) => {
-      step.hidden = index !== journeyStep;
-      step.setAttribute('value', index + 1);
-    });
-    container.querySelector('[data-journey-count]').value = `${journeyStep + 1} / ${steps.length}`;
-    const previous = container.querySelector('[data-journey-prev]');
-    const next = container.querySelector('[data-journey-next]');
-    const focus = document.activeElement;
-    previous.disabled = journeyStep === 0;
-    next.disabled = journeyStep === steps.length - 1;
-    if (focus === previous && previous.disabled) next.focus({ preventScroll: true });
-    if (focus === next && next.disabled) previous.focus({ preventScroll: true });
   }
   function select(index, focus = false) {
     selected = Math.min(tabs.length - 1, Math.max(0, index));
@@ -239,8 +230,6 @@ function setupTabs(container) {
     if (stepButtons.includes(focused) && focused.disabled) {
       stepButtons.find(button => !button.disabled).focus({ preventScroll: true });
     }
-    journeyStep = 0;
-    showJourneyStep();
   }
   document.addEventListener('prism-language', exposeTab);
   tablist.addEventListener('scroll', markTabOverflow, { passive: true });
@@ -256,12 +245,6 @@ function setupTabs(container) {
     event.preventDefault();
     select(offsets[event.key], true);
   });
-  if (journey) {
-    container.querySelector('.journey-actions').hidden = false;
-    container.querySelector('[data-journey-prev]').addEventListener('click', () => { journeyStep--; showJourneyStep(); });
-    container.querySelector('[data-journey-next]').addEventListener('click', () => { journeyStep++; showJourneyStep(); });
-    container.querySelector('[data-journey-reset]').addEventListener('click', () => { journeyStep = 0; showJourneyStep(); });
-  }
   select(0);
   if (!container.hasAttribute('data-swipe')) return;
   let start;
@@ -324,7 +307,7 @@ if (showcase) {
   });
 }
 
-const navLinks = [...document.querySelectorAll('.nav a, .menu-links a')].filter(link => link.hash);
+const navLinks = [...document.querySelectorAll('.nav a, .menu-links a, .foot-links a')].filter(link => link.hash);
 const navIds = new Set(navLinks.map(link => link.hash.slice(1)));
 const navigationSections = [...document.querySelectorAll('main section[id]')].filter(section => navIds.has(section.id));
 function activeNav(id) {
@@ -355,6 +338,85 @@ function fragment() {
   if (section) activeNav(section.id);
   return target;
 }
+function setupAnchoredPanel(trigger, panel, onClose) {
+  const component = trigger.parentElement;
+  const hasPopover = typeof panel.showPopover === 'function';
+  const insideHeader = header.contains(component);
+  let open = false;
+  let frame = 0;
+
+  if (hasPopover) panel.setAttribute('popover', 'manual');
+  function place() {
+    frame = 0;
+    const rect = trigger.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const viewTop = viewport?.offsetTop ?? 0;
+    const viewBottom = viewTop + (viewport?.height ?? innerHeight);
+    const dialogHeader = component.closest('dialog')?.querySelector('header');
+    const headerBottom = dialogHeader?.getBoundingClientRect().bottom
+      ?? (shortWindow.matches ? 0 : header.getBoundingClientRect().bottom);
+    const topEdge = Math.max(viewTop + 8, headerBottom + 6);
+    const bottomEdge = viewBottom - 8;
+    const gap = 6;
+    if ((!insideHeader && rect.bottom <= topEdge) || rect.top >= bottomEdge) return close(false);
+    const belowStart = Math.max(topEdge, rect.bottom + gap);
+    const above = Math.max(0, rect.top - topEdge - gap);
+    const below = Math.max(0, bottomEdge - belowStart);
+    const required = Math.min(320, panel.scrollHeight + 2);
+    const flip = below < required && above > below;
+    const available = flip ? above : below;
+    if (available < 44) return close(false);
+    panel.style.setProperty('--anchor-space', Math.min(available, 320) + 'px');
+    component.dataset.placement = flip ? 'above' : 'below';
+    if (hasPopover) {
+      panel.style.setProperty('--anchor-x', rect.left + 'px');
+      panel.style.setProperty('--anchor-width', rect.width + 'px');
+      const height = panel.getBoundingClientRect().height;
+      panel.style.setProperty('--anchor-y', (flip ? rect.top - gap - height : belowStart) + 'px');
+    }
+  }
+
+  function schedule() {
+    if (open && !frame) frame = requestAnimationFrame(place);
+  }
+  function close(restoreFocus) {
+    if (!open) return;
+    open = false;
+    if (hasPopover) panel.hidePopover();
+    panel.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    onClose?.();
+    if (restoreFocus) trigger.focus({ preventScroll: true });
+  }
+  function show() {
+    open = true;
+    panel.hidden = false;
+    if (hasPopover) panel.showPopover();
+    trigger.setAttribute('aria-expanded', 'true');
+    place();
+    return open;
+  }
+  component.addEventListener('keydown', event => {
+    if (!open || event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    close(true);
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!component.contains(event.target)) close(false);
+  });
+  component.addEventListener('focusout', event => {
+    if (event.relatedTarget && !component.contains(event.relatedTarget)) close(false);
+  });
+  window.addEventListener('scroll', schedule, { capture: true, passive: true });
+  window.addEventListener('resize', schedule);
+  window.visualViewport?.addEventListener('resize', schedule);
+  window.visualViewport?.addEventListener('scroll', schedule);
+  document.addEventListener('prism-language', schedule);
+  document.addEventListener('close', () => close(false), true);
+  return { show, close, isOpen: () => open };
+}
+
 function setupPicker(picker) {
   const select = picker.querySelector('select');
   const trigger = picker.querySelector('.picker-trigger');
@@ -366,29 +428,17 @@ function setupPicker(picker) {
     if (!current) return;
     for (const button of buttons) button.setAttribute('aria-selected', String(button === current));
     value.replaceChildren(...[...current.querySelector('.option-label').children].map(node => node.cloneNode(true)));
-    trigger.querySelector('.picker-icon').replaceChildren(current.firstElementChild.cloneNode(true));
+    const icon = current.querySelector('svg:not(.option-check)');
+    if (icon) trigger.querySelector('.picker-icon').replaceChildren(icon.cloneNode(true));
   }
-  function close(restoreFocus) {
-    choices.hidden = true;
-    trigger.setAttribute('aria-expanded', 'false');
-    if (restoreFocus) trigger.focus({ preventScroll: true });
-  }
-  function open(focusIndex) {
-    const rect = trigger.getBoundingClientRect();
-    const below = innerHeight - rect.bottom - 12;
-    const above = rect.top - 12;
-    const flip = below < 240 && above > below;
-    picker.dataset.placement = flip ? 'above' : 'below';
-    choices.style.maxHeight = Math.max(64, Math.min(flip ? above : below, 306)) + 'px';
-    choices.hidden = false;
-    trigger.setAttribute('aria-expanded', 'true');
-    buttons[focusIndex].focus({ preventScroll: true });
-    buttons[focusIndex].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-  }
+  const anchored = setupAnchoredPanel(trigger, choices);
   function toggle() {
-    if (!choices.hidden) return close(true);
-    const current = buttons.findIndex(button => button.dataset.value === select.value);
-    open(Math.max(0, current));
+    if (anchored.isOpen()) return anchored.close(true);
+    const current = buttons.find(button => button.dataset.value === select.value) ?? buttons[0];
+    if (anchored.show()) {
+      current.focus({ preventScroll: true });
+      choices.scrollTop = current.offsetTop - choices.clientHeight / 2 + current.offsetHeight / 2;
+    }
   }
   trigger.addEventListener('click', toggle);
   trigger.addEventListener('keydown', event => {
@@ -399,11 +449,8 @@ function setupPicker(picker) {
   choices.addEventListener('keydown', event => {
     const index = buttons.indexOf(document.activeElement);
     const next = { ArrowDown: (index + 1) % buttons.length, ArrowUp: (index + buttons.length - 1) % buttons.length, Home: 0, End: buttons.length - 1 };
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      close(true);
-    } else if (event.key === 'Tab') {
-      close(true);
+    if (event.key === 'Tab') {
+      anchored.close(true);
     } else if (Object.hasOwn(next, event.key)) {
       event.preventDefault();
       buttons[next[event.key]].focus();
@@ -413,16 +460,9 @@ function setupPicker(picker) {
     button.addEventListener('click', () => {
       select.value = button.dataset.value;
       select.dispatchEvent(new Event('change', { bubbles: true }));
-      close(true);
+      anchored.close(true);
     });
   }
-  document.addEventListener('pointerdown', event => {
-    if (!choices.hidden && !picker.contains(event.target)) close(false);
-  });
-  picker.addEventListener('focusout', event => {
-    if (!choices.hidden && event.relatedTarget && !picker.contains(event.relatedTarget)) close(false);
-  });
-  window.addEventListener('resize', () => { if (!choices.hidden) close(true); });
   select.addEventListener('change', sync);
   picker.querySelector('label').htmlFor = trigger.id;
   select.hidden = true;
@@ -469,12 +509,71 @@ faqTopic?.addEventListener('change', filterQuestions);
 document.querySelector('#copyright-year').textContent = new Date().getFullYear();
 renderPreferences();
 document.querySelectorAll('[data-picker]').forEach(setupPicker);
-const footerBreakpoint = matchMedia('(min-width: 768px)');
-function setFooterDefaults() {
-  document.querySelectorAll('.foot-links details').forEach(group => { group.open = footerBreakpoint.matches; });
+document.querySelectorAll('[data-link-picker]').forEach(picker => {
+  const trigger = picker.querySelector('button');
+  const panel = picker.querySelector('.link-options');
+  const anchored = setupAnchoredPanel(trigger, panel);
+  picker.querySelector('[data-link-fallback]').hidden = true;
+  panel.hidden = true;
+  trigger.hidden = false;
+  trigger.addEventListener('click', () => {
+    if (anchored.isOpen()) anchored.close(true);
+    else if (anchored.show()) panel.querySelector('a').focus({ preventScroll: true });
+  });
+  panel.addEventListener('click', event => {
+    if (event.target.closest('a')) anchored.close(true);
+  });
+  panel.addEventListener('keydown', event => {
+    const links = [...panel.querySelectorAll('a')];
+    const index = links.indexOf(document.activeElement);
+    const next = { ArrowDown: (index + 1) % links.length, ArrowUp: (index + links.length - 1) % links.length, Home: 0, End: links.length - 1 };
+    if (!Object.hasOwn(next, event.key)) return;
+    event.preventDefault();
+    links[next[event.key]].focus();
+  });
+});
+
+const journey = document.querySelector('[data-journey]');
+if (journey) {
+  const role = journey.querySelector('#journey-role');
+  const step = journey.querySelector('#journey-step');
+  const progress = new Map([...role.options].map(option => [option.value, 1]));
+  const panels = journey.querySelectorAll('[data-journey-role]');
+  const nodes = [...journey.querySelectorAll('[data-journey-node]')];
+  const previous = journey.querySelector('[data-journey-prev]');
+  const next = journey.querySelector('[data-journey-next]');
+  function renderJourney() {
+    const current = progress.get(role.value);
+    for (const panel of panels) {
+      panel.hidden = panel.dataset.journeyRole !== role.value;
+      panel.querySelectorAll('[data-journey-step]').forEach(item => { item.hidden = item.value !== current; });
+    }
+    nodes.forEach((node, index) => {
+      if (index + 1 === current) node.setAttribute('aria-current', 'step');
+      else node.removeAttribute('aria-current');
+    });
+    journey.querySelector('[data-journey-count]').value = `${current} / ${nodes.length}`;
+    previous.disabled = current === 1;
+    next.disabled = current === nodes.length;
+    if (document.activeElement === previous && previous.disabled) next.focus({ preventScroll: true });
+    if (document.activeElement === next && next.disabled) previous.focus({ preventScroll: true });
+  }
+  function goTo(index) {
+    step.value = String(Math.max(1, Math.min(nodes.length, index)));
+    step.dispatchEvent(new Event('change'));
+  }
+  step.addEventListener('change', () => {
+    progress.set(role.value, Number(step.value));
+    renderJourney();
+  });
+  role.addEventListener('change', () => goTo(progress.get(role.value)));
+  previous.addEventListener('click', () => goTo(Number(step.value) - 1));
+  next.addEventListener('click', () => goTo(Number(step.value) + 1));
+  journey.querySelector('[data-journey-reset]').addEventListener('click', () => goTo(1));
+  nodes.forEach(node => node.addEventListener('click', () => goTo(Number(node.dataset.journeyNode))));
+  journey.querySelectorAll('.journey-selectors, .journey-track, .journey-actions').forEach(item => { item.hidden = false; });
+  renderJourney();
 }
-footerBreakpoint.addEventListener('change', setFooterDefaults);
-setFooterDefaults();
 
 document.querySelectorAll('[data-share-controls]').forEach(controls => {
   controls.hidden = false;
@@ -547,6 +646,15 @@ if (guide) {
 }
 
 const readiness = document.querySelector('#quick-instructor');
+const activationRole = document.querySelector('#activation-role');
+if (activationRole) {
+  const instructions = document.querySelectorAll('[data-activation-role]');
+  function showActivationRole() {
+    instructions.forEach(item => { item.hidden = item.dataset.activationRole !== activationRole.value; });
+  }
+  activationRole.addEventListener('change', showActivationRole);
+  showActivationRole();
+}
 if (readiness) {
   const checks = [...readiness.querySelectorAll('[data-ready]')];
   const progress = readiness.querySelector('progress');
@@ -567,3 +675,42 @@ if (readiness) {
 }
 fragment();
 initInstall();
+
+const installDialog = document.querySelector('#install-dialog');
+if (installDialog && typeof installDialog.showModal === 'function') {
+  const content = document.querySelector('[data-install-content]');
+  const home = content.parentElement;
+  const closeButton = installDialog.querySelector('[data-guide-close]');
+  let opener;
+  function closeInstall() {
+    if (!installDialog.open) return;
+    installDialog.close();
+    home.append(content);
+    opener?.focus({ preventScroll: true });
+    if (history.state?.prismInstall) history.back();
+  }
+  for (const link of document.querySelectorAll('[data-install-guide]')) {
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      opener = link;
+      history.pushState({ ...history.state, prismInstall: true }, '');
+      installDialog.querySelector('[data-install-dialog-body]').append(content);
+      installDialog.showModal();
+      closeButton.focus({ preventScroll: true });
+    });
+  }
+  closeButton.addEventListener('click', closeInstall);
+  installDialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    closeInstall();
+  });
+  installDialog.addEventListener('click', event => {
+    if (event.target !== installDialog) return;
+    const bounds = installDialog.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closeInstall();
+  });
+  window.addEventListener('popstate', () => {
+    if (!history.state?.prismInstall) closeInstall();
+  });
+}

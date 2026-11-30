@@ -92,11 +92,20 @@ app = link('/app/','افتح التطبيق','Open app','btn secondary','enter')
 def nav_group(ar,en,links):
     return '<div class="menu-group">'+t('p',ar,en)+''.join(link(*item[:3],glyph=item[3]) for item in links)+'</div>'
 
-def footer_group(ar, en, links):
-    return '<details class="menu-group" open>'+t('summary',ar,en)+''.join(
-        link(*item[:3],glyph=item[3]) for item in links
-    )+'</details>'
+def link_dropdown(ident, ar, en, glyph, links):
+    return f'''<div class="link-picker" data-link-picker>
+      <button type="button" id="{ident}-trigger" class="control picker-trigger" aria-expanded="false" aria-controls="{ident}-links" hidden>{svg(glyph)}{t('span',ar,en)}{svg('chevron','picker-chevron')}</button>
+      {t("strong",ar,en,"data-link-fallback")}
+      <div id="{ident}-links" class="link-options">
+        {''.join(link(*item[:3],glyph=item[3]) for item in links)}
+      </div>
+    </div>'''
 
+desktop_nav = (
+    link_dropdown('nav-explore','استكشف الموقع','Explore website','compass',explore_links)
+    +link_dropdown('nav-journeys','مسارات التعلّم','Learning journeys','route',user_links)
+    +link_dropdown('nav-resources','المساعدة والتثبيت','Help and installation','help',resource_links)
+)
 menu_groups = (
     nav_group('استكشف','Explore',[('/','الرئيسية','Home','home')]+explore_links)
     +nav_group('المستخدمون','For users',user_links)
@@ -108,7 +117,7 @@ header = f'''
   <header class="top wrap">
     <div class="bar glass">
       {brand}
-      <nav class="nav" {label("التنقل الرئيسي","Primary navigation")}>{navlinks}</nav>
+      <nav class="nav" {label("التنقل الرئيسي","Primary navigation")}>{desktop_nav}</nav>
       <div class="preferences">
         {button("EN","ع","id=language class=control")}
         <button id="appearance" class="control" type="button" aria-label="تبديل المظهر">
@@ -120,16 +129,20 @@ header = f'''
     </div>
   </header>
   <dialog id="mobile-menu" class="menu glass" {label("التنقل الرئيسي","Primary navigation")}>
-    <div class="menu-top">{t("strong","التنقل","Navigation")}{button("إغلاق","Close",'class="control" data-menu-close autofocus', "close")}</div>
+    <div class="menu-top">{brand}{button("إغلاق","Close",'class="control" data-menu-close autofocus', "close")}</div>
     <nav class="menu-links" {label("أقسام الموقع","Website sections")}>{menu_groups}</nav>
-    <div class="menu-action">{app}</div>
+    <div class="menu-action">{app}
+      {button("اختصر القائمة","Compact navigation",'class="btn secondary" data-menu-rail aria-pressed="false"',"menu")}
+      {button("استعادة إعدادات الجهاز","Use device settings",'class="btn secondary" data-device-defaults hidden',"route")}
+    </div>
   </dialog>
   <noscript><nav class="wrap fallback-nav" {label("التنقل","Navigation")}>{navlinks}{app}</nav></noscript>'''
 official = json.loads((Path(__file__).parents[1] / 'config/pharmosia-official-links.json').read_text())
+# Brand paths from Simple Icons 15.22.0 (CC0-1.0; brand marks retain their trademark terms).
 platform_icons = {
-    'telegram': '<path d="M20.8 4.9 3.1 11.7c-1.2.5-1.2 1.2-.2 1.5l4.5 1.4 1.7 5.2c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.2-2.1 4.6 3.4c.8.4 1.4.2 1.6-.8l3-14.4c.3-1.2-.5-1.7-1.5-1.4ZM9.2 14.3l10-6.3c.5-.3.9-.1.5.3l-8.3 7.5-.3 3-1.9-4.5Z" fill="currentColor" stroke="none"/>',
-    'instagram': '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01" stroke-width="2.8"/>',
-    'youtube': '<path d="M3.7 6.2C5.2 5 18.8 5 20.3 6.2c1.4 1.2 1.4 10.4 0 11.6C18.8 19 5.2 19 3.7 17.8c-1.4-1.2-1.4-10.4 0-11.6Z"/><path d="m10 9 5 3-5 3Z" fill="currentColor" stroke="none"/>',
+    'telegram': '<path fill="currentColor" stroke="none" d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>',
+    'instagram': '<path fill="currentColor" stroke="none" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/>',
+    'youtube': '<path fill="currentColor" stroke="none" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>',
 }
 def share_controls(url, share_title):
     return f'''<div class="share-controls" data-share-controls data-share-title="{escape(share_title, quote=True)}" hidden>
@@ -176,22 +189,24 @@ official_routes=[
 ]
 legal_links = [('/'+key+'/',ar,en,'file') for key,ar,en in official_routes if key in ('privacy','terms','subscriptions','instructor-policy','content-policy')]
 footer_groups = (
-    footer_group('المنصة','Platform',explore_links[:2]+user_links+resource_links[:1])
-    +footer_group('المساعدة والدعم','Help & support',[
-        ('/help/','مركز المساعدة','Help center','help','دعم faq support'),
-        ('/help/#code-help','مساعدة التفعيل','Activation help','ticket-check'),
-        ('/accessibility/','إمكانية الوصول','Accessibility','user'),
-        ('/contact/','التواصل','Contact','chat'),
-        ('/#community','حساباتنا الرسمية','Official community','chat'),
-    ])
-    +footer_group('السياسات','Legal',legal_links)
+    link_dropdown('footer-directory','دليل الموقع','Website directory','menu',
+        [('/','الرئيسية','Home','home')]+explore_links+user_links+[
+            ('/#quick-activation','إرشادات التفعيل','Activation guide','ticket-check'),
+            ('/install/','تثبيت التطبيق','Install app','download'),
+            ('/#community','حساباتنا الرسمية','Official community','chat'),
+            ('/help/','المساعدة','Help','help'),
+            ('/contact/','التواصل','Contact','chat'),
+            ('/accessibility/','إمكانية الوصول','Accessibility','user'),
+        ])
+    +link_dropdown('footer-policy','السياسات','Policies','shield',legal_links)
 )
+
 footer = f'''
   <footer class="wrap foot" id="public-pages">
     <div class="foot-top"><div class="foot-brand">{brand}{t("p","منصة للتعليم الجامعي.","A platform for university learning.")}{link("/about/","عن فارموسيا","About Pharmosia","text-link","arrow")}</div>
       <nav class="foot-links" {label("صفحات فارموسيا","Pharmosia pages")}>{footer_groups}</nav>
     </div>
-    <div class="foot-base"><span>© <time id="copyright-year">2026</time> Pharmosia | فارموسيا</span>{button("استعادة إعدادات الجهاز","Use device settings","id=device-defaults hidden","route")}</div>
+    <div class="foot-base"><span>© <time id="copyright-year">2026</time> Pharmosia | فارموسيا</span>{button("استعادة إعدادات الجهاز","Use device settings","id=device-defaults data-device-defaults hidden","route")}</div>
   </footer>'''
 def layout(content, page_title=title, desc=description):
     ar,en=page_title
@@ -205,8 +220,8 @@ def layout(content, page_title=title, desc=description):
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F7FC">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#080E1D">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8FCFB">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#061319">
   <meta name="robots" content="noindex, nofollow">
   {localized_meta("name", "description", desc)}
   <meta property="og:type" content="website">
@@ -233,6 +248,7 @@ def layout(content, page_title=title, desc=description):
   <main id="main"{' tabindex="-1"'}>
     {content}
   </main>
+  {install_dialog if 'data-install-guide' in content else ''}
   {footer}
 </body>
 </html>
@@ -310,7 +326,7 @@ hero=f'''
       {t("p","منصة تجمع الطلاب والأساتذة والمحتوى الجامعي ضمن تجربة تعليمية واحدة، صُممت لتواكب طموحك.","A connected learning experience that brings students, instructors and university education together.","class=intro")}
     </div>
     <div class="hero-actions">
-      <div class="actions">{link("/app/","افتح التطبيق","Open app","btn primary","enter")}{link("#explore","استكشف المنصة","Explore the platform","btn secondary","compass")}</div>
+      <div class="actions">{link("/app/","افتح التطبيق","Open app","btn primary","enter")}{link("/install/","ثبّت التطبيق","Install app","btn secondary","download",'data-install data-install-guide')}{link("#explore","استكشف المنصة","Explore the platform","text-link","compass")}</div>
       <div class="availability">{svg("lock")}<div>{t("strong","التسجيل العام مغلق","Public registration closed")}{t("p","الدخول للحسابات المعتمدة.","Access for approved accounts.")}</div>{link("/help/#account-help","التفاصيل","Details","text-link","help")}</div>
     </div>
     <figure class="hero-art">
@@ -401,22 +417,40 @@ journeys = [
         ('جهّز المقرر للمراجعة والنشر','Prepare the course for review and publication','بعد النشر، أدر المحتوى ووصول الطلاب من مساحة الأستاذ.','After publication, manage content and student access in your workspace.','/instructor-policy/','book'),
     ]),
 ]
-journey = f'<section class="wrap section" id="how" aria-labelledby="how-title">{group("how-title","كيف تبدأ؟","How do you get started?")}<div class="journey glass" data-tabs data-journey><div class="preview-controls" role="tablist" {label("مسارات الاستخدام","User journeys")}>'
-for n,(i,a,e,steps) in enumerate(journeys):
-    journey += button(a,e,f'id="journey-{i}" role="tab" aria-controls="journey-panel-{i}" aria-selected="{str(not n).lower()}" tabindex="{0 if not n else -1}"')
-journey += '</div>'
-for n,(i,a,e,steps) in enumerate(journeys):
-    journey += f'<div id="journey-panel-{i}" role="tabpanel" tabindex="0" aria-labelledby="journey-{i}"'+(' hidden' if n else '')+'>'
-    journey += '<ol class="steps">'+''.join(
-        f'<li data-journey-step>{svg(glyph)}<div>{t("h3",ar,en)}{t("p",desc_ar,desc_en)}{link(href,"افتح الإرشادات","Open guidance","text-link","arrow")}</div></li>'
-        for ar,en,desc_ar,desc_en,href,glyph in steps
-    )+'</ol></div>'
-journey += '<div class="journey-actions actions" hidden>'
-journey += button("السابق","Previous",'class="btn secondary" data-journey-prev',"arrow")
-journey += '<output data-journey-count aria-live="polite">1 / 5</output>'
-journey += button("التالي","Next",'class="btn secondary" data-journey-next',"arrow")
-journey += button("ابدأ من جديد","Start over",'class="btn secondary" data-journey-reset',"route")
-journey += '</div></div></section>'
+def journey_markup():
+    controls = dropdown('journey-role','المسار','Journey',[
+        ('student','رحلة الطالب','Student journey','graduate'),
+        ('teacher','رحلة الأستاذ','Instructor journey','studio'),
+    ],'student')
+    selectors = dropdown('journey-step','الخطوة','Step',[
+        (str(step), f'{step} / 5', f'{step} / 5', 'route') for step in range(1,6)
+    ],'1', show_choice_icon=False)
+    nodes = ''.join(
+        f'<li><button type="button" class="control" {label(f"الخطوة {step}",f"Step {step}")} data-journey-node="{step}">{step}</button></li>'
+        for step in range(1,6))
+    panels = ''
+    for key, ar, en, steps in journeys:
+        panels += f'<div id="journey-panel-{key}" data-journey-role="{key}"><ol class="steps">'
+        panels += ''.join(
+            f'<li value="{number}" data-journey-step>{svg(glyph)}<div>{t("h3",ar,en)}{t("p",desc_ar,desc_en)}{link(href,"افتح الإرشادات","Open guidance","text-link","arrow")}</div></li>'
+            for number,(ar,en,desc_ar,desc_en,href,glyph) in enumerate(steps, 1)
+        )
+        panels += '</ol></div>'
+    return f'''<section class="wrap section" id="how" aria-labelledby="how-title">
+      {group("how-title","كيف تبدأ؟","How do you get started?")}
+      <div class="journey glass" data-journey>
+        <div class="journey-selectors" hidden>{controls}{selectors}</div>
+        <ol class="journey-track" hidden {label("خطوات الرحلة","Journey steps")}>{nodes}</ol>
+        <div aria-live="polite">{panels}</div>
+        <div class="journey-actions actions" hidden>
+          {button("السابق","Previous",'class="btn secondary" data-journey-prev',"arrow")}
+          <output data-journey-count hidden>1 / 5</output>
+          {button("التالي","Next",'class="btn primary" data-journey-next',"arrow")}
+          {button("ابدأ من جديد","Start over",'class="text-link" data-journey-reset',"route")}
+        </div>
+      </div>
+    </section>'''
+
 trust=f'''
   <section class="wrap section" id="trust" aria-labelledby="trust-title">
     {group("trust-title","وصول واضح إلى حسابك ومحتواك","Clear access to your account and content")}
@@ -435,9 +469,9 @@ device_steps = {
     'desktop': [('افتح الموقع في متصفح جهازك.','Open the site in your desktop browser.'),('ابحث عن تثبيت التطبيق أو إضافة إلى Dock في Safari عند توفره.','Look for Install app or Add to Dock in Safari, where available.')],
     'telegram': [('اختر فتح في المتصفح من قائمة Telegram.','Choose Open in browser from the Telegram menu.'),('اتبع خطوات المتصفح الخاص بجهازك.','Follow the instructions for your device browser.')],
 }
-def dropdown(ident, ar, en, items, selected):
+def dropdown(ident, ar, en, items, selected, show_choice_icon=True):
     options = ''.join(f'<option value="{i}" data-ar="{escape(a,quote=True)}" data-en="{escape(e,quote=True)}"'+(' selected' if i==selected else '')+f'>{escape(a)}</option>' for i,a,e,_ in items)
-    choices = ''.join(f'<button type="button" role="option" tabindex="-1" data-value="{i}" aria-selected="{str(i==selected).lower()}">{svg(symbol)}{t("span",a,e,"class=option-label")}{svg("check","option-check")}</button>' for i,a,e,symbol in items)
+    choices = ''.join(f'<button type="button" role="option" tabindex="-1" data-value="{i}" aria-selected="{str(i==selected).lower()}">{svg(symbol) if show_choice_icon else ""}{t("span",a,e,"class=option-label")}{svg("check","option-check")}</button>' for i,a,e,symbol in items)
     origin = next(x for x in items if x[0]==selected)
     return f'''<div class="picker" data-picker>
       {t("label",ar,en,f'id="{ident}-label" for="{ident}"')}
@@ -456,6 +490,7 @@ install=f'''
       <div class="install-brand" aria-hidden="true"><div class="install-device-art"><img src="/site/icon-180.png" alt="" width="180" height="180" loading="lazy"><b>Pharmosia</b><span>{svg("phone")}{svg("desktop")}</span></div></div>
       <div class="install-copy">
         {group("install-title","فارموسيا على شاشتك الرئيسية","Pharmosia on your home screen")}
+        <div data-install-home><div data-install-content>
         {dropdown("install-device","خطوات التثبيت حسب الجهاز","Install instructions by device",devices,"desktop")}
         <div class="device-help" aria-live="polite">{hints}</div>
         {t("p","تعذّر فتح نافذة التثبيت. اتبع الخطوات الموضحة لجهازك.","The install prompt could not open. Follow the steps for your device.","data-install-error role=status hidden")}
@@ -463,9 +498,17 @@ install=f'''
         {t("p","أُلغي التثبيت. يمكنك استخدام خطوات جهازك.","Installation was dismissed. You can use your device instructions.","data-install-dismissed role=status hidden")}
         {t("p","أنت دون اتصال. افتح التطبيق بعد استعادة الاتصال.","You’re offline. Reconnect to open the app.","data-install-offline role=status hidden")}
         <div class="actions">{button("ثبّت التطبيق","Install app","data-install-direct hidden class=\"btn primary\"","download")}{app}{link("/help/#install-help","مساعدة التثبيت","Install help","text-link","help")}</div>
+        </div></div>
       </div>
     </div>
   </section>'''
+install_dialog = f'''<dialog id="install-dialog" class="guide-dialog glass" aria-labelledby="install-dialog-title">
+  <header>{t("h2","ثبّت فارموسيا","Install Pharmosia","id=install-dialog-title")}
+    {button("إغلاق","Close",'class="control" data-guide-close autofocus',"close")}</header>
+  <div data-install-dialog-body></div>
+  {link("/install/","صفحة التثبيت","Installation page","btn secondary","download")}
+</dialog>'''
+
 questions=[
 ('install-help','install','كيف أثبّت التطبيق؟','How do I install the app?','افتح دليل التثبيت واختر جهازك. إذا فتحت الرابط من تطبيق مراسلة، انتقل إلى متصفح الجهاز أولًا.','Open the installation guide and choose your device. If you opened the link in a messaging app, switch to your device browser first.'),
 ('account-help','account','لماذا لا أستطيع إنشاء حساب؟','Why can’t I create an account?','التسجيل العام مغلق حاليًا. الدخول إلى المعاينة متاح للحسابات المعتمدة.','Public registration is currently closed. Preview access is available to approved accounts.'),
@@ -490,6 +533,21 @@ def quick_panel(key, ar, en, glyph, body):
       <div class="quick-body">{body}</div>
     </details>'''
 
+activation_roles = dropdown('activation-role','نوع الحساب','Account type',[
+    ('student','الطالب','Student','graduate'),
+    ('teacher','الأستاذ','Instructor','studio'),
+],'student')
+activation_instructions = (
+    '<div data-activation-role="student">'
+    + t('p','أدخل كود التفعيل داخل حسابك في التطبيق بعد اختيار المقرر. راجع الحساب والمقرر إذا تعذّر التفعيل، ولا تشارك الكود مع أي شخص.',
+        'Redeem your code from your account in the app after choosing the course. If it fails, check the account and course. Keep your code private.')
+    + link('/help/#code-help','مساعدة التفعيل','Activation help','text-link','help')
+    + '</div><div data-activation-role="teacher">'
+    + t('p','بعد اعتماد الطلب، اتبع تعليمات تفعيل حساب الأستاذ قبل تجهيز المقرر للمراجعة.',
+        'After your application is approved, follow the instructions for activating your instructor account before preparing your course for review.')
+    + link('/instructor-policy/','سياسة الأساتذة','Instructor policy','text-link','file')
+    + '</div>'
+)
 checklist = [
     ('معلومات التخصص والمؤهلات','Discipline and qualifications'),
     ('عينة شرح للمراجعة','Teaching sample for review'),
@@ -498,10 +556,8 @@ checklist = [
 ]
 ready = ''.join('<li><label><input type="checkbox" data-ready>'+t('span',ar,en)+'</label></li>' for ar,en in checklist)
 quick_panels = [
-    quick_panel('quick-activation','تفعيل كود','Activate a code','ticket-check',
-        t('p','أدخل كود التفعيل داخل حسابك في التطبيق بعد اختيار المقرر. راجع الحساب والمقرر إذا تعذّر التفعيل، ولا تشارك الكود مع أي شخص.',
-          'Redeem your code from your account in the app after choosing the course. If it fails, check the account and course. Keep your code private.')
-        + link('/help/#code-help','مساعدة التفعيل','Activation help','text-link','help')),
+    quick_panel('quick-activation','تفعيل كود','Activate a code','key',
+        activation_roles + activation_instructions + app),
     quick_panel('quick-instructor','تجهيز طلب الأستاذ','Prepare an instructor application','studio',
         t('p','استخدم القائمة للتحضير حين يتاح تقديم الطلب. تُراجع المؤهلات وعينة الشرح، ويُراجع المقرر قبل النشر.',
           'Use this checklist to prepare for when applications are available. Qualifications and teaching samples are reviewed, and courses are reviewed before publication.')
@@ -545,6 +601,11 @@ guide = f'''<section class="wrap section" id="site-guide" aria-labelledby="guide
   <div class="guide-search"><input type="search" autocomplete="off" id="guide-query">
     {button("مسح البحث","Clear search",'class="btn secondary" id="guide-clear"')}
   </div>
+  {link_dropdown("guide-actions","خيارات سريعة","Quick options","menu",[
+      ("/#quick-activation","إرشادات التفعيل","Activation guidance","ticket-check"),
+      ("/#quick-install","تثبيت التطبيق","Install app","download"),
+      ("/#quick-support","التواصل والدعم","Contact & support","help"),
+  ])}
   <ul id="guide-results">{guide_results}</ul>
   {t("p","لا توجد نتائج مطابقة.","No matching results.","id=guide-empty role=status hidden")}
   <button type="button" class="btn secondary" id="guide-more" aria-expanded="false" aria-controls="guide-results">
@@ -560,7 +621,7 @@ legacy_links.extend([
 ])
 legacy = ''.join(f'<aside class="wrap legacy-link" id="{i}">{link(path,a,e,"btn secondary")}</aside>'
                  for i,path,a,e in legacy_links)
-write(out/'index.html',layout(hero+show+ecosystem+students+instructors+journey+trust+guidance+install+homehelp+community+guide+legacy))
+write(out/'index.html',layout(hero+show+ecosystem+students+instructors+journey_markup()+trust+guidance+install+homehelp+community+guide+legacy))
 cats=[('all','كل المواضيع','All topics','grid'),('install','التثبيت','Installation','download'),('account','الحساب والتسجيل','Accounts and registration','user'),('student','الكورسات والطلاب','Courses and students','graduate'),('instructor','الأساتذة','Instructors','studio'),('code','أكواد التفعيل','Activation codes','ticket')]
 help_body=f'<div class="filters"><div class="search-field"><label for="faq-search">{t("span","ابحث في الأسئلة","Search questions")}</label><div>{svg("search")}<input id="faq-search" type="search" autocomplete="off"></div></div>{dropdown("faq-category","الموضوع","Topic",cats,"all")}{button("مسح البحث والتصفية","Clear search and filters",'class="btn secondary" id="faq-reset" hidden')}</div>'+faqs(questions)+t('p','لم نعثر على سؤال يطابق بحثك.','No questions match your search.','id=faq-empty role=status hidden')+f'<div class="actions help-actions">{link("/install/","دليل التثبيت","Installation guide","btn secondary","download")}{link("/contact/","تواصل مع الدعم","Contact support","btn secondary","chat")}</div>'+socials(['support'])
 content={

@@ -32,7 +32,7 @@ http.createServer(async (req, res) => {
     const response = await worker.fetch(request, { PREVIEW_MODE: 'true' });
     res.writeHead(response.status, Object.fromEntries(response.headers));
     if (priorWorker && testPath.pathname === '/sw.js') {
-      res.end((await response.text()).replace('pharmosia-public-prism-v22-2', 'pharmosia-public-prism-fixture-prior'));
+      res.end((await response.text()).replace('pharmosia-public-prism-v311', 'pharmosia-public-prism-fixture-prior'));
     } else {
       res.end(Buffer.from(await response.arrayBuffer()));
     }

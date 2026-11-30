@@ -9,7 +9,7 @@ const widths = process.env.PHARMOSIA_FUNCTION_ONLY ? [] : [320, 360, 375, 390, 4
 const report = { viewports: [], functional: [], axe: [] };
 const origin = new URL(url).origin;
 const fixture = new URL(url).hostname === '127.0.0.1';
-const candidateCache = 'pharmosia-public-prism-v22-2';
+const candidateCache = 'pharmosia-public-prism-v311';
 const priorCache = 'pharmosia-public-prism-fixture-prior';
 
 async function screenshot(locator, name, options = {}) {
@@ -101,7 +101,7 @@ async function run() {
             const a = actions.getBoundingClientRect();
             const r = art.getBoundingClientRect();
             return { dom: !!(actions.compareDocumentPosition(art) & Node.DOCUMENT_POSITION_FOLLOWING),
-              stacked: a.bottom <= r.top, split: a.right <= r.left };
+              stacked: a.bottom <= r.top, split: a.right <= r.left || r.right <= a.left };
           });
           assert.deepEqual(await positions(), { dom:true, stacked:true, split:false }, locale);
           for (const width of [768, 1200]) {
@@ -147,7 +147,7 @@ async function run() {
       await menuToggle.click();
       await menu.waitFor({state:'visible'});
       const menuBounds = await menu.boundingBox();
-      const actionBounds = await menu.locator('.menu-action .btn').boundingBox();
+      const actionBounds = await menu.locator('.menu-action .btn:visible').first().boundingBox();
       assert.ok(actionBounds.y + actionBounds.height <= menuBounds.y + menuBounds.height);
       await screenshot(page, 'mobile-navigation');
       assert.equal(await menu.locator('[data-menu-language], [data-menu-theme]').count(), 0);
@@ -162,7 +162,10 @@ async function run() {
       await page.locator('#language').click();
       assert.equal(await root.getAttribute('lang'),'ar');
       await page.waitForFunction(() => scrollY <= 1 && !document.querySelector('.bar').hasAttribute('data-compact'));
-      assert.deepEqual(await headerCoordinates(),coordinates);
+      (await headerCoordinates()).forEach(([x, y], i) => {
+        assert.equal(y, coordinates[i][1]);
+        assert.ok(i === 0 ? x > coordinates[i][0] : x < coordinates[i][0]);
+      });
       await page.locator('#language').click();
       await menuToggle.click();
       await page.goBack();
@@ -211,7 +214,7 @@ async function run() {
       await screenshot(page.locator('#explore'), 'interactive-app-showcase');
       await screenshot(page.locator('#students'), 'student-experience');
       await screenshot(page.locator('#instructors'), 'instructor-experience');
-      await page.locator('#journey-teacher').click();
+      await selectFromPicker(page,'journey-role','teacher');
       assert.equal(await page.locator('#journey-panel-teacher li').count(),5);
       assert.equal(await page.locator('#journey-panel-teacher li:visible').count(),1);
       const journeyNext = page.locator('[data-journey-next]');
@@ -220,8 +223,62 @@ async function run() {
         assert.equal(await page.locator('[data-journey-count]').textContent(), `${step} / 5`);
       }
       assert.equal(await journeyNext.isDisabled(), true);
-      await page.locator('#journey-student').click();
+      await selectFromPicker(page,'journey-role','student');
       assert.equal(await page.locator('[data-journey-count]').textContent(), '1 / 5');
+      await page.locator('[data-journey-node="3"]').click();
+      assert.equal(await page.locator('[data-journey-node="3"]').getAttribute('aria-current'),'step');
+      await selectFromPicker(page,'journey-role','teacher');
+      assert.equal(await page.locator('[data-journey-count]').textContent(), '5 / 5');
+      await selectFromPicker(page,'journey-step','2');
+      await selectFromPicker(page,'journey-role','student');
+      assert.equal(await page.locator('[data-journey-count]').textContent(), '3 / 5');
+      await page.locator('[data-journey-reset]').click();
+      assert.equal(await page.locator('[data-journey-count]').textContent(), '1 / 5');
+    });
+    await functional('Footer dropdowns anchor at full width and install guide handles Back', async () => {
+      for (const locale of ['ar-IQ', 'en-US']) {
+        for (const viewport of [{width:320,height:480}, {width:390,height:844}, {width:1440,height:900}]) {
+          const view = await browser.newPage({ viewport, locale, reducedMotion:'reduce' });
+          try {
+            await view.goto(url);
+            for (const menu of ['footer-directory', 'footer-policy']) {
+              const trigger = view.locator('#' + menu + '-trigger');
+              const options = view.locator('#' + menu + '-links');
+              await trigger.click();
+              const a = await trigger.boundingBox();
+              const b = await options.boundingBox();
+              const header = await view.locator('.top').boundingBox();
+              assert.ok(Math.abs(a.x - b.x) < 1 && Math.abs(a.width - b.width) < 1);
+              assert.ok(b.y >= header.y + header.height && b.y + b.height <= viewport.height);
+              await view.keyboard.press('Escape');
+              await options.waitFor({state:'hidden'});
+              assert.equal(await trigger.evaluate(node => node === document.activeElement), true);
+            }
+            const cta = view.locator('[data-install-guide]');
+            await cta.click();
+            const sheet = view.locator('#install-dialog');
+            await sheet.waitFor();
+            const box = await sheet.boundingBox();
+            if (viewport.width < 768) assert.ok(Math.abs(box.y + box.height - viewport.height) < 1);
+            else assert.ok(Math.abs(box.y + box.height / 2 - viewport.height / 2) < 2);
+            await selectFromPicker(view,'install-device','android');
+            assert.ok(await sheet.locator('[data-device=android]').isVisible());
+            await view.goBack();
+            await sheet.waitFor({state:'hidden'});
+            assert.equal(await cta.evaluate(node => node === document.activeElement), true);
+            assert.ok(await view.locator('#install [data-device=android]').isVisible());
+            if (viewport.width >= 1152) {
+              await view.locator('#menu-toggle').click();
+              await view.locator('[data-menu-rail]').click();
+              assert.equal(await view.locator('#mobile-menu').evaluate(node => node.hasAttribute('data-rail')),true);
+              await view.keyboard.press('Escape');
+              await view.locator('#mobile-menu').waitFor({state:'hidden'});
+            }
+          } finally {
+            await view.close();
+          }
+        }
+      }
     });
     await functional('Public guide, disclosures, readiness and share fallback', async () => {
       await page.goto(url);
@@ -248,9 +305,9 @@ async function run() {
       assert.equal(await page.locator('#guide-results img').count(), 0);
       await page.locator('#guide-clear').click();
       assert.equal(await page.locator('#guide-results li:visible').count(), 4);
-      assert.equal(await page.locator('.foot-links details[open]').count(), 0);
+      assert.equal(await page.locator('.foot-links button[aria-expanded=true]').count(), 0);
       await page.setViewportSize({width:1200,height:900});
-      assert.equal(await page.locator('.foot-links details[open]').count(), 3);
+      assert.equal(await page.locator('.foot-links button[aria-expanded=false]').count(), 2);
       await page.setViewportSize({width:390,height:844});
       await page.evaluate(() => {
         Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {

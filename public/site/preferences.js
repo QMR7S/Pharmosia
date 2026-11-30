@@ -18,9 +18,8 @@
     } catch {}
   }
   function deviceLanguage() {
-    const locales = navigator.languages?.length ? navigator.languages : [navigator.language];
-    return locales.map(locale => locale?.split('-')[0]?.toLowerCase())
-      .find(locale => locale === 'ar' || locale === 'en') || 'en';
+    const primary = navigator.languages?.[0] || navigator.language;
+    return primary?.split('-')[0].toLowerCase() === 'ar' ? 'ar' : 'en';
   }
   let language = read(languageKey);
   let theme = read(themeKey);
