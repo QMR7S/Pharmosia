@@ -90,7 +90,10 @@
     "Source-only multipart planning and manifest/receipt validator for provisional 512 MiB lectures; no storage or upload route enabled",
     "Multipart candidate journal: atomic license/session/ownership and quota reservation, exact manifest, serial claim and server receipt, completion intent, cross-exclusion with small-file upload; concurrent independent SQLite claim race passed",
     "Bounded streaming whole-object SHA-256 verifier: exact length, rejects modified, excess and truncated bytes; real Python process fixtures passed",
-    "Internal multipart uncertainty status and expired claim denial added; latest CI pending at checkpoint"
+    "Internal multipart uncertainty status and expired claim denial added; latest CI pending at checkpoint",
+    "Multipart expiry/uncertainty regression passed",
+    "Unrouted authenticated R2 multipart adapter with atomic journal intents, actual part byte/hash verification, private upload identifiers, immutable completion receipt; fake storage failure/replay acceptance passed",
+    "Account-bound reservation list added to recover lost response reference without repeating external mutations; CI pending at checkpoint"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -103,14 +106,14 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46371649078,
+    "run_id": 46374705595,
     "status": "success",
-    "passed": 64,
+    "passed": 65,
     "failed": 0,
     "skipped": 0,
     "cancelled": 0,
-    "job_id": 141689625097,
-    "test_commit": "fe298b1d3833fa6f850f2967ce1d9dbbfd6d144f",
+    "job_id": 141699405019,
+    "test_commit": "c340bd9f0c6a0795c6f37c4d2c11f342362d1631",
     "includes_unrouted_candidates": false,
     "nested_python_passed": 3,
     "nested_python_skipped": 1,
@@ -211,7 +214,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Verify latest uncertainty/expiry CI. Implement source-only authorized storage adapter, durable initiation and completion receipts, MFA reconciliation/abort policy and async scanner transport; actual instructor metadata submission and owner MFA review with truthful rights declaration; independently review security; real R2 pilot after budget approval; native assets, catalogue cards and final design. Bot/Connect frozen, Pay deferred.",
+  "next_task": "Verify reservation list CI; implement owner MFA reconciliation/abort policy, trusted whole-object verification and async scanner transport; actual instructor metadata submission and owner MFA review with truthful rights declaration; independently review security; real R2 pilot after budget approval; native assets, catalogue cards and final design. Bot/Connect frozen, Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -805,7 +808,7 @@
     "response_max_bytes": 4096
   },
   "stream_multipart_candidate": {
-    "status": "source_only_journal_and_verifier_ci_passed_not_deployed",
+    "status": "source_only_adapter_ci_passed_not_deployed",
     "commit": "79b066175ce99d8e46ee5ecafaab45dd5574dd40",
     "run_id": 46364996641,
     "part_bytes": 8388608,
@@ -840,6 +843,23 @@
     "uncertainty_view": {
       "commit": "8307664b7c91adfd863674fb3c25c279eba4d144",
       "run_id": 46371827760,
+      "status": "source_only_ci_passed"
+    },
+    "storage_adapter": {
+      "commit": "c340bd9f0c6a0795c6f37c4d2c11f342362d1631",
+      "run_id": 46374705595,
+      "fake_r2": true,
+      "creation": true,
+      "part_integrity": true,
+      "completion_receipt": true,
+      "no_blind_retry": true,
+      "live_r2": false,
+      "routed": false,
+      "completion_is_integrity_pending": true
+    },
+    "reservation_list": {
+      "commit": "239e248791ee620a0e0963353b9530403241d400",
+      "run_id": 46374813915,
       "status": "source_only_ci_pending"
     }
   },
