@@ -426,8 +426,8 @@ select, input[type="search"] { border-radius: .7rem; border: 1px solid var(--con
   .filters { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
   .foot-top { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 }
-@media (min-width: 850px) {
-  .hero { grid-template-areas:"copy art" "actions art"; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); row-gap:.85rem; }
+@media (min-width: 768px) {
+  .hero { grid-template-areas:"copy art" "actions art"; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); row-gap:.85rem; }
   .hero-copy { align-self:end; }
   .hero-actions { align-self:start; }
   .device-stage { min-height: clamp(20rem, 35vw, 29rem); }

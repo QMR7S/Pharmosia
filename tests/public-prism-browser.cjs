@@ -9,7 +9,7 @@ const widths = process.env.PHARMOSIA_FUNCTION_ONLY ? [] : [320, 360, 375, 390, 4
 const report = { viewports: [], functional: [], axe: [] };
 const origin = new URL(url).origin;
 const fixture = new URL(url).hostname === '127.0.0.1';
-const candidateCache = 'pharmosia-public-prism-v22';
+const candidateCache = 'pharmosia-public-prism-v22-2';
 const priorCache = 'pharmosia-public-prism-fixture-prior';
 
 async function screenshot(locator, name, options = {}) {
@@ -89,7 +89,7 @@ async function run() {
     const root = page.locator('html');
     const menu = page.locator('#mobile-menu');
     const menuToggle = page.locator('#menu-toggle');
-    await functional('Approved hero order on phone, split layout on desktop', async () => {
+    await functional('Approved hero order on phone, split layout from 768px', async () => {
       for (const locale of ['ar-IQ','en-US']) {
         const view = await browser.newPage({ locale, viewport: { width:390, height:844 } });
         try {
@@ -104,8 +104,10 @@ async function run() {
               stacked: a.bottom <= r.top, split: a.right <= r.left };
           });
           assert.deepEqual(await positions(), { dom:true, stacked:true, split:false }, locale);
-          await view.setViewportSize({ width:1200, height:900 });
-          assert.deepEqual(await positions(), { dom:true, stacked:false, split:true }, locale);
+          for (const width of [768, 1200]) {
+            await view.setViewportSize({ width, height:900 });
+            assert.deepEqual(await positions(), { dom:true, stacked:false, split:true }, `${locale} at ${width}px`);
+          }
         } finally {
           await view.close();
         }
@@ -135,6 +137,7 @@ async function run() {
         return [Math.round(x),Math.round(y)];
       }));
       await page.evaluate(() => scrollTo({top:0,behavior:'instant'}));
+      await page.waitForFunction(() => scrollY <= 1 && !document.querySelector('.bar').hasAttribute('data-compact'));
       const coordinates = await headerCoordinates();
       for (const [top, compact] of [[120,true],[75,true],[40,false]]) {
         await page.evaluate(top => scrollTo({top,behavior:'instant'}),top);
@@ -158,6 +161,7 @@ async function run() {
       await page.waitForFunction(() => document.activeElement.id === 'menu-toggle' && !history.state?.prismMenu);
       await page.locator('#language').click();
       assert.equal(await root.getAttribute('lang'),'ar');
+      await page.waitForFunction(() => scrollY <= 1 && !document.querySelector('.bar').hasAttribute('data-compact'));
       assert.deepEqual(await headerCoordinates(),coordinates);
       await page.locator('#language').click();
       await menuToggle.click();
