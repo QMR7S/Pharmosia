@@ -1,17 +1,17 @@
 {
   "project": "Pharmosia",
   "verified_at": "2026-11-30",
-  "deployed_preview_version": "0.6.12-studio-stability",
+  "deployed_preview_version": "0.6.13-course-review",
   "development_target": "0.6",
-  "latest_verified_application_commit": "376425c476c70d23d72a01deb0ab3c8b29dbcd5d",
+  "latest_verified_application_commit": "3a4e2e8fb7cab1352f8ebd80f0cefe55585177d3",
   "branch": "work/auth-v03",
   "pull_request": {
     "number": 1,
     "draft": true,
     "merged": false
   },
-  "preview_version_id": "164c1f2e-be24-484f-b509-25ca286d76e9",
-  "preview_deployment_id": "2c60a96f-84ca-4c1a-8801-889cb8099107",
+  "preview_version_id": "ade71063-a02f-4f35-a589-57ee7ad2184a",
+  "preview_deployment_id": "1aa51685-bb2c-4581-9ef8-d2c537a231ac",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
     "preview": "0001–0004 reconciled; 0005–0016 applied",
@@ -71,7 +71,10 @@
     "Actual two draft courses and two sections/lesson metadata verified in live Preview",
     "Source-only quarantine upload and owner-MFA release/withdrawal API tested",
     "Source-only Telegram signed two-phase notification account link/unlink tested",
-    "Source-only verified-enrollment ratings and moderation API tested"
+    "Source-only verified-enrollment ratings and moderation API tested",
+    "V0.6.13 Studio readiness and exact current review moderation guard deployed and verified",
+    "Source-only Stream promotion and whole-course publication synthetic lifecycle including student code verified",
+    "Connect/bot frozen at prepared source state per explicit user direction"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -84,18 +87,17 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46356881150,
+    "run_id": 46358548654,
     "status": "success",
-    "passed": 51,
+    "passed": 52,
     "failed": 0,
     "skipped": 0,
     "cancelled": 0,
-    "job_id": 141642928109,
-    "test_commit": "6df67bdb7c350fb7e1a48365b93529ea96711a70",
+    "job_id": 141648222071,
     "includes_unrouted_candidates": true
   },
   "live_smoke": {
-    "version": "0.6.12-studio-stability",
+    "version": "0.6.13-course-review",
     "pages": "Studio shell reachable",
     "control_staff": 403,
     "staff_status": 401,
@@ -110,7 +112,7 @@
     "course_review_anonymous": 401,
     "codes_status_anonymous": 401,
     "control_codes_anonymous": 401,
-    "health": "configured; exact 0.6.12 returned",
+    "health": "configured; exact 0.6.13 returned",
     "codes_js_http": 200,
     "studio_overview_anonymous": 401,
     "source_limitation": "date-only acquisition; not browser trace",
@@ -124,7 +126,8 @@
     "policy_history_anonymous": 401,
     "me_anonymous": 401,
     "control_application_reference_anonymous": 401,
-    "learn_catalog_anonymous": 401
+    "learn_catalog_anonymous": 401,
+    "control_course_review_anonymous": 401
   },
   "data": {
     "users": 3,
@@ -187,7 +190,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Actual instructor reviews and submits existing Introduction metadata with truthful rights declaration; owner reviews in MFA Control, no publication. Finish actual Control acceptance, independent review and native asset tests; staged Stream/Connect/Marketplace integration only after gates in docs/NEXT_RELEASE_GATES.md. No paid activation or Production change.",
+  "next_task": "Actual licensed instructor submits truthful Introduction metadata for review; owner views exact current submission and tests return/reject. Complete live Control acceptance; scanner service, actual R2 and cost gates, reconciliation, independent review, native assets, candidate integration, marketplace UI and design remain. Connect/bot frozen until explicit request. Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -616,10 +619,12 @@
       "real R2 and cost gates pending",
       "orphan reconciliation and final publication policy pending"
     ],
-    "commit": "2613acc26b687ffe27b19b55dc9610965c51649e"
+    "commit": "2613acc26b687ffe27b19b55dc9610965c51649e",
+    "latest_verified_candidate_commit": "3a4e2e8fb7cab1352f8ebd80f0cefe55585177d3",
+    "test_environment": "synthetic SQLite and mock R2/scanner, not real scanner or storage"
   },
   "course_review_hardening": {
-    "status": "ci_pending_not_deployed",
+    "status": "ci_passed_preview_deployed_actual_review_pending",
     "version": "0.6.13",
     "features": [
       "explicit metadata readiness and reference",
