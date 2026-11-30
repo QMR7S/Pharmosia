@@ -84,7 +84,10 @@
     "Strict JSON media type and fatal UTF-8 decoding for Stream release decisions; synthetic regression CI passed",
     "Account-bound student rating withdrawal, aggregate suppression and stale moderation denial; synthetic tests passed",
     "Actual isolated Docker scanner CI: non-root, network disabled, read-only filesystem, capped resources, separately refreshed signatures, valid and rejected fixtures including missing signatures",
-    "Preview-only candidate route registry with explicit master/feature gates; full Worker integration regression passed"
+    "Preview-only candidate route registry with explicit master/feature gates; full Worker integration regression passed",
+    "Account-bound rating history including archived courses; student course widget, history and owner moderation interfaces; real Chromium synthetic API acceptance at mobile and desktop widths",
+    "Strict private scanner binding client: fixed URL, no redirects, bounded JSON, exact verdict fields, full request/body deadline; regression CI passed",
+    "Source-only multipart planning and manifest/receipt validator for provisional 512 MiB lectures; no storage or upload route enabled"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -97,14 +100,14 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46363054882,
+    "run_id": 46364825036,
     "status": "success",
-    "passed": 54,
+    "passed": 58,
     "failed": 0,
     "skipped": 0,
     "cancelled": 0,
-    "job_id": 141662364641,
-    "test_commit": "ed9aa4eb7b76b4c8ef8a93e2d2d266a490fc4a94",
+    "job_id": 141667977320,
+    "test_commit": "159afe4519e5969e05dbec82bc0229d540c410da",
     "includes_unrouted_candidates": false,
     "nested_python_passed": 3,
     "nested_python_skipped": 1,
@@ -205,7 +208,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Actual authenticated instructor metadata submission and owner MFA review with truthful rights declaration; independently review security; design private scanner service transport and real R2 pilot after budget approval; large-file asynchronous upload, native assets, marketplace UI and design. Bot/Connect frozen, Pay deferred.",
+  "next_task": "Verify multipart CI. Actual authenticated instructor metadata submission and owner MFA review with truthful rights declaration; independently review security; implement private scanner service and real R2 pilot after budget approval; multipart durable reservation/lease and storage journal, full SHA256 and asynchronous scan, native assets, catalogue cards and final design. Bot/Connect frozen, Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -592,7 +595,7 @@
     "resume_only_on_explicit_user_request": true
   },
   "marketplace_ratings_candidate": {
-    "status": "source_only_ci_passed_not_deployed",
+    "status": "source_only_ui_and_api_ci_passed_not_deployed",
     "schema_applied": false,
     "routed": false,
     "features": [
@@ -602,20 +605,34 @@
       "owner MFA moderation/withdrawal",
       "aggregate only for visible courses",
       "account-bound student withdrawal after access ends",
-      "withdrawn ratings excluded and cannot be newly moderated"
+      "withdrawn ratings excluded and cannot be newly moderated",
+      "private history including archived courses",
+      "course detail widget with aggregate and numeric submission",
+      "personal history withdrawal and owner MFA moderation pages"
     ],
     "remaining": [
-      "student and moderation UI",
       "final edit/deletion/retention policy",
-      "catalogue integration",
+      "catalogue card aggregate integration",
       "independent review",
-      "real acceptance"
+      "actual authenticated browser acceptance",
+      "candidate schema and runtime activation"
     ],
     "api_candidate": true,
     "privacy_threshold": 3,
-    "latest_verified_candidate_commit": "248ef8479ca714faae6472d38d6c531f40b7cc4c",
+    "latest_verified_candidate_commit": "e0957cff58f216048482dbbe04ccca83eec19a1e",
     "live_activation": false,
-    "withdrawal_policy": "immutable audit; one rating per user/course even after withdrawal; not physical deletion"
+    "withdrawal_policy": "immutable audit; one rating per user/course even after withdrawal; not physical deletion",
+    "browser_ci": {
+      "run_id": 46364629660,
+      "job_id": 141667342107,
+      "commit": "83fe00356afe9a4d92180a6f1813277ba407d23b",
+      "viewports": [
+        390,
+        1280
+      ],
+      "synthetic_api": true,
+      "actual_authenticated_browser": false
+    }
   },
   "release_gates_document": "docs/NEXT_RELEASE_GATES.md",
   "stream_promotion_candidate": {
@@ -770,10 +787,36 @@
     "run_id": 46363054882,
     "preview_only": true,
     "stream_routes": 8,
-    "marketplace_routes": 7,
+    "marketplace_routes": 8,
     "master_and_feature_gates": true,
     "flags_closed_in_source_config": true,
     "live_activation": false,
     "excludes_connect_pay": true
+  },
+  "stream_scanner_client": {
+    "status": "source_only_ci_passed_not_deployed",
+    "commit": "159afe4519e5969e05dbec82bc0229d540c410da",
+    "run_id": 46364825036,
+    "service_binding_live": false,
+    "deadline_ms": 30000,
+    "response_max_bytes": 4096
+  },
+  "stream_multipart_candidate": {
+    "status": "source_only_planner_ci_pending",
+    "commit": "79b066175ce99d8e46ee5ecafaab45dd5574dd40",
+    "run_id": 46364996641,
+    "part_bytes": 8388608,
+    "max_bytes": 536870912,
+    "max_parts": 64,
+    "upload_route": false,
+    "storage_provisioned": false,
+    "full_object_verifier": false,
+    "async_scanner": false
+  },
+  "latest_live_recheck": {
+    "preview_version_id": "0517185f-2d27-470d-9295-35a2a753ade6",
+    "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
+    "unchanged": true,
+    "checked_at": "2026-11-30"
   }
 }
