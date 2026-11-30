@@ -1,8 +1,7 @@
 name: Isolated scanner container acceptance (candidate only)
 on:
   workflow_dispatch:
-  push:
-    branches: ['work/auth-v03']
+  pull_request:
     paths:
       - 'scanner/**'
       - '.github/workflows/scanner-isolation.yml'
