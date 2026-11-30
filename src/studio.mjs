@@ -48,9 +48,13 @@ export async function studio(req,env,p,json){
  }
  if(get&&path==='/api/studio/course'){
  const id=url.searchParams.get('id');if(!idOk(id))return invalid();
- const c=await q(db,"SELECT c.id,c.academy_id,c.discipline_id,c.title,c.description,c.price_iqd,c.status FROM courses c JOIN academies a ON a.id=c.academy_id WHERE a.owner_id=? AND c.id=?",uid,id).first();if(!c)return blocked();
+ const c=await q(db,"SELECT c.id,c.academy_id,c.discipline_id,c.title,c.description,c.price_iqd,c.status,a.status AS academy_status FROM courses c JOIN academies a ON a.id=c.academy_id WHERE a.owner_id=? AND c.id=?",uid,id).first();if(!c)return blocked();
  const sections=await q(db,"SELECT s.id,s.title,s.position FROM sections s JOIN courses c ON c.id=s.course_id JOIN academies a ON a.id=c.academy_id WHERE a.owner_id=? AND c.id=? ORDER BY s.position LIMIT 100",uid,id).all();
- const lessons=await q(db,"SELECT l.id,l.section_id,l.title,l.kind,l.preview,l.position FROM lessons l JOIN courses c ON c.id=l.course_id JOIN academies a ON a.id=c.academy_id WHERE a.owner_id=? AND c.id=? ORDER BY l.section_id,l.position LIMIT 500",uid,id).all();return json({course:c,sections:sections.results,lessons:lessons.results});
+ const lessons=await q(db,"SELECT l.id,l.section_id,l.title,l.kind,l.preview,l.position FROM lessons l JOIN courses c ON c.id=l.course_id JOIN academies a ON a.id=c.academy_id WHERE a.owner_id=? AND c.id=? ORDER BY l.section_id,l.position LIMIT 500",uid,id).all();const declaration=await q(db,"SELECT id AS reference,policy_version,created_at FROM course_review_submissions WHERE course_id=? ORDER BY created_at DESC,rowid DESC LIMIT 1",id).first();
+ const current=await q(db,"SELECT c.status,a.status AS academy_status,(SELECT cr.id FROM course_review_submissions cr WHERE cr.course_id=c.id ORDER BY cr.created_at DESC,cr.rowid DESC LIMIT 1) AS review_reference FROM courses c JOIN academies a ON a.id=c.academy_id WHERE c.id=? AND a.owner_id=?",id,uid).first();
+ if(!current||current.status!==c.status||current.academy_status!==c.academy_status||current.review_reference!==(declaration?.reference??null))return json({error:'course_changed'},409);
+ const editable=c.status==='draft'&&['draft','active'].includes(c.academy_status);
+ return json({course:c,sections:sections.results,lessons:lessons.results,review:{reference:c.status==='review'?declaration?.reference??null:null,editable,description_present:!!c.description.trim(),lesson_count:lessons.results.length,metadata_submission_ready:editable&&!!c.description.trim()&&lessons.results.length>0,media_upload_enabled:false,publication_enabled:false}});
  }
  if(!get&&path==='/api/studio/academy'){
  const b=await body(req);if(!str(b?.name,2,150))return invalid();const id=crypto.randomUUID();

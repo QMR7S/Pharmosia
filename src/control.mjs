@@ -43,10 +43,12 @@ export async function control(req,env,p,json){
  }
  if(method==='GET'&&path==='/api/control/course-review'){
  const id=url.searchParams.get('id');if(!idOk(id))return json({error:'invalid_course'},400);
- const course=await q(db,"SELECT c.id,c.title,c.description,c.status,c.price_iqd,a.name AS academy,a.status AS academy_status,a.owner_id,u.display_name AS instructor,ip.verification_status,d.name_ar,d.name_en FROM courses c JOIN academies a ON a.id=c.academy_id JOIN users u ON u.id=a.owner_id LEFT JOIN instructor_profiles ip ON ip.user_id=u.id JOIN disciplines d ON d.id=c.discipline_id WHERE c.id=?",id).first();if(!course)return json({error:'not_found'},404);
+ const course=await q(db,"SELECT c.id,c.title,c.description,c.status,c.price_iqd,a.name AS academy,a.status AS academy_status,a.owner_id,u.display_name AS instructor,ip.verification_status,d.name_ar,d.name_en,(SELECT cr.id FROM course_review_submissions cr WHERE cr.course_id=c.id ORDER BY cr.created_at DESC,cr.rowid DESC LIMIT 1) AS review_reference FROM courses c JOIN academies a ON a.id=c.academy_id JOIN users u ON u.id=a.owner_id LEFT JOIN instructor_profiles ip ON ip.user_id=u.id JOIN disciplines d ON d.id=c.discipline_id WHERE c.id=?",id).first();if(!course)return json({error:'not_found'},404);
  const sections=await q(db,"SELECT id,title,position FROM sections WHERE course_id=? ORDER BY position LIMIT 100",id).all();
  const lessons=await q(db,"SELECT l.id,l.section_id,l.title,l.position,l.kind,l.preview,(SELECT count(*) FROM assets a WHERE a.lesson_id=l.id AND a.status='ready' AND a.bytes>0) AS ready_asset_records,(SELECT count(*) FROM assets a WHERE a.lesson_id=l.id AND a.status='quarantined') AS quarantined_records FROM lessons l JOIN sections s ON s.id=l.section_id AND s.course_id=l.course_id WHERE l.course_id=? ORDER BY s.position,l.position LIMIT 500",id).all();
- const declaration=await q(db,"SELECT policy_version,created_at FROM course_review_submissions WHERE course_id=? ORDER BY created_at DESC,id DESC LIMIT 1",id).first();
+ const declaration=await q(db,"SELECT id AS reference,policy_version,created_at FROM course_review_submissions WHERE course_id=? AND id=?",id,course.review_reference).first();
+ const current=await q(db,"SELECT c.status,(SELECT cr.id FROM course_review_submissions cr WHERE cr.course_id=c.id ORDER BY cr.created_at DESC,cr.rowid DESC LIMIT 1) AS review_reference FROM courses c WHERE c.id=?",id).first();
+ if(!current||current.status!==course.status||current.review_reference!==course.review_reference)return json({error:'review_changed'},409);
  return json({course,sections:sections.results,lessons:lessons.results,declaration:declaration||null,rights_verified:false,delivery_verified:false,publication_allowed:false});
  }
  const page=Number(url.searchParams.get('page')||'0');
@@ -87,9 +89,16 @@ export async function control(req,env,p,json){
   return json({reference:id,status:b.action==='request_info'?'needs_info':'reapply_allowed'},201);
  }
  const next=transition(b.target_type,b.action);if(!next)return json({error:'transition_unavailable'},409);
- try{await q(db,"INSERT INTO control_decisions(id,actor_id,mfa_id,target_type,target_id,action,previous_status,next_status,reason,application_revision,applicant_message) VALUES (?,?,?,?,?,?,?,?,?,?,?)",id,p.id,mfa.id,b.target_type,b.target_id,b.action,...next,b.reason.trim(),appDecision?b.expected_revision:null,appDecision?message:null).run();}
+ const courseReview=b.target_type==='course'&&['return','reject'].includes(b.action);
+ if(courseReview&&!idOk(b.expected_submission_id))return json({error:'invalid_review_reference'},400);
+ try{
+ const fields="INSERT INTO control_decisions(id,actor_id,mfa_id,target_type,target_id,action,previous_status,next_status,reason,application_revision,applicant_message)";
+ const args=[id,p.id,mfa.id,b.target_type,b.target_id,b.action,...next,b.reason.trim(),appDecision?b.expected_revision:null,appDecision?message:null];
+ const result=courseReview?await q(db,fields+" SELECT ?,?,?,?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM courses c WHERE c.id=? AND c.status='review' AND ?=(SELECT cr.id FROM course_review_submissions cr WHERE cr.course_id=c.id ORDER BY cr.created_at DESC,cr.rowid DESC LIMIT 1))",...args,b.target_id,b.expected_submission_id).run():await q(db,fields+" VALUES (?,?,?,?,?,?,?,?,?,?,?)",...args).run();
+ if(courseReview&&!result.meta?.changes)return json({error:'review_changed'},409);
+ }
  catch(e){if(/control_(actor|target|transition)_denied|application_workflow_denied/.test(String(e)))return json({error:'decision_denied'},409);throw e;}
- return json({reference:id,status:next[1]},201);
+ return json({reference:id,status:next[1],...(courseReview?{review_reference:b.expected_submission_id}:{})},201);
  }
  return json({error:'not_found'},404);
 }

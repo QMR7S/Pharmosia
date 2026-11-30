@@ -598,7 +598,7 @@
   },
   "release_gates_document": "docs/NEXT_RELEASE_GATES.md",
   "stream_promotion_candidate": {
-    "status": "source_only_ci_pending",
+    "status": "source_only_ci_passed_not_deployed",
     "routed": false,
     "applied": false,
     "features": [
@@ -615,6 +615,21 @@
       "video-only publication pilot",
       "real R2 and cost gates pending",
       "orphan reconciliation and final publication policy pending"
+    ],
+    "commit": "2613acc26b687ffe27b19b55dc9610965c51649e"
+  },
+  "course_review_hardening": {
+    "status": "ci_pending_not_deployed",
+    "version": "0.6.13",
+    "features": [
+      "explicit metadata readiness and reference",
+      "owner details before decision",
+      "atomic latest submission match for return/reject",
+      "no schema changes or publication activation"
+    ],
+    "limitations": [
+      "moderation record does not yet persist expected review reference as a separate field",
+      "actual browser test pending"
     ]
   }
 }

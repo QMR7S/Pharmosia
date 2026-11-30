@@ -75,13 +75,19 @@ test('Course moderation and transaction rollback are guarded by SQL',async()=>{c
  const app={target_type:'instructor',target_id:'student',action:'approve',reason:'Synthetic verification'};
  assert.equal((await f.call('decision',f.admin,'POST',app)).status,201);
  f.run('script',`INSERT INTO academies(id,owner_id,slug,name) VALUES ('academy','student','academy','Test academy');
- INSERT INTO courses(id,academy_id,discipline_id,slug,title,status) VALUES ('course','academy','medicine','course','Test course','review');`);
- const course={target_type:'course',target_id:'course',action:'return',reason:'Content incomplete'};
- let res=await f.call('decision',f.admin,'POST',course);assert.equal(res.status,201);
+ INSERT INTO courses(id,academy_id,discipline_id,slug,title,description) VALUES ('course','academy','medicine','course','Test course','Synthetic description');
+ INSERT INTO sections(id,course_id,title,position) VALUES ('sec','course','Section',0);
+ INSERT INTO lessons(id,course_id,section_id,title,position,kind) VALUES ('lesson','course','sec','Lecture',0,'video');
+ INSERT INTO course_review_submissions(id,course_id,instructor_id,policy_version) VALUES ('review-one','course','student','rights-v1');`);
+ const course={target_type:'course',target_id:'course',action:'return',reason:'Content incomplete',expected_submission_id:'review-one'};
+ assert.equal((await f.call('decision',f.admin,'POST',{...course,expected_submission_id:null})).status,400);
+ let res=await f.call('decision',f.admin,'POST',course);assert.equal(res.status,201);assert.equal(res.data.review_reference,'review-one');
  assert.equal(f.run('query',"SELECT status FROM courses WHERE id='course'").results[0].status,'draft');
  assert.equal((await f.call('decision',f.admin,'POST',course)).status,409);
- f.run('query',"UPDATE courses SET status='review' WHERE id='course'");
- assert.equal((await f.call('decision',f.admin,'POST',{...course,action:'reject'})).status,201);
+ f.run('query',"INSERT INTO course_review_submissions(id,course_id,instructor_id,policy_version) VALUES ('review-two','course','student','rights-v1')");
+ assert.equal((await f.call('decision',f.admin,'POST',{...course,action:'reject'})).status,409);
+ assert.equal(f.run('query',"SELECT status FROM courses WHERE id='course'").results[0].status,'review');
+ assert.equal((await f.call('decision',f.admin,'POST',{...course,action:'reject',expected_submission_id:'review-two'})).status,201);
  assert.equal(f.run('query',"SELECT status FROM courses WHERE id='course'").results[0].status,'rejected');
  // Fail the core audit insert and verify the entire approval is rolled back.
  f.run('script',"CREATE TRIGGER test_fail_audit BEFORE INSERT ON audit_events WHEN NEW.target_id='other' BEGIN SELECT RAISE(ABORT,'test audit failure'); END;");
@@ -199,7 +205,7 @@ test('Course review detail requires MFA, shows metadata and never exposes privat
  INSERT INTO lessons(id,course_id,section_id,title,position,kind) VALUES ('lesson','course','sec','Lecture',0,'video');
  INSERT INTO assets(id,lesson_id,object_key,media_type,bytes,status) VALUES ('asset','lesson','private/key','video/mp4',100,'ready');
  INSERT INTO course_review_submissions(id,course_id,instructor_id,policy_version) VALUES ('submission','course','student','rights-v1');`);
- const r=await f.call('course-review?id=course');assert.equal(r.status,200);assert.equal(r.data.course.status,'review');assert.equal(r.data.declaration.policy_version,'rights-v1');assert.equal(r.data.lessons[0].ready_asset_records,1);
+ const r=await f.call('course-review?id=course');assert.equal(r.status,200);assert.equal(r.data.course.status,'review');assert.equal(r.data.declaration.policy_version,'rights-v1');assert.equal(r.data.declaration.reference,'submission');assert.equal(r.data.lessons[0].ready_asset_records,1);
  assert.equal(r.data.rights_verified,false);assert.equal(r.data.delivery_verified,false);assert.equal(r.data.publication_allowed,false);assert.equal(JSON.stringify(r.data).includes('private/key'),false);
  assert.equal((await f.call('course-review?id=missing')).status,404);
  assert.equal((await f.call('course-review?id=course',{id:'student',status:'active',roles:['student']})).status,403);
@@ -388,7 +394,7 @@ test('Full Worker request path isolates owner, instructor, student, support and 
  for(const [u,t] of [['student',tt],['other',st],['support',su]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(t),u,now-1,now+3600]);
  f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner')");
  async function call(path,session,b,opts={}){const headers={'CF-Connecting-IP':'192.0.2.1',Origin:opts.origin??origin,...(session?{Cookie:'__Host-pharmosia_session='+session}:{}),...(b===undefined?{}:{'Content-Type':'application/json'}),...opts.headers};const r=await worker.fetch(new Request((opts.host??origin)+path,{method:opts.method??(b===undefined?'GET':'POST'),headers,body:b===undefined?undefined:JSON.stringify(b)}),f.env);const data=await r.json().catch(()=>null);assert.equal(r.headers.get('Cache-Control'),'no-store',path);return {status:r.status,data,headers:r.headers};}
- assert.equal((await call('/api/health')).data.version,'0.6.12');
+ assert.equal((await call('/api/health')).data.version,'0.6.13');
  for(const path of ['/api/me','/api/control/access','/api/control/codes/policy','/api/studio/application','/api/codes/status','/api/learn/catalog'])assert.equal((await call(path)).status,401,path);
  assert.equal((await call('/api/me',token,undefined,{headers:{Cookie:'__Host-pharmosia_session='+token+'; __Host-pharmosia_session='+tt}})).status,401);
  assert.equal((await call('/api/me',token,undefined,{host:'https://other.test'})).status,403);
@@ -483,7 +489,7 @@ test('Licensed Studio lifecycle via full Worker: draft creation, review freeze, 
  assert.equal((await call('/api/studio/course?id='+id,st)).status,403);
  assert.equal((await call('/api/studio/course/submit',tt,{course_id:id})).status,400);
  assert.equal((await call('/api/studio/course/submit',tt,{course_id:id,rights_confirmed:true})).status,200);
- const detail=await call('/api/studio/course?id='+id,tt);assert.equal(detail.status,200);assert.equal(detail.data.course.status,'review');assert.equal(detail.data.lessons.length,1);
+ const detail=await call('/api/studio/course?id='+id,tt);assert.equal(detail.status,200);assert.equal(detail.data.course.status,'review');assert.equal(detail.data.lessons.length,1);assert.equal(detail.data.review.metadata_submission_ready,false);assert.equal(detail.data.review.editable,false);assert.ok(detail.data.review.reference);assert.equal(detail.data.review.publication_enabled,false);
  assert.equal((await call('/api/studio/course/update',tt,{...course,course_id:id})).status,404);
  assert.equal((await call('/api/learn/course?id='+id,st)).status,404);
  const beforeRenew=f.run('query','SELECT ends_at FROM instructor_licenses WHERE id=?',[issue.data.id]).results[0].ends_at;
