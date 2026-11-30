@@ -1,0 +1,83 @@
+name: Public site browser checks
+on:
+  pull_request:
+    paths:
+      - 'public/index.html'
+      - 'public/app.js'
+      - 'public/site.css'
+      - 'public/site/**'
+      - 'public/manifest.webmanifest'
+      - '.github/workflows/public-site-browser.yml'
+permissions:
+  contents: read
+jobs:
+  public-site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install Chromium test runner
+        run: |
+          mkdir -p "$RUNNER_TEMP/pharmosia-site-browser"
+          cd "$RUNNER_TEMP/pharmosia-site-browser"
+          npm install --ignore-scripts --no-audit --no-fund --save-exact playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Exercise the public website on desktop and mobile widths
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory public &
+          cd "$RUNNER_TEMP/pharmosia-site-browser"
+          cat > public-site.cjs <<'JS'
+          const { chromium } = require('playwright');
+          const assert = require('node:assert/strict');
+          const url = 'http://127.0.0.1:8765/';
+          async function check() {
+            const browser = await chromium.launch();
+            try {
+              for (const [width, locale, colorScheme] of [[320,'ar-IQ','light'],[390,'en-US','dark'],[1280,'ar-IQ','dark']]) {
+                const context = await browser.newContext({viewport:{width,height:860},locale,colorScheme});
+                try {
+                  const page = await context.newPage();
+                  const errors = [];
+                  page.on('pageerror', error => errors.push(error.message));
+                  await page.goto(url);
+                  const root = page.locator('html');
+                  const initial = locale.split('-')[0];
+                  const next = initial === 'ar' ? 'en' : 'ar';
+                  assert.equal(await root.getAttribute('lang'),initial);
+                  assert.equal(await root.getAttribute('data-theme'),'system');
+                  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme),colorScheme);
+                  const position = () => page.locator('.hero-copy').evaluate(el => el.getBoundingClientRect().left);
+                  const before = await position();
+                  await page.locator('#preview-study').click();
+                  assert.equal(await page.locator('#panel-study').isVisible(),true);
+                  assert.equal(await page.locator('#panel-courses').isVisible(),false);
+                  await page.locator('#lang').click();
+                  await page.locator('#language').selectOption(next);
+                  assert.equal(await root.getAttribute('lang'),next);
+                  assert.equal(await position(),before);
+                  assert.equal(await page.locator('#preview-study').getAttribute('aria-pressed'),'true');
+                  await page.locator('#appearance-menu summary').click();
+                  const choice = colorScheme === 'dark' ? 'light' : 'dark';
+                  await page.locator('#appearance').selectOption(choice);
+                  await page.reload();
+                  assert.equal(await root.getAttribute('lang'),next);
+                  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme),choice);
+                  await page.locator('#appearance-menu summary').click();
+                  await page.locator('#appearance').selectOption('system');
+                  await page.locator('#lang').click();
+                  await page.locator('#language').selectOption('system');
+                  assert.equal(await root.getAttribute('lang'),initial);
+                  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme),colorScheme);
+                  await page.locator('footer a[href="#privacy"]').click();
+                  assert.equal(await page.locator('#privacy').evaluate(el => el.open),true);
+                  assert.equal(await page.locator('.nav a[href="#policies"]').getAttribute('aria-current'),'location');
+                  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth>innerWidth),false);
+                  assert.deepEqual(errors,[]);
+                  console.log('Passed width '+width+' with '+locale+' / '+colorScheme);
+                } finally { await context.close(); }
+              }
+            } finally { await browser.close(); }
+          }
+          check().catch(error=>{console.error(error);process.exitCode=1});
+          JS
+          node public-site.cjs

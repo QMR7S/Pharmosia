@@ -32,7 +32,7 @@ jobs:
             const browser = await chromium.launch({ headless: true });
             try {
               for (const viewport of [{width:1280,height:800},{width:390,height:844},{width:320,height:720}]) {
-                const context = await browser.newContext({viewport, serviceWorkers:'block'});
+                const context = await browser.newContext({viewport, locale:'ar-IQ', serviceWorkers:'block'});
                 try {
                   const page = await context.newPage();
                   const errors = [];
@@ -54,8 +54,11 @@ jobs:
                   assert.equal(root.status(),200,'landing shell');
                   assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
                   await page.locator('#lang').click();
+                  const choice = page.locator('#language');
+                  if(await choice.count()) await choice.selectOption('en');
                   assert.equal(await page.locator('html').getAttribute('dir'),'ltr');
-                  await page.locator('#lang').click();
+                  if(await choice.count()) await choice.selectOption('ar');
+                  else await page.locator('#lang').click();
                   assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
                   assert.deepEqual(errors,[],'landing runtime errors');
                   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'landing horizontal overflow');
