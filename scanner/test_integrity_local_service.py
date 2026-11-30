@@ -55,9 +55,10 @@ class LocalVerifierTests(unittest.TestCase):
         self.assertEqual(body,{"error":"integrity_not_verified"})
 
     def test_invalid_framing_and_path_denied(self):
-        for extra in ({"X-Expected-Bytes":"1"},{"Content-Encoding":"gzip"},{"Transfer-Encoding":"chunked"},
+        for extra in ({"X-Expected-Bytes":"2"},{"Content-Encoding":"gzip"},{"Transfer-Encoding":"chunked"},
                       {"Content-Type":"video/mp4"},{"Host":"not-internal"},{"Expect":"100-continue"}):
-            self.assertEqual(self.request(b"x","a"*64,extra=extra)[0],400)
+            with self.subTest(extra=extra):
+                self.assertEqual(self.request(b"x","a"*64,extra=extra)[0],400)
         self.assertEqual(self.request(b"x","a"*64)[0],413)
         self.assertEqual(self.request(b"x","a"*64,path="/other")[0],404)
         con=UnixHTTP(self.path)
