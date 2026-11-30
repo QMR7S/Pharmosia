@@ -34,13 +34,19 @@ class LocalVerifierTests(unittest.TestCase):
         self.server.server_close()
         self.dir.cleanup()
 
-    def request(self, data, digest, path="/verify", extra=None):
+    def request(self, data, digest, path="/verify", extra=None, send_body=True):
         headers={"Content-Type":"application/octet-stream","X-Expected-Bytes":str(len(data)),
                  "X-Content-SHA256":digest}
         headers.update(extra or {})
         con=UnixHTTP(self.path)
         try:
-            con.request("POST",path,body=data,headers=headers)
+            if send_body:
+                con.request("POST",path,body=data,headers=headers)
+            else:
+                # Invalid requests are denied from headers alone. Do not race a body
+                # write against the server closing its connection after rejection.
+                headers["Content-Length"]=str(len(data))
+                con.request("POST",path,headers=headers)
             res=con.getresponse()
             return res.status,json.loads(res.read())
         finally:
@@ -58,9 +64,9 @@ class LocalVerifierTests(unittest.TestCase):
         for extra in ({"X-Expected-Bytes":"2"},{"Content-Encoding":"gzip"},{"Transfer-Encoding":"chunked"},
                       {"Content-Type":"video/mp4"},{"Host":"not-internal"},{"Expect":"100-continue"}):
             with self.subTest(extra=extra):
-                self.assertEqual(self.request(b"x","a"*64,extra=extra)[0],400)
-        self.assertEqual(self.request(b"x","a"*64)[0],413)
-        self.assertEqual(self.request(b"x","a"*64,path="/other")[0],404)
+                self.assertEqual(self.request(b"x","a"*64,extra=extra,send_body=False)[0],400)
+        self.assertEqual(self.request(b"x","a"*64,send_body=False)[0],413)
+        self.assertEqual(self.request(b"x","a"*64,path="/other",send_body=False)[0],404)
         con=UnixHTTP(self.path)
         try:
             con.putrequest("POST","/verify")
