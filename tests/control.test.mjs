@@ -661,3 +661,36 @@ test('Marketplace rating pilot: verified enrollment, one rating, owner moderatio
  f.run('query','INSERT INTO marketplace_rating_withdrawals(id,rating_id,actor_id,session_hash,mfa_id,reason) VALUES (?,?,?,?,?,?)',['rating-withdrawal','rating','admin',ah,'rating-mfa','Synthetic withdrawal']);
  assert.equal(f.run('query','SELECT count(*) n FROM marketplace_rating_summary').results[0].n,0);assert.throws(()=>f.run('query',"UPDATE marketplace_ratings SET stars=5 WHERE id='rating'"),/rating_audit_immutable/);
  }finally{f.close()}});
+
+import {connectLink} from '../src/connect-link.mjs';
+test('Unrouted Connect link: signed claim, separate Google session consent, replay prevention, unlink and no role changes',async()=>{const f=await fixture();try{
+ f.run('script',readFileSync(new URL('../database/candidates/connect-link.sql',import.meta.url),'utf8'));
+ f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner'),('admin','student')");
+ const tt='b'.repeat(43),ot='c'.repeat(43);for(const [u,t] of [['student',tt],['other',ot]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(t),u,now-1,now+3600]);
+ const secret='123456:synthetic_token_only_for_tests_123456789';
+ Object.assign(f.env,{CONNECT_ENABLED:'true',CONNECT_RATE_LIMIT:{limit:async()=>({success:true})},TELEGRAM_BOT_TOKEN:secret});
+ const student={id:'student',roles:['student'],status:'active'},other={...student,id:'other'},owner={...student,id:'admin',roles:['owner','student']};
+ const call=(path,p=student,t=tt,b={},method='POST',reqOrigin=origin)=>connectLink(new Request(origin+'/api/connect/'+path,{method,headers:{Origin:reqOrigin,'CF-Connecting-IP':'192.0.2.1',...(t?{Cookie:'__Host-pharmosia_session='+t}:{}),'Content-Type':'application/json'},body:method==='GET'?undefined:JSON.stringify(b)}),f.env,p);
+ const sign=(challenge,id=12345678)=>{const fields={auth_date:String(Math.floor(Date.now()/1000)),user:JSON.stringify({id,first_name:'Synthetic'}),start_param:challenge};const data=Object.entries(fields).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([k,v])=>k+'='+v).join('\n');const key=createHmac('sha256','WebAppData').update(secret).digest();return new URLSearchParams({...fields,hash:createHmac('sha256',key).update(data).digest('hex')}).toString();};
+ assert.equal((await call('challenge',owner,token)).status,403);
+ assert.equal((await call('challenge',student,ot)).status,401);
+ let r=await call('challenge');assert.equal(r.status,201);const ch=await r.json();assert.match(ch.challenge,/^[A-Za-z0-9_-]{43}$/);
+ assert.ok(!JSON.stringify(f.run('query','SELECT * FROM connect_challenges').results).includes(ch.challenge));
+ const proof=sign(ch.challenge);
+ assert.equal((await call('claim',null,null,{init_data:proof})).status,201);
+ assert.equal((await call('claim',null,null,{init_data:proof})).status,409);
+ assert.equal(f.run('query','SELECT count(*) n FROM connect_links').results[0].n,0);
+ r=await call('status?id='+ch.id,other,ot,{},'GET');assert.equal((await r.json()).pending,null);
+ r=await call('status?id='+ch.id,student,tt,{},'GET');assert.equal((await r.json()).pending.telegram_user_id,'12345678');
+ const confirm={challenge_id:ch.id,telegram_user_id:'12345678',notifications_opt_in:true};
+ assert.equal((await call('confirm',student,tt,{...confirm,notifications_opt_in:false})).status,400);
+ assert.equal((await call('confirm',other,ot,confirm)).status,409);
+ assert.equal((await call('confirm',student,tt,{...confirm,telegram_user_id:'12345679'})).status,409);
+ r=await call('confirm',student,tt,confirm);assert.equal(r.status,201);const link=await r.json();
+ assert.equal((await call('confirm',student,tt,confirm)).status,409);
+ assert.equal((await call('unlink',other,ot,{link_id:link.id})).status,409);
+ assert.equal((await call('unlink',student,tt,{link_id:link.id})).status,201);
+ r=await call('status',student,tt,{},'GET');assert.equal((await r.json()).link.active,0);
+ assert.equal(f.run('query',"SELECT count(*) n FROM user_roles WHERE user_id='student'").results[0].n,1);
+ assert.equal(f.run('query',"SELECT count(*) n FROM identities WHERE provider='telegram'").results[0].n,0);
+ }finally{f.close()}});

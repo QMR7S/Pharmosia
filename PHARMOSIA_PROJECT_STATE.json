@@ -542,17 +542,22 @@
     ]
   },
   "connect_candidate": {
-    "status": "source_only_ci_pending",
+    "status": "source_only_link_api_ci_pending",
     "telegram_initdata_verifier": true,
     "linked_accounts": false,
     "bot_created": false,
     "notifications_sent": false,
     "remaining": [
-      "one-time replay-proof account-link challenge",
-      "unlink/revoke",
-      "consent and message delivery",
-      "real Telegram test"
-    ]
+      "UI and actual Telegram Mini App configuration",
+      "relink/retention policy",
+      "verified opt-in delivery and bot API integration",
+      "real Telegram test",
+      "independent review"
+    ],
+    "notification_only": true,
+    "challenge_expiry_seconds": 300,
+    "one_time_claim_and_explicit_google_session_confirmation": true,
+    "unlink_candidate": true
   },
   "marketplace_ratings_candidate": {
     "status": "source_only_ci_pending",
