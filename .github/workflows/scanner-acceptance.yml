@@ -31,7 +31,7 @@ jobs:
           test -x /usr/bin/ffmpeg
           test -x /usr/bin/ffprobe
           test -x /usr/bin/clamscan
-          python3 -m unittest discover -s scanner -p 'test_scan*.py' -v
+          python3 -m unittest discover -s scanner -p 'test_*.py' -v
       - name: Exercise actual non-root scanner CLI
         shell: bash
         run: |
