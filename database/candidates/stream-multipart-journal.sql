@@ -124,6 +124,19 @@ CREATE TRIGGER multipart_part_receipts_no_delete BEFORE DELETE ON multipart_part
 CREATE TRIGGER multipart_completion_intents_no_update BEFORE UPDATE ON multipart_completion_intents BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
 CREATE TRIGGER multipart_completion_intents_no_delete BEFORE DELETE ON multipart_completion_intents BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
 
+CREATE TABLE multipart_completion_receipts (
+ reservation_id TEXT PRIMARY KEY NOT NULL REFERENCES multipart_completion_intents(reservation_id) ON DELETE RESTRICT,
+ bytes INTEGER NOT NULL CHECK(typeof(bytes)='integer' AND bytes BETWEEN 8388609 AND 536870912),
+ etag TEXT NOT NULL CHECK(length(etag) BETWEEN 1 AND 128 AND etag NOT GLOB '*[^A-Za-z0-9_-]*'),
+ created_at INTEGER NOT NULL DEFAULT (unixepoch())
+);
+CREATE TRIGGER multipart_completion_receipt_guard BEFORE INSERT ON multipart_completion_receipts BEGIN
+ SELECT CASE WHEN NEW.created_at<>unixepoch() OR NOT EXISTS(SELECT 1 FROM multipart_reservations r JOIN multipart_completion_intents i ON i.reservation_id=r.id WHERE r.id=NEW.reservation_id AND r.bytes=NEW.bytes)
+ THEN RAISE(ABORT,'multipart_completion_receipt_denied') END;
+END;
+CREATE TRIGGER multipart_completion_receipt_no_update BEFORE UPDATE ON multipart_completion_receipts BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
+CREATE TRIGGER multipart_completion_receipt_no_delete BEFORE DELETE ON multipart_completion_receipts BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
+
 -- Internal operational view: no storage keys, provider upload IDs, session hashes or raw digests.
 -- This is NOT a readiness or publication verdict; completion itself remains unconfirmed.
 CREATE VIEW multipart_journal_status AS
@@ -131,6 +144,7 @@ CREATE VIEW multipart_journal_status AS
  (SELECT count(*) FROM multipart_expected_parts p WHERE p.reservation_id=r.id) AS expected_parts,
  (SELECT count(*) FROM multipart_completion_parts p WHERE p.reservation_id=r.id) AS received_parts,
  CASE
+ WHEN EXISTS(SELECT 1 FROM multipart_completion_receipts x WHERE x.reservation_id=r.id) THEN 'quarantined_integrity_pending'
  WHEN EXISTS(SELECT 1 FROM multipart_completion_intents i WHERE i.reservation_id=r.id) THEN 'completion_unconfirmed'
  WHEN r.expires_at<=unixepoch() THEN 'expired_reconciliation_required'
  WHEN NOT EXISTS(SELECT 1 FROM multipart_storage_receipts s WHERE s.reservation_id=r.id) THEN 'storage_creation_unconfirmed'
