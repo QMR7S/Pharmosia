@@ -39,3 +39,15 @@ CREATE VIEW multipart_scan_watchdog AS
  FROM multipart_integrity_jobs j JOIN multipart_integrity_results i ON i.job_id=j.id AND i.outcome='verified'
  LEFT JOIN multipart_scan_eligible e ON e.job_id=j.id
  LEFT JOIN multipart_scan_claims c ON c.job_id=j.id LEFT JOIN multipart_scan_results r ON r.job_id=j.id;
+
+-- Safe account/owner status projection; never contains digests, private keys or verdict payloads.
+CREATE VIEW multipart_scan_journal_status AS
+ SELECT b.reservation_id,b.lesson_id,b.owner_id,b.bytes,b.expires_at,b.expected_parts,b.received_parts,
+ CASE WHEN b.status<>'integrity_verified_scan_required' THEN b.status
+ WHEN w.status='queued' THEN 'scan_queued'
+ WHEN w.status='running_unconfirmed' THEN 'scan_check_unconfirmed'
+ WHEN w.status='stalled_reconciliation_required' THEN 'scan_stalled_reconciliation_required'
+ WHEN w.status='scan_verified_release_required' THEN w.status
+ WHEN w.status='scan_unverified_reconciliation_required' THEN w.status
+ ELSE 'scan_reconciliation_required' END AS status
+ FROM multipart_journal_status b LEFT JOIN multipart_scan_watchdog w ON w.reservation_id=b.reservation_id;
