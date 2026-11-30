@@ -14,7 +14,7 @@
   "preview_deployment_id": "5e1ecbee-8c0a-4414-8bb8-c54debfc330c",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
-    "preview": "0017_course_review_audit.sql",
+    "preview": "0001–0004 reconciled; 0005–0017 applied",
     "production": "0001 schema observed; ledger absent",
     "integrity": "ok",
     "last_preview_bookmark": "00000049-00000000-00005133-5127648174900cedc086286508e9e4da"
@@ -76,7 +76,9 @@
     "Source-only Stream promotion and whole-course publication synthetic lifecycle including student code verified",
     "Connect/bot frozen at prepared source state per explicit user direction",
     "V0.6.14 immutable course review reference persisted and protected by database trigger; Preview migration 0017 applied",
-    "Source-only Stream publication HEAD integrity checks tested against missing and changed objects"
+    "Source-only Stream publication HEAD integrity checks tested against missing and changed objects",
+    "Source-only uncertain quarantine reconciliation and upload status regression passed",
+    "Offline scanner CLI contract tests passed; exact source blobs real local FFmpeg decode passed with mock antivirus"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -89,14 +91,17 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46359408595,
+    "run_id": 46360393586,
     "status": "success",
-    "passed": 52,
+    "passed": 53,
     "failed": 0,
     "skipped": 0,
     "cancelled": 0,
-    "job_id": 141650936136,
-    "includes_unrouted_candidates": true
+    "job_id": 141654004665,
+    "test_commit": "d91dfd1bb9003be5f0e2fe9a4db060b8ae0b28b5",
+    "includes_unrouted_candidates": true,
+    "nested_python_passed": 3,
+    "nested_python_skipped": 1
   },
   "live_smoke": {
     "version": "0.6.14-review-audit",
@@ -193,7 +198,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Actual licensed instructor submits truthful Introduction metadata for review; owner performs appropriate MFA return/reject using current reference. Complete live Control acceptance, independent review, real storage/scanner, bounded publication checks, reconciliation, native assets, marketplace UI and design; bot and Pay deferred.",
+  "next_task": "Actual licensed instructor submits truthful Introduction metadata for review; owner performs appropriate MFA return/reject. Complete live Control acceptance, actual scanner/ClamAV and trusted transport, isolated deployment, real R2 and cost gates, large upload, independent review, native assets, marketplace UI and design. Bot/Connect frozen, Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -625,7 +630,7 @@
     "commit": "2613acc26b687ffe27b19b55dc9610965c51649e",
     "latest_verified_candidate_commit": "3a4e2e8fb7cab1352f8ebd80f0cefe55585177d3",
     "test_environment": "synthetic SQLite and mock R2/scanner, not real scanner or storage",
-    "publication_storage_recheck": "source_only_ci_passed"
+    "publication_storage_recheck": "source_only_ci_passed_pilot_20_assets"
   },
   "course_review_hardening": {
     "status": "ci_passed_preview_deployed_actual_review_pending",
@@ -672,7 +677,7 @@
     "latest_verified_candidate_commit": "ce01a50f3ce313f83502d80f86ebeb4c87711f7c"
   },
   "stream_scanner_candidate": {
-    "status": "source_only_ci_pending",
+    "status": "source_only_ci_and_local_ffmpeg_passed_not_deployed",
     "service_deployed": false,
     "actual_antivirus_test": false,
     "version": "pharmosia-scanner-v1",
@@ -689,6 +694,9 @@
       "genuine ClamAV integration untested",
       "pilot 8 MiB, duration and codec constraints provisional",
       "long videos need asynchronous pipeline"
-    ]
+    ],
+    "latest_verified_candidate_commit": "d91dfd1bb9003be5f0e2fe9a4db060b8ae0b28b5",
+    "actual_ffmpeg_test": true,
+    "local_evidence": "docs/evidence/SCANNER_QA_20261130.json"
   }
 }
