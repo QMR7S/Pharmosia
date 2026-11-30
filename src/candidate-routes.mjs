@@ -41,3 +41,8 @@ export function candidateHandler(path,env){
  if(env.CANDIDATE_RATINGS_ROUTES_ENABLED==='true'&&ratingRoutes.has(path))return marketplaceRatings;
  return null;
 }
+
+// Reserve candidate namespaces even when disabled; never fall through to core handlers.
+export function isCandidatePath(path){
+ return ['/api/stream','/api/studio/stream','/api/control/stream','/api/studio/multipart','/api/control/multipart','/api/marketplace/ratings','/api/control/ratings'].some(prefix=>path===prefix||path.startsWith(prefix+'/'));
+}
