@@ -5,15 +5,20 @@ const path = require('node:path');
 
 const url = process.env.PHARMOSIA_TEST_URL || 'http://127.0.0.1:8765';
 const evidence = process.env.PHARMOSIA_EVIDENCE_DIR;
-const widths = process.env.PHARMOSIA_FUNCTION_ONLY ? [] : [320, 360, 375, 390, 412, 430, 768, 1024, 1280, 1440, 1920];
+const widths = process.env.PHARMOSIA_FUNCTION_ONLY ? [] : [320, 360, 375, 390, 412, 430, 480, 768, 1024, 1280, 1440, 1920];
 const report = { viewports: [], functional: [], axe: [] };
 const origin = new URL(url).origin;
 const fixture = new URL(url).hostname === '127.0.0.1';
-const candidateCache = 'pharmosia-public-prism-v2-3';
+const candidateCache = 'pharmosia-public-prism-v21-1';
 const priorCache = 'pharmosia-public-prism-fixture-prior';
 
 async function screenshot(locator, name, options = {}) {
   if (evidence) await locator.screenshot({ path: path.join(evidence, name + '.png'), animations: 'disabled', ...options });
+}
+async function selectFromPicker(page, id, value) {
+  await page.locator('#' + id + '-trigger').click();
+  await page.locator('#' + id + '-choices [data-value="' + value + '"]').click();
+  assert.equal(await page.locator('#' + id).inputValue(), value);
 }
 
 async function audit(page, name) {
@@ -103,9 +108,19 @@ async function run() {
       await other.close();
     });
     await functional('Mobile modal, focus, Escape, browser Back and section navigation', async () => {
+      const headerCoordinates = () => page.evaluate(() => ['.bar .brand img','#language','#appearance','#menu-toggle'].map(selector => {
+        const { x, y } = document.querySelector(selector).getBoundingClientRect();
+        return [Math.round(x),Math.round(y)];
+      }));
+      const coordinates = await headerCoordinates();
       await menuToggle.click();
       await menu.waitFor({state:'visible'});
       await screenshot(page, 'mobile-navigation');
+      await menu.locator('[data-menu-language]').click();
+      assert.equal(await root.getAttribute('lang'),'ar');
+      assert.ok(await menu.isVisible());
+      assert.deepEqual(await headerCoordinates(),coordinates);
+      await menu.locator('[data-menu-language]').click();
       assert.equal(await menuToggle.getAttribute('aria-expanded'),'true');
       for (let index = 0; index < 8; index++) {
         await page.keyboard.press('Tab');
@@ -152,6 +167,11 @@ async function run() {
       await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:160,y}]});
       await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
       await page.locator('#panel-disciplines').waitFor();
+      await page.locator('[data-tab-step="1"]').click();
+      assert.ok(await page.locator('#panel-course').isVisible());
+      await page.locator('#language').click();
+      assert.ok(await page.locator('#panel-course').isVisible());
+      await page.locator('#language').click();
       await screenshot(page.locator('#explore'), 'interactive-app-showcase');
       await screenshot(page.locator('#students'), 'student-experience');
       await screenshot(page.locator('#instructors'), 'instructor-experience');
@@ -187,9 +207,9 @@ async function run() {
       await page.locator('#faq-search').fill('unmatched term');
       assert.equal(await page.locator('#faq-empty').isVisible(),true);
       await page.locator('#faq-search').clear();
-      await page.locator('#faq-category').selectOption('student');
+      await selectFromPicker(page,'faq-category','student');
       assert.equal(await page.locator('details:visible').count(),2);
-      await page.locator('#faq-category').selectOption('all');
+      await selectFromPicker(page,'faq-category','all');
       await page.goto(url+'/help/');
       const metadata = key => page.locator(`meta[property="${key}"]`).getAttribute('content');
       assert.match(await page.locator('meta[name="description"]').getAttribute('content'), /installation/);
@@ -200,8 +220,39 @@ async function run() {
       assert.equal(await metadata('og:locale'), 'ar_IQ');
       assert.match(await metadata('og:description'), /التفعيل/);
       await page.locator('#device-defaults').click();
+      await page.locator('#install-help summary').click();
+      await page.locator('#language').click();
+      assert.ok(await page.locator('#install-help').evaluate(node => node.open));
+      await page.locator('#device-defaults').click();
       await screenshot(page,'help-center');
       await audit(page,'help-center');
+    });
+    await functional('Glass pickers, keyboard, dismissal and pointer feedback', async () => {
+      await page.goto(url+'/install/');
+      const trigger = page.locator('#install-device-trigger');
+      const choices = page.locator('#install-device-choices');
+      await trigger.press('ArrowDown');
+      assert.ok(await choices.isVisible());
+      assert.ok(await page.evaluate(() => document.activeElement.matches('[role=option]')));
+      await page.keyboard.press('Home');
+      await page.keyboard.press('Enter');
+      assert.equal(await page.locator('#install-device').inputValue(),'android');
+      assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+      await trigger.click();
+      const box = await choices.boundingBox();
+      assert.ok(box.y >= -1 && box.y + box.height <= 845);
+      await screenshot(page,'prism-device-dropdown');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.evaluate(() => document.activeElement.id),'install-device-trigger');
+      await trigger.click();
+      await page.locator('#install-title').click();
+      assert.ok(!(await choices.isVisible()));
+      await trigger.scrollIntoViewIfNeeded();
+      const bounds = await trigger.boundingBox();
+      await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
+      await page.mouse.down();
+      assert.notEqual(await trigger.evaluate(node => getComputedStyle(node).transform),'none');
+      await page.mouse.up();
     });
     await functional('Keyboard skip link, narrow reflow, enlarged text and short landscape', async () => {
       const access = await browser.newPage({ viewport:{width:320,height:720}, locale:'en-US', reducedMotion:'reduce' });
@@ -238,12 +289,12 @@ async function run() {
       }
     });
     await functional('Chromium device detection and simulated standalone launch', async () => {
-      for (const [name, hint] of [['Pixel 7','android'],['iPhone 13','ios'],['iPad Mini','ios'],['Desktop Chrome','desktop']]) {
+      for (const [name, hint] of [['Pixel 7','android'],['iPhone 13','ios'],['iPad Mini','ipad'],['Desktop Chrome','windows']]) {
         const device = await browser.newPage(devices[name]);
         try {
           await device.goto(url+'/install/');
           assert.equal(await device.locator('#install-device').inputValue(),hint,name);
-          if (hint === 'ios') {
+          if (hint === 'ios' || hint === 'ipad') {
             await device.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value:true }));
             await device.reload();
             assert.ok(await device.locator('[data-standalone]').isVisible(),name);
@@ -290,8 +341,8 @@ async function run() {
         await installContext.close();
       }
       await page.goto(url+'/install/');
-      for (const device of ['ios','telegram','android','desktop']) {
-        await page.locator('#install-device').selectOption(device);
+      for (const device of ['ios','ipad','telegram','android','windows','desktop']) {
+        await selectFromPicker(page,'install-device',device);
         assert.equal(await page.locator('[data-device]:visible').getAttribute('data-device'),device);
       }
       await page.evaluate(() => {
@@ -310,7 +361,7 @@ async function run() {
       });
       await page.locator('[data-install-direct]').click();
       assert.equal(await page.locator('[data-install-error]').innerText(), 'The install prompt could not open. Follow the steps for your device.');
-      assert.equal(await page.evaluate(() => document.activeElement.id), 'install-device');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'install-device-trigger');
       await page.evaluate(() => Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise((_, reject) => setTimeout(() => reject(new Error('Service worker did not activate')), 5000))]));
       const manifest = await (await page.request.get(url+'/manifest.webmanifest')).json();
       assert.deepEqual([manifest.id, manifest.start_url, manifest.scope],['/app/','/app/','/']);

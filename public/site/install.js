@@ -1,8 +1,10 @@
 function deviceType() {
   const agent = navigator.userAgent;
   if (window.TelegramWebviewProxy || /Telegram/i.test(agent) || /(?:^|[?#&])tgWebAppVersion=/.test(location.hash)) return 'telegram';
-  if (/iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1)) return 'ios';
+  if (/iPad/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1)) return 'ipad';
+  if (/iPhone|iPod/.test(agent)) return 'ios';
   if (/Android/i.test(agent)) return 'android';
+  if (/Windows/.test(agent)) return 'windows';
   return 'desktop';
 }
 
@@ -12,6 +14,9 @@ export function initInstall() {
   const hints = document.querySelectorAll('[data-device]');
   const running = document.querySelector('[data-standalone]');
   const promptError = document.querySelector('[data-install-error]');
+  const dismissed = document.querySelector('[data-install-dismissed]');
+  const offline = document.querySelector('[data-install-offline]');
+  const deviceTrigger = document.querySelector('#install-device-trigger');
   const standalone = matchMedia('(display-mode: standalone)');
   let available;
   const isStandalone = () => standalone.matches || navigator.standalone === true;
@@ -19,9 +24,13 @@ export function initInstall() {
     if (!device) return;
     for (const hint of hints) hint.hidden = device.value !== hint.dataset.device;
     running.hidden = !isStandalone();
-    direct.hidden = !available || isStandalone();
+    offline.hidden = navigator.onLine;
+    direct.hidden = !available || isStandalone() || !navigator.onLine;
   }
-  if (device) device.value = deviceType();
+  if (device) {
+    device.value = deviceType();
+    device.dispatchEvent(new Event('change'));
+  }
   device?.addEventListener('change', render);
   standalone.addEventListener('change', render);
   window.addEventListener('beforeinstallprompt', event => {
@@ -33,20 +42,24 @@ export function initInstall() {
     available = undefined;
     render();
   });
+  window.addEventListener('online', render);
+  window.addEventListener('offline', render);
   async function promptInstall(event) {
-    if (!available || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (!available || !navigator.onLine || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const prompt = available;
     available = undefined;
     promptError.hidden = true;
+    dismissed.hidden = true;
     try {
       await prompt.prompt();
+      if (prompt.userChoice && (await prompt.userChoice).outcome === 'dismissed') dismissed.hidden = false;
     } catch {
       promptError.hidden = false;
-      device.scrollIntoView({ block: 'center' });
-      device.focus({ preventScroll: true });
+      deviceTrigger.scrollIntoView({ block: 'center' });
+      deviceTrigger.focus({ preventScroll: true });
     }
-    if (document.activeElement === direct) device?.focus();
+    if (document.activeElement === direct) deviceTrigger.focus({ preventScroll: true });
     render();
   }
   direct?.addEventListener('click', promptInstall);
