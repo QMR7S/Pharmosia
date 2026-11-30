@@ -12,3 +12,5 @@
 Production HTML and its manifest are served from a different Worker. Do not promote the whole preview branch to production. Review proposed production entry, registration messaging, canonical domain and PWA manifest identity first.
 
 On 30 November both Worker versions were confirmed current at 100%. Preview version has D1 and no R2 binding. The production Worker reported no application bindings. No custom Worker domains were listed for either. The current preview homepage lacks crawler exclusion signals, which the candidate supplies via HTTP header and HTML.
+
+After owner-approved staging deployment, version 43 serves Prism with the existing preview manifest identity and noindex. The version and rollback identifiers are in [the staging report](PHARMOSIA_STAGING_REPORT.md). The preceding paragraphs record the predeployment baseline.

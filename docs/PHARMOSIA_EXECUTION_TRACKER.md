@@ -26,3 +26,9 @@
 - Refined headline wrapping and short landscape navigation. Isolated tab scrolling from page scrolling. Fixed horizontal page overflow at 320 CSS px with simulated 200% text scaling in both languages. Made the install prompt failure actionable and localized offline fallback content.
 - Cached all 11 fixed public pages without credentials. Tested normal activation with a synthetic prior worker, public route fallback and private cache isolation. The real installed-app migration and native device checks remain release gates.
 - Recaptured browser evidence and reran Node, browser, axe and Lighthouse. GitHub Actions completed successfully for the public browser and auth regression checks. See `PHARMOSIA_TEST_EVIDENCE.md`.
+
+## Published staging candidate
+
+- The owner approved deployment to `pharmosia-auth-preview`. Starting version 41 was recorded before activating the initial Prism release. The refined version 43 was activated after local regression and strict binding comparison. The [staging report](PHARMOSIA_STAGING_REPORT.md) records both restores, evidence, findings and production gates.
+- Improved localized page descriptions and share metadata, added the missing footer exploration link and exercised the cache update on the live origin.
+- Preserved and classified all 1,274 requirements in the matrix. Verified totals require a cited observation, while material, manual, policy and out-of-scope dependencies remain visible.

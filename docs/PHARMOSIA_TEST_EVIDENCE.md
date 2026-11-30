@@ -49,3 +49,25 @@ The first GitHub browser run passed 44 layouts, nine axe checks and four functio
 | Desktop simulated | 100 | 100 | 100 | 66 | 0.36 s | 0.001 | 0 ms |
 
 The review candidate declares noindex. Production indexing and field INP remain unverified. Raw lab JSON and 22 real Chromium captures are included in the RC evidence package.
+
+## Published staging version 43 — `279ac00`
+
+| Check | Evidence |
+| --- | --- |
+| HTTP and artifact bytes | 30/30 live paths returned 200 and matched their Git files. Checks covered noindex, CSP and no-store. Six paths also passed explicit referrer, permissions, MIME and frame header checks. |
+| Route metadata and display | 44 live route, language and theme combinations passed. All 11 paths had one localized main heading and a distinct description in each locale. |
+| Full automated source regression | 71 Node tests, 44 responsive combinations, seven functional suites and nine axe checks passed locally. [Browser CI](https://github.com/QMR7S/Pharmosia/actions/runs/46445035626) and [auth CI](https://github.com/QMR7S/Pharmosia/actions/runs/46445035521) passed on deployed source. |
+| Full live Chromium suite | Version 43 passed 44 responsive combinations, seven functional groups and nine axe checks with zero findings in the tested rules. Captured 22 screenshots of the live origin in the two languages and themes. |
+| Browser/profile update | Live Chromium carried the prior cache across deployment, activated the new public cache, preserved the manifest tuple and then opened Help offline. App signup fell back to the generic offline view. |
+| OAuth and native device test | Supported app URLs and sign-in entry rendered. The authenticated flow, physical PWA installation and independent screen readers remain manual. |
+
+### Staging Lighthouse, two lab passes
+
+| Run | Mode | Performance | Accessibility | Best practices | SEO | LCP | CLS |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Initial | Mobile | 94 | 100 | 100 | 66 | 0.946 s | 0 |
+| Initial | Desktop | 92 | 100 | 100 | 66 | 0.301 s | 0.0006 |
+| Repeat | Mobile | 89 | 100 | 100 | 66 | 0.936 s | 0 |
+| Repeat | Desktop | 94 | 100 | 100 | 66 | 0.298 s | 0.0006 |
+
+The live performance target of 95+ remains open. Lighthouse traces showed the repeat main-document network request finishing around 6.8 s mobile and 3.7 s desktop in the proxied lab. Individual page subresources followed within about 250 ms. The simulated LCP values are distinct from observed lab network timing. Verify the effect of the external network with an authorized independent run before tuning frontend assets. Field INP remains unmeasured.

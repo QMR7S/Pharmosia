@@ -24,3 +24,8 @@ The source recovery point is `c62c63727c6dcd058c28b4cc7d48895acd37bcfb`. The rev
 | Production canonical, localized indexing and sharing | OWNER APPROVAL REQUIRED — production origin and public routes |
 | Production PWA migration | OWNER APPROVAL REQUIRED — preserve legacy identity or approve the migration |
 | Public data contract, legal wording, merge and production deployment | OWNER APPROVAL REQUIRED |
+
+## Published preview — version 43
+
+- Bilingual descriptions and share metadata now reflect each official route. Added the footer exploration link and a new public-cache namespace.
+- See [the live staging report](PHARMOSIA_STAGING_REPORT.md) for the active deployment, rollback IDs and updated release checklist.
