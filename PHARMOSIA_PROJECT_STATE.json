@@ -444,5 +444,18 @@
     "active_session_matches_code_recipient": true,
     "studio_full_worker_lifecycle_synthetic": "passed",
     "actual_content_creation": false
+  },
+  "studio_stability_candidate": {
+    "status": "ci_pending_not_deployed",
+    "version": "0.6.12",
+    "features": [
+      "distinguish committed write from refresh failure",
+      "block repeat write after ambiguous outcome",
+      "serialize Studio details, forms and review",
+      "hide course form until academy and discipline exist",
+      "Learn stale list cleanup and back-forward cache revalidation",
+      "full Worker renewal and revocation lifecycle regression"
+    ],
+    "schema_changes": false
   }
 }

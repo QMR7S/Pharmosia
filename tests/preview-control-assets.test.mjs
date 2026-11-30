@@ -57,3 +57,18 @@ test('Studio administrative-only account cannot submit the instructor redemption
  await form.handlers.submit({preventDefault(){},currentTarget:form});
  assert.equal(get('code-panel').hidden,true);assert.deepEqual(requests,['/api/me']);
 });
+
+test('Studio confirms committed save even if refresh fails and blocks accidental duplicate POST',async()=>{
+ const nodes=new Map();
+ const make=()=>({hidden:false,textContent:'',disabled:false,handlers:{},elements:{},children:[],addEventListener(type,fn){this.handlers[type]=fn},querySelector(){return this.button??=make()},reset(){this.resetCount=(this.resetCount||0)+1},replaceChildren(){this.children=[]},append(...x){this.children.push(...x)}});
+ const get=id=>{if(!nodes.has(id))nodes.set(id,make());return nodes.get(id)};
+ for(const id of ['workspace','application','studio-refresh','detail'])get(id).hidden=true;
+ get('courseForm').elements={academy_id:make(),discipline_id:make()};
+ const form=get('academyForm');let posts=0,overviews=0,reloads=0;
+ const ctx=createContext({document:{getElementById:get,createElement:make},addEventListener(){},location:{replace(){},reload(){reloads++}},URLSearchParams,FormData:class{*[Symbol.iterator](){yield ['name','Synthetic academy'];}},confirm:()=>true,fetch:async(url,opt)=>{if(url==='/api/me')return Response.json({user:{display_name:'Synthetic teacher',roles:['student','instructor']}});if(url==='/api/studio/application')return Response.json({application:{reference:'PHM-SYNTHETIC',revision:1,status:'approved',license_state:'licensed'}});if(url==='/api/studio/overview'){overviews++;return overviews===1?Response.json({academies:[],courses:[],disciplines:[{id:'d',name_ar:'Test'}]}):Response.json({error:'temporarily_unavailable'},{status:503});}if(url==='/api/studio/academy'&&opt.method==='POST'){posts++;return Response.json({id:'synthetic',status:'draft'},{status:201});}throw Error('unexpected path '+url);}});
+ runInContext(readFileSync(new URL('../public/studio/studio.js',import.meta.url),'utf8'),ctx);await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(get('workspace').hidden,false);assert.equal(get('courseForm').hidden,true);
+ const event={preventDefault(){},currentTarget:form};await form.handlers.submit(event);
+ assert.equal(posts,1);assert.equal(form.resetCount,1);assert.equal(get('workspace').hidden,true);assert.equal(get('studio-refresh').hidden,false);assert.match(get('status').textContent,/تم حفظ العملية بنجاح/);
+ await form.handlers.submit(event);assert.equal(posts,1);get('studio-refresh').handlers.click();assert.equal(reloads,1);
+});

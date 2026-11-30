@@ -388,7 +388,7 @@ test('Full Worker request path isolates owner, instructor, student, support and 
  for(const [u,t] of [['student',tt],['other',st],['support',su]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(t),u,now-1,now+3600]);
  f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner')");
  async function call(path,session,b,opts={}){const headers={'CF-Connecting-IP':'192.0.2.1',Origin:opts.origin??origin,...(session?{Cookie:'__Host-pharmosia_session='+session}:{}),...(b===undefined?{}:{'Content-Type':'application/json'}),...opts.headers};const r=await worker.fetch(new Request((opts.host??origin)+path,{method:opts.method??(b===undefined?'GET':'POST'),headers,body:b===undefined?undefined:JSON.stringify(b)}),f.env);const data=await r.json().catch(()=>null);assert.equal(r.headers.get('Cache-Control'),'no-store',path);return {status:r.status,data,headers:r.headers};}
- assert.equal((await call('/api/health')).data.version,'0.6.11');
+ assert.equal((await call('/api/health')).data.version,'0.6.12');
  for(const path of ['/api/me','/api/control/access','/api/control/codes/policy','/api/studio/application','/api/codes/status','/api/learn/catalog'])assert.equal((await call(path)).status,401,path);
  assert.equal((await call('/api/me',token,undefined,{headers:{Cookie:'__Host-pharmosia_session='+token+'; __Host-pharmosia_session='+tt}})).status,401);
  assert.equal((await call('/api/me',token,undefined,{host:'https://other.test'})).status,403);
@@ -486,7 +486,14 @@ test('Licensed Studio lifecycle via full Worker: draft creation, review freeze, 
  const detail=await call('/api/studio/course?id='+id,tt);assert.equal(detail.status,200);assert.equal(detail.data.course.status,'review');assert.equal(detail.data.lessons.length,1);
  assert.equal((await call('/api/studio/course/update',tt,{...course,course_id:id})).status,404);
  assert.equal((await call('/api/learn/course?id='+id,st)).status,404);
- assert.equal((await call('/api/control/codes/cancel',token,{code_id:issue.data.id,reason:'Synthetic lifecycle revocation'})).status,201);
+ const beforeRenew=f.run('query','SELECT ends_at FROM instructor_licenses WHERE id=?',[issue.data.id]).results[0].ends_at;
+ const renewal=await call('/api/control/codes/issue',token,{recipient_id:'student',duration_days:7,reason:'Synthetic lifecycle renewal'});assert.equal(renewal.status,201);
+ assert.equal((await call('/api/codes/redeem',st,{code:renewal.data.code})).status,409);
+ const renewed=await call('/api/codes/redeem',tt,{code:renewal.data.code});assert.equal(renewed.status,201);assert.equal(renewed.data.status,'renewed');assert.equal(renewed.data.renewal.result_ends_at,beforeRenew+7*86400);
+ assert.equal(f.run('query','SELECT count(*) n FROM instructor_licenses').results[0].n,1);
+ assert.equal(f.run('query','SELECT ends_at FROM instructor_licenses WHERE id=?',[issue.data.id]).results[0].ends_at,beforeRenew+7*86400);
+ assert.equal((await call('/api/studio/course?id='+id,tt)).data.course.status,'review');
+ assert.equal((await call('/api/control/codes/cancel',token,{code_id:renewal.data.id,reason:'Synthetic lifecycle revocation'})).status,201);
  assert.equal((await call('/api/studio/overview',tt)).status,403);
  assert.equal((await call('/api/studio/academy',tt,{name:'Forbidden after revocation'})).status,403);
  assert.equal(f.run('query','SELECT status FROM courses WHERE id=?',[id]).results[0].status,'review');
