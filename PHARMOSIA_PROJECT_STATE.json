@@ -104,7 +104,8 @@
     "Large offline scanner implemented, 16 MiB isolated clean fixture rejected on ClamAV system file-limit warnings; explicit large-only 768 MiB subprocess cap fix committed, real acceptance pending",
     "Verified previous isolated large-scanner fix run 46382566079 and real contract runs 46382566222, 46382646866 completed successfully; 16 MiB synthetic padded MP4 only.",
     "Added exact 512 MiB boundary CI candidate and max+1 denial, streamed test fixture; result pending.",
-    "Added source-only preview-gated one-job scheduled dispatcher candidate and explicit false switches; new CI pending; no cron or binding provisioned."
+    "Added source-only preview-gated one-job scheduled dispatcher candidate and explicit false switches; new CI pending; no cron or binding provisioned.",
+    "Scheduler source candidate passed both dedicated tests and complete 67/67 Node CI run 46397595676; verified Cloudflare has no configured cron for either existing Worker, Preview and Production deployments unchanged."
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -117,14 +118,14 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46382003003,
+    "run_id": 46397595676,
     "status": "success",
-    "passed": 65,
+    "passed": 67,
     "failed": 0,
     "skipped": 0,
     "cancelled": 0,
-    "job_id": 141723086377,
-    "test_commit": "b68145436ffae0bb679e9039c3a266bcfa44bd89",
+    "job_id": 141775460805,
+    "test_commit": "a2dc33537b0592994ddf6b6415db54323698cd96",
     "includes_unrouted_candidates": false,
     "nested_python_passed": 3,
     "nested_python_skipped": 1,
@@ -225,7 +226,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Verify exact max boundary isolated CI and new scheduler regression; trusted gateway/supervised deployment, async malware and codec consumer, safe abort/reconciliation; authenticated instructor metadata submission and owner MFA review with truthful rights declaration; independent security review; R2 pilot after budget approval; native assets, marketplace and design. Bot/Connect frozen, Pay deferred.",
+  "next_task": "Verify exact max boundary isolated CI (push workflow; connector PR-only listing does not expose run ID); trusted gateway/supervised deployment, async malware and codec consumer, safe abort/reconciliation; authenticated instructor metadata submission and owner MFA review with truthful rights declaration; independent security review; R2 pilot after budget approval; native assets, marketplace and design. Bot/Connect frozen, Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -946,7 +947,7 @@
       "max_boundary_test_fixture": "synthetic padded short MP4; not full-duration or throughput benchmark"
     },
     "scheduler": {
-      "status": "source_only_candidate_committed_ci_pending",
+      "status": "source_only_candidate_ci_passed_not_deployed",
       "module_commit": "7c0f15908813c3d137630ef52e57ff28190289a6",
       "tests_commit": "9d429296e8bfb898e26905573057064278ce505a",
       "worker_commit": "ef5531181092a88a073795f0d1710d1f0fbad33a",
@@ -954,7 +955,10 @@
       "cron_candidate": "*/5 * * * *",
       "cron_provisioned": false,
       "live": false,
-      "automatic_retry": false
+      "automatic_retry": false,
+      "ci_run": 46397595676,
+      "ci_job": 141775460805,
+      "test_count": 2
     }
   },
   "latest_live_recheck": {
