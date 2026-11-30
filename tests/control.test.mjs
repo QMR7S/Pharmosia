@@ -733,3 +733,56 @@ test('Unrouted Marketplace API: student submission, private status, MFA moderati
  r=await call('/api/marketplace/ratings/mine?course=market-c');assert.equal((await r.json()).rating.status,'withdrawn');
  assert.equal(f.run('query',"SELECT count(*) n FROM audit_events WHERE action IN ('marketplace_rating_submitted','marketplace_rating_approve','marketplace_rating_withdrawn')").results[0].n,3);
  }finally{f.close()}});
+
+import {streamPromotion} from '../src/stream-promotion.mjs';
+test('Unrouted Stream promotion and course publication: trusted scanner, immutable file, review gates, code access',async()=>{const f=await fixture();try{
+ for(const name of ['stream-quarantine.sql','stream-integrity.sql','stream-publication.sql'])f.run('script',readFileSync(new URL('../database/candidates/'+name,import.meta.url),'utf8'));
+ f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner'),('admin','student')");
+ const tt='b'.repeat(43),st='c'.repeat(43),th=await hash(tt),ah=await hash(token);
+ for(const [u,t] of [['student',tt],['other',st]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(t),u,now-1,now+3600]);
+ f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['promotion-mfa',ah,now,now+300]);
+ Object.assign(f.env,{AUTH_ENABLED:'true',PREVIEW_MODE:'true',PREVIEW_TEST_EMAIL:'tester@gmail.com',GOOGLE_CLIENT_ID:'synthetic',GOOGLE_CLIENT_SECRET:'synthetic',CODES_ENABLED:'true',ADMIN_MFA_ENABLED:'true',REGISTRATION_ENABLED:'false',OWNER_BOOTSTRAP_ENABLED:'false'});
+ async function workerCall(path,session,b){const r=await worker.fetch(new Request(origin+path,{method:b===undefined?'GET':'POST',headers:{Origin:origin,'CF-Connecting-IP':'192.0.2.1',Cookie:'__Host-pharmosia_session='+session,...(b===undefined?{}:{'Content-Type':'application/json'})},body:b===undefined?undefined:JSON.stringify(b)}),f.env);return {status:r.status,data:await r.json()};}
+ assert.equal((await workerCall('/api/control/decision',token,{target_type:'instructor',target_id:'student',action:'approve',expected_revision:1,reason:'Synthetic promotion test'})).status,201);
+ const code=await workerCall('/api/control/codes/issue',token,{recipient_id:'student',duration_days:365,reason:'Synthetic promotion test'});assert.equal(code.status,201);assert.equal((await workerCall('/api/codes/redeem',tt,{code:code.data.code})).status,201);
+ f.run('script',`INSERT INTO disciplines(id,slug,name_ar,name_en) VALUES ('pub-d','pub-d','اختبار','Synthetic');
+ INSERT INTO academies(id,owner_id,slug,name) VALUES ('pub-a','student','pub-a','Synthetic');
+ INSERT INTO courses(id,academy_id,discipline_id,slug,title,description) VALUES ('pub-c','pub-a','pub-d','pub-c','Synthetic','Synthetic');
+ INSERT INTO sections(id,course_id,title,position) VALUES ('pub-s','pub-c','Synthetic',0);
+ INSERT INTO lessons(id,course_id,section_id,title,position,kind) VALUES ('pub-l','pub-c','pub-s','Synthetic',0,'video');`);
+ const box=(type,body)=>{const a=new Uint8Array(8+body.length);new DataView(a.buffer).setUint32(0,a.length);a.set(new TextEncoder().encode(type),4);a.set(body,8);return a;};
+ const arr=[box('ftyp',new TextEncoder().encode('isom0000mp42')),box('moov',new Uint8Array(8)),box('mdat',new Uint8Array(16))];const bytes=new Uint8Array(arr.reduce((n,x)=>n+x.length,0));let at=0;for(const x of arr){bytes.set(x,at);at+=x.length;}
+ const checksum=await crypto.subtle.digest('SHA-256',bytes),digest=sha256Hex(checksum);
+ f.run('query','INSERT INTO stream_upload_attempts(id,lesson_id,owner_id,session_hash,object_key,bytes,sha256) VALUES (?,?,?,?,?,?,?)',['pub-up','pub-l','student',th,'quarantine/pub-up.mp4',bytes.length,digest]);
+ f.run('query',"INSERT INTO stream_upload_results(attempt_id,status,etag) VALUES ('pub-up','stored','quarantine-etag')");
+ let clean=false,scans=0,puts=0,quarantineReads=0,dest=null,wrongBytes=false;
+ const meta=etag=>({size:bytes.length,etag,httpEtag:'"'+etag+'"',checksums:{sha256:checksum},httpMetadata:{contentType:'video/mp4'}});
+ const privateBucket={head:async()=>dest,get:async(key,opt)=>{assert.equal(key,'video/pub-up.mp4');assert.equal(opt.onlyIf.etagMatches,'private-etag');return {...dest,body:new Response(bytes).body};},put:async(key,data,opts)=>{puts++;assert.equal(key,'video/pub-up.mp4');assert.equal(opts.onlyIf.get('If-None-Match'),'*');assert.equal(sha256Hex(opts.sha256),digest);dest=meta('private-etag');return dest;}};
+ Object.assign(f.env,{STREAM_CONTROL_ENABLED:'true',STREAM_PROMOTION_ENABLED:'true',STREAM_PUBLICATION_ENABLED:'true',STREAM_ENABLED:'true',STREAM_SCANNER_VERSION:'scanner-v1',STREAM_RATE_LIMIT:{limit:async()=>({success:true})},VIDEO_PRIVATE:privateBucket,VIDEO_QUARANTINE:{get:async(key,opt)=>{quarantineReads++;assert.equal(key,'quarantine/pub-up.mp4');assert.equal(opt.onlyIf.etagMatches,'quarantine-etag');return {...meta('quarantine-etag'),body:new Response(wrongBytes?new Uint8Array(bytes.length):bytes).body};}},STREAM_SCANNER:{fetch:async(url,opt)=>{scans++;assert.equal(url,'https://scanner.internal/scan');assert.equal(opt.headers['X-Content-SHA256'],digest);return Response.json({sha256:digest,scanner_version:'scanner-v1',malware_clean:clean,codec_profile:'h264-aac',container_valid:true});}}});
+ const owner={id:'admin',status:'active',roles:['owner']};
+ const call=(suffix,b,p=owner,session=token,fn=streamPromotion)=>fn(new Request(origin+'/api/control/stream/'+suffix,{method:'POST',headers:{Origin:origin,Cookie:'__Host-pharmosia_session='+session,'Content-Type':'application/json'},body:JSON.stringify(b)}),f.env,p);
+ const promote={attempt_id:'pub-up',malware_clean:true};
+ assert.equal((await call('promote',promote,{id:'student',status:'active',roles:['instructor']},tt)).status,403);assert.equal(quarantineReads,0);
+ wrongBytes=true;assert.equal((await call('promote',promote)).status,409);assert.equal(scans,0);wrongBytes=false;
+ assert.equal((await call('promote',promote)).status,422);assert.equal(puts,0);
+ clean=true;let r=await call('promote',promote);assert.equal(r.status,201);assert.equal((await r.json()).status,'verified_awaiting_release');assert.equal(puts,1);
+ assert.equal((await call('promote',promote)).status,409);assert.equal(puts,1);
+ assert.equal(f.run('query',"SELECT status FROM assets WHERE id='pub-up'").results[0].status,'ready');
+ const review=await workerCall('/api/studio/course/submit',tt,{course_id:'pub-c',rights_confirmed:true});assert.equal(review.status,200);
+ const publish={course_id:'pub-c',submission_id:review.data.reference,reason:'Synthetic full rights and delivery review',rights_confirmed:true,delivery_confirmed:true};
+ assert.equal((await call('publish',publish)).status,409);assert.equal((await workerCall('/api/learn/course?id=pub-c',st)).status,404);
+ assert.equal((await call('approve',{asset_id:'pub-up',submission_id:review.data.reference,rights_confirmed:true,reason:'Synthetic release'},owner,token,streamControl)).status,201);
+ assert.equal((await call('publish',{...publish,delivery_confirmed:false})).status,400);
+ f.env.STREAM_PUBLICATION_ENABLED='false';assert.equal((await call('publish',publish)).status,503);f.env.STREAM_PUBLICATION_ENABLED='true';
+ assert.equal((await call('publish',publish)).status,201);
+ assert.equal(f.run('query',"SELECT status FROM courses WHERE id='pub-c'").results[0].status,'published');
+ assert.equal(f.run('query',"SELECT status FROM academies WHERE id='pub-a'").results[0].status,'active');
+ assert.equal((await call('publish',publish)).status,409);
+ const courseCode=await workerCall('/api/codes/issue',tt,{recipient_id:'other',course_id:'pub-c',duration_days:7,reason:'Synthetic course code'});assert.equal(courseCode.status,201);
+ const before=await workerCall('/api/learn/course?id=pub-c',st);assert.equal(before.status,200);assert.equal(before.data.lessons.length,0);
+ assert.equal((await workerCall('/api/codes/redeem',st,{code:courseCode.data.code})).status,201);
+ const after=await workerCall('/api/learn/course?id=pub-c',st);assert.equal(after.data.lessons.length,1);
+ const video=await streamVideo(new Request(origin+'/api/stream/video?lesson=pub-l',{headers:{Cookie:'__Host-pharmosia_session='+st}}),f.env,{id:'other',status:'active',roles:['student']});
+ assert.equal(video.status,200);assert.equal((await video.arrayBuffer()).byteLength,bytes.length);
+ assert.equal(f.run('query',"SELECT count(*) n FROM stream_course_publications").results[0].n,1);
+ }finally{f.close()}});
