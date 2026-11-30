@@ -1,20 +1,33 @@
 {
+  "id": "/app/",
   "name": "Pharmosia | فارموسيا",
   "short_name": "Pharmosia",
-  "description": "Multi-discipline academic platform",
-  "start_url": "/",
+  "description": "منصة التعليم الطبي الجامعي",
+  "start_url": "/app/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#F4F7FA",
-  "theme_color": "#0C1928",
+  "background_color": "#e6f6f3",
+  "theme_color": "#0c1928",
   "lang": "ar",
   "dir": "rtl",
   "icons": [
     {
-      "src": "/brand.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/site/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/site/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/site/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
