@@ -638,6 +638,14 @@ test('Unrouted Stream release API requires owner session, current MFA, origin an
  assert.equal((await call(f.admin)).status,403);assert.equal((await call()).status,403);
  f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['release-mfa',await hash(token),now,now+300]);
  assert.equal((await call(owner,undefined,'https://evil.test')).status,403);
+ const rawRelease=(type,body)=>streamControl(new Request(origin+'/api/control/stream/approve',{method:'POST',headers:{Origin:origin,Cookie:'__Host-pharmosia_session='+token,'Content-Type':type},body}),f.env,owner);
+ const validRelease=JSON.stringify({asset_id:'unknown',submission_id:'unknown',reason:'Synthetic approval',rights_confirmed:true});
+ assert.equal((await rawRelease('application/json-invalid',validRelease)).status,400);
+ assert.equal((await rawRelease('application/json; charset=utf-8',validRelease)).status,409);
+ const prefix=new TextEncoder().encode('{"asset_id":"unknown","submission_id":"unknown","rights_confirmed":true,"reason":"Synthetic ');
+ const suffix=new TextEncoder().encode('"}');
+ const malformed=new Uint8Array(prefix.length+1+suffix.length);malformed.set(prefix);malformed[prefix.length]=255;malformed.set(suffix,prefix.length+1);
+ assert.equal((await rawRelease('application/json',malformed)).status,400);
  assert.equal((await call(owner,{asset_id:'unknown',submission_id:'unknown',reason:'Synthetic approval',rights_confirmed:false})).status,400);
  assert.equal((await call()).status,409);
  f.run('query',"UPDATE admin_mfa_sessions SET revoked_at=unixepoch() WHERE id='release-mfa'");assert.equal((await call()).status,403);
