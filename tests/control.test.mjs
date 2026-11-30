@@ -840,3 +840,24 @@ test('Offline scanner contract and real FFmpeg test when installed (antivirus mo
  const result=spawnSync('python3',['-m','unittest','discover','-s','scanner','-p','test_scan.py','-v'],{encoding:'utf8',env:{...process.env,PYTHONDONTWRITEBYTECODE:'1'},timeout:60000});
  assert.equal(result.status,0,result.stderr||String(result.error));console.log(result.stderr);
 });
+
+
+import {candidateHandler} from '../src/candidate-routes.mjs';
+test('Candidate routes require explicit Preview master and per-feature gates; never route Connect or Pay',async()=>{const f=await fixture();try{
+ Object.assign(f.env,{AUTH_ENABLED:'true',GOOGLE_CLIENT_ID:'synthetic',GOOGLE_CLIENT_SECRET:'synthetic',PREVIEW_TEST_EMAIL:'synthetic@gmail.com',PREVIEW_MODE:'true'});
+ const video='/api/stream/video?lesson=synthetic',rating='/api/marketplace/ratings/mine?course=synthetic';
+ const request=(path)=>worker.fetch(new Request(origin+path),f.env);
+ assert.equal((await request(video)).status,404);assert.equal((await request(rating)).status,404);
+ f.env.CANDIDATE_ROUTES_ENABLED='true';
+ assert.equal((await request(video)).status,404);assert.equal((await request(rating)).status,404);
+ f.env.CANDIDATE_STREAM_ROUTES_ENABLED='true';
+ assert.equal((await request(video)).status,503);assert.equal((await request(rating)).status,404);
+ f.env.CANDIDATE_RATINGS_ROUTES_ENABLED='true';
+ assert.equal((await request(rating)).status,503);
+ Object.assign(f.env,{STREAM_ENABLED:'true',VIDEO_PRIVATE:{head:async()=>{throw Error('must not touch storage anonymously')}},STREAM_RATE_LIMIT:{limit:async()=>({success:true})},RATINGS_ENABLED:'true',RATINGS_RATE_LIMIT:{limit:async()=>({success:true})}});
+ assert.equal((await request(video)).status,401);assert.equal((await request(rating)).status,401);
+ assert.equal((await worker.fetch(new Request('https://evil.test'+video),f.env)).status,403);
+ assert.equal(candidateHandler('/api/connect/challenge',f.env),null);assert.equal(candidateHandler('/api/pay/checkout',f.env),null);
+ assert.equal(candidateHandler('/api/control/stream/publish/extra',f.env),null);
+ f.env.PREVIEW_MODE='false';assert.equal((await request(video)).status,404);assert.equal((await request(rating)).status,404);
+ }finally{f.close()}});
