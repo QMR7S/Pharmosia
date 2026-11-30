@@ -1,6 +1,7 @@
 // Unrouted source candidate. Scanner must be an isolated, trusted service binding, not a URL supplied by a user.
 import {allowed,cookie,tokenFormat,hash,sameOrigin} from './security.mjs';
 import {sha256Hex,inspectMp4Layout} from './stream-intake.mjs';
+import {requestScannerVerdict} from './stream-scanner-client.mjs';
 const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
 const idOk=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const etagOk=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
@@ -48,12 +49,9 @@ export async function streamPromotion(req,env,p){
   if(!bytes)return json({error:'integrity_mismatch'},409);
   const checksum=await crypto.subtle.digest('SHA-256',bytes);
   if(sha256Hex(checksum)!==t.sha256||!(await inspectMp4Layout(async(o,n)=>bytes.subarray(o,o+n),t.bytes)).ok)return json({error:'integrity_mismatch'},409);
-  // Private service binding; no URL or scanner verdict from browser input.
-  const scan=await env.STREAM_SCANNER.fetch('https://scanner.internal/scan',{method:'POST',headers:{'Content-Type':'video/mp4','X-Content-SHA256':t.sha256},body:bytes,signal:AbortSignal.timeout(30000)});
-  if(scan.status!==200){if(scan.body)await scan.body.cancel().catch(()=>{});return json({error:'scan_unavailable'},503);}
-  const raw=await bounded(scan.body?.getReader(),4096);let v;
-  try{v=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));}catch{return json({error:'scan_unavailable'},503);}
-  if(v?.sha256!==t.sha256||v.scanner_version!==env.STREAM_SCANNER_VERSION||v.malware_clean!==true||v.codec_profile!=='h264-aac'||v.container_valid!==true)return json({error:'scan_not_approved'},422);
+  // Private binding; strict bounded response with end-to-end deadline.
+  const scan=await requestScannerVerdict(env.STREAM_SCANNER,bytes,t.sha256,env.STREAM_SCANNER_VERSION);
+  if(!scan.ok)return json({error:scan.reason},scan.reason==='scan_not_approved'?422:503);
   const dest='video/'+t.id+'.mp4';
   // Deterministic destination; never overwrite. Safe reconciliation only for identical verified bytes.
   let stored=await env.VIDEO_PRIVATE.head(dest);
