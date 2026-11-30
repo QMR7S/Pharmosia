@@ -21,9 +21,11 @@ jobs:
           sudo systemctl stop clamav-freshclam.service || true
           sudo freshclam
           mkdir -p "$RUNNER_TEMP/scanner-signatures"
-          sudo cp /var/lib/clamav/*.cvd "$RUNNER_TEMP/scanner-signatures/" 
+          sudo find /var/lib/clamav -maxdepth 1 -type f \( -name '*.cvd' -o -name '*.cld' \) -exec cp '{}' "$RUNNER_TEMP/scanner-signatures/" \;
           sudo chmod 0755 "$RUNNER_TEMP/scanner-signatures"
-          sudo chmod 0444 "$RUNNER_TEMP/scanner-signatures/"*.cvd
+          sudo find "$RUNNER_TEMP/scanner-signatures" -maxdepth 1 -type f -exec chmod 0444 '{}' \;
+          test -f "$RUNNER_TEMP/scanner-signatures/daily.cvd" || test -f "$RUNNER_TEMP/scanner-signatures/daily.cld"
+          test -f "$RUNNER_TEMP/scanner-signatures/main.cvd" || test -f "$RUNNER_TEMP/scanner-signatures/main.cld"
           clamscan --version
       - name: Build candidate with resolved base digest
         run: |
