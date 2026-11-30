@@ -1,0 +1,125 @@
+-- Source-only candidate; apply AFTER stream-quarantine.sql and current core migrations.
+-- All records are append-only. A missing receipt is an uncertainty, never a retry permission.
+CREATE TABLE multipart_reservations (
+ id TEXT PRIMARY KEY NOT NULL CHECK(length(id) BETWEEN 1 AND 128 AND id NOT GLOB '*[^A-Za-z0-9_-]*'),
+ lesson_id TEXT NOT NULL UNIQUE REFERENCES lessons(id) ON DELETE RESTRICT,
+ owner_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+ session_hash TEXT NOT NULL,
+ object_key TEXT NOT NULL UNIQUE CHECK(object_key='quarantine/multipart/'||id||'.mp4'),
+ bytes INTEGER NOT NULL CHECK(typeof(bytes)='integer' AND bytes BETWEEN 8388609 AND 536870912),
+ sha256 TEXT NOT NULL CHECK(length(sha256)=64 AND sha256 NOT GLOB '*[^0-9a-f]*'),
+ manifest TEXT NOT NULL CHECK(length(manifest)<=16384 AND json_valid(manifest)),
+ created_at INTEGER NOT NULL DEFAULT (unixepoch()),
+ expires_at INTEGER NOT NULL
+);
+CREATE INDEX multipart_owner_time ON multipart_reservations(owner_id,created_at);
+CREATE VIEW multipart_eligible_sessions AS
+ SELECT l.id AS lesson_id,u.id AS owner_id,s.token_hash AS session_hash
+ FROM lessons l JOIN courses c ON c.id=l.course_id JOIN academies a ON a.id=c.academy_id
+ JOIN users u ON u.id=a.owner_id JOIN instructor_profiles ip ON ip.user_id=u.id
+ JOIN user_roles r ON r.user_id=u.id AND r.role_code='instructor'
+ JOIN sessions s ON s.user_id=u.id
+ WHERE l.kind='video' AND c.status='draft' AND a.status IN ('draft','active') AND u.status='active'
+ AND ip.verification_status='approved' AND s.revoked_at IS NULL AND s.expires_at>unixepoch()
+ AND EXISTS(SELECT 1 FROM instructor_licenses lic WHERE lic.user_id=u.id AND lic.revoked_at IS NULL AND lic.starts_at<=unixepoch() AND (lic.ends_at IS NULL OR lic.ends_at>unixepoch()));
+CREATE TRIGGER multipart_reserve_guard BEFORE INSERT ON multipart_reservations BEGIN
+ SELECT CASE WHEN NEW.created_at<>unixepoch() OR NEW.expires_at<=unixepoch() OR NEW.expires_at>unixepoch()+86400
+ OR NOT EXISTS(SELECT 1 FROM multipart_eligible_sessions e WHERE e.lesson_id=NEW.lesson_id AND e.owner_id=NEW.owner_id AND e.session_hash=NEW.session_hash)
+ OR EXISTS(SELECT 1 FROM stream_upload_attempts WHERE lesson_id=NEW.lesson_id)
+ OR EXISTS(SELECT 1 FROM assets WHERE lesson_id=NEW.lesson_id)
+ THEN RAISE(ABORT,'multipart_reservation_denied') END;
+ -- Conservative candidate caps: include uncertain and completed reservations, no automatic reclaim.
+ SELECT CASE WHEN (SELECT count(*) FROM multipart_reservations WHERE owner_id=NEW.owner_id AND created_at>=unixepoch()-86400)>=4
+ OR (SELECT COALESCE(sum(bytes),0) FROM multipart_reservations WHERE owner_id=NEW.owner_id AND created_at>=unixepoch()-86400)+NEW.bytes>1073741824
+ OR (SELECT COALESCE(sum(bytes),0) FROM multipart_reservations WHERE created_at>=unixepoch()-86400)+NEW.bytes>4294967296
+ OR (SELECT COALESCE(sum(bytes),0) FROM multipart_reservations WHERE owner_id=NEW.owner_id)+NEW.bytes>2147483648
+ OR (SELECT COALESCE(sum(bytes),0) FROM multipart_reservations)+NEW.bytes>8589934592
+ THEN RAISE(ABORT,'multipart_quota_denied') END;
+ SELECT CASE WHEN json_valid(NEW.manifest)<>1 THEN RAISE(ABORT,'multipart_manifest_denied') END;
+ SELECT CASE WHEN json_type(NEW.manifest)<>'array' OR json_array_length(NEW.manifest)<>(NEW.bytes+8388607)/8388608 THEN RAISE(ABORT,'multipart_manifest_denied') END;
+ SELECT CASE WHEN EXISTS(SELECT 1 FROM json_each(NEW.manifest) j WHERE j.type<>'object'
+ OR COALESCE(json_type(j.value,'$.partNumber'),'')<>'integer'
+ OR json_extract(j.value,'$.partNumber')<>CAST(j.key AS INTEGER)+1
+ OR COALESCE(json_type(j.value,'$.bytes'),'')<>'integer'
+ OR json_extract(j.value,'$.bytes')<>min(8388608,NEW.bytes-CAST(j.key AS INTEGER)*8388608)
+ OR COALESCE(json_type(j.value,'$.sha256'),'')<>'text'
+ OR length(json_extract(j.value,'$.sha256'))<>64 OR json_extract(j.value,'$.sha256') GLOB '*[^0-9a-f]*')
+ THEN RAISE(ABORT,'multipart_manifest_denied') END;
+END;
+CREATE TRIGGER multipart_small_upload_exclusion BEFORE INSERT ON stream_upload_attempts
+ WHEN EXISTS(SELECT 1 FROM multipart_reservations WHERE lesson_id=NEW.lesson_id)
+ BEGIN SELECT RAISE(ABORT,'stream_upload_denied'); END;
+CREATE VIEW multipart_expected_parts AS
+ SELECT r.id AS reservation_id,CAST(j.key AS INTEGER)+1 AS part_number,
+ json_extract(j.value,'$.bytes') AS bytes,json_extract(j.value,'$.sha256') AS sha256
+ FROM multipart_reservations r,json_each(r.manifest) j;
+-- Intent is reserved before external createMultipartUpload. Its one receipt is server-only.
+CREATE TABLE multipart_storage_receipts (
+ reservation_id TEXT PRIMARY KEY NOT NULL REFERENCES multipart_reservations(id) ON DELETE RESTRICT,
+ upload_id TEXT NOT NULL UNIQUE CHECK(length(upload_id) BETWEEN 1 AND 2048),
+ created_at INTEGER NOT NULL DEFAULT (unixepoch())
+);
+CREATE TRIGGER multipart_storage_receipt_guard BEFORE INSERT ON multipart_storage_receipts BEGIN
+ SELECT CASE WHEN NEW.created_at<>unixepoch() OR NOT EXISTS(SELECT 1 FROM multipart_reservations r WHERE r.id=NEW.reservation_id AND r.expires_at>unixepoch())
+ THEN RAISE(ABORT,'multipart_storage_denied') END;
+END;
+CREATE TABLE multipart_part_claims (
+ id TEXT PRIMARY KEY NOT NULL,
+ reservation_id TEXT NOT NULL REFERENCES multipart_reservations(id) ON DELETE RESTRICT,
+ part_number INTEGER NOT NULL CHECK(typeof(part_number)='integer' AND part_number BETWEEN 1 AND 64),
+ session_hash TEXT NOT NULL,
+ created_at INTEGER NOT NULL DEFAULT (unixepoch()),
+ lease_until INTEGER NOT NULL,
+ UNIQUE(reservation_id,part_number)
+);
+CREATE TABLE multipart_part_receipts (
+ claim_id TEXT PRIMARY KEY NOT NULL REFERENCES multipart_part_claims(id) ON DELETE RESTRICT,
+ bytes INTEGER NOT NULL CHECK(typeof(bytes)='integer' AND bytes BETWEEN 1 AND 8388608),
+ sha256 TEXT NOT NULL CHECK(length(sha256)=64 AND sha256 NOT GLOB '*[^0-9a-f]*'),
+ etag TEXT NOT NULL CHECK(length(etag) BETWEEN 1 AND 128 AND etag NOT GLOB '*[^A-Za-z0-9_-]*'),
+ created_at INTEGER NOT NULL DEFAULT (unixepoch())
+);
+CREATE TRIGGER multipart_part_claim_guard BEFORE INSERT ON multipart_part_claims BEGIN
+ SELECT CASE WHEN NEW.created_at<>unixepoch() OR NEW.lease_until<=unixepoch() OR NEW.lease_until>unixepoch()+120
+ OR NOT EXISTS(SELECT 1 FROM multipart_reservations r JOIN multipart_storage_receipts sr ON sr.reservation_id=r.id
+ JOIN multipart_expected_parts p ON p.reservation_id=r.id AND p.part_number=NEW.part_number
+ JOIN multipart_eligible_sessions e ON e.lesson_id=r.lesson_id AND e.owner_id=r.owner_id AND e.session_hash=NEW.session_hash
+ WHERE r.id=NEW.reservation_id AND r.expires_at>=NEW.lease_until)
+ OR EXISTS(SELECT 1 FROM multipart_part_claims c LEFT JOIN multipart_part_receipts pr ON pr.claim_id=c.id WHERE c.reservation_id=NEW.reservation_id AND pr.claim_id IS NULL)
+ THEN RAISE(ABORT,'multipart_claim_denied') END;
+END;
+CREATE TRIGGER multipart_part_receipt_guard BEFORE INSERT ON multipart_part_receipts BEGIN
+ SELECT CASE WHEN NEW.created_at<>unixepoch() OR NOT EXISTS(SELECT 1 FROM multipart_part_claims c JOIN multipart_reservations r ON r.id=c.reservation_id
+ JOIN multipart_expected_parts p ON p.reservation_id=r.id AND p.part_number=c.part_number
+ WHERE c.id=NEW.claim_id AND c.lease_until>unixepoch() AND r.expires_at>unixepoch() AND p.bytes=NEW.bytes AND p.sha256=NEW.sha256)
+ THEN RAISE(ABORT,'multipart_receipt_denied') END;
+END;
+CREATE TABLE multipart_completion_intents (
+ reservation_id TEXT PRIMARY KEY NOT NULL REFERENCES multipart_reservations(id) ON DELETE RESTRICT,
+ session_hash TEXT NOT NULL,
+ created_at INTEGER NOT NULL DEFAULT (unixepoch())
+);
+CREATE TRIGGER multipart_completion_guard BEFORE INSERT ON multipart_completion_intents BEGIN
+ SELECT CASE WHEN NEW.created_at<>unixepoch() OR NOT EXISTS(SELECT 1 FROM multipart_reservations r
+ JOIN multipart_storage_receipts sr ON sr.reservation_id=r.id
+ JOIN multipart_eligible_sessions e ON e.lesson_id=r.lesson_id AND e.owner_id=r.owner_id AND e.session_hash=NEW.session_hash
+ WHERE r.id=NEW.reservation_id AND r.expires_at>unixepoch()
+ AND NOT EXISTS(SELECT 1 FROM multipart_expected_parts p LEFT JOIN multipart_part_claims c ON c.reservation_id=p.reservation_id AND c.part_number=p.part_number
+ LEFT JOIN multipart_part_receipts pr ON pr.claim_id=c.id WHERE p.reservation_id=r.id AND pr.claim_id IS NULL))
+ THEN RAISE(ABORT,'multipart_completion_denied') END;
+END;
+CREATE VIEW multipart_completion_parts AS
+ SELECT c.reservation_id,c.part_number,pr.etag,pr.bytes,pr.sha256 FROM multipart_part_claims c JOIN multipart_part_receipts pr ON pr.claim_id=c.id;
+CREATE TRIGGER multipart_reserve_audit AFTER INSERT ON multipart_reservations BEGIN
+ INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES(NEW.id,NEW.owner_id,'multipart_reserved','lesson',NEW.lesson_id);
+END;
+CREATE TRIGGER multipart_reservations_no_update BEFORE UPDATE ON multipart_reservations BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
+CREATE TRIGGER multipart_reservations_no_delete BEFORE DELETE ON multipart_reservations BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
+CREATE TRIGGER multipart_storage_receipts_no_update BEFORE UPDATE ON multipart_storage_receipts BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
+CREATE TRIGGER multipart_storage_receipts_no_delete BEFORE DELETE ON multipart_storage_receipts BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
+CREATE TRIGGER multipart_part_claims_no_update BEFORE UPDATE ON multipart_part_claims BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
+CREATE TRIGGER multipart_part_claims_no_delete BEFORE DELETE ON multipart_part_claims BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
+CREATE TRIGGER multipart_part_receipts_no_update BEFORE UPDATE ON multipart_part_receipts BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
+CREATE TRIGGER multipart_part_receipts_no_delete BEFORE DELETE ON multipart_part_receipts BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
+CREATE TRIGGER multipart_completion_intents_no_update BEFORE UPDATE ON multipart_completion_intents BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
+CREATE TRIGGER multipart_completion_intents_no_delete BEFORE DELETE ON multipart_completion_intents BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;

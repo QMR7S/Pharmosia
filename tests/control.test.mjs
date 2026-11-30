@@ -887,3 +887,48 @@ test('Rating history is account-bound even for unpublished courses and expired g
  assert.equal((await call('withdraw',p,t,{rating_id:rating.id,confirm:true})).status,201);
  assert.equal((await (await call('history')).json()).items[0].status,'withdrawn');
  }finally{f.close()}});
+
+
+test('Multipart journal: atomic reservation, manifest, serial claims, verified receipts, quota and no blind retry',async()=>{const f=await fixture();try{
+ for(const name of ['stream-quarantine.sql','stream-multipart-journal.sql'])f.run('script',readFileSync(new URL('../database/candidates/'+name,import.meta.url),'utf8'));
+ f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner'),('admin','student')");
+ const tt='b'.repeat(43),ot='c'.repeat(43),th=await hash(tt),oh=await hash(ot),ah=await hash(token);
+ for(const [u,h] of [['student',th],['other',oh]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[h,u,now-1,now+3600]);
+ f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['multipart-mfa',ah,now,now+300]);
+ Object.assign(f.env,{AUTH_ENABLED:'true',PREVIEW_MODE:'true',PREVIEW_TEST_EMAIL:'tester@gmail.com',GOOGLE_CLIENT_ID:'synthetic',GOOGLE_CLIENT_SECRET:'synthetic',CODES_ENABLED:'true',ADMIN_MFA_ENABLED:'true',REGISTRATION_ENABLED:'false',OWNER_BOOTSTRAP_ENABLED:'false'});
+ async function workerCall(path,session,b){const r=await worker.fetch(new Request(origin+path,{method:'POST',headers:{Origin:origin,'CF-Connecting-IP':'192.0.2.1',Cookie:'__Host-pharmosia_session='+session,'Content-Type':'application/json'},body:JSON.stringify(b)}),f.env);return {status:r.status,data:await r.json()};}
+ assert.equal((await workerCall('/api/control/decision',token,{target_type:'instructor',target_id:'student',action:'approve',expected_revision:1,reason:'Synthetic multipart test'})).status,201);
+ const code=await workerCall('/api/control/codes/issue',token,{recipient_id:'student',duration_days:365,reason:'Synthetic multipart test'});assert.equal(code.status,201);assert.equal((await workerCall('/api/codes/redeem',tt,{code:code.data.code})).status,201);
+ f.run('script',`INSERT INTO disciplines(id,slug,name_ar,name_en) VALUES ('mp-d','mp-d','اختبار','Synthetic');
+ INSERT INTO academies(id,owner_id,slug,name) VALUES ('mp-a','student','mp-a','Synthetic');
+ INSERT INTO courses(id,academy_id,discipline_id,slug,title,description) VALUES ('mp-c','mp-a','mp-d','mp-c','Synthetic','Synthetic');
+ INSERT INTO sections(id,course_id,title,position) VALUES ('mp-s','mp-c','Synthetic',0);
+ INSERT INTO lessons(id,course_id,section_id,title,position,kind) VALUES ('mp-l1','mp-c','mp-s','Synthetic',0,'video'),('mp-l2','mp-c','mp-s','Synthetic',1,'video'),('mp-l3','mp-c','mp-s','Synthetic',2,'video'),('mp-l4','mp-c','mp-s','Synthetic',3,'video');`);
+ const a='a'.repeat(64),b='b'.repeat(64),m=[{partNumber:1,bytes:8388608,sha256:a},{partNumber:2,bytes:1,sha256:b}];
+ const reserve=(id,lesson,session=th,bytes=8388609,manifest=m)=>f.run('query','INSERT INTO multipart_reservations(id,lesson_id,owner_id,session_hash,object_key,bytes,sha256,manifest,expires_at) VALUES (?,?,?,?,?,?,?,?,unixepoch()+3600)',[id,lesson,'student',session,'quarantine/multipart/'+id+'.mp4',bytes,a,JSON.stringify(manifest)]);
+ assert.throws(()=>reserve('wrong','mp-l1',oh),/multipart_reservation_denied/);
+ assert.throws(()=>reserve('invalid','mp-l1',th,8388609,[m[1],m[0]]),/multipart_manifest_denied/);
+ reserve('mp-one','mp-l1');
+ assert.throws(()=>reserve('duplicate','mp-l1'),/UNIQUE constraint/);
+ assert.throws(()=>f.run('query','INSERT INTO stream_upload_attempts(id,lesson_id,owner_id,session_hash,object_key,bytes,sha256) VALUES (?,?,?,?,?,?,?)',['small','mp-l1','student',th,'quarantine/small.mp4',64,a]),/stream_upload_denied/);
+ const claim=(id,part,session=th)=>f.run('query','INSERT INTO multipart_part_claims(id,reservation_id,part_number,session_hash,lease_until) VALUES (?,?,?,?,unixepoch()+90)',[id,'mp-one',part,session]);
+ const receive=(id,bytes,sha,etag='valid-etag')=>f.run('query','INSERT INTO multipart_part_receipts(claim_id,bytes,sha256,etag) VALUES (?,?,?,?)',[id,bytes,sha,etag]);
+ const complete=(session=th)=>f.run('query','INSERT INTO multipart_completion_intents(reservation_id,session_hash) VALUES (?,?)',['mp-one',session]);
+ assert.throws(()=>claim('before-storage',1),/multipart_claim_denied/);
+ f.run('query',"INSERT INTO multipart_storage_receipts(reservation_id,upload_id) VALUES ('mp-one','synthetic-provider-id')");
+ assert.throws(()=>claim('cross',1,oh),/multipart_claim_denied/);
+ claim('one',1);assert.throws(()=>claim('race',2),/multipart_claim_denied/);assert.throws(()=>claim('duplicate-claim',1),/multipart_claim_denied/);
+ assert.throws(()=>receive('one',8388608,b),/multipart_receipt_denied/);
+ assert.throws(()=>complete(),/multipart_completion_denied/);
+ receive('one',8388608,a);claim('two',2);receive('two',1,b);
+ assert.throws(()=>complete(oh),/multipart_completion_denied/);
+ complete();assert.throws(()=>complete(),/UNIQUE constraint/);
+ assert.equal(f.run('query','SELECT count(*) n FROM multipart_completion_parts').results[0].n,2);
+ assert.equal(f.run('query','SELECT count(*) n FROM assets').results[0].n,0);
+ const maxManifest=Array.from({length:64},(_,i)=>({partNumber:i+1,bytes:8388608,sha256:a}));
+ reserve('mp-max','mp-l2',th,536870912,maxManifest);
+ assert.throws(()=>reserve('mp-over','mp-l3',th,536870912,maxManifest),/multipart_quota_denied/);
+ assert.throws(()=>f.run('query',"UPDATE multipart_reservations SET bytes=9 WHERE id='mp-one'"),/multipart_audit_immutable/);
+ f.run('query',"UPDATE instructor_licenses SET revoked_at=unixepoch() WHERE user_id='student'");
+ assert.throws(()=>reserve('revoked','mp-l4'),/multipart_reservation_denied/);
+ }finally{f.close()}});
