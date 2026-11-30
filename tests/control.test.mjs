@@ -576,3 +576,48 @@ test('Source-only player uses only same-origin lesson endpoint and clears source
  handlers.get('error')();assert.equal(video.src,'');assert.equal(video.hidden,true);assert.match(status.textContent,/تعذر/);
  player.open('lesson-2');player.dispose();assert.equal(video.src,'');assert.equal(handlers.size,0);assert.equal(player.open('lesson-3'),false);
 });
+
+import {uploadQuarantine} from '../src/stream-upload.mjs';
+import {streamControl} from '../src/stream-control.mjs';
+test('Unrouted quarantine pilot: licensed owner, bounded body, create-only object, replay guard and no playable asset',async()=>{const f=await fixture();try{
+ f.run('script',readFileSync(new URL('../database/candidates/stream-quarantine.sql',import.meta.url),'utf8'));
+ f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner'),('admin','student')");
+ const tt='b'.repeat(43),st='c'.repeat(43);
+ for(const [u,t] of [['student',tt],['other',st]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(t),u,now-1,now+3600]);
+ f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['upload-mfa',await hash(token),now,now+300]);
+ Object.assign(f.env,{AUTH_ENABLED:'true',PREVIEW_MODE:'true',PREVIEW_TEST_EMAIL:'tester@gmail.com',GOOGLE_CLIENT_ID:'synthetic',GOOGLE_CLIENT_SECRET:'synthetic',CODES_ENABLED:'true',ADMIN_MFA_ENABLED:'true',REGISTRATION_ENABLED:'false',OWNER_BOOTSTRAP_ENABLED:'false'});
+ async function workerCall(path,session,b){const r=await worker.fetch(new Request(origin+path,{method:'POST',headers:{Origin:origin,'CF-Connecting-IP':'192.0.2.1',Cookie:'__Host-pharmosia_session='+session,'Content-Type':'application/json'},body:JSON.stringify(b)}),f.env);return {status:r.status,data:await r.json()};}
+ assert.equal((await workerCall('/api/control/decision',token,{target_type:'instructor',target_id:'student',action:'approve',expected_revision:1,reason:'Synthetic upload test'})).status,201);
+ const code=await workerCall('/api/control/codes/issue',token,{recipient_id:'student',duration_days:365,reason:'Synthetic upload test'});assert.equal(code.status,201);assert.equal((await workerCall('/api/codes/redeem',tt,{code:code.data.code})).status,201);
+ f.run('script',`INSERT INTO disciplines(id,slug,name_ar,name_en) VALUES ('up-d','up-d','اختبار','Synthetic');
+ INSERT INTO academies(id,owner_id,slug,name) VALUES ('up-a','student','up-a','Synthetic');
+ INSERT INTO courses(id,academy_id,discipline_id,slug,title,description) VALUES ('up-c','up-a','up-d','up-c','Synthetic','Synthetic');
+ INSERT INTO sections(id,course_id,title,position) VALUES ('up-s','up-c','Synthetic',0);
+ INSERT INTO lessons(id,course_id,section_id,title,position,kind) VALUES ('up-l','up-c','up-s','Synthetic',0,'video'),('up-l2','up-c','up-s','Synthetic 2',1,'video');`);
+ const box=(type,body)=>{const a=new Uint8Array(8+body.length);new DataView(a.buffer).setUint32(0,a.length);a.set(new TextEncoder().encode(type),4);a.set(body,8);return a;};
+ const arr=[box('ftyp',new TextEncoder().encode('isom0000mp42')),box('moov',new Uint8Array(8)),box('mdat',new Uint8Array(16))];const bytes=new Uint8Array(arr.reduce((n,x)=>n+x.length,0));let at=0;for(const x of arr){bytes.set(x,at);at+=x.length;}
+ let puts=0,ambiguous=false;const privateBucket={};
+ Object.assign(f.env,{STREAM_UPLOAD_ENABLED:'true',VIDEO_PRIVATE:privateBucket,STREAM_RATE_LIMIT:{limit:async()=>({success:true})},VIDEO_QUARANTINE:{put:async(key,data,opts)=>{puts++;assert.match(key,/^quarantine\/[a-f0-9-]+\.mp4$/);assert.equal(opts.onlyIf.get('If-None-Match'),'*');if(ambiguous)throw Error('network');return {size:data.length,etag:'synthetic',checksums:{sha256:opts.sha256}};}}});
+ const teacher={id:'student',status:'active',roles:['instructor']};
+ const call=(lesson='up-l',session=tt,p=teacher,body=bytes,len=body.length,reqOrigin=origin)=>uploadQuarantine(new Request(origin+'/api/stream/upload?lesson='+lesson,{method:'POST',headers:{Origin:reqOrigin,Cookie:'__Host-pharmosia_session='+session,'Content-Type':'video/mp4','Content-Length':String(len)},body}),f.env,p);
+ assert.equal((await call('up-l',st,{...teacher,id:'other'})).status,404);assert.equal((await call('up-l',tt,teacher,bytes,bytes.length,'https://evil.test')).status,403);assert.equal((await call('up-l',tt,teacher,bytes,8388609)).status,400);assert.equal((await call('up-l',tt,teacher,bytes,bytes.length+1)).status,400);assert.equal((await call('up-l',tt,teacher,new Uint8Array(64))).status,422);assert.equal(puts,0);
+ const result=await call();assert.equal(result.status,201);const data=await result.json();assert.equal(data.status,'quarantined');assert.equal(data.requires_scan,true);assert.ok(!JSON.stringify(data).includes('quarantine/'));assert.equal(puts,1);
+ assert.equal((await call()).status,404);assert.equal(puts,1);
+ ambiguous=true;assert.equal((await call('up-l2')).status,503);assert.equal((await call('up-l2')).status,404);assert.equal(puts,2);
+ assert.equal(f.run('query','SELECT count(*) n FROM assets').results[0].n,0);
+ assert.equal(f.run('query',"SELECT count(*) n FROM stream_upload_results WHERE status='uncertain'").results[0].n,1);
+ }finally{f.close()}});
+test('Unrouted Stream release API requires owner session, current MFA, origin and explicit rights confirmation',async()=>{const f=await fixture();try{
+ f.run('script',readFileSync(new URL('../database/candidates/stream-integrity.sql',import.meta.url),'utf8'));
+ f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner')");
+ Object.assign(f.env,{STREAM_CONTROL_ENABLED:'true',ADMIN_MFA_ENABLED:'true',STREAM_RATE_LIMIT:{limit:async()=>({success:true})}});
+ const owner={...f.admin,roles:['owner']};
+ const call=(p=owner,b={asset_id:'unknown',submission_id:'unknown',reason:'Synthetic approval',rights_confirmed:true},reqOrigin=origin)=>streamControl(new Request(origin+'/api/control/stream/approve',{method:'POST',headers:{Origin:reqOrigin,Cookie:'__Host-pharmosia_session='+token,'Content-Type':'application/json'},body:JSON.stringify(b)}),f.env,p);
+ assert.equal((await call(f.admin)).status,403);assert.equal((await call()).status,403);
+ f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['release-mfa',await hash(token),now,now+300]);
+ assert.equal((await call(owner,undefined,'https://evil.test')).status,403);
+ assert.equal((await call(owner,{asset_id:'unknown',submission_id:'unknown',reason:'Synthetic approval',rights_confirmed:false})).status,400);
+ assert.equal((await call()).status,409);
+ f.run('query',"UPDATE admin_mfa_sessions SET revoked_at=unixepoch() WHERE id='release-mfa'");assert.equal((await call()).status,403);
+ assert.equal(f.run('query','SELECT count(*) n FROM stream_release_approvals').results[0].n,0);
+ }finally{f.close()}});

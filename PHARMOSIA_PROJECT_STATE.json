@@ -520,5 +520,25 @@
     ],
     "commit": "9a6d96e2cd36b27efc4216e407d5b8882c3c432a",
     "test_environment": "synthetic SQLite, mock R2, generated MP4 top-level box layout, mock video element"
+  },
+  "stream_upload_candidate": {
+    "status": "source_only_ci_pending",
+    "pilot_limit_bytes": 8388608,
+    "routed": false,
+    "applied": false,
+    "features": [
+      "bounded raw MP4 upload",
+      "one attempt per lesson, immutable reservation",
+      "session and license ownership guard",
+      "separate quarantine binding",
+      "conditional create and checksum",
+      "uncertain outcome no retry",
+      "MFA release API candidate"
+    ],
+    "limitations": [
+      "pilot one attempt per lesson until explicit reconciliation workflow",
+      "no scanner or promotion",
+      "no real storage or billing"
+    ]
   }
 }
