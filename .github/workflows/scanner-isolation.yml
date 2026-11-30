@@ -4,7 +4,7 @@ on:
   push:
     branches: ['work/auth-v03']
     paths:
-      - 'scanner/Dockerfile'
+      - 'scanner/**'
       - '.github/workflows/scanner-isolation.yml'
 permissions:
   contents: read
@@ -72,4 +72,37 @@ jobs:
               r=subprocess.run(args+[hashlib.sha256(clean).hexdigest()],input=clean,capture_output=True,timeout=45)
               assert r.returncode==1 and json.loads(r.stdout)=={"error":"scan_not_verified"}
               print("Restricted non-root, network-disabled, read-only container acceptance passed.")
+          PY
+      - name: Large-file scanner isolated acceptance (synthetic media)
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, struct, subprocess, tempfile
+          from pathlib import Path
+          sigs = str(Path(os.environ["RUNNER_TEMP"]) / "scanner-signatures")
+          docker = ["docker","run","--rm","-i","--network","none","--read-only",
+                    "--cap-drop","ALL","--security-opt","no-new-privileges","--pids-limit","64",
+                    "--memory","3g","--cpus","2","--tmpfs","/tmp:rw,noexec,nosuid,nodev,size=1536m,mode=1777",
+                    "--mount","type=bind,src="+sigs+",dst=/var/lib/clamav,readonly",
+                    "--entrypoint","/usr/bin/python3","pharmosia-scanner:ci","/opt/pharmosia/scan_large.py"]
+          def scan(data, n=None, digest=None):
+              return subprocess.run(docker+[str(len(data) if n is None else n),digest or hashlib.sha256(data).hexdigest()],
+                                    input=data,capture_output=True,timeout=180)
+          with tempfile.TemporaryDirectory() as d:
+              p=Path(d)/"media.mp4"
+              subprocess.run(["/usr/bin/ffmpeg","-v","error","-nostdin","-f","lavfi","-i","testsrc2=s=640x360:r=25",
+                              "-f","lavfi","-i","sine=frequency=440:sample_rate=44100","-t","12","-c:v","libx264",
+                              "-preset","ultrafast","-crf","15","-pix_fmt","yuv420p","-c:a","aac",
+                              "-movflags","+faststart","-threads","1",str(p)],check=True,timeout=40)
+              media=p.read_bytes()
+              # Valid free box extends file size; not a maximum-size or duration load test.
+              pad=max(8,16*1024*1024-len(media))
+              data=media+struct.pack(">I4s",pad,b"free")+bytes(pad-8)
+              assert len(data)>8*1024*1024
+              r=scan(data)
+              assert r.returncode==0,("large clean rejected",r.returncode,r.stdout[:200],r.stderr[:200])
+              assert json.loads(r.stdout)=={"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),"scanner_version":"pharmosia-large-scanner-v1","malware_clean":True,"codec_profile":"h264-aac","container_valid":True}
+              for sample,n,digest in [(data,len(data),"0"*64),(data[:-1],len(data),None),(data+b"x",len(data),None),(b"x"*(8*1024*1024+1),None,None)]:
+                  r=scan(sample,n,digest)
+                  assert r.returncode==1 and json.loads(r.stdout)=={"error":"scan_not_verified"}
+              print("Large-file real isolated AV and full decode acceptance passed at "+str(len(data))+" bytes.")
           PY
