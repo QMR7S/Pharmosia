@@ -235,6 +235,23 @@ CREATE TRIGGER multipart_integrity_claims_no_delete BEFORE DELETE ON multipart_i
 CREATE TRIGGER multipart_integrity_results_no_update BEFORE UPDATE ON multipart_integrity_results BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
 CREATE TRIGGER multipart_integrity_results_no_delete BEFORE DELETE ON multipart_integrity_results BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
 
+
+-- One outstanding integrity claim globally. A stalled job intentionally blocks new
+-- claims until an independently authorized recovery policy exists; no blind takeover.
+CREATE TRIGGER multipart_integrity_serial_guard BEFORE INSERT ON multipart_integrity_claims
+ WHEN EXISTS(SELECT 1 FROM multipart_integrity_claims c LEFT JOIN multipart_integrity_results r ON r.job_id=c.job_id WHERE r.job_id IS NULL)
+ BEGIN SELECT RAISE(ABORT,'multipart_integrity_busy'); END;
+CREATE VIEW multipart_integrity_watchdog AS
+ SELECT j.id AS job_id,j.reservation_id,j.created_at AS queued_at,c.created_at AS claimed_at,
+ CASE WHEN r.job_id IS NOT NULL THEN r.outcome
+ WHEN c.job_id IS NOT NULL AND c.created_at<=unixepoch()-240 THEN 'stalled_reconciliation_required'
+ WHEN c.job_id IS NOT NULL THEN 'running_unconfirmed'
+ WHEN q.reservation_id IS NULL THEN 'blocked_frozen_or_changed'
+ ELSE 'queued' END AS status
+ FROM multipart_integrity_jobs j LEFT JOIN multipart_integrity_claims c ON c.job_id=j.id
+ LEFT JOIN multipart_integrity_results r ON r.job_id=j.id LEFT JOIN multipart_quarantined_objects q
+ ON q.reservation_id=j.reservation_id AND q.etag=j.etag AND q.sha256=j.sha256 AND q.bytes=j.bytes;
+
 -- Internal operational view: no storage keys, provider upload IDs, session hashes or raw digests.
 -- This is NOT a readiness or publication verdict; completion itself remains unconfirmed.
 CREATE VIEW multipart_journal_status AS

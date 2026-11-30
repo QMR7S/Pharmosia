@@ -1063,8 +1063,12 @@ test('Unrouted multipart adapter: verified parts, private identifiers, completio
  assert.ok(opt.body instanceof ReadableStream);const data=new Uint8Array(await new Response(opt.body).arrayBuffer());assert.equal(await sha(data),manifest.sha256);
  return Response.json({bytes:all.length,sha256:manifest.sha256,integrity_verified:true});}}});
  assert.equal((await runMultipartIntegrity(f.env,frozenJob)).status,'not_claimed');assert.equal(gets,0);
+ assert.equal(f.run('query','SELECT status FROM multipart_integrity_watchdog WHERE job_id=?',[frozenJob]).results[0].status,'blocked_frozen_or_changed');
+ assert.equal((await runNextMultipartIntegrity(f.env)).status,'disabled');f.env.MULTIPART_DISPATCH_ENABLED='true';
  assert.equal(f.run('query','SELECT reason FROM multipart_integrity_jobs WHERE id=?',[job]).results[0].reason,verification.reason);
- assert.equal((await runMultipartIntegrity(f.env,job)).status,'integrity_verified_scan_required');
+ assert.equal((await runNextMultipartIntegrity(f.env)).status,'integrity_verified_scan_required');
+ assert.equal((await runNextMultipartIntegrity(f.env)).status,'idle');
+ assert.equal(f.run('query','SELECT status FROM multipart_integrity_watchdog WHERE job_id=?',[job]).results[0].status,'verified');
  assert.equal((await runMultipartIntegrity(f.env,job)).status,'not_claimed');assert.equal(gets,1);assert.equal(verifierCalls,1);
  assert.equal((await call('status?id='+lostComplete)).data.status,'integrity_verified_scan_required');
  assert.equal(f.run('query','SELECT count(*) n FROM assets').results[0].n,0);
@@ -1077,4 +1081,4 @@ test('Unrouted multipart adapter: verified parts, private identifiers, completio
 
 import {multipartOwner} from '../src/stream-multipart-owner.mjs';
 
-import {runMultipartIntegrity} from '../src/stream-multipart-integrity.mjs';
+import {runMultipartIntegrity,runNextMultipartIntegrity} from '../src/stream-multipart-integrity.mjs';
