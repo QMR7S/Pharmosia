@@ -1,0 +1,84 @@
+{
+  "name": "pharmosia-auth-preview",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-11-29",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api",
+      "/api/*",
+      "/control",
+      "/control/*",
+      "/account",
+      "/account/*",
+      "/studio",
+      "/studio/*",
+      "/learn",
+      "/learn/*",
+      "/support",
+      "/support/*",
+      "/codes.js"
+    ]
+  },
+  "vars": {
+    "AUTH_ENABLED": "true",
+    "REGISTRATION_ENABLED": "false",
+    "PREVIEW_MODE": "true",
+    "PUBLIC_ORIGIN": "https://pharmosia-auth-preview.mahmoudqmr7s.workers.dev",
+    "PREVIEW_TEST_EMAIL": "supportpharmosia@gmail.com",
+    "CONTROL_ENABLED": "true",
+    "ADMIN_MFA_ENABLED": "true",
+    "OWNER_BOOTSTRAP_ENABLED": "false",
+    "SUPPORT_ENABLED": "false",
+    "STAFF_ENABLED": "false",
+    "CODES_ENABLED": "true",
+    "CODES_ISSUE_ENABLED": "true",
+    "CODES_REDEEM_ENABLED": "true",
+    "CODES_CANCEL_ENABLED": "true",
+    "CANDIDATE_ROUTES_ENABLED": "false",
+    "CANDIDATE_STREAM_ROUTES_ENABLED": "false",
+    "CANDIDATE_MULTIPART_ROUTES_ENABLED": "false",
+    "CANDIDATE_RATINGS_ROUTES_ENABLED": "false",
+    "STREAM_ENABLED": "false",
+    "STREAM_MULTIPART_ENABLED": "false",
+    "MULTIPART_OWNER_ENABLED": "false",
+    "MULTIPART_INTEGRITY_ENABLED": "false",
+    "MULTIPART_DISPATCH_ENABLED": "false",
+    "MULTIPART_SCHEDULER_ENABLED": "false",
+    "MULTIPART_SCAN_ENABLED": "false",
+    "MULTIPART_SCAN_DISPATCH_ENABLED": "false",
+    "STREAM_UPLOAD_ENABLED": "false",
+    "STREAM_CONTROL_ENABLED": "false",
+    "STREAM_PROMOTION_ENABLED": "false",
+    "STREAM_PUBLICATION_ENABLED": "false",
+    "RATINGS_ENABLED": "false"
+  },
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pharmosia-auth-test",
+      "database_id": "3a850e48-5327-4ffc-92f5-5672bf19a761",
+      "migrations_dir": "database/migrations"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "AUTH_RATE_LIMIT",
+      "namespace_id": "303031",
+      "simple": {
+        "limit": 12,
+        "period": 60
+      }
+    }
+  ],
+  "secrets": {
+    "required": [
+      "GOOGLE_CLIENT_ID",
+      "GOOGLE_CLIENT_SECRET",
+      "ADMIN_MFA_ENCRYPTION_KEY"
+    ]
+  },
+  "keep_vars": true
+}

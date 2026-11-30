@@ -1,0 +1,103 @@
+name: Marketplace candidate browser acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: ['work/auth-v03']
+    paths:
+      - 'public/learn/ratings*'
+      - 'public/learn/rating-history.js'
+      - 'public/control/ratings.html'
+      - 'public/control/rating-admin.js'
+      - '.github/workflows/marketplace-browser.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: |
+          mkdir -p "$RUNNER_TEMP/marketplace-browser"
+          cd "$RUNNER_TEMP/marketplace-browser"
+          npm install --ignore-scripts --no-audit --no-fund --save-exact playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Real browser, synthetic API fixtures only
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory public >/tmp/pharmosia-static.log 2>&1 &
+          cd "$RUNNER_TEMP/marketplace-browser"
+          cat > acceptance.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          const base='http://127.0.0.1:8765';
+          async function main(){
+            const browser=await chromium.launch();
+            try{
+              for(const width of [390,1280]){
+                const ctx=await browser.newContext({viewport:{width,height:844},serviceWorkers:'block'});
+                try{
+                  const page=await ctx.newPage(),errors=[];
+                  page.on('pageerror',e=>errors.push(e.message));
+                  let writes=0,withdrawn=false,owner=false,decided=false;
+                  const row=()=>({id:'synthetic-rating',course_id:'synthetic-course',stars:4,status:withdrawn?'withdrawn':decided?'approve':'pending'});
+                  await ctx.route('**/api/**',async route=>{
+                    const req=route.request(),p=new URL(req.url()).pathname;
+                    const respond=(json,status=200)=>route.fulfill({status,json});
+                    if(p==='/api/me')return respond({user:{id:'s',roles:['student']}});
+                    if(p==='/api/control/access')return respond({user:{id:'owner',roles:[owner?'owner':'admin']},mfa_expires_in:600,features:{ratings:true}});
+                    if(p==='/api/marketplace/ratings/history'||p==='/api/control/ratings/list')return respond({items:[row()],has_more:false});
+                    if(p==='/api/marketplace/ratings/withdraw'){
+                      assert.deepEqual(req.postDataJSON(),{rating_id:'synthetic-rating',confirm:true});writes++;withdrawn=true;return respond({status:'withdrawn'},201);
+                    }
+                    if(p==='/api/control/ratings/decision'){
+                      assert.deepEqual(req.postDataJSON(),{rating_id:'synthetic-rating',reason:'Synthetic review',decision:'approve'});writes++;decided=true;return respond({status:'approve'},201);
+                    }
+                    if(p==='/api/marketplace/ratings/summary')return respond({rating_count:null,average_stars:null});
+                    if(p==='/api/marketplace/ratings/mine')return respond({rating:null});
+                    if(p==='/api/marketplace/ratings/submit'){
+                      assert.deepEqual(req.postDataJSON(),{course_id:'synthetic-course',stars:5});writes++;return respond({status:'pending'},201);
+                    }
+                    return respond({error:'not_found'},404);
+                  });
+                  page.on('dialog',d=>d.accept());
+                  await page.goto(base+'/learn/ratings.html');
+                  await page.getByRole('button',{name:'سحب تقييمي'}).waitFor();
+                  await page.getByRole('button',{name:'سحب تقييمي'}).click();
+                  await page.getByText('تم حفظ القرار.',{exact:false}).waitFor();
+                  assert.equal(writes,1);
+                  await page.getByRole('button',{name:'تحديث',exact:true}).click();
+                  await page.getByText('4/5 · مسحوب',{exact:true}).waitFor();
+                  assert.equal(await page.getByRole('button',{name:'سحب تقييمي'}).count(),0);
+                  await page.goto(base+'/control/ratings.html');
+                  await page.getByText('الخدمة غير متاحة لهذا الحساب.',{exact:true}).waitFor();
+                  assert.equal(await page.locator('#rating-list').isVisible(),false);
+                  owner=true;withdrawn=false;
+                  await page.reload();
+                  await page.getByRole('button',{name:'اعتماد',exact:true}).waitFor();
+                  await page.locator('textarea').fill('Synthetic review');
+                  await page.getByRole('button',{name:'اعتماد',exact:true}).click();
+                  await page.getByText('تم حفظ القرار.',{exact:false}).waitFor();
+                  assert.equal(writes,2);
+                  await page.getByRole('button',{name:'تحديث',exact:true}).click();
+                  await page.getByText('4/5 · معتمد',{exact:true}).waitFor();
+                  assert.equal(await page.getByRole('button',{name:'اعتماد',exact:true}).count(),0);
+                  // The standalone widget is loaded from the actual source on a synthetic course page.
+                  await page.route(base+'/widget-fixture',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><section id="course-ratings" hidden></section><script src="/learn/ratings.js"></script>'}));
+                  await page.goto(base+'/widget-fixture');
+                  await page.evaluate(()=>globalThis.PharmosiaRatings.open({id:'synthetic-course',enrolled:true,locale:'en'}));
+                  await page.getByText('Not enough ratings to display an average.',{exact:true}).waitFor();
+                  await page.locator('select').selectOption('5');
+                  await page.getByRole('button',{name:'Submit rating'}).click();
+                  await page.getByText('Rating submitted for review.',{exact:true}).waitFor();
+                  assert.equal(writes,3);assert.equal(await page.getByRole('button',{name:'Submit rating'}).count(),0);
+                  await page.evaluate(()=>globalThis.PharmosiaRatings.close());
+                  assert.equal(await page.locator('#course-ratings').isVisible(),false);
+                  assert.deepEqual(errors,[]);
+                  console.log('Marketplace synthetic browser acceptance passed at '+width+'px');
+                }finally{await ctx.close();}
+              }
+            }finally{await browser.close();}
+          }
+          main().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
+          node acceptance.cjs

@@ -1,0 +1,81 @@
+name: Real scanner acceptance (candidate only)
+on:
+  push:
+    branches: ['work/auth-v03']
+    paths:
+      - 'scanner/**'
+      - '.github/workflows/scanner-acceptance.yml'
+  pull_request:
+    paths:
+      - 'scanner/**'
+      - '.github/workflows/scanner-acceptance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scanner:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install actual scanner and decoder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clamav clamav-freshclam ffmpeg
+          sudo systemctl stop clamav-freshclam.service || true
+          sudo freshclam
+          clamscan --version
+          ffmpeg -version | head -n 1
+      - name: Run existing scanner contract tests
+        run: |
+          test -x /usr/bin/ffmpeg
+          test -x /usr/bin/ffprobe
+          test -x /usr/bin/clamscan
+          python3 -m unittest discover -s scanner -p 'test_*.py' -v
+      - name: Exercise actual non-root scanner CLI
+        shell: bash
+        run: |
+          test "$(id -u)" -ne 0
+          export PYTHONPATH="$PWD/scanner"
+          python3 - <<'PY'
+          import hashlib, json, subprocess, sys, tempfile
+          from pathlib import Path
+          from scan import DECODE, VERSION, scan_bytes, run_tool
+          scanner = str(Path("scanner/scan.py").resolve())
+          def execute(data, digest=None):
+              return subprocess.run([sys.executable, scanner, digest or hashlib.sha256(data).hexdigest()],
+                                    input=data, capture_output=True, timeout=40)
+          with tempfile.TemporaryDirectory() as d:
+              p = Path(d) / "clean.mp4"
+              subprocess.run([DECODE, "-v", "error", "-nostdin", "-f", "lavfi", "-i", "color=c=black:s=160x120:r=25",
+                              "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=44100", "-t", "1",
+                              "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-movflags", "+faststart",
+                              "-threads", "1", str(p)], check=True, timeout=20)
+              clean = p.read_bytes()
+              r = execute(clean)
+              if r.returncode != 0:
+                  # Diagnostics are restricted to this CI-generated, non-user fixture.
+                  def diagnostic(argv, timeout, workdir):
+                      result = run_tool(argv, timeout, workdir)
+                      print(Path(argv[0]).name, "exit", result.returncode,
+                            "stdout", repr(result.stdout[:1000]), "stderr", repr(result.stderr[:1000]), flush=True)
+                      return result
+                  try:
+                      scan_bytes(clean, hashlib.sha256(clean).hexdigest(), diagnostic)
+                  except Exception as exc:
+                      print("Synthetic scan diagnostic:", type(exc).__name__, str(exc), flush=True)
+              assert r.returncode == 0, "real clean scan failed"
+              assert json.loads(r.stdout) == {"sha256": hashlib.sha256(clean).hexdigest(), "scanner_version": VERSION,
+                         "malware_clean": True, "codec_profile": "h264-aac", "container_valid": True}
+              assert execute(clean, "0"*64).returncode == 1, "wrong hash accepted"
+              assert execute(b"not media"*10).returncode == 1, "malformed media accepted"
+              # EICAR is a harmless industry-standard antivirus test fixture, not executable malware.
+              marker = b"X5O!P%@AP[4" + bytes([92]) + b"PZX54(P^)7CC)7}$" + b"EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"
+              assert len(marker) == 68
+              sample = Path(d) / "av-test.txt"
+              sample.write_bytes(marker)
+              av = subprocess.run(["/usr/bin/clamscan", "--no-summary", str(sample)], capture_output=True, timeout=25)
+              assert av.returncode == 1 and b"FOUND" in av.stdout, "test signature not detected by actual antivirus"
+              assert execute(marker).returncode == 1, "test signature accepted by CLI"
+              print("Actual scanner acceptance: clean media, digest mismatch, malformed media, antivirus detection passed.")
+          PY
