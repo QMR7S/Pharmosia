@@ -70,6 +70,12 @@ class ScanContract(unittest.TestCase):
             self.assertEqual(int(r.stdout), SCRATCH_FILE_LIMIT)
             self.assertEqual(r.stderr, b"err\n")
 
+    def test_large_scratch_limit_is_explicit_and_small_default_unchanged(self):
+        with tempfile.TemporaryDirectory() as d, patch("scan.CLAM", sys.executable):
+            r = run_tool([sys.executable, "-c", "import resource; print(resource.getrlimit(resource.RLIMIT_FSIZE)[0])"], 5, d, scratch_file_limit=768*1024*1024)
+            self.assertEqual(r.returncode, 0)
+            self.assertEqual(int(r.stdout), 768*1024*1024)
+
     def test_subprocess_output_limit_each_pipe(self):
         with tempfile.TemporaryDirectory() as d, patch("scan.CLAM", sys.executable):
             for fd in (1, 2):

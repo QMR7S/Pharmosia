@@ -102,10 +102,9 @@ jobs:
               if r.returncode != 0:
                   # Diagnostics ONLY for the generated CI fixture; never expose user media output.
                   diagnostic = """import sys
-          from scan_large import scan_stream
-          from scan import run_tool
+          from scan_large import scan_stream, run_large_tool
           def runner(argv,timeout,workdir):
-              r=run_tool(argv,timeout,workdir)
+              r=run_large_tool(argv,timeout,workdir)
               print(argv[0],r.returncode,repr(r.stdout[:1000]),repr(r.stderr[:1000]),file=sys.stderr,flush=True)
               return r
           try:

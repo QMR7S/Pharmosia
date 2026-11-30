@@ -27,13 +27,13 @@ DECODE = "/usr/bin/ffmpeg"
 class Rejected(Exception):
     pass
 
-def child_limits():
+def child_limits(scratch_file_limit=SCRATCH_FILE_LIMIT):
     # Supplement, not replace, external container/cgroup isolation.
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
-    resource.setrlimit(resource.RLIMIT_FSIZE, (SCRATCH_FILE_LIMIT, SCRATCH_FILE_LIMIT))
+    resource.setrlimit(resource.RLIMIT_FSIZE, (scratch_file_limit, scratch_file_limit))
     resource.setrlimit(resource.RLIMIT_NOFILE, (64, 64))
 
-def run_tool(argv, timeout, workdir):
+def run_tool(argv, timeout, workdir, *, scratch_file_limit=SCRATCH_FILE_LIMIT):
     if argv[0] not in (CLAM, PROBE, DECODE):
         raise Rejected("tool_not_allowed")
     # The scanner needs scratch files up to its configured scan size. Limit
@@ -41,7 +41,7 @@ def run_tool(argv, timeout, workdir):
     proc = subprocess.Popen(
         argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
         cwd=workdir, env={"PATH": "/usr/bin:/bin", "LC_ALL": "C", "HOME": workdir, "TMPDIR": workdir},
-        start_new_session=True, preexec_fn=child_limits,
+        start_new_session=True, preexec_fn=lambda: child_limits(scratch_file_limit),
     )
     deadline = time.monotonic() + timeout
     output = [bytearray(), bytearray()]

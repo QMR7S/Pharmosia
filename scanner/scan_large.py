@@ -12,8 +12,12 @@ from scan import CLAM, PROBE, DECODE, Rejected, exact_profile, run_tool
 from verify_object import MIN_BYTES, MAX_BYTES, CHUNK_BYTES, verify
 
 VERSION = "pharmosia-large-scanner-v1"
+LARGE_SCRATCH_FILE_LIMIT = 768 * 1024 * 1024
 
-def scan_stream(stream, expected_bytes, expected_digest, run=run_tool):
+def run_large_tool(argv, timeout, workdir):
+    return run_tool(argv, timeout, workdir, scratch_file_limit=LARGE_SCRATCH_FILE_LIMIT)
+
+def scan_stream(stream, expected_bytes, expected_digest, run=run_large_tool):
     if type(expected_bytes) is not int or not MIN_BYTES <= expected_bytes <= MAX_BYTES or not isinstance(expected_digest, str) or not re.fullmatch(r"[a-f0-9]{64}", expected_digest):
         raise Rejected("invalid_input")
     with tempfile.TemporaryDirectory(prefix="pharmosia-large-") as workdir:
