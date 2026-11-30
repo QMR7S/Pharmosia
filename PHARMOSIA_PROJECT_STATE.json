@@ -97,7 +97,11 @@
     "Account-bound reservation list CI passed",
     "Owner MFA non-destructive multipart freeze, recovery of uncertain completion metadata and immutable owner audit passed with mock R2",
     "Owner-queued durable whole-object integrity job and single-claim streaming consumer passed with synthetic verifier binding; no publication or assets created",
-    "Persist integrity request reason and frozen queued job regression; stabilize fixed-window MFA test clock; latest CI pending"
+    "Persist integrity request reason and frozen queued job regression; stabilize fixed-window MFA test clock; latest CI pending",
+    "Previous MFA fixed-clock, reason and freeze regression CI passed",
+    "Private Unix socket integrity verifier and large scanner contract tests passed (12/12 Python tests); actual small scanner acceptance passed; later malformed-header test socket close race fixed",
+    "Internal one-job integrity dispatcher and read-only watchdog candidate CI passed (65/65 Node tests)",
+    "Large offline scanner implemented, 16 MiB isolated clean fixture rejected on ClamAV system file-limit warnings; explicit large-only 768 MiB subprocess cap fix committed, real acceptance pending"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -110,14 +114,14 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46379371330,
+    "run_id": 46382003003,
     "status": "success",
     "passed": 65,
     "failed": 0,
     "skipped": 0,
     "cancelled": 0,
-    "job_id": 141714504480,
-    "test_commit": "b85be5d233319afb56ccf958bb7bea0b56552a1b",
+    "job_id": 141723086377,
+    "test_commit": "b68145436ffae0bb679e9039c3a266bcfa44bd89",
     "includes_unrouted_candidates": false,
     "nested_python_passed": 3,
     "nested_python_skipped": 1,
@@ -218,7 +222,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Verify latest reason/freeze and MFA test CI. Implement private verifier service and authenticated scheduler, async antivirus/codec scanner for large objects, watchdog and safe abort/reconciliation; actual instructor metadata submission and owner MFA review with truthful rights declaration; independently review security; real R2 pilot after budget approval; native assets, catalogue cards and final design. Bot/Connect frozen, Pay deferred.",
+  "next_task": "Verify isolated large-scanner fix run 46382566079 and final contract run 46382566222; update stale diagnostic docs after result. Implement trusted private gateway and scheduler, async antivirus/codec consumer for verified objects, safe abort/reconciliation; actual instructor metadata submission and owner MFA review with truthful rights declaration; independently review security; real R2 pilot after budget approval; native assets, catalogue cards and final design. Bot/Connect frozen, Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -893,7 +897,43 @@
       "malware_scan": false,
       "asset_creation": false,
       "latest_reason_freeze_commit": "5545d5e92cdecac23a71c82d0101307d0b4155fc",
-      "latest_reason_freeze_run": 46379502177
+      "latest_reason_freeze_run": 46379502177,
+      "latest_reason_freeze_status": "ci_passed"
+    },
+    "integrity_local_service": {
+      "status": "source_only_local_socket_tests_passed_final_race_fix_ci_pending",
+      "commit": "73524c604e860df658024f2a3b8e65dafa7d0365",
+      "test_run": 46382059055,
+      "python_tests_passed": 12,
+      "last_socket_race_fix": "f08ccb9d70eded2d47643ce49d94991617f1e9cf",
+      "tcp_listener": false,
+      "cloud_binding_live": false,
+      "external_supervisor_required": true
+    },
+    "dispatcher": {
+      "status": "source_only_ci_passed",
+      "commit": "b68145436ffae0bb679e9039c3a266bcfa44bd89",
+      "run_id": 46382003003,
+      "global_serial_claim": true,
+      "watchdog_read_only": true,
+      "stalled_threshold_seconds": 240,
+      "automatic_retry": false,
+      "scheduled_trigger_live": false
+    },
+    "large_scanner": {
+      "status": "source_only_contract_passed_isolated_limit_fix_ci_pending",
+      "commit": "00bc20c477e3c8f18a3941517dc7b74a0becb876",
+      "contract_run": 46382059055,
+      "failed_isolated_run": 46382132409,
+      "failed_reason": "ClamAV warnings: system file size limit below maxfilesize/maxscansize, fail closed",
+      "new_isolated_run": 46382566079,
+      "new_contract_run": 46382566222,
+      "provisional_max_bytes": 536870912,
+      "large_child_scratch_cap_bytes": 805306368,
+      "small_child_scratch_cap_bytes": 67108864,
+      "max_duration_seconds": 900,
+      "actual_max_load_test": false,
+      "live": false
     }
   },
   "latest_live_recheck": {
@@ -905,7 +945,7 @@
   "mfa_test_clock": {
     "commit": "a6ecd8a54e1bd935f85937e40fbf560ab6314cfd",
     "run_id": 46379588199,
-    "status": "ci_pending",
+    "status": "ci_passed",
     "observed_failure_run": 46379319971,
     "reason": "fixed-window test crossed 300-second boundary; test-only fixed Date.now and persisted counter assertion; runtime unchanged"
   }
