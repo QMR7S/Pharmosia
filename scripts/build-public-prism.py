@@ -22,34 +22,43 @@ def t(tag, ar, en, attr=''):
 glyphs = {
     'home': 'M3 10l9-7 9 7M5 9v11h14V9M10 20v-6h4v6',
     'compass': 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM16 8l-2 6-6 2 2-6 6-2Z',
-    'grid': 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    'grid': 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
     'route': 'M5 6h14M5 12h10m-10 6h6M3 6h.01M3 12h.01M3 18h.01',
-    'graduate': 'M2 10l10-5 10 5-10 5-10-5ZM6 12v5l6 3 6-3v-5m4-2v7',
-    'user': 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2',
+    'graduate': 'M2 9l10-5 10 5-10 5z M6 11v5l6 3 6-3v-5m4-2v8',
+    'user': 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2',
     'phone': 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm4 16h2',
     'desktop': 'M3 4h18v12H3zM12 16v4M8 20h8',
-    'download': 'M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4',
-    'help': 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM9 9a3 3 0 0 1 6 0c0 2-3 2-3 4m0 4h.01',
+    'download': 'M12 3v12m-5-5 5 5 5-5 M4 17v4h16v-4',
+    'help': 'M4 13v-2a8 8 0 0 1 16 0v2 M4 12h3v6H4a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z M20 12h-3v6h3a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2z M20 18a4 4 0 0 1-4 4h-3',
     'chat': 'M3 4h18v13H9l-6 4V4Zm5 5h8m-8 4h5',
     'enter': 'M15 4h5v16h-5m-12-8h12m-4-4 4 4-4 4',
-    'book': 'M3 5h6a3 3 0 0 1 3 3v12a4 4 0 0 0-3-1H3V5Zm18 0h-6a3 3 0 0 0-3 3v12a4 4 0 0 1 3-1h6V5Z',
-    'search': 'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-2 4 6 6',
-    'play': 'M4 5h16v14H4zM10 9l5 3-5 3V9Z',
-    'file': 'M6 3h8l4 4v14H6zM14 3v5h4m-9 4h6m-6 4h6',
-    'chart': 'M4 4v16h16M8 16v-4m4 4V8m4 8V5',
-    'studio': 'M3 6h18v13H3zM8 6V3h8v3m-13 5h18',
-    'key': 'M15 4a5 5 0 1 1-4 8L4 19H2v-3l7-7a5 5 0 0 1 6-5Zm1 4h.01',
-    'shield': 'M12 3l8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6l8-3Zm-3 9 2 2 4-4',
-    'lock': 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2',
-    'arrow': 'M5 12h14m-5-5 5 5-5 5',
-    'chevron': 'm6 9 6 6 6-6',
-    'check': 'm5 12 4 4L19 6',
-    'external': 'M13 4h7v7m0-7-9 9m8 0v7H4V5h7',
-    'menu': 'M4 7h16M4 12h16M4 17h16',
-    'close': 'm6 6 12 12M18 6 6 18',
+    'book': 'M3 5h5a4 4 0 0 1 4 4v11a5 5 0 0 0-4-2H3z M21 5h-5a4 4 0 0 0-4 4v11a5 5 0 0 1 4-2h5z',
+    'search': 'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0z M14.5 14.5 21 21',
+    'play': 'M3 5h18v14H3z M10 9l5 3-5 3z',
+    'file': 'M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6m-6 4h6',
+    'chart': 'M4 4v16h16 M8 16v-4m4 4V8m4 8V5',
+    'studio': 'M9 3h12v11H9 M12 6h6m-6 3h4 M5 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0z M1 21v-7a3 3 0 0 1 6 0v7 M7 14l5-3 M15 14v7m-3 0 3-3 3 3',
+    'key': 'M16 3a5 5 0 1 1-3 9L5 20H2v-3l9-9a5 5 0 0 1 5-5z M16 7h.01',
+    'shield': 'M12 3l8 3v6c0 4-4 7-8 9-4-2-8-5-8-9V6z M8.5 12l2.5 2.5 4.5-5',
+    'lock': 'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
+    'arrow': 'M4 12h16m-6-6 6 6-6 6',
+    'chevron': 'M6 9l6 6 6-6',
+    'check': 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z M7 12l3 3 7-7',
+    'external': 'M13 3h8v8m0-8L10 14 M10 5H4v15h15v-6',
+    'menu': 'M4 6h16M4 12h16M4 18h16',
+    'close': 'M6 6l12 12M18 6 6 18',
+    'ticket-check': 'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z M8.5 12l2.5 2.5 5-5',
+    'ticket': 'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z M9 7v2m0 3v1m0 3v1',
+    'list': 'M8 5h12M8 12h12M8 19h12 M2 5l1 1 2-2m-3 8 1 1 2-2m-3 8 1 1 2-2',
+    'info': 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z M12 11v6 M12 7h.01',
+    'warning': 'M12 3l10 18H2z M12 9v5m0 3h.01',
+    'error': 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z M8 8l8 8m0-8-8 8',
+    'copy': 'M8 8h13v13H8z M16 8V3H3v13h5',
+    'share': 'M12 16V3m-5 5 5-5 5 5 M4 12v9h16v-9',
 }
 def svg(name, cls=''):
-    extra = f' class="{cls}"' if cls else ''
+    classes = ' '.join(filter(None, (cls, 'directional' if name == 'arrow' else '')))
+    extra = f' class="{classes}"' if classes else ''
     return f'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"{extra}><path d="{glyphs[name]}"/></svg>'
 def button(ar,en,attr='',glyph=None):
     return f'<button type="button" {attr}>'+ (svg(glyph) if glyph else '') + t('span',ar,en) + '</button>'
@@ -70,15 +79,29 @@ explore_links = [
     ('/#how','كيف تعمل','How it works','route'),
 ]
 user_links = [('/#students','الطلاب','Students','graduate'),('/#instructors','الأساتذة','Instructors','studio')]
+quick_links = [
+    ('/#quick-activation','تفعيل كود','Activate a code','ticket-check'),
+    ('/#quick-instructor','إرشادات الأستاذ','Instructor guidance','studio'),
+    ('/#quick-install','خيارات التثبيت','Install options','download'),
+    ('/#quick-support','إرشادات الدعم','Support guidance','help'),
+    ('/#quick-share','مشاركة القناة','Share the channel','share'),
+]
 resource_links = [('/#install','التثبيت','Install','download'),('/#policies','المساعدة','Help','help'),('/contact/','التواصل والدعم','Contact & support','chat')]
 navlinks = ''.join(link(href,ar,en) for href,ar,en,_ in explore_links + resource_links[:2])
 app = link('/app/','افتح التطبيق','Open app','btn secondary','enter')
 def nav_group(ar,en,links):
     return '<div class="menu-group">'+t('p',ar,en)+''.join(link(*item[:3],glyph=item[3]) for item in links)+'</div>'
+
+def footer_group(ar, en, links):
+    return '<details class="menu-group" open>'+t('summary',ar,en)+''.join(
+        link(*item[:3],glyph=item[3]) for item in links
+    )+'</details>'
+
 menu_groups = (
     nav_group('استكشف','Explore',[('/','الرئيسية','Home','home')]+explore_links)
     +nav_group('المستخدمون','For users',user_links)
     +nav_group('الموارد','Resources',resource_links)
+    +nav_group('إجراءات سريعة','Quick actions',quick_links)
 )
 header = f'''
   {link("#main","انتقل إلى المحتوى","Skip to content","skip")}
@@ -97,16 +120,37 @@ header = f'''
     </div>
   </header>
   <dialog id="mobile-menu" class="menu glass" {label("التنقل الرئيسي","Primary navigation")}>
-    <div class="menu-top">{t("strong","التنقل","Navigation")}<div class="preferences">{button("EN","ع",'class="control" data-menu-language')}{button("المظهر","Theme",'class="control" data-menu-theme')}{button("إغلاق","Close",'class="control" data-menu-close', "close")}</div></div>
+    <div class="menu-top">{t("strong","التنقل","Navigation")}{button("إغلاق","Close",'class="control" data-menu-close autofocus', "close")}</div>
     <nav class="menu-links" {label("أقسام الموقع","Website sections")}>{menu_groups}</nav>
     <div class="menu-action">{app}</div>
-  </dialog>'''
+  </dialog>
+  <noscript><nav class="wrap fallback-nav" {label("التنقل","Navigation")}>{navlinks}{app}</nav></noscript>'''
 official = json.loads((Path(__file__).parents[1] / 'config/pharmosia-official-links.json').read_text())
 platform_icons = {
     'telegram': '<path d="M20.8 4.9 3.1 11.7c-1.2.5-1.2 1.2-.2 1.5l4.5 1.4 1.7 5.2c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.2-2.1 4.6 3.4c.8.4 1.4.2 1.6-.8l3-14.4c.3-1.2-.5-1.7-1.5-1.4ZM9.2 14.3l10-6.3c.5-.3.9-.1.5.3l-8.3 7.5-.3 3-1.9-4.5Z" fill="currentColor" stroke="none"/>',
     'instagram': '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01" stroke-width="2.8"/>',
     'youtube': '<path d="M3.7 6.2C5.2 5 18.8 5 20.3 6.2c1.4 1.2 1.4 10.4 0 11.6C18.8 19 5.2 19 3.7 17.8c-1.4-1.2-1.4-10.4 0-11.6Z"/><path d="m10 9 5 3-5 3Z" fill="currentColor" stroke="none"/>',
 }
+def share_controls(url, share_title):
+    return f'''<div class="share-controls" data-share-controls data-share-title="{escape(share_title, quote=True)}" hidden>
+      <div class="actions">
+        {button("نسخ الرابط","Copy link",'class="btn secondary" data-copy',"copy")}
+        {button("مشاركة","Share",'class="btn secondary" data-share',"share")}
+      </div>
+      {t("p","تم نسخ الرابط.","Link copied.","data-share-status=copied role=status hidden")}
+      {t("p","اكتملت نافذة المشاركة.","Share sheet completed.","data-share-status=shared role=status hidden")}
+      {t("p","أُلغيت المشاركة.","Sharing cancelled.","data-share-status=cancelled role=status hidden")}
+      {t("p","انسخ الرابط يدويًا.","Copy the link manually.","data-share-status=manual role=status hidden")}
+      <input class="share-url" type="url" readonly dir="ltr" value="{escape(url, quote=True)}" {label("الرابط الرسمي","Official URL")} hidden>
+    </div>'''
+
+social_descriptions = {
+    'telegram': ('أخبار المنصة وتحديثاتها.', 'Platform news and updates.'),
+    'support': ('مساعدة في التثبيت والدخول والتفعيل.', 'Help with installation, sign-in and activation.'),
+    'instagram': ('مواد مرئية من فارموسيا.', 'Visual updates from Pharmosia.'),
+    'youtube': ('شروحات فارموسيا المرئية.', 'Video guides from Pharmosia.'),
+}
+
 def socials(keys=None):
     items = []
     for key, account in official.items():
@@ -115,7 +159,14 @@ def socials(keys=None):
         markup = platform_icons[account['platform']]
         icon = f'<svg viewBox="0 0 24 24" aria-hidden="true">{markup}</svg>'
         name = t('span', account['ar'], account['en'])
-        items.append(f'<li><a data-social="{key}" href="{account["url"]}"><span class="social-icon">{icon}</span><span>{name}<bdi>{account["username"]}</bdi></span>{svg("external","social-arrow")}</a></li>')
+        url = escape(account['url'], quote=True)
+        items.append(f'''<li class="social-card social-{key}">
+          <a data-social="{key}" href="{url}" target="_blank" rel="noopener noreferrer">
+            <span class="social-icon">{icon}</span><span>{name}<bdi>{escape(account["username"])}</bdi></span>{svg("external","social-arrow")}
+          </a>
+          {t('p',*social_descriptions[key])}
+          {share_controls(account["url"], account["en"])}
+        </li>''')
     return '<ul class="socials">' + ''.join(items) + '</ul>'
 official_routes=[
     ('about','عن فارموسيا','About'),('help','المساعدة','Help'),('install','التثبيت','Install'),
@@ -125,21 +176,21 @@ official_routes=[
 ]
 legal_links = [('/'+key+'/',ar,en,'file') for key,ar,en in official_routes if key in ('privacy','terms','subscriptions','instructor-policy','content-policy')]
 footer_groups = (
-    nav_group('المنصة','Platform',explore_links[:2]+user_links+resource_links[:1])
-    +nav_group('المساعدة والدعم','Help & support',[
-        ('/help/','مركز المساعدة','Help center','help'),
-        ('/help/#code-help','مساعدة التفعيل','Activation help','key'),
+    footer_group('المنصة','Platform',explore_links[:2]+user_links+resource_links[:1])
+    +footer_group('المساعدة والدعم','Help & support',[
+        ('/help/','مركز المساعدة','Help center','help','دعم faq support'),
+        ('/help/#code-help','مساعدة التفعيل','Activation help','ticket-check'),
         ('/accessibility/','إمكانية الوصول','Accessibility','user'),
         ('/contact/','التواصل','Contact','chat'),
+        ('/#community','حساباتنا الرسمية','Official community','chat'),
     ])
-    +nav_group('السياسات','Legal',legal_links)
+    +footer_group('السياسات','Legal',legal_links)
 )
 footer = f'''
-  <footer class="wrap foot">
+  <footer class="wrap foot" id="public-pages">
     <div class="foot-top"><div class="foot-brand">{brand}{t("p","منصة للتعليم الجامعي.","A platform for university learning.")}{link("/about/","عن فارموسيا","About Pharmosia","text-link","arrow")}</div>
       <nav class="foot-links" {label("صفحات فارموسيا","Pharmosia pages")}>{footer_groups}</nav>
     </div>
-    {t("h2","حساباتنا الرسمية","Official community","class=foot-community")}{socials()}
     <div class="foot-base"><span>© <time id="copyright-year">2026</time> Pharmosia | فارموسيا</span>{button("استعادة إعدادات الجهاز","Use device settings","id=device-defaults hidden","route")}</div>
   </footer>'''
 def layout(content, page_title=title, desc=description):
@@ -201,30 +252,55 @@ topics = [
 ]
 def tile(ar,en,ar2,en2,cls='',glyph='book'):
     return '<article class="tile '+cls+'"><span class="feature-icon">'+svg(glyph)+'</span>'+t('h3',ar,en)+t('p',ar2,en2)+'</article>'
-topic_icons = dict(zip((topic[0] for topic in topics), ('search','grid','book','user','play','file','chart','studio','key')))
+topic_icons = dict(zip((topic[0] for topic in topics), ('search','grid','book','user','play','file','chart','studio','ticket-check')))
 def feature_rows(rows, symbols, cls=''):
     return '<ul class="feature-rows '+cls+'">'+''.join(f'<li>{svg(symbol)}{t("span",*row)}</li>' for row,symbol in zip(rows,symbols))+'</ul>'
+def showcase_filter(key, ar, en, options):
+    options = [('all','الكل','All'), *options]
+    items = ''.join(f'<option value="{value}" data-ar="{a}" data-en="{e}">{a}</option>' for value,a,e in options)
+    return t('label',ar,en,f'for="sample-{key}"')+f'<select id="sample-{key}" data-demo-filter>{items}</select>'
+
 def preview_canvas(key, title, rows):
-    symbol = topic_icons[key]
-    heading = '<div class="canvas-heading">'+svg(symbol)+t('strong',*title)+'</div>'
+    heading = '<div class="canvas-heading">'+svg(topic_icons[key])+t('strong',*title)+'</div>'
     if key == 'courses':
-        body = '<div class="mock-search">'+svg('search')+t('span','ابحث عن مقرر','Find a course')+'</div>'+feature_rows(rows,('grid','book','arrow'),'canvas-cards')
-    elif key == 'disciplines':
-        body = feature_rows(rows,('graduate','search','book'),'canvas-grid')
-    elif key == 'course':
-        body = '<div class="canvas-cover">'+svg('book')+'</div>'+feature_rows(rows,('route','file','key'),'canvas-pills')
-    elif key == 'teacher':
-        body = '<div class="canvas-profile">'+svg('user')+t('strong','ملف الأستاذ','Instructor profile')+'</div>'+feature_rows(rows,('user','graduate','book'))
+        body = t('label','ابحث عن نوع محتوى','Find a content type','for=sample-search')
+        body += '<input id="sample-search" type="search" autocomplete="off">'
+        body += feature_rows(rows,('grid','book','arrow'),'canvas-cards')
+        body += t('p','لا توجد نتائج مطابقة.','No matching results.','data-demo-empty role=status hidden')
+    elif key in ('disciplines', 'files'):
+        if key == 'disciplines':
+            categories = [('health','صحية','Health'),('science','علمية','Science'),('humanities','إنسانية','Humanities')]
+            body = showcase_filter(key,'اختر مجموعة','Choose a group',categories)
+        else:
+            categories = [('notes','ملاحظات','Notes'),('reference','مراجع','References'),('attachment','مرفقات','Attachments')]
+            body = showcase_filter(key,'نوع المورد','Resource type',categories)
+        body += '<ul class="sample-list">'+''.join(
+            f'<li data-kind="{category}">{t("span",ar,en)}</li>'
+            for (category, _, _), (ar,en) in zip(categories, rows if key == 'files' else [x[1:] for x in categories])
+        )+'</ul>'
+    elif key in ('course', 'teacher'):
+        explanations = (
+            [('تعرّف على محتوى المقرر.','Review what the course covers.'),('تظهر المحاضرات والملفات وفق وصول حسابك.','Your account access determines available lessons and resources.'),('فعّل الوصول داخل التطبيق بعد اختيار المقرر.','Redeem access in the app after choosing the course.')]
+            if key=='course' else
+            [('تعرض الصفحة نبذة الأستاذ عند توفرها.','The profile presents the instructor’s bio when available.'),('يرتبط التخصص بالمحتوى الذي ينشره الأستاذ.','The discipline relates to the instructor’s published work.'),('اعرض المقررات المتاحة لحسابك داخل التطبيق.','Browse the courses available to your account in the app.')]
+        )
+        body = ''.join(f'<details class="sample-details">{t("summary",a,e)}{t("p",b,f)}</details>'
+                       for (a,e),(b,f) in zip(rows,explanations))
     elif key == 'study':
-        body = '<div class="canvas-player">'+svg('play')+'<i aria-hidden="true"></i></div>'+feature_rows(rows[1:],('play','file'),'canvas-pills')
-    elif key == 'files':
-        body = feature_rows(rows,('file','book','download'),'canvas-files')
+        body = '<div class="canvas-player" aria-hidden="true">'+svg('play')+'</div>'
+        body += t('label','موضع المحاضرة في المعاينة','Lecture position in this preview','for=sample-seek')
+        body += '<input id="sample-seek" type="range" min="0" max="100" value="0"><output for="sample-seek">0%</output>'
     elif key == 'progress':
-        body = '<div class="canvas-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>'+feature_rows(rows,('route','check','play'),'canvas-pills')
+        labels = [('مراجعة الخطة','Review the syllabus'),('متابعة المحاضرة','Follow a lesson'),('مراجعة الموارد','Review resources')]
+        body = '<ul class="ready-list">'+''.join(f'<li><label><input type="checkbox" data-sample-progress>{t("span",a,e)}</label></li>' for a,e in labels)+'</ul>'
+        body += f'<progress value="0" max="3" {label("تقدم المعاينة","Preview progress")}></progress><output aria-live="polite">0 / 3</output>'
     elif key == 'instructor':
-        body = feature_rows(rows,('user','shield','studio'),'canvas-studio')
+        body = '<ol class="sample-list">'+''.join(
+            f'<li{" aria-current=step" if n==0 else ""}>{t("span",a,e)}</li>' for n,(a,e) in enumerate(rows)
+        )+'</ol>'+button('الخطوة التالية','Next step','class="btn secondary" data-studio-next','arrow')
     else:
-        body = '<div class="canvas-code" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'+feature_rows(rows,('user','key','lock'),'canvas-pills')
+        body = feature_rows(rows,('user','ticket','lock'),'canvas-pills')
+        body += link('#quick-activation','إرشادات التفعيل','Activation guidance','text-link','ticket-check')
     return f'<div class="product-canvas canvas-{key}">{heading}{body}</div>'
 hero=f'''
   <section class="wrap hero" aria-labelledby="hero-title">
@@ -246,7 +322,7 @@ hero=f'''
       {t("figcaption","تصور توضيحي لواجهة التعلّم","Illustration of the learning interface")}
     </figure>
     <div class="hero-actions">
-      <div class="actions">{link("#install","ثبّت فارموسيا","Install Pharmosia","btn primary","download",'id="install-app" data-install')}{link("#explore","استكشف المنصة","Explore the platform","btn secondary","compass")}{link("/app/","افتح التطبيق","Open app","text-link","enter")}</div>
+      <div class="actions">{link("/app/","افتح التطبيق","Open app","btn primary","enter")}{link("#explore","استكشف المنصة","Explore the platform","btn secondary","compass")}</div>
       <div class="availability">{svg("lock")}<div>{t("strong","التسجيل العام مغلق","Public registration closed")}{t("p","الدخول للحسابات المعتمدة.","Access for approved accounts.")}</div>{link("/help/#account-help","التفاصيل","Details","text-link","help")}</div>
     </div>
   </section>'''
@@ -257,12 +333,16 @@ show=f'''
     {group("explore-title","جولة داخل فارموسيا","Inside Pharmosia",t("p","تصفّح أمثلة توضيحية لمساحات التعلّم والتدريس.","Browse illustrative examples of the learning and teaching spaces."))}
     <div class="showcase glass" data-tabs data-swipe>
       <div class="preview-controls" role="tablist" {label("معاينات التطبيق","App previews")}>{tabs}</div>
-      {panels}
+      <div id="showcase-panels">{panels}</div>
       <div class="preview-actions">
-        {button("السابق","Previous",'class="btn secondary" data-tab-step="-1"',"arrow")}
+        {button("السابق","Previous",'class="btn secondary" data-tab-step="-1" disabled',"arrow")}
         <span class="preview-index" data-tab-index aria-hidden="true">1 / 9</span>
         {button("التالي","Next",'class="btn secondary" data-tab-step="1"',"arrow")}
       </div>
+      <button type="button" class="btn secondary" id="showcase-expand" aria-expanded="false" aria-controls="showcase-panels">
+        {t("span","وسّع المعاينة","Expand preview","data-expand-label")}
+        {t("span","قلّص المعاينة","Collapse preview","data-collapse-label hidden")}
+      </button>
     </div>
   </section>'''
 ecosystem=f'''
@@ -284,11 +364,11 @@ students=f'''
     <div class="role-copy">
       {t("p","للطلاب","For students","class=overline")}
       {group("students-title","من اختيار الكورس إلى آخر محاضرة","From your first course to the final lecture",t("p","راجع تفاصيل المقرر، فعّل وصولك بالكود، وارجع إلى المحاضرات والملفات من حسابك.","Review course details, redeem your access code and return to lessons and files from your account."))}
-      <div class="actions">{link("/app/?view=signup","مسار الطالب","Student entry","btn primary","graduate")}{link("/help/#code-help","مساعدة أكواد التفعيل","Activation code help","btn secondary","key")}</div>
+      <div class="actions">{link("/app/?view=signup","مسار الطالب","Student entry","btn primary","graduate")}{link("#quick-activation","إرشادات التفعيل","Activation guidance","btn secondary","ticket-check")}</div>
     </div>
     <div class="role-visual student-visual">
       <div class="product-canvas student-path"><div class="canvas-heading">{svg("graduate")}{t("strong","خطة الدراسة","Study plan")}</div>
-        {feature_rows([("استكشف المقرر","Explore the course"),("فعّل الوصول","Activate access"),("ارجع إلى المحاضرة","Return to a lesson")],("search","key","play"),"role-path")}
+        {feature_rows([("استكشف المقرر","Explore the course"),("فعّل الوصول","Activate access"),("ارجع إلى المحاضرة","Return to a lesson")],("search","ticket-check","play"),"role-path")}
       </div>
     </div>
   </section>'''
@@ -297,7 +377,7 @@ instructors=f'''
     <div class="role-copy">
       {t("p","للأساتذة","For instructors","class=overline")}
       {group("instructors-title","أنشئ تجربتك التعليمية الخاصة","Build your own teaching experience",t("p","ابدأ بطلب الانضمام. بعد المراجعة وتفعيل الحساب، جهّز الكورس وأرسله للمراجعة قبل النشر.","Start with an application. After approval and activation, prepare your course and submit it for publication review."))}
-      <div class="actions">{link("/app/?view=signup&role=doctor","مسار الأستاذ","Instructor entry","btn primary","studio")}{link("/instructor-policy/","متطلبات الانضمام","Instructor requirements","btn secondary","file")}</div>
+      <div class="actions">{link("/app/?view=signup&role=doctor","مسار الأستاذ","Instructor entry","btn primary","studio")}{link("#quick-instructor","إرشادات الأستاذ","Instructor guidance","btn secondary","studio")}</div>
     </div>
     <div class="role-visual instructor-visual">
       <div class="product-canvas studio-path"><div class="canvas-heading">{svg("studio")}{t("strong","مساحة الأستاذ","Instructor workspace")}</div>
@@ -305,21 +385,44 @@ instructors=f'''
       </div>
     </div>
   </section>'''
-journeys=[('student','الطالب','Student',[('استكشف المنصة','Explore the platform'),('افتح التطبيق أو ثبّته','Open or install the app'),('أنشئ حسابًا عند فتح التسجيل','Create an account when registration opens'),('اختر الكورس','Choose a course'),('فعّل وصولك بالكود','Redeem your access code'),('ابدأ الدراسة','Start learning')]),('teacher','الأستاذ','Instructor',[('افتح مسار الانضمام','Open the instructor entry'),('استكمل معلومات الطلب','Complete your application'),('انتظر قرار المراجعة','Wait for a review decision'),('فعّل حساب الأستاذ','Activate the instructor account'),('جهّز الكورس للمراجعة','Prepare the course for review'),('أدر المحتوى ووصول الطلاب','Manage content and student access')])]
-journey=f'<section class="wrap section" id="how" aria-labelledby="how-title">{group("how-title","كيف تبدأ؟","How do you get started?")}<div class="journey glass" data-tabs><div class="preview-controls" role="tablist" {label("مسارات الاستخدام","User journeys")}>'
-for n,(i,a,e,s) in enumerate(journeys):
-    journey+=button(a,e,f'id="journey-{i}" role="tab" aria-controls="journey-panel-{i}" aria-selected="{str(not n).lower()}" tabindex="{0 if not n else -1}"')
-journey+='</div>'
-for n,(i,a,e,s) in enumerate(journeys):
-    symbols = ('compass','download','user','book','key','play') if n == 0 else ('studio','file','shield','key','book','grid')
-    journey+=f'<div id="journey-panel-{i}" role="tabpanel" tabindex="0" aria-labelledby="journey-{i}"'+(' hidden' if n else '')+'><ol class="steps">'+''.join(f'<li>{svg(symbol)}{t("span",*step)}</li>' for step,symbol in zip(s,symbols))+'</ol></div>'
-journey+='</div></section>'
+journeys = [
+    ('student','الطالب','Student',[
+        ('استكشف المنصة','Explore the platform','تعرّف على مساحات التعلّم والموارد.','Explore the learning spaces and resources.','#explore','compass'),
+        ('افتح التطبيق أو ثبّته','Open or install the app','الدخول للحسابات المعتمدة. أنشئ حسابًا عند فتح التسجيل العام.','Access is for approved accounts. Create an account when public registration opens.','#install','download'),
+        ('اختر كورسًا متاحًا لحسابك','Choose an eligible course','راجع تفاصيل المقررات المنشورة داخل حسابك.','Review courses published for your account.','#ecosystem','book'),
+        ('فعّل وصولك بالكود','Redeem your access code','التفعيل يجري داخل حساب الطالب.','Redeem your code from your student account.','#quick-activation','ticket-check'),
+        ('ابدأ الدراسة','Start learning','ارجع إلى المحاضرات والملفات المتاحة لك.','Return to the lessons and files available to you.','/app/','play'),
+    ]),
+    ('teacher','الأستاذ','Instructor',[
+        ('جهّز مؤهلاتك وعينة شرح','Prepare your qualifications and sample','راجع قائمة التجهيز قبل أن تبدأ.','Review the preparation checklist before you start.','#quick-instructor','studio'),
+        ('راجع المتطلبات ومسار الانضمام','Review requirements and entry','استكمل الطلب داخل التطبيق عندما يصبح متاحًا.','Complete the application in the app when it becomes available.','/instructor-policy/','file'),
+        ('انتظر قرار المراجعة','Wait for the review decision','تُراجع المؤهلات وعينة الشرح ضمن الطلب.','Your qualifications and sample are reviewed with the application.','#quick-instructor','shield'),
+        ('فعّل حساب الأستاذ بعد الاعتماد','Activate the instructor account after approval','اتبع الإرشادات الخاصة بحسابك المعتمد.','Follow the instructions for your approved account.','/app/?view=signup&role=doctor','ticket-check'),
+        ('جهّز المقرر للمراجعة والنشر','Prepare the course for review and publication','بعد النشر، أدر المحتوى ووصول الطلاب من مساحة الأستاذ.','After publication, manage content and student access in your workspace.','/instructor-policy/','book'),
+    ]),
+]
+journey = f'<section class="wrap section" id="how" aria-labelledby="how-title">{group("how-title","كيف تبدأ؟","How do you get started?")}<div class="journey glass" data-tabs data-journey><div class="preview-controls" role="tablist" {label("مسارات الاستخدام","User journeys")}>'
+for n,(i,a,e,steps) in enumerate(journeys):
+    journey += button(a,e,f'id="journey-{i}" role="tab" aria-controls="journey-panel-{i}" aria-selected="{str(not n).lower()}" tabindex="{0 if not n else -1}"')
+journey += '</div>'
+for n,(i,a,e,steps) in enumerate(journeys):
+    journey += f'<div id="journey-panel-{i}" role="tabpanel" tabindex="0" aria-labelledby="journey-{i}"'+(' hidden' if n else '')+'>'
+    journey += '<ol class="steps">'+''.join(
+        f'<li data-journey-step>{svg(glyph)}<div>{t("h3",ar,en)}{t("p",desc_ar,desc_en)}{link(href,"افتح الإرشادات","Open guidance","text-link","arrow")}</div></li>'
+        for ar,en,desc_ar,desc_en,href,glyph in steps
+    )+'</ol></div>'
+journey += '<div class="journey-actions actions" hidden>'
+journey += button("السابق","Previous",'class="btn secondary" data-journey-prev',"arrow")
+journey += '<output data-journey-count aria-live="polite">1 / 5</output>'
+journey += button("التالي","Next",'class="btn secondary" data-journey-next',"arrow")
+journey += button("ابدأ من جديد","Start over",'class="btn secondary" data-journey-reset',"route")
+journey += '</div></div></section>'
 trust=f'''
   <section class="wrap section" id="trust" aria-labelledby="trust-title">
     {group("trust-title","وصول واضح إلى حسابك ومحتواك","Clear access to your account and content")}
     <div class="trust-grid">
       {tile("الدخول والخصوصية","Sign-in and privacy","يستخدم التطبيق Google للدخول وتُدار الجلسة بملفات ارتباط.","The app uses Google sign-in and cookies to manage sessions.","","shield")}
-      {tile("الوصول إلى المقررات","Course access","يُحدّد الوصول بحسب الحساب وصلاحية التفعيل. احتفظ بالكود لنفسك.","Access depends on your account and activation. Keep your codes private.","","key")}
+      {tile("الوصول إلى المقررات","Course access","يُحدّد الوصول بحسب الحساب وصلاحية التفعيل. احتفظ بالكود لنفسك.","Access depends on your account and activation. Keep your codes private.","","ticket")}
       {tile("مراجعة المحتوى","Content review","تُراجع طلبات الأساتذة والكورسات. تواصل مع الدعم بشأن حقوق المحتوى.","Instructor applications and courses go through review. Contact support with content-rights concerns.","","file")}
     </div>
     <div class="actions">{link("/privacy/","الخصوصية","Privacy","btn secondary","lock")}{link("/content-policy/","حقوق المحتوى","Content rights","btn secondary","shield")}{link("/contact/","الدعم","Support","text-link","chat")}</div>
@@ -381,6 +484,74 @@ homehelp=f'''
     {faqs([questions[n] for n in (0,1,4)])}
     <div class="actions help-actions">{link("/help/","كل الأسئلة والإرشادات","Browse all help","btn secondary","route")}{link("/contact/","تواصل مع الدعم","Contact support","text-link","chat")}</div>
   </section>'''
+def quick_panel(key, ar, en, glyph, body):
+    return f'''<details class="quick-panel" id="{key}" name="public-guidance">
+      <summary>{svg(glyph)}{t("span",ar,en)}{svg("chevron","faq-chevron")}</summary>
+      <div class="quick-body">{body}</div>
+    </details>'''
+
+checklist = [
+    ('معلومات التخصص والمؤهلات','Discipline and qualifications'),
+    ('عينة شرح للمراجعة','Teaching sample for review'),
+    ('حق مشاركة المواد التعليمية','Permission to share teaching materials'),
+    ('خطة المقرر والمحاضرات','Course and lesson plan'),
+]
+ready = ''.join('<li><label><input type="checkbox" data-ready>'+t('span',ar,en)+'</label></li>' for ar,en in checklist)
+quick_panels = [
+    quick_panel('quick-activation','تفعيل كود','Activate a code','ticket-check',
+        t('p','أدخل كود التفعيل داخل حسابك في التطبيق بعد اختيار المقرر. راجع الحساب والمقرر إذا تعذّر التفعيل، ولا تشارك الكود مع أي شخص.',
+          'Redeem your code from your account in the app after choosing the course. If it fails, check the account and course. Keep your code private.')
+        + link('/help/#code-help','مساعدة التفعيل','Activation help','text-link','help')),
+    quick_panel('quick-instructor','تجهيز طلب الأستاذ','Prepare an instructor application','studio',
+        t('p','استخدم القائمة للتحضير حين يتاح تقديم الطلب. تُراجع المؤهلات وعينة الشرح، ويُراجع المقرر قبل النشر.',
+          'Use this checklist to prepare for when applications are available. Qualifications and teaching samples are reviewed, and courses are reviewed before publication.')
+        + f'<ul class="ready-list">{ready}</ul>'
+        + f'<progress id="ready-progress" value="0" max="{len(checklist)}" {label("تقدم التجهيز","Preparation progress")}></progress>'
+        + '<output id="ready-count" for="ready-progress" aria-live="polite">0 / 4</output>'
+        + button('مسح التحديد','Clear checklist','class="btn secondary" id="ready-reset" hidden')
+        + link('/instructor-policy/','سياسة الأساتذة','Instructor policy','text-link','file')),
+    quick_panel('quick-install','خيارات التثبيت','Install options','download',
+        t('p','اختر جهازك للحصول على الخطوات. تظهر نافذة التثبيت الأصلية عندما يتيحها المتصفح.',
+          'Choose your device for instructions. The native install option appears when your browser offers it.')
+        + link('#install','افتح دليل التثبيت','Open install guide','text-link','download','id="install-app" data-install')),
+    quick_panel('quick-support','إرشادات الدعم','Support guidance','help',
+        faqs([questions[n] for n in (1,5,6)]).replace('id="account-help"','id="inline-account-help"')
+        + link('/help/','كل الأسئلة','All help topics','text-link','help')),
+    quick_panel('quick-share','مشاركة القناة الرسمية','Share the official channel','share',
+        link(official['telegram']['url'],'افتح قناة فارموسيا','Open the Pharmosia channel','text-link','external','target="_blank" rel="noopener noreferrer"')
+        + share_controls(official['telegram']['url'], official['telegram']['en'])),
+]
+guidance = f'<section class="wrap section" id="guidance" aria-labelledby="guidance-title">{group("guidance-title","إرشادات سريعة","Quick guidance")}<div class="quick-list">{"".join(quick_panels)}</div></section>'
+community = f'<section class="wrap section" id="community" aria-labelledby="community-title">{group("community-title","حسابات فارموسيا الرسمية","Pharmosia’s official accounts")}{socials()}</section>'
+
+guide_items = [
+    ('#quick-activation','تفعيل الكود','Activation help','ticket-check','أكواد code redeem'),
+    ('#install','دليل التثبيت','Install guide','download','pwa android ios iphone ipad windows'),
+    ('/help/','مركز المساعدة','Help center','help','دعم faq support'),
+    ('#community','الحسابات الرسمية','Official accounts','chat','telegram instagram youtube قناة'),
+    ('#explore','معاينات التطبيق','App previews','compass','استكشف demo product showcase'),
+    ('#ecosystem','التخصصات الجامعية','University disciplines','grid','كورسات catalog courses'),
+    ('#students','مسار الطالب','Student entry','graduate','طالب دراسة study'),
+    ('#instructors','مسار الأستاذ','Instructor entry','studio','تدريس مؤهلات application teacher'),
+    ('#how','رحلة الاستخدام','User journey','route','خطوات start'),
+    ('#trust','الثقة والخصوصية','Trust and privacy','shield','account security'),
+    ('#public-pages','صفحات الموقع','Public pages','info','terms شروط السياسات accessibility'),
+]
+guide_results = ''.join(f'<li data-keywords="{escape(keywords, quote=True)}">{link(url,ar,en,"text-link",glyph)}</li>'
+                        for url,ar,en,glyph,keywords in guide_items)
+guide = f'''<section class="wrap section" id="site-guide" aria-labelledby="guide-title" hidden>
+  {group("guide-title","دليل الموقع","Site guide")}
+  <label for="guide-query">{t("span","ابحث عن قسم أو إرشاد","Find a section or help topic")}</label>
+  <div class="guide-search"><input type="search" autocomplete="off" id="guide-query">
+    {button("مسح البحث","Clear search",'class="btn secondary" id="guide-clear"')}
+  </div>
+  <ul id="guide-results">{guide_results}</ul>
+  {t("p","لا توجد نتائج مطابقة.","No matching results.","id=guide-empty role=status hidden")}
+  <button type="button" class="btn secondary" id="guide-more" aria-expanded="false" aria-controls="guide-results">
+    {t("span","عرض جميع الأقسام (11)","Show all sections (11)","data-guide-expand")}
+    {t("span","عرض الاختصارات فقط","Show shortcuts only","data-guide-collapse hidden")}
+  </button>
+</section>'''
 # Retain historical fragments with links to the relocated information.
 legacy_links = [(i, f'/{i}/', a, e) for i,a,e in official_routes if i in ('privacy','terms','subscriptions')]
 legacy_links.extend([
@@ -389,9 +560,9 @@ legacy_links.extend([
 ])
 legacy = ''.join(f'<aside class="wrap legacy-link" id="{i}">{link(path,a,e,"btn secondary")}</aside>'
                  for i,path,a,e in legacy_links)
-write(out/'index.html',layout(hero+show+ecosystem+students+instructors+journey+trust+install+homehelp+legacy))
-cats=[('all','كل المواضيع','All topics','grid'),('install','التثبيت','Installation','download'),('account','الحساب والتسجيل','Accounts and registration','user'),('student','الكورسات والطلاب','Courses and students','graduate'),('instructor','الأساتذة','Instructors','studio'),('code','أكواد التفعيل','Activation codes','key')]
-help_body=f'<div class="filters"><div class="search-field"><label for="faq-search">{t("span","ابحث في الأسئلة","Search questions")}</label><div>{svg("search")}<input id="faq-search" type="search" autocomplete="off"></div></div>{dropdown("faq-category","الموضوع","Topic",cats,"all")}</div>'+faqs(questions)+t('p','لم نعثر على سؤال يطابق بحثك.','No questions match your search.','id=faq-empty role=status hidden')+f'<div class="actions help-actions">{link("/install/","دليل التثبيت","Installation guide","btn secondary","download")}{link("/contact/","تواصل مع الدعم","Contact support","btn secondary","chat")}</div>'+socials(['support'])
+write(out/'index.html',layout(hero+show+ecosystem+students+instructors+journey+trust+guidance+install+homehelp+community+guide+legacy))
+cats=[('all','كل المواضيع','All topics','grid'),('install','التثبيت','Installation','download'),('account','الحساب والتسجيل','Accounts and registration','user'),('student','الكورسات والطلاب','Courses and students','graduate'),('instructor','الأساتذة','Instructors','studio'),('code','أكواد التفعيل','Activation codes','ticket')]
+help_body=f'<div class="filters"><div class="search-field"><label for="faq-search">{t("span","ابحث في الأسئلة","Search questions")}</label><div>{svg("search")}<input id="faq-search" type="search" autocomplete="off"></div></div>{dropdown("faq-category","الموضوع","Topic",cats,"all")}{button("مسح البحث والتصفية","Clear search and filters",'class="btn secondary" id="faq-reset" hidden')}</div>'+faqs(questions)+t('p','لم نعثر على سؤال يطابق بحثك.','No questions match your search.','id=faq-empty role=status hidden')+f'<div class="actions help-actions">{link("/install/","دليل التثبيت","Installation guide","btn secondary","download")}{link("/contact/","تواصل مع الدعم","Contact support","btn secondary","chat")}</div>'+socials(['support'])
 content={
 'about':[('فارموسيا منصة تعليمية جامعية تربط الطلاب والأساتذة. تتوسع التخصصات مع نشر مقررات جديدة ضمن المنصة.','Pharmosia connects university students and instructors. More disciplines become visible as courses are published.')],
 'privacy':[('يستخدم التطبيق Google لتسجيل الدخول وملفات الارتباط لإدارة الجلسة. تُحفظ تفضيلات اللغة والمظهر في متصفحك.','The app uses Google for sign-in and cookies to manage sessions. Your language and appearance preferences are saved in your browser.'),('للاستفسار عن بيانات حسابك، تواصل مع الدعم من دون إرسال كلمة مرور أو رمز تحقق.','For account data questions, contact support without sharing passwords or verification codes.')],
@@ -409,13 +580,15 @@ page_desc = {
                 'Find installation instructions for Pharmosia on your phone or computer.'),
 }
 for i,ar,en in official_routes:
+    breadcrumb = f'<nav class="breadcrumbs" {label("مسار الصفحة","Breadcrumb")}>{link("/","الرئيسية","Home")}<span aria-current="page">{t("span",ar,en)}</span></nav>'
     if i=='install':
         body=install.replace('<h2 id=install-title', '<h1 id=install-title').replace('</h2>', '</h1>')
+        body=body.replace('<div class="install-panel glass">', breadcrumb+'<div class="install-panel glass">',1)
     else:
         body=help_body if i=='help' else ''.join(t('p',*item) for item in content[i])
         if i=='contact': body+=socials()
         elif i!='help': body+=link('/contact/','تواصل مع الدعم','Contact support','btn secondary')
-        body=f'<section class="wrap section info-page"><div class="section-head">{t("h1",ar,en)}</div>{body}</section>'
+        body=f'<section class="wrap section info-page">{breadcrumb}<div class="section-head">{t("h1",ar,en)}</div>{body}</section>'
     target=out/i/'index.html'
     desc = page_desc[i] if i in page_desc else content[i][0]
     write(target, layout(body,(ar+' | Pharmosia',en+' | Pharmosia'),desc))

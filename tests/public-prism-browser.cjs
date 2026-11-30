@@ -5,7 +5,7 @@ const path = require('node:path');
 
 const url = process.env.PHARMOSIA_TEST_URL || 'http://127.0.0.1:8765';
 const evidence = process.env.PHARMOSIA_EVIDENCE_DIR;
-const widths = process.env.PHARMOSIA_FUNCTION_ONLY ? [] : [320, 360, 375, 390, 412, 430, 480, 768, 1024, 1280, 1440, 1920];
+const widths = process.env.PHARMOSIA_FUNCTION_ONLY ? [] : [320, 360, 375, 390, 412, 414, 430, 480, 640, 768, 844, 1024, 1152, 1200, 1280, 1440, 1920];
 const report = { viewports: [], functional: [], axe: [] };
 const origin = new URL(url).origin;
 const fixture = new URL(url).hostname === '127.0.0.1';
@@ -112,18 +112,20 @@ async function run() {
         const { x, y } = document.querySelector(selector).getBoundingClientRect();
         return [Math.round(x),Math.round(y)];
       }));
+      await page.evaluate(() => scrollTo({top:0,behavior:'instant'}));
       const coordinates = await headerCoordinates();
+      for (const [top, compact] of [[120,true],[75,true],[40,false]]) {
+        await page.evaluate(top => scrollTo({top,behavior:'instant'}),top);
+        await page.waitForFunction(compact => document.querySelector('.bar').hasAttribute('data-compact') === compact,compact);
+      }
+      await page.evaluate(() => scrollTo({top:0,behavior:'instant'}));
       await menuToggle.click();
       await menu.waitFor({state:'visible'});
       const menuBounds = await menu.boundingBox();
       const actionBounds = await menu.locator('.menu-action .btn').boundingBox();
       assert.ok(actionBounds.y + actionBounds.height <= menuBounds.y + menuBounds.height);
       await screenshot(page, 'mobile-navigation');
-      await menu.locator('[data-menu-language]').click();
-      assert.equal(await root.getAttribute('lang'),'ar');
-      assert.ok(await menu.isVisible());
-      assert.deepEqual(await headerCoordinates(),coordinates);
-      await menu.locator('[data-menu-language]').click();
+      assert.equal(await menu.locator('[data-menu-language], [data-menu-theme]').count(), 0);
       assert.equal(await menuToggle.getAttribute('aria-expanded'),'true');
       for (let index = 0; index < 8; index++) {
         await page.keyboard.press('Tab');
@@ -132,6 +134,10 @@ async function run() {
       await page.keyboard.press('Escape');
       await menu.waitFor({state:'hidden'});
       await page.waitForFunction(() => document.activeElement.id === 'menu-toggle' && !history.state?.prismMenu);
+      await page.locator('#language').click();
+      assert.equal(await root.getAttribute('lang'),'ar');
+      assert.deepEqual(await headerCoordinates(),coordinates);
+      await page.locator('#language').click();
       await menuToggle.click();
       await page.goBack();
       await menu.waitFor({state:'hidden'});
@@ -180,8 +186,83 @@ async function run() {
       await screenshot(page.locator('#students'), 'student-experience');
       await screenshot(page.locator('#instructors'), 'instructor-experience');
       await page.locator('#journey-teacher').click();
-      assert.equal(await page.locator('#journey-panel-teacher li').count(),6);
-      assert.equal(await page.locator('#journey-panel-teacher').isVisible(),true);
+      assert.equal(await page.locator('#journey-panel-teacher li').count(),5);
+      assert.equal(await page.locator('#journey-panel-teacher li:visible').count(),1);
+      const journeyNext = page.locator('[data-journey-next]');
+      for (let step=2; step<=5; step++) {
+        await journeyNext.click();
+        assert.equal(await page.locator('[data-journey-count]').textContent(), `${step} / 5`);
+      }
+      assert.equal(await journeyNext.isDisabled(), true);
+      await page.locator('#journey-student').click();
+      assert.equal(await page.locator('[data-journey-count]').textContent(), '1 / 5');
+    });
+    await functional('Public guide, disclosures, readiness and share fallback', async () => {
+      await page.goto(url);
+      await page.locator('#students a[href="#quick-activation"]').click();
+      assert.equal(await page.locator('#quick-activation').evaluate(node => node.open), true);
+      await page.locator('#instructors a[href="#quick-instructor"]').click();
+      assert.equal(await page.locator('#quick-activation').evaluate(node => node.open), false);
+      await page.locator('[data-ready]').first().check();
+      assert.equal(await page.locator('#ready-count').textContent(), '1 / 4');
+      await page.locator('#ready-reset').click();
+      assert.equal(await page.locator('#ready-count').textContent(), '0 / 4');
+      await page.locator('#quick-support > summary').click();
+      await page.locator('#inline-account-help > summary').click();
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#inline-account-help').evaluate(node => node.open), false);
+      assert.equal(await page.locator('#quick-support').evaluate(node => node.open), true);
+      assert.equal(await page.locator('#guide-results li:visible').count(), 4);
+      await page.locator('#guide-more').click();
+      assert.equal(await page.locator('#guide-results li:visible').count(), 11);
+      await page.locator('#guide-query').fill('الكود');
+      assert.equal(await page.locator('#guide-results li:visible').count(), 1);
+      await page.locator('#guide-query').fill('<img src=x>');
+      assert.equal(await page.locator('#guide-empty').isVisible(), true);
+      assert.equal(await page.locator('#guide-results img').count(), 0);
+      await page.locator('#guide-clear').click();
+      assert.equal(await page.locator('#guide-results li:visible').count(), 4);
+      assert.equal(await page.locator('.foot-links details[open]').count(), 0);
+      await page.setViewportSize({width:1200,height:900});
+      assert.equal(await page.locator('.foot-links details[open]').count(), 3);
+      await page.setViewportSize({width:390,height:844});
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+          writeText: async () => { throw new DOMException('Denied', 'NotAllowedError'); },
+        }});
+        Object.defineProperty(navigator, 'share', { configurable: true, value: async () => {
+          throw new DOMException('Cancelled', 'AbortError');
+        }});
+      });
+      const account = page.locator('#community .social-telegram');
+      await account.locator('[data-copy]').click();
+      assert.equal(await account.locator('input').inputValue(), 'https://t.me/Pharmosia');
+      assert.equal(await account.locator('input').evaluate(input => input === document.activeElement), true);
+      await account.locator('[data-share]').click();
+      assert.equal(await account.locator('[data-share-status=cancelled]').isVisible(), true);
+    });
+    await functional('Interactive product specimens use only local state', async () => {
+      await page.goto(url);
+      const search = page.locator('#sample-search');
+      await search.fill('no matching item');
+      assert.equal(await page.locator('[data-demo-empty]').isVisible(), true);
+      await search.fill('university');
+      assert.equal(await page.locator('.canvas-courses li:visible').count(), 1);
+      await page.locator('#showcase-expand').click();
+      assert.equal(await page.locator('#showcase-expand').getAttribute('aria-expanded'), 'true');
+      await page.locator('#preview-disciplines').click();
+      await page.locator('#sample-disciplines').selectOption('health');
+      assert.equal(await page.locator('.canvas-disciplines [data-kind]:visible').count(), 1);
+      await page.locator('#preview-progress').click();
+      await page.locator('[data-sample-progress]').first().check();
+      assert.equal(await page.locator('.canvas-progress output').textContent(), '1 / 3');
+      await page.locator('#preview-instructor').click();
+      await page.locator('[data-studio-next]').click();
+      assert.equal(await page.locator('.canvas-instructor li').nth(1).getAttribute('aria-current'), 'step');
+      await page.locator('#preview-codes').click();
+      assert.equal(await page.locator('[data-tab-step="1"]').isDisabled(), true);
+      await page.locator('#panel-codes a').click();
+      assert.equal(await page.locator('#quick-activation').evaluate(node => node.open), true);
     });
     await functional('Official routes, account links, accessibility, and FAQ states', async () => {
       const destinations = await page.locator('footer a[href^="/"]').evaluateAll(links => [...new Set(links.map(a => a.href))]);
@@ -202,17 +283,17 @@ async function run() {
         assert.equal(response.status(),200);
         assert.ok(response.headers()['cache-control'].includes('no-store'));
       }
-      const social = await page.locator('footer [data-social]').evaluateAll(links => links.map(a => a.href));
+      const social = await page.locator('#community [data-social]').evaluateAll(links => links.map(a => a.href));
       assert.deepEqual(social, ['https://t.me/Pharmosia','https://t.me/Farmosia','https://www.instagram.com/Pharmosia.iq/','https://www.youtube.com/@Pharmosia']);
       await page.goto(url+'/help/#code-help');
       assert.equal(await page.locator('#code-help').evaluate(node => node.open),true);
       await page.locator('#faq-search').fill('activation');
-      assert.equal(await page.locator('details:visible').count(),1);
+      assert.equal(await page.locator('.info-page details[data-category]:visible').count(),1);
       await page.locator('#faq-search').fill('unmatched term');
       assert.equal(await page.locator('#faq-empty').isVisible(),true);
       await page.locator('#faq-search').clear();
       await selectFromPicker(page,'faq-category','student');
-      assert.equal(await page.locator('details:visible').count(),2);
+      assert.equal(await page.locator('.info-page details[data-category]:visible').count(),2);
       await selectFromPicker(page,'faq-category','all');
       await page.goto(url+'/help/');
       const metadata = key => page.locator(`meta[property="${key}"]`).getAttribute('content');
@@ -255,7 +336,9 @@ async function run() {
       const bounds = await trigger.boundingBox();
       await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
       await page.mouse.down();
-      assert.notEqual(await trigger.evaluate(node => getComputedStyle(node).transform),'none');
+      assert.equal(await trigger.evaluate(node => getComputedStyle(node).transform),'none');
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('#install-device-trigger .picker-icon')).transform !== 'none');
+      assert.deepEqual(await trigger.boundingBox(), bounds);
       await page.mouse.up();
     });
     await functional('Keyboard skip link, narrow reflow, enlarged text and short landscape', async () => {
@@ -280,6 +363,8 @@ async function run() {
         }
         await access.setViewportSize({width:844,height:390});
         await access.reload();
+        assert.equal(await access.locator('.top').evaluate(node => getComputedStyle(node).position),'sticky');
+        await access.setViewportSize({width:844,height:360});
         assert.equal(await access.locator('.top').evaluate(node => getComputedStyle(node).position),'relative');
         await access.locator('#menu-toggle').click();
         await access.locator('#mobile-menu a[href="/#how"]').click();
