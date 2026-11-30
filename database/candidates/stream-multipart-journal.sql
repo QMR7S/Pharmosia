@@ -197,6 +197,7 @@ CREATE TABLE multipart_integrity_jobs (
  bytes INTEGER NOT NULL,
  sha256 TEXT NOT NULL,
  etag TEXT NOT NULL,
+ reason TEXT NOT NULL CHECK(length(trim(reason)) BETWEEN 3 AND 500),
  created_at INTEGER NOT NULL DEFAULT (unixepoch())
 );
 CREATE TRIGGER multipart_integrity_job_guard BEFORE INSERT ON multipart_integrity_jobs BEGIN

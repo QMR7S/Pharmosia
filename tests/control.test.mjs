@@ -1045,6 +1045,7 @@ test('Unrouted multipart adapter: verified parts, private identifiers, completio
  assert.equal((await call('status?id='+lostPart)).data.status,'frozen_reconciliation_required');
  assert.equal((await call('part?id='+lostPart+'&part=2',last)).status,409);
  assert.equal((await adminCall('freeze',{reservation_id:lostPart,reason:'Synthetic duplicate',confirm:true})).status,409);
+ r=await adminCall('verify',{reservation_id:id,reason:'Synthetic queued job then freeze',confirm:true});assert.equal(r.status,201);const frozenJob=r.data.reference;
  assert.equal((await adminCall('freeze',{reservation_id:id,reason:'Synthetic hold completed upload',confirm:true})).status,201);
  assert.equal(f.run('query','SELECT count(*) n FROM multipart_quarantined_objects').results[0].n,1);
  assert.throws(()=>f.run('query','DELETE FROM multipart_owner_actions'),/multipart_audit_immutable/);
@@ -1061,6 +1062,8 @@ test('Unrouted multipart adapter: verified parts, private identifiers, completio
  verifierCalls++;assert.equal(url,'https://integrity.internal/verify');assert.equal(opt.redirect,'manual');assert.equal(opt.headers['X-Expected-Bytes'],String(all.length));assert.equal(opt.headers['X-Content-SHA256'],manifest.sha256);
  assert.ok(opt.body instanceof ReadableStream);const data=new Uint8Array(await new Response(opt.body).arrayBuffer());assert.equal(await sha(data),manifest.sha256);
  return Response.json({bytes:all.length,sha256:manifest.sha256,integrity_verified:true});}}});
+ assert.equal((await runMultipartIntegrity(f.env,frozenJob)).status,'not_claimed');assert.equal(gets,0);
+ assert.equal(f.run('query','SELECT reason FROM multipart_integrity_jobs WHERE id=?',[job]).results[0].reason,verification.reason);
  assert.equal((await runMultipartIntegrity(f.env,job)).status,'integrity_verified_scan_required');
  assert.equal((await runMultipartIntegrity(f.env,job)).status,'not_claimed');assert.equal(gets,1);assert.equal(verifierCalls,1);
  assert.equal((await call('status?id='+lostComplete)).data.status,'integrity_verified_scan_required');

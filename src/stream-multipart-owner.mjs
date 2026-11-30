@@ -37,7 +37,7 @@ export async function multipartOwner(req,env,p){
  if(op==='verify'){
   const t=await q(db,"SELECT q.reservation_id,q.bytes,q.sha256,q.etag FROM multipart_quarantined_objects q JOIN multipart_reservations r ON r.id=q.reservation_id WHERE q.reservation_id=? AND r.owner_id<>?",b.reservation_id,p.id).first();
   if(!t)return json({error:'reconciliation_conflict'},409);
-  await q(db,'INSERT INTO multipart_integrity_jobs(id,reservation_id,actor_id,session_hash,mfa_id,bytes,sha256,etag) VALUES (?,?,?,?,?,?,?,?)',id,t.reservation_id,p.id,sh,m.id,t.bytes,t.sha256,t.etag).run();
+  await q(db,'INSERT INTO multipart_integrity_jobs(id,reservation_id,actor_id,session_hash,mfa_id,bytes,sha256,etag,reason) VALUES (?,?,?,?,?,?,?,?,?)',id,t.reservation_id,p.id,sh,m.id,t.bytes,t.sha256,t.etag,b.reason.trim()).run();
   return json({reference:id,status:'integrity_queued'},201);
  }
  const t=await q(db,"SELECT r.id,r.object_key,r.bytes FROM multipart_reservations r JOIN multipart_completion_intents i ON i.reservation_id=r.id WHERE r.id=? AND r.owner_id<>? AND NOT EXISTS(SELECT 1 FROM multipart_completion_receipts x WHERE x.reservation_id=r.id) AND NOT EXISTS(SELECT 1 FROM multipart_owner_actions a WHERE a.reservation_id=r.id)",b.reservation_id,p.id).first();
