@@ -137,6 +137,56 @@ END;
 CREATE TRIGGER multipart_completion_receipt_no_update BEFORE UPDATE ON multipart_completion_receipts BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
 CREATE TRIGGER multipart_completion_receipt_no_delete BEFORE DELETE ON multipart_completion_receipts BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
 
+-- Owner recovery is non-destructive. A freeze does not cancel an in-flight provider call.
+CREATE TABLE multipart_owner_actions (
+ id TEXT PRIMARY KEY NOT NULL,
+ reservation_id TEXT NOT NULL REFERENCES multipart_reservations(id) ON DELETE RESTRICT,
+ actor_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+ session_hash TEXT NOT NULL,
+ mfa_id TEXT NOT NULL,
+ action TEXT NOT NULL CHECK(action IN ('freeze','recover_completion')),
+ reason TEXT NOT NULL CHECK(length(trim(reason)) BETWEEN 3 AND 500),
+ observed_bytes INTEGER,
+ observed_etag TEXT,
+ created_at INTEGER NOT NULL DEFAULT (unixepoch()),
+ UNIQUE(reservation_id,action),
+ CHECK((action='freeze' AND observed_bytes IS NULL AND observed_etag IS NULL) OR
+ (action='recover_completion' AND observed_bytes IS NOT NULL AND observed_etag IS NOT NULL AND length(observed_etag) BETWEEN 1 AND 128 AND observed_etag NOT GLOB '*[^A-Za-z0-9_-]*'))
+);
+CREATE TRIGGER multipart_owner_action_guard BEFORE INSERT ON multipart_owner_actions BEGIN
+ SELECT CASE WHEN NEW.created_at<>unixepoch() OR NOT EXISTS(
+ SELECT 1 FROM admin_mfa_sessions m JOIN sessions s ON s.token_hash=m.session_hash JOIN users u ON u.id=s.user_id JOIN user_roles ur ON ur.user_id=u.id AND ur.role_code='owner'
+ WHERE m.id=NEW.mfa_id AND m.session_hash=NEW.session_hash AND u.id=NEW.actor_id AND u.status='active'
+ AND s.revoked_at IS NULL AND s.expires_at>unixepoch() AND m.revoked_at IS NULL AND m.verified_at<=unixepoch() AND m.expires_at>unixepoch())
+ OR NOT EXISTS(SELECT 1 FROM multipart_reservations r WHERE r.id=NEW.reservation_id AND r.owner_id<>NEW.actor_id)
+ THEN RAISE(ABORT,'multipart_owner_denied') END;
+ SELECT CASE WHEN NEW.action='recover_completion' AND NOT EXISTS(
+ SELECT 1 FROM multipart_reservations r JOIN multipart_completion_intents i ON i.reservation_id=r.id
+ WHERE r.id=NEW.reservation_id AND r.bytes=NEW.observed_bytes
+ AND NOT EXISTS(SELECT 1 FROM multipart_completion_receipts x WHERE x.reservation_id=r.id)
+ AND NOT EXISTS(SELECT 1 FROM multipart_owner_actions x WHERE x.reservation_id=r.id AND x.action='freeze'))
+ THEN RAISE(ABORT,'multipart_owner_denied') END;
+END;
+CREATE TRIGGER multipart_owner_action_audit AFTER INSERT ON multipart_owner_actions BEGIN
+ INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES(NEW.id,NEW.actor_id,'multipart_'||NEW.action,'upload',NEW.reservation_id);
+END;
+CREATE TRIGGER multipart_owner_action_no_update BEFORE UPDATE ON multipart_owner_actions BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
+CREATE TRIGGER multipart_owner_action_no_delete BEFORE DELETE ON multipart_owner_actions BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
+-- Freeze blocks new external mutation claims but still records receipts of already-started operations.
+CREATE TRIGGER multipart_frozen_part BEFORE INSERT ON multipart_part_claims WHEN EXISTS(
+ SELECT 1 FROM multipart_owner_actions a WHERE a.reservation_id=NEW.reservation_id AND a.action='freeze')
+ BEGIN SELECT RAISE(ABORT,'multipart_claim_denied'); END;
+CREATE TRIGGER multipart_frozen_completion BEFORE INSERT ON multipart_completion_intents WHEN EXISTS(
+ SELECT 1 FROM multipart_owner_actions a WHERE a.reservation_id=NEW.reservation_id AND a.action='freeze')
+ BEGIN SELECT RAISE(ABORT,'multipart_completion_denied'); END;
+CREATE VIEW multipart_quarantined_objects AS
+ SELECT r.id AS reservation_id,r.object_key,r.bytes,r.sha256,COALESCE(x.etag,a.observed_etag) AS etag
+ FROM multipart_reservations r LEFT JOIN multipart_completion_receipts x ON x.reservation_id=r.id
+ LEFT JOIN multipart_owner_actions a ON a.reservation_id=r.id AND a.action='recover_completion'
+ WHERE (x.reservation_id IS NOT NULL OR a.id IS NOT NULL)
+ AND (x.etag IS NULL OR a.observed_etag IS NULL OR x.etag=a.observed_etag)
+ AND NOT EXISTS(SELECT 1 FROM multipart_owner_actions f WHERE f.reservation_id=r.id AND f.action='freeze');
+
 -- Internal operational view: no storage keys, provider upload IDs, session hashes or raw digests.
 -- This is NOT a readiness or publication verdict; completion itself remains unconfirmed.
 CREATE VIEW multipart_journal_status AS
@@ -144,7 +194,8 @@ CREATE VIEW multipart_journal_status AS
  (SELECT count(*) FROM multipart_expected_parts p WHERE p.reservation_id=r.id) AS expected_parts,
  (SELECT count(*) FROM multipart_completion_parts p WHERE p.reservation_id=r.id) AS received_parts,
  CASE
- WHEN EXISTS(SELECT 1 FROM multipart_completion_receipts x WHERE x.reservation_id=r.id) THEN 'quarantined_integrity_pending'
+ WHEN EXISTS(SELECT 1 FROM multipart_owner_actions f WHERE f.reservation_id=r.id AND f.action='freeze') THEN 'frozen_reconciliation_required'
+ WHEN EXISTS(SELECT 1 FROM multipart_quarantined_objects x WHERE x.reservation_id=r.id) THEN 'quarantined_integrity_pending'
  WHEN EXISTS(SELECT 1 FROM multipart_completion_intents i WHERE i.reservation_id=r.id) THEN 'completion_unconfirmed'
  WHEN r.expires_at<=unixepoch() THEN 'expired_reconciliation_required'
  WHEN NOT EXISTS(SELECT 1 FROM multipart_storage_receipts s WHERE s.reservation_id=r.id) THEN 'storage_creation_unconfirmed'
