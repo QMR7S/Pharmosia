@@ -81,7 +81,10 @@
     "Offline scanner CLI contract tests passed; exact source blobs real local FFmpeg decode passed with mock antivirus",
     "Real ClamAV 1.5.4 and FFmpeg 6.1.1 non-root scanner CLI acceptance in CI with generated clean media, EICAR, malformed input and incorrect checksum; separate scratch size and pipe output limits",
     "Real Chromium read-only anonymous Preview acceptance at desktop 1280 and mobile-width 390 across Account, Studio, Learn and Control",
-    "Strict JSON media type and fatal UTF-8 decoding for Stream release decisions; synthetic regression CI passed"
+    "Strict JSON media type and fatal UTF-8 decoding for Stream release decisions; synthetic regression CI passed",
+    "Account-bound student rating withdrawal, aggregate suppression and stale moderation denial; synthetic tests passed",
+    "Actual isolated Docker scanner CI: non-root, network disabled, read-only filesystem, capped resources, separately refreshed signatures, valid and rejected fixtures including missing signatures",
+    "Preview-only candidate route registry with explicit master/feature gates; full Worker integration regression passed"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -94,17 +97,18 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46360393586,
+    "run_id": 46363054882,
     "status": "success",
-    "passed": 53,
+    "passed": 54,
     "failed": 0,
     "skipped": 0,
     "cancelled": 0,
-    "job_id": 141654004665,
-    "test_commit": "d91dfd1bb9003be5f0e2fe9a4db060b8ae0b28b5",
-    "includes_unrouted_candidates": true,
+    "job_id": 141662364641,
+    "test_commit": "ed9aa4eb7b76b4c8ef8a93e2d2d266a490fc4a94",
+    "includes_unrouted_candidates": false,
     "nested_python_passed": 3,
-    "nested_python_skipped": 1
+    "nested_python_skipped": 1,
+    "includes_default_off_candidates": true
   },
   "live_smoke": {
     "version": "0.6.14-review-audit",
@@ -201,7 +205,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Actual authenticated instructor metadata submission and owner MFA review with truthful rights declaration; independently review security; design isolated private scanner transport and real R2 pilot after budget approval; large-file asynchronous upload, native assets, marketplace UI and design. Bot/Connect frozen, Pay deferred.",
+  "next_task": "Actual authenticated instructor metadata submission and owner MFA review with truthful rights declaration; independently review security; design private scanner service transport and real R2 pilot after budget approval; large-file asynchronous upload, native assets, marketplace UI and design. Bot/Connect frozen, Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -596,19 +600,22 @@
       "no self-rating",
       "one numeric rating per course",
       "owner MFA moderation/withdrawal",
-      "aggregate only for visible courses"
+      "aggregate only for visible courses",
+      "account-bound student withdrawal after access ends",
+      "withdrawn ratings excluded and cannot be newly moderated"
     ],
     "remaining": [
       "student and moderation UI",
-      "edit/delete/retention policy",
+      "final edit/deletion/retention policy",
       "catalogue integration",
       "independent review",
       "real acceptance"
     ],
     "api_candidate": true,
     "privacy_threshold": 3,
-    "latest_verified_candidate_commit": "6df67bdb7c350fb7e1a48365b93529ea96711a70",
-    "live_activation": false
+    "latest_verified_candidate_commit": "248ef8479ca714faae6472d38d6c531f40b7cc4c",
+    "live_activation": false,
+    "withdrawal_policy": "immutable audit; one rating per user/course even after withdrawal; not physical deletion"
   },
   "release_gates_document": "docs/NEXT_RELEASE_GATES.md",
   "stream_promotion_candidate": {
@@ -680,7 +687,7 @@
     "latest_verified_candidate_commit": "ce01a50f3ce313f83502d80f86ebeb4c87711f7c"
   },
   "stream_scanner_candidate": {
-    "status": "source_only_real_cli_acceptance_passed_not_deployed",
+    "status": "source_only_real_cli_and_container_ci_passed_not_deployed",
     "service_deployed": false,
     "actual_antivirus_test": true,
     "version": "pharmosia-scanner-v1",
@@ -693,7 +700,7 @@
       "no raw metadata disclosure"
     ],
     "limitations": [
-      "CI-generated fixtures only; isolated production runtime, private transport, real R2 and concurrent load not verified",
+      "CI-generated fixtures only; deployed private transport, production container supervision, real R2 and concurrent load not verified",
       "pilot 8 MiB and synchronous timeout are provisional; large lectures need asynchronous pipeline"
     ],
     "latest_verified_candidate_commit": "989a8d893c03170a4999716e11954150c8493fa9",
@@ -712,7 +719,18 @@
       "non_root": true
     },
     "scratch_file_limit_bytes": 67108864,
-    "per_pipe_output_limit_bytes": 131072
+    "per_pipe_output_limit_bytes": 131072,
+    "container_acceptance": {
+      "run_id": 46362957995,
+      "job_id": 141662048739,
+      "commit": "db568fc96400574327da52f65f0f31f058f656d3",
+      "non_root": true,
+      "network_disabled": true,
+      "readonly": true,
+      "resource_limits": true,
+      "missing_signatures_denied": true,
+      "base_digest": "ubuntu@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b"
+    }
   },
   "anonymous_browser_acceptance": {
     "status": "passed_real_chromium",
@@ -745,5 +763,17 @@
       "exact JSON media type; strict UTF-8; regression for malformed types/bytes"
     ],
     "deployed": false
+  },
+  "candidate_routing": {
+    "status": "source_only_default_off_ci_passed_not_deployed",
+    "commit": "ed9aa4eb7b76b4c8ef8a93e2d2d266a490fc4a94",
+    "run_id": 46363054882,
+    "preview_only": true,
+    "stream_routes": 8,
+    "marketplace_routes": 7,
+    "master_and_feature_gates": true,
+    "flags_closed_in_source_config": true,
+    "live_activation": false,
+    "excludes_connect_pay": true
   }
 }

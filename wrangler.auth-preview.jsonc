@@ -35,7 +35,16 @@
     "CODES_ENABLED": "true",
     "CODES_ISSUE_ENABLED": "true",
     "CODES_REDEEM_ENABLED": "true",
-    "CODES_CANCEL_ENABLED": "true"
+    "CODES_CANCEL_ENABLED": "true",
+    "CANDIDATE_ROUTES_ENABLED": "false",
+    "CANDIDATE_STREAM_ROUTES_ENABLED": "false",
+    "CANDIDATE_RATINGS_ROUTES_ENABLED": "false",
+    "STREAM_ENABLED": "false",
+    "STREAM_UPLOAD_ENABLED": "false",
+    "STREAM_CONTROL_ENABLED": "false",
+    "STREAM_PROMOTION_ENABLED": "false",
+    "STREAM_PUBLICATION_ENABLED": "false",
+    "RATINGS_ENABLED": "false"
   },
   "workers_dev": true,
   "d1_databases": [
