@@ -35,7 +35,7 @@ async function fixture(){
  const env={DB:db,CONTROL_ENABLED:'true',PUBLIC_ORIGIN:origin,AUTH_RATE_LIMIT:{limit:async()=>({success:true})}};
  const admin={id:'admin',status:'active',roles:['admin']};
  async function call(path,p=admin,method='GET',b,reqOrigin=origin){if(path==='decision'&&b?.target_type==='instructor'&&['approve','reject','request_info','allow_reapply'].includes(b.action)&&!Object.hasOwn(b,'expected_revision'))b={...b,expected_revision:run('query','SELECT revision FROM instructor_application_state WHERE user_id=?',[b.target_id]).results[0]?.revision??1};const headers={Origin:reqOrigin,'CF-Connecting-IP':'192.0.2.1',Cookie:'__Host-pharmosia_session='+token};if(b!==undefined)headers['Content-Type']='application/json';const req=new Request(origin+'/api/control/'+path,{method,headers,body:b===undefined?undefined:JSON.stringify(b)});const res=await control(req,env,p,(x,status=200)=>Response.json(x,{status}));return {status:res.status,data:await res.json()};}
- return {run,call,env,admin,close:()=>rmSync(dir,{recursive:true,force:true})};
+ return {file,run,call,env,admin,close:()=>rmSync(dir,{recursive:true,force:true})};
 }
 test('Control fails closed, MFA binds to active session, role and Origin',async()=>{const f=await fixture();try{
  assert.equal((await f.call('overview',null)).status,401);
@@ -917,10 +917,35 @@ test('Multipart journal: atomic reservation, manifest, serial claims, verified r
  assert.throws(()=>claim('before-storage',1),/multipart_claim_denied/);
  f.run('query',"INSERT INTO multipart_storage_receipts(reservation_id,upload_id) VALUES ('mp-one','synthetic-provider-id')");
  assert.throws(()=>claim('cross',1,oh),/multipart_claim_denied/);
- claim('one',1);assert.throws(()=>claim('race',2),/multipart_claim_denied/);assert.throws(()=>claim('duplicate-claim',1),/multipart_claim_denied/);
- assert.throws(()=>receive('one',8388608,b),/multipart_receipt_denied/);
+ // Competing independent SQLite connections contend for the same part; only one claim commits.
+ const race=spawnSync('python3',['-c',`import sqlite3,sys,threading,json
+barrier=threading.Barrier(2)
+out=[]
+def contender(i):
+ con=sqlite3.connect(sys.argv[1],timeout=10)
+ con.execute("PRAGMA foreign_keys=ON")
+ barrier.wait()
+ try:
+  con.execute("INSERT INTO multipart_part_claims(id,reservation_id,part_number,session_hash,lease_until) VALUES (?,'mp-one',1,?,unixepoch()+90)",(i,sys.argv[2]))
+  con.commit()
+  out.append([i,"ok"])
+ except sqlite3.IntegrityError:
+  con.rollback()
+  out.append([i,"denied"])
+ finally:
+  con.close()
+threads=[threading.Thread(target=contender,args=(i,)) for i in ("one","contender")]
+for t in threads:t.start()
+for t in threads:t.join()
+print(json.dumps(out))
+`,f.file,th],{encoding:'utf8',timeout:15000});
+ assert.equal(race.status,0,race.stderr);
+ const outcomes=JSON.parse(race.stdout);assert.equal(outcomes.filter(x=>x[1]==='ok').length,1);assert.equal(outcomes.filter(x=>x[1]==='denied').length,1);
+ const first=outcomes.find(x=>x[1]==='ok')[0];
+ assert.throws(()=>claim('race',2),/multipart_claim_denied/);assert.throws(()=>claim('duplicate-claim',1),/multipart_claim_denied/);
+ assert.throws(()=>receive(first,8388608,b),/multipart_receipt_denied/);
  assert.throws(()=>complete(),/multipart_completion_denied/);
- receive('one',8388608,a);claim('two',2);receive('two',1,b);
+ receive(first,8388608,a);claim('two',2);receive('two',1,b);
  assert.throws(()=>complete(oh),/multipart_completion_denied/);
  complete();assert.throws(()=>complete(),/UNIQUE constraint/);
  assert.equal(f.run('query','SELECT count(*) n FROM multipart_completion_parts').results[0].n,2);
