@@ -952,6 +952,18 @@ print(json.dumps(out))
  assert.equal(f.run('query','SELECT count(*) n FROM assets').results[0].n,0);
  const maxManifest=Array.from({length:64},(_,i)=>({partNumber:i+1,bytes:8388608,sha256:a}));
  reserve('mp-max','mp-l2',th,536870912,maxManifest);
+ const journal=id=>f.run('query','SELECT status,expected_parts,received_parts FROM multipart_journal_status WHERE reservation_id=?',[id]).results[0];
+ assert.deepEqual(journal('mp-one'),{status:'completion_unconfirmed',expected_parts:2,received_parts:2});
+ assert.deepEqual(journal('mp-max'),{status:'storage_creation_unconfirmed',expected_parts:64,received_parts:0});
+ f.run('query',"INSERT INTO multipart_storage_receipts(reservation_id,upload_id) VALUES ('mp-max','synthetic-max-provider')");
+ assert.equal(journal('mp-max').status,'awaiting_parts');
+ f.run('query',"INSERT INTO multipart_part_claims(id,reservation_id,part_number,session_hash,lease_until) VALUES ('expiring','mp-max',1,?,unixepoch()+2)",[th]);
+ assert.equal(journal('mp-max').status,'part_write_unconfirmed');
+ await new Promise(resolve=>setTimeout(resolve,2200));
+ assert.equal(journal('mp-max').status,'part_write_uncertain');
+ assert.throws(()=>receive('expiring',8388608,a),/multipart_receipt_denied/);
+ assert.throws(()=>f.run('query',"INSERT INTO multipart_part_claims(id,reservation_id,part_number,session_hash,lease_until) VALUES ('retry','mp-max',1,?,unixepoch()+90)",[th]),/multipart_claim_denied/);
+ assert.throws(()=>f.run('query',"INSERT INTO multipart_completion_intents(reservation_id,session_hash) VALUES ('mp-max',?)",[th]),/multipart_completion_denied/);
  assert.throws(()=>reserve('mp-over','mp-l3',th,536870912,maxManifest),/multipart_quota_denied/);
  assert.throws(()=>f.run('query',"UPDATE multipart_reservations SET bytes=9 WHERE id='mp-one'"),/multipart_audit_immutable/);
  f.run('query',"UPDATE instructor_licenses SET revoked_at=unixepoch() WHERE user_id='student'");

@@ -123,3 +123,19 @@ CREATE TRIGGER multipart_part_receipts_no_update BEFORE UPDATE ON multipart_part
 CREATE TRIGGER multipart_part_receipts_no_delete BEFORE DELETE ON multipart_part_receipts BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
 CREATE TRIGGER multipart_completion_intents_no_update BEFORE UPDATE ON multipart_completion_intents BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
 CREATE TRIGGER multipart_completion_intents_no_delete BEFORE DELETE ON multipart_completion_intents BEGIN SELECT RAISE(ABORT,'multipart_audit_immutable'); END;
+
+-- Internal operational view: no storage keys, provider upload IDs, session hashes or raw digests.
+-- This is NOT a readiness or publication verdict; completion itself remains unconfirmed.
+CREATE VIEW multipart_journal_status AS
+ SELECT r.id AS reservation_id,r.lesson_id,r.owner_id,r.bytes,r.expires_at,
+ (SELECT count(*) FROM multipart_expected_parts p WHERE p.reservation_id=r.id) AS expected_parts,
+ (SELECT count(*) FROM multipart_completion_parts p WHERE p.reservation_id=r.id) AS received_parts,
+ CASE
+ WHEN EXISTS(SELECT 1 FROM multipart_completion_intents i WHERE i.reservation_id=r.id) THEN 'completion_unconfirmed'
+ WHEN r.expires_at<=unixepoch() THEN 'expired_reconciliation_required'
+ WHEN NOT EXISTS(SELECT 1 FROM multipart_storage_receipts s WHERE s.reservation_id=r.id) THEN 'storage_creation_unconfirmed'
+ WHEN EXISTS(SELECT 1 FROM multipart_part_claims c LEFT JOIN multipart_part_receipts p ON p.claim_id=c.id WHERE c.reservation_id=r.id AND p.claim_id IS NULL AND c.lease_until<=unixepoch()) THEN 'part_write_uncertain'
+ WHEN EXISTS(SELECT 1 FROM multipart_part_claims c LEFT JOIN multipart_part_receipts p ON p.claim_id=c.id WHERE c.reservation_id=r.id AND p.claim_id IS NULL) THEN 'part_write_unconfirmed'
+ WHEN NOT EXISTS(SELECT 1 FROM multipart_expected_parts p LEFT JOIN multipart_completion_parts x ON x.reservation_id=p.reservation_id AND x.part_number=p.part_number WHERE p.reservation_id=r.id AND x.part_number IS NULL) THEN 'awaiting_completion'
+ ELSE 'awaiting_parts' END AS status
+ FROM multipart_reservations r;
