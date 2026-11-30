@@ -1,145 +1,181 @@
-const page = document.documentElement;
-const languages = [...document.querySelectorAll('[data-language]')];
-const themeButton = document.getElementById('appearance');
-const restore = document.getElementById('device-defaults');
-const systemTheme = matchMedia('(prefers-color-scheme: dark)');
-const languageKey = 'pharmosia-site-language';
-const appearanceKey = 'pharmosia-site-appearance';
-const headings = {
-  ar: 'Pharmosia | فارموسيا',
-  en: 'Pharmosia | University Medical Education',
-};
-let installPrompt;
+import { initInstall } from './site/install.js';
 
-function preference(key, options) {
-  try {
-    const saved = localStorage.getItem(key);
-    if (options.includes(saved)) return saved;
-  } catch {}
-  return 'system';
-}
+const root = document.documentElement;
+const preferences = window.pharmosiaPreferences;
+const languageButton = document.querySelector('#language');
+const themeButton = document.querySelector('#appearance');
+const resetButton = document.querySelector('#device-defaults');
+const themeColors = [...document.querySelectorAll('meta[name="theme-color"]')];
+const originalQueries = themeColors.map(meta => meta.media);
+const textNodes = [...document.querySelectorAll('[data-ar][data-en]')];
+const labels = [...document.querySelectorAll('[data-ar-label][data-en-label]')];
+const description = document.querySelector('meta[name="description"]');
+const menu = document.querySelector('#mobile-menu');
+const menuButton = document.querySelector('#menu-toggle');
+const faqSearch = document.querySelector('#faq-search');
+const faqTopic = document.querySelector('#faq-category');
+const faqItems = [...document.querySelectorAll('details[data-category]')];
 
-function savePreference(key, value) {
-  try {
-    if (value === 'system') localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
-  } catch {}
-}
-
-function systemLanguage() {
-  const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
-  return languages.map(value => value?.split('-')[0]?.toLowerCase())
-    .find(value => value === 'ar' || value === 'en') || 'ar';
-}
-
-function setLanguage(choice) {
-  const language = choice === 'system' ? systemLanguage() : choice;
-  page.lang = language;
-  page.dir = language === 'ar' ? 'rtl' : 'ltr';
-  document.title = headings[language];
-  for (const element of document.querySelectorAll('[data-ar][data-en]')) {
-    element.textContent = element.dataset[language];
+function filterQuestions() {
+  if (!faqSearch) return;
+  const normalize = value => value.normalize('NFKD').replace(/\p{Mark}/gu, '').toLowerCase().trim();
+  const words = normalize(faqSearch.value).split(/\s+/);
+  let matches = 0;
+  for (const item of faqItems) {
+    const content = normalize(item.textContent);
+    const visible = (faqTopic.value === 'all' || item.dataset.category === faqTopic.value)
+      && words.every(word => content.includes(word));
+    item.hidden = !visible;
+    if (visible) matches++;
   }
-  for (const element of document.querySelectorAll('[data-ar-label][data-en-label]')) {
-    element.setAttribute('aria-label', language === 'ar' ? element.dataset.arLabel : element.dataset.enLabel);
-  }
-  for (const button of languages) {
-    button.setAttribute('aria-pressed', String(button.dataset.language === language));
-  }
+  document.querySelector('#faq-empty').hidden = matches > 0;
 }
 
-function setAppearance(choice) {
-  page.dataset.theme = choice;
-  const dark = choice === 'dark';
-  for (const element of document.querySelectorAll('meta[name="theme-color"]')) {
-    const match = element.dataset.originalMedia;
-    if (choice === 'system') element.media = match;
-    else element.media = match.includes(dark ? 'dark' : 'light') ? 'all' : 'not all';
-  }
-}
-
-for (const element of document.querySelectorAll('meta[name="theme-color"]')) {
-  element.dataset.originalMedia = element.media;
-}
-let languageChoice = preference(languageKey, ['ar', 'en']);
-let themeChoice = preference(appearanceKey, ['light', 'dark']);
-
-function refreshPreferences() {
-  setLanguage(languageChoice);
-  setAppearance(themeChoice);
-  const dark = themeChoice === 'system' ? systemTheme.matches : themeChoice === 'dark';
-  themeButton.classList.toggle('is-dark', dark);
-  const label = page.lang === 'ar'
+function renderPreferences() {
+  preferences.apply();
+  const arabic = root.lang === 'ar';
+  const dark = root.dataset.color === 'dark';
+  for (const node of textNodes) node.textContent = node.dataset[root.lang];
+  for (const node of labels) node.setAttribute('aria-label', arabic ? node.dataset.arLabel : node.dataset.enLabel);
+  description.content = arabic ? description.dataset.arContent : description.dataset.enContent;
+  languageButton.lang = arabic ? 'en' : 'ar';
+  languageButton.setAttribute('aria-label', arabic ? 'EN — Switch to English' : 'ع — التبديل إلى العربية');
+  themeButton.setAttribute('aria-label', arabic
     ? (dark ? 'تفعيل المظهر الفاتح' : 'تفعيل المظهر الداكن')
-    : (dark ? 'Switch to light mode' : 'Switch to dark mode');
-  themeButton.setAttribute('aria-label', label);
-  themeButton.title = label;
-  restore.hidden = languageChoice === 'system' && themeChoice === 'system';
-}
-for (const button of languages) {
-  button.addEventListener('click', () => {
-    languageChoice = button.dataset.language;
-    savePreference(languageKey, languageChoice);
-    refreshPreferences();
+    : (dark ? 'Switch to light mode' : 'Switch to dark mode'));
+  themeColors.forEach((element, index) => {
+    element.media = root.dataset.theme === 'system'
+      ? originalQueries[index]
+      : (originalQueries[index].includes(root.dataset.theme) ? 'all' : 'not all');
   });
+  resetButton.hidden = preferences.isAutomatic();
+  filterQuestions();
 }
+
+languageButton.addEventListener('click', () => {
+  preferences.setLanguage(root.lang === 'ar' ? 'en' : 'ar');
+  renderPreferences();
+});
 themeButton.addEventListener('click', () => {
-  themeChoice = themeButton.classList.contains('is-dark') ? 'light' : 'dark';
-  savePreference(appearanceKey, themeChoice);
-  refreshPreferences();
+  preferences.setTheme(root.dataset.color === 'dark' ? 'light' : 'dark');
+  renderPreferences();
 });
-restore.addEventListener('click', () => {
-  languageChoice = themeChoice = 'system';
-  savePreference(languageKey, 'system');
-  savePreference(appearanceKey, 'system');
-  refreshPreferences();
-  languages.find(button => button.dataset.language === page.lang).focus();
+resetButton.addEventListener('click', () => {
+  preferences.setLanguage('system');
+  preferences.setTheme('system');
+  renderPreferences();
+  languageButton.focus({ preventScroll: true });
 });
-systemTheme.addEventListener('change', refreshPreferences);
-window.addEventListener('languagechange', refreshPreferences);
-refreshPreferences();
+preferences.media.addEventListener('change', renderPreferences);
+window.addEventListener('languagechange', renderPreferences);
 
-const previews = Array.from(document.querySelectorAll('[data-preview]'));
-for (const button of previews) {
-  button.addEventListener('click', () => {
-    for (const option of previews) {
-      const selected = option === button;
-      option.setAttribute('aria-pressed', selected);
-      document.getElementById(option.getAttribute('aria-controls')).hidden = !selected;
-    }
+menuButton.addEventListener('click', () => {
+  history.pushState({ ...history.state, prismMenu: true }, '');
+  menu.showModal();
+  menuButton.setAttribute('aria-expanded', 'true');
+});
+menu.addEventListener('close', () => {
+  menuButton.setAttribute('aria-expanded', 'false');
+  if (history.state?.prismMenu) history.back();
+});
+window.addEventListener('popstate', () => {
+  if (menu.open && !history.state?.prismMenu) menu.close();
+});
+menu.addEventListener('click', event => {
+  if (event.target === menu) menu.close();
+});
+menu.querySelectorAll('a').forEach(link => link.addEventListener('click', event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (link.pathname === location.pathname && link.hash && history.state?.prismMenu) {
+    event.preventDefault();
+    const destination = link.hash;
+    window.addEventListener('popstate', () => {
+      location.hash = destination;
+      document.getElementById(destination.slice(1))?.scrollIntoView();
+    }, { once: true });
+    menu.close();
+  }
+}));
+matchMedia('(min-width: 950px)').addEventListener('change', event => {
+  if (event.matches && menu.open) menu.close();
+});
+
+function setupTabs(container) {
+  const tabs = [...container.querySelectorAll('[role=tab]')];
+  const panel = tab => document.getElementById(tab.getAttribute('aria-controls'));
+  let selected = 0;
+  function select(index, focus = false) {
+    selected = (index + tabs.length) % tabs.length;
+    tabs.forEach((tab, i) => {
+      const active = i === selected;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      panel(tab).hidden = !active;
+    });
+    if (focus) tabs[selected].focus();
+    tabs[selected].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  const next = () => root.dir === 'rtl' ? -1 : 1;
+  tabs.forEach((tab, i) => tab.addEventListener('click', () => select(i)));
+  const tablist = container.querySelector('[role=tablist]');
+  tablist.addEventListener('keydown', event => {
+    const offsets = { ArrowRight: selected + next(), ArrowLeft: selected - next(), Home: 0, End: tabs.length - 1 };
+    if (!Object.hasOwn(offsets, event.key)) return;
+    event.preventDefault();
+    select(offsets[event.key], true);
   });
+  if (!container.hasAttribute('data-swipe')) return;
+  let start;
+  container.addEventListener('touchstart', event => {
+    const touch = event.touches[0];
+    start = event.touches.length === 1 && event.target.closest('[role=tabpanel]')
+      ? [touch.clientX, touch.clientY] : undefined;
+  }, { passive: true });
+  container.addEventListener('touchcancel', () => { start = undefined; }, { passive: true });
+  container.addEventListener('touchend', event => {
+    if (!start) return;
+    const [x, y] = start;
+    start = undefined;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - x, dy = touch.clientY - y;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) select(selected - Math.sign(dx) * next());
+  }, { passive: true });
 }
+document.querySelectorAll('[data-tabs]').forEach(setupTabs);
 
-const navigation = Array.from(document.querySelectorAll('.nav a'));
-function updateLocation() {
-  const target = document.getElementById(location.hash.slice(1));
-  if (target instanceof HTMLDetailsElement) target.open = true;
-  const section = target?.closest('main section[id]');
-  for (const link of navigation) {
-    if (link.hash === '#' + section?.id) link.setAttribute('aria-current', 'location');
+const navLinks = [...document.querySelectorAll('.nav a, .menu-links a')].filter(link => link.hash);
+const navigationSections = [...new Set(navLinks.map(link => document.getElementById(link.hash.slice(1))).filter(Boolean))];
+function activeNav(id) {
+  for (const link of navLinks) {
+    if (link.hash === '#' + id) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   }
 }
-for (const link of document.querySelectorAll('a[href^="#"]')) {
-  const target = document.getElementById(link.hash.slice(1));
-  if (target instanceof HTMLDetailsElement) link.addEventListener('click', () => { target.open = true; });
+function scrollNavigation() {
+  const top = window.innerHeight * .38;
+  activeNav(navigationSections.filter(section => section.getBoundingClientRect().top <= top).at(-1)?.id);
 }
-window.addEventListener('hashchange', updateLocation);
-updateLocation();
-
-window.addEventListener('beforeinstallprompt', event => {
-  event.preventDefault();
-  installPrompt = event;
-});
-for (const link of document.querySelectorAll('[data-install]')) {
-  link.addEventListener('click', async event => {
-    if (!installPrompt || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    const prompt = installPrompt;
-    installPrompt = undefined;
-    try { await prompt.prompt(); } catch { location.hash = 'install'; }
-  });
+if (navigationSections.length && 'IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(scrollNavigation, { rootMargin: '-38% 0px -48% 0px' });
+  navigationSections.forEach(section => observer.observe(section));
 }
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').catch(() => {});
+function fragment() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (target instanceof HTMLDetailsElement) {
+    if (faqSearch && target.hidden) {
+      faqSearch.value = '';
+      faqTopic.value = 'all';
+      filterQuestions();
+    }
+    target.open = true;
+  }
+  const section = target?.closest('main section[id]');
+  if (section) activeNav(section.id);
 }
+window.addEventListener('hashchange', fragment);
+faqSearch?.addEventListener('input', filterQuestions);
+faqTopic?.addEventListener('change', filterQuestions);
+document.querySelector('#copyright-year').textContent = new Date().getFullYear();
+renderPreferences();
+fragment();
+initInstall();
