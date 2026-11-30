@@ -1,23 +1,23 @@
 {
   "project": "Pharmosia",
   "verified_at": "2026-11-30",
-  "deployed_preview_version": "0.6.13-course-review",
+  "deployed_preview_version": "0.6.14-review-audit",
   "development_target": "0.6",
-  "latest_verified_application_commit": "3a4e2e8fb7cab1352f8ebd80f0cefe55585177d3",
+  "latest_verified_application_commit": "65b58b3168bd09b40d348b995296395cb106d395",
   "branch": "work/auth-v03",
   "pull_request": {
     "number": 1,
     "draft": true,
     "merged": false
   },
-  "preview_version_id": "ade71063-a02f-4f35-a589-57ee7ad2184a",
-  "preview_deployment_id": "1aa51685-bb2c-4581-9ef8-d2c537a231ac",
+  "preview_version_id": "0517185f-2d27-470d-9295-35a2a753ade6",
+  "preview_deployment_id": "5e1ecbee-8c0a-4414-8bb8-c54debfc330c",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
-    "preview": "0001–0004 reconciled; 0005–0016 applied",
+    "preview": "0017_course_review_audit.sql",
     "production": "0001 schema observed; ledger absent",
     "integrity": "ok",
-    "last_preview_bookmark": "00000028-00000000-00005132-a5f7b7c3ecbb6a9a0f57a4d5abb05505"
+    "last_preview_bookmark": "00000049-00000000-00005133-5127648174900cedc086286508e9e4da"
   },
   "completed": [
     "Foundation",
@@ -74,7 +74,9 @@
     "Source-only verified-enrollment ratings and moderation API tested",
     "V0.6.13 Studio readiness and exact current review moderation guard deployed and verified",
     "Source-only Stream promotion and whole-course publication synthetic lifecycle including student code verified",
-    "Connect/bot frozen at prepared source state per explicit user direction"
+    "Connect/bot frozen at prepared source state per explicit user direction",
+    "V0.6.14 immutable course review reference persisted and protected by database trigger; Preview migration 0017 applied",
+    "Source-only Stream publication HEAD integrity checks tested against missing and changed objects"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -87,17 +89,17 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46358548654,
+    "run_id": 46359408595,
     "status": "success",
     "passed": 52,
     "failed": 0,
     "skipped": 0,
     "cancelled": 0,
-    "job_id": 141648222071,
+    "job_id": 141650936136,
     "includes_unrouted_candidates": true
   },
   "live_smoke": {
-    "version": "0.6.13-course-review",
+    "version": "0.6.14-review-audit",
     "pages": "Studio shell reachable",
     "control_staff": 403,
     "staff_status": 401,
@@ -112,7 +114,7 @@
     "course_review_anonymous": 401,
     "codes_status_anonymous": 401,
     "control_codes_anonymous": 401,
-    "health": "configured; exact 0.6.13 returned",
+    "health": "configured; exact 0.6.14 returned",
     "codes_js_http": 200,
     "studio_overview_anonymous": 401,
     "source_limitation": "date-only acquisition; not browser trace",
@@ -127,7 +129,8 @@
     "me_anonymous": 401,
     "control_application_reference_anonymous": 401,
     "learn_catalog_anonymous": 401,
-    "control_course_review_anonymous": 401
+    "control_course_review_anonymous": 401,
+    "control_audit_anonymous": 401
   },
   "data": {
     "users": 3,
@@ -190,7 +193,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Actual licensed instructor submits truthful Introduction metadata for review; owner views exact current submission and tests return/reject. Complete live Control acceptance; scanner service, actual R2 and cost gates, reconciliation, independent review, native assets, candidate integration, marketplace UI and design remain. Connect/bot frozen until explicit request. Pay deferred.",
+  "next_task": "Actual licensed instructor submits truthful Introduction metadata for review; owner performs appropriate MFA return/reject using current reference. Complete live Control acceptance, independent review, real storage/scanner, bounded publication checks, reconciliation, native assets, marketplace UI and design; bot and Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -622,7 +625,7 @@
     "commit": "2613acc26b687ffe27b19b55dc9610965c51649e",
     "latest_verified_candidate_commit": "3a4e2e8fb7cab1352f8ebd80f0cefe55585177d3",
     "test_environment": "synthetic SQLite and mock R2/scanner, not real scanner or storage",
-    "publication_storage_recheck": "candidate_ci_pending"
+    "publication_storage_recheck": "source_only_ci_passed"
   },
   "course_review_hardening": {
     "status": "ci_passed_preview_deployed_actual_review_pending",
@@ -634,12 +637,11 @@
       "no schema changes or publication activation"
     ],
     "limitations": [
-      "moderation record does not yet persist expected review reference as a separate field",
-      "actual browser test pending"
+      "actual authenticated review browser test pending"
     ]
   },
   "course_review_audit_candidate": {
-    "status": "ci_pending_not_deployed",
+    "status": "ci_passed_preview_migrated_deployed_actual_review_pending",
     "version": "0.6.14",
     "migration": "0017_course_review_audit.sql",
     "features": [
