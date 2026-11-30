@@ -11,6 +11,7 @@ export function initInstall() {
   const direct = document.querySelector('[data-install-direct]');
   const hints = document.querySelectorAll('[data-device]');
   const running = document.querySelector('[data-standalone]');
+  const promptError = document.querySelector('[data-install-error]');
   const standalone = matchMedia('(display-mode: standalone)');
   let available;
   const isStandalone = () => standalone.matches || navigator.standalone === true;
@@ -37,7 +38,14 @@ export function initInstall() {
     event.preventDefault();
     const prompt = available;
     available = undefined;
-    try { await prompt.prompt(); } catch { location.hash = 'install'; }
+    promptError.hidden = true;
+    try {
+      await prompt.prompt();
+    } catch {
+      promptError.hidden = false;
+      device.scrollIntoView({ block: 'center' });
+      device.focus({ preventScroll: true });
+    }
     if (document.activeElement === direct) device?.focus();
     render();
   }

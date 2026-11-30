@@ -1,4 +1,4 @@
-const { chromium } = require('playwright');
+const { chromium, devices } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -8,6 +8,9 @@ const evidence = process.env.PHARMOSIA_EVIDENCE_DIR;
 const widths = process.env.PHARMOSIA_FUNCTION_ONLY ? [] : [320, 360, 375, 390, 412, 430, 768, 1024, 1280, 1440, 1920];
 const report = { viewports: [], functional: [], axe: [] };
 const origin = new URL(url).origin;
+const fixture = new URL(url).hostname === '127.0.0.1';
+const candidateCache = 'pharmosia-public-prism-v2-2';
+const priorCache = 'pharmosia-public-prism-fixture-prior';
 
 async function screenshot(locator, name, options = {}) {
   if (evidence) await locator.screenshot({ path: path.join(evidence, name + '.png'), animations: 'disabled', ...options });
@@ -67,6 +70,7 @@ async function run() {
             assert.deepEqual(failed, []);
             if ([390,1440].includes(width)) {
               await screenshot(page, `${width}-${language}-${colorScheme}`);
+              await screenshot(page, `full-${width}-${language}-${colorScheme}`, { fullPage: true });
               await audit(page, `${width}-${language}-${colorScheme}`);
             }
           } finally { await context.close(); }
@@ -157,7 +161,18 @@ async function run() {
     });
     await functional('Official routes, account links, accessibility, and FAQ states', async () => {
       const destinations = await page.locator('footer a[href^="/"]').evaluateAll(links => [...new Set(links.map(a => a.href))]);
-      for (const destination of destinations) assert.equal((await page.request.get(destination)).status(),200,destination);
+      for (const destination of destinations) {
+        const response = await page.request.get(destination);
+        const headers = response.headers();
+        assert.equal(response.status(),200,destination);
+        assert.match(headers['x-robots-tag'], /noindex/);
+        assert.match(headers['content-security-policy'], /frame-ancestors 'none'/);
+        assert.match(headers['content-security-policy'], /object-src 'none'/);
+        assert.equal(headers['x-content-type-options'],'nosniff');
+        assert.equal(headers['x-frame-options'],'DENY');
+        assert.match(headers['permissions-policy'], /geolocation=\(\)/);
+        assert.match(await response.text(), /<meta name="robots" content="noindex, nofollow">/);
+      }
       for (const destination of ['/app/','/app/?view=signup','/app/?view=signup&role=doctor']) {
         const response = await page.request.get(url+destination);
         assert.equal(response.status(),200);
@@ -175,10 +190,96 @@ async function run() {
       await page.locator('#faq-category').selectOption('student');
       assert.equal(await page.locator('details:visible').count(),2);
       await page.locator('#faq-category').selectOption('all');
+      await page.goto(url+'/help/');
       await screenshot(page,'help-center');
       await audit(page,'help-center');
     });
+    await functional('Keyboard skip link, narrow reflow, enlarged text and short landscape', async () => {
+      const access = await browser.newPage({ viewport:{width:320,height:720}, locale:'en-US', reducedMotion:'reduce' });
+      try {
+        await access.goto(url);
+        await access.keyboard.press('Tab');
+        assert.equal(await access.evaluate(() => document.activeElement.className), 'skip');
+        await access.keyboard.press('Enter');
+        await access.waitForFunction(() => document.activeElement.id === 'main');
+        await access.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+        for (const language of ['en','ar']) {
+          assert.equal(await access.locator('html').getAttribute('lang'),language);
+          const rootSize = await access.evaluate(() => ({
+            width: document.documentElement.clientWidth,
+            scroll: document.documentElement.scrollWidth,
+            font: getComputedStyle(document.documentElement).fontSize,
+          }));
+          assert.equal(rootSize.font,'32px');
+          assert.ok(rootSize.scroll - rootSize.width <= 1, JSON.stringify(rootSize));
+          if (language === 'en') await access.locator('#language').click();
+        }
+        await access.setViewportSize({width:844,height:390});
+        await access.reload();
+        assert.equal(await access.locator('.top').evaluate(node => getComputedStyle(node).position),'relative');
+        await access.locator('#menu-toggle').click();
+        await access.locator('#mobile-menu a[href="/#how"]').click();
+        await access.waitForURL('**/#how');
+        await access.waitForFunction(() => {
+          const heading = document.getElementById('how-title').getBoundingClientRect();
+          return heading.top >= 0 && heading.bottom <= innerHeight;
+        });
+      } finally {
+        await access.close();
+      }
+    });
+    await functional('Chromium device detection and simulated standalone launch', async () => {
+      for (const [name, hint] of [['Pixel 7','android'],['iPhone 13','ios'],['iPad Mini','ios'],['Desktop Chrome','desktop']]) {
+        const device = await browser.newPage(devices[name]);
+        try {
+          await device.goto(url+'/install/');
+          assert.equal(await device.locator('#install-device').inputValue(),hint,name);
+          if (hint === 'ios') {
+            await device.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value:true }));
+            await device.reload();
+            assert.ok(await device.locator('[data-standalone]').isVisible(),name);
+            assert.ok(!(await device.locator('[data-install-direct]').isVisible()),name);
+          }
+        } finally {
+          await device.close();
+        }
+      }
+    });
     await functional('Install guidance, prompt handling and service worker offline isolation', async () => {
+      const installContext = await browser.newContext({ locale:'en-US' });
+      const installPage = await installContext.newPage();
+      async function setFixtureWorker(version) {
+        const endpoint = new URL('/__prism_test_worker', url);
+        endpoint.searchParams.set('version', version);
+        assert.equal((await installPage.request.post(endpoint.href)).status(), 204);
+      }
+      try {
+        if (fixture) {
+          await setFixtureWorker('prior');
+          await installPage.goto(url+'/install/');
+          await installPage.waitForFunction(async (key) => (await caches.keys()).includes(key), priorCache);
+          await installPage.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+          await installPage.reload();
+          assert.ok(await installPage.evaluate(() => !!navigator.serviceWorker.controller));
+          await installPage.evaluate(() => caches.open('pharmosia-regression-unrelated').then(() => true));
+          await setFixtureWorker('candidate');
+          await installPage.evaluate(async () => { await (await navigator.serviceWorker.ready).update(); });
+          await installPage.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration()).waiting);
+          assert.ok(await installPage.evaluate(async key => (await caches.keys()).includes(key), priorCache));
+          // Closing all pages controlled by the old worker allows normal activation.
+          await installPage.goto('about:blank');
+        }
+        await installPage.goto(url+'/install/');
+        if (fixture) {
+          await installPage.waitForFunction(async ({ current, prior }) => {
+            const keys = await caches.keys();
+            return keys.includes(current) && !keys.includes(prior) && keys.includes('pharmosia-regression-unrelated');
+          }, { current:candidateCache, prior:priorCache });
+        }
+      } finally {
+        if (fixture) await setFixtureWorker('candidate');
+        await installContext.close();
+      }
       await page.goto(url+'/install/');
       for (const device of ['ios','telegram','android','desktop']) {
         await page.locator('#install-device').selectOption(device);
@@ -193,17 +294,25 @@ async function run() {
       assert.equal(await page.evaluate(() => window.testPrompted), true);
       assert.equal(await page.locator('[data-install-direct]').isVisible(),false);
       await screenshot(page,'pwa-installation-experience');
+      await page.evaluate(() => {
+        const event = new Event('beforeinstallprompt', { cancelable: true });
+        event.prompt = async () => { throw new Error('Synthetic prompt failure'); };
+        window.dispatchEvent(event);
+      });
+      await page.locator('[data-install-direct]').click();
+      assert.equal(await page.locator('[data-install-error]').innerText(), 'The install prompt could not open. Follow the steps for your device.');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'install-device');
       await page.evaluate(() => Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise((_, reject) => setTimeout(() => reject(new Error('Service worker did not activate')), 5000))]));
       const manifest = await (await page.request.get(url+'/manifest.webmanifest')).json();
       assert.deepEqual([manifest.id, manifest.start_url, manifest.scope],['/app/','/app/','/']);
       await page.reload();
       assert.equal(await page.evaluate(() => !!navigator.serviceWorker.controller), true);
-      const cached = await page.evaluate(async () => (await (await caches.open('pharmosia-public-prism-v2-1')).keys()).map(item => new URL(item.url).pathname));
-      assert.ok(cached.includes('/'));
+      const cached = await page.evaluate(async key => (await (await caches.open(key)).keys()).map(item => new URL(item.url).pathname), candidateCache);
+      const publicPages = ['/', '/about/', '/help/', '/install/', '/privacy/', '/terms/', '/subscriptions/', '/instructor-policy/', '/content-policy/', '/contact/', '/accessibility/'];
+      for (const route of publicPages) assert.ok(cached.includes(route), route);
       assert.ok(!cached.some(route => /^\/(?:api|account|learn|studio|control|support)(?:\/|$)/.test(route) || route === '/app/'));
       // Some Chromium releases emulate offline at the document target only.
       // Stop the loopback fixture from serving both document and worker requests.
-      const fixture = new URL(url).hostname === '127.0.0.1';
       async function setFixtureNetwork(state) {
         if (!fixture) return;
         const endpoint = new URL('/__prism_test_network', url);
@@ -215,8 +324,16 @@ async function run() {
       try {
         await page.goto(url+'/app/?view=signup');
         await page.getByRole('heading',{name:'You’re offline'}).waitFor({timeout:5000});
-        await page.goto(url+'/');
-        await page.locator('#hero-title').waitFor({timeout:5000});
+        assert.equal(await page.getByRole('heading', { level:1 }).count(), 1);
+        for (const route of publicPages) {
+          await page.goto(url+route);
+          await page.locator('#main h1').waitFor({timeout:5000});
+        }
+        await page.goto(url+'/help?source=test#code-help');
+        assert.equal(await page.locator('#code-help').evaluate(node => node.open),true);
+        const directApp = await page.goto(url+'/app');
+        assert.equal(directApp.status(),200);
+        await page.getByRole('heading',{name:'You’re offline'}).waitFor({timeout:5000});
       } finally {
         await context.setOffline(false);
         await setFixtureNetwork('online');

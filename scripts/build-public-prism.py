@@ -223,7 +223,7 @@ devices=[
 ('ios','iPhone / iPad','iPhone / iPad','افتح الموقع في Safari، ثم اختر المشاركة ← إضافة إلى الشاشة الرئيسية.','Open the site in Safari and choose Share → Add to Home Screen.'),
 ('desktop','الكمبيوتر','Desktop','في Chrome أو Edge على Windows أو macOS أو Linux، ابحث عن أيقونة التثبيت في شريط العنوان أو القائمة. في Safari على macOS، جرّب «إضافة إلى Dock» عند توفرها.','In Chrome or Edge on Windows, macOS or Linux, look for Install in the address bar or browser menu. On macOS, Safari may offer Add to Dock.'),
 ('telegram','متصفح Telegram','Telegram browser','افتح رابط الموقع في متصفح الجهاز من قائمة Telegram، ثم اتبع الخطوات المناسبة لجهازك.','Use the Telegram menu to open the link in your device browser, then follow that device’s instructions.')]
-options=''.join(f'<option value="{i}" data-ar="{a}" data-en="{e}">{a}</option>' for i,a,e,_,_ in devices)
+options=''.join(f'<option value="{i}" data-ar="{a}" data-en="{e}"'+(' selected' if i=='desktop' else '')+f'>{a}</option>' for i,a,e,_,_ in devices)
 hints=''.join(t('p',a,e,f'data-device="{i}"'+(' hidden' if n!=2 else '')) for n,(i,_,__,a,e) in enumerate(devices))
 install=f'''
   <section class="wrap section" id="install" aria-labelledby="install-title">
@@ -234,6 +234,7 @@ install=f'''
         <label for="install-device">{t("span","خطوات التثبيت حسب الجهاز","Install instructions by device")}</label>
         <select id="install-device">{options}</select>
         <div class="device-help" aria-live="polite">{hints}</div>
+        {t("p","تعذّر فتح نافذة التثبيت. اتبع الخطوات الموضحة لجهازك.","The install prompt could not open. Follow the steps for your device.","data-install-error role=status hidden")}
         {t("p","أنت تستخدم نافذة التطبيق.","You are using the app window.","data-standalone hidden")}
         <div class="actions">{button("ثبّت التطبيق","Install app","data-install-direct hidden class=\"btn primary\"")}{app}</div>
       </div>

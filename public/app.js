@@ -109,6 +109,7 @@ matchMedia('(min-width: 950px)').addEventListener('change', event => {
 
 function setupTabs(container) {
   const tabs = [...container.querySelectorAll('[role=tab]')];
+  const tablist = container.querySelector('[role=tablist]');
   const panel = tab => document.getElementById(tab.getAttribute('aria-controls'));
   let selected = 0;
   function select(index, focus = false) {
@@ -119,12 +120,15 @@ function setupTabs(container) {
       tab.tabIndex = active ? 0 : -1;
       panel(tab).hidden = !active;
     });
-    if (focus) tabs[selected].focus();
-    tabs[selected].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const activeTab = tabs[selected];
+    if (focus) activeTab.focus({ preventScroll: true });
+    const bounds = tablist.getBoundingClientRect();
+    const tabBounds = activeTab.getBoundingClientRect();
+    const offset = Math.min(tabBounds.left - bounds.left, 0) + Math.max(tabBounds.right - bounds.right, 0);
+    if (offset) tablist.scrollBy({ left: offset });
   }
   const next = () => root.dir === 'rtl' ? -1 : 1;
   tabs.forEach((tab, i) => tab.addEventListener('click', () => select(i)));
-  const tablist = container.querySelector('[role=tablist]');
   tablist.addEventListener('keydown', event => {
     const offsets = { ArrowRight: selected + next(), ArrowLeft: selected - next(), Home: 0, End: tabs.length - 1 };
     if (!Object.hasOwn(offsets, event.key)) return;
