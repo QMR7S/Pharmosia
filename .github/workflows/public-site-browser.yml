@@ -54,7 +54,9 @@ jobs:
                   await page.locator('#lang').click();
                   await page.locator('#language').selectOption(next);
                   assert.equal(await root.getAttribute('lang'),next);
-                  assert.equal(await position(),before);
+                  // Chromium can round a percentage width differently between RTL and LTR.
+                  assert.ok(Math.abs(await position()-before)<0.5,'heading column moved');
+                  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth>innerWidth),false,'alternate language overflow');
                   assert.equal(await page.locator('#preview-study').getAttribute('aria-pressed'),'true');
                   await page.locator('#appearance-menu summary').click();
                   const choice = colorScheme === 'dark' ? 'light' : 'dark';
