@@ -89,7 +89,7 @@ class LocalServer(socketserver.UnixStreamServer):
     def handle_error(self, *_):
         pass
 
-def serve(path):
+def serve(path, handler=Handler):
     if os.geteuid() == 0:
         raise ValueError("non-root required")
     target = Path(path)
@@ -101,7 +101,7 @@ def serve(path):
     if os.path.lexists(target):
         raise ValueError("endpoint already exists")
     os.umask(0o077)
-    with LocalServer(str(target), Handler) as server:
+    with LocalServer(str(target), handler) as server:
         server.serve_forever()
 
 if __name__ == "__main__":
