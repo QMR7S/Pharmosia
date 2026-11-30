@@ -4,6 +4,7 @@ const visible="c.status='published' AND a.status='active' AND ip.verification_st
 const joins="FROM courses c JOIN academies a ON a.id=c.academy_id JOIN instructor_profiles ip ON ip.user_id=a.owner_id JOIN users teacher ON teacher.id=a.owner_id JOIN disciplines d ON d.id=c.discipline_id";
 const fields="c.id,c.title,c.description,c.price_iqd,d.id AS discipline_id,d.name_ar,d.name_en,a.name AS academy,teacher.display_name AS instructor";
 const grant="EXISTS(SELECT 1 FROM enrollment_grants g WHERE g.course_id=c.id AND g.user_id=? AND g.revoked_at IS NULL AND g.starts_at<=? AND (g.ends_at IS NULL OR g.ends_at>?))";
+const ratingsAvailable=env=>env.PREVIEW_MODE==='true'&&env.CANDIDATE_ROUTES_ENABLED==='true'&&env.CANDIDATE_RATINGS_ROUTES_ENABLED==='true'&&env.RATINGS_ENABLED==='true'&&!!env.RATINGS_RATE_LIMIT;
 const idOk=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 async function body(req){
  if(!(req.headers.get('Content-Type')||'').toLowerCase().startsWith('application/json'))return null;
@@ -26,7 +27,7 @@ export async function learn(req,env,p,json){
   const term=(url.searchParams.get('q')||'').trim();const discipline=url.searchParams.get('discipline')||'';
   const page=Number(url.searchParams.get('page')||'0');if(term.length>100||(discipline&&!idOk(discipline))||!Number.isInteger(page)||page<0||page>100)return json({error:'invalid_filter'},400);
   const rows=await q(db,"SELECT "+fields+", EXISTS(SELECT 1 FROM favorites f WHERE f.user_id=? AND f.course_id=c.id) AS saved, "+grant+" AS enrolled "+joins+" WHERE "+visible+" AND (?='' OR c.discipline_id=?) AND (?='' OR instr(lower(c.title||' '||c.description||' '||a.name||' '||teacher.display_name),lower(?))>0) ORDER BY c.id LIMIT 31 OFFSET ?",uid,...args,discipline,discipline,term,term,page*30).all();
-  return json({courses:rows.results.slice(0,30),has_more:rows.results.length>30});
+  return json({courses:rows.results.slice(0,30),has_more:rows.results.length>30,...(ratingsAvailable(env)?{features:{ratings:true}}:{})});
  }
  if(get&&path==='/api/learn/disciplines'){
   const rows=await q(db,"SELECT d.id,d.name_ar,d.name_en,count(c.id) AS course_count,count(DISTINCT teacher.id) AS instructor_count "+joins+" WHERE "+visible+" GROUP BY d.id,d.name_ar,d.name_en ORDER BY d.name_ar,d.id LIMIT 200").all();return json({disciplines:rows.results});
@@ -34,13 +35,13 @@ export async function learn(req,env,p,json){
  if(get&&(path==='/api/learn/library'||path==='/api/learn/favorites')){
   const library=path.endsWith('/library');const page=Number(url.searchParams.get('page')||'0');if(!Number.isInteger(page)||page<0||page>100)return json({error:'invalid_filter'},400);
   const condition=library?grant:"EXISTS(SELECT 1 FROM favorites f WHERE f.user_id=? AND f.course_id=c.id)";
-  const rows=await q(db,"SELECT "+fields+", EXISTS(SELECT 1 FROM favorites f WHERE f.user_id=? AND f.course_id=c.id) AS saved, "+grant+" AS enrolled, (SELECT count(*) FROM lessons l WHERE l.course_id=c.id) AS lesson_count, (SELECT count(*) FROM progress pr WHERE pr.user_id=? AND pr.course_id=c.id AND pr.completed=1) AS completed_count "+joins+" WHERE "+visible+" AND "+condition+" ORDER BY c.id LIMIT 31 OFFSET ?",uid,...args,uid,...(library?args:[uid]),page*30).all();return json({courses:rows.results.slice(0,30),has_more:rows.results.length>30});
+  const rows=await q(db,"SELECT "+fields+", EXISTS(SELECT 1 FROM favorites f WHERE f.user_id=? AND f.course_id=c.id) AS saved, "+grant+" AS enrolled, (SELECT count(*) FROM lessons l WHERE l.course_id=c.id) AS lesson_count, (SELECT count(*) FROM progress pr WHERE pr.user_id=? AND pr.course_id=c.id AND pr.completed=1) AS completed_count "+joins+" WHERE "+visible+" AND "+condition+" ORDER BY c.id LIMIT 31 OFFSET ?",uid,...args,uid,...(library?args:[uid]),page*30).all();return json({courses:rows.results.slice(0,30),has_more:rows.results.length>30,...(ratingsAvailable(env)?{features:{ratings:true}}:{})});
  }
  if(get&&path==='/api/learn/course'){
   const id=url.searchParams.get('id');if(!idOk(id))return json({error:'invalid_course'},400);
   const course=await q(db,"SELECT "+fields+", "+grant+" AS enrolled "+joins+" WHERE "+visible+" AND c.id=?",...args,id).first();if(!course)return json({error:'not_found'},404);
   // Never expose non-preview lesson metadata to unenrolled users, nor any asset keys.
-  const lessons=await q(db,"SELECT l.id,l.title,l.kind,l.preview,s.title AS section,COALESCE(pr.completed,0) AS completed FROM lessons l JOIN sections s ON s.id=l.section_id AND s.course_id=l.course_id JOIN courses c ON c.id=l.course_id JOIN academies a ON a.id=c.academy_id JOIN instructor_profiles ip ON ip.user_id=a.owner_id JOIN users teacher ON teacher.id=a.owner_id LEFT JOIN progress pr ON pr.user_id=? AND pr.lesson_id=l.id WHERE "+visible+" AND c.id=? AND (l.preview=1 OR "+grant+") ORDER BY s.position,l.position LIMIT 500",uid,id,...args).all();return json({course,lessons:lessons.results});
+  const lessons=await q(db,"SELECT l.id,l.title,l.kind,l.preview,s.title AS section,COALESCE(pr.completed,0) AS completed FROM lessons l JOIN sections s ON s.id=l.section_id AND s.course_id=l.course_id JOIN courses c ON c.id=l.course_id JOIN academies a ON a.id=c.academy_id JOIN instructor_profiles ip ON ip.user_id=a.owner_id JOIN users teacher ON teacher.id=a.owner_id LEFT JOIN progress pr ON pr.user_id=? AND pr.lesson_id=l.id WHERE "+visible+" AND c.id=? AND (l.preview=1 OR "+grant+") ORDER BY s.position,l.position LIMIT 500",uid,id,...args).all();return json({course,lessons:lessons.results,...(ratingsAvailable(env)?{features:{ratings:true}}:{})});
  }
  if(path==='/api/learn/favorite'&&(req.method==='POST'||req.method==='DELETE')){
   const b=await body(req);if(!idOk(b?.course_id))return json({error:'invalid_course'},400);

@@ -11,21 +11,26 @@ async function body(req){
  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>4096){await reader.cancel();return null;}chunks.push(value);}const buf=new Uint8Array(size);let off=0;for(const b of chunks){buf.set(b,off);off+=b.length;}const o=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(buf));return o&&typeof o==='object'&&!Array.isArray(o)?o:null;}catch{return null;}
 }
 export async function marketplaceRatings(req,env,p){
- const url=new URL(req.url),path=url.pathname,summary=path==='/api/marketplace/ratings/summary',own=path==='/api/marketplace/ratings/mine',submit=path==='/api/marketplace/ratings/submit',listing=path==='/api/control/ratings/list',decision=path==='/api/control/ratings/decision',withdraw=path==='/api/control/ratings/withdraw',selfWithdraw=path==='/api/marketplace/ratings/withdraw';
- if(!summary&&!own&&!submit&&!listing&&!decision&&!withdraw&&!selfWithdraw)return json({error:'not_found'},404);
- if(req.method!==((summary||own||listing)?'GET':'POST'))return json({error:'method'},405);
+ const url=new URL(req.url),path=url.pathname,summary=path==='/api/marketplace/ratings/summary',own=path==='/api/marketplace/ratings/mine',submit=path==='/api/marketplace/ratings/submit',listing=path==='/api/control/ratings/list',decision=path==='/api/control/ratings/decision',withdraw=path==='/api/control/ratings/withdraw',selfWithdraw=path==='/api/marketplace/ratings/withdraw',history=path==='/api/marketplace/ratings/history';
+ if(!summary&&!own&&!submit&&!listing&&!decision&&!withdraw&&!selfWithdraw&&!history)return json({error:'not_found'},404);
+ if(req.method!==((summary||own||listing||history)?'GET':'POST'))return json({error:'method'},405);
  if(env.RATINGS_ENABLED!=='true'||!env.DB||!env.RATINGS_RATE_LIMIT)return json({error:'disabled'},503);
  if(url.origin!==env.PUBLIC_ORIGIN||(req.method==='POST'&&!sameOrigin(req,env.PUBLIC_ORIGIN)))return json({error:'origin'},403);
  const admin=listing||decision||withdraw;
- if(!allowed(p,admin?['owner']:selfWithdraw?['student','instructor','owner','admin','support']:['student']))return json({error:'forbidden'},p?403:401);
+ if(!allowed(p,admin?['owner']:(selfWithdraw||history)?['student','instructor','owner','admin','support']:['student']))return json({error:'forbidden'},p?403:401);
  if(admin&&(env.CONTROL_ENABLED!=='true'||env.ADMIN_MFA_ENABLED!=='true'))return json({error:'disabled'},503);
  const token=cookie(req,'__Host-pharmosia_session');if(!tokenFormat(token))return json({error:'unauthenticated'},401);
  const db=env.DB;
  try{
   const sh=await hash(token),session=await q(db,"SELECT u.id,EXISTS(SELECT 1 FROM user_roles r WHERE r.user_id=u.id AND r.role_code='student') AS student,EXISTS(SELECT 1 FROM user_roles r WHERE r.user_id=u.id AND r.role_code='owner') AS owner FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND u.id=? AND s.revoked_at IS NULL AND s.expires_at>unixepoch() AND u.status='active'",sh,p.id).first();
   if(!session)return json({error:'unauthenticated'},401);
-  if(admin?!session.owner:!selfWithdraw&&!session.student)return json({error:'forbidden'},403);
+  if(admin?!session.owner:!selfWithdraw&&!history&&!session.student)return json({error:'forbidden'},403);
   if(!(await env.RATINGS_RATE_LIMIT.limit({key:(admin?'admin:':'student:')+p.id})).success)return json({error:'rate_limited'},429);
+  if(history){
+   const page=Number(url.searchParams.get('page')||'0');if(url.searchParams.getAll('page').length>1||!Number.isInteger(page)||page<0||page>100)return json({error:'invalid_page'},400);
+   const rows=await q(db,"SELECT r.id,r.course_id,r.stars,r.created_at,CASE WHEN w.id IS NOT NULL OR sw.id IS NOT NULL THEN 'withdrawn' ELSE COALESCE(d.decision,'pending') END AS status FROM marketplace_ratings r LEFT JOIN marketplace_rating_decisions d ON d.rating_id=r.id LEFT JOIN marketplace_rating_withdrawals w ON w.rating_id=r.id LEFT JOIN marketplace_rating_self_withdrawals sw ON sw.rating_id=r.id WHERE r.user_id=? ORDER BY r.created_at DESC,r.id LIMIT 31 OFFSET ?",p.id,page*30).all();
+   return json({items:rows.results.slice(0,30),has_more:rows.results.length>30});
+  }
   if(summary||own){
    const course=url.searchParams.get('course');if(!idOk(course)||url.searchParams.getAll('course').length!==1)return json({error:'invalid_input'},400);
    if(own){

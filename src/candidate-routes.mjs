@@ -17,7 +17,7 @@ const streamRoutes=new Map([
  ['/api/studio/stream/status',streamReconcile]
 ]);
 const ratingRoutes=new Set([
- '/api/marketplace/ratings/summary','/api/marketplace/ratings/mine',
+ '/api/marketplace/ratings/summary','/api/marketplace/ratings/mine','/api/marketplace/ratings/history',
  '/api/marketplace/ratings/submit','/api/marketplace/ratings/withdraw',
  '/api/control/ratings/list','/api/control/ratings/decision','/api/control/ratings/withdraw'
 ]);

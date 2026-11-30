@@ -861,3 +861,29 @@ test('Candidate routes require explicit Preview master and per-feature gates; ne
  assert.equal(candidateHandler('/api/control/stream/publish/extra',f.env),null);
  f.env.PREVIEW_MODE='false';assert.equal((await request(video)).status,404);assert.equal((await request(rating)).status,404);
  }finally{f.close()}});
+
+
+test('Rating history is account-bound even for unpublished courses and expired grants',async()=>{const f=await fixture();try{
+ f.run('script',readFileSync(new URL('../database/candidates/marketplace-ratings.sql',import.meta.url),'utf8'));
+ f.run('script',`INSERT INTO users(id,display_name,status) VALUES ('history-teacher','Teacher','active');
+ INSERT INTO user_roles(user_id,role_code) VALUES ('history-teacher','instructor');
+ INSERT INTO instructor_profiles(user_id,verification_status,reviewed_by,reviewed_at) VALUES ('history-teacher','approved','admin',CURRENT_TIMESTAMP);
+ INSERT INTO disciplines(id,slug,name_ar,name_en) VALUES ('history-d','history-d','اختبار','Synthetic');
+ INSERT INTO academies(id,owner_id,slug,name,status) VALUES ('history-a','history-teacher','history-a','Synthetic','active');
+ INSERT INTO courses(id,academy_id,discipline_id,slug,title,status,reviewed_by,reviewed_at) VALUES ('history-c','history-a','history-d','history-c','Synthetic','published','admin',CURRENT_TIMESTAMP);
+ INSERT INTO enrollment_grants(id,user_id,course_id,source,source_ref,starts_at) VALUES ('history-g','student','history-c','manual','history-g',unixepoch()-1);`);
+ const t='b'.repeat(43),o='c'.repeat(43);
+ for(const [u,k] of [['student',t],['other',o]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(k),u,now-1,now+3600]);
+ Object.assign(f.env,{RATINGS_ENABLED:'true',RATINGS_RATE_LIMIT:{limit:async()=>({success:true})}});
+ const p={id:'student',roles:['student'],status:'active'},other={...p,id:'other'};
+ const call=(path,who=p,key=t,b)=>marketplaceRatings(new Request(origin+'/api/marketplace/ratings/'+path,{method:b===undefined?'GET':'POST',headers:{Origin:origin,Cookie:'__Host-pharmosia_session='+key,'Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)}),f.env,who);
+ let r=await call('submit',p,t,{course_id:'history-c',stars:5});assert.equal(r.status,201);const rating=await r.json();
+ f.run('query',"UPDATE courses SET status='archived' WHERE id='history-c'");
+ f.run('query',"UPDATE enrollment_grants SET revoked_at=unixepoch() WHERE id='history-g'");
+ assert.equal((await call('summary?course=history-c')).status,404);
+ r=await call('history');let data=await r.json();assert.equal(data.items.length,1);assert.equal(data.items[0].id,rating.id);assert.ok(!JSON.stringify(data).includes('session_hash'));
+ assert.deepEqual((await (await call('history',other,o)).json()).items,[]);
+ assert.equal((await call('history',p,o)).status,401);assert.equal((await call('history?page=0&page=1')).status,400);
+ assert.equal((await call('withdraw',p,t,{rating_id:rating.id,confirm:true})).status,201);
+ assert.equal((await (await call('history')).json()).items[0].status,'withdrawn');
+ }finally{f.close()}});
