@@ -2,10 +2,12 @@ import hashlib
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
-from scan import CLAM, PROBE, DECODE, LIMIT, VERSION, Rejected, scan_bytes, run_tool
+from scan import CLAM, PROBE, DECODE, LIMIT, VERSION, LOG_LIMIT, SCRATCH_FILE_LIMIT, Rejected, scan_bytes, run_tool
 
 PROFILE = {"format": {"duration": "1.0", "format_name": "mov,mp4,m4a,3gp,3g2,mj2"},
            "streams": [{"codec_type": "video", "codec_name": "h264", "pix_fmt": "yuv420p",
@@ -59,6 +61,25 @@ class ScanContract(unittest.TestCase):
         self.failure = "av_missing"
         with self.assertRaises(OSError):
             scan_bytes(self.data, self.digest, self.runner)
+
+    def test_subprocess_capture_and_independent_scratch_limit(self):
+        with tempfile.TemporaryDirectory() as d, patch("scan.CLAM", sys.executable):
+            r = run_tool([sys.executable, "-c",
+                          "import resource,sys; print(resource.getrlimit(resource.RLIMIT_FSIZE)[0]); print('err',file=sys.stderr)"], 5, d)
+            self.assertEqual(r.returncode, 0)
+            self.assertEqual(int(r.stdout), SCRATCH_FILE_LIMIT)
+            self.assertEqual(r.stderr, b"err\n")
+
+    def test_subprocess_output_limit_each_pipe(self):
+        with tempfile.TemporaryDirectory() as d, patch("scan.CLAM", sys.executable):
+            for fd in (1, 2):
+                with self.subTest(fd=fd), self.assertRaisesRegex(Rejected, "tool_output_limit"):
+                    run_tool([sys.executable, "-c", f"import os; os.write({fd}, b'x'*{LOG_LIMIT});"], 5, d)
+
+    def test_subprocess_timeout(self):
+        with tempfile.TemporaryDirectory() as d, patch("scan.CLAM", sys.executable):
+            with self.assertRaisesRegex(Rejected, "tool_timeout"):
+                run_tool([sys.executable, "-c", "import time; time.sleep(10)"], 0.2, d)
 
     @unittest.skipUnless(Path(PROBE).is_file() and Path(DECODE).is_file(), "FFmpeg executables unavailable")
     def test_real_ffmpeg_with_mock_antivirus_only(self):
