@@ -65,7 +65,9 @@
     "Exact recipient session verified in live D1; full Worker Studio lifecycle synthetic regression passed",
     "Actual account-bound instructor code redemption and exact 365-day active license verified, including correct audit record",
     "Studio and Learn stability improvements deployed; full Worker renewal/revocation lifecycle regression passed",
-    "Prepared and tested source-only private Stream read foundation; explicitly unrouted and unprovisioned"
+    "Prepared and tested source-only private Stream read foundation; explicitly unrouted and unprovisioned",
+    "Verified actual licensed instructor ownership of two draft academies and one draft course in Preview D1",
+    "Stream source-only MP4 preflight, immutable release and checksum guards, native player controller tested"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -78,14 +80,14 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46354214913,
+    "run_id": 46355245107,
     "status": "success",
-    "passed": 43,
+    "passed": 45,
     "failed": 0,
     "skipped": 0,
     "cancelled": 0,
-    "job_id": 141634413961,
-    "test_commit": "07a07828d6b0675082a6730e2bb0a39a80f1fc32",
+    "job_id": 141637712687,
+    "test_commit": "9a6d96e2cd36b27efc4216e407d5b8882c3c432a",
     "includes_unrouted_stream_candidate": true
   },
   "live_smoke": {
@@ -152,14 +154,15 @@
     "active_users": 3,
     "active_sessions": 1,
     "instructor_profiles": 1,
-    "academies": 0,
-    "courses": 0,
+    "academies": 2,
+    "courses": 1,
     "enrollment_grants": 0,
     "registration_audits": 3,
     "control_decisions": 1,
     "sections": 0,
     "lessons": 0,
-    "active_instructor_licenses": 1
+    "active_instructor_licenses": 1,
+    "assets": 0
   },
   "security_blockers": [
     "Independent MFA/recovery review, broader concurrency/load and Worker/browser HTTP acceptance; basic actual D1 SQL contention passed",
@@ -180,7 +183,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Actual licensed instructor creates draft academy/course/section/lesson; confirm D1 and review/renewal/revocation. Complete independent Control acceptance before Stream integration; Stream read candidate tested source-only. Upload/quarantine, rights approval, immutable storage, player and real R2/cost validation pending.",
+  "next_task": "Add section and video lesson metadata to existing draft; actual rights declaration/review and renewal/revocation acceptance. Independent security review and native asset tests pending. Stream candidate remains unrouted until trusted scanner/upload, authenticated release API/UI, actual R2 and cost gates complete.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -378,7 +381,17 @@
     "actual_redemption_verified": true,
     "redemption_audit_verified": true,
     "license_recipient_verified": true,
-    "license_duration_seconds": 31536000
+    "license_duration_seconds": 31536000,
+    "actual_content_creation_verified": true,
+    "actual_content": {
+      "academies": 2,
+      "courses": 1,
+      "course_status": "draft",
+      "licensed_owner_verified": true,
+      "sections": 0,
+      "lessons": 0,
+      "price_iqd": 50
+    }
   },
   "control_ui_repair_candidate": {
     "status": "ci_passed_preview_deployed_actual_approval_issuance_observed",
@@ -435,7 +448,7 @@
     "actual_wrong_account_confirmed": true
   },
   "acceptance_recheck": {
-    "status": "actual_redemption_verified_content_creation_pending",
+    "status": "actual_draft_creation_verified_sections_lessons_pending",
     "active_session_roles_at_inspection": [
       "instructor"
     ],
@@ -446,7 +459,7 @@
     "deployment_changed": false,
     "active_session_matches_code_recipient": true,
     "studio_full_worker_lifecycle_synthetic": "passed",
-    "actual_content_creation": false
+    "actual_content_creation": true
   },
   "studio_stability_candidate": {
     "status": "ci_passed_preview_deployed_real_content_retest_pending",
@@ -463,7 +476,7 @@
     "browser_test": "VM mock DOM and synthetic Worker/SQLite, not real browser"
   },
   "stream_foundation_candidate": {
-    "status": "source_only_ci_passed_not_deployed",
+    "status": "extended_integrity_candidate_tested_not_deployed",
     "routed": false,
     "deployed": false,
     "r2_provisioned": false,
@@ -488,7 +501,7 @@
     "test_environment": "synthetic SQLite and mock R2, not real R2/browser"
   },
   "stream_integrity_candidate": {
-    "status": "source_only_ci_pending",
+    "status": "source_only_ci_passed_not_deployed",
     "routed": false,
     "deployed": false,
     "migration_applied": false,
@@ -504,6 +517,8 @@
       "real R2 and browser untested",
       "no DRM",
       "no billing activation"
-    ]
+    ],
+    "commit": "9a6d96e2cd36b27efc4216e407d5b8882c3c432a",
+    "test_environment": "synthetic SQLite, mock R2, generated MP4 top-level box layout, mock video element"
   }
 }
