@@ -201,12 +201,26 @@ async function run() {
       const cached = await page.evaluate(async () => (await (await caches.open('pharmosia-public-prism-v2-1')).keys()).map(item => new URL(item.url).pathname));
       assert.ok(cached.includes('/'));
       assert.ok(!cached.some(route => /^\/(?:api|account|learn|studio|control|support)(?:\/|$)/.test(route) || route === '/app/'));
+      // Some Chromium releases emulate offline at the document target only.
+      // Stop the loopback fixture from serving both document and worker requests.
+      const fixture = new URL(url).hostname === '127.0.0.1';
+      async function setFixtureNetwork(state) {
+        if (!fixture) return;
+        const endpoint = new URL('/__prism_test_network', url);
+        endpoint.searchParams.set('state', state);
+        assert.equal((await page.request.post(endpoint.href)).status(), 204);
+      }
+      await setFixtureNetwork('offline');
       await context.setOffline(true);
-      await page.goto(url+'/app/?view=signup');
-      assert.equal(await page.getByRole('heading',{name:'You’re offline'}).isVisible(),true);
-      await page.goto(url+'/');
-      assert.equal(await page.locator('#hero-title').isVisible(),true);
-      await context.setOffline(false);
+      try {
+        await page.goto(url+'/app/?view=signup');
+        await page.getByRole('heading',{name:'You’re offline'}).waitFor({timeout:5000});
+        await page.goto(url+'/');
+        await page.locator('#hero-title').waitFor({timeout:5000});
+      } finally {
+        await context.setOffline(false);
+        await setFixtureNetwork('online');
+      }
     });
     await context.close();
   } finally {

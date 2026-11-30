@@ -24,3 +24,5 @@ Candidate tested through the existing Worker fallback at a local HTTP loopback U
 The SEO audit failed crawlability because the review candidate declares noindex. Production SEO, multilingual indexing and sharing have not been verified. Measurements came from a local lab run, with simulated throttling. Field INP is unmeasured and is distinct from lab TBT.
 
 Initial validation detected a language button accessible-name mismatch, an unwanted scroll restoration after the modal closed, and a desktop CLS above 0.1. Updated the label, modal history/focus flow and initial language rendering. The table reflects reruns after those corrections.
+
+The first GitHub browser run passed 44 layouts, nine axe checks and four functional suites. Its offline test observed that Chromium 141 can leave the service worker's network target online when Playwright changes the document network state. The fixture now drops loopback document and worker requests at the server during this test. The production service worker is identical to the locally validated implementation.
