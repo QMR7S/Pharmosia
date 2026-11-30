@@ -333,15 +333,20 @@ hero=f'''
       <div class="device-stage">
         <div class="device-orbit" aria-hidden="true"></div>
         <div class="device-main glass">
-          <div class="mock-top">{icon}<b>Pharmosia</b></div>
+          <div class="mock-top">{icon}<b>Pharmosia</b><span class="mock-prism" aria-hidden="true">PRISM</span></div>
           <div class="hero-screen">{svg("graduate")}{t("strong","مساحتي الدراسية","My learning space")}</div>
-          {feature_rows([("المقررات","Courses"),("الملفات","Resources")],("book","file"),"hero-screen-tools")}
+          {feature_rows([("المقررات","Courses"),("الملفات","Resources"),("المحاضرات","Lectures"),("التقدم","Progress")],("book","file","play","chart"),"hero-screen-tools")}
         </div>
         <div class="device-mini glass">{t("span","المحاضرة","Lecture","class=mini-label")}<div class="mini-screen" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 2.5 13 8l-9 5.5Z" fill="currentColor" stroke="none"/></svg></div>{t("strong","ملفات الدرس","Lesson resources")}</div>
       </div>
       {t("figcaption","تصور توضيحي لواجهة التعلّم","Illustration of the learning interface")}
     </figure>
-  </section>'''
+  </section>
+  <ul class="wrap hero-highlights glass" aria-label="Pharmosia">
+    <li>{link('#ecosystem','تخصصات جامعية','University disciplines','text-link','graduate')}</li>
+    <li>{link('#explore','محاضرات وملفات','Lectures and resources','text-link','file')}</li>
+    <li>{link('#trust','وصول حسب الحساب','Account-based access','text-link','shield')}</li>
+  </ul>'''
 tabs=''.join(button(ar,en,f'id="preview-{i}" role="tab" aria-controls="panel-{i}" aria-selected="{str(n==0).lower()}" tabindex="{0 if n==0 else -1}"',topic_icons[i]) for n,(i,ar,en,*_) in enumerate(topics))
 panels=''.join(f'<div class="preview-panel" id="panel-{i}" role="tabpanel" tabindex="0" aria-labelledby="preview-{i}"'+(' hidden' if n else '')+'><div class="preview-copy">'+t('h3',a,e)+t('p',p,q)+'</div>'+preview_canvas(i,(a,e),rows)+'</div>' for n,(i,ar,en,a,e,p,q,rows) in enumerate(topics))
 show=f'''
