@@ -24,7 +24,7 @@ export async function multipartOwner(req,env,p){
  if(!m)return json({error:'mfa_required'},403);
  if(op==='list'){
   const raw=url.searchParams.get('page')??'0',page=Number(raw);if(!/^(0|[1-9][0-9]{0,2})$/.test(raw)||page>100||url.searchParams.getAll('page').length>1)return json({error:'invalid_page'},400);
-  const rows=await q(db,'SELECT reservation_id,lesson_id,bytes,expires_at,expected_parts,received_parts,status FROM multipart_journal_status WHERE owner_id<>? ORDER BY expires_at DESC,reservation_id LIMIT 31 OFFSET ?',p.id,page*30).all();
+  const rows=await q(db,`SELECT reservation_id,lesson_id,bytes,expires_at,expected_parts,received_parts,status FROM ${env.MULTIPART_SCAN_ENABLED==='true'?'multipart_scan_journal_status':'multipart_journal_status'} WHERE owner_id<>? ORDER BY expires_at DESC,reservation_id LIMIT 31 OFFSET ?`,p.id,page*30).all();
   return json({items:rows.results.slice(0,30),has_more:rows.results.length>30});
  }
  const b=await body(req);
