@@ -1,17 +1,17 @@
 {
   "project": "Pharmosia",
-  "verified_at": "2026-11-29",
-  "deployed_preview_version": "0.6.11-account-context",
+  "verified_at": "2026-11-30",
+  "deployed_preview_version": "0.6.12-studio-stability",
   "development_target": "0.6",
-  "latest_verified_application_commit": "399e362e498a12f5fd5f3fca5750902f1890a420",
+  "latest_verified_application_commit": "376425c476c70d23d72a01deb0ab3c8b29dbcd5d",
   "branch": "work/auth-v03",
   "pull_request": {
     "number": 1,
     "draft": true,
     "merged": false
   },
-  "preview_version_id": "0d1ac6d4-7e77-4d43-8db3-b6e570d15e3b",
-  "preview_deployment_id": "e27549d8-68da-44ef-83e4-18aba2ec3c7d",
+  "preview_version_id": "164c1f2e-be24-484f-b509-25ca286d76e9",
+  "preview_deployment_id": "2c60a96f-84ca-4c1a-8801-889cb8099107",
   "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
   "migrations": {
     "preview": "0001–0004 reconciled; 0005–0016 applied",
@@ -63,7 +63,8 @@
     "Recipient-specific pending instructor code metadata and approved instructor active-status eligibility, verified CI and deployed Preview",
     "Diagnosed actual wrong-account screenshot against D1 and deployed clear role/switch guidance, administrative-only Studio UI guard",
     "Exact recipient session verified in live D1; full Worker Studio lifecycle synthetic regression passed",
-    "Actual account-bound instructor code redemption and exact 365-day active license verified, including correct audit record"
+    "Actual account-bound instructor code redemption and exact 365-day active license verified, including correct audit record",
+    "Studio and Learn stability improvements deployed; full Worker renewal/revocation lifecycle regression passed"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -76,17 +77,15 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46325362267,
+    "run_id": 46353683752,
     "status": "success",
-    "passed": 40,
+    "passed": 41,
     "failed": 0,
     "skipped": 0,
-    "job_id": 141542779430,
-    "test_commit": "cd98bf39876dd1818f1a3b6495b2980465201e9a",
-    "application_unchanged": true
+    "job_id": 141632722522
   },
   "live_smoke": {
-    "version": "0.6.11-account-context",
+    "version": "0.6.12-studio-stability",
     "pages": "Studio shell reachable",
     "control_staff": 403,
     "staff_status": 401,
@@ -101,7 +100,7 @@
     "course_review_anonymous": 401,
     "codes_status_anonymous": 401,
     "control_codes_anonymous": 401,
-    "health": "configured; exact 0.6.11 returned",
+    "health": "configured; exact 0.6.12 returned",
     "codes_js_http": 200,
     "studio_overview_anonymous": 401,
     "source_limitation": "date-only acquisition; not browser trace",
@@ -177,7 +176,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Licensed instructor creates labeled test draft academy/course/section/lesson in Studio, price 0, no upload or public publication; verify D1 ownership and draft isolation before review. Actual renewal/revocation, revision workflow, independent security review, cloud contention, native assets pending.",
+  "next_task": "Actual licensed instructor draft creation, review and controlled renewal/revocation; independent review, cloud contention and native assets pending. Stream code-only preparation permitted; no live activation until acceptance.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -369,7 +368,7 @@
     "emails_persisted": false,
     "actual_browser_trace": false,
     "db_read_only": true,
-    "last_recheck": "2026-11-29 UTC, actual redemption and active license verified",
+    "last_recheck": "2026-11-30 UTC, active license confirmed after v0.6.12 deploy",
     "wrong_account_rejection_confirmed": true,
     "correct_recipient_session_verified": true,
     "actual_redemption_verified": true,
@@ -446,7 +445,7 @@
     "actual_content_creation": false
   },
   "studio_stability_candidate": {
-    "status": "ci_pending_not_deployed",
+    "status": "ci_passed_preview_deployed_real_content_retest_pending",
     "version": "0.6.12",
     "features": [
       "distinguish committed write from refresh failure",
@@ -456,6 +455,7 @@
       "Learn stale list cleanup and back-forward cache revalidation",
       "full Worker renewal and revocation lifecycle regression"
     ],
-    "schema_changes": false
+    "schema_changes": false,
+    "browser_test": "VM mock DOM and synthetic Worker/SQLite, not real browser"
   }
 }
