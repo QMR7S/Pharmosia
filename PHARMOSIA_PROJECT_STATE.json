@@ -93,7 +93,11 @@
     "Internal multipart uncertainty status and expired claim denial added; latest CI pending at checkpoint",
     "Multipart expiry/uncertainty regression passed",
     "Unrouted authenticated R2 multipart adapter with atomic journal intents, actual part byte/hash verification, private upload identifiers, immutable completion receipt; fake storage failure/replay acceptance passed",
-    "Account-bound reservation list added to recover lost response reference without repeating external mutations; CI pending at checkpoint"
+    "Account-bound reservation list added to recover lost response reference without repeating external mutations; CI pending at checkpoint",
+    "Account-bound reservation list CI passed",
+    "Owner MFA non-destructive multipart freeze, recovery of uncertain completion metadata and immutable owner audit passed with mock R2",
+    "Owner-queued durable whole-object integrity job and single-claim streaming consumer passed with synthetic verifier binding; no publication or assets created",
+    "Persist integrity request reason and frozen queued job regression; stabilize fixed-window MFA test clock; latest CI pending"
   ],
   "pending": [
     "Independent review and authenticated regression of latest Control",
@@ -106,14 +110,14 @@
     "Launch"
   ],
   "ci": {
-    "run_id": 46374705595,
+    "run_id": 46379371330,
     "status": "success",
     "passed": 65,
     "failed": 0,
     "skipped": 0,
     "cancelled": 0,
-    "job_id": 141699405019,
-    "test_commit": "c340bd9f0c6a0795c6f37c4d2c11f342362d1631",
+    "job_id": 141714504480,
+    "test_commit": "b85be5d233319afb56ccf958bb7bea0b56552a1b",
     "includes_unrouted_candidates": false,
     "nested_python_passed": 3,
     "nested_python_skipped": 1,
@@ -214,7 +218,7 @@
     "Billing Read scope absent; total bill not verified",
     "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
   ],
-  "next_task": "Verify reservation list CI; implement owner MFA reconciliation/abort policy, trusted whole-object verification and async scanner transport; actual instructor metadata submission and owner MFA review with truthful rights declaration; independently review security; real R2 pilot after budget approval; native assets, catalogue cards and final design. Bot/Connect frozen, Pay deferred.",
+  "next_task": "Verify latest reason/freeze and MFA test CI. Implement private verifier service and authenticated scheduler, async antivirus/codec scanner for large objects, watchdog and safe abort/reconciliation; actual instructor metadata submission and owner MFA review with truthful rights declaration; independently review security; real R2 pilot after budget approval; native assets, catalogue cards and final design. Bot/Connect frozen, Pay deferred.",
   "owner_activation": {
     "designation": "explicitly approved",
     "candidate": "supportpharmosia@gmail.com",
@@ -808,7 +812,7 @@
     "response_max_bytes": 4096
   },
   "stream_multipart_candidate": {
-    "status": "source_only_adapter_ci_passed_not_deployed",
+    "status": "source_only_owner_recovery_and_integrity_consumer_ci_passed_not_deployed",
     "commit": "79b066175ce99d8e46ee5ecafaab45dd5574dd40",
     "run_id": 46364996641,
     "part_bytes": 8388608,
@@ -860,7 +864,36 @@
     "reservation_list": {
       "commit": "239e248791ee620a0e0963353b9530403241d400",
       "run_id": 46374813915,
-      "status": "source_only_ci_pending"
+      "status": "source_only_ci_passed"
+    },
+    "owner_recovery": {
+      "commit": "e91ca4259ec69b27dd78e379e696853ce395ab91",
+      "run_id": 46379142004,
+      "status": "source_only_mock_ci_passed",
+      "mfa": true,
+      "freeze": true,
+      "completion_head_recovery": true,
+      "non_destructive": true,
+      "provider_abort": false,
+      "unfreeze": false,
+      "quota_reclaim": false
+    },
+    "integrity_consumer": {
+      "commit": "b85be5d233319afb56ccf958bb7bea0b56552a1b",
+      "run_id": 46379371330,
+      "status": "source_only_mock_ci_passed",
+      "owner_queue": true,
+      "single_claim": true,
+      "conditional_etag": true,
+      "streamed_body": true,
+      "deadline_ms": 180000,
+      "service_binding_live": false,
+      "scheduler_live": false,
+      "automatic_retry": false,
+      "malware_scan": false,
+      "asset_creation": false,
+      "latest_reason_freeze_commit": "5545d5e92cdecac23a71c82d0101307d0b4155fc",
+      "latest_reason_freeze_run": 46379502177
     }
   },
   "latest_live_recheck": {
@@ -868,5 +901,12 @@
     "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
     "unchanged": true,
     "checked_at": "2026-11-30"
+  },
+  "mfa_test_clock": {
+    "commit": "a6ecd8a54e1bd935f85937e40fbf560ab6314cfd",
+    "run_id": 46379588199,
+    "status": "ci_pending",
+    "observed_failure_run": 46379319971,
+    "reason": "fixed-window test crossed 300-second boundary; test-only fixed Date.now and persisted counter assertion; runtime unchanged"
   }
 }
