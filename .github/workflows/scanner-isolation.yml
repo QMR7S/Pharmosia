@@ -122,3 +122,37 @@ jobs:
                   assert r.returncode==1 and json.loads(r.stdout)=={"error":"scan_not_verified"}
               print("Large-file real isolated AV and full decode acceptance passed at "+str(len(data))+" bytes.")
           PY
+      - name: Maximum-size scanner boundary acceptance (synthetic padded media)
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, struct, subprocess, tempfile
+          from pathlib import Path
+          maximum = 512 * 1024 * 1024
+          sigs = str(Path(os.environ["RUNNER_TEMP"]) / "scanner-signatures")
+          docker = ["docker","run","--rm","-i","--network","none","--read-only",
+                    "--cap-drop","ALL","--security-opt","no-new-privileges","--pids-limit","64",
+                    "--memory","3g","--cpus","2","--tmpfs","/tmp:rw,noexec,nosuid,nodev,size=1536m,mode=1777",
+                    "--mount","type=bind,src="+sigs+",dst=/var/lib/clamav,readonly",
+                    "--entrypoint","/usr/bin/python3","pharmosia-scanner:ci","/opt/pharmosia/scan_large.py"]
+          with tempfile.TemporaryDirectory() as d:
+              p=Path(d)/"boundary.mp4"
+              subprocess.run(["/usr/bin/ffmpeg","-v","error","-nostdin","-f","lavfi","-i","color=c=black:s=160x120:r=25",
+                              "-f","lavfi","-i","sine=frequency=440:sample_rate=44100","-t","1","-c:v","libx264",
+                              "-pix_fmt","yuv420p","-c:a","aac","-movflags","+faststart","-threads","1",str(p)],check=True,timeout=30)
+              pad=maximum-p.stat().st_size
+              assert 8 <= pad < 2**32
+              with p.open("ab") as target:
+                  target.write(struct.pack(">I4s",pad,b"free"))
+                  target.truncate(maximum)
+              assert p.stat().st_size == maximum
+              with p.open("rb") as source:
+                  digest=hashlib.file_digest(source,"sha256").hexdigest()
+              # Stream the file to Docker; never allocate a 512 MiB input buffer.
+              with p.open("rb") as source:
+                  r=subprocess.run(docker+[str(maximum),digest],stdin=source,capture_output=True,timeout=240)
+              assert r.returncode==0,("maximum-size scan failed",r.returncode,r.stdout[:200],r.stderr[:200])
+              assert json.loads(r.stdout)=={"bytes":maximum,"sha256":digest,"scanner_version":"pharmosia-large-scanner-v1","malware_clean":True,"codec_profile":"h264-aac","container_valid":True}
+              r=subprocess.run(docker+[str(maximum+1),digest],input=b"",capture_output=True,timeout=30)
+              assert r.returncode==1 and json.loads(r.stdout)=={"error":"scan_not_verified"}
+              print("Maximum byte boundary passed; this padded short clip is not a full-duration or throughput benchmark.")
+          PY
