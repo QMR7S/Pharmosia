@@ -540,5 +540,37 @@
       "no scanner or promotion",
       "no real storage or billing"
     ]
+  },
+  "connect_candidate": {
+    "status": "source_only_ci_pending",
+    "telegram_initdata_verifier": true,
+    "linked_accounts": false,
+    "bot_created": false,
+    "notifications_sent": false,
+    "remaining": [
+      "one-time replay-proof account-link challenge",
+      "unlink/revoke",
+      "consent and message delivery",
+      "real Telegram test"
+    ]
+  },
+  "marketplace_ratings_candidate": {
+    "status": "source_only_ci_pending",
+    "schema_applied": false,
+    "routed": false,
+    "features": [
+      "verified enrollment",
+      "no self-rating",
+      "one numeric rating per course",
+      "owner MFA moderation/withdrawal",
+      "aggregate only for visible courses"
+    ],
+    "remaining": [
+      "HTTP API",
+      "student edit/delete policy",
+      "moderation UI",
+      "public listing integration",
+      "real acceptance"
+    ]
   }
 }

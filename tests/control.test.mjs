@@ -542,7 +542,13 @@ test('Unrouted Stream candidate: private R2 read, range, entitlement, isolation 
  assert.equal((await call()).status,404);assert.equal(heads,0);
  const approve=(id,asset,actor='reviewer')=>f.run('query','INSERT INTO stream_release_approvals(id,asset_id,submission_id,actor_id,session_hash,mfa_id,reason,rights_confirmed) VALUES (?,?,?,?,?,?,?,1)',[id,asset,'qa-review',actor,rh,'stream-mfa','Synthetic rights review']);
  assert.throws(()=>approve('bad','qa-v','admin'),/stream_release_denied/);
- approve('qa-ap','qa-v');approve('qa-ap2','qa-vp');
+ Object.assign(f.env,{STREAM_CONTROL_ENABLED:'true',ADMIN_MFA_ENABLED:'true'});
+ const rp={id:'reviewer',status:'active',roles:['owner']};
+ const controlCall=(suffix,b)=>streamControl(new Request(origin+'/api/control/stream/'+suffix,{method:'POST',headers:{Origin:origin,Cookie:'__Host-pharmosia_session='+rt,'Content-Type':'application/json'},body:JSON.stringify(b)}),f.env,rp);
+ const approveBody=asset=>({asset_id:asset,submission_id:'qa-review',reason:'Synthetic rights review',rights_confirmed:true});
+ const ap=await controlCall('approve',approveBody('qa-v'));assert.equal(ap.status,201);
+ const ap2=await controlCall('approve',approveBody('qa-vp'));assert.equal(ap2.status,201);const ap2Id=(await ap2.json()).reference;
+ assert.equal((await controlCall('approve',approveBody('qa-v'))).status,409);
  assert.throws(()=>f.run('query',"UPDATE stream_asset_verifications SET bytes=11 WHERE asset_id='qa-v'"),/stream_audit_immutable/);
  let r=await call('qa-l',tt,p('student'),{Range:'bytes=2-5'});assert.equal(r.status,206);assert.equal(r.headers.get('Content-Range'),'bytes 2-5/10');assert.equal(r.headers.get('Content-Length'),'4');assert.match(r.headers.get('Cache-Control'),/no-store/);assert.equal(r.headers.get('Cross-Origin-Resource-Policy'),'same-origin');assert.equal(await r.text(),'2345');assert.ok(!JSON.stringify([...r.headers]).includes('video/qa/'));
  r=await call('qa-l',tt,p('student'),{},'HEAD');assert.equal(r.status,200);assert.equal(r.headers.get('Content-Length'),'10');assert.equal(await r.text(),'');
@@ -551,7 +557,8 @@ test('Unrouted Stream candidate: private R2 read, range, entitlement, isolation 
  r=await call('qa-p',st,p('other'));assert.equal(r.status,200);assert.equal(await r.text(),'0123456789');
  metadataType='text/html';assert.equal((await call()).status,404);metadataType='video/mp4';checksumMismatch=true;assert.equal((await call()).status,404);checksumMismatch=false;changeOnGet=true;assert.equal((await call()).status,503);changeOnGet=false;
  rate=false;assert.equal((await call()).status,429);rate=true;
- f.run('query','INSERT INTO stream_release_revocations(id,approval_id,actor_id,session_hash,mfa_id,reason) VALUES (?,?,?,?,?,?)',['qa-revoke','qa-ap2','reviewer',rh,'stream-mfa','Synthetic withdrawal']);
+ assert.equal((await controlCall('revoke',{approval_id:ap2Id,reason:'Synthetic withdrawal'})).status,201);
+ assert.equal((await controlCall('revoke',{approval_id:ap2Id,reason:'Synthetic withdrawal'})).status,409);
  const withdrawn=heads;assert.equal((await call('qa-p',st,p('other'))).status,404);assert.equal(heads,withdrawn);
  assert.equal(f.run('query',"SELECT count(*) n FROM audit_events WHERE action IN ('stream_release_approved','stream_release_revoked')").results[0].n,3);
  f.run('query',"UPDATE enrollment_grants SET revoked_at=unixepoch() WHERE id='qa-g'");const before=heads;assert.equal((await call()).status,404);assert.equal(heads,before);
@@ -620,4 +627,37 @@ test('Unrouted Stream release API requires owner session, current MFA, origin an
  assert.equal((await call()).status,409);
  f.run('query',"UPDATE admin_mfa_sessions SET revoked_at=unixepoch() WHERE id='release-mfa'");assert.equal((await call()).status,403);
  assert.equal(f.run('query','SELECT count(*) n FROM stream_release_approvals').results[0].n,0);
+ }finally{f.close()}});
+
+import {verifyMiniAppInitData} from '../src/connect-telegram.mjs';
+import {createHmac} from 'node:crypto';
+test('Connect Mini App verifier accepts valid signed data only; rejects tampering, duplicate keys and stale proof',async()=>{
+ const secret='123456:synthetic_token_only_for_tests_123456789';
+ function signed(fields){const check=Object.entries(fields).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([k,v])=>k+'='+v).join('\n');const key=createHmac('sha256','WebAppData').update(secret).digest();return new URLSearchParams({...fields,hash:createHmac('sha256',key).update(check).digest('hex')}).toString();}
+ const fields={auth_date:String(now),user:JSON.stringify({id:123456789012,first_name:'Synthetic',allows_write_to_pm:true}),query_id:'test',start_param:'synthetic_challenge',signature:'synthetic-third-party-signature'};
+ const raw=signed(fields);const p=await verifyMiniAppInitData(raw,secret,{now});assert.equal(p.telegramUserId,'123456789012');assert.equal(p.startParam,'synthetic_challenge');assert.equal(p.allowsMessages,true);assert.match(p.replayKey,/^[a-f0-9]{64}$/);assert.ok(!JSON.stringify(p).includes('first_name'));assert.equal((await verifyMiniAppInitData(raw,secret,{now})).replayKey,p.replayKey);
+ for(const bad of [raw+'&auth_date='+now,raw.replace('synthetic_challenge','modified'),raw+'&bad=%GG',signed({...fields,auth_date:String(now-301)}),signed({...fields,auth_date:String(now+1)}),signed({...fields,user:'{"id":9007199254740992}'}),signed({...fields,user:'{"id":1,"is_bot":true}'})])assert.equal(await verifyMiniAppInitData(bad,secret,{now}),null);
+ assert.equal(await verifyMiniAppInitData(raw,'123456:another_synthetic_token_for_testing',{now}),null);
+});
+test('Marketplace rating pilot: verified enrollment, one rating, owner moderation, withdrawal and catalogue isolation',async()=>{const f=await fixture();try{
+ f.run('script',readFileSync(new URL('../database/candidates/marketplace-ratings.sql',import.meta.url),'utf8'));
+ f.run('script',`INSERT INTO users(id,display_name,status) VALUES ('teacher','Synthetic teacher','active');
+ INSERT INTO user_roles(user_id,role_code) VALUES ('teacher','instructor'),('teacher','student'),('admin','owner');
+ INSERT INTO instructor_profiles(user_id,verification_status,reviewed_by,reviewed_at) VALUES ('teacher','approved','admin',CURRENT_TIMESTAMP);
+ INSERT INTO disciplines(id,slug,name_ar,name_en) VALUES ('rating-d','rating-d','اختبار','Synthetic');
+ INSERT INTO academies(id,owner_id,slug,name,status) VALUES ('rating-a','teacher','rating-a','Synthetic','active');
+ INSERT INTO courses(id,academy_id,discipline_id,slug,title,status,reviewed_by,reviewed_at) VALUES ('rating-c','rating-a','rating-d','rating-c','Synthetic','published','admin',CURRENT_TIMESTAMP);
+ INSERT INTO enrollment_grants(id,user_id,course_id,source,source_ref,starts_at) VALUES ('rating-g','student','rating-c','manual','rating-g',unixepoch()-1),('rating-self','teacher','rating-c','manual','rating-self',unixepoch()-1);`);
+ const tt='b'.repeat(43),ot='c'.repeat(43),it='d'.repeat(43),th=await hash(tt),oh=await hash(ot),ih=await hash(it),ah=await hash(token);
+ for(const [u,h] of [['student',th],['other',oh],['teacher',ih]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[h,u,now-1,now+3600]);
+ const rate=(id,u,h,stars=5)=>f.run('query','INSERT INTO marketplace_ratings(id,user_id,course_id,session_hash,stars) VALUES (?,?,?,?,?)',[id,u,'rating-c',h,stars]);
+ assert.throws(()=>rate('bad','other',oh),/rating_denied/);assert.throws(()=>rate('self','teacher',ih),/rating_denied/);assert.throws(()=>rate('wrong','student',oh),/rating_denied/);assert.throws(()=>rate('stars','student',th,6),/CHECK constraint/);
+ rate('rating','student',th,4);assert.throws(()=>rate('duplicate','student',th),/UNIQUE constraint/);
+ assert.equal(f.run('query','SELECT count(*) n FROM marketplace_rating_summary').results[0].n,0);
+ const decide=()=>f.run('query','INSERT INTO marketplace_rating_decisions(id,rating_id,actor_id,session_hash,mfa_id,decision,reason) VALUES (?,?,?,?,?,?,?)',['rating-decision','rating','admin',ah,'rating-mfa','approve','Synthetic moderation']);
+ assert.throws(decide,/rating_denied/);f.run('query','INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES (?,?,?,?)',['rating-mfa',ah,now,now+300]);decide();
+ assert.deepEqual(f.run('query','SELECT * FROM marketplace_rating_summary').results,[{course_id:'rating-c',rating_count:1,average_stars:4}]);
+ f.run('query',"UPDATE academies SET status='suspended' WHERE id='rating-a'");assert.equal(f.run('query','SELECT count(*) n FROM marketplace_rating_summary').results[0].n,0);f.run('query',"UPDATE academies SET status='active' WHERE id='rating-a'");
+ f.run('query','INSERT INTO marketplace_rating_withdrawals(id,rating_id,actor_id,session_hash,mfa_id,reason) VALUES (?,?,?,?,?,?)',['rating-withdrawal','rating','admin',ah,'rating-mfa','Synthetic withdrawal']);
+ assert.equal(f.run('query','SELECT count(*) n FROM marketplace_rating_summary').results[0].n,0);assert.throws(()=>f.run('query',"UPDATE marketplace_ratings SET stars=5 WHERE id='rating'"),/rating_audit_immutable/);
  }finally{f.close()}});
