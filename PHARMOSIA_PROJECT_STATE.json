@@ -651,5 +651,23 @@
       "legacy records preserved without invented references"
     ],
     "rollback": "old Worker course review decisions fail closed after migration; forward fix required"
+  },
+  "stream_reconciliation_candidate": {
+    "status": "source_only_ci_pending",
+    "routed": false,
+    "applied": false,
+    "features": [
+      "own upload status without private key or hash",
+      "owner MFA exact-object reconciliation",
+      "immutable recovery audit",
+      "missing or mismatched object denied",
+      "no retry, overwrite or delete",
+      "recovered object still needs scanner and release"
+    ],
+    "limitations": [
+      "missing object resolution and deletion still require separate operator workflow",
+      "real R2 tests pending",
+      "publication HEAD pilot 20 lessons per request"
+    ]
   }
 }

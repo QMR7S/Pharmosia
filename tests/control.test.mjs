@@ -743,6 +743,7 @@ test('Unrouted Marketplace API: student submission, private status, MFA moderati
  }finally{f.close()}});
 
 import {streamPromotion} from '../src/stream-promotion.mjs';
+import {streamReconcile} from '../src/stream-reconcile.mjs';
 test('Unrouted Stream promotion and course publication: trusted scanner, immutable file, review gates, code access',async()=>{const f=await fixture();try{
  for(const name of ['stream-quarantine.sql','stream-integrity.sql','stream-publication.sql'])f.run('script',readFileSync(new URL('../database/candidates/'+name,import.meta.url),'utf8'));
  f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner'),('admin','student')");
@@ -762,15 +763,30 @@ test('Unrouted Stream promotion and course publication: trusted scanner, immutab
  const arr=[box('ftyp',new TextEncoder().encode('isom0000mp42')),box('moov',new Uint8Array(8)),box('mdat',new Uint8Array(16))];const bytes=new Uint8Array(arr.reduce((n,x)=>n+x.length,0));let at=0;for(const x of arr){bytes.set(x,at);at+=x.length;}
  const checksum=await crypto.subtle.digest('SHA-256',bytes),digest=sha256Hex(checksum);
  f.run('query','INSERT INTO stream_upload_attempts(id,lesson_id,owner_id,session_hash,object_key,bytes,sha256) VALUES (?,?,?,?,?,?,?)',['pub-up','pub-l','student',th,'quarantine/pub-up.mp4',bytes.length,digest]);
- f.run('query',"INSERT INTO stream_upload_results(attempt_id,status,etag) VALUES ('pub-up','stored','quarantine-etag')");
- let clean=false,scans=0,puts=0,quarantineReads=0,dest=null,wrongBytes=false;
+ f.run('query',"INSERT INTO stream_upload_results(attempt_id,status) VALUES ('pub-up','uncertain')");
+ let clean=false,scans=0,puts=0,quarantineReads=0,dest=null,wrongBytes=false,missingObject=false;
  const meta=etag=>({size:bytes.length,etag,httpEtag:'"'+etag+'"',checksums:{sha256:checksum},httpMetadata:{contentType:'video/mp4'}});
  const privateBucket={head:async()=>dest,get:async(key,opt)=>{assert.equal(key,'video/pub-up.mp4');assert.equal(opt.onlyIf.etagMatches,'private-etag');return {...dest,body:new Response(bytes).body};},put:async(key,data,opts)=>{puts++;assert.equal(key,'video/pub-up.mp4');assert.equal(opts.onlyIf.get('If-None-Match'),'*');assert.equal(sha256Hex(opts.sha256),digest);dest=meta('private-etag');return dest;}};
- Object.assign(f.env,{STREAM_CONTROL_ENABLED:'true',STREAM_PROMOTION_ENABLED:'true',STREAM_PUBLICATION_ENABLED:'true',STREAM_ENABLED:'true',STREAM_SCANNER_VERSION:'scanner-v1',STREAM_RATE_LIMIT:{limit:async()=>({success:true})},VIDEO_PRIVATE:privateBucket,VIDEO_QUARANTINE:{get:async(key,opt)=>{quarantineReads++;assert.equal(key,'quarantine/pub-up.mp4');assert.equal(opt.onlyIf.etagMatches,'quarantine-etag');return {...meta('quarantine-etag'),body:new Response(wrongBytes?new Uint8Array(bytes.length):bytes).body};}},STREAM_SCANNER:{fetch:async(url,opt)=>{scans++;assert.equal(url,'https://scanner.internal/scan');assert.equal(opt.headers['X-Content-SHA256'],digest);return Response.json({sha256:digest,scanner_version:'scanner-v1',malware_clean:clean,codec_profile:'h264-aac',container_valid:true});}}});
+ Object.assign(f.env,{STREAM_UPLOAD_ENABLED:'true',STREAM_CONTROL_ENABLED:'true',STREAM_PROMOTION_ENABLED:'true',STREAM_PUBLICATION_ENABLED:'true',STREAM_ENABLED:'true',STREAM_SCANNER_VERSION:'scanner-v1',STREAM_RATE_LIMIT:{limit:async()=>({success:true})},VIDEO_PRIVATE:privateBucket,VIDEO_QUARANTINE:{get:async(key,opt)=>{quarantineReads++;assert.equal(key,'quarantine/pub-up.mp4');if(opt)assert.equal(opt.onlyIf.etagMatches,'quarantine-etag');if(missingObject)return null;return {...meta('quarantine-etag'),body:new Response(wrongBytes?new Uint8Array(bytes.length):bytes).body};}},STREAM_SCANNER:{fetch:async(url,opt)=>{scans++;assert.equal(url,'https://scanner.internal/scan');assert.equal(opt.headers['X-Content-SHA256'],digest);return Response.json({sha256:digest,scanner_version:'scanner-v1',malware_clean:clean,codec_profile:'h264-aac',container_valid:true});}}});
  const owner={id:'admin',status:'active',roles:['owner']};
  const call=(suffix,b,p=owner,session=token,fn=streamPromotion)=>fn(new Request(origin+'/api/control/stream/'+suffix,{method:'POST',headers:{Origin:origin,Cookie:'__Host-pharmosia_session='+session,'Content-Type':'application/json'},body:JSON.stringify(b)}),f.env,p);
  const promote={attempt_id:'pub-up',malware_clean:true};
  assert.equal((await call('promote',promote,{id:'student',status:'active',roles:['instructor']},tt)).status,403);assert.equal(quarantineReads,0);
+ assert.equal((await call('promote',promote)).status,409);assert.equal(quarantineReads,0);
+ const recover={attempt_id:'pub-up',reason:'Synthetic lost response recovery'};
+ const statusCall=(p,session)=>streamReconcile(new Request(origin+'/api/studio/stream/status?lesson=pub-l',{headers:{Cookie:'__Host-pharmosia_session='+session}}),f.env,p);
+ const teacher={id:'student',status:'active',roles:['instructor']};
+ assert.equal((await (await statusCall(teacher,tt)).json()).upload.status,'reconciliation_required');
+ assert.equal((await statusCall(teacher,st)).status,401);
+ assert.equal((await call('reconcile',recover,teacher,tt,streamReconcile)).status,403);
+ missingObject=true;assert.equal((await call('reconcile',recover,owner,token,streamReconcile)).status,409);missingObject=false;
+ wrongBytes=true;assert.equal((await call('reconcile',recover,owner,token,streamReconcile)).status,409);wrongBytes=false;
+ assert.equal((await call('reconcile',recover,owner,token,streamReconcile)).status,201);
+ assert.equal((await call('reconcile',recover,owner,token,streamReconcile)).status,409);
+ const safeStatus=await (await statusCall(teacher,tt)).json();assert.equal(safeStatus.upload.status,'quarantined');assert.ok(!JSON.stringify(safeStatus).includes('quarantine/'));assert.ok(!JSON.stringify(safeStatus).includes(digest));
+ assert.equal(f.run('query','SELECT count(*) n FROM assets').results[0].n,0);
+ assert.equal(f.run('query',"SELECT status FROM stream_upload_results WHERE attempt_id='pub-up'").results[0].status,'uncertain');
+ assert.equal(f.run('query',"SELECT count(*) n FROM audit_events WHERE action='stream_upload_reconciled'").results[0].n,1);
  wrongBytes=true;assert.equal((await call('promote',promote)).status,409);assert.equal(scans,0);wrongBytes=false;
  assert.equal((await call('promote',promote)).status,422);assert.equal(puts,0);
  clean=true;let r=await call('promote',promote);assert.equal(r.status,201);assert.equal((await r.json()).status,'verified_awaiting_release');assert.equal(puts,1);
