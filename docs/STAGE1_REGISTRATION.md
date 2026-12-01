@@ -14,6 +14,13 @@ Only new files were added under `public/app/` and this doc. Nothing on `main` or
 - Success screens: student next steps; instructor path (join request → review → annual code → open courses).
 - Arabic/English, RTL/LTR, light/dark, mobile first. Works under the existing CSP (no inline scripts or styles; fonts and logos are self-hosted).
 
+## Stage 1.1 updates (owner feedback)
+- Every list and menu is one inline drop-down component (university, year, academic title, governorate, password reset, terms/privacy reading). Nothing floats; no modal dialogs; notices appear inline at the top of the card.
+- Profile photo is not part of sign-up: Google photo if available, otherwise `assets/avatar-default.svg`; changeable later in account settings.
+- Language and theme follow the device (browser language, `prefers-color-scheme`) and show an "Auto" badge until the user taps to switch; the choice is remembered.
+- Page layout is fixed right-to-left in both languages (`.fixed` containers); only the text inside follows the language.
+- Touch: ripple and press states, light haptics on Android (`navigator.vibrate`), swipe the card to move between steps, tappable step indicator to go back, Enter/arrow keys in lists, error shake with focus on the first problem, unsent sign-up progress kept for the session (passwords never stored).
+
 ## Preview mode
 `API.ready = false` in `public/app/js/auth.js`. In this mode nothing is sent anywhere and Google is simulated. To go live, implement these server endpoints (Workers + D1), then set `API.ready = true`:
 
