@@ -207,7 +207,7 @@ async function runMotionChecks(browser) {
     const trigger = page.locator('#install-device-trigger');
     await trigger.scrollIntoViewIfNeeded();
     const before = await trigger.boundingBox();
-    const pointerPoint = { x: before.x + 2, y: before.y + 2 };
+    const pointerPoint = { x: before.x + before.width * 0.25, y: before.y + before.height / 2 };
     const hitTest = await page.evaluate(({ x, y }) => {
       const target = document.querySelector('#install-device-trigger');
       const actual = document.elementFromPoint(x, y);
