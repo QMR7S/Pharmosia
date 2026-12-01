@@ -23,3 +23,10 @@
 - Kept the manifest id, start_url and scope as well as root service-worker registration. Only new public assets joined the offline allowlist and the cache revision changed.
 - Generator, Worker packaging, JavaScript syntax and diff checks passed. Native device installation and browser interaction results are pending.
 - Rollback: restore the preceding public asset revision without changing the app manifest. Next: add published-content projection and prepare private legal review materials.
+
+## Batch 4 — Content & Legal Engine
+
+- Added safe bilingual rendering and filtering of actually published CMS entries. Optional empty content stays hidden. Added deep links, real block rendering and the footer Studio destination, which appears only when the protected backend advertises readiness.
+- The existing public HTML and help remain usable during backend unavailability. No feature or legal records are seeded. Existing informational legal pages remain available.
+- Generator, Worker fallback asset sync, JavaScript syntax and diff checks passed. The private bilingual legal draft needs owner and data-flow review, and live feature/official link evidence is pending.
+- Rollback: revert public content assets and generator, keeping existing legal routes. Next: isolated schema, authenticated admin API, and atomic publication operations.

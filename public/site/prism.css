@@ -109,3 +109,33 @@
 @media (prefers-reduced-motion: reduce) {
   .prism-install-guide, .liquid-progress-arc { animation: none; }
 }
+
+.prism-content-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .75rem;
+  margin-block-end: 1rem;
+}
+.prism-content-filters label { display: grid; gap: .25rem; }
+.prism-content-filters :is(input, select) {
+  min-block-size: 44px;
+  min-inline-size: 0;
+  padding-inline: .65rem;
+  border: 1px solid var(--control-line);
+  border-radius: .65rem;
+  background: var(--surface);
+}
+.prism-content-card { border-radius: var(--radius); padding: .5rem .85rem; margin-block: .55rem; }
+.prism-content-summary { min-block-size: 44px; cursor: pointer; padding-block: .3rem; }
+.prism-content-summary .prism-icon { vertical-align: middle; margin-inline: .3rem .6rem; }
+.prism-content-summary > span { display: inline-flex; flex-direction: column; vertical-align: middle; }
+.prism-content-summary small, .prism-content-meta { color: var(--muted); }
+.prism-content-card > :not(summary) { margin-block: .45rem; }
+.prism-copy { white-space: pre-line; }
+.prism-notice, .prism-block-card {
+  padding: .65rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: .7rem;
+  background: var(--tint);
+}
+.prism-content-image { display: block; max-width: 100%; height: auto; border-radius: .7rem; }

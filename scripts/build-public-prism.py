@@ -220,7 +220,7 @@ footer_groups = (
 footer = f'''
   <footer class="wrap foot" id="public-pages">
     <div class="foot-top"><div class="foot-brand">{brand}{t("p","منصة للتعليم الجامعي.","A platform for university learning.")}{link("/about/","عن فارموسيا","About Pharmosia","text-link","arrow")}</div>
-      <nav class="foot-links" {label("صفحات فارموسيا","Pharmosia pages")}>{footer_groups}</nav>
+      <nav class="foot-links" {label("صفحات فارموسيا","Pharmosia pages")}>{footer_groups}<a class="btn secondary" data-prism-admin hidden>{prism_icon("admin")}{t("span","لوحة الإدارة","Admin Studio")}</a></nav>
     </div>
     <div class="foot-base"><span>© <time id="copyright-year">2026</time> Pharmosia | فارموسيا</span>{button("استعادة إعدادات الجهاز","Use device settings","id=device-defaults data-device-defaults hidden","route")}</div>
   </footer>'''
@@ -260,6 +260,7 @@ def layout(content, page_title=title, desc=description):
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/site/prism.css">
   <script src="/app.js" type="module"></script>
+  <script src="/site/prism-content.js" type="module"></script>
 </head>
 <body>
   {header}
@@ -648,7 +649,23 @@ legacy_links.extend([
 ])
 legacy = ''.join(f'<aside class="wrap legacy-link" id="{i}">{link(path,a,e,"btn secondary")}</aside>'
                  for i,path,a,e in legacy_links)
-write(out/'index.html',layout(hero+show+ecosystem+students+instructors+journey_markup()+trust+guidance+install+homehelp+community+guide+legacy))
+content_types = (
+    ('all','كل المحتوى','All content'),('feature','المميزات','Features'),
+    ('release','التحديثات','Release notes'),('announcement','الإعلانات','Announcements'),
+    ('guide','الإرشادات','Guides'),('faq','الأسئلة الشائعة','FAQ'),
+    ('legal','السياسات','Policies'),('roadmap','خارطة الطريق','Roadmap'),
+)
+content_center = f'''<section class="wrap section prism-content" id="prism-content" aria-labelledby="prism-content-title" data-prism-content hidden>
+  {group("prism-content-title", "تحديثات وإرشادات فارموسيا", "Pharmosia updates and guides")}
+  <div class="prism-content-filters">
+    <label>{t("span","ابحث في المحتوى","Search content")}<input type="search" data-prism-search maxlength="120"></label>
+    <label>{t("span","الفئة","Category")}<select data-prism-category>{''.join(t("option", ar, en, f'value="{kind}"') for kind,ar,en in content_types)}</select></label>
+  </div>
+  <div data-prism-items></div>
+  {t("p","لا توجد نتائج مطابقة.","No matching content.","data-prism-empty role=status hidden")}
+</section>'''
+
+write(out/'index.html',layout(hero+show+ecosystem+content_center+students+instructors+journey_markup()+trust+guidance+install+homehelp+community+guide+legacy))
 cats=[('all','كل المواضيع','All topics','grid'),('install','التثبيت','Installation','download'),('account','الحساب والتسجيل','Accounts and registration','user'),('student','الكورسات والطلاب','Courses and students','graduate'),('instructor','الأساتذة','Instructors','studio'),('code','أكواد التفعيل','Activation codes','ticket')]
 help_body=f'<div class="filters"><div class="search-field"><label for="faq-search">{t("span","ابحث في الأسئلة","Search questions")}</label><div>{svg("search")}<input id="faq-search" type="search" autocomplete="off"></div></div>{dropdown("faq-category","الموضوع","Topic",cats,"all")}{button("مسح البحث والتصفية","Clear search and filters",'class="btn secondary" id="faq-reset" hidden')}</div>'+faqs(questions)+t('p','لم نعثر على سؤال يطابق بحثك.','No questions match your search.','id=faq-empty role=status hidden')+f'<div class="actions help-actions">{link("/install/","دليل التثبيت","Installation guide","btn secondary","download")}{link("/contact/","تواصل مع الدعم","Contact support","btn secondary","chat")}</div>'+socials(['support'])
 content={

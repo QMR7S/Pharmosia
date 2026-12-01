@@ -5,7 +5,7 @@ const PUBLIC_ROUTES = new Set([
   '/subscriptions/', '/instructor-policy/', '/content-policy/', '/contact/', '/accessibility/',
 ]);
 const PUBLIC_ASSETS = new Set([
-  OFFLINE, '/app.js', '/site.css', '/site/prism.css', '/site/prism-icons.svg', '/site/preferences.js', '/site/install.js',
+  OFFLINE, '/app.js', '/site.css', '/site/prism.css', '/site/prism-icons.svg', '/site/prism-content.js', '/site/preferences.js', '/site/install.js',
   '/app/fonts.css', '/app/cairo-0.woff2', '/app/cairo-1.woff2', '/app/space-2.woff2',
   '/site/icon-64.png', '/site/icon-180.png', '/site/icon-192.png',
   '/manifest.webmanifest', '/site/icon-512.png', '/site/icon-maskable.png',
