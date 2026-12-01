@@ -9,3 +9,10 @@
 - Baseline verification: public generator check, Worker asset sync check and 71 repository tests passed. No Extended QA results are carried forward from earlier revisions.
 - Cloudflare reported two existing D1 databases, Access not enabled and Billing Read unavailable via the connection. Those checks were read-only. Creating preview resources and live owner testing require verified free entitlement and Access configuration.
 - Rollback: this batch adds only this record. The previously deployed public preview remains v48. Next: integrate the approved Prism assets and optical surfaces without changing app brand files.
+
+## Batch 2 — Prism Design System
+
+- Integrated the 36 approved Stage 25–27 icon variants and Obsidian/Pearl tokens. The existing logo assets and app styles retain their original paths.
+- Replaced the site's top-level modal navigation with an in-flow disclosure. Preserved localized controls, compact desktop navigation, Escape, Back, anchor focus and reduced motion.
+- Generator, Worker fallback asset sync, JavaScript syntax and git diff checks passed. Local Chromium launch was blocked by the missing executable behind /usr/bin/chromium. Browser assertions must be verified before release.
+- Rollback: revert this batch and regenerate the Worker asset snapshot. Next: verify install destinations and implement native/inline installation behavior.

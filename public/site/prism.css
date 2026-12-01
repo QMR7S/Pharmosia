@@ -1,0 +1,70 @@
+/* Public Prism materials. The app palette and brand assets have their own entry points. */
+:root {
+  --bg: #e5ebf2;
+  --surface: #f2f5fb;
+  --ink: #192337;
+  --muted: #4b5c72;
+  --accent: #09678b;
+  --prism-violet: #6744ae;
+  --prism-amber: #805416;
+  --glass: rgb(236 242 250 / 91%);
+  --context: rgb(244 247 253 / 95%);
+  --tint: #e3edf8;
+  --halo: #a7bbe766;
+  --glow: #b6a4e84d;
+  --line: #778baa67;
+  --control-line: #60718b;
+  --prism-edge: #8797b76b;
+  --action: #4936a3;
+  --prism-action: linear-gradient(132deg, #5641b6, #37449f 56%, #126982);
+}
+:root[data-color="dark"] {
+  --bg: #0b1420;
+  --surface: #172436;
+  --ink: #f0f4fc;
+  --muted: #a9b8cb;
+  --accent: #77d9f7;
+  --prism-violet: #c0aaff;
+  --prism-amber: #efd094;
+  --glass: rgb(22 34 52 / 88%);
+  --context: rgb(23 36 54 / 96%);
+  --tint: #23344c;
+  --halo: #204b7770;
+  --glow: #6a479959;
+  --line: #8093b265;
+  --control-line: #8297b4;
+  --prism-edge: #8c9bc27d;
+  --action: #a99df7;
+  --on-action: #16183d;
+  --prism-action: linear-gradient(132deg, #c0aaff, #9aa8ff 55%, #77d9f7);
+}
+.prism-icon { color: var(--prism-violet); }
+.prism-icon-glass { inline-size: 3.25rem; block-size: 3.25rem; stroke: none; }
+.btn.primary { background: var(--prism-action); }
+.prism-inline-menu {
+  display: grid;
+  color: var(--ink);
+  gap: .25rem;
+  margin-block-start: .45rem;
+  max-block-size: min(65dvh, 30rem);
+  border-radius: var(--radius);
+  padding: .65rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  animation: prism-unfold 160ms var(--ease);
+}
+.prism-inline-menu .menu-links { overflow: visible; }
+@keyframes prism-unfold {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: none; }
+}
+@media (min-width: 640px) {
+  .prism-inline-menu .menu-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1152px) {
+  .prism-inline-menu .menu-links { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .prism-inline-menu[data-rail] .menu-links { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prism-inline-menu { animation: none; }
+}

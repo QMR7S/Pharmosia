@@ -72,6 +72,10 @@ def svg(name, cls=''):
                 f'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
                 f'{geometry}</svg>')
     return f'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"{extra}><path d="{glyphs[name]}"/></svg>'
+def prism_icon(name, variant='line'):
+    return (f'<svg class="prism-icon prism-icon-{variant}" aria-hidden="true" focusable="false">'
+            f'<use href="/site/prism-icons.svg#{name}-{variant}"/></svg>')
+
 def button(ar,en,attr='',glyph=None):
     return f'<button type="button" {attr}>'+ (svg(glyph) if glyph else '') + t('span',ar,en) + '</button>'
 def link(href,ar,en,cls='',glyph=None,attr=''):
@@ -136,18 +140,18 @@ header = f'''
           <svg viewBox="0 0 24 24" aria-hidden="true" class="moon"><path d="M21 13a9 9 0 1 1-10-10 7.2 7.2 0 0 0 10 10Z"/></svg>
           <svg viewBox="0 0 24 24" aria-hidden="true" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
         </button>
-        <button id="menu-toggle" class="control" type="button" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false" {label("افتح القائمة","Open menu")}>{svg("menu")}</button>
+        <button id="menu-toggle" class="control" type="button" aria-controls="mobile-menu" aria-expanded="false" {label("افتح القائمة","Open menu")}>{svg("menu")}</button>
       </div>
     </div>
-  </header>
-  <dialog id="mobile-menu" class="menu glass" {label("التنقل الرئيسي","Primary navigation")}>
-    <div class="menu-top">{brand}{button("إغلاق","Close",'class="control" data-menu-close autofocus', "close")}</div>
+    <div id="mobile-menu" class="menu glass prism-inline-menu" hidden>
+    <div class="menu-top">{brand}{button("إغلاق","Close",'class="control" data-menu-close', "close")}</div>
     <nav class="menu-links" {label("أقسام الموقع","Website sections")}>{menu_groups}</nav>
     <div class="menu-action">{app}
       {button("اختصر القائمة","Compact navigation",'class="btn secondary" data-menu-rail aria-pressed="false"',"menu")}
       {button("استعادة إعدادات الجهاز","Use device settings",'class="btn secondary" data-device-defaults hidden',"route")}
     </div>
-  </dialog>
+    </div>
+  </header>
   <noscript><nav class="wrap fallback-nav" {label("التنقل","Navigation")}>{navlinks}{app}</nav></noscript>'''
 official = json.loads((Path(__file__).parents[1] / 'config/pharmosia-official-links.json').read_text())
 # Brand paths from Simple Icons 15.22.0 (CC0-1.0; brand marks retain their trademark terms).
@@ -232,8 +236,8 @@ def layout(content, page_title=title, desc=description):
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8FCFB">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#061319">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#E5EBF2">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1420">
   <meta name="robots" content="noindex, nofollow">
   {localized_meta("name", "description", desc)}
   <meta property="og:type" content="website">
@@ -254,6 +258,7 @@ def layout(content, page_title=title, desc=description):
   <script src="/site/preferences.js"></script>
   <link rel="stylesheet" href="/app/fonts.css">
   <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/site/prism.css">
   <script src="/app.js" type="module"></script>
 </head>
 <body>

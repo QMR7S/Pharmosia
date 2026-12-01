@@ -76,7 +76,7 @@ function switchLanguage() {
   const top = anchor?.getBoundingClientRect().top;
   preferences.setLanguage(root.lang === 'ar' ? 'en' : 'ar');
   renderPreferences();
-  if (anchor && !menu.open) window.scrollBy({ top: anchor.getBoundingClientRect().top - top, behavior: 'instant' });
+  if (anchor && menu.hidden) window.scrollBy({ top: anchor.getBoundingClientRect().top - top, behavior: 'instant' });
   document.dispatchEvent(new Event('prism-language'));
 }
 function switchTheme() {
@@ -89,14 +89,13 @@ resetButtons.forEach(button => button.addEventListener('click', () => {
   preferences.setLanguage('system');
   preferences.setTheme('system');
   renderPreferences();
-  (menu.open ? menu.querySelector('[data-menu-close]') : languageButton).focus({ preventScroll: true });
+  (!menu.hidden ? menu.querySelector('[data-menu-close]') : languageButton).focus({ preventScroll: true });
 }));
 preferences.media.addEventListener('change', renderPreferences);
 window.addEventListener('languagechange', renderPreferences);
 
 const header = document.querySelector('.top');
 const bar = header.querySelector('.bar');
-const desktop = matchMedia('(min-width: 1152px)');
 const shortWindow = matchMedia('(max-height: 360px)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let navigationFrame = 0;
@@ -126,67 +125,44 @@ function focusDestination(target) {
   target.scrollIntoView({ block: 'start' });
 }
 
-let menuExit;
-function closeMenu(destination) {
-  if (!menu.open || menuExit) return;
-  menu.toggleAttribute('data-closing', true);
-  const finish = () => {
-    if (!menuExit) return;
-    menuExit = undefined;
-    menu.close();
-    menu.removeAttribute('data-closing');
-    menuButton.setAttribute('aria-expanded', 'false');
-    if (destination) {
-      const { prismMenu, ...rest } = history.state ?? {};
-      if (!prismMenu && location.hash !== destination) history.pushState(rest, '', destination);
-      else history.replaceState(rest, '', destination);
-      focusDestination(fragment());
-    } else {
-      menuButton.focus({ preventScroll: true });
-      if (history.state?.prismMenu) history.back();
-    }
-  };
-  menuExit = finish;
-  const animation = reducedMotion.matches ? null : menu.getAnimations().find(item => item.animationName === 'drop-out');
-  if (animation) animation.finished.then(finish, finish);
-  else finish();
+function setMenu(open, restoreFocus = false) {
+  menu.hidden = !open;
+  menuButton.setAttribute('aria-expanded', String(open));
+  if (restoreFocus) menuButton.focus({ preventScroll: true });
 }
+
+function closeMenu(destination) {
+  if (menu.hidden) return;
+  setMenu(false, !destination);
+  if (destination) {
+    const { prismMenu, ...rest } = history.state ?? {};
+    if (prismMenu) history.replaceState(rest, '', destination);
+    else if (location.hash !== destination) history.pushState(rest, '', destination);
+    focusDestination(fragment());
+  } else if (history.state?.prismMenu) {
+    history.back();
+  }
+}
+
 menuButton.addEventListener('click', () => {
-  if (menu.open) return;
+  if (!menu.hidden) return closeMenu();
   if (!history.state?.prismMenu) history.pushState({ ...history.state, prismMenu: true }, '');
-  menu.toggleAttribute('data-rail', desktop.matches && compactRail);
-  railButton.setAttribute('aria-pressed', String(compactRail));
-  menu.showModal();
-  menuButton.setAttribute('aria-expanded', 'true');
+  setMenu(true);
+  menu.querySelector('[data-menu-close]').focus({ preventScroll: true });
 });
-let compactRail = false;
 const railButton = menu.querySelector('[data-menu-rail]');
 railButton.addEventListener('click', () => {
-  compactRail = !compactRail;
-  menu.toggleAttribute('data-rail', compactRail);
-  railButton.setAttribute('aria-pressed', String(compactRail));
+  const active = menu.toggleAttribute('data-rail');
+  railButton.setAttribute('aria-pressed', String(active));
 });
 menu.querySelector('[data-menu-close]').addEventListener('click', () => closeMenu());
-menu.addEventListener('cancel', event => {
-  event.preventDefault();
-  closeMenu();
+document.addEventListener('keydown', event => {
+  if (!menu.hidden && event.key === 'Escape' && !event.defaultPrevented) {
+    event.preventDefault();
+    closeMenu();
+  }
 });
-window.addEventListener('popstate', () => {
-  if (menu.open && !history.state?.prismMenu) closeMenu();
-});
-menu.addEventListener('click', event => {
-  if (event.target !== menu) return;
-  const bounds = menu.getBoundingClientRect();
-  if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closeMenu();
-});
-menu.addEventListener('keydown', event => {
-  if (event.key !== 'Tab') return;
-  const controls = [...menu.querySelectorAll('a[href], button:not([disabled])')].filter(item => item.getClientRects().length);
-  const edge = event.shiftKey ? controls.at(0) : controls.at(-1);
-  if (document.activeElement !== edge) return;
-  event.preventDefault();
-  (event.shiftKey ? controls.at(-1) : controls.at(0)).focus();
-});
+window.addEventListener('popstate', () => setMenu(Boolean(history.state?.prismMenu), !menu.hidden));
 menu.querySelectorAll('a').forEach(link => link.addEventListener('click', event => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   if (link.pathname === location.pathname && link.hash) {
@@ -194,8 +170,6 @@ menu.querySelectorAll('a').forEach(link => link.addEventListener('click', event 
     closeMenu(link.hash);
   }
 }));
-desktop.addEventListener('change', event => { menu.toggleAttribute('data-rail', event.matches && compactRail); });
-reducedMotion.addEventListener('change', event => { if (event.matches) menuExit?.(); });
 
 function setupTabs(container) {
   const tabs = [...container.querySelectorAll('[role=tab]')];
