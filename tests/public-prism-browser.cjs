@@ -9,7 +9,7 @@ const widths = process.env.PHARMOSIA_FUNCTION_ONLY ? [] : [320, 360, 375, 390, 4
 const report = { viewports: [], functional: [], axe: [] };
 const origin = new URL(url).origin;
 const fixture = new URL(url).hostname === '127.0.0.1';
-const candidateCache = 'pharmosia-public-prism-v311';
+const candidateCache = 'pharmosia-public-prism-v331';
 const priorCache = 'pharmosia-public-prism-fixture-prior';
 
 async function screenshot(locator, name, options = {}) {
@@ -130,6 +130,23 @@ async function run() {
       await other.goto(url);
       assert.equal(await other.locator('html').getAttribute('lang'), 'en');
       await other.close();
+      const invalidContext = await browser.newContext({ locale:'ar-IQ', colorScheme:'dark' });
+      await invalidContext.addInitScript(() => {
+        localStorage.setItem('pharmosia-site-language', 'fr');
+        localStorage.setItem('pharmosia-site-appearance', 'neon');
+      });
+      const invalid = await invalidContext.newPage();
+      await invalid.goto(url);
+      assert.equal(await invalid.locator('html').getAttribute('lang'), 'ar');
+      assert.equal(await invalid.locator('html').getAttribute('data-theme'), 'system');
+      assert.equal(await invalid.locator('html').getAttribute('data-color'), 'dark');
+      assert.deepEqual(await invalid.evaluate(() => [
+        localStorage.getItem('pharmosia-site-language'),
+        localStorage.getItem('pharmosia-site-appearance'),
+      ]), [null, null]);
+      await invalid.evaluate(() => window.pharmosiaPreferences.setLanguage('fr'));
+      assert.equal(await invalid.locator('html').getAttribute('lang'), 'ar');
+      await invalidContext.close();
     });
     await functional('Mobile modal, focus, Escape, browser Back and section navigation', async () => {
       const headerCoordinates = () => page.evaluate(() => ['.bar .brand img','#language','#appearance','#menu-toggle'].map(selector => {
@@ -347,6 +364,19 @@ async function run() {
       await page.locator('#panel-codes a').click();
       assert.equal(await page.locator('#quick-activation').evaluate(node => node.open), true);
     });
+    await functional('Lucide geometry is complete and accessible', async () => {
+      await page.goto(url);
+      const icons = await page.locator('svg[stroke-width="2"]').evaluateAll(nodes => ({
+        count: nodes.length,
+        complex: nodes.filter(node => node.querySelector('circle,rect,line,polyline,polygon')).length,
+        viewBoxes: nodes.every(node => node.getAttribute('viewBox') === '0 0 24 24'),
+        hidden: nodes.every(node => node.getAttribute('aria-hidden') === 'true' && node.getAttribute('focusable') === 'false'),
+      }));
+      assert.ok(icons.count >= 20, JSON.stringify(icons));
+      assert.ok(icons.complex >= 10, JSON.stringify(icons));
+      assert.equal(icons.viewBoxes, true);
+      assert.equal(icons.hidden, true);
+    });
     await functional('Official routes, account links, accessibility, and FAQ states', async () => {
       const destinations = await page.locator('footer a[href^="/"]').evaluateAll(links => [...new Set(links.map(a => a.href))]);
       for (const destination of destinations) {
@@ -419,10 +449,14 @@ async function run() {
       const bounds = await trigger.boundingBox();
       await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
       await page.mouse.down();
+      assert.equal(await trigger.evaluate(node => node.hasAttribute('data-prism-press')), true);
+      await page.waitForFunction(() => !!document.querySelector('#install-device-trigger')?.style.getPropertyValue('--prism-x'));
+      assert.ok(await trigger.evaluate(node => !!node.style.getPropertyValue('--prism-x')));
       assert.equal(await trigger.evaluate(node => getComputedStyle(node).transform),'none');
       await page.waitForFunction(() => getComputedStyle(document.querySelector('#install-device-trigger .picker-icon')).transform !== 'none');
       assert.deepEqual(await trigger.boundingBox(), bounds);
       await page.mouse.up();
+      assert.equal(await trigger.evaluate(node => node.hasAttribute('data-prism-press')), false);
     });
     await functional('Keyboard skip link, narrow reflow, enlarged text and short landscape', async () => {
       const access = await browser.newPage({ viewport:{width:320,height:720}, locale:'en-US', reducedMotion:'reduce' });

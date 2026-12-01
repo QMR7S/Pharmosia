@@ -630,3 +630,114 @@ body:has(.guide-dialog[open]) { overflow: hidden; }
 @media (forced-colors: active) {
   .journey-track [aria-current], .link-options a:focus-visible { border: 2px solid Highlight; }
 }
+
+/* Pharmosia Prism V3.3.1 — optical glass and fixed-hit-area interaction layer. */
+:root {
+  --prism-ease: cubic-bezier(.18, 1.25, .35, 1);
+  --prism-edge: rgb(74 133 136 / 28%);
+  --prism-glint: rgb(255 255 255 / 82%);
+  --prism-inner: rgb(21 132 125 / 10%);
+  --prism-glow: rgb(35 181 169 / 16%);
+}
+:root[data-color="dark"] {
+  --prism-edge: rgb(170 237 231 / 34%);
+  --prism-glint: rgb(236 255 253 / 38%);
+  --prism-inner: rgb(39 214 197 / 15%);
+  --prism-glow: rgb(65 224 208 / 22%);
+}
+:root[data-color="light"] {
+  --prism-edge: rgb(77 132 137 / 28%);
+  --prism-glint: rgb(255 255 255 / 94%);
+  --prism-inner: rgb(40 154 144 / 12%);
+  --prism-glow: rgb(33 156 149 / 16%);
+}
+:is(.bar.glass, .menu.glass, .picker-options, .link-options, #install-dialog, .guide-dialog) {
+  border-color: var(--prism-edge);
+  box-shadow: inset 0 1px 0 var(--prism-glint), inset 0 -12px 24px var(--prism-inner), var(--shadow);
+}
+@supports ((backdrop-filter: blur(14px)) or (-webkit-backdrop-filter: blur(14px))) {
+  :is(.picker-options, .link-options, #install-dialog, .guide-dialog) {
+    -webkit-backdrop-filter: blur(16px) saturate(1.28);
+    backdrop-filter: blur(16px) saturate(1.28);
+  }
+  .bar.glass { -webkit-backdrop-filter: blur(16px) saturate(1.28); backdrop-filter: blur(16px) saturate(1.28); }
+  .menu.glass { -webkit-backdrop-filter: blur(20px) saturate(1.32); backdrop-filter: blur(20px) saturate(1.32); }
+}
+:is(.showcase, .journey, .product-canvas, .install-panel, .tile, .social-card) {
+  border-color: var(--prism-edge);
+  box-shadow: inset 0 1px 0 var(--prism-glint), 0 12px 32px rgb(3 18 26 / 12%);
+}
+:is(.btn:not(.text-link):not(:disabled), .control:not(:disabled), .picker-trigger:not(:disabled),
+    [role="tab"], .nav a, .menu-links a, .foot-links a, .social-card > a, [data-journey-node]) {
+  position: relative;
+  isolation: isolate;
+  transform: none;
+  transition: color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+:is(.btn:not(.text-link):not(:disabled), .control:not(:disabled), .picker-trigger:not(:disabled),
+    [role="tab"], .nav a, .menu-links a, .foot-links a, .social-card > a, [data-journey-node])::before,
+:is(.btn:not(.text-link):not(:disabled), .control:not(:disabled), .picker-trigger:not(:disabled),
+    [role="tab"], .nav a, .menu-links a, .foot-links a, .social-card > a, [data-journey-node])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+:is(.btn:not(.text-link):not(:disabled), .control:not(:disabled), .picker-trigger:not(:disabled),
+    [role="tab"], .nav a, .menu-links a, .foot-links a, .social-card > a, [data-journey-node])::before {
+  inset: 1px;
+  z-index: 0;
+  background: radial-gradient(ellipse 78px 54px at var(--prism-x, 22%) var(--prism-y, 12%),
+    rgb(255 255 255 / 66%), var(--prism-glow) 42%, transparent 100%);
+  opacity: 0;
+  transition: opacity 180ms ease, transform 180ms var(--prism-ease);
+}
+:is(.btn:not(.text-link):not(:disabled), .control:not(:disabled), .picker-trigger:not(:disabled),
+    [role="tab"], .nav a, .menu-links a, .foot-links a, .social-card > a, [data-journey-node])::after {
+  z-index: 0;
+  border: 1px solid var(--prism-edge);
+  box-shadow: inset 0 1px 1px var(--prism-glint), inset 0 -3px 6px var(--prism-inner);
+  opacity: .8;
+}
+:is(.btn:not(.text-link):not(:disabled), .control:not(:disabled), .picker-trigger:not(:disabled),
+    [role="tab"], .nav a, .menu-links a, .foot-links a, .social-card > a, [data-journey-node]) > * {
+  position: relative;
+  z-index: 1;
+}
+:is(.btn:not(.text-link):not(:disabled), .control:not(:disabled), .picker-trigger:not(:disabled),
+    [role="tab"], .nav a, .menu-links a, .foot-links a, .social-card > a, [data-journey-node])[data-prism-hover]::before,
+:is(.btn:not(.text-link):not(:disabled), .control:not(:disabled), .picker-trigger:not(:disabled),
+    [role="tab"], .nav a, .menu-links a, .foot-links a, .social-card > a, [data-journey-node])[data-prism-press]::before {
+  opacity: 1;
+}
+:is(.btn:not(.text-link):not(:disabled), .control:not(:disabled), .picker-trigger:not(:disabled),
+    [role="tab"], .nav a, .menu-links a, .foot-links a, .social-card > a, [data-journey-node])[data-prism-press]::before {
+  transform: scale(.94, .91);
+  transition-duration: 85ms;
+}
+:is(.btn:not(.text-link):not(:disabled), .control:not(:disabled), .picker-trigger:not(:disabled),
+    [role="tab"], .nav a, .menu-links a, .foot-links a, .social-card > a, [data-journey-node])[data-prism-press]::after {
+  box-shadow: inset 0 1px 2px rgb(255 255 255 / 72%), inset 0 0 12px var(--prism-inner);
+  opacity: 1;
+}
+:is(.btn:not(.text-link):not(:disabled), .control:not(:disabled), .picker-trigger:not(:disabled),
+    [role="tab"], .nav a, .menu-links a, .foot-links a, .social-card > a, [data-journey-node]) > svg,
+.picker-icon {
+  transform: translate(var(--prism-dx, 0px), var(--prism-dy, 0px));
+  transition: transform 180ms var(--prism-ease);
+}
+:is(.btn:not(.text-link):not(:disabled), .control:not(:disabled), .picker-trigger:not(:disabled),
+    [role="tab"], .nav a, .menu-links a, .foot-links a, .social-card > a, [data-journey-node])[data-prism-press] > svg,
+[data-prism-press] .picker-icon {
+  transform: translate(var(--prism-dx, 0px), var(--prism-dy, 0px)) scale(.92);
+  transition-duration: 85ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn, .control, .picker-trigger, [role="tab"], .nav a, .menu-links a, .foot-links a, .social-card > a, [data-journey-node])::before,
+  :is(.btn, .control, .picker-trigger, [role="tab"], .nav a, .menu-links a, .foot-links a, .social-card > a, [data-journey-node])::after,
+  :is(.btn, .control, .picker-trigger, [role="tab"], .nav a, .menu-links a, .foot-links a, .social-card > a, [data-journey-node]) > svg,
+  .picker-icon {
+    transition: none !important;
+  }
+}

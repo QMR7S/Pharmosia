@@ -8,14 +8,19 @@
     try {
       const saved = localStorage.getItem(key);
       if (choices[key].includes(saved)) return saved;
+      if (saved !== null) localStorage.removeItem(key);
     } catch {}
     return 'system';
   }
   function save(key, value) {
     try {
       if (value === 'system') localStorage.removeItem(key);
-      else localStorage.setItem(key, value);
+      else if (choices[key].includes(value)) localStorage.setItem(key, value);
+      else localStorage.removeItem(key);
     } catch {}
+  }
+  function normalize(key, value) {
+    return value === 'system' || choices[key].includes(value) ? value : 'system';
   }
   function deviceLanguage() {
     const primary = navigator.languages?.[0] || navigator.language;
@@ -33,8 +38,8 @@
   window.pharmosiaPreferences = {
     apply,
     media,
-    setLanguage(value) { language = value; save(languageKey, value); apply(); },
-    setTheme(value) { theme = value; save(themeKey, value); apply(); },
+    setLanguage(value) { language = normalize(languageKey, value); save(languageKey, language); apply(); },
+    setTheme(value) { theme = normalize(themeKey, value); save(themeKey, theme); apply(); },
     isAutomatic() { return language === 'system' && theme === 'system'; },
   };
 })();

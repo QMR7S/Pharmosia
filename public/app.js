@@ -714,3 +714,94 @@ if (installDialog && typeof installDialog.showModal === 'function') {
     if (!history.state?.prismInstall) closeInstall();
   });
 }
+
+/* Prism Fluid Engine — one passive pointer layer; native click and hit boxes remain untouched. */
+(() => {
+  const selector = '.btn:not(.text-link), .control, .picker-trigger, [role="tab"], .nav a, .menu-links a, .foot-links a, .social-card > a, [data-journey-node]';
+  let pressed = null;
+  let hovered = null;
+  let queued = null;
+  let frame = 0;
+  function targetOf(node) {
+    return node instanceof Element ? node.closest(selector) : null;
+  }
+  function setHover(element) {
+    if (hovered === element) return;
+    hovered?.removeAttribute('data-prism-hover');
+    hovered = element;
+    hovered?.setAttribute('data-prism-hover', '');
+  }
+  function setPoint(element, x, y) {
+    const rect = element.getBoundingClientRect();
+    const px = Math.max(0, Math.min(100, ((x - rect.left) / Math.max(1, rect.width)) * 100));
+    const py = Math.max(0, Math.min(100, ((y - rect.top) / Math.max(1, rect.height)) * 100));
+    const dx = reducedMotion.matches ? 0 : Math.max(-2.2, Math.min(2.2, (px - 50) / 18));
+    const dy = reducedMotion.matches ? 0 : Math.max(-2.2, Math.min(2.2, (py - 50) / 18));
+    element.style.setProperty('--prism-x', px.toFixed(2) + '%');
+    element.style.setProperty('--prism-y', py.toFixed(2) + '%');
+    element.style.setProperty('--prism-dx', dx.toFixed(2) + 'px');
+    element.style.setProperty('--prism-dy', dy.toFixed(2) + 'px');
+  }
+  function schedulePoint(element, x, y) {
+    queued = { element, x, y };
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      const next = queued;
+      queued = null;
+      if (next?.element?.isConnected) setPoint(next.element, next.x, next.y);
+    });
+  }
+  function clearPressed(pointerId) {
+    if (!pressed || (pointerId !== undefined && pressed.id !== pointerId)) return;
+    pressed.element.removeAttribute('data-prism-press');
+    pressed.element.style.setProperty('--prism-dx', '0px');
+    pressed.element.style.setProperty('--prism-dy', '0px');
+    pressed = null;
+  }
+  document.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    const element = targetOf(event.target);
+    if (!element || element.disabled || element.getAttribute('aria-disabled') === 'true') return;
+    clearPressed();
+    pressed = { id: event.pointerId, element };
+    if (event.pointerType === 'mouse') setHover(element);
+    schedulePoint(element, event.clientX, event.clientY);
+    element.setAttribute('data-prism-press', '');
+  }, { capture: true, passive: true });
+  document.addEventListener('pointermove', event => {
+    if (pressed?.id === event.pointerId) {
+      schedulePoint(pressed.element, event.clientX, event.clientY);
+      return;
+    }
+    if (event.pointerType !== 'mouse') return;
+    const element = targetOf(event.target);
+    setHover(element);
+    if (element) schedulePoint(element, event.clientX, event.clientY);
+  }, { passive: true });
+  document.addEventListener('pointerup', event => clearPressed(event.pointerId), { passive: true });
+  document.addEventListener('pointercancel', event => clearPressed(event.pointerId), { passive: true });
+  document.addEventListener('lostpointercapture', event => clearPressed(event.pointerId), { passive: true });
+  document.addEventListener('pointerout', event => {
+    if (event.pointerType === 'mouse' && !event.relatedTarget) setHover(null);
+  }, { passive: true });
+  document.addEventListener('keydown', event => {
+    if (event.repeat || (event.key !== 'Enter' && event.key !== ' ')) return;
+    const element = targetOf(document.activeElement);
+    if (!element || element.disabled || element.getAttribute('aria-disabled') === 'true') return;
+    if (event.key === ' ' && !(element instanceof HTMLButtonElement)) return;
+    element.setAttribute('data-prism-press', '');
+  }, true);
+  document.addEventListener('keyup', event => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const element = targetOf(document.activeElement);
+    element?.removeAttribute('data-prism-press');
+  }, true);
+  document.addEventListener('focusout', event => {
+    if (event.target instanceof Element) event.target.removeAttribute('data-prism-press');
+  }, true);
+  window.addEventListener('blur', () => { clearPressed(); setHover(null); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { clearPressed(); setHover(null); }
+  });
+})();
