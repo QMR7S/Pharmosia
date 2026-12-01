@@ -16,6 +16,14 @@ const externalHosts = new Set(['t.me', 'www.instagram.com', 'www.youtube.com', '
 const keys = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const mediaId = /^[a-f0-9]{64}$/;
 const svgNamespace = 'http://www.w3.org/2000/svg';
+const platformNames = {
+  web: ['الويب', 'Web'], android: ['أندرويد', 'Android'], ios: ['آيفون', 'iOS'],
+  ipados: ['آيباد', 'iPadOS'], windows: ['ويندوز', 'Windows'], macos: ['ماك', 'macOS'],
+};
+const announcementNames = {
+  news: ['خبر', 'News'], update: ['تحديث', 'Update'],
+  promotion: ['ترويج', 'Promotion'], maintenance: ['صيانة', 'Maintenance'],
+};
 
 function element(tag, value, className) {
   const node = document.createElement(tag);
@@ -98,23 +106,28 @@ function renderCard(entry, language) {
   const translated = entry.locales?.[language];
   if (!translated) return null;
   const [ar, en, icon] = types[entry.type];
+  const localeIndex = language === 'ar' ? 0 : 1;
   const details = element('details', null, 'prism-content-card glass');
   details.id = fragment(entry);
   const title = element('summary', null, 'prism-content-summary');
-  const copy = element('span', null);
+  const copy = element('span', null, 'prism-card-label');
   copy.append(element('strong', translated.title), element('small', language === 'ar' ? ar : en));
-  title.append(prismIcon(icon, 'glass'), copy);
+  const heading = element('span', null);
+  heading.append(prismIcon(icon, 'glass'), copy);
+  title.append(heading);
   details.append(title);
-  if (entry.availability === 'beta' || entry.category === 'promotion') {
-    const copy = entry.availability === 'beta' ? ['تجريبية','Beta'] : ['ترويج','Promotion'];
-    details.append(element('p', copy[language === 'ar' ? 0 : 1], 'prism-notice'));
-  }
+  const status = entry.availability === 'beta' ? ['تجريبية', 'Beta']
+    : Object.hasOwn(announcementNames, entry.category) ? announcementNames[entry.category] : null;
+  if (status) details.append(element('p', status[localeIndex], 'prism-notice'));
   if (translated.summary) details.append(element('p', translated.summary, 'prism-copy'));
   if (entry.version || entry.effectiveDay) {
     const meta = element('bdi', [entry.version, entry.effectiveDay].filter(Boolean).join(' · '));
     meta.className = 'prism-content-meta';
     details.append(meta);
   }
+  const supported = (entry.platforms ?? []).flatMap(platform =>
+    Object.hasOwn(platformNames, platform) ? [platformNames[platform][localeIndex]] : []);
+  if (supported.length) details.append(element('p', supported.join(language === 'ar' ? '، ' : ', '), 'prism-content-meta'));
   details.append(renderBlocks(translated.blocks));
   const link = element('a', language === 'ar' ? 'رابط مباشر' : 'Direct link', 'text-link');
   link.href = '#' + details.id;

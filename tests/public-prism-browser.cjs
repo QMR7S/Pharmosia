@@ -9,7 +9,7 @@ const widths = process.env.PHARMOSIA_FUNCTION_ONLY ? [] : [320, 360, 375, 390, 4
 const report = { viewports: [], functional: [], axe: [] };
 const origin = new URL(url).origin;
 const fixture = new URL(url).hostname === '127.0.0.1';
-const candidateCache = 'pharmosia-public-prism-extended-v1';
+const candidateCache = 'pharmosia-public-prism-extended-v2';
 const priorCache = 'pharmosia-public-prism-fixture-prior';
 
 async function screenshot(locator, name, options = {}) {

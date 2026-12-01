@@ -91,7 +91,7 @@ async function adminApi(request, url, env, owner) {
     requireInput(body.confirm === true, 'confirmation_required');
     return json(await store.setDestinations(db, owner.id, versionToken(body.generation), ...destinationPaths(body)));
   }
-  const entry = /^\/api\/admin\/(?:critical\/)?entries\/([a-f0-9-]+)(?:\/(draft|restore|publish|archive|unarchive|unpublish|revisions)(?:\/([a-f0-9-]+))?)?$/.exec(path);
+  const entry = /^\/api\/admin\/(?:critical\/)?entries\/([a-f0-9-]+)(?:\/(draft|restore|publish|archive|unarchive|unpublish|cancel-schedule|revisions)(?:\/([a-f0-9-]+))?)?$/.exec(path);
   if (!entry) throw new CmsError(404, 'not_found');
   const [, id, action, revision] = entry;
   if (method === 'GET' && !action) return json(await store.getEntry(db, id));
@@ -100,8 +100,9 @@ async function adminApi(request, url, env, owner) {
   const info = await bodyJson(request);
   if (action === 'draft' || action === 'restore') return json(await store.editDraft(db, owner.id, id, info, action === 'restore'));
   if (action === 'publish') return json(await store.publishEntry(db, owner.id, id, info, critical));
-  if (action === 'archive' || action === 'unarchive' || action === 'unpublish') {
+  if (['archive','unarchive','unpublish','cancel-schedule'].includes(action)) {
     if ((await store.getEntry(db, id)).entry.type === 'legal' && !critical) throw new CmsError(403, 'step_up_required');
+    if (action === 'cancel-schedule') return json(await store.cancelSchedule(db, owner.id, id, info));
     return json(await store.lifecycle(db, owner.id, id, info, action));
   }
   throw new CmsError(405, 'method_not_allowed');

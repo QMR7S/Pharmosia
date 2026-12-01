@@ -41,6 +41,7 @@ const labels = {
   legal_approval_required: ['اعتماد النص القانوني مطلوب.','The legal text needs explicit approval.'],
   confirmation_required: ['فعّل مربع التأكيد قبل تنفيذ الإجراء.','Select the confirmation checkbox before continuing.'],
   feature_verification_required: ['أضف دليل الميزة وأكّد التحقق قبل النشر.','Enter feature evidence and confirm verification before publishing.'],
+  no_pending_schedule: ['لم يعد هناك نشر مجدول يمكن إلغاؤه.','There is no longer a pending publication to cancel.'],
 };
 const iconOptions = ['overview','features','updates','announcements','guides','help','terms','privacy','roadmap','admin',
   'editor','media','preview','settings','permissions','audit','publishing','scheduler'];
@@ -167,9 +168,18 @@ function makeDraft(type) {
 }
 function fromEntry(packet) {
   return { entry: packet.entry, draft: structuredClone(packet.draft.body), history: packet.history, dirty: false,
-    change: 0, locale: 'ar', preview: { locale: 'ar', theme: 'dark', width: 'phone' } };
+    change: 0, locale: 'ar', timing: { start: '', end: '' },
+    preview: { locale: 'ar', theme: 'dark', width: 'phone' } };
 }
 function displayUtc(value) { return value ? value.replace('T', ' ').replace(/\.\d{3}Z$/, ' UTC') : ''; }
+const pendingAt = (entry, now) => entry.scheduled_at > now ? entry.scheduled_at : null;
+
+function isPublished(entry, now) {
+  const scheduledIsEffective = entry.scheduled_at && entry.scheduled_at <= now;
+  const start = scheduledIsEffective ? entry.scheduled_at : entry.live_at;
+  const end = scheduledIsEffective ? entry.scheduled_expiry : entry.live_expiry;
+  return Boolean(start && start <= now && (!end || end > now));
+}
 
 function applyPreferences() {
   window.pharmosiaPreferences.apply();
@@ -196,6 +206,7 @@ window.addEventListener('beforeunload', event => {
 });
 
 function navigate(name, focus = true) {
+  if (editor?.publishing) return;
   if (editor?.dirty) {
     message(t('احفظ المسودة أو تجاهل التغييرات قبل تغيير القسم.', 'Save or discard your draft before changing sections.'), true);
     return;
@@ -216,12 +227,14 @@ function renderNav() {
 }
 function recordList(items) {
   const list = node('ul', '', 'studio-list');
+  const now = new Date().toISOString();
   for (const entry of items) {
     const item = node('li');
     const name = node('bdi', entry.slug);
+    const pending = pendingAt(entry, now);
     const state = entry.archived ? t('مؤرشف','Archived')
-      : entry.scheduled_publication ? t('جدولة','Scheduled')
-      : entry.live_publication ? t('له إصدار منشور','Has published revision') : t('مسودة','Draft');
+      : pending ? t('جدولة','Scheduled')
+      : isPublished(entry, now) ? t('له إصدار منشور','Has published revision') : t('مسودة','Draft');
     const edit = action(t('تحرير','Edit'), async () => {
       const [packet, assets] = await Promise.all([request(entryPath(entry.id)), request('/media')]);
       editor = fromEntry(packet);
@@ -231,13 +244,18 @@ function recordList(items) {
       view.querySelector('h2')?.focus();
     });
     item.append(group('studio-row', name, node('span', state), edit));
+    if (pending) item.append(node('bdi', displayUtc(pending)));
     list.append(item);
   }
   return items.length ? list : node('p', t('لا توجد سجلات بعد.','There are no entries yet.'));
 }
 function listPanel(type) {
   const [ar,en] = sections[type];
-  if (type === 'scheduler') return card(t(ar,en), node('p', t('تعرض الأوقات بصيغة UTC.','Times are shown in UTC.')), recordList(entries.filter(entry => entry.scheduled_publication)));
+  if (type === 'scheduler') {
+    const now = new Date().toISOString();
+    return card(t(ar,en), node('p', t('تعرض الأوقات بصيغة UTC.','Times are shown in UTC.')),
+      recordList(entries.filter(entry => pendingAt(entry, now))));
+  }
   const slug = input('');
   slug.maxLength = 63;
   slug.pattern = '[a-z0-9][a-z0-9-]*';
@@ -335,17 +353,20 @@ async function save() {
   const target = editor;
   if (!target) return;
   clearTimeout(target.timer);
-  if (target.saving) await target.saving;
-  if (!target.dirty) return;
-  const change = target.change;
-  target.saving = request(entryPath(target.entry.id) + '/draft', { generation: target.entry.generation, body: target.draft });
-  try {
-    const packet = await target.saving;
-    target.entry = packet.entry;
-    target.history = packet.history;
-    target.dirty = change !== target.change;
-    message(t('حُفظت المسودة.','Draft saved.'));
-  } finally { target.saving = undefined; }
+  while (editor === target && (target.saving || target.dirty)) {
+    if (!target.saving) {
+      const change = target.change;
+      target.saving = request(entryPath(target.entry.id) + '/draft', {
+        generation: target.entry.generation, body: target.draft,
+      }).then(packet => {
+        target.entry = packet.entry;
+        target.history = packet.history;
+        target.dirty = change !== target.change;
+        message(t('حُفظت المسودة.','Draft saved.'));
+      }).finally(() => { target.saving = undefined; });
+    }
+    await target.saving;
+  }
 }
 function previewPanel() {
   const locale = options([['ar','العربية'],['en','English']], editor.preview.locale);
@@ -405,40 +426,58 @@ function utcInput(value) {
   return new Date(value + ':00.000Z').toISOString();
 }
 function publicationPanel() {
-  const start = input('', 'datetime-local');
-  const end = input('', 'datetime-local');
+  const target = editor;
+  const start = input(target.timing.start, 'datetime-local');
+  const end = input(target.timing.end, 'datetime-local');
+  start.addEventListener('input', () => { target.timing.start = start.value; });
+  end.addEventListener('input', () => { target.timing.end = end.value; });
   const confirmationField = confirmation(t('أؤكد تنفيذ الإجراء المحدد','I confirm the selected action'));
   const verified = confirmation(t('تحققت من الميزة والدليل','I verified the feature and evidence'));
   const approved = confirmation(t('اعتمدت النص القانوني باللغتين','I approved both legal-language versions'));
   const isLegal = editor.entry.type === 'legal';
+  const pending = pendingAt(target.entry, new Date().toISOString());
   const fields = [label(t('وقت النشر (UTC)','Publish time (UTC)'), start)];
   if (!isLegal) fields.push(label(t('وقت الانتهاء (UTC)','Expiry time (UTC)'), end));
   const update = async (operation, payload) => {
     if (!confirmationField.input.checked) throw new Error('confirmation_required');
-    await save();
-    const prefix = isLegal ? '/critical' : '';
-    const packet = await request(prefix + entryPath(editor.entry.id) + '/' + operation, {
-      generation: editor.entry.generation, confirm: true, ...payload,
-    });
-    editor.entry = packet.entry;
-    editor.history = packet.history;
-    await refreshEntries();
-    await render();
-    message(t('حُفظ التغيير.','The change was saved.'));
+    target.publishing = true;
+    view.inert = true;
+    try {
+      await save();
+      const prefix = isLegal ? '/critical' : '';
+      const packet = await request(prefix + entryPath(target.entry.id) + '/' + operation, {
+        generation: target.entry.generation, confirm: true, ...payload,
+      });
+      target.entry = packet.entry;
+      target.history = packet.history;
+      target.timing = { start: '', end: '' };
+      await refreshEntries();
+      await render();
+      message(t('حُفظ التغيير.','The change was saved.'));
+    } finally {
+      target.publishing = false;
+      view.inert = false;
+      if (editor === target) view.querySelector('#studio-publishing-title')?.focus();
+    }
   };
   const publish = action(t('نشر أو جدولة','Publish or schedule'), () => update('publish', {
     publishAt: utcInput(start.value), expireAt: utcInput(end.value),
     verified: verified.input.checked, legalApproved: approved.input.checked,
   }), 'btn primary');
   publish.disabled = Boolean(editor.entry.archived);
-  return card(t('النشر والجدولة','Publishing and scheduling'), group('studio-grid', ...fields),
+  const panel = card(t('النشر والجدولة','Publishing and scheduling'),
+    ...(pending ? [group('studio-row', node('span', t('النشر القادم','Next publication')), node('bdi',displayUtc(pending)))] : []),
+    group('studio-grid', ...fields),
     confirmationField.node, ...(isLegal ? [approved.node, stepUpLink()] : []),
     ...(editor.entry.type === 'feature' ? [verified.node] : []),
     group('actions', publish,
+      ...(pending ? [action(t('إلغاء الجدولة','Cancel schedule'), () => update('cancel-schedule'))] : []),
       action(t('إلغاء النشر','Unpublish'), () => update('unpublish')),
       editor.entry.archived
         ? action(t('استعادة من الأرشيف','Restore from archive'), () => update('unarchive'))
         : action(t('أرشفة','Archive'), () => update('archive'))));
+  panel.querySelector('h2').id = 'studio-publishing-title';
+  return panel;
 }
 function historyPanel() {
   const list = node('ul', '', 'studio-list');
@@ -585,10 +624,11 @@ async function auditPanel() {
     action(t('تنزيل نسخة الاستعادة','Download recovery backup'),exportBackup,'btn primary'));
 }
 function overviewPanel() {
+  const now = new Date().toISOString();
   const counts = [
     [t('السجلات','Entries'),entries.length],
     [t('في الأرشيف','Archived'),entries.filter(item=>item.archived).length],
-    [t('في قائمة الجدولة','Scheduled'),entries.filter(item=>item.scheduled_publication && !item.archived).length],
+    [t('في قائمة الجدولة','Scheduled'),entries.filter(item=>pendingAt(item,now)).length],
   ];
   return card(t('نظرة عامة','Overview'),group('studio-grid',...counts.map(([name,total]) =>
     group('studio-block',node('strong',name),node('p',String(total))))));

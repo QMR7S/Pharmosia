@@ -3,7 +3,13 @@ on:
   pull_request:
     paths:
       - 'config/pharmosia-official-links.json'
+      - 'cms/**'
       - 'docs/**'
+      - 'public/site/**'
+      - 'src/preview-control-assets.mjs'
+      - 'src/prism-public.mjs'
+      - 'tests/prism-cms-browser*'
+      - 'tests/public-prism-browser.cjs'
 permissions:
   contents: read
 jobs:

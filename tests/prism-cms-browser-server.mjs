@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { extname, join, resolve, sep } from 'node:path';
 import { sqliteD1 } from './prism-cms-fixtures.mjs';
 import { fetchAdmin, fetchPublished } from '../cms/worker.mjs';
+import publicWorker from '../src/worker.mjs';
 
 const directory = resolve(process.argv[2]);
 const database = new DatabaseSync(':memory:');
@@ -56,8 +57,7 @@ const server = http.createServer(async (req,res) => {
     const method = req.method;
     const body = method === 'POST' ? req : undefined;
     const request = new Request(url,{ method,headers,body,...(body && { duplex:'half' }) });
-    const result = await (url.pathname.startsWith('/api/prism/')
-      ? fetchPublished(request,env) : fetchAdmin(request,env));
+    const result = await fetchAdmin(request,env);
     res.writeHead(result.status,Object.fromEntries(result.headers));
     res.end(Buffer.from(await result.arrayBuffer()));
   } catch (error) {
@@ -65,7 +65,23 @@ const server = http.createServer(async (req,res) => {
     res.writeHead(500).end();
   }
 });
-server.listen(0,'127.0.0.1',() => {
-  env.CMS_ADMIN_ORIGIN = 'http://127.0.0.1:' + server.address().port;
-  console.log(env.CMS_ADMIN_ORIGIN);
+const publicEnv = {
+  PREVIEW_MODE: 'true',
+  PRISM_PUBLISHED: { fetch: request => fetchPublished(request, env) },
+};
+const publicServer = http.createServer(async (req, res) => {
+  try {
+    const request = new Request(new URL(req.url, publicEnv.PUBLIC_ORIGIN), { method: req.method, headers: req.headers });
+    const response = await publicWorker.fetch(request, publicEnv);
+    res.writeHead(response.status, Object.fromEntries(response.headers));
+    res.end(Buffer.from(await response.arrayBuffer()));
+  } catch (error) {
+    console.error(error);
+    res.writeHead(500).end();
+  }
 });
+for (const [listener, bindings, key] of [[server, env, 'CMS_ADMIN_ORIGIN'], [publicServer, publicEnv, 'PUBLIC_ORIGIN']]) {
+  await new Promise(resolve => listener.listen(0, '127.0.0.1', resolve));
+  bindings[key] = 'http://127.0.0.1:' + listener.address().port;
+}
+console.log(JSON.stringify({ origin: env.CMS_ADMIN_ORIGIN, publicOrigin: publicEnv.PUBLIC_ORIGIN }));

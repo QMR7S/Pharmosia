@@ -63,6 +63,33 @@ test('D1 schema with SQLite: private drafts, immutable history, revision conflic
   database.close();
 });
 
+test('Canceling a pending schedule preserves the published revision and records the cancelled publication', async t => {
+  const { database, db } = fixture();
+  t.after(() => database.close());
+  const now = Date.now();
+  t.mock.timers.enable({ apis: ['Date'], now });
+  const draft = await store.createEntry(db, owner, { type: 'guide', slug: 'schedule', body: content('Live') });
+  const id = draft.entry.id;
+  const live = await store.publishEntry(db, owner, id, { generation: 1, confirm: true }, false);
+  await store.editDraft(db, owner, id, { generation: 2, body: content('Pending') });
+  const publishAt = interval(600000, now);
+  const scheduled = await store.publishEntry(db, owner, id, { generation: 3, confirm: true, publishAt }, false);
+  assert.equal((await store.listEntries(db))[0].scheduled_at, publishAt);
+  await assert.rejects(store.cancelSchedule(db, owner, id, { generation: 3, confirm: true }), /revision_conflict/);
+  await assert.rejects(store.cancelSchedule(db, owner, id, { generation: 4 }), /confirmation_required/);
+  const cancelled = await store.cancelSchedule(db, owner, id, { generation: 4, confirm: true });
+  assert.equal(cancelled.entry.live_publication, live.entry.live_publication);
+  assert.equal(cancelled.entry.scheduled_at, null);
+  assert.equal(cancelled.draft.body.locales.en.title, 'Pending');
+  assert.equal((await store.publishedContent(db, publishAt)).entries[0].locales.en.title, 'Live');
+  const event = (await store.listJournal(db)).find(item => item.action === 'cancel_schedule');
+  assert.deepEqual(JSON.parse(event.details), { publication: scheduled.entry.scheduled_publication, publishAt });
+  await store.publishEntry(db, owner, id, { generation: 5, confirm: true, publishAt }, false);
+  t.mock.timers.setTime(now + 600000);
+  await assert.rejects(store.cancelSchedule(db, owner, id, { generation: 6, confirm: true }), /no_pending_schedule/);
+  assert.equal((await store.publishedContent(db)).entries[0].locales.en.title, 'Pending');
+});
+
 test('Media is byte-validated and publicly readable only through an effective revision', async () => {
   const { database, db } = fixture();
   const makeChunk = (name, data) => {

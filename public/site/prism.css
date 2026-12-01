@@ -125,10 +125,13 @@
   border-radius: .65rem;
   background: var(--surface);
 }
-.prism-content-card { border-radius: var(--radius); padding: .5rem .85rem; margin-block: .55rem; }
+.prism-content-card { border-radius: var(--radius); padding: .5rem .85rem; margin-block: .55rem; overflow-wrap: anywhere; }
 .prism-content-summary { min-block-size: 44px; cursor: pointer; padding-block: .3rem; }
-.prism-content-summary .prism-icon { vertical-align: middle; margin-inline: .3rem .6rem; }
-.prism-content-summary > span { display: inline-flex; flex-direction: column; vertical-align: middle; }
+.prism-content-summary > span { display: inline-flex; align-items: center; gap: .6rem; max-inline-size: 100%; vertical-align: middle; }
+.prism-content-summary .prism-icon { flex: none; }
+.prism-content-summary strong, .prism-content-summary small { display: block; }
+.prism-content-summary .prism-card-label { min-inline-size: 0; }
+.prism-content-card .btn { max-inline-size: 100%; white-space: normal; }
 .prism-content-summary small, .prism-content-meta { color: var(--muted); }
 .prism-content-card > :not(summary) { margin-block: .45rem; }
 .prism-copy { white-space: pre-line; }

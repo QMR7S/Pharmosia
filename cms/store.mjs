@@ -3,6 +3,8 @@ import { CmsError, ensurePublishable, entryKey, isoDate, requireInput, revisionB
 const active = "CASE WHEN scheduled.publish_at<=?1 THEN scheduled.id ELSE entry.live_publication END";
 const effective = "entry.archived=0 AND publication.publish_at<=?1 AND (publication.expire_at IS NULL OR publication.expire_at>?1) AND json_extract(revision.body,'$.visible')=1";
 const projection = "FROM entries entry LEFT JOIN publications scheduled ON scheduled.id=entry.scheduled_publication JOIN publications publication ON publication.id=" + active + " JOIN revisions revision ON revision.id=publication.revision_id";
+const publicationDates = 'scheduled.publish_at AS scheduled_at, live.publish_at AS live_at, live.expire_at AS live_expiry, scheduled.expire_at AS scheduled_expiry';
+const publicationPointers = ' FROM entries entry LEFT JOIN publications scheduled ON scheduled.id=entry.scheduled_publication LEFT JOIN publications live ON live.id=entry.live_publication';
 const batchLimit = 100;
 const clock = () => new Date().toISOString();
 const conflict = () => new CmsError(409, 'revision_conflict');
@@ -25,12 +27,12 @@ function authorizedChange(db, id, generation, actor, action, at, event, details 
 }
 async function current(db, id) {
   if (!UUID.test(id)) throw missing();
-  const entry = await row(db, 'SELECT * FROM entries WHERE id=?', id);
+  const entry = await row(db, 'SELECT entry.*, ' + publicationDates + publicationPointers + ' WHERE entry.id=?', id);
   if (!entry) throw missing();
   return entry;
 }
 export async function listEntries(db) {
-  return rows(db, 'SELECT id,type,slug,generation,draft_revision,live_publication,scheduled_publication,archived,updated_at FROM entries ORDER BY updated_at DESC,id LIMIT ?', batchLimit);
+  return rows(db, 'SELECT entry.*, ' + publicationDates + publicationPointers + ' ORDER BY entry.updated_at DESC, entry.id LIMIT ?', batchLimit);
 }
 export async function getEntry(db, id) {
   const entry = await current(db, id);
@@ -149,6 +151,24 @@ export async function lifecycle(db, owner, id, payload, action) {
     authorizedChange(db, id, generation, owner, action, at, event),
     retireLegal(db, id, event, at),
     statement(db, query, ...values),
+  ]);
+  if (rowCount(result[0]) !== 1) throw conflict();
+  return getEntry(db, id);
+}
+export async function cancelSchedule(db, owner, id, payload) {
+  const entry = await current(db, id);
+  const generation = versionToken(payload?.generation);
+  if (generation !== entry.generation) throw conflict();
+  requireInput(payload.confirm === true, 'confirmation_required');
+  const at = clock();
+  if (!entry.scheduled_at || entry.scheduled_at <= at) throw new CmsError(409, 'no_pending_schedule');
+  const event = crypto.randomUUID();
+  const result = await db.batch([
+    authorizedChange(db, id, generation, owner, 'cancel_schedule', at, event, {
+      publication: entry.scheduled_publication, publishAt: entry.scheduled_at,
+    }),
+    statement(db, 'UPDATE entries SET scheduled_publication=NULL, generation=generation+1, updated_at=? WHERE id=? AND EXISTS(SELECT 1 FROM journal WHERE id=?)',
+      at, id, event),
   ]);
   if (rowCount(result[0]) !== 1) throw conflict();
   return getEntry(db, id);
