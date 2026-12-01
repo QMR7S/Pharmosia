@@ -16,8 +16,9 @@ def t(tag, ar, en, attr=''):
     attrs = f' {attr}' if attr else ''
     if tag == 'title':
         return f'<title data-ar="{escape(ar, quote=True)}" data-en="{escape(en, quote=True)}">{escape(ar)}</title>'
-    return (f'<{tag}{attrs}><span class="locale-ar">{escape(ar)}</span>'
-            f'<span class="locale-en">{escape(en)}</span></{tag}>')
+    # One localized text node keeps the DOM smaller; app.js swaps it on language changes.
+    return (f'<{tag}{attrs} data-ar="{escape(ar, quote=True)}" '
+            f'data-en="{escape(en, quote=True)}">{escape(ar)}</{tag}>')
 
 glyphs = {
     'home': 'M3 10l9-7 9 7M5 9v11h14V9M10 20v-6h4v6',

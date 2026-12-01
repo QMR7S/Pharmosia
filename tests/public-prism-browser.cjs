@@ -118,9 +118,21 @@ async function run() {
       await page.locator('#appearance').click();
       await page.reload();
       assert.equal(await root.getAttribute('lang'), 'ar');
+      const localizedHero = page.locator('#hero-title > [data-ar][data-en]');
+      assert.equal(await localizedHero.count(), 2);
+      const heroLocales = await localizedHero.evaluateAll(nodes => nodes.map(node => ({
+        ar: node.dataset.ar,
+        en: node.dataset.en,
+        text: node.textContent,
+      })));
+      assert.deepEqual(heroLocales.map(node => node.text), heroLocales.map(node => node.ar));
       assert.equal(await root.getAttribute('data-color'), 'light');
       await page.locator('#device-defaults').click();
       assert.equal(await root.getAttribute('lang'), 'en');
+      assert.deepEqual(
+        await localizedHero.evaluateAll(nodes => nodes.map(node => node.textContent)),
+        heroLocales.map(node => node.en),
+      );
       assert.equal(await root.getAttribute('data-theme'), 'system');
       assert.equal(await root.getAttribute('data-color'), 'dark');
       await page.emulateMedia({colorScheme:'light'});
