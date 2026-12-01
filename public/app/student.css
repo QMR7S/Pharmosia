@@ -627,3 +627,44 @@ html[dir=rtl] .gbtn-sec[aria-expanded=false] svg.i{transform:rotate(-90deg)}
   .search-card .filters .dd-head{min-height:52px;padding:6px 12px}
   .search-card .filters .dd-v{font-size:14px}
 }
+
+/* ===== Stage 3.2 — course page ===== */
+.c-hero{min-height:0;padding:24px 26px}
+.c-hero h1{font-size:26px;line-height:1.35}
+.c-acts{gap:8px;margin-top:2px}
+.hbtn{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font:700 13.5px inherit;text-decoration:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .2s var(--spring),background-color .25s}
+.hbtn:hover{text-decoration:none;background:rgba(255,255,255,.24)}
+.hbtn:active{transform:scale(.95)}
+.hbtn.icon{width:42px;padding:0;justify-content:center}
+.hbtn.on{background:#52E5C5;color:#0C1928;border-color:transparent}
+.fact-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:20px;padding:6px}
+.fs-i{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;color:var(--link)}
+.fs-i+.fs-i{border-inline-start:1px solid var(--bd)}
+.fs-i b{font-size:18px;color:var(--ink);line-height:1.1}
+.c-tabs{border-radius:999px;padding:0}
+.c-tabs .seg{width:100%}
+.c-tabs .seg button{gap:6px;min-height:46px}
+.c-tabs .cnt{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;border-radius:999px;font-size:11px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.c-pane{animation:pane-in .35s ease both}
+@keyframes pane-in{from{opacity:0;transform:translateY(8px)}}
+.lesson.locked{opacity:.62}
+.info-list{gap:10px}
+/* subscribe steps as a compact horizontal row */
+.hsteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px;border-radius:18px;background:var(--field);border:1px solid var(--bd)}
+.hs{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:11.5px;color:var(--link)}
+.hs b{color:var(--ink);font-size:11.5px;line-height:1.3}
+.hs i{font-style:normal;position:absolute;top:-4px;inset-inline-start:calc(50% + 8px);width:16px;height:16px;border-radius:50%;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;background:var(--accent);color:var(--accentInk)}
+.hs svg{width:22px;height:22px;padding:7px;border-radius:12px;background:color-mix(in srgb,var(--accent) 16%,transparent);box-sizing:content-box}
+/* the Subscribe tab is for narrow screens; the side card covers wide ones */
+@media (min-width:1201px){.c-tabs .seg button[data-v=join]{display:none}}
+@media (max-width:1200px){.c-side{display:none}}
+@media (max-width:640px){
+  .c-hero{padding:18px}
+  .c-hero h1{font-size:21px}
+  .c-hero .c-meta{font-size:12px;gap:10px}
+  .c-tabs .seg button{font-size:12.5px;padding:0 6px;gap:4px}
+  .c-tabs .seg button svg{display:none}
+  .fs-i b{font-size:16px}
+}
+.c-tabs .seg button{display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;white-space:nowrap}
+.c-tabs .seg button svg{flex:none}
