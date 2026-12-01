@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { readFile } from 'node:fs/promises';
 import worker from '../src/worker.mjs';
 
 const host = '127.0.0.1';
@@ -8,6 +9,20 @@ let disconnect = false;
 let priorWorker = false;
 http.createServer(async (req, res) => {
   const testPath = new URL(req.url, origin);
+  if (testPath.pathname.startsWith('/design-lock/')) {
+    const path = testPath.pathname === '/design-lock/' ? '/design-lock/index.html' : testPath.pathname;
+    const types = { html:'text/html', js:'text/javascript', css:'text/css', svg:'image/svg+xml', png:'image/png', woff2:'font/woff2' };
+    const type = types[path.split('.').at(-1)];
+    if (!type || !/^\/design-lock\/[a-zA-Z0-9/.-]+$/.test(path) || path.includes('..')) return res.writeHead(404).end();
+    try {
+      const body = await readFile(new URL('../public' + path, import.meta.url));
+      res.writeHead(200, {
+        'Content-Type': type,
+        'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+      }).end(body);
+    } catch { res.writeHead(404).end(); }
+    return;
+  }
   if (req.method === 'POST' && testPath.pathname === '/__prism_test_worker') {
     priorWorker = testPath.searchParams.get('version') === 'prior';
     res.writeHead(204).end();

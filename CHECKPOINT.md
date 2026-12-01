@@ -91,3 +91,10 @@ Chromium and Firefox each passed 528 route cases. The separate public browser su
 - The official hostname is `pharmosia.pages.dev`. The current Git-integrated Pages build tracks `main` for production and publishes the working branch as a separate preview.
 - The Pages Function accepts the narrow preview hostname and path allowlist and reuses the Stage 27 public projection. The admin service binding is configured only after hosted owner acceptance. Without it, the preview returns the existing empty, private-cache-disabled fallback.
 - The owner handoff describes native Termux provisioning and preview-only binding, tests and CPU gates.
+
+## Stage 27 design-lock review
+
+- Located the approved source and its identical packaged Smoked Glass page. Verified the 82-entry checksum manifest and compared the material studies and Stage 27 separately.
+- Added the approved shell as a Pages review route, imported the approved logo and type assets, and connected the existing preview app, native installation guidance and published-content modules.
+- The 320 px reflow adjustment is limited to the navigation, social handles and mock dashboard labels. The established site root and secure CMS remain available during the visual review.
+- Review boundaries and the root switchover decision are documented in [the design-lock review](docs/PHARMOSIA_DESIGN_LOCK_REVIEW.md).

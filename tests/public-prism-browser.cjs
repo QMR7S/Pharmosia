@@ -624,6 +624,7 @@ async function run() {
     await context.close();
     await functional('Protected Admin Studio desktop, touch and persistence', () => require('./prism-cms-browser.cjs')(browser));
     await functional('Independent owner login and logout over HTTPS', () => require('./prism-owner-browser.cjs')(browser));
+    if (fixture) await functional('Approved Smoked Glass review and Stage 27 functions', () => require('./prism-design-lock-browser.cjs')(browser, origin));
   } finally {
     await browser.close();
     if (evidence) await fs.writeFile(path.join(evidence,'browser-results.json'), JSON.stringify(report,null,2));

@@ -3,7 +3,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../public/',import.meta.url));
 const deploymentMetadata = new Set(['_headers', '_routes.json']);
-function list(path='',result=[]){for(const e of readdirSync(join(root,path),{withFileTypes:true})){const n=path?path+'/'+e.name:e.name;if(e.isDirectory())list(n,result);else if(e.isFile()){if(!deploymentMetadata.has(n))result.push(n);}else throw Error('Unsupported asset: '+n);}return result;}
+function list(path='',result=[]){for(const e of readdirSync(join(root,path),{withFileTypes:true})){const n=path?path+'/'+e.name:e.name;if(n==='design-lock')continue;if(e.isDirectory())list(n,result);else if(e.isFile()){if(!deploymentMetadata.has(n))result.push(n);}else throw Error('Unsupported asset: '+n);}return result;}
 const names=list().sort();
 if(names.some(n=>!/\.(html|css|js|svg|txt|webmanifest|png|webp|woff2)$/.test(n)))throw Error('Unsupported asset type');
 const assets=Object.fromEntries(names.map(n=>['/'+n,readFileSync(join(root,n),/\.(png|webp|woff2)$/.test(n)?'base64':'utf8')]));
