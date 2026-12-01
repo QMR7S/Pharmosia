@@ -29,7 +29,7 @@ http.createServer(async (req, res) => {
   }
   const request = new Request(new URL(req.url, origin), { method: req.method, headers: req.headers });
   try {
-    const response = await worker.fetch(request, { PREVIEW_MODE: 'true' });
+    const response = await worker.fetch(request, { PREVIEW_MODE: 'true', PUBLIC_ORIGIN: origin });
     res.writeHead(response.status, Object.fromEntries(response.headers));
     if (priorWorker && testPath.pathname === '/sw.js') {
       res.end((await response.text()).replace('pharmosia-public-prism-extended-v1', 'pharmosia-public-prism-fixture-prior'));

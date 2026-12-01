@@ -51,3 +51,7 @@
 - 78 Node tests passed, including seven isolated CMS and public-binding tests. Eleven generated routes, 36 imported icon variants, unchanged PWA identity, unchanged protected app/database paths and an estimated 170595 gzip-byte initial asset set were checked. Engineering evidence is recorded in docs/PHARMOSIA_PRISM_EXTENDED_QA.csv.
 - Chromium, Firefox and WebKit could not launch locally because the executables are missing. Hosted Access/MFA, physical install, independent links, approved legal text and final owner review need evidence. The owner-facing D1/Worker setup is blocked until free entitlement and Access activation can be verified.
 - Rollback: preserve preview v48, leave the production Worker untouched, and use the reversible steps in docs/PHARMOSIA_PRISM_EXTENDED_HANDOFF.md. Next: verify remote branch/PR and CI, then verify Access and free entitlement before creating and connecting the isolated CMS preview.
+
+### Batch 7 verification follow-up
+
+The first hosted browser runners started successfully and stopped at a 404 for the public CMS request. Their local HTTP fixture omitted PUBLIC_ORIGIN, while the actual preview config defines it. The fixture now binds its exact loopback origin. A local HTTP test returned 200 with the empty published projection, preserving the origin check. Browser CI must rerun on this revision.
