@@ -1,5 +1,7 @@
 import { CmsError, destinationPaths, HEX_ID, requireInput, versionToken } from './content.mjs';
 import { ownerIdentity } from './identity.mjs';
+import { sessionIdentity } from './owner-session.mjs';
+import { ownerAuthRoute } from './owner-auth-routes.mjs';
 import { inspectPng, PNG_LIMIT } from './png.mjs';
 import * as store from './store.mjs';
 
@@ -113,8 +115,27 @@ export async function fetchAdmin(request, env) {
     const api = url.pathname.startsWith('/api/');
     const critical = url.pathname.startsWith('/api/admin/critical/');
     if (url.origin !== env.CMS_ADMIN_ORIGIN || !env.CMS_DB) throw new CmsError(403, 'access_denied');
-    const owner = await ownerIdentity(request, env, critical);
-    if (!owner) throw new CmsError(403, 'access_denied');
+    const mode = env.CMS_OWNER_AUTH_MODE ?? 'access';
+    if (mode !== 'access' && mode !== 'independent') throw new CmsError(403, 'access_denied');
+    if (mode === 'independent') {
+      if (url.protocol !== 'https:' || !env.CMS_RATE_LIMIT) throw new CmsError(403, 'access_denied');
+      const auth = await ownerAuthRoute(request, env);
+      if (auth) return auth;
+    }
+    const owner = mode === 'independent' ? await sessionIdentity(request, env, critical) : await ownerIdentity(request, env, critical);
+    if (!owner) {
+      if (mode === 'independent' && readMethod(request.method) && env.CMS_ASSETS) {
+        const allowed = ['/owner-login.html','/owner-login.css','/owner-login.mjs'];
+        if (allowed.includes(url.pathname)) {
+          const asset = await env.CMS_ASSETS.fetch(request);
+          const response = new Response(asset.body, asset);
+          for (const [name,value] of Object.entries(privateHeaders)) response.headers.set(name,value);
+          return response;
+        }
+        if (url.pathname === '/') return new Response(null,{status:303,headers:{...privateHeaders,Location:'/owner-login.html'}});
+      }
+      throw new CmsError(403, 'access_denied');
+    }
     if (!readMethod(request.method) && request.headers.get('origin') !== url.origin) throw new CmsError(403, 'origin_denied');
     if (api) {
       const rate = await env.CMS_RATE_LIMIT.limit({ key: owner.id + (readMethod(request.method) ? ':read' : ':write') });
