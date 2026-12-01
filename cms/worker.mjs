@@ -79,7 +79,7 @@ async function adminApi(request, url, env, owner) {
   const image = /^\/api\/admin\/media\/([a-f0-9]{64})$/.exec(path);
   if (read && image) return imageResponse(await store.getMedia(db, image[1]), privateHeaders, method === 'HEAD');
   if (method === 'GET' && path === '/api/admin/backup-state') return json(await store.backupState(db));
-  const backup = /^\/api\/admin\/backup\/([a-z]+)$/.exec(path);
+  const backup = /^\/api\/admin\/backup\/([a-z_]+)$/.exec(path);
   if (method === 'GET' && backup) return json(await store.backupPage(db, backup[1], url.searchParams.get('after') ?? ''));
   if (method === 'POST' && path === '/api/admin/media') {
     const input = await bodyBytes(request, 'image/png', PNG_LIMIT);
@@ -133,12 +133,19 @@ export async function fetchPublished(request, env) {
   try {
     const url = new URL(request.url);
     if (!env.CMS_DB || !readMethod(request.method)) throw new CmsError(404, 'not_found');
-    if (url.pathname === '/api/prism/content' && request.method === 'GET') {
+    if (url.pathname === '/api/prism/content') {
       const data = await store.publishedContent(env.CMS_DB);
       if (env.CMS_ADMIN_READY === 'true' && accessConfigured(env) && env.CMS_ADMIN_ORIGIN) {
         data.adminUrl = env.CMS_ADMIN_ORIGIN + '/';
       }
-      return json(data, 200, publicHeaders);
+      return request.method === 'HEAD' ? new Response(null, { headers:publicHeaders }) : json(data, 200, publicHeaders);
+    }
+    const legal = /^\/api\/prism\/legal\/([a-z0-9-]{1,63})$/.exec(url.pathname);
+    if (legal) {
+      const versions = await store.publicLegalHistory(env.CMS_DB, legal[1]);
+      if (!versions.length) throw new CmsError(404, 'not_found');
+      return request.method === 'HEAD' ? new Response(null, { headers:publicHeaders })
+        : json({ versions }, 200, publicHeaders);
     }
     const match = /^\/api\/prism\/media\/([^/]+)$/.exec(url.pathname);
     if (!match || !HEX_ID.test(match[1])) throw new CmsError(404, 'not_found');

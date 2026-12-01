@@ -139,3 +139,13 @@
   background: var(--tint);
 }
 .prism-content-image { display: block; max-width: 100%; height: auto; border-radius: .7rem; }
+.prism-content-filters fieldset { border: 0; min-inline-size: 0; padding: 0; margin: 0; }
+.prism-content-filters legend { margin-block-end: .25rem; }
+.prism-content-filters [aria-pressed="true"] { border-color: var(--accent); background: var(--tint); }
+.prism-notice[data-tone="violet"] { border-inline-start: 4px solid var(--prism-violet); }
+.prism-notice[data-tone="cyan"] { border-inline-start: 4px solid var(--accent); }
+.prism-notice[data-tone="amber"] { border-inline-start: 4px solid var(--prism-amber); }
+.prism-notice[data-tone="emerald"] { border-inline-start: 4px solid #148477; }
+.prism-notice[data-tone="rose"] { border-inline-start: 4px solid #b75f93; }
+.prism-legal-history { margin-block: .5rem; }
+.prism-legal-history summary { min-block-size: 44px; cursor: pointer; }

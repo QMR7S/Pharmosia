@@ -1,0 +1,54 @@
+id,group,test,status,evidence,blocker
+QA-001,Visual,Original reference comparison,PARTIAL,Reference inventory and approved geometry checked,Rendered side-by-side comparison pending
+QA-002,Visual,Official logo and social icons,PARTIAL,Existing public brand bytes and configured social glyphs preserved,Final icon and independent social account proof pending
+QA-003,Visual,Custom glass/line icons,PARTIAL,Approved pack contains 36 SVGs; all incorporated into sprite,Rendered contrast and optical comparison pending
+QA-004,Visual,Light contrast and glass depth,BLOCKED,,"Chromium, Firefox and WebKit executables absent locally"
+QA-005,Visual,Liquid Progress measured/indeterminate/error,PARTIAL,Actual native choice promise drives indeterminate state; reduced-motion CSS present,Native interaction and measured-progress flow unavailable
+QA-006,Responsive,320/375/768/1024/1440 px,BLOCKED,,Browser matrix pending
+QA-007,Responsive,Landscape and zoom,BLOCKED,,"Browser, landscape and zoom matrix pending"
+QA-008,Responsive,Arabic/English long strings,BLOCKED,,Rendered long-string tests pending
+QA-009,Responsive,Theme switch stable layout,BLOCKED,,Rendered layout and shift tests pending
+QA-010,Responsive,Touch and pointer,BLOCKED,,Pointer and physical touch evidence pending
+QA-011,Functional,Verified open destination,PARTIAL,Existing preview served /app/; static candidate preserves route,Native launch on current release and production URL not verified
+QA-012,Functional,Supported native install,BLOCKED,,Physical native install test pending
+QA-013,Functional,Unsupported install instructions,PARTIAL,"Generated guidance includes Android, iOS, iPadOS, macOS, Windows and Telegram",Interaction and devices need browser verification
+QA-014,Functional,Inline menus/deep links,PARTIAL,"Static disclosure markup, deep-link and focus implementation",Rendered keyboard and browser Back checks pending
+QA-015,Functional,Preferences persistence and no flash,BLOCKED,,Cross-browser preference persistence and flash measurement pending
+QA-016,Functional,Official links,PARTIAL,All four original configured accounts retained,Web providers did not expose canonical pages to independent verification
+QA-017,Accessibility,WCAG 2.2 AA contrast,BLOCKED,,Rendered WCAG 2.2 AA contrast scans pending
+QA-018,Accessibility,Keyboard/focus,BLOCKED,,Rendered keyboard and focus checks pending
+QA-019,Accessibility,Screen reader labels,BLOCKED,,Screen-reader sessions pending
+QA-020,Accessibility,Reduced motion,PARTIAL,Reduced-motion CSS and feature gate present,Rendered motion test pending
+QA-021,Accessibility,Touch target sizes,PARTIAL,44px CSS target sizing on the new controls,Rendered hitbox checks pending
+QA-022,Performance,Chromium,BLOCKED,browser-availability.json,Chromium executable absent locally
+QA-023,Performance,Firefox,BLOCKED,browser-availability.json,Firefox executable absent locally
+QA-024,Performance,WebKit,BLOCKED,browser-availability.json,WebKit executable absent locally
+QA-025,Performance,LCP/INP/CLS lab vs field,BLOCKED,,Lighthouse lab and field data pending
+QA-026,Performance,Initial compressed assets budget,PASS_LOCAL,public-static.json; 170595 gzip bytes across enumerated initial assets,
+QA-027,Performance,Offline public fallback,PARTIAL,"Original scope, explicit cache allowlist and fallback retained",Real offline reload and cache update pending
+QA-028,Performance,Retry and error states,PARTIAL,CMS binding failure returns static fallback; cms-node.log,Browser retry and failure-state interactions pending
+QA-029,CMS,Anonymous and ordinary user denial,PASS_LOCAL,cms-node.log; unsigned and other-identity requests denied,
+QA-030,CMS,Role escalation and session expiry,PASS_LOCAL,"cms-node.log; Access token audience, owner and expiry checks",
+QA-031,CMS,CSRF/rate limits,PASS_LOCAL,cms-node.log; exact Origin and deny-on-rate-limit behavior,
+QA-032,CMS,XSS and unsafe URLs,PARTIAL,cms-node.log; unsafe URL rejected and DOM renderer uses textContent,Rendered injection and CSP verification pending
+QA-033,CMS,Upload validation and draft media privacy,PASS_LOCAL,"cms-node.log; valid PNG, invalid bytes, draft privacy, published response",
+QA-034,CMS,Bilingual editor validation,PASS_LOCAL,cms-node.log; publishing rejects incomplete bilingual draft,
+QA-035,CMS,Block reorder keyboard/touch,PARTIAL,Keyboard-operable reorder controls implemented,Browser keyboard and physical touch evidence pending
+QA-036,CMS,Private preview no-store/noindex,PASS_LOCAL,cms-node.log; owner routes emit private no-store and noindex,
+QA-037,CMS,Draft isolation from published revisions,PASS_LOCAL,cms-node.log; SQLite projection preserves active publication while editing draft,
+QA-038,CMS,Publish/schedule/expire UTC,PASS_LOCAL,cms-node.log; UTC schedule and expiry boundary checks,
+QA-039,CMS,Archive/restore and revision conflict,PASS_LOCAL,"cms-node.log; concurrent guards, archive/unarchive, restore as new revision",
+QA-040,CMS,Cache invalidation,PASS_LOCAL,cms-node.log; no-store API projection and immediate revision switch,
+QA-041,CMS,Cross-device persistence,BLOCKED,,Hosted D1 and two independently authenticated devices required
+QA-042,CMS,Audit log,PASS_LOCAL,cms-node.log; audit events and immutable ledger checks,
+QA-043,CMS,Backup and tested restore,PASS_LOCAL,"cms-node.log; restore into isolated SQLite, integrity and bad reference checks",
+QA-044,CMS,Critical URL authorization,PASS_LOCAL,cms-node.log; separate critical audience and allowed existing destinations,
+QA-045,Regression,Existing PWA scope,PASS_LOCAL,public-static.json; byte-identical manifest and preserved root scope,
+QA-046,Regression,Existing auth,PASS_LOCAL,repository-node.log; original auth regression suite,
+QA-047,Regression,Internal platform,PASS_LOCAL,repository-node.log; application regressions and unchanged protected app files,
+QA-048,Regression,Bot and Mini App,PARTIAL,repository-node.log; Mini App verifier regression suite,Live bot and Mini App acceptance pending
+QA-049,Regression,No unauthorized schema/data changes,PASS_LOCAL,Source diff preserved existing database migration tree and production Wrangler config,
+QA-050,Release,Verified feature inventory,PARTIAL,Documented source routes and feature availability gates,Authorized live product and content inventory pending
+QA-051,Release,Owner approved legal versions,BLOCKED,,Bilingual private legal drafts await owner review
+QA-052,Release,Rollback procedure,PARTIAL,Documented preview v48 rollback and local CMS restore tested,Hosted deployment rollback rehearsal pending
+QA-053,Release,Owner final approval,BLOCKED,,Final owner acceptance after secured hosted QA

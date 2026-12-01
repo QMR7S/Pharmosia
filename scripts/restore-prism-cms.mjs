@@ -11,6 +11,7 @@ const tableColumns = {
   publications: ['id','revision_id','publish_at','expire_at'],
   media: ['id','mime','width','height','bytes','created_at'],
   journal: ['id','entry_id','action','actor','at','details'],
+  legal_history: ['publication_id','entry_id'],
   destinations: ['id','open_path','install_path','generation'],
 };
 export async function restoreSnapshot(tables, database) {

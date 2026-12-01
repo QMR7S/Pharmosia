@@ -65,6 +65,13 @@
       "migrations_dir": "database/migrations"
     }
   ],
+  "services": [
+    {
+      "binding": "PRISM_PUBLISHED",
+      "service": "pharmosia-prism-cms-preview",
+      "entrypoint": "PublishedContent"
+    }
+  ],
   "ratelimits": [
     {
       "name": "AUTH_RATE_LIMIT",

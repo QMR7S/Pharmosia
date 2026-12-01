@@ -64,3 +64,11 @@ CREATE TRIGGER publication_immutable_update BEFORE UPDATE ON publications BEGIN 
 CREATE TRIGGER publication_immutable_delete BEFORE DELETE ON publications BEGIN SELECT RAISE(ABORT, 'immutable'); END;
 CREATE TRIGGER journal_immutable_update BEFORE UPDATE ON journal BEGIN SELECT RAISE(ABORT, 'immutable'); END;
 CREATE TRIGGER journal_immutable_delete BEFORE DELETE ON journal BEGIN SELECT RAISE(ABORT, 'immutable'); END;
+
+CREATE TABLE legal_history (
+  publication_id TEXT PRIMARY KEY NOT NULL REFERENCES publications(id),
+  entry_id TEXT NOT NULL REFERENCES entries(id)
+);
+CREATE INDEX legal_history_entry ON legal_history(entry_id);
+CREATE TRIGGER legal_history_immutable_update BEFORE UPDATE ON legal_history BEGIN SELECT RAISE(ABORT, 'immutable'); END;
+CREATE TRIGGER legal_history_immutable_delete BEFORE DELETE ON legal_history BEGIN SELECT RAISE(ABORT, 'immutable'); END;

@@ -44,3 +44,10 @@
 - Built Studio assets into an isolated output directory. Added paginated backup export with consistency checking and restoration only into a new local database. A test verifies restoration, pointer preservation and foreign-key rejection on corrupted snapshots.
 - Five SQLite/RSA tests, Studio asset packaging, JavaScript syntax and diff checks passed. Browser and real Access login checks remain pending.
 - Rollback: restore the preceding Studio Worker release, retaining D1 and immutable history. Next: connect the public preview and execute the acceptance ledger.
+
+## Batch 7 — Integration and Final QA
+
+- Connected the public preview through an exact, preview-only, credential-free Service Binding. Prepared the paired Worker config, legal version history, announcement placement, link controls, content filters, and distinct device guidance.
+- 78 Node tests passed, including seven isolated CMS and public-binding tests. Eleven generated routes, 36 imported icon variants, unchanged PWA identity, unchanged protected app/database paths and an estimated 170595 gzip-byte initial asset set were checked. Engineering evidence is recorded in docs/PHARMOSIA_PRISM_EXTENDED_QA.csv.
+- Chromium, Firefox and WebKit could not launch locally because the executables are missing. Hosted Access/MFA, physical install, independent links, approved legal text and final owner review need evidence. The owner-facing D1/Worker setup is blocked until free entitlement and Access activation can be verified.
+- Rollback: preserve preview v48, leave the production Worker untouched, and use the reversible steps in docs/PHARMOSIA_PRISM_EXTENDED_HANDOFF.md. Next: verify remote branch/PR and CI, then verify Access and free entitlement before creating and connecting the isolated CMS preview.

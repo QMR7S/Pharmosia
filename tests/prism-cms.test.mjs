@@ -214,7 +214,7 @@ test('CMS backup restores into a fresh isolated database and preserves revisions
   await store.editDraft(db,owner,added.entry.id,{ generation:2,body:content('Private later revision') });
   const tables = {};
   assert.equal((await store.backupState(db)).changes, 3);
-  for (const table of ['entries','revisions','publications','media','journal','destinations']) {
+  for (const table of ['entries','revisions','publications','media','journal','legal_history','destinations']) {
     tables[table] = (await store.backupPage(db, table, '')).records;
   }
   const recovered = new DatabaseSync(':memory:');
@@ -229,5 +229,50 @@ test('CMS backup restores into a fresh isolated database and preserves revisions
   await assert.rejects(restoreSnapshot(damaged, invalid), /Foreign key/);
   recovered.close();
   invalid.close();
+  database.close();
+});
+
+test('Public Worker binding forwards credential-free exact reads only within preview and returns safe fallbacks', async () => {
+  const { default: worker } = await import('../src/worker.mjs');
+  const origin = 'https://public.example.test';
+  const env = { PREVIEW_MODE:'true', PUBLIC_ORIGIN:origin };
+  const path = '/api/prism/content';
+  const { database, db } = fixture();
+  const added = await store.createEntry(db,owner,{type:'guide',slug:'real',body:content('Real published guide')});
+  await store.publishEntry(db,owner,added.entry.id,{generation:1,confirm:true},false);
+  let forwarded = 0;
+  const bound = { ...env, PRISM_PUBLISHED:{ fetch:request => {
+    forwarded++;
+    assert.equal(request.headers.get('cookie'),null);
+    assert.equal(request.headers.get('authorization'),null);
+    return fetchPublished(request,{ CMS_DB:db });
+  } } };
+  const result = await worker.fetch(new Request(origin+path,{headers:{cookie:'private',authorization:'private'}}),bound);
+  assert.equal(result.status,200);
+  assert.equal((await result.json()).entries[0].locales.en.title,'Real published guide');
+  assert.equal(result.headers.get('cache-control'),'no-store');
+  assert.equal((await worker.fetch(new Request(origin+path,{ method:'POST' }),bound)).status,405);
+  assert.equal((await worker.fetch(new Request(origin+path),{ ...bound,PREVIEW_MODE:'false' })).status,404);
+  assert.equal((await worker.fetch(new Request('https://other.example.test'+path),bound)).status,404);
+  assert.equal(forwarded,1);
+  assert.deepEqual(await (await worker.fetch(new Request(origin+path),env)).json(),{entries:[]});
+  database.close();
+});
+
+test('Legal version history preserves replaced public versions and excludes canceled schedules', async () => {
+  const { database,db } = fixture();
+  const day = interval(-86400000).slice(0,10);
+  const added = await store.createEntry(db,owner,{type:'legal',slug:'terms',body:{...content('First'),version:'1',effectiveDay:day}});
+  const id = added.entry.id;
+  const prior = interval(-3600000);
+  await store.publishEntry(db,owner,id,{generation:1,confirm:true,legalApproved:true,publishAt:prior},true);
+  await store.editDraft(db,owner,id,{generation:2,body:{...content('Canceled'),version:'2',effectiveDay:day}});
+  await store.publishEntry(db,owner,id,{generation:3,confirm:true,legalApproved:true,publishAt:interval(300000)},true);
+  await store.editDraft(db,owner,id,{generation:4,body:{...content('Replacement'),version:'3',effectiveDay:day}});
+  await store.publishEntry(db,owner,id,{generation:5,confirm:true,legalApproved:true},true);
+  const response = await fetchPublished(new Request('https://site.test/api/prism/legal/terms'),{CMS_DB:db});
+  assert.equal(response.status,200);
+  assert.deepEqual((await response.json()).versions.map(version=>version.version),['3','1']);
+  assert.deepEqual((await store.publicLegalHistory(db,'terms',interval(600000))).map(version=>version.version),['3','1']);
   database.close();
 });

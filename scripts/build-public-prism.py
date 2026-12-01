@@ -340,7 +340,7 @@ install_disclosure = f'''<section id="install-guide-inline" class="prism-install
   <div class="prism-install-head">{t("h2","ثبّت فارموسيا","Install Pharmosia","id=install-guide-title tabindex=-1")}
     {button("إغلاق","Close",'class="control" data-guide-close',"close")}</div>
   <div data-install-guide-body></div>
-  {link("/install/","صفحة التثبيت","Installation page","text-link","download")}
+  {link("/install/","صفحة التثبيت","Installation page","text-link","download","data-prism-install-link")}
 </section>'''
 
 hero=f'''
@@ -351,7 +351,7 @@ hero=f'''
       {t("p","منصة تجمع الطلاب والأساتذة والمحتوى الجامعي ضمن تجربة تعليمية واحدة، صُممت لتواكب طموحك.","A connected learning experience that brings students, instructors and university education together.","class=intro")}
     </div>
     <div class="hero-actions">
-      <div class="actions">{link("/app/","افتح التطبيق","Open app","btn primary","enter")}{link("/install/","ثبّت التطبيق","Install app","btn secondary","download",'data-install data-install-guide')}{link("#explore","استكشف المنصة","Explore the platform","text-link","compass")}</div>
+      <div class="actions">{link("/app/","افتح التطبيق","Open app","btn primary","enter","data-prism-open")}{link("/install/","ثبّت التطبيق","Install app","btn secondary","download",'data-install data-install-guide data-prism-install-link')}{link("#explore","استكشف المنصة","Explore the platform","text-link","compass")}</div>
       {install_disclosure}
       <div class="availability">{svg("lock")}<div>{t("strong","التسجيل العام مغلق","Public registration closed")}{t("p","الدخول للحسابات المعتمدة.","Access for approved accounts.")}</div>{link("/help/#account-help","التفاصيل","Details","text-link","help")}</div>
     </div>
@@ -497,6 +497,7 @@ device_steps = {
     'ios': [('افتح الموقع في Safari.','Open the site in Safari.'),('اختر المشاركة ثم إضافة إلى الشاشة الرئيسية.','Choose Share, then Add to Home Screen.')],
     'ipad': [('افتح الموقع في Safari على iPad.','Open the site in Safari on your iPad.'),('اختر المشاركة ثم إضافة إلى الشاشة الرئيسية.','Choose Share, then Add to Home Screen.')],
     'windows': [('افتح الموقع في Edge أو Chrome.','Open the site in Edge or Chrome.'),('ابحث عن التثبيت في شريط العنوان أو قائمة المتصفح.','Look for Install in the address bar or browser menu.')],
+    'macos': [('افتح الموقع في Safari أو Chrome على Mac.','Open this site in Safari or Chrome on your Mac.'),('في Safari ابحث عن إضافة إلى Dock، أو استخدم خيار التثبيت في Chrome إن ظهر.','In Safari look for Add to Dock, or use the Chrome install option if it appears.')],
     'desktop': [('افتح الموقع في متصفح جهازك.','Open the site in your desktop browser.'),('ابحث عن تثبيت التطبيق أو إضافة إلى Dock في Safari عند توفره.','Look for Install app or Add to Dock in Safari, where available.')],
     'telegram': [('اختر فتح في المتصفح من قائمة Telegram.','Choose Open in browser from the Telegram menu.'),('اتبع خطوات المتصفح الخاص بجهازك.','Follow the instructions for your device browser.')],
 }
@@ -513,7 +514,7 @@ def dropdown(ident, ar, en, items, selected, show_choice_icon=True):
       <div id="{ident}-choices" class="picker-options" role="listbox" aria-labelledby="{ident}-label" hidden>{choices}</div>
     </div>'''
 devices = [('android','Android','Android','phone'),('ios','iPhone','iPhone','phone'),('ipad','iPad','iPad','phone'),
-           ('windows','Windows','Windows','desktop'),('desktop','الكمبيوتر','Desktop','desktop'),('telegram','متصفح Telegram','Telegram browser','chat')]
+           ('windows','Windows','Windows','desktop'),('macos','macOS','macOS','desktop'),('desktop','الكمبيوتر','Desktop','desktop'),('telegram','متصفح Telegram','Telegram browser','chat')]
 hints = ''.join(f'<div data-device="{i}"'+(' hidden' if i!='desktop' else '')+'>'+feature_rows(device_steps[i],(symbol,'download'),'installation-steps')+'</div>' for i,_,_,symbol in devices)
 install=f'''
   <section class="wrap section" id="install" aria-labelledby="install-title">
@@ -659,13 +660,18 @@ content_center = f'''<section class="wrap section prism-content" id="prism-conte
   {group("prism-content-title", "تحديثات وإرشادات فارموسيا", "Pharmosia updates and guides")}
   <div class="prism-content-filters">
     <label>{t("span","ابحث في المحتوى","Search content")}<input type="search" data-prism-search maxlength="120"></label>
-    <label>{t("span","الفئة","Category")}<select data-prism-category>{''.join(t("option", ar, en, f'value="{kind}"') for kind,ar,en in content_types)}</select></label>
+    <fieldset><legend>{t("span","الفئة","Category")}</legend><div class="actions">
+      {''.join(button(ar,en,f'class="btn secondary" data-prism-category="{kind}" aria-pressed="{str(kind=="all").lower()}"') for kind,ar,en in content_types)}
+    </div></fieldset>
   </div>
   <div data-prism-items></div>
   {t("p","لا توجد نتائج مطابقة.","No matching content.","data-prism-empty role=status hidden")}
 </section>'''
 
-write(out/'index.html',layout(hero+show+ecosystem+content_center+students+instructors+journey_markup()+trust+guidance+install+homehelp+community+guide+legacy))
+home_announcements = f'''<section class="wrap section" data-prism-announcements aria-labelledby="prism-announcements-title" hidden>
+  {group("prism-announcements-title","إعلانات فارموسيا","Pharmosia announcements")}<div data-prism-announcement-items></div>
+</section>'''
+write(out/'index.html',layout(hero+home_announcements+show+ecosystem+content_center+students+instructors+journey_markup()+trust+guidance+install+homehelp+community+guide+legacy))
 cats=[('all','كل المواضيع','All topics','grid'),('install','التثبيت','Installation','download'),('account','الحساب والتسجيل','Accounts and registration','user'),('student','الكورسات والطلاب','Courses and students','graduate'),('instructor','الأساتذة','Instructors','studio'),('code','أكواد التفعيل','Activation codes','ticket')]
 help_body=f'<div class="filters"><div class="search-field"><label for="faq-search">{t("span","ابحث في الأسئلة","Search questions")}</label><div>{svg("search")}<input id="faq-search" type="search" autocomplete="off"></div></div>{dropdown("faq-category","الموضوع","Topic",cats,"all")}{button("مسح البحث والتصفية","Clear search and filters",'class="btn secondary" id="faq-reset" hidden')}</div>'+faqs(questions)+t('p','لم نعثر على سؤال يطابق بحثك.','No questions match your search.','id=faq-empty role=status hidden')+f'<div class="actions help-actions">{link("/install/","دليل التثبيت","Installation guide","btn secondary","download")}{link("/contact/","تواصل مع الدعم","Contact support","btn secondary","chat")}</div>'+socials(['support'])
 content={

@@ -543,7 +543,7 @@ async function exportBackup() {
   message(t('جارٍ إنشاء نسخة CMS…','Creating a CMS backup…'));
   const begin = await request('/backup-state');
   const tables = {};
-  for (const table of ['entries','revisions','publications','media','journal','destinations']) {
+  for (const table of ['entries','revisions','publications','media','journal','legal_history','destinations']) {
     let after;
     tables[table] = [];
     do {

@@ -50,7 +50,11 @@ export function renderBlocks(blocks, imagePath = id => '/api/prism/media/' + id)
     if (!block || typeof block !== 'object') continue;
     if (block.kind === 'heading') result.append(element('h4', block.text));
     if (block.kind === 'text') result.append(element('p', block.text, 'prism-copy'));
-    if (block.kind === 'notice') result.append(element('aside', block.text, 'prism-notice'));
+    if (block.kind === 'notice') {
+      const notice = element('aside', block.text, 'prism-notice');
+      if (['violet','cyan','amber','emerald','rose'].includes(block.color)) notice.dataset.tone = block.color;
+      result.append(notice);
+    }
     if (block.kind === 'card') {
       const card = element('section', null, 'prism-block-card');
       card.append(element('h4', block.title), element('p', block.text, 'prism-copy'));
@@ -101,6 +105,10 @@ function renderCard(entry, language) {
   copy.append(element('strong', translated.title), element('small', language === 'ar' ? ar : en));
   title.append(prismIcon(icon, 'glass'), copy);
   details.append(title);
+  if (entry.availability === 'beta' || entry.category === 'promotion') {
+    const copy = entry.availability === 'beta' ? ['تجريبية','Beta'] : ['ترويج','Promotion'];
+    details.append(element('p', copy[language === 'ar' ? 0 : 1], 'prism-notice'));
+  }
   if (translated.summary) details.append(element('p', translated.summary, 'prism-copy'));
   if (entry.version || entry.effectiveDay) {
     const meta = element('bdi', [entry.version, entry.effectiveDay].filter(Boolean).join(' · '));
@@ -111,6 +119,37 @@ function renderCard(entry, language) {
   const link = element('a', language === 'ar' ? 'رابط مباشر' : 'Direct link', 'text-link');
   link.href = '#' + details.id;
   details.append(link);
+  if (entry.type === 'legal') {
+    const history = element('details', null, 'prism-legal-history');
+    const summary = element('summary', language === 'ar' ? 'الإصدارات السابقة' : 'Version history');
+    const list = element('div');
+    history.append(summary, list);
+    let loaded = false;
+    history.addEventListener('toggle', async () => {
+      if (!history.open || loaded) return;
+      loaded = true;
+      list.textContent = language === 'ar' ? 'جارٍ التحميل…' : 'Loading…';
+      try {
+        const response = await fetch('/api/prism/legal/' + entry.slug, { credentials: 'omit', signal: AbortSignal.timeout(6000) });
+        if (!response.ok) throw new Error();
+        const { versions } = await response.json();
+        if (!history.isConnected) return;
+        const old = versions.filter(version => version.publishedAt !== entry.publishedAt || version.version !== entry.version);
+        list.replaceChildren(...old.map(version => {
+          const content = version.locales[language];
+          const article = element('article', null, 'prism-block-card');
+          article.append(element('h4', content.title), element('bdi', [version.version, version.effectiveDay].join(' · ')),
+            renderBlocks(content.blocks));
+          return article;
+        }));
+        if (!old.length) list.textContent = language === 'ar' ? 'لا توجد إصدارات سابقة.' : 'No previous versions.';
+      } catch {
+        loaded = false;
+        list.textContent = language === 'ar' ? 'السجل غير متاح مؤقتًا.' : 'History is temporarily unavailable.';
+      }
+    });
+    details.append(history);
+  }
   return details;
 }
 
@@ -125,6 +164,13 @@ async function setup() {
     response = await response.json();
   } catch { return; }
   const adminOrigin = 'https://pharmosia-prism-cms-preview.mahmoudqmr7s.workers.dev';
+  const { open, install } = response.links ?? {};
+  if (open === '/app/') {
+    for (const link of document.querySelectorAll('[data-prism-open]')) link.href = open;
+  }
+  if (['/install/', '/help/#install-help'].includes(install)) {
+    for (const link of document.querySelectorAll('[data-prism-install-link]')) link.href = install;
+  }
   if (ownerLink && response.adminUrl === adminOrigin + '/') {
     ownerLink.href = response.adminUrl;
     ownerLink.hidden = false;
@@ -133,16 +179,35 @@ async function setup() {
   const entries = response.entries.filter(entry => Object.hasOwn(types, entry.type) && keys.test(entry.slug));
   if (!entries.length) return;
   const search = root.querySelector('[data-prism-search]');
-  const category = root.querySelector('[data-prism-category]');
+  const categories = [...root.querySelectorAll('[data-prism-category]')];
+  let selected = 'all';
+  const announcements = document.querySelector('[data-prism-announcements]');
+  const home = entries.filter(entry => entry.type === 'announcement' && entry.placement === 'home').slice(0, 3);
+  if (announcements) announcements.hidden = !home.length;
   const list = root.querySelector('[data-prism-items]');
   const empty = root.querySelector('[data-prism-empty]');
   function render() {
     const language = document.documentElement.lang === 'en' ? 'en' : 'ar';
     const expanded = new Set([...list.querySelectorAll('details[open]')].map(card => card.id));
+    if (announcements && home.length) {
+      announcements.querySelector('[data-prism-announcement-items]').replaceChildren(...home.flatMap(entry => {
+        const card = renderCard(entry, language);
+        if (!card) return [];
+        const direct = card.querySelector('a[href="#' + card.id + '"]');
+        if (direct) direct.remove();
+        card.removeAttribute('id');
+        return [card];
+      }));
+    }
+    for (const choice of categories) {
+      const type = choice.dataset.prismCategory;
+      choice.hidden = type !== 'all' && !entries.some(entry => entry.type === type);
+      choice.setAttribute('aria-pressed', String(type === selected));
+    }
     const query = normalize(search.value).trim().split(/\s+/);
     const cards = [];
     for (const entry of entries) {
-      if (category.value !== 'all' && category.value !== entry.type) continue;
+      if (selected !== 'all' && selected !== entry.type) continue;
       const words = Object.values(entry.locales ?? {}).map(item =>
         [item.title, item.summary, ...item.blocks.flatMap(block => [block.text, block.title, ...(block.items ?? [])])].join(' '));
       if (!query.every(word => normalize(words.join(' ')).includes(word))) continue;
@@ -157,7 +222,7 @@ async function setup() {
   function followLink() {
     const id = location.hash.slice(1);
     if (!entries.some(entry => fragment(entry) === id)) return;
-    category.value = 'all';
+    selected = 'all';
     search.value = '';
     render();
     const card = document.getElementById(id);
@@ -168,7 +233,10 @@ async function setup() {
   }
   root.hidden = false;
   search.addEventListener('input', render);
-  category.addEventListener('change', render);
+  for (const choice of categories) choice.addEventListener('click', () => {
+    selected = choice.dataset.prismCategory;
+    render();
+  });
   document.addEventListener('prism-language', render);
   window.addEventListener('hashchange', followLink);
   render();

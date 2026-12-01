@@ -101,6 +101,9 @@ export async function editDraft(db, owner, id, payload, restore = false) {
   if (rowCount(results[0]) !== 1) throw conflict();
   return getEntry(db, id);
 }
+const retireLegal = (db, id, event, time) => statement(db,
+  "INSERT OR IGNORE INTO legal_history(publication_id,entry_id) SELECT p.id,e.id FROM entries e JOIN publications p ON p.id IN (e.live_publication,e.scheduled_publication) JOIN revisions r ON r.id=p.revision_id WHERE e.id=? AND e.type='legal' AND p.publish_at<=? AND json_extract(r.body,'$.visible')=1 AND EXISTS(SELECT 1 FROM journal WHERE id=?)",
+  id, time, event);
 export async function publishEntry(db, owner, id, payload, critical) {
   const entry = await current(db, id);
   const generation = versionToken(payload?.generation);
@@ -123,6 +126,7 @@ export async function publishEntry(db, owner, id, payload, critical) {
   const details = { revision: revision.id, publication, publishAt: start, expireAt: end };
   const results = await db.batch([
     authorizedChange(db, id, generation, owner, scheduled ? 'schedule' : 'publish', at, event, details),
+    retireLegal(db, id, event, at),
     statement(db, 'INSERT INTO publications(id,revision_id,publish_at,expire_at) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM journal WHERE id=?)',
       publication, revision.id, start, end, event),
     statement(db, 'UPDATE entries SET live_publication=CASE WHEN ?=0 THEN ? WHEN (SELECT publish_at FROM publications WHERE id=scheduled_publication)<=? THEN scheduled_publication ELSE live_publication END, scheduled_publication=?, generation=generation+1, updated_at=? WHERE id=? AND EXISTS(SELECT 1 FROM journal WHERE id=?)',
@@ -143,6 +147,7 @@ export async function lifecycle(db, owner, id, payload, action) {
   const values = action === 'unarchive' ? [at,id,event] : [Number(action === 'archive'),at,id,event];
   const result = await db.batch([
     authorizedChange(db, id, generation, owner, action, at, event),
+    retireLegal(db, id, event, at),
     statement(db, query, ...values),
   ]);
   if (rowCount(result[0]) !== 1) throw conflict();
@@ -182,6 +187,16 @@ export async function publishedContent(db, now = clock()) {
   const links = await destinations(db);
   return { entries: found.map(publicEntry), links: { open: links.open, install: links.install } };
 }
+export async function publicLegalHistory(db, slug, now = clock()) {
+  const versions = await rows(db,
+    "SELECT DISTINCT p.id, e.type,e.slug,p.publish_at,r.body FROM entries e JOIN publications p ON (p.id=e.live_publication OR p.id=e.scheduled_publication OR p.id IN (SELECT publication_id FROM legal_history WHERE entry_id=e.id)) JOIN revisions r ON r.id=p.revision_id WHERE e.type='legal' AND e.slug=? AND p.publish_at<=? AND json_extract(r.body,'$.visible')=1 ORDER BY p.publish_at DESC,p.id LIMIT 20",
+    slug, now);
+  return versions.map(publicEntry).map(entry => ({
+    ...entry,
+    locales: Object.fromEntries(Object.entries(entry.locales).map(([locale, copy]) =>
+      [locale,{ ...copy, blocks: copy.blocks.filter(block => block.kind !== 'image') }])),
+  }));
+}
 export async function publishedMedia(db, id, now = clock()) {
   const present = await row(db,
     'SELECT 1 AS is_public ' + projection + ' JOIN revision_media linked ON linked.revision_id=revision.id WHERE ' +
@@ -213,6 +228,7 @@ const backupQueries = Object.freeze({
   publications: 'SELECT * FROM publications WHERE id>? ORDER BY id LIMIT 41',
   media: 'SELECT id,mime,width,height,created_at FROM media WHERE id>? ORDER BY id LIMIT 41',
   journal: 'SELECT * FROM journal WHERE id>? ORDER BY id LIMIT 41',
+  legal_history: 'SELECT publication_id AS id,publication_id,entry_id FROM legal_history WHERE publication_id>? ORDER BY publication_id LIMIT 41',
   destinations: "SELECT * FROM destinations WHERE id=1 AND ?=''",
 });
 export function backupState(db) {

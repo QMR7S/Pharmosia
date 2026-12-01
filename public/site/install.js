@@ -5,6 +5,7 @@ function deviceType() {
   if (/iPhone|iPod/.test(agent)) return 'ios';
   if (/Android/i.test(agent)) return 'android';
   if (/Windows/.test(agent)) return 'windows';
+  if (/Macintosh/.test(agent)) return 'macos';
   return 'desktop';
 }
 
