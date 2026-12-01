@@ -65,5 +65,7 @@ window.REF = (function () {
   var groupOf = { med: 'health', pharm: 'health', dent: 'health', nurs: 'health', lab: 'health', eng: 'eng', cs: 'eng', law: 'hum', biz: 'hum', sci: 'sci', other: 'any' };
   var stages = [['المرحلة الأولى', '1st year'], ['المرحلة الثانية', '2nd year'], ['المرحلة الثالثة', '3rd year'], ['المرحلة الرابعة', '4th year'], ['المرحلة الخامسة', '5th year'], ['المرحلة السادسة', '6th year'], ['خريج', 'Graduate']];
 
-  return { disciplines: disciplines, universities: universities, groupOf: groupOf, stages: stages };
+  var govs = [['بغداد', 'Baghdad'], ['البصرة', 'Basrah'], ['نينوى', 'Nineveh'], ['أربيل', 'Erbil'], ['السليمانية', 'Sulaymaniyah'], ['دهوك', 'Duhok'], ['كركوك', 'Kirkuk'], ['الأنبار', 'Anbar'], ['صلاح الدين', 'Salah al-Din'], ['ديالى', 'Diyala'], ['بابل', 'Babylon'], ['كربلاء', 'Karbala'], ['النجف', 'Najaf'], ['القادسية', 'Al-Qadisiyah'], ['واسط', 'Wasit'], ['ميسان', 'Maysan'], ['ذي قار', 'Dhi Qar'], ['المثنى', 'Muthanna'], ['حلبجة', 'Halabja']];
+  var cityGov = { 'الديوانية': 'القادسية' };   // university city → governorate where the names differ
+  return { disciplines: disciplines, universities: universities, groupOf: groupOf, stages: stages, govs: govs, govOf: function (u) { return cityGov[u.city[0]] || u.city[0]; } };
 })();

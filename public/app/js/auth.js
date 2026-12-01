@@ -483,13 +483,16 @@
   }
   /* hand the new session to the app (preview: browser storage; live: server session cookie) */
   function returning(contact) {
+    if (String(contact || '').trim().toLowerCase() === 'supportpharmosia@gmail.com') return { isNew: false, name: L('إدارة فارموسيا', 'Pharmosia team'), contact: contact, via: 'login', role: 'owner', photo: null };
     var prev = null; try { prev = JSON.parse(localStorage.getItem('ph.user') || 'null'); } catch (e) { /* none */ }
     return prev && prev.role ? Object.assign(prev, { isNew: false }) : { isNew: false, name: L('طالب فارموسيا', 'Pharmosia student'), contact: contact, via: 'login', role: 'student', disc: 'pharm', uni: 'uob', stage: '2', college: '', photo: null };
   }
+  var OWNER = 'supportpharmosia@gmail.com';   // the owner account — join requests are delivered to it
   function openApp(user) {
+    if (String(user.contact || '').trim().toLowerCase() === OWNER) user.role = 'owner';
     try { if (user.role === 'doctor' && user.isNew) localStorage.removeItem('ph.dj'); localStorage.setItem('ph.user', JSON.stringify(user)); sessionStorage.setItem('ph.welcome', user.isNew ? '1' : ''); } catch (e) { /* storage unavailable */ }
     sSave('draft', null);
-    location.href = 'index.html#home';
+    location.href = 'index.html#' + (user.role === 'doctor' && user.isNew ? 'join' : 'home');
   }
   function next() {
     S.err = vStep(); S.open = null;
@@ -500,7 +503,7 @@
     setTimeout(function () {
       S.busy = false;
       S.done = { kind: 'signup', name: S.f.name.trim(), contact: S.google ? S.google.email : (S.signBy === 'email' ? S.f.email.trim() : '+964 ' + digits(S.f.phone).replace(/^(\+?964|0)/, '')), via: S.google ? 'google' : S.signBy };
-      if (S.role === 'student') { haptic('ok'); openApp({ isNew: true, name: S.done.name, contact: S.done.contact, via: S.done.via, role: 'student', disc: S.disc, uni: S.uni, uniPending: S.uniPending, stage: S.stage, college: S.f.college.trim(), photo: null, news: S.agree.news }); return; }
+      if (S.role === 'student' || S.role === 'doctor') { haptic('ok'); openApp({ isNew: true, name: S.done.name, contact: S.done.contact, via: S.done.via, role: S.role, title: S.title, disc: S.disc, uni: S.uni, uniPending: S.uniPending, stage: S.role === 'student' ? S.stage : null, college: S.f.college.trim(), photo: null, news: S.agree.news }); return; }
       saveDraft(); render('#title'); window.scrollTo({ top: 0, behavior: 'smooth' });
     }, 900);
   }

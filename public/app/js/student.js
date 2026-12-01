@@ -20,6 +20,8 @@
 
   var user = lget('user', null);
   if (!user) { location.replace('auth.html#signup'); return; }   // no session → sign-up first
+  if (window.PH_INBOX && PH_INBOX.isOwner(user.contact)) user.role = 'owner';
+  var RK = user.role === 'doctor' || user.role === 'owner' ? 'read.' + user.role : 'read';
   var welcome = false; try { welcome = sessionStorage.getItem('ph.welcome') === '1'; sessionStorage.removeItem('ph.welcome'); } catch (e) { /* none */ }
 
   var S0chat = lget('chat', []).map(function (m) { if (m.who === 'me') m.who = 'mine'; return m; });
@@ -27,7 +29,7 @@
     lang: rawGet('lang') || deviceLang(), langAuto: !rawGet('lang'),
     theme: rawGet('theme') || deviceTheme(), themeAuto: !rawGet('theme'),
     route: { name: 'home', id: null }, prevRoute: null,
-    enroll: lget('enroll', {}), saved: lget('saved', []), read: lget('read', []),
+    enroll: lget('enroll', {}), saved: lget('saved', []), read: lget(RK, []),
     prefs: lget('prefs', { newCourses: true, live: true, expiry: true, offers: !!user.news, showName: true, visible: true }),
     q: '', disc: 'all', stage: null, price: null, sort: '0',
     open: null, drawer: false, mini: rawGet('mini') === '1', dtab: 'about', mytab: 'active', ntab: 'all',
@@ -195,12 +197,18 @@
   function menuBody() {
     if (EXT) return EXT.menu();
     var myCount = Object.keys(S.enroll).filter(isEnrolled).length;
-    return '<div class="side-top"><a class="brand" href="#home"><span class="logo" aria-hidden="true"></span><span class="brand-t"><b>Pharmosia</b><b>فارموسيا</b></span></a>' +
-      '<button type="button" class="ibtn sm hide-m" data-act="mini" aria-label="' + L('طي القائمة', 'Collapse menu') + '">' + ic('sidebar') + '</button><button type="button" class="ibtn sm show-m" data-act="drawer" aria-label="' + L('إغلاق القائمة', 'Close menu') + '">' + ic('x') + '</button></div>' +
+    return sideTop() +
       '<a class="me glass" href="#account">' + avatarImg('s40') + '<span class="me-t"><b>' + esc(user.name) + '</b><span>' + esc(tx(disc(user.disc) && disc(user.disc).name)) + ' · ' + esc(uniName(user.uni)) + '</span></span><span class="me-go">' + L('حسابي', 'Account') + ic('chev', 'dir-chev s') + '</span></a>' +
       grp('learn', L('التعلّم', 'Learning'), navItem('home', 'home', NAV[0][2]) + navItem('explore', 'compass', NAV[1][2]) + navItem('my', 'book', ['كورساتي', 'My courses'], myCount) + navItem('saved', 'bookmark', ['المحفوظات', 'Saved'], S.saved.length)) +
       grp('smart', L('الدراسة الذكية', 'Smart study'), navItem('assistant', 'sparkle', ['المساعد الذكي', 'AI assistant'], 0, 'k-violet') + navItem('qbank', 'quiz', ['بنك الأسئلة', 'Question bank'], dueList().length, 'k-indigo') + navItem('progress', 'chart', ['تقدّمي وتحليلاتي', 'My progress'], 0, 'k-mint')) +
-      grp('acct', L('الحساب', 'Account'), navItem('notifications', 'bell', ['الإشعارات', 'Notifications'], unread()) + navItem('account', 'user', ['حسابي', 'My account']) + navItem('settings', 'settings', ['الإعدادات', 'Settings'])) +
+      menuTail();
+  }
+  function sideTop() {
+    return '<div class="side-top"><a class="brand" href="#home"><span class="logo" aria-hidden="true"></span><span class="brand-t"><b>Pharmosia</b><b>فارموسيا</b></span></a>' +
+      '<button type="button" class="ibtn sm hide-m" data-act="mini" aria-label="' + L('طي القائمة', 'Collapse menu') + '">' + ic('sidebar') + '</button><button type="button" class="ibtn sm show-m" data-act="drawer" aria-label="' + L('إغلاق القائمة', 'Close menu') + '">' + ic('x') + '</button></div>';
+  }
+  function menuTail() {
+    return grp('acct', L('الحساب', 'Account'), navItem('notifications', 'bell', ['الإشعارات', 'Notifications'], unread()) + navItem('account', 'user', ['حسابي', 'My account']) + navItem('settings', 'settings', ['الإعدادات', 'Settings'])) +
       grp('help', L('الدعم', 'Support'), navItem('terms', 'review', ['الشروط والتعليمات', 'Terms & instructions']) + navItem('help', 'help', ['المساعدة والأسئلة', 'Help & FAQ'])) +
       '<div class="side-prefs fixed">' + prefSw('lang', S.lang, [['ar', 'ع', 'ar'], ['en', 'EN', 'en']], S.langAuto) + prefSw('theme', S.theme, [['light', ic('sun')], ['dark', ic('moon')]], S.themeAuto) + '</div>' +
       '<button type="button" class="nav danger" data-act="logout"><span class="nav-ic">' + ic('logout') + '</span><span class="lbl">' + L('تسجيل الخروج', 'Sign out') + '</span></button>';
@@ -220,8 +228,28 @@
     return '<header class="top glass fixed' + (S.compact ? ' compact' : '') + '" id="topbar">' +
       (sub ? backBtn() : '') +
       '<a class="brand top-brand" href="#home" aria-label="Pharmosia — ' + L('الرئيسية', 'Home') + '"><span class="logo" aria-hidden="true"></span><span class="brand-t"><b>Pharmosia</b><b>فارموسيا</b></span></a>' +
-      '<span class="grow"></span><span class="pill k-gold plain hide-s">' + L('بيانات توضيحية', 'Sample data') + '</span>' +
+      '<span class="grow"></span><button type="button" class="pvchip" data-act="pv" aria-expanded="' + !!S.pv + '" aria-controls="pvbar">' + ic('eye', 's') + '<span class="pv-l">' + L('معاينة كـ', 'View as') + '</span><b>' + tx(roleOf(user.role)[2]) + '</b>' + ic('chev', 'pv-chev s') + '</button>' +
       '<button type="button" class="ibtn menu-btn" data-act="drawer" aria-label="' + L('القائمة', 'Menu') + '" aria-expanded="' + S.drawer + '">' + ic('list') + (unread() ? '<span class="dot"></span>' : '') + '</button></header>';
+  }
+  var ROLES = [['student', 'user', ['طالب', 'Student'], ['كيف يرى الطالب الكورسات والدروس', 'How students see courses and lessons']], ['doctor', 'teacher', ['أستاذ', 'Instructor'], ['طلب الانضمام والاستوديو', 'Join request and studio']], ['owner', 'shield', ['المالك', 'Owner'], ['طلبات الانضمام والقرارات', 'Join requests and decisions']]];
+  function roleOf(r) { return ROLES.find(function (x) { return x[0] === r; }) || ROLES[0]; }
+  function pvBar() {
+    return '<div id="pvbar" class="pvbar' + (S.pv ? ' open' : '') + '" data-key="pvbar"><div class="pv-in"><div class="pv-card glass">' +
+      '<div class="row between"><b class="small">' + ic('eye', 's') + ' ' + L('عاين المنصة كما تظهر لكل حساب', 'Preview the platform as each account sees it') + '</b><span class="pill k-gold plain xs">' + L('بيانات توضيحية', 'Sample data') + '</span></div>' +
+      '<div class="pv-opts">' + ROLES.map(function (r) { var on = user.role === r[0]; return '<button type="button" class="pv-opt' + (on ? ' on' : '') + '" data-act="pv-go" data-v="' + r[0] + '" aria-pressed="' + on + '"' + (S.pv ? '' : ' tabindex="-1"') + '><span class="ic ' + (on ? 'k-mint' : 'k-slate') + '">' + ic(r[1]) + '</span><span class="t"><b>' + tx(r[2]) + '</b><span>' + tx(r[3]) + '</span></span>' + (on ? ic('checkc', 's') : '') + '</button>'; }).join('') + '</div>' +
+      '<p class="xs muted">' + L('كل حساب يحتفظ ببياناته. في النسخة النهائية يظهر هذا الزر لحساب المالك فقط.', 'Each account keeps its own data. In the final build only the owner sees this.') + '</p></div></div></div>';
+  }
+  var DEMO = {
+    student: { name: 'حسين علي', contact: 'student.demo@pharmosia.app', via: 'google', role: 'student', disc: 'pharm', uni: 'uob', stage: '2', photo: null },
+    doctor: { name: 'د. سارة الكاظمي', contact: 'doctor.demo@pharmosia.app', via: 'google', role: 'doctor', title: '2', disc: 'pharm', uni: 'uob', photo: null },
+    owner: { name: 'إدارة فارموسيا', contact: 'SupportPharmosia@gmail.com', via: 'google', role: 'owner', photo: null }
+  };
+  function switchRole(v) {
+    if (!DEMO[v]) return;
+    if (v === user.role) { S.pv = false; render(); return; }
+    var prof = lget('profiles', {}); prof[user.role] = user;
+    var nu = prof[v] || DEMO[v]; nu.role = v; prof[v] = nu; lset('profiles', prof); lset('user', nu);
+    haptic('ok'); location.hash = '#home'; location.reload();
   }
   function dock() {
     var r = S.route.name, cur = r === 'course' || r === 'doctor' ? 'explore' : r === 'saved' ? 'my' : r;
@@ -753,8 +781,8 @@
       '<section class="card glass stack" data-key="pinfo"><h2>' + L('المعلومات الشخصية', 'Personal details') + '</h2><div class="form g2">' +
       '<div class="field"><label class="lab" for="a-name">' + L('الاسم الكامل', 'Full name') + '</label><div class="fld">' + ic('user') + '<input id="a-name" data-edit="name" value="' + esc(val('name', user.name)) + '" maxlength="60" autocomplete="name"></div></div>' +
       '<div class="field"><label class="lab" for="a-ph">' + L('رقم الهاتف', 'Phone') + ' <span class="optl">' + L('(اختياري — لا يظهر للأساتذة)', '(optional — hidden from instructors)') + '</span></label><div class="fld"><span class="pre">+964</span><input id="a-ph" data-edit="phone" value="' + esc(val('phone', user.phone || '')) + '" class="ltr" dir="ltr" inputmode="tel" placeholder="770 123 4567" maxlength="14"></div></div></div></section>' +
-      '<section class="card glass stack" data-key="sinfo"><h2>' + (EXT ? L('العمل الأكاديمي', 'Academic work') : L('الدراسة', 'Study')) + '</h2>' + discDd + uniDd + (EXT ? '<a class="li link-row" href="#join"><span class="ic k-gold">' + ic('teacher') + '</span><span class="t"><b>' + L('الملف المهني والوثائق', 'Professional profile & documents') + '</b><span>' + L('اللقب والنبذة والمواد وقناة التواصل', 'Title, bio, subjects and contact channel') + '</span></span>' + ic('chev', 'dir-chev') + '</a>' : stageDd) +
-      '<div class="field"><label class="lab" for="a-col">' + L('الكلية', 'College') + ' <span class="optl">' + L('(اختياري)', '(optional)') + '</span></label><div class="fld">' + ic('book') + '<input id="a-col" data-edit="college" value="' + esc(val('college', user.college || '')) + '" maxlength="80"></div></div></section>' +
+      (EXT && EXT.noStudy ? '' : '<section class="card glass stack" data-key="sinfo"><h2>' + (EXT ? L('العمل الأكاديمي', 'Academic work') : L('الدراسة', 'Study')) + '</h2>' + discDd + uniDd + (EXT ? '<a class="li link-row" href="#join"><span class="ic k-gold">' + ic('teacher') + '</span><span class="t"><b>' + L('الملف المهني والوثائق', 'Professional profile & documents') + '</b><span>' + L('اللقب والنبذة والمواد وقناة التواصل', 'Title, bio, subjects and contact channel') + '</span></span>' + ic('chev', 'dir-chev') + '</a>' : stageDd) +
+      '<div class="field"><label class="lab" for="a-col">' + L('الكلية', 'College') + ' <span class="optl">' + L('(اختياري)', '(optional)') + '</span></label><div class="fld">' + ic('book') + '<input id="a-col" data-edit="college" value="' + esc(val('college', user.college || '')) + '" maxlength="80"></div></div></section>') +
       '<div class="savebar glass fixed' + (dirty ? ' on' : '') + '"' + (dirty ? '' : ' inert') + '><span class="grow small">' + L('لديك تغييرات غير محفوظة', 'You have unsaved changes') + '</span><button type="button" class="btn sm" data-act="edit-cancel">' + L('تجاهل', 'Discard') + '</button><button type="button" class="gbtn sm" data-act="edit-save">' + ic('check', 's') + L('حفظ', 'Save') + '</button></div>' +
       '<section class="card glass stack" data-key="links"><h2>' + L('الحسابات المرتبطة', 'Linked accounts') + '</h2><div class="li"><span class="ic k-sky">' + ic('globe') + '</span><span class="t"><b>Google</b><span>' + esc(user.contact || '') + '</span></span>' + pill('k-green', 'check', L('مرتبط', 'Linked')) + '</div><div class="li"><span class="ic tg">' + ic('tg') + '</span><span class="t"><b>' + L('تيليجرام', 'Telegram') + '</b><span>' + L('لاستلام التنبيهات وروابط القنوات', 'For alerts and channel links') + '</span></span><button type="button" class="btn sm" data-act="soon">' + L('ربط', 'Connect') + '</button></div></section>';
   }
@@ -785,7 +813,7 @@
       '<button type="button" class="li glass card link-row fixed" data-act="logout"><span class="ic k-slate">' + ic('logout') + '</span><span class="t"><b>' + L('تسجيل الخروج', 'Sign out') + '</b></span></button>' +
       dd({ id: 'del', icon: 'trash', k: 'k-red', value: L('حذف الحساب', 'Delete account'), cls: 'danger-dd', panel: function () { return '<div class="alert k-red"><span class="ic">' + ic('warn') + '</span><div class="small"><b>' + L('هذا الإجراء لا يمكن التراجع عنه.', 'This can’t be undone.') + '</b> ' + L('ستفقد اشتراكاتك الفعّالة وتقدّمك وتقييماتك.', 'You’ll lose active subscriptions, progress and reviews.') + '</div></div><button type="button" class="dbtn full" data-act="delete">' + ic('trash', 's') + L('نعم، احذف حسابي', 'Yes, delete my account') + '</button>'; } }) +
       '</section>' +
-      '<section class="card glass stack demo-role" data-key="demo-role"><h2>' + ic('eye') + L('وضع المعاينة', 'Preview mode') + '</h2><p class="small muted">' + L('بدّل بين واجهة الطالب وواجهة الأستاذ لتجربة المنصة. هذا الخيار موجود في نسخة المعاينة فقط.', 'Switch between the student and instructor views to try the platform. This exists in the preview build only.') + '</p>' + seg('role-swap', EXT ? 'doctor' : 'student', [['student', ic('user', 's') + L('طالب', 'Student')], ['doctor', ic('teacher', 's') + L('أستاذ', 'Instructor')]]) + '</section>' +
+      '<section class="card glass stack demo-role" data-key="demo-role"><h2>' + ic('eye') + L('وضع المعاينة', 'Preview mode') + '</h2><p class="small muted">' + L('افتح المنصة كطالب أو أستاذ أو مالك لترى كل شيء كما يظهر لهم.', 'Open the platform as a student, instructor or owner to see exactly what they see.') + '</p><div class="pv-opts">' + ROLES.map(function (r) { var on = user.role === r[0]; return '<button type="button" class="pv-opt' + (on ? ' on' : '') + '" data-act="pv-go" data-v="' + r[0] + '" aria-pressed="' + on + '"><span class="ic ' + (on ? 'k-mint' : 'k-slate') + '">' + ic(r[1]) + '</span><span class="t"><b>' + tx(r[2]) + '</b><span>' + tx(r[3]) + '</span></span>' + (on ? ic('checkc', 's') : '') + '</button>'; }).join('') + '</div></section>' +
       '<p class="xs muted center">Pharmosia · ' + L('نسخة معاينة', 'Preview build') + ' 0.3</p>';
   }
   function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
@@ -852,9 +880,10 @@
   function notFound() { return '<div class="empty glass card"><span class="ti">' + ic('search', 'xl') + '</span><h3>' + L('الصفحة غير موجودة', 'Page not found') + '</h3><a class="gbtn" href="#home">' + L('الرئيسية', 'Home') + '</a></div>'; }
 
   /* ---------- role extension (instructor side lives in doctor.js) ---------- */
-  var EXT = user.role === 'doctor' && window.PH_DOCTOR ? window.PH_DOCTOR({
+  var EXTF = user.role === 'doctor' ? window.PH_DOCTOR : user.role === 'owner' ? window.PH_OWNER : null;
+  var EXT = EXTF ? EXTF({
     S: S, user: user, DB: DB, REF: REF, L: L, tx: tx, esc: esc, ic: ic, n: n, dd: dd, opts: opts, seg: seg, pill: pill, sec: sec, haptic: haptic, say: say,
-    render: function (f) { render(f); }, lget: lget, lset: lset, orb: orb, ring: ring, w5: w5, avatarImg: avatarImg, uniName: uniName, navItem: navItem, grp: grp, prefSw: prefSw, greeting: greeting
+    render: function (f) { render(f); }, lget: lget, lset: lset, orb: orb, ring: ring, w5: w5, avatarImg: avatarImg, uniName: uniName, navItem: navItem, grp: grp, prefSw: prefSw, greeting: greeting, sideTop: sideTop, menuTail: menuTail, seg: seg
   }) : null;
   function extSync() { if (!EXT) return; EXT.refresh(); NAV = EXT.nav; Object.assign(TITLES, EXT.titles); Object.assign(SUBS, EXT.subs); Object.assign(ORDER, EXT.order); }
 
@@ -881,7 +910,7 @@
     var key = S.route.name + (S.route.id ? '-' + S.route.id : '');
     morph($('#app'), '<div class="shell fixed r-' + S.route.name + (S.drawer ? ' drawer-open' : '') + '"><aside class="side glass' + (S.mini ? ' mini' : '') + '" id="side" aria-label="' + L('القائمة', 'Menu') + '">' + menuBody() + '</aside>' +
       '<button type="button" class="scrim" data-act="drawer" aria-label="' + L('إغلاق القائمة', 'Close menu') + '" tabindex="-1"></button>' +
-      '<div class="main">' + topBar() + '<div id="notice">' + notice() + '</div><main id="view" class="view ' + S.dir + '" data-key="' + key + '" tabindex="-1">' + page() + '</main></div>' + dock() + (CTA ? CTA.replace('class="cta-bar', 'data-key="cta-' + key + '" class="cta-bar') : '') + '</div>');
+      '<div class="main">' + topBar() + pvBar() + '<div id="notice">' + notice() + '</div><main id="view" class="view ' + S.dir + '" data-key="' + key + '" tabindex="-1">' + page() + '</main></div>' + dock() + (CTA ? CTA.replace('class="cta-bar', 'data-key="cta-' + key + '" class="cta-bar') : '') + '</div>');
     placeIndicators(); placeLater();
     if (focusSel) { var el = $(focusSel); if (el) el.focus({ preventScroll: true }); }
   }
@@ -992,8 +1021,8 @@
       case 'qa-send': var qi = $('#qa-in'); if (qi && qi.value.trim()) { (S.qa[PL.key] = S.qa[PL.key] || []).push(qi.value.trim()); lset('qa', S.qa); qi.value = ''; haptic('ok'); say('k-green', 'send', L('أُرسل سؤالك للأستاذ وسيصلك إشعار بالرد.', 'Sent to the instructor — you’ll be notified of the reply.')); render(); } break;
       case 'ai-lesson': var pp = PL.key.split(':'), lc = course(pp[0]), li = lessonsOf(lc).find(function (x) { return x.key === pp[1]; }); location.hash = '#assistant'; setTimeout(function () { if (v === 'quiz') aiSend(L('اختبرني في درس: ', 'Quiz me on: ') + tx(li.l.t), null, { lesson: { c: pp[0], t: li.l.t } }); else aiSend((v === 'sum' ? L('لخّص درس: ', 'Summarise the lesson: ') : L('اشرح درس: ', 'Explain the lesson: ')) + tx(li.l.t)); }, 60); break;
       case 'to-code': haptic(); var cb = $('.buy #code-in'); if (cb) { cb.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { cb.focus({ preventScroll: true }); }, 350); } break;
-      case 'readall': S.read = DB.notifications.map(function (x, k) { return k; }); lset('read', S.read); haptic('ok'); render(); break;
-      case 'readone': if (S.read.indexOf(+v) < 0) { S.read.push(+v); lset('read', S.read); } haptic(); break;
+      case 'readall': S.read = DB.notifications.map(function (x, k) { return k; }); lset(RK, S.read); haptic('ok'); render(); break;
+      case 'readone': if (S.read.indexOf(+v) < 0) { S.read.push(+v); lset(RK, S.read); } haptic(); break;
       case 'redeem': redeem(v); break;
       case 'free': S.enroll[v] = { code: 'FREE', since: Date.now(), ends: Date.now() + course(v).access * 864e5, done: [] }; lset('enroll', S.enroll); haptic('ok'); say('k-green', 'gift', L('تم التسجيل في الكورس المجاني.', 'You’re enrolled in this free course.')); render(); break;
       case 'contact': var d = doctor(v); haptic(); say('k-sky', d.channel.type === 'telegram' ? 'tg' : 'wa', L('معاينة: في النسخة الحية يفتح هذا الزر محادثة ', 'Preview: in the live app this opens a chat with ') + '<b class="ltr">' + esc(d.channel.handle) + '</b>' + L(' مع رسالة جاهزة تتضمن اسم الكورس واسم المستخدم.', ' with a ready message including the course and your username.'), 8000); break;
@@ -1015,7 +1044,8 @@
       case 'report': haptic('ok'); say('k-green', 'send', L('وصل بلاغك (معاينة). سيرد الدعم عبر الإشعارات.', 'Report received (preview). Support will reply via notifications.')); break;
       case 'logout': haptic(); try { localStorage.removeItem('ph.user'); } catch (x) { /* */ } location.href = 'auth.html'; break;
       case 'delete': haptic('err'); ['user', 'enroll', 'saved', 'read', 'prefs', 'log', 'qb', 'chat', 'recent', 'goal', 'dj'].forEach(function (k) { try { localStorage.removeItem('ph.' + k); } catch (x) { /* */ } }); location.href = 'auth.html#signup'; break;
-      case 'role-swap': if ((EXT ? 'doctor' : 'student') !== v) { haptic('ok'); user.role = v; if (v === 'doctor' && user.title == null) user.title = '1'; lset('user', user); location.hash = '#home'; location.reload(); } break;
+      case 'pv': S.pv = !S.pv; haptic(); render(); break;
+      case 'pv-go': switchRole(v); break;
       case 'unnotice': S.notice = null; $('#notice').innerHTML = ''; break;
       case 'back': haptic(); if (history.length > 1 && S.prevRoute) history.back(); else location.hash = '#home'; break;
     }
@@ -1086,7 +1116,7 @@
   }, { passive: true });
   document.addEventListener('touchend', function (e) {
     if (!tg0) return; var s0 = tg0; tg0 = null;
-    if (s0.nrow) { var ndx = e.changedTouches[0].clientX - s0.x; if (Math.abs(ndx) > 70 && Math.abs(ndx) > Math.abs(e.changedTouches[0].clientY - s0.y) * 1.5) { var ix = +s0.nrow.dataset.v; s0.nrow.classList.add('swiped'); if (S.read.indexOf(ix) < 0) { S.read.push(ix); lset('read', S.read); } haptic('ok'); setTimeout(render, 260); } else s0.nrow.style.transform = ''; return; }
+    if (s0.nrow) { var ndx = e.changedTouches[0].clientX - s0.x; if (Math.abs(ndx) > 70 && Math.abs(ndx) > Math.abs(e.changedTouches[0].clientY - s0.y) * 1.5) { var ix = +s0.nrow.dataset.v; s0.nrow.classList.add('swiped'); if (S.read.indexOf(ix) < 0) { S.read.push(ix); lset(RK, S.read); } haptic('ok'); setTimeout(render, 260); } else s0.nrow.style.transform = ''; return; }
     if (s0.pull && s0.dy) {
       if (s0.dy >= 110) { ptr.className = 'ptr show spin'; ptr.style.transform = 'translate(-50%,56px)'; haptic('ok'); setTimeout(function () { S.log = lget('log', {}); S.enroll = lget('enroll', {}); render(); ptr.className = 'ptr'; ptr.style.transform = ''; say('k-green', 'refresh', L('تم التحديث', 'Updated'), 2000); }, 700); }
       else { ptr.className = 'ptr'; ptr.style.transform = ''; }

@@ -20,6 +20,23 @@ Files: `public/app/js/doctor.js`, `public/app/doctor.css`, role-extension hooks 
 
 **Backend notes**: requests and documents → D1 plus a private R2 bucket with signed URLs, deleted 90 days after the decision; reviewer actions in the admin panel (3.3); codes generated server-side, single-use, bound to the account, 14-day activation window.
 
+## 3.1 revision — simpler join, owner inbox, preview switcher
+
+- **Join request is now three steps:** terms & instructions (read + one tick) → one form → sent.
+  Form: name, governorate, university (filtered by field, “in your governorate” first, or *other*), field,
+  course type, what you’ll teach, price (free/paid + optional amount), bio, optional Telegram/WhatsApp,
+  teaching sample (YouTube link or video upload), optional attachment. Draft autosaves; a ring shows completion.
+- Instructor sign-up now opens the app straight on `#join`.
+- **Owner account** `SupportPharmosia@gmail.com` (`js/owner.js`): every new or resubmitted request arrives as a
+  notification and in **Join requests** (tabs: new / changes / approved / declined). The owner opens a request
+  (details, contact link, YouTube sample, attachment) and approves (issues `PHD-XXXX-XXXX-XXXX`, delivered to the
+  instructor’s notifications), asks for changes, or declines — each with a note the instructor sees.
+- Shared preview store `js/inbox.js` (`ph.inbox`, `ph.ilog`); notification read state is kept per role.
+- **Preview switcher** in the top bar (and Settings): view as student, instructor or owner; each keeps its own data.
+  The instructor dashboard also has *Preview as student*.
+- Owner detection here is by e-mail on the client for the preview only — the real check must be server-side
+  (verified Google account + role in D1), with e-mail notification to the owner address.
+
 ## Next
 - 3.2 Studio: courses & lessons, subscribers & requests, student codes `PHC-XXXX-XXXX`, contact channel, analytics, announcements.
 - 3.3 Admin review panel.
