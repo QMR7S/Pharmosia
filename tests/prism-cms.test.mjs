@@ -8,41 +8,7 @@ import { inspectPng } from '../cms/png.mjs';
 import { fetchAdmin, fetchPublished } from '../cms/worker.mjs';
 import * as store from '../cms/store.mjs';
 
-export function sqliteD1(database) {
-  function prepare(sql) {
-    return {
-      bind(...input) {
-        const numbered = [];
-        const normalized = sql.replace(/\?(\d+)/g, (_, index) => {
-          numbered.push(input[Number(index) - 1]);
-          return '?';
-        });
-        const values = (numbered.length ? numbered : input).map(value =>
-          value instanceof ArrayBuffer ? new Uint8Array(value) : value);
-        const query = database.prepare(normalized);
-        return {
-          first: async () => query.get(...values) ?? null,
-          all: async () => ({ results: query.all(...values) }),
-          execute: () => ({ meta: query.run(...values) }),
-        };
-      },
-    };
-  }
-  return {
-    prepare,
-    async batch(statements) {
-      database.exec('BEGIN IMMEDIATE');
-      try {
-        const result = statements.map(item => item.execute());
-        database.exec('COMMIT');
-        return result;
-      } catch (error) {
-        database.exec('ROLLBACK');
-        throw error;
-      }
-    },
-  };
-}
+import { sqliteD1 } from './prism-cms-fixtures.mjs';
 
 function fixture() {
   const database = new DatabaseSync(':memory:');

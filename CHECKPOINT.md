@@ -55,3 +55,5 @@
 ### Batch 7 verification follow-up
 
 The first hosted browser runners started successfully and stopped at a 404 for the public CMS request. Their local HTTP fixture omitted PUBLIC_ORIGIN, while the actual preview config defines it. The fixture now binds its exact loopback origin. A local HTTP test returned 200 with the empty published projection, preserving the origin check. Browser CI must rerun on this revision.
+
+The second Chromium pass reached the inline navigation checks and exposed a stale sticky-header offset when closing an expanded menu before following an anchor. The menu now recalculates the offset synchronously before scrolling and updating the navigation state. Added a protected Studio browser test using actual CMS routes, SQLite and locally signed test identities. HTTP verification confirmed guest/ordinary denial and owner page/asset availability. The rendered browser scenarios must rerun.

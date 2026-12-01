@@ -622,6 +622,7 @@ async function run() {
       }
     });
     await context.close();
+    await functional('Protected Admin Studio desktop, touch and persistence', () => require('./prism-cms-browser.cjs')(browser));
   } finally {
     await browser.close();
     if (evidence) await fs.writeFile(path.join(evidence,'browser-results.json'), JSON.stringify(report,null,2));

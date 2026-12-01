@@ -122,12 +122,13 @@ function focusDestination(target) {
   const focus = target instanceof HTMLDetailsElement ? target.querySelector('summary') : target;
   if (!focus.matches('a,button,summary,[tabindex]')) focus.tabIndex = -1;
   focus.focus({ preventScroll: true });
-  target.scrollIntoView({ block: 'start' });
+  target.scrollIntoView({ block: 'start', behavior: 'instant' });
 }
 
 function setMenu(open, restoreFocus = false) {
   menu.hidden = !open;
   menuButton.setAttribute('aria-expanded', String(open));
+  measureHeader();
   if (restoreFocus) menuButton.focus({ preventScroll: true });
 }
 
