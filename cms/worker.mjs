@@ -1,5 +1,5 @@
 import { CmsError, destinationPaths, HEX_ID, requireInput, versionToken } from './content.mjs';
-import { accessConfigured, ownerIdentity } from './identity.mjs';
+import { ownerIdentity } from './identity.mjs';
 import { inspectPng, PNG_LIMIT } from './png.mjs';
 import * as store from './store.mjs';
 
@@ -135,9 +135,7 @@ export async function fetchPublished(request, env) {
     if (!env.CMS_DB || !readMethod(request.method)) throw new CmsError(404, 'not_found');
     if (url.pathname === '/api/prism/content') {
       const data = await store.publishedContent(env.CMS_DB);
-      if (env.CMS_ADMIN_READY === 'true' && accessConfigured(env) && env.CMS_ADMIN_ORIGIN) {
-        data.adminUrl = env.CMS_ADMIN_ORIGIN + '/';
-      }
+      // Public content must never disclose the owner-only administration destination.
       return request.method === 'HEAD' ? new Response(null, { headers:publicHeaders }) : json(data, 200, publicHeaders);
     }
     const legal = /^\/api\/prism\/legal\/([a-z0-9-]{1,63})$/.exec(url.pathname);
