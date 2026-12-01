@@ -6,6 +6,8 @@ export async function hash(value){return base64url(new Uint8Array(await crypto.s
 export function cookie(req,name){const all=(req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).filter(x=>x.startsWith(name+'='));return all.length===1?all[0].slice(name.length+1):null}
 export function sessionCookie(token,age){return '__Host-pharmosia_session='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+age}
 export function stateCookie(token,age){return '__Host-pharmosia_oauth='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+age}
+// Where to land after Google sign-in: the classic /account/ pages (default) or the new /app/ interface. Only these two fixed values are accepted.
+export function nextCookie(value,age){return '__Host-pharmosia_next='+(value==='app'?'app':'')+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+age}
 export const tokenFormat=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{43}$/.test(v);
 export function sameOrigin(req,origin){return req.headers.get('Origin')===origin&&(!req.headers.has('Sec-Fetch-Site')||req.headers.get('Sec-Fetch-Site')==='same-origin')}
 export function allowed(principal,roles){return principal?.status==='active'&&Array.isArray(principal.roles)&&roles.some(role=>principal.roles.includes(role))}

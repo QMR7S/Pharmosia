@@ -175,6 +175,12 @@
   }
   function eyeBtn() { return '<button type="button" class="eye" data-act="eye" aria-label="' + (S.showPw ? L('إخفاء كلمة المرور', 'Hide password') : L('إظهار كلمة المرور', 'Show password')) + '">' + ic(S.showPw ? 'eyeoff' : 'eye') + '</button>'; }
 
+  function liveView() {
+    return '<div><h1 id="title">' + L('أهلاً بك في فارموسيا', 'Welcome to Pharmosia') + '</h1><p class="lead">' + L('ادخل أو أنشئ حسابك بضغطة واحدة عبر Google. اسمك يأتي من Google ويمكنك إكمال معلوماتك الدراسية بعد الدخول.', 'Sign in or create your account in one tap with Google. Your name comes from Google; add your study details after.') + '</p></div>' +
+      googleBtn('login') +
+      '<div class="alert k-sky"><span class="ic">' + ic('shield') + '</span><div class="small">' + L('المنصة في مرحلة معاينة مغلقة: الدخول متاح لحسابات Google المعتمدة فقط. الدخول بالبريد وكلمة المرور يُفتح لاحقاً.', 'The platform is in a closed preview: only approved Google accounts can sign in. Email and password sign-in opens later.') + '</div></div>' +
+      '<p class="xs muted center">' + L('بالمتابعة توافق على الشروط وسياسة الخصوصية.', 'By continuing you accept the terms and privacy policy.') + '</p>';
+  }
   function loginView() {
     var id = S.loginBy === 'email'
       ? field({ k: 'id', label: L('البريد الإلكتروني', 'Email'), icon: 'mail', type: 'email', ph: 'name@example.com', ac: 'username', im: 'email', ltr: true })
@@ -441,9 +447,9 @@
     var meta = $('meta[name=theme-color]'); if (meta) meta.content = S.theme === 'dark' ? '#0C1928' : '#F4F7FA';
     document.title = (S.mode === 'login' ? L('تسجيل الدخول', 'Sign in') : L('إنشاء حساب', 'Create account')) + ' | Pharmosia فارموسيا';
     $('.skip').textContent = L('انتقل إلى نموذج التسجيل', 'Skip to the form');
-    var inner = S.done ? doneView() : (S.mode === 'login' ? loginView() : signupView());
-    var key = S.done ? 'done-' + S.done.kind : S.mode;
-    morph($('#app'), '<div class="auth">' + topBar() + '<main class="auth-body fixed"><section id="card" class="auth-card glass" aria-labelledby="title">' + (S.done ? '' : tabs()) + '<div id="notice">' + notice() + '</div><div class="view" data-key="' + key + '">' + inner + '</div>' + footer() + '</section>' + hero() + '</main></div>');
+    var inner = S.live ? liveView() : S.done ? doneView() : (S.mode === 'login' ? loginView() : signupView());
+    var key = S.live ? 'live' : S.done ? 'done-' + S.done.kind : S.mode;
+    morph($('#app'), '<div class="auth">' + topBar() + '<main class="auth-body fixed"><section id="card" class="auth-card glass" aria-labelledby="title">' + (S.done || S.live ? '' : tabs()) + '<div id="notice">' + notice() + '</div><div class="view" data-key="' + key + '">' + inner + '</div>' + footer() + '</section>' + hero() + '</main></div>');
     S.dirAnim = '';
     placeIndicators();
     if (focusSel) { var el = $(focusSel); if (el) el.focus({ preventScroll: true }); }
@@ -461,6 +467,7 @@
 
   /* ---------- actions ---------- */
   function fakeGoogle(intent) {
+    if (S.live) { S.busy = 'google'; render(); window.PH_API.googleStart().catch(function (e) { S.busy = false; haptic('err'); say('k-red', 'warn', window.PH_API.errorText(e && e.message === 'rate_limited' ? 'rate_limited' : 'login', S.lang)); render(); }); return; }
     if (API.ready) { location.href = API.googleStart + '?intent=' + intent + '&lang=' + S.lang; return; }
     S.busy = 'google'; render();
     setTimeout(function () {
@@ -613,5 +620,18 @@
   window.addEventListener('languagechange', function () { if (S.langAuto) { S.lang = deviceLang(); render(); } });
   window.addEventListener('hashchange', function () { var m = location.hash === '#signup' ? 'signup' : 'login'; if (m !== S.mode && !S.done) { S.mode = m; S.err = {}; render(); } });
 
+  /* Live backend (Stage 4.1): Google-only sign-in; a valid session goes straight into the app. */
+  if (window.PH_API) {
+    var err0 = new URLSearchParams(location.search).get('error');
+    window.PH_API.detect().then(function (live) {
+      if (!live) return;
+      S.live = true;
+      return window.PH_API.me().then(function (u) {
+        if (u) { location.replace('index.html#home'); return; }
+        if (err0) say('k-red', 'warn', window.PH_API.errorText(err0, S.lang));
+        render();
+      });
+    }).catch(function () { /* stay on the preview screen */ });
+  }
   render();
 })();

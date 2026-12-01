@@ -5,14 +5,14 @@
    page layout stays right-to-left in both languages; language and theme
    follow the device until changed. */
 'use strict';
-(function () {
+window.PH_BOOT = function () {
   var DB = window.DB, REF = window.REF, LEARN = window.LEARN, ic = window.ic;
   if (window.PH_INBOX) PH_INBOX.injectStudio(DB);   // published studio courses join the catalogue
   var AVATAR = 'assets/avatar-default.svg';
 
   /* ---------- storage ---------- */
   function lget(k, d) { try { var v = localStorage.getItem('ph.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
-  function lset(k, v) { try { localStorage.setItem('ph.' + k, JSON.stringify(v)); } catch (e) { /* unavailable */ } }
+  function lset(k, v) { try { localStorage.setItem('ph.' + k, JSON.stringify(v)); } catch (e) { /* unavailable */ } if (k === 'user' && v && v.live && window.PH_API) window.PH_API.saveProfile(v); }
   function rawGet(k) { try { return localStorage.getItem('ph.' + k); } catch (e) { return null; } }
   function rawSet(k, v) { try { localStorage.setItem('ph.' + k, v); } catch (e) { /* unavailable */ } }
   var mqDark = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
@@ -21,7 +21,7 @@
 
   var user = lget('user', null);
   if (!user) { location.replace('auth.html#signup'); return; }   // no session → sign-up first
-  if (window.PH_INBOX && PH_INBOX.isOwner(user.contact)) user.role = 'owner';
+  if (!user.live && window.PH_INBOX && PH_INBOX.isOwner(user.contact)) user.role = 'owner';
   var RK = user.role === 'doctor' || user.role === 'owner' ? 'read.' + user.role : 'read';
   var welcome = false; try { welcome = sessionStorage.getItem('ph.welcome') === '1'; sessionStorage.removeItem('ph.welcome'); } catch (e) { /* none */ }
 
@@ -236,7 +236,7 @@
     return '<header class="top glass fixed' + (S.compact ? ' compact' : '') + '" id="topbar">' +
       (sub ? backBtn() : '') +
       '<a class="brand top-brand" href="#home" aria-label="Pharmosia — ' + L('الرئيسية', 'Home') + '"><span class="logo" aria-hidden="true"></span><span class="brand-t"><b>Pharmosia</b><b>فارموسيا</b></span></a>' +
-      '<span class="grow"></span><button type="button" class="pvchip" data-act="pv" aria-expanded="' + !!S.pv + '" aria-controls="pvbar">' + ic('eye', 's') + '<span class="pv-l">' + L('معاينة كـ', 'View as') + '</span><b>' + tx(roleOf(user.role)[2]) + '</b>' + ic('chev', 'pv-chev s') + '</button>' +
+      '<span class="grow"></span>' + (user.live && ROLES.filter(function (r) { return window.PH_API.canView(user, r[0]); }).length < 2 ? '<span class="pill k-green plain hide-s">' + ic('checkc', 's') + L('متصل', 'Connected') + '</span>' : '<button type="button" class="pvchip" data-act="pv" aria-expanded="' + !!S.pv + '" aria-controls="pvbar">' + ic('eye', 's') + '<span class="pv-l">' + L('معاينة كـ', 'View as') + '</span><b>' + tx(roleOf(user.role)[2]) + '</b>' + ic('chev', 'pv-chev s') + '</button>') +
       '<button type="button" class="ibtn menu-btn" data-act="drawer" aria-label="' + L('القائمة', 'Menu') + '" aria-expanded="' + S.drawer + '">' + ic('list') + (unread() ? '<span class="dot"></span>' : '') + '</button></header>';
   }
   var ROLES = [['student', 'user', ['طالب', 'Student'], ['كيف يرى الطالب الكورسات والدروس', 'How students see courses and lessons']], ['doctor', 'teacher', ['أستاذ', 'Instructor'], ['طلب الانضمام والاستوديو', 'Join request and studio']], ['owner', 'shield', ['المالك', 'Owner'], ['طلبات الانضمام والقرارات', 'Join requests and decisions']]];
@@ -244,8 +244,8 @@
   function pvBar() {
     return '<div id="pvbar" class="pvbar' + (S.pv ? ' open' : '') + '" data-key="pvbar"><div class="pv-in"><div class="pv-card glass">' +
       '<div class="row between"><b class="small">' + ic('eye', 's') + ' ' + L('عاين المنصة كما تظهر لكل حساب', 'Preview the platform as each account sees it') + '</b><span class="pill k-gold plain xs">' + L('بيانات توضيحية', 'Sample data') + '</span></div>' +
-      '<div class="pv-opts">' + ROLES.map(function (r) { var on = user.role === r[0]; return '<button type="button" class="pv-opt' + (on ? ' on' : '') + '" data-act="pv-go" data-v="' + r[0] + '" aria-pressed="' + on + '"' + (S.pv ? '' : ' tabindex="-1"') + '><span class="ic ' + (on ? 'k-mint' : 'k-slate') + '">' + ic(r[1]) + '</span><span class="t"><b>' + tx(r[2]) + '</b><span>' + tx(r[3]) + '</span></span>' + (on ? ic('checkc', 's') : '') + '</button>'; }).join('') + '</div>' +
-      '<p class="xs muted">' + L('كل حساب يحتفظ ببياناته. في النسخة النهائية يظهر هذا الزر لحساب المالك فقط.', 'Each account keeps its own data. In the final build only the owner sees this.') + '</p></div></div></div>';
+      '<div class="pv-opts">' + ROLES.filter(function (r) { return !user.live || window.PH_API.canView(user, r[0]); }).map(function (r) { var on = user.role === r[0]; return '<button type="button" class="pv-opt' + (on ? ' on' : '') + '" data-act="pv-go" data-v="' + r[0] + '" aria-pressed="' + on + '"' + (S.pv ? '' : ' tabindex="-1"') + '><span class="ic ' + (on ? 'k-mint' : 'k-slate') + '">' + ic(r[1]) + '</span><span class="t"><b>' + tx(r[2]) + '</b><span>' + tx(r[3]) + '</span></span>' + (on ? ic('checkc', 's') : '') + '</button>'; }).join('') + '</div>' +
+      '<p class="xs muted">' + (user.live ? L('متصل بالخادم: تسجيل الدخول والصلاحيات حقيقية. الكورسات والطلبات المعروضة ما زالت توضيحية حتى تُربط في المراحل ٤.٢–٤.٤.', 'Connected: sign-in and roles are real. Courses and requests shown are still sample data until stages 4.2–4.4.') : L('كل حساب يحتفظ ببياناته. في النسخة النهائية يظهر هذا الزر لحساب المالك فقط.', 'Each account keeps its own data. In the final build only the owner sees this.')) + '</p></div></div></div>';
   }
   var DEMO = {
     student: { name: 'حسين علي', contact: 'student.demo@pharmosia.app', via: 'google', role: 'student', disc: 'pharm', uni: 'uob', stage: '2', photo: null },
@@ -253,6 +253,11 @@
     owner: { name: 'إدارة فارموسيا', contact: 'SupportPharmosia@gmail.com', via: 'google', role: 'owner', photo: null }
   };
   function switchRole(v, h) {
+    if (user.live) {
+      if (!window.PH_API.canView(user, v)) { haptic('err'); say('k-gold', 'lock', L('حسابك لا يملك هذه الصلاحية.', 'Your account doesn’t have this role.')); return; }
+      if (v === user.role) { S.pv = false; if (h) location.hash = '#' + h; else render(); return; }
+      user.view = v; user.role = v; lset('user', user); haptic('ok'); location.hash = '#' + (h || 'home'); location.reload(); return;
+    }
     if (!DEMO[v]) return;
     if (v === user.role) { S.pv = false; if (h) location.hash = '#' + h; else render(); return; }
     var prof = lget('profiles', {}); prof[user.role] = user;
@@ -845,7 +850,7 @@
       '<button type="button" class="li glass card link-row fixed" data-act="logout"><span class="ic k-slate">' + ic('logout') + '</span><span class="t"><b>' + L('تسجيل الخروج', 'Sign out') + '</b></span></button>' +
       dd({ id: 'del', icon: 'trash', k: 'k-red', value: L('حذف الحساب', 'Delete account'), cls: 'danger-dd', panel: function () { return '<div class="alert k-red"><span class="ic">' + ic('warn') + '</span><div class="small"><b>' + L('هذا الإجراء لا يمكن التراجع عنه.', 'This can’t be undone.') + '</b> ' + L('ستفقد اشتراكاتك الفعّالة وتقدّمك وتقييماتك.', 'You’ll lose active subscriptions, progress and reviews.') + '</div></div><button type="button" class="dbtn full" data-act="delete">' + ic('trash', 's') + L('نعم، احذف حسابي', 'Yes, delete my account') + '</button>'; } }) +
       '</section>' +
-      '<section class="card glass stack demo-role" data-key="demo-role"><h2>' + ic('eye') + L('وضع المعاينة', 'Preview mode') + '</h2><p class="small muted">' + L('افتح المنصة كطالب أو أستاذ أو مالك لترى كل شيء كما يظهر لهم.', 'Open the platform as a student, instructor or owner to see exactly what they see.') + '</p><div class="pv-opts">' + ROLES.map(function (r) { var on = user.role === r[0]; return '<button type="button" class="pv-opt' + (on ? ' on' : '') + '" data-act="pv-go" data-v="' + r[0] + '" aria-pressed="' + on + '"><span class="ic ' + (on ? 'k-mint' : 'k-slate') + '">' + ic(r[1]) + '</span><span class="t"><b>' + tx(r[2]) + '</b><span>' + tx(r[3]) + '</span></span>' + (on ? ic('checkc', 's') : '') + '</button>'; }).join('') + '</div></section>' +
+      '<section class="card glass stack demo-role" data-key="demo-role"><h2>' + ic('eye') + L('وضع المعاينة', 'Preview mode') + '</h2><p class="small muted">' + L('افتح المنصة كطالب أو أستاذ أو مالك لترى كل شيء كما يظهر لهم.', 'Open the platform as a student, instructor or owner to see exactly what they see.') + '</p><div class="pv-opts">' + ROLES.filter(function (r) { return !user.live || window.PH_API.canView(user, r[0]); }).map(function (r) { var on = user.role === r[0]; return '<button type="button" class="pv-opt' + (on ? ' on' : '') + '" data-act="pv-go" data-v="' + r[0] + '" aria-pressed="' + on + '"><span class="ic ' + (on ? 'k-mint' : 'k-slate') + '">' + ic(r[1]) + '</span><span class="t"><b>' + tx(r[2]) + '</b><span>' + tx(r[3]) + '</span></span>' + (on ? ic('checkc', 's') : '') + '</button>'; }).join('') + '</div></section>' +
       '<p class="xs muted center">Pharmosia · ' + L('نسخة معاينة', 'Preview build') + ' 0.3</p>';
   }
   function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
@@ -1076,7 +1081,7 @@
       case 'photo-reset': user.photo = null; lset('user', user); haptic(); render(); break;
       case 'notify': case 'soon': haptic(); say('k-sky', 'info', L('هذه الميزة تُفعَّل مع النسخة الحية.', 'This turns on with the live app.')); break;
       case 'report': haptic('ok'); say('k-green', 'send', L('وصل بلاغك (معاينة). سيرد الدعم عبر الإشعارات.', 'Report received (preview). Support will reply via notifications.')); break;
-      case 'logout': haptic(); try { localStorage.removeItem('ph.user'); } catch (x) { /* */ } location.href = 'auth.html'; break;
+      case 'logout': haptic(); if (user.live && window.PH_API) { window.PH_API.logout(); break; } try { localStorage.removeItem('ph.user'); } catch (x) { /* */ } location.href = 'auth.html'; break;
       case 'delete': haptic('err'); ['user', 'enroll', 'saved', 'read', 'prefs', 'log', 'qb', 'chat', 'recent', 'goal', 'dj'].forEach(function (k) { try { localStorage.removeItem('ph.' + k); } catch (x) { /* */ } }); location.href = 'auth.html#signup'; break;
       case 'pv': S.pv = !S.pv; haptic(); render(); break;
       case 'pv-go': switchRole(v, b.dataset.h); break;
@@ -1169,4 +1174,6 @@
   if (!location.hash) history.replaceState(null, '', '#home');
   if (welcome) setTimeout(function () { S.notice = null; var el = $('#notice'); if (el) el.innerHTML = ''; }, 4500);
   go();
-})();
+};
+/* Live mode (Stage 4.1) checks the server session before starting; the preview starts at once. */
+if (window.PH_API) window.PH_API.ready(window.PH_BOOT); else window.PH_BOOT();

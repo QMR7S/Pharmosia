@@ -2,7 +2,8 @@ import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../public/',import.meta.url));
-function list(path='',result=[]){for(const e of readdirSync(join(root,path),{withFileTypes:true})){const n=path?path+'/'+e.name:e.name;if(e.isDirectory())list(n,result);else if(e.isFile()&&n!=='_headers')result.push(n);else if(n!=='_headers')throw Error('Unsupported asset: '+n);}return result;}
+// public/app/ (the new interface, with fonts and images) is served only by the native ASSETS binding, never embedded here.
+function list(path='',result=[]){for(const e of readdirSync(join(root,path),{withFileTypes:true})){const n=path?path+'/'+e.name:e.name;if(e.isDirectory()){if(n!=='app')list(n,result);}else if(e.isFile()&&n!=='_headers')result.push(n);else if(n!=='_headers')throw Error('Unsupported asset: '+n);}return result;}
 const names=list().sort();
 if(names.some(n=>!/\.(html|css|js|svg|webmanifest)$/.test(n)))throw Error('Unsupported asset type');
 const assets=Object.fromEntries(names.map(n=>['/'+n,readFileSync(join(root,n),'utf8')]));
