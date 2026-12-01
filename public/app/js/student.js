@@ -963,10 +963,12 @@ window.PH_BOOT = function () {
       r === 'settings' ? settingsPage() : r === 'terms' ? termsPage() : r === 'help' ? helpPage() : r === 'progress' ? progressPage() :
       r === 'qbank' ? qbankPage() : r === 'practice' ? practicePage(S.route.id) : r === 'exam' ? examPage(S.route.id) : r === 'lesson' ? lessonRoute() : r === 'assistant' ? assistantPage() : notFound();
     var head = ['home', 'course', 'doctor', 'practice', 'exam', 'lesson', 'assistant'].indexOf(r) >= 0 || r === 'terms' ? '' : pageHead(r);
+    if (user.live && ['qbank', 'practice', 'exam', 'assistant'].indexOf(r) >= 0) body = '<div class="alert k-gold" data-key="demo-note"><span class="ic">' + ic('info') + '</span><span class="t small">' + (r === 'assistant' ? L('المساعد الذكي نموذج تجريبي ولم يُربط بالخادم بعد؛ لا تعتمد على إجاباته.', 'The AI assistant is a demo and isn’t connected yet; don’t rely on its answers.') : L('بنك الأسئلة نموذج تجريبي ولم يُربط بالخادم بعد؛ نتائجك تُحفظ على هذا الجهاز فقط.', 'The question bank is a demo and isn’t connected yet; results stay on this device.')) + '</span></div>' + body;
     return head + body;
   }
   function render(focusSel) {
     extSync(); syncReqs();
+    if (user.live && window.PH_LNOTES) PH_LNOTES.apply(DB, S, user);   // live: notifications derived from server state
     var h = document.documentElement;
     h.lang = S.lang; h.dir = S.lang === 'ar' ? 'rtl' : 'ltr'; h.dataset.theme = S.theme; h.dataset.fs = S.fs;
     var meta = $('meta[name=theme-color]'); if (meta) meta.content = S.theme === 'dark' ? '#0C1928' : '#F4F7FA';
@@ -1091,8 +1093,8 @@ window.PH_BOOT = function () {
       case 'qa-send': var qi = $('#qa-in'); if (qi && qi.value.trim()) { (S.qa[PL.key] = S.qa[PL.key] || []).push(qi.value.trim()); lset('qa', S.qa); qi.value = ''; haptic('ok'); say('k-green', 'send', L('أُرسل سؤالك للأستاذ وسيصلك إشعار بالرد.', 'Sent to the instructor — you’ll be notified of the reply.')); render(); } break;
       case 'ai-lesson': var pp = PL.key.split(':'), lc = course(pp[0]), li = lessonsOf(lc).find(function (x) { return x.key === pp[1]; }); location.hash = '#assistant'; setTimeout(function () { if (v === 'quiz') aiSend(L('اختبرني في درس: ', 'Quiz me on: ') + tx(li.l.t), null, { lesson: { c: pp[0], t: li.l.t } }); else aiSend((v === 'sum' ? L('لخّص درس: ', 'Summarise the lesson: ') : L('اشرح درس: ', 'Explain the lesson: ')) + tx(li.l.t)); }, 60); break;
       case 'to-code': haptic(); var cb = $('.buy #code-in'); if (cb) { cb.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { cb.focus({ preventScroll: true }); }, 350); } break;
-      case 'readall': S.read = DB.notifications.map(function (x, k) { return k; }); lset(RK, S.read); haptic('ok'); render(); break;
-      case 'readone': if (S.read.indexOf(+v) < 0) { S.read.push(+v); lset(RK, S.read); } haptic(); break;
+      case 'readall': S.read = DB.notifications.map(function (x, k) { return k; }); lset(RK, S.read); if (user.live && window.PH_LNOTES) PH_LNOTES.mark(DB, user, S.read); haptic('ok'); render(); break;
+      case 'readone': if (S.read.indexOf(+v) < 0) { S.read.push(+v); lset(RK, S.read); if (user.live && window.PH_LNOTES) PH_LNOTES.mark(DB, user, [+v]); } haptic(); break;
       case 'redeem': redeem(v); break;
       case 'copy-id': try { navigator.clipboard.writeText(user.id); } catch (x) { /* unavailable */ } haptic('ok'); say('k-green', 'copy', L('نُسخ معرّف حسابك.', 'Account ID copied.')); break;
       case 'free': S.enroll[v] = { code: 'FREE', since: Date.now(), ends: Date.now() + course(v).access * 864e5, done: [] }; lset('enroll', S.enroll); haptic('ok'); say('k-green', 'gift', L('تم التسجيل في الكورس المجاني.', 'You’re enrolled in this free course.')); render(); break;

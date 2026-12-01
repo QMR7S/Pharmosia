@@ -126,6 +126,18 @@ holds `owner`/`admin`. Nothing is approved without the server's checks.
 - Tests: `t17` (mocked API, desktop + phone): policy save (unlimited on, 730 days), add + rename a field,
   suspend a user, activate an academy, own account locked. `t16` re-run: all pass.
 
+## 4.6 — Live notifications and honest demo labels
+- `js/live-notes.js` (`PH_LNOTES`): the server has no notification feed, so live notifications are derived from
+  real state already loaded — student: active access per enrolled course, finished courses, up to 3 courses in
+  the student's field; instructor: application state (with the owner's message), licence ending within 30 days,
+  course review / published / declined; owner: new and resubmitted join requests, requests waiting on the
+  instructor, courses in review, instructor licences ending within 30 days (needs the MFA step-up).
+- Each notification has a stable id; read state is stored per account by id (`ph.nread.<user>`), so it survives
+  reloads and reordering.
+- The question bank, practice/exams and the AI assistant have no server API yet: in live mode they show a clear
+  “demo — not connected yet” note.
+- Tests: `t14` (student notes + read state after reload), `t16` (owner and instructor notes); `t10–t17` re-run.
+
 ## Deploying (done by the owner — this session cannot deploy)
 1. Review first: `npx wrangler deploy -c wrangler.auth-preview.jsonc --dry-run` from the `Cloud-Farmosia` branch.
    The config uploads `public/` as native assets (this also fixes the “native ASSETS absent” note) and keeps
