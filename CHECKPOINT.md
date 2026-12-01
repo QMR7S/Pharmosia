@@ -85,3 +85,9 @@ Chromium and Firefox each passed 528 route cases. The separate public browser su
 - Recovery captures Stage 27 `c37d345`, the 20-commit owner branch through `886718a` and original recovery `6a3c2fd`. The two branches stay independently addressable.
 - The configured CMS preview uses an isolated owner password, TOTP, session rotation, sensitive-action verification and one-time authenticator recovery. Public content cannot advertise the administration URL.
 - Setup, private enrollment, Cloudflare account limits and `pharmosia.com` activation requirements are in [OWNER_AUTH_PREVIEW.md](docs/OWNER_AUTH_PREVIEW.md).
+
+## Pages preview activation preparation
+
+- The official hostname is `pharmosia.pages.dev`. The current Git-integrated Pages build tracks `main` for production and publishes the working branch as a separate preview.
+- The Pages Function accepts the narrow preview hostname and path allowlist and reuses the Stage 27 public projection. The admin service binding is configured only after hosted owner acceptance. Without it, the preview returns the existing empty, private-cache-disabled fallback.
+- The owner handoff describes native Termux provisioning and preview-only binding, tests and CPU gates.
