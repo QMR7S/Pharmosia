@@ -60,7 +60,7 @@ The GitHub Actions audit now measures both the local candidate fallback and the 
 - The desktop layout-shift audit identified `<main>` and the late load of `/app/space-2.woff2`. CLS is below 0.1 but close to the threshold. No app font or auth internals were changed.
 - These are lab runs, not field INP or independent-network measurements.
 
-Evidence: [browser screenshots, functional JSON and Lighthouse reports](https://github.com/QMR7S/Pharm.../actions/runs/46603548286/artifacts/15465181548).
+Evidence: [browser screenshots, functional JSON and Lighthouse reports](https://github.com/QMR7S/Pharmosia/actions/runs/46603548286/artifacts/15465181548).
 
 ## Deployment and safety baseline
 
