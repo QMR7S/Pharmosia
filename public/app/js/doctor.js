@@ -34,8 +34,15 @@
     if (!dj || !dj.f || dj.f.sk === undefined) dj = fresh();      // migrate earlier preview drafts
     var err = {}, codeIn = '', codeErr = '';
     function save() { H.lset('dj', dj); }
-    function rec() { return dj.rid ? IB.find(dj.rid) : null; }
+    /* live backend (Stage 4.3): the application, licence and studio come from the Worker */
+    var LS = user.live && window.PH_LSTUDIO && PH_LSTUDIO.ready ? PH_LSTUDIO : null, LUI = LS ? LS.ui(H) : null;
+    function liveRec() {
+      var a = LS.app; if (!a) return null;
+      return { id: a.reference || '—', at: Date.parse(String(a.submitted_at || '').replace(' ', 'T') + 'Z') || Date.now(), note: a.public_message || '', f: dj.f, sample: dj.f.yt ? { kind: 'yt', url: dj.f.yt } : null, file: null, code: '', server: a };
+    }
+    function rec() { if (LS) return liveRec(); return dj.rid ? IB.find(dj.rid) : null; }
     function st() {
+      if (LS) { var ls = LS.state(); if (ls && !dj.editing) return ls === 'expired' ? 'suspended' : ls; return dj.terms ? 'form' : 'terms'; }
       var r = rec();
       if (r && !dj.editing) return { 'new': 'review', changes: 'changes', approved: 'approved', rejected: 'rejected', active: 'active', suspended: 'suspended' }[r.status] || 'review';
       return dj.terms ? 'form' : 'terms';
@@ -69,6 +76,7 @@
     var BASE = { k: 'k-gold', icon: 'teacher', t: ['أهلاً بك في فارموسيا', 'Welcome to Pharmosia'], s: ['أرسل طلب الانضمام لفتح الاستوديو', 'Send your join request to unlock the studio'], when: ['عند التسجيل', 'At sign-up'], unread: true, link: '#join' };
     var SEV = { req: ['k-sky', 'send', ['طلب اشتراك جديد', 'New subscription request'], '#subs'], paid: ['k-indigo', 'card', ['طالب رفع وصل الدفع', 'A student uploaded a receipt'], '#subs'], redeemed: ['k-green', 'key', ['طالب فعّل كوده', 'A student activated their code'], '#subs'], cancelled: ['k-slate', 'x', ['طالب ألغى طلبه', 'A student cancelled'], '#subs'] };
     function syncN() {
+      if (LS) { DB.notifications = [BASE]; return; }
       var ST = IB.studio(), mineC = function (cid) { return ST.courses.some(function (c) { return c.id === cid; }); }, subs = IB.subs();
       DB.notifications = [BASE].concat(IB.log().filter(function (e) { return dj.rid && e.rid === dj.rid && EVN[e.k]; }).map(function (e) {
         var m = EVN[e.k];
@@ -100,7 +108,8 @@
       return pill(m[0], m[1], m[2]);
     }
     function normCode(v) { var c = String(v).toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.indexOf('PHD') === 0) c = c.slice(3); c = c.slice(0, 12); var o = 'PHD'; for (var i = 0; i < c.length; i += 4) o += '-' + c.slice(i, i + 4); return c.length ? o : ''; }
-    function expT() { var r = rec(); return (r && IB.licenceEnd(r)) || dj.exp; }
+    function expT() { if (LS) { var l = LS.licence(); return l ? (l.end || Date.now() + 3650 * DAY) : Date.now(); } var r = rec(); return (r && IB.licenceEnd(r)) || dj.exp; }
+    function atT() { if (LS) { var l = LS.licence(); return l ? l.start : Date.now(); } return dj.at; }
     function daysLeft() { return Math.max(0, Math.ceil((expT() - Date.now()) / DAY)); }
 
     /* ---------- validation ---------- */
@@ -115,8 +124,8 @@
       if (f.price === 'paid' && digits(f.amount) && (+digits(f.amount) < 1000 || +digits(f.amount) > 1000000)) e.amount = L('اكتب سعراً بين ١٬٠٠٠ و١٬٠٠٠٬٠٠٠ د.ع أو اتركه فارغاً', 'Enter 1,000–1,000,000 IQD or leave it empty');
       if (f.bio.trim().length < 30) e.bio = L('اكتب نبذة قصيرة عنك (٣٠ حرفاً على الأقل)', 'Write a short bio (30+ characters)');
       if (!handleOk()) e.handle = f.channel === 'telegram' ? L('اكتب معرّف تيليجرام صحيحاً مثل dr_name', 'Enter a valid Telegram username like dr_name') : L('اكتب رقم واتساب عراقياً صحيحاً مثل 770 123 4567', 'Enter a valid Iraqi WhatsApp number like 770 123 4567');
-      if (f.sk === 'yt' && !YT_RX.test(f.yt.trim())) e.sample = L('ألصق رابط فيديو يوتيوب صحيحاً', 'Paste a valid YouTube video link');
-      if (f.sk === 'video' && !dj.sample) e.sample = L('ارفع فيديو قصيراً من شرحك', 'Upload a short video of your teaching');
+      if ((f.sk === 'yt' || LS) && !YT_RX.test(f.yt.trim())) e.sample = L('ألصق رابط فيديو يوتيوب صحيحاً', 'Paste a valid YouTube video link');
+      if (!LS && f.sk === 'video' && !dj.sample) e.sample = L('ارفع فيديو قصيراً من شرحك', 'Upload a short video of your teaching');
       return e;
     }
     function filled() {
@@ -178,8 +187,8 @@
         fsec('layers', 'k-sky', L('الكورس', 'Course'), course) +
         fsec('teacher', 'k-gold', L('عنك', 'About you'), bio) +
         fsec('msg', 'k-indigo', L('حساب التواصل', 'Contact account') + ' <span class="optl">' + L('(اختياري)', '(optional)') + '</span>', contact) +
-        fsec('video', 'k-violet', L('عيّنة من شرحك', 'A teaching sample'), sample) +
-        fsec('folder', 'k-slate', L('ملف مرفق', 'Attachment') + ' <span class="optl">' + L('(اختياري)', '(optional)') + '</span>', file) +
+        fsec('video', 'k-violet', L('عيّنة من شرحك', 'A teaching sample'), LS ? '<div class="field">' + lab('dj-yt', L('رابط فيديو يوتيوب من شرحك', 'A YouTube link to your teaching')) + '<div class="fld">' + ic('link') + '<input id="dj-yt" data-dj="yt" class="ltr" dir="ltr" type="url" inputmode="url" value="' + esc(f.yt) + '" placeholder="https://youtu.be/…" spellcheck="false" autocapitalize="none"></div><p class="xs muted">' + L('يكفي أن يكون الفيديو «غير مُدرج». رفع الملفات يُفعَّل لاحقاً.', 'An “unlisted” video is fine. File uploads come later.') + '</p>' + errP('sample') + '</div>' : sample) +
+        (LS ? '' : fsec('folder', 'k-slate', L('ملف مرفق', 'Attachment') + ' <span class="optl">' + L('(اختياري)', '(optional)') + '</span>', file)) +
         '<div class="sendbar fixed"><button type="button" class="linkbtn xs" data-act="dj-reterms">' + ic('review', 's') + L('الشروط', 'Terms') + '</button><span class="grow"></span>' + (dj.editing ? '<button type="button" class="btn" data-act="dj-cancel">' + L('إلغاء', 'Cancel') + '</button>' : '') + '<button type="button" class="gbtn lg" data-act="dj-send">' + ic('send', 's') + (dj.editing ? L('إعادة الإرسال', 'Resend') : L('إرسال الطلب', 'Send request')) + '</button></div>' +
         '<p class="xs muted center">' + ic('checkc', 's') + ' ' + L('تُحفظ مسودتك تلقائياً · يصل الطلب إلى إدارة فارموسيا بإشعار', 'Draft saves automatically · the request reaches the Pharmosia team as a notification') + '</p></section>';
     }
@@ -209,6 +218,12 @@
       }).join('') + '</div>';
     }
     function codeBlock(r) {
+      if (LS) {
+        var pc = LS.codes && LS.codes.pending_instructor_code, okL = /^[A-Za-z0-9_-]{43}$/.test(codeIn);
+        return '<div class="alert k-green"><span class="ic">' + ic('key') + '</span><div class="small"><b>' + L('تمت الموافقة على طلبك', 'Your application is approved') + '</b><br>' + (pc ? L('صدر كود ترخيص لحسابك (' + (pc.duration_days === null ? 'دائم' : n(pc.duration_days) + ' يوماً') + ')، صالح للتفعيل حتى ' + date(pc.expires_at * 1000) + '. يصلك الكود من الإدارة مباشرة؛ لا يمكن استرجاعه من النظام.', 'A licence code was issued for your account (' + (pc.duration_days === null ? 'no expiry' : pc.duration_days + ' days') + '), redeem before ' + date(pc.expires_at * 1000) + '. The team sends it to you directly; it can’t be retrieved from the system.') : L('سيصلك كود الترخيص من الإدارة. الصقه هنا لفتح الاستوديو.', 'The team will send your licence code. Paste it here to open the studio.')) + '</div></div>' +
+          '<div class="field">' + lab('dj-code', L('كود الترخيص', 'Licence code')) + '<div class="fld codein">' + ic('key') + '<input id="dj-code" class="ltr code" dir="ltr" value="' + esc(codeIn) + '" placeholder="' + L('الصق الكود هنا', 'Paste the code here') + '" maxlength="64" autocomplete="one-time-code" autocapitalize="off" spellcheck="false"></div>' + (codeErr ? '<p class="err" role="alert">' + ic('warn') + esc(codeErr) + '</p>' : '') + '</div>' +
+          '<button type="button" class="' + (okL ? 'gbtn' : 'btn') + ' full lg" data-act="dj-activate"' + (okL ? '' : ' aria-disabled="true"') + '>' + ic('unlock', 's') + L('فعّل الترخيص', 'Activate the licence') + '</button>';
+      }
       var ok = CODE_RX.test(codeIn);
       return '<div class="ticket stack" data-key="tk"><div class="row between wrap"><span class="xs muted">' + L('كود التفعيل السنوي', 'Annual activation code') + '</span><span class="xs muted">' + L('وصلك من إدارة فارموسيا', 'From the Pharmosia team') + '</span></div><div class="code big">' + esc(r.code) + '</div><div class="cut"></div>' +
         '<span class="xs muted">' + L('لحسابك فقط · لا تشاركه مع أحد', 'For your account only · never share it') + '</span></div>' +
@@ -218,17 +233,17 @@
     function licence(compact) {
       var left = daysLeft(), p = Math.round(left / 365 * 100), soon = left <= 30, r = rec();
       return '<div class="ticket lic stack" data-key="lic"><div class="row between"><span><span class="xs muted d-block">' + L('ترخيص الاستوديو السنوي', 'Annual studio licence') + '</span><b class="d-block">' + esc(dj.f.display) + '</b></span>' + H.ring(p, 60) + '</div>' +
-        '<div class="row between wrap"><span class="xs muted">' + L('فُعّل', 'Activated') + ' <b>' + date(dj.at) + '</b></span><span class="xs muted">' + L('ينتهي', 'Expires') + ' <b>' + date(expT()) + '</b></span></div>' +
+        '<div class="row between wrap"><span class="xs muted">' + L('فُعّل', 'Activated') + ' <b>' + date(atT()) + '</b></span><span class="xs muted">' + L('ينتهي', 'Expires') + ' <b>' + date(expT()) + '</b></span></div>' +
         '<div class="cut"></div><div class="row between wrap"><span class="code">' + esc(r ? r.code : '') + '</span><span class="pill plain"><span class="num">' + n(left) + '</span> ' + L('يوماً متبقياً', 'days left') + '</span></div></div>' +
         (compact ? '' : '<p class="xs muted">' + (soon ? L('اقترب موعد التجديد — أرسل طلب التجديد الآن.', 'Renewal is due — send it now.') : L('يُفتح التجديد قبل الانتهاء بـ ٣٠ يوماً وسنذكّرك بإشعار.', 'Renewal opens 30 days before expiry; we’ll remind you.')) + '</p>');
     }
     function tracker() {
       var s = st(), r = rec(), act = '';
       if (s === 'review') act = '<div class="alert k-sky"><span class="ic">' + ic('bell') + '</span><div class="small">' + L('وصل طلبك إلى إدارة فارموسيا. سيصلك القرار بإشعار، ولا تحتاج لفعل أي شيء الآن.', 'Your request reached the Pharmosia team. You’ll be notified of the decision — nothing to do now.') + '</div></div>' +
-        '<div class="pvhint"><span class="ic k-gold">' + ic('eye', 's') + '</span><span class="grow small">' + L('في المعاينة: افتح حساب المالك لترى الطلب كما يصل وتقرّر فيه.', 'In the preview: open the owner account to see the request arrive and decide on it.') + '</span><button type="button" class="btn sm" data-act="pv-go" data-v="owner">' + ic('shield', 's') + L('حساب المالك', 'Owner') + '</button></div>' +
+        (LS ? '' : '<div class="pvhint"><span class="ic k-gold">' + ic('eye', 's') + '</span><span class="grow small">' + L('في المعاينة: افتح حساب المالك لترى الطلب كما يصل وتقرّر فيه.', 'In the preview: open the owner account to see the request arrive and decide on it.') + '</span><button type="button" class="btn sm" data-act="pv-go" data-v="owner">' + ic('shield', 's') + L('حساب المالك', 'Owner') + '</button></div>') +
         '<button type="button" class="linkbtn xs" data-act="dj-edit">' + ic('edit', 's') + L('تعديل الطلب قبل القرار', 'Edit before the decision') + '</button>';
       else if (s === 'changes' || s === 'rejected') act = '<div class="alert ' + (s === 'changes' ? 'k-gold' : 'k-rose') + '"><span class="ic">' + ic(s === 'changes' ? 'warn' : 'xc') + '</span><div class="small"><b>' + (s === 'changes' ? L('المطلوب تعديله', 'What to change') : L('سبب عدم القبول', 'Reason')) + '</b><br>' + esc(r.note || '') + '</div></div>' +
-        '<button type="button" class="gbtn full lg" data-act="dj-edit">' + ic('edit', 's') + L('عدّل الطلب وأعد إرساله', 'Edit and resend') + '</button>';
+        (LS && s === 'rejected' ? '<p class="small muted">' + L('للاستفسار راسل الدعم: ', 'Questions? Email support: ') + '<bdi dir="ltr">' + esc(LS.support) + '</bdi></p>' : '<button type="button" class="gbtn full lg" data-act="dj-edit">' + ic('edit', 's') + L('عدّل الطلب وأعد إرساله', 'Edit and resend') + '</button>');
       else if (s === 'suspended') act = '<div class="alert k-rose"><span class="ic">' + ic('lock') + '</span><div class="small"><b>' + L('الحساب موقوف مؤقتاً', 'Account temporarily suspended') + '</b><br>' + esc(r.note || '') + '</div></div><p class="xs muted">' + L('كورساتك مخفية عن الطلاب حتى إعادة التفعيل، واشتراكات الطلاب الحالية لا تتأثر. للاستفسار راسل SupportPharmosia@gmail.com.', 'Your courses are hidden until restored; current subscriptions aren’t affected. Questions: SupportPharmosia@gmail.com.') + '</p>';
       else if (s === 'approved') act = codeBlock(r);
       else if (s === 'active') act = licence() + '<a class="gbtn full lg" href="#studio">' + ic('grid', 's') + L('افتح الاستوديو', 'Open the studio') + '</a>';
@@ -238,8 +253,8 @@
       return '<section class="card glass lg stack jtrack slide-in" data-key="jt">' + steps3(s === 'approved' || s === 'active' ? 4 : 3) +
         '<div class="row jt-head">' + H.orb(orbS, 'jt-orb', 'jt-orb') + '<span class="grow"><b class="d-block">' + headT + '</b><span class="xs muted">' + L('رقم الطلب', 'Request') + ' <bdi dir="ltr" class="num">' + esc(dj.rid) + '</bdi> · ' + date(r.at) + '</span></span>' + statusPill() + '</div>' +
         rsteps(s) + act + '</section>' +
-        dd({ id: 'dj-sum', icon: 'review', label: L('ما أرسلته', 'What you sent'), value: esc(r.f.display), panel: function () { return '<div class="dd-panel-pad">' + summary(r.f, r.sample, r.file) + '</div>'; } }) +
-        '<section class="card glass stack" data-key="jtl"><h2>' + ic('clock') + L('سجل الطلب', 'Request history') + '</h2><div class="list">' + log.map(function (e) { var m = EVN[e.k]; return '<div class="li"><span class="ic ' + m[0] + '">' + ic(m[1]) + '</span><span class="t"><b>' + tx(m[2]) + '</b><span>' + ago(e.at, S.lang) + '</span></span></div>'; }).join('') + '</div></section>';
+        dd({ id: 'dj-sum', icon: 'review', label: L('ما أرسلته', 'What you sent'), value: esc(LS ? (r.server.specialization || '') : r.f.display), panel: function () { return '<div class="dd-panel-pad">' + (LS ? '<dl class="kv"><dt>' + L('التخصص', 'Specialization') + '</dt><dd>' + esc(r.server.specialization || '') + '</dd><dt>' + L('الجهة', 'Institution') + '</dt><dd>' + esc(r.server.institution || '') + '</dd><dt>' + L('التفاصيل', 'Details') + '</dt><dd class="prose-p">' + esc(r.server.bio || '') + '</dd><dt>' + L('المراجعة', 'Revision') + '</dt><dd class="num">' + n(r.server.revision || 1) + '</dd></dl>' : summary(r.f, r.sample, r.file)) + '</div>'; } }) +
+        (LS ? '<section class="card glass stack" data-key="jtl"><h2>' + ic('clock') + L('سجل الطلب', 'Request history') + '</h2><div class="list">' + (r.server.reviewed_at ? '<div class="li"><span class="ic k-indigo">' + ic('review') + '</span><span class="t"><b>' + L('راجعت الإدارة الطلب', 'The team reviewed it') + '</b><span>' + date(Date.parse(String(r.server.reviewed_at).replace(' ', 'T') + 'Z')) + '</span></span></div>' : '') + '<div class="li"><span class="ic k-sky">' + ic('send') + '</span><span class="t"><b>' + L('أُرسل الطلب', 'Request sent') + '</b><span>' + date(r.at) + '</span></span></div></div></section>' : '<section class="card glass stack" data-key="jtl"><h2>' + ic('clock') + L('سجل الطلب', 'Request history') + '</h2><div class="list">' + log.map(function (e) { var m = EVN[e.k]; return '<div class="li"><span class="ic ' + m[0] + '">' + ic(m[1]) + '</span><span class="t"><b>' + tx(m[2]) + '</b><span>' + ago(e.at, S.lang) + '</span></span></div>'; }).join('') + '</div></section>');
     }
     function joinPage() { var s = st(); return s === 'terms' ? termsCard() : s === 'form' ? form() : tracker(); }
 
@@ -286,8 +301,9 @@
 
     /* ---------- studio (3.2) ---------- */
     var SX = window.PH_STUDIO ? window.PH_STUDIO(H, { MODES: MODES, f: function () { return dj.f; }, channel: function () { return dj.f.channel; }, daysLeft: daysLeft, date: date, exp: expT, saveF: save, handleOk: handleOk }) : null;
-    function sp(k) { return function () { return st() === 'active' && SX ? SX[k]() : studioPage(); }; }
+    function sp(k) { return function () { if (LUI && st() === 'active') return k === 'codes' ? LUI.codes() : LUI.studio(); return st() === 'active' && SX ? SX[k]() : studioPage(); }; }
     function studioPage() {
+      if (LUI && st() === 'active') return LUI.studio();
       if (st() === 'active' && SX) return SX.overview();
       if (st() !== 'active') return '<div class="empty glass card lockpage" data-key="slock"><span class="ti">' + ic('lock', 'xl') + '</span><h3>' + (st() === 'suspended' ? L('الاستوديو موقوف مؤقتاً', 'The studio is suspended') : L('الاستوديو مقفل', 'The studio is locked')) + '</h3><p class="muted small">' + (st() === 'suspended' ? esc((rec() || {}).note || '') : L('يُفتح بكود التفعيل السنوي بعد قبول طلب انضمامك.', 'It unlocks with your annual code once your join request is approved.')) + '</p>' + statusPill() + '<a class="gbtn" href="#join">' + (st() === 'terms' || st() === 'form' ? L('ابدأ طلب الانضمام', 'Start your join request') : L('تابع طلبك', 'Track your request')) + '</a></div>';
       return licence() + '<div class="alert k-sky"><span class="ic">' + ic('info') + '</span><div class="small">' + L('أدوات الاستوديو الكاملة تأتي في المرحلة ٣.٢ من البناء.', 'The full studio tools arrive in build stage 3.2.') + '</div></div>' + toolsGrid();
@@ -298,7 +314,7 @@
       var navItem = H.navItem, grp = H.grp, s = st(), on = s === 'active';
       return H.sideTop() +
         '<a class="me glass" href="#account">' + H.avatarImg('s40') + '<span class="me-t"><b>' + esc(dj.f.display || user.name) + '</b><span>' + L('أستاذ', 'Instructor') + (dj.f.uni ? ' · ' + esc(uniLabel(dj.f.uni)) : '') + '</span></span><span class="me-go">' + L('حسابي', 'Account') + ic('chev', 'dir-chev s') + '</span></a>' +
-        grp('teach', L('التدريس', 'Teaching'), navItem('home', 'home', ['لوحتي', 'Dashboard']) + navItem('join', on ? 'key' : 'send', on ? ['الترخيص السنوي', 'Annual licence'] : ['طلب الانضمام', 'Join request'], s === 'changes' || s === 'approved' || s === 'rejected' ? 1 : 0, 'k-gold') + navItem('studio', on ? 'grid' : 'lock', ['الاستوديو', 'Studio'], 0, 'k-mint') + (on ? navItem('subs', 'users', ['المشتركون', 'Subscribers'], IB.subs().filter(function (r) { return (r.status === 'sent' || r.status === 'paid') && IB.studio().courses.some(function (c) { return c.id === r.cid; }); }).length, 'k-sky') + navItem('codes', 'key', ['أكواد الطلاب', 'Student codes'], 0, 'k-gold') + navItem('channel', 'msg', ['قناة التواصل', 'Contact channel'], 0, 'k-indigo') + navItem('stats', 'chart', ['التحليلات', 'Analytics'], 0, 'k-violet') : '')) +
+        grp('teach', L('التدريس', 'Teaching'), navItem('home', 'home', ['لوحتي', 'Dashboard']) + navItem('join', on ? 'key' : 'send', on ? ['الترخيص السنوي', 'Annual licence'] : ['طلب الانضمام', 'Join request'], s === 'changes' || s === 'approved' || s === 'rejected' ? 1 : 0, 'k-gold') + navItem('studio', on ? 'grid' : 'lock', ['الاستوديو', 'Studio'], 0, 'k-mint') + (on && LS ? navItem('codes', 'key', ['أكواد الطلاب', 'Student codes'], 0, 'k-gold') : on ? navItem('subs', 'users', ['المشتركون', 'Subscribers'], IB.subs().filter(function (r) { return (r.status === 'sent' || r.status === 'paid') && IB.studio().courses.some(function (c) { return c.id === r.cid; }); }).length, 'k-sky') + navItem('codes', 'key', ['أكواد الطلاب', 'Student codes'], 0, 'k-gold') + navItem('channel', 'msg', ['قناة التواصل', 'Contact channel'], 0, 'k-indigo') + navItem('stats', 'chart', ['التحليلات', 'Analytics'], 0, 'k-violet') : '')) +
         grp('plat', L('المنصة', 'Platform'), navItem('explore', 'compass', ['تصفّح المنصة', 'Browse the platform']) + navItem('assistant', 'sparkle', ['المساعد الذكي', 'AI assistant'], 0, 'k-violet')) +
         H.menuTail();
     }
@@ -307,6 +323,19 @@
     function send() {
       err = validate();
       if (Object.keys(err).length) { H.haptic('err'); H.render(); var e1 = document.querySelector('.jform .err'); if (e1) e1.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      if (LS) {
+        var f0 = dj.f, d0 = discOf(f0.disc), m0 = MODES.find(function (x) { return x[0] === f0.mode; });
+        var spec = ((d0 ? d0.name[0] : '') + (m0 ? ' — ' + m0[1][0] : '')).slice(0, 150);
+        var inst = (uniLabel(f0.uni) + (f0.gov !== null ? ' · ' + GOVS[+f0.gov][0] : '')).slice(0, 150);
+        var bio = (f0.bio.trim() + '\n\nالاسم الظاهر: ' + f0.display.trim() + '\nالشرح: ' + f0.about.trim() + '\nالسعر: ' + (f0.price === 'free' ? 'مجاني' : 'مدفوع' + (digits(f0.amount) ? ' ' + digits(f0.amount) + ' د.ع' : '')) + (f0.channel !== 'none' ? '\nالتواصل: ' + (f0.channel === 'telegram' ? 'تيليجرام ' : 'واتساب ') + contactText(f0) : '') + '\nعيّنة الشرح: ' + f0.yt.trim()).slice(0, 2000);
+        H.haptic(); dj.busy = true; H.render();
+        LS.submit({ specialization: spec, institution: inst, bio: bio }).then(function (r) {
+          dj.busy = false;
+          if (!r.ok) { H.haptic('err'); H.say('k-red', 'warn', LS.error(r, S.lang)); H.render(); return; }
+          dj.editing = false; save(); H.haptic('ok'); H.say('k-green', 'send', L('وصل طلبك إلى إدارة فارموسيا. سيظهر القرار هنا.', 'Your request reached the Pharmosia team. The decision will show here.')); H.render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        return;
+      }
       var f = JSON.parse(JSON.stringify(dj.f)), sample = f.sk === 'yt' ? { kind: 'yt', url: f.yt.trim() } : Object.assign({ kind: 'video' }, dj.sample);
       if (dj.rid && IB.find(dj.rid)) IB.update(dj.rid, { f: f, sample: sample, file: dj.file, status: 'new', note: '', seen: false, at: Date.now() }, 'resubmitted');
       else { dj.rid = IB.newId(); IB.save({ id: dj.rid, at: Date.now(), by: { name: user.name, contact: user.contact }, f: f, sample: sample, file: dj.file, status: 'new', note: '', code: '', seen: false }); IB.event(dj.rid, 'submitted'); }
@@ -315,6 +344,15 @@
       H.render(); window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function activate() {
+      if (LS) {
+        codeIn = String(codeIn || '').trim();
+        if (!/^[A-Za-z0-9_-]{43}$/.test(codeIn)) { codeErr = L('الصق كود الترخيص كما وصلك من الإدارة تماماً (٤٣ حرفاً ورقماً).', 'Paste the licence code exactly as the team sent it (43 characters).'); H.haptic('err'); H.render('#dj-code'); return; }
+        LS.redeemLicence(codeIn).then(function (r) {
+          if (!r.ok) { codeErr = LS.error(r, S.lang); H.haptic('err'); H.render('#dj-code'); return; }
+          codeIn = ''; codeErr = ''; H.haptic('ok'); H.say('k-green', 'key', L('فُعّل ترخيص الأستاذ. الاستوديو مفتوح الآن.', 'Instructor licence active. The studio is open.')); location.hash = '#studio'; H.render();
+        });
+        return;
+      }
       var r = rec(); codeIn = normCode(codeIn);
       if (!CODE_RX.test(codeIn)) { codeErr = L('اكتب الكود كاملاً (١٢ حرفاً ورقماً بعد PHD).', 'Enter the full code (12 letters and digits after PHD).'); H.haptic('err'); H.render('#dj-code'); return; }
       if (!r || codeIn !== r.code) { codeErr = L('الكود غير صحيح أو لا يخص حسابك.', 'This code is wrong or isn’t for your account.'); H.haptic('err'); H.render('#dj-code'); return; }
@@ -338,7 +376,7 @@
         case 'dj-terms': if (!dj.tick) { err.terms = L('ضع علامة الموافقة للمتابعة', 'Tick the box to continue'); H.haptic('err'); H.render(); return true; } dj.terms = true; err = {}; save(); H.haptic('ok'); H.render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true;
         case 'dj-reterms': dj.terms = false; save(); H.haptic(); H.render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true;
         case 'dj-send': send(); return true;
-        case 'dj-edit': dj.editing = true; dj.terms = true; var r = rec(); if (r) { dj.f = JSON.parse(JSON.stringify(r.f)); dj.file = r.file; if (r.sample && r.sample.kind === 'video') dj.sample = { name: r.sample.name, size: r.sample.size, type: r.sample.type }; } err = {}; save(); H.haptic(); H.render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true;
+        case 'dj-edit': dj.editing = true; dj.terms = true; var r = LS ? null : rec(); if (r) { dj.f = JSON.parse(JSON.stringify(r.f)); dj.file = r.file; if (r.sample && r.sample.kind === 'video') dj.sample = { name: r.sample.name, size: r.sample.size, type: r.sample.type }; } err = {}; save(); H.haptic(); H.render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true;
         case 'dj-cancel': dj.editing = false; err = {}; save(); H.haptic(); H.render(); return true;
         case 'dj-mode': f.mode = v; save(); H.haptic(); H.render(); return true;
         case 'dj-price': f.price = v; delete err.price; save(); H.haptic(); H.render(); return true;
@@ -366,6 +404,7 @@
         save(); if (k === 'bio') { var c = document.getElementById('bio-n'); if (c) c.textContent = bioN(t.value); }
         return true;
       }
+      if (t.id === 'dj-code' && LS) { codeIn = t.value.trim(); if (codeErr) { codeErr = ''; H.render('#dj-code'); } var bl = document.querySelector('[data-act=dj-activate]'); if (bl) { var okl = /^[A-Za-z0-9_-]{43}$/.test(codeIn); if (okl) bl.removeAttribute('aria-disabled'); else bl.setAttribute('aria-disabled', 'true'); bl.classList.toggle('gbtn', okl); bl.classList.toggle('btn', !okl); } return true; }
       if (t.id === 'dj-code') { var c2 = normCode(t.value); if (c2 !== t.value) t.value = c2; codeIn = c2; if (codeErr) { codeErr = ''; H.render('#dj-code'); } var bt = document.querySelector('[data-act=dj-activate]'); if (bt) { var okc = CODE_RX.test(codeIn); if (okc) bt.removeAttribute('aria-disabled'); else bt.setAttribute('aria-disabled', 'true'); bt.classList.toggle('gbtn', okc); bt.classList.toggle('btn', !okc); } return true; }
       return false;
     }
@@ -379,9 +418,9 @@
     var api = {
       nav: [], titles: {}, subs: { subs: ['اقبل الطلبات وتحقق من الدفع وأصدر الأكواد', 'Accept requests, check payments, issue codes'], codes: ['أصدر أكواداً وتابع حالتها', 'Issue codes and track them'], channel: ['كيف يصل إليك الطلاب', 'How students reach you'], stats: ['أداء كورساتك واشتراكاتك', 'How your courses and subscriptions perform'], join: ['الشروط، معلوماتك، ثم الإرسال', 'Terms, your details, then send'], studio: ['أنشئ كورساتك ورتّب دروسها وانشرها للطلاب', 'Create courses, arrange lessons and publish to students'], explore: ['شاهد المنصة كما يراها الطلاب', 'See the platform as students do'] },
       order: { home: 0, join: 1, assistant: 2, studio: 3, subs: 3, codes: 3, channel: 3, stats: 3, account: 4 },
-      pages: { home: home, join: joinPage, studio: studioPage, subs: sp('subs'), codes: sp('codes'), channel: sp('channel'), stats: sp('stats'), scourse: function (id) { return st() === 'active' && SX ? SX.editor(id) : studioPage(); } }, noHead: ['home', 'scourse'], newestFirst: true,
+      pages: { home: home, join: joinPage, studio: studioPage, subs: sp('subs'), codes: sp('codes'), channel: sp('channel'), stats: sp('stats'), scourse: function (id) { return st() === 'active' && LUI ? LUI.editor(id) : st() === 'active' && SX ? SX.editor(id) : studioPage(); } }, noHead: ['home', 'scourse'], newestFirst: true,
       roleLabel: function () { return L('أستاذ', 'Instructor'); },
-      menu: menu, click: function (a, v, b) { return click(a, v, b) || (SX && st() === 'active' ? SX.click(a, v, b) : false); }, input: function (t) { return input(t) || (SX ? SX.input(t) : false); }, change: function (t) { return change(t) || (SX ? SX.change(t) : false); }, keydown: function (e) { return SX ? SX.keydown(e) : false; },
+      menu: menu, click: function (a, v, b) { return click(a, v, b) || (LUI && st() === 'active' ? LUI.click(a, v, b) : SX && st() === 'active' ? SX.click(a, v, b) : false); }, input: function (t) { return input(t) || (LUI ? LUI.input(t) : SX ? SX.input(t) : false); }, change: function (t) { return change(t) || (LUI ? LUI.change(t) : SX ? SX.change(t) : false); }, keydown: function (e) { return SX ? SX.keydown(e) : false; },
       refresh: function () { if (SX) SX.onRoute(); syncN(); api.nav = nav(); var on = st() === 'active'; api.titles = { home: ['لوحتي', 'Dashboard'], join: on ? ['الترخيص السنوي', 'Annual licence'] : ['طلب الانضمام', 'Join request'], studio: ['الاستوديو', 'Studio'], subs: ['المشتركون والطلبات', 'Subscribers & requests'], codes: ['أكواد الطلاب', 'Student codes'], channel: ['قناة التواصل', 'Contact channel'], stats: ['التحليلات', 'Analytics'] }; api.subs.join = on ? ['ترخيصك السنوي وتاريخ التجديد', 'Your annual licence and renewal date'] : st() === 'terms' || st() === 'form' ? ['الشروط، معلوماتك، ثم الإرسال', 'Terms, your details, then send'] : ['حالة طلبك وقرار الإدارة', 'Your request status and the team’s decision']; }
     };
     api.refresh();

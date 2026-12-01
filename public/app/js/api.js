@@ -65,11 +65,12 @@
           u.view = view; u.role = API.canView(u, view) ? view : u.role;
           lset('user', u);
           if (!window.PH_LIVE || !window.DB) { boot(); return; }
-          return window.PH_LIVE.load(window.DB).then(boot, function (e) { if (e && e.message === 'unauthenticated') { location.replace('auth.html'); return; } window.PH_LIVE.error = 'load_failed'; window.DB.courses = []; window.DB.doctors = []; window.DB.reviews = []; window.DB.live = []; window.DB.notifications = []; boot(); });
+          var studioLoad = u.role === 'doctor' && window.PH_LSTUDIO ? window.PH_LSTUDIO.load(u.roles).catch(function (e) { if (e && e.message === 'unauthenticated') throw e; window.PH_LSTUDIO.ready = false; }) : Promise.resolve();
+          return Promise.all([window.PH_LIVE.load(window.DB), studioLoad]).then(function () { boot(); }, function (e) { if (e && e.message === 'unauthenticated') { location.replace('auth.html'); return; } window.PH_LIVE.error = 'load_failed'; window.DB.courses = []; window.DB.doctors = []; window.DB.reviews = []; window.DB.live = []; window.DB.notifications = []; boot(); });
         });
       }).catch(function () { API.offline(boot); });
     },
-    canView: function (u, view) { var r = u.roles || []; return view === 'student' || (view === 'doctor' && (r.indexOf('instructor') >= 0 || r.indexOf('owner') >= 0)) || (view === 'owner' && (r.indexOf('owner') >= 0 || r.indexOf('admin') >= 0)); },
+    canView: function (u, view) { var r = u.roles || []; return view === 'student' || view === 'doctor' || (view === 'owner' && (r.indexOf('owner') >= 0 || r.indexOf('admin') >= 0)); },
     offline: function (boot) {
       var u = lget('user');
       if (u && u.live) { u.offline = true; lset('user', u); boot(); return; }   // keep working read-only from the last session

@@ -62,6 +62,28 @@ use the preview data in the browser. They are connected in the next parts:
 - Tests: `t14` browser flow against a mocked API (catalogue, course, favourite, bad/unavailable/valid code,
   library reload, lesson progress) on desktop and phone; all earlier preview flows re-run without errors.
 
+## 4.3 — Instructor studio on the real backend (this build)
+`public/app/js/live-studio.js`, wired into `doctor.js` only in live mode (loaded before the app starts for the
+instructor view). Any signed-in account can open the instructor view to apply; the server decides the rest.
+- **Join application**: terms → one form → `POST /api/studio/application` (specialization, institution, bio).
+  The form's extra details (display name, what you'll teach, price, contact, YouTube sample) are written into
+  the bio text the owner reviews. File/video uploads are hidden in live mode (no upload endpoint yet).
+- **Status from the server** (`GET /api/studio/application`): in review · changes requested (owner's public
+  message, edit and resend via `/application/respond` with the expected revision) · rejected (support e-mail) ·
+  approved awaiting licence · licensed · suspended/expired.
+- **Licence**: approved instructors see the pending licence code details from `GET /api/codes/status` and paste
+  the 43-character code the owner sends; `POST /api/codes/redeem` opens the studio. Licence dates come from the server.
+- **Studio**: create the academy, create a draft course (field, title, description, price), edit details while
+  draft, add units and lessons (kind, free preview), confirm content rights and submit for review
+  (`/api/studio/academy|course|course/update|section|lesson|course/submit`). Status banners for review /
+  published / rejected. The server has no reorder/delete/upload yet — the screen says so.
+- **Student codes**: for published courses only — paste the student's account ID, choose 90/180/365 days (or no
+  expiry if the owner's policy allows), add a note, `POST /api/codes/issue`; the code is shown once to copy.
+  List with filters and cancel unused codes (`/api/codes/list|cancel`). Limits shown from the policy.
+- Preview-only studio tools (subscription requests, contact channel, analytics) are hidden in live mode.
+- Tests: `t15` against a mocked API — application, change request and revision, wrong/valid licence code,
+  academy → course → details → unit → lesson → rights → review, code issue and cancel — desktop and phone.
+
 ## Deploying (done by the owner — this session cannot deploy)
 1. Review first: `npx wrangler deploy -c wrangler.auth-preview.jsonc --dry-run` from the `Cloud-Farmosia` branch.
    The config uploads `public/` as native assets (this also fixes the “native ASSETS absent” note) and keeps
