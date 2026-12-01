@@ -19,6 +19,35 @@
     update: function (id, patch, k) { var r = this.find(id); if (!r) return null; Object.keys(patch).forEach(function (x) { r[x] = patch[x]; }); this.save(r); if (k) this.event(id, k); return r; },
     code: function () { var o = 'PHD'; for (var i = 0; i < 12; i++) { if (i % 4 === 0) o += '-'; o += CODE_A[Math.floor(Math.random() * CODE_A.length)]; } return o; },
     newId: function () { return 'PHJ-' + String(Date.now()).slice(-6); },
-    isOwner: function (contact) { return String(contact || '').trim().toLowerCase() === this.OWNER; }
+    isOwner: function (contact) { return String(contact || '').trim().toLowerCase() === this.OWNER; },
+    studio: function () { var v = get('studio', null); return v && v.courses ? v : { courses: [] }; },
+    saveStudio: function (v) { set('studio', v); },
+    /* Put the active instructor's published studio courses into the catalogue every role sees. */
+    injectStudio: function (DB) {
+      var dj = get('dj', null), st = this.studio(), self = this;
+      if (!dj || !dj.rid) return;
+      var rec = this.find(dj.rid); if (!rec || rec.status !== 'active') return;
+      var f = dj.f, pub = st.courses.filter(function (c) { return c.status === 'published'; });
+      var ini = String(f.display || '').replace(/^(د\.|م\.|أ\.|Dr\.?)\s*/i, '').split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('');
+      var dur = function (x) { var v = +x.d || 0; return x.k === 'video' ? v + ':00' : x.k === 'file' ? 'PDF · ' + v + ' ص' : x.k === 'quiz' ? v + ' سؤال' : v + ' دقائق قراءة'; };
+      var doc = { id: 'dS', studio: true, name: [f.display, f.display], initials: ini || 'أ', g: '', title: [f.about ? f.about.slice(0, 60) : 'أستاذ في فارموسيا', 'Pharmosia instructor'], deg: ['أستاذ موثّق من فريق فارموسيا', 'Verified by the Pharmosia team'], disc: f.disc, uni: f.uni === 'other' ? 'uob' : f.uni, years: 0,
+        bio: [f.bio, f.bio], channel: f.channel === 'none' ? { type: 'telegram', handle: '—' } : { type: f.channel, handle: f.channel === 'telegram' ? '@' + String(f.handle).replace(/^@/, '') : '+964 ' + String(f.handle).replace(/\D/g, '').replace(/^(964|0)/, '') },
+        response: ['—', '—'], hours: ['حسب جدول الأستاذ', 'Per the instructor’s schedule'], rating: 0, reviews: 0, students: 0, courses: pub.map(function (c) { return c.id; }),
+        joined: new Date(rec.activatedAt || Date.now()).toISOString().slice(0, 7), cover: pub[0] ? pub[0].cover : 'cv-mint', langs: ['العربية', 'Arabic'], creds: [],
+        terms: [['الاشتراك شخصي لحساب واحد، ومشاركة الكود تلغي الوصول.', 'One account per subscription; sharing the code cancels access.'], ['يُصدر الكود بعد تأكيد الدفع عبر قناة الأستاذ.', 'The code is issued after payment is confirmed on the instructor’s channel.']] };
+      DB.doctors = DB.doctors.filter(function (d) { return d.id !== 'dS'; }).concat(pub.length ? [doc] : []);
+      var LV = [['مبتدئ', 'Beginner'], ['متوسط', 'Intermediate'], ['متقدم', 'Advanced'], ['مراجعة', 'Review']];
+      DB.courses = DB.courses.filter(function (c) { return !c.studio; }).concat(pub.map(function (c) {
+        var all = []; c.units.forEach(function (u) { all = all.concat(u.l); });
+        var mins = all.filter(function (x) { return x.k === 'video'; }).reduce(function (a, x) { return a + (+x.d || 0); }, 0);
+        return { id: c.id, studio: true, t: [c.title, c.title], doc: 'dS', disc: c.disc, stage: c.stage || 0, price: c.price === 'free' ? 0 : +String(c.amount).replace(/\D/g, '') || 0, access: c.access, lessons: all.length, hours: Math.max(1, Math.round(mins / 60)),
+          files: all.filter(function (x) { return x.k === 'file'; }).length, quizzes: all.filter(function (x) { return x.k === 'quiz'; }).length, rating: 0, rc: 0, students: 0, level: LV[c.level] || LV[1], cover: c.cover, badge: c.price === 'free' ? 'free' : 'new',
+          updated: new Date(c.updated).toISOString().slice(0, 7), desc: [c.desc, c.desc],
+          curr: c.units.filter(function (u) { return u.l.length; }).map(function (u) { return { t: [u.t, u.t], l: u.l.map(function (x) { return { t: [x.t, x.t], k: x.k, d: dur(x), p: !!x.p, src: x.src }; }) }; }),
+          outcomes: c.outcomes.length ? c.outcomes.map(function (o) { return [o, o]; }) : [['محتوى منظّم بوحدات ودروس', 'Structured units and lessons']],
+          reqs: [['حساب فارموسيا موثّق', 'A verified Pharmosia account']] };
+      }));
+      void self;
+    }
   };
 })();

@@ -37,6 +37,19 @@ Files: `public/app/js/doctor.js`, `public/app/doctor.css`, role-extension hooks 
 - Owner detection here is by e-mail on the client for the preview only — the real check must be server-side
   (verified Google account + role in D1), with e-mail notification to the owner address.
 
+## 3.2a — Studio: courses, units & lessons, publishing
+
+Files: `js/studio.js`, `studio.css`, catalogue injection in `js/inbox.js` (`injectStudio`), routes `#studio` and `#scourse-<id>`.
+
+- **Studio overview** (active instructors): licence strip, counts (published, drafts, lessons, free previews), course cards with edit / preview-as-student.
+- **Course editor** in three tabs, autosaved:
+  - *Details*: title, field, year, course type, level, description, learning outcomes (up to 6), free/paid + price in IQD, access period (90/180/240/365 days), cover colour.
+  - *Content*: units and lessons — inline-editable titles, reorder up/down, delete (units with lessons ask twice), free-preview toggle per lesson.
+    Add lesson inline: video (YouTube link or upload), file, quiz or written note, with length/pages/questions.
+  - *Publish*: readiness checklist (required vs recommended), publish / unpublish, preview as student, delete.
+- **Published courses join the catalogue** for every role: Explore, recommendations, the instructor’s public page (`#doctor-dS`) and the course page with description, curriculum and free-preview lessons. New courses show “New” instead of a rating and no sample reviews.
+- Preview limits: only file names are stored for uploads; lessons play in the simulated player.
+
 ## Next
-- 3.2 Studio: courses & lessons, subscribers & requests, student codes `PHC-XXXX-XXXX`, contact channel, analytics, announcements.
-- 3.3 Admin review panel.
+- 3.2b Subscribers & requests, student codes `PHC-XXXX-XXXX`, contact channel, analytics.
+- 3.3 Admin panel.

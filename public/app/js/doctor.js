@@ -272,7 +272,9 @@
     }
 
     /* ---------- studio (3.2) ---------- */
+    var SX = window.PH_STUDIO ? window.PH_STUDIO(H, { MODES: MODES, f: function () { return dj.f; }, channel: function () { return dj.f.channel; }, daysLeft: daysLeft, date: date, exp: function () { return dj.exp; } }) : null;
     function studioPage() {
+      if (st() === 'active' && SX) return SX.overview();
       if (st() !== 'active') return '<div class="empty glass card lockpage" data-key="slock"><span class="ti">' + ic('lock', 'xl') + '</span><h3>' + L('الاستوديو مقفل', 'The studio is locked') + '</h3><p class="muted small">' + L('يُفتح بكود التفعيل السنوي بعد قبول طلب انضمامك.', 'It unlocks with your annual code once your join request is approved.') + '</p>' + statusPill() + '<a class="gbtn" href="#join">' + (st() === 'terms' || st() === 'form' ? L('ابدأ طلب الانضمام', 'Start your join request') : L('تابع طلبك', 'Track your request')) + '</a></div>';
       return licence() + '<div class="alert k-sky"><span class="ic">' + ic('info') + '</span><div class="small">' + L('أدوات الاستوديو الكاملة تأتي في المرحلة ٣.٢ من البناء.', 'The full studio tools arrive in build stage 3.2.') + '</div></div>' + toolsGrid();
     }
@@ -361,12 +363,12 @@
     function nav() { var on = st() === 'active'; return [['home', 'home', ['لوحتي', 'Dashboard']], ['join', on ? 'key' : 'send', on ? ['الترخيص', 'Licence'] : ['طلبي', 'Request']], ['assistant', 'sparkle', ['المساعد', 'Assistant']], ['studio', 'grid', ['الاستوديو', 'Studio']], ['account', 'user', ['حسابي', 'Account']]]; }
 
     var api = {
-      nav: [], titles: {}, subs: { join: ['الشروط، معلوماتك، ثم الإرسال', 'Terms, your details, then send'], studio: ['أدِر كورساتك ومشتركيك وأكوادك', 'Manage your courses, subscribers and codes'], explore: ['شاهد المنصة كما يراها الطلاب', 'See the platform as students do'] },
+      nav: [], titles: {}, subs: { join: ['الشروط، معلوماتك، ثم الإرسال', 'Terms, your details, then send'], studio: ['أنشئ كورساتك ورتّب دروسها وانشرها للطلاب', 'Create courses, arrange lessons and publish to students'], explore: ['شاهد المنصة كما يراها الطلاب', 'See the platform as students do'] },
       order: { home: 0, join: 1, assistant: 2, studio: 3, account: 4 },
-      pages: { home: home, join: joinPage, studio: studioPage }, noHead: ['home'], newestFirst: true,
+      pages: { home: home, join: joinPage, studio: studioPage, scourse: function (id) { return st() === 'active' && SX ? SX.editor(id) : studioPage(); } }, noHead: ['home', 'scourse'], newestFirst: true,
       roleLabel: function () { return L('أستاذ', 'Instructor'); },
-      menu: menu, click: click, input: input, change: change, keydown: function () { return false; },
-      refresh: function () { syncN(); api.nav = nav(); var on = st() === 'active'; api.titles = { home: ['لوحتي', 'Dashboard'], join: on ? ['الترخيص السنوي', 'Annual licence'] : ['طلب الانضمام', 'Join request'], studio: ['الاستوديو', 'Studio'] }; api.subs.join = on ? ['ترخيصك السنوي وتاريخ التجديد', 'Your annual licence and renewal date'] : st() === 'terms' || st() === 'form' ? ['الشروط، معلوماتك، ثم الإرسال', 'Terms, your details, then send'] : ['حالة طلبك وقرار الإدارة', 'Your request status and the team’s decision']; }
+      menu: menu, click: function (a, v, b) { return click(a, v, b) || (SX && st() === 'active' ? SX.click(a, v, b) : false); }, input: function (t) { return input(t) || (SX ? SX.input(t) : false); }, change: function (t) { return change(t) || (SX ? SX.change(t) : false); }, keydown: function (e) { return SX ? SX.keydown(e) : false; },
+      refresh: function () { if (SX) SX.onRoute(); syncN(); api.nav = nav(); var on = st() === 'active'; api.titles = { home: ['لوحتي', 'Dashboard'], join: on ? ['الترخيص السنوي', 'Annual licence'] : ['طلب الانضمام', 'Join request'], studio: ['الاستوديو', 'Studio'] }; api.subs.join = on ? ['ترخيصك السنوي وتاريخ التجديد', 'Your annual licence and renewal date'] : st() === 'terms' || st() === 'form' ? ['الشروط، معلوماتك، ثم الإرسال', 'Terms, your details, then send'] : ['حالة طلبك وقرار الإدارة', 'Your request status and the team’s decision']; }
     };
     api.refresh();
     return api;

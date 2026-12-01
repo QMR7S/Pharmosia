@@ -7,6 +7,7 @@
 'use strict';
 (function () {
   var DB = window.DB, REF = window.REF, LEARN = window.LEARN, ic = window.ic;
+  if (window.PH_INBOX) PH_INBOX.injectStudio(DB);   // published studio courses join the catalogue
   var AVATAR = 'assets/avatar-default.svg';
 
   /* ---------- storage ---------- */
@@ -117,7 +118,7 @@
   }
   function avatarImg(cls) { return '<img class="av-img ' + (cls || '') + '" src="' + esc(user.photo || AVATAR) + '" alt="" width="56" height="56">'; }
   function docAv(d, size) { return '<span class="av ' + (d.g || '') + ' ' + (size || '') + '" aria-hidden="true">' + esc(d.initials) + '</span>'; }
-  function stars(r, c) { return '<span class="stars">' + ic('star') + '<span class="num">' + r.toFixed(1) + '</span>' + (c != null ? '<span class="muted">(' + n(c) + ')</span>' : '') + '</span>'; }
+  function stars(r, c) { if (!r) return '<span class="stars new">' + ic('sparkle') + '<span>' + L('جديد', 'New') + '</span></span>'; return '<span class="stars">' + ic('star') + '<span class="num">' + r.toFixed(1) + '</span>' + (c != null ? '<span class="muted">(' + n(c) + ')</span>' : '') + '</span>'; }
   function pill(k, icon, t) { return '<span class="pill ' + k + '"><i>' + ic(icon) + '</i>' + t + '</span>'; }
   function backBtn() { return '<button type="button" class="ibtn" data-act="back" aria-label="' + L('رجوع', 'Back') + '">' + ic('back', 'dir') + '</button>'; }
   function isEnrolled(id) { var e = S.enroll[id]; return e && e.ends > Date.now(); }
@@ -224,7 +225,7 @@
     return '<header class="page-h fixed" data-key="ph-' + r + '"><div class="grow"><h1>' + tx(t) + '</h1>' + (sub ? '<p class="muted">' + tx(sub) + '</p>' : '') + '</div>' + act + '</header>';
   }
   function topBar() {
-    var sub = ['course', 'doctor', 'practice', 'exam', 'lesson'].indexOf(S.route.name) >= 0;
+    var sub = ['course', 'doctor', 'practice', 'exam', 'lesson', 'scourse'].indexOf(S.route.name) >= 0;
     return '<header class="top glass fixed' + (S.compact ? ' compact' : '') + '" id="topbar">' +
       (sub ? backBtn() : '') +
       '<a class="brand top-brand" href="#home" aria-label="Pharmosia — ' + L('الرئيسية', 'Home') + '"><span class="logo" aria-hidden="true"></span><span class="brand-t"><b>Pharmosia</b><b>فارموسيا</b></span></a>' +
@@ -244,16 +245,16 @@
     doctor: { name: 'د. سارة الكاظمي', contact: 'doctor.demo@pharmosia.app', via: 'google', role: 'doctor', title: '2', disc: 'pharm', uni: 'uob', photo: null },
     owner: { name: 'إدارة فارموسيا', contact: 'SupportPharmosia@gmail.com', via: 'google', role: 'owner', photo: null }
   };
-  function switchRole(v) {
+  function switchRole(v, h) {
     if (!DEMO[v]) return;
-    if (v === user.role) { S.pv = false; render(); return; }
+    if (v === user.role) { S.pv = false; if (h) location.hash = '#' + h; else render(); return; }
     var prof = lget('profiles', {}); prof[user.role] = user;
     var nu = prof[v] || DEMO[v]; nu.role = v; prof[v] = nu; lset('profiles', prof); lset('user', nu);
-    haptic('ok'); location.hash = '#home'; location.reload();
+    haptic('ok'); location.hash = '#' + (h || 'home'); location.reload();
   }
   function dock() {
-    var r = S.route.name, cur = r === 'course' || r === 'doctor' ? 'explore' : r === 'saved' ? 'my' : r;
-    var hide = ['course', 'doctor', 'practice', 'exam', 'lesson', 'assistant'].indexOf(r) >= 0;
+    var r = S.route.name, cur = r === 'scourse' ? 'studio' : r === 'course' || r === 'doctor' ? 'explore' : r === 'saved' ? 'my' : r;
+    var hide = ['course', 'doctor', 'practice', 'exam', 'lesson', 'scourse', 'assistant'].indexOf(r) >= 0;
     return '<nav class="dock glass fixed' + (S.dockAway || hide ? ' away' : '') + '" aria-label="' + L('التنقل', 'Navigation') + '"' + (hide ? ' inert' : '') + '>' + NAV.map(function (x) {
       var on = cur === x[0];
       if (x[0] === 'assistant') return '<a class="fab" href="#assistant" aria-label="' + tx(x[2]) + '"' + (on ? ' aria-current="page"' : '') + '>' + orb(unread() ? 'surprised' : 'idle', '', 'dock-orb') + '<span class="lbl">' + tx(x[2]) + '</span></a>';
@@ -652,6 +653,7 @@
       '<p class="xs muted row top-al">' + ic('shield', 's') + L('ادفع فقط عبر الحساب الظاهر هنا. فارموسيا لا تطلب منك الدفع لأي حساب آخر.', 'Only pay through the account shown here. Pharmosia never asks you to pay any other account.') + '</p></div>';
   }
   function reviewsBlock(list, total, rating) {
+    if (!total) return '<div class="empty glass card"><span class="ti">' + ic('star', 'xl') + '</span><h3>' + L('لا توجد تقييمات بعد', 'No reviews yet') + '</h3><p class="muted small">' + L('يقيّم الطلاب الكورس بعد الاشتراك.', 'Students review after subscribing.') + '</p></div>';
     var dist = [0.78, 0.15, 0.04, 0.02, 0.01];
     return '<div class="card glass"><div class="row fixed top-al rv-head"><div class="center"><span class="bigscore">' + rating.toFixed(1) + '</span><div>' + stars(rating) + '</div><span class="xs muted">' + n(total) + ' ' + L('تقييم', 'ratings') + '</span></div><div class="rbars">' +
       dist.map(function (p, i) { return '<div class="rbar"><span>' + (5 - i) + '</span><span class="bar"><i class="' + w5(p * 100) + '"></i></span><span class="muted">' + Math.round(p * 100) + '%</span></div>'; }).join('') + '</div></div>' +
@@ -662,14 +664,14 @@
   function coursePage(id) {
     var c = course(id); if (!c) return notFound();
     var d = doctor(c.doc), en = isEnrolled(id), saved = S.saved.indexOf(id) >= 0;
-    var revs = DB.reviews.filter(function (r) { return r.c === id; }); if (!revs.length) revs = DB.reviews.slice(0, 2);
+    var revs = DB.reviews.filter(function (r) { return r.c === id; }); if (!revs.length && !c.studio) revs = DB.reviews.slice(0, 2);
     var head = '<section class="c-hero cover ' + c.cover + '" data-key="ch-' + id + '"><div class="c-hero-in"><div class="row wrap">' + badge(c) + '<span class="tag on-dark">' + tx(disc(c.disc).name) + ' · ' + tx(REF.stages[c.stage]) + '</span></div><h1>' + esc(tx(c.t)) + '</h1>' +
       '<a class="doc on-dark" href="#doctor-' + d.id + '">' + docAv(d, 's40') + '<span><b>' + esc(tx(d.name)) + '</b><span class="xs d-block">' + esc(tx(d.title)) + '</span></span><span class="verified">' + ic('check') + '</span></a>' +
       '<div class="row wrap c-meta">' + stars(c.rating, c.rc) + '<span>' + ic('users', 's') + n(c.students) + ' ' + L('طالب', 'students') + '</span><span>' + ic('clock', 's') + L('آخر تحديث ', 'Updated ') + '<span class="num">' + c.updated + '</span></span></div></div></section>';
     var facts = '<div class="grid g4 keep facts">' + [['video', c.lessons, L('درس', 'lessons')], ['clock', c.hours, L('ساعة', 'hours')], ['file', c.files, L('ملف', 'files')], ['quiz', c.quizzes, L('اختبار', 'quizzes')]].map(function (f) { return '<div class="stat glass"><span class="si">' + ic(f[0]) + '</span><span><span class="sv">' + n(f[1]) + '</span><span class="sl d-block">' + f[2] + '</span></span></div>'; }).join('') + '</div>';
     var curr = '<div class="stack">' + c.curr.map(function (s, i) {
       var ddId = 'sec-' + i;
-      return dd({ id: ddId, icon: 'layers', label: L('الوحدة ' + (i + 1), 'Unit ' + (i + 1)), value: esc(tx(s.t)), badge: '<span class="xs muted num nowrap">' + (en ? (S.enroll[id].done || []).filter(function (k) { return k.indexOf(i + '-') === 0; }).length + '/' : '') + s.l.length + ' ' + L('عناصر', 'items') + '</span>', panel: function () {
+      return dd({ id: ddId, icon: 'layers', label: L('الوحدة ' + n(i + 1), 'Unit ' + (i + 1)), value: esc(tx(s.t)), badge: '<span class="xs muted num nowrap">' + (en ? (S.enroll[id].done || []).filter(function (k) { return k.indexOf(i + '-') === 0; }).length + '/' : '') + s.l.length + ' ' + L('عناصر', 'items') + '</span>', panel: function () {
         var done = en ? (S.enroll[id].done || []) : [];
         return s.l.map(function (l, j) { var k = { video: 'video', file: 'file', quiz: 'quiz', text: 'text' }[l.k], key = i + '-' + j, ok = done.indexOf(key) >= 0, open = en || l.p;
           return '<div class="lesson' + (ok ? ' done' : '') + '"><span class="ic-s">' + ic(ok ? 'check' : open ? k : 'lock', 's') + '</span><span class="grow"><b>' + esc(tx(l.t)) + '</b><span class="lk xs">' + esc(l.d) + '</span></span>' + (l.p && !en ? '<span class="pill k-sky plain">' + L('معاينة مجانية', 'Free preview') + '</span>' : '') +
@@ -683,6 +685,7 @@
           (c.price === 0 ? '<button type="button" class="gbtn lg full" data-act="free" data-v="' + id + '">' + ic('gift') + L('سجّل مجاناً', 'Enrol for free') + '</button>' : reqBox(c, d) + contactCard(d) + '<details class="havecode"><summary>' + ic('key', 's') + L('عندي كود تفعيل', 'I already have a code') + '</summary>' + codeBox(id) + '</details>')) +
       '</div></aside>';
     var main = '<div class="stack">' + facts +
+      (c.desc && tx(c.desc) ? '<section class="card glass stack"><h2>' + L('عن الكورس', 'About this course') + '</h2><p class="prose-p">' + esc(tx(c.desc)) + '</p></section>' : '') +
       '<section class="card glass stack"><h2>' + L('ماذا ستتعلّم', 'What you’ll learn') + '</h2><div class="grid g2">' + c.outcomes.map(function (o) { return '<p class="feat">' + ic('checkc') + tx(o) + '</p>'; }).join('') + '</div></section>' +
       '<section class="stack"><div class="sec-h"><h2>' + L('محتوى الكورس', 'Course content') + '</h2><span class="xs muted">' + n(c.curr.length) + ' ' + L('وحدات', 'units') + '</span></div>' + curr + '</section>' +
       (c.price ? '<section class="card glass stack"><h2>' + L('طريقة الاشتراك', 'How to subscribe') + '</h2>' + howTo(d, c) + '</section>' : '') +
@@ -706,13 +709,13 @@
 
   function doctorPage(id) {
     var d = doctor(id); if (!d) return notFound();
-    var cs = d.courses.map(course), revs = DB.reviews.filter(function (r) { return d.courses.indexOf(r.c) >= 0; }); if (!revs.length) revs = DB.reviews.slice(0, 2);
+    var cs = d.courses.map(course), revs = DB.reviews.filter(function (r) { return d.courses.indexOf(r.c) >= 0; }); if (!revs.length && !d.studio) revs = DB.reviews.slice(0, 2);
     var tg = d.channel.type === 'telegram';
     var head = '<section class="dhead" data-key="dh-' + id + '"><div class="pbanner cover ' + d.cover + '"><span class="wave"></span></div><div class="pbody fixed"><span class="av-wrap">' + docAv(d, 's128 ring') + '<button type="button" class="verified big" data-act="dd" data-v="verify" aria-expanded="' + (S.open === 'verify') + '" aria-label="' + L('ما الذي تم التحقق منه؟', 'What was verified?') + '">' + ic('check') + '</button></span>' +
-      '<div class="grow"><h1>' + esc(tx(d.name)) + '</h1><p class="muted">' + esc(tx(d.title)) + ' · ' + esc(tx(d.deg)) + '</p><div class="row wrap"><span class="tag">' + ic('building', 's') + esc(uniName(d.uni)) + '</span><span class="tag">' + ic(disc(d.disc).icon, 's') + tx(disc(d.disc).name) + '</span><span class="tag">' + ic('briefcase', 's') + L(n(d.years) + ' سنوات خبرة', d.years + ' years’ experience') + '</span><span class="tag">' + ic(tg ? 'tg' : 'wa', 's') + (tg ? L('يتواصل عبر تيليجرام', 'Contact via Telegram') : L('يتواصل عبر واتساب', 'Contact via WhatsApp')) + '</span></div></div>' +
+      '<div class="grow"><h1>' + esc(tx(d.name)) + '</h1><p class="muted">' + esc(tx(d.title)) + ' · ' + esc(tx(d.deg)) + '</p><div class="row wrap"><span class="tag">' + ic('building', 's') + esc(uniName(d.uni)) + '</span><span class="tag">' + ic(disc(d.disc).icon, 's') + tx(disc(d.disc).name) + '</span>' + (d.years ? '<span class="tag">' + ic('briefcase', 's') + L(n(d.years) + ' سنوات خبرة', d.years + ' years’ experience') + '</span>' : '') + '<span class="tag">' + ic(tg ? 'tg' : 'wa', 's') + (tg ? L('يتواصل عبر تيليجرام', 'Contact via Telegram') : L('يتواصل عبر واتساب', 'Contact via WhatsApp')) + '</span></div></div>' +
       '<div class="row hd-act"><button type="button" class="' + (tg ? 'tgbtn' : 'wabtn') + '" data-act="contact" data-v="' + d.id + '">' + ic(tg ? 'tg' : 'wa') + L('راسل للاشتراك', 'Message to subscribe') + '</button><button type="button" class="ibtn" data-act="share" aria-label="' + L('مشاركة', 'Share') + '">' + ic('share') + '</button></div></div></section>';
     var verify = '<div class="dd verify-dd' + (S.open === 'verify' ? ' open' : '') + '"><div class="dd-body"' + (S.open === 'verify' ? '' : ' inert') + '><div class="dd-in"><div class="dd-panel"><b class="row">' + ic('shield', 's') + L('تحقق فريق فارموسيا من:', 'The Pharmosia team verified:') + '</b><div class="vlist">' + VERIFY.map(function (v2) { return '<span class="vi">' + ic(v2[0], 's') + tx(v2[1]) + ic('checkc', 's') + '</span>'; }).join('') + '</div><p class="xs muted">' + L('التوثيق لا يعني اعتماداً أكاديمياً رسمياً للكورس، بل التأكد من هوية الأستاذ ومؤهلاته.', 'Verification confirms the instructor’s identity and qualifications; it is not official accreditation of the course.') + '</p></div></div></div></div>';
-    var stats = verify + '<div class="grid g4 keep">' + [['users', n(d.students), L('طالب', 'students'), 'k-mint'], ['book', n(d.courses.length), L('كورسات', 'courses'), 'k-indigo'], ['star', d.rating.toFixed(1), L('التقييم', 'rating'), 'k-gold'], ['msg', n(d.reviews), L('مراجعة', 'reviews'), 'k-sky']].map(function (s) { return '<div class="stat glass ' + s[3] + '"><span class="si">' + ic(s[0]) + '</span><span><span class="sv">' + s[1] + '</span><span class="sl d-block">' + s[2] + '</span></span></div>'; }).join('') + '</div>';
+    var stats = verify + '<div class="grid g4 keep">' + [['users', n(d.students), L('طالب', 'students'), 'k-mint'], ['book', n(d.courses.length), L('كورسات', 'courses'), 'k-indigo'], ['star', d.rating ? d.rating.toFixed(1) : '—', L('التقييم', 'rating'), 'k-gold'], ['msg', n(d.reviews), L('مراجعة', 'reviews'), 'k-sky']].map(function (s) { return '<div class="stat glass ' + s[3] + '"><span class="si">' + ic(s[0]) + '</span><span><span class="sv">' + s[1] + '</span><span class="sl d-block">' + s[2] + '</span></span></div>'; }).join('') + '</div>';
     var tabs = seg('dtab', S.dtab, [['about', L('نبذة', 'About')], ['courses', L('الكورسات', 'Courses')], ['reviews', L('التقييمات', 'Reviews')], ['join', L('الاشتراك والشروط', 'Subscribe & terms')]], 'full tabs-seg');
     var body;
     if (S.dtab === 'courses') body = '<div class="grid g3 cgrid">' + cs.map(courseCard).join('') + '</div>';
@@ -915,11 +918,11 @@
     if (focusSel) { var el = $(focusSel); if (el) el.focus({ preventScroll: true }); }
   }
   function parse() {
-    var h = (location.hash || '#home').slice(1), m = h.match(/^(course|doctor|practice|exam|lesson)-([\w-]+)$/);
+    var h = (location.hash || '#home').slice(1), m = h.match(/^(course|doctor|practice|exam|lesson|scourse)-([\w-]+)$/);
     return m ? { name: m[1], id: m[2] } : { name: h || 'home', id: null };
   }
   var ORDER = { home: 0, explore: 1, assistant: 2, my: 3, saved: 3, progress: 4, qbank: 5, notifications: 6, account: 7, settings: 8, terms: 9, help: 10 };
-  var DETAIL = ['course', 'doctor', 'practice', 'exam', 'lesson'];
+  var DETAIL = ['course', 'doctor', 'practice', 'exam', 'lesson', 'scourse'];
   function go() {
     var r = parse(), p = S.prevRoute, changed = !p || r.name !== p.name || r.id !== p.id;
     if (r.name === 'doctor' && changed) S.dtab = 'about';
@@ -1045,7 +1048,7 @@
       case 'logout': haptic(); try { localStorage.removeItem('ph.user'); } catch (x) { /* */ } location.href = 'auth.html'; break;
       case 'delete': haptic('err'); ['user', 'enroll', 'saved', 'read', 'prefs', 'log', 'qb', 'chat', 'recent', 'goal', 'dj'].forEach(function (k) { try { localStorage.removeItem('ph.' + k); } catch (x) { /* */ } }); location.href = 'auth.html#signup'; break;
       case 'pv': S.pv = !S.pv; haptic(); render(); break;
-      case 'pv-go': switchRole(v); break;
+      case 'pv-go': switchRole(v, b.dataset.h); break;
       case 'unnotice': S.notice = null; $('#notice').innerHTML = ''; break;
       case 'back': haptic(); if (history.length > 1 && S.prevRoute) history.back(); else location.hash = '#home'; break;
     }
@@ -1094,7 +1097,7 @@
       ticking = false; var y = window.scrollY, tb = $('#topbar'), dk = $('.dock');
       var c = y > 24; if (c !== S.compact) { S.compact = c; if (tb) tb.classList.toggle('compact', c); }
       var away = y > 140 && y > lastY + 4 ? true : (y < lastY - 4 || y < 140) ? false : S.dockAway;
-      if (away !== S.dockAway) { S.dockAway = away; if (dk && ['course', 'doctor', 'practice', 'exam', 'lesson', 'assistant'].indexOf(S.route.name) < 0) dk.classList.toggle('away', away); }
+      if (away !== S.dockAway) { S.dockAway = away; if (dk && ['course', 'doctor', 'practice', 'exam', 'lesson', 'scourse', 'assistant'].indexOf(S.route.name) < 0) dk.classList.toggle('away', away); }
       lastY = y;
     });
   }, { passive: true });
