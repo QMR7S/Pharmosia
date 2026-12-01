@@ -3,10 +3,8 @@ on:
   pull_request:
     paths:
       - 'public/**'
-      - 'scripts/build-public-prism.py'
       - 'config/pharmosia-official-links.json'
-      - 'tests/public-prism-*'
-      - '.github/workflows/public-site-browser.yml'
+      - 'docs/**'
 permissions:
   contents: read
 jobs:
