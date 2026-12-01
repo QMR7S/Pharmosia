@@ -44,13 +44,13 @@
       var pub = ST.courses.filter(function (c) { return c.status === 'published'; }), all = ST.courses.slice().sort(function (a, b) { return b.updated - a.updated; });
       var k = [['globe', 'k-green', pub.length, L('منشورة', 'Published')], ['edit', 'k-slate', ST.courses.length - pub.length, L('مسودات', 'Drafts')], ['play', 'k-indigo', ST.courses.reduce(function (a, c) { return a + lessons(c); }, 0), L('دروس', 'Lessons')], ['eye', 'k-gold', ST.courses.reduce(function (a, c) { return a + previews(c); }, 0), L('دروس مجانية', 'Free previews')]];
       var left = X.daysLeft();
-      return '<section class="lic-strip glass fixed" data-key="licstrip"><span class="ic k-mint">' + ic('key') + '</span><span class="grow"><b class="small d-block">' + L('ترخيص الاستوديو فعّال', 'Studio licence active') + '</b><span class="xs muted">' + L('ينتهي ', 'Expires ') + X.date(X.exp()) + '</span></span><span class="pill plain ' + (left <= 30 ? 'k-rose' : 'k-green') + '"><span class="num">' + n(left) + '</span> ' + L('يوماً', 'days') + '</span><a class="btn sm" href="#join">' + L('التفاصيل', 'Details') + '</a></section>' +
+      return subnav('studio') + '<section class="lic-strip glass fixed" data-key="licstrip"><span class="ic k-mint">' + ic('key') + '</span><span class="grow"><b class="small d-block">' + L('ترخيص الاستوديو فعّال', 'Studio licence active') + '</b><span class="xs muted">' + L('ينتهي ', 'Expires ') + X.date(X.exp()) + '</span></span><span class="pill plain ' + (left <= 30 ? 'k-rose' : 'k-green') + '"><span class="num">' + n(left) + '</span> ' + L('يوماً', 'days') + '</span><a class="btn sm" href="#join">' + L('التفاصيل', 'Details') + '</a></section>' +
         '<section class="stats fixed ostats" data-key="skpi">' + k.map(function (s) { return '<div class="stat glass"><span class="ic ' + s[1] + '">' + ic(s[0]) + '</span><b class="num">' + n(s[2]) + '</b><span class="xs muted">' + s[3] + '</span></div>'; }).join('') + '</section>' +
         '<section class="stack" data-key="scl"><div class="sec-h"><h2>' + L('كورساتي', 'My courses') + '</h2><button type="button" class="gbtn sm" data-act="st-new">' + ic('plus', 's') + L('كورس جديد', 'New course') + '</button></div>' +
         (all.length ? '<div class="scards">' + all.map(card).join('') + '</div>' :
           '<div class="empty glass card" data-key="sempty"><span class="ti">' + ic('layers', 'xl') + '</span><h3>' + L('ابدأ أول كورس لك', 'Create your first course') + '</h3><p class="muted small">' + L('أضف المعلومات، ثم الوحدات والدروس، ثم انشره ليظهر للطلاب فوراً.', 'Add the details, then units and lessons, then publish — students see it right away.') + '</p><button type="button" class="gbtn" data-act="st-new">' + ic('plus', 's') + L('كورس جديد', 'New course') + '</button></div>') + '</section>' +
-        '<section class="stack" data-key="snext"><div class="sec-h"><h2>' + L('قريباً في الاستوديو', 'Coming to the studio') + '</h2><span class="pill k-gold plain">' + L('الجزء التالي ٣.٢ب', 'Next: 3.2b') + '</span></div><div class="tiles fixed dtools locked">' +
-        [['users', 'k-sky', ['المشتركون والطلبات', 'Subscribers & requests']], ['key', 'k-gold', ['أكواد الطلاب', 'Student codes']], ['msg', 'k-indigo', ['قناة التواصل', 'Contact channel']], ['chart', 'k-violet', ['التحليلات', 'Analytics']]].map(function (t) { return '<div class="tile glass ' + t[1] + '"><span class="tile-ic">' + ic(t[0], 'l') + '</span><b>' + tx(t[2]) + '</b><span class="lockb">' + ic('clock', 's') + '</span></div>'; }).join('') + '</div></section>';
+        '<section class="stack" data-key="snext"><div class="sec-h"><h2>' + L('إدارة الاشتراكات', 'Manage subscriptions') + '</h2></div><div class="tiles fixed dtools">' +
+        [['subs', 'users', 'k-sky', ['المشتركون والطلبات', 'Subscribers & requests'], IB.subs().filter(function (r) { return mine(r) && (r.status === 'sent' || r.status === 'paid'); }).length], ['codes', 'key', 'k-gold', ['أكواد الطلاب', 'Student codes'], 0], ['channel', 'msg', 'k-indigo', ['قناة التواصل', 'Contact channel'], 0], ['stats', 'chart', 'k-violet', ['التحليلات', 'Analytics'], 0]].map(function (t) { return '<a class="tile glass ' + t[2] + '" href="#' + t[0] + '"><span class="tile-ic">' + ic(t[1], 'l') + '</span><b>' + tx(t[3]) + '</b>' + (t[4] ? '<span class="lockb hot num">' + n(t[4]) + '</span>' : '') + '</a>'; }).join('') + '</div></section>';
     }
     function card(c) {
       var d = discOf(c.disc);
@@ -122,10 +122,155 @@
     function publish(c) {
       var ck = checks(c), ok = ready(c), pub = c.status === 'published';
       return '<div><h2>' + (pub ? L('الكورس منشور', 'The course is live') : L('جاهزية النشر', 'Ready to publish?')) + '</h2><p class="muted small">' + (pub ? L('يراه الطلاب الآن في صفحتك وفي الاستكشاف. أي تعديل يظهر لهم فوراً.', 'Students see it now on your page and in Explore. Edits show up immediately.') : L('أكمل العناصر المطلوبة، ثم انشر ليظهر الكورس للطلاب فوراً.', 'Complete the required items, then publish — students see it right away.')) + '</p></div>' +
-        '<ul class="cklist">' + ck.map(function (x) { return '<li class="' + (x[0] ? 'ok' : x[3] ? 'need' : 'opt') + '"><span class="ic">' + ic(x[0] ? 'checkc' : x[3] ? 'warn' : 'info', 's') + '</span><span class="grow">' + x[1] + (x[3] || x[0] ? '' : ' <span class="optl">' + L('(مستحسن)', '(recommended)') + '</span>') + '</span>' + (x[0] ? '' : x[2] === 'channel' ? '<span class="xs muted">' + L('في ٣.٢ب', 'in 3.2b') + '</span>' : '<button type="button" class="linkbtn xs" data-act="st-tab" data-v="' + x[2] + '">' + L('أكمل', 'Fix') + '</button>') + '</li>'; }).join('') + '</ul>' +
+        '<ul class="cklist">' + ck.map(function (x) { return '<li class="' + (x[0] ? 'ok' : x[3] ? 'need' : 'opt') + '"><span class="ic">' + ic(x[0] ? 'checkc' : x[3] ? 'warn' : 'info', 's') + '</span><span class="grow">' + x[1] + (x[3] || x[0] ? '' : ' <span class="optl">' + L('(مستحسن)', '(recommended)') + '</span>') + '</span>' + (x[0] ? '' : x[2] === 'channel' ? '<a class="linkbtn xs" href="#channel">' + L('أضفها', 'Add it') + '</a>' : '<button type="button" class="linkbtn xs" data-act="st-tab" data-v="' + x[2] + '">' + L('أكمل', 'Fix') + '</button>') + '</li>'; }).join('') + '</ul>' +
         (pub ? '<div class="row wrap"><button type="button" class="gbtn" data-act="pv-go" data-v="student" data-h="course-' + c.id + '">' + ic('eye', 's') + L('شاهده كطالب', 'View as a student') + '</button><button type="button" class="btn" data-act="st-unpub">' + ic('eyeoff', 's') + L('إخفاء عن الطلاب', 'Unpublish') + '</button></div>' :
           '<button type="button" class="' + (ok ? 'gbtn' : 'btn') + ' full lg" data-act="st-pub"' + (ok ? '' : ' aria-disabled="true"') + '>' + ic('globe', 's') + L('انشر الكورس', 'Publish the course') + '</button>') +
         '<div class="danger-zone">' + (confirmDel ? '<div class="alert k-rose"><span class="ic">' + ic('warn') + '</span><div class="small grow">' + L('سيُحذف الكورس ومحتواه نهائياً.', 'The course and its content will be deleted for good.') + '</div></div><div class="row"><button type="button" class="btn" data-act="st-delno">' + L('تراجع', 'Keep it') + '</button><span class="grow"></span><button type="button" class="btn danger" data-act="st-delyes">' + ic('trash', 's') + L('احذف نهائياً', 'Delete for good') + '</button></div>' : '<button type="button" class="linkbtn xs danger-t" data-act="st-del">' + ic('trash', 's') + L('حذف الكورس', 'Delete course') + '</button>') + '</div>';
+    }
+
+
+    /* ---------- 3.2b: studio navigation ---------- */
+    var SUBNAV = [['studio', 'layers', ['الكورسات', 'Courses']], ['subs', 'users', ['المشتركون', 'Subscribers']], ['codes', 'key', ['الأكواد', 'Codes']], ['channel', 'msg', ['التواصل', 'Contact']], ['stats', 'chart', ['التحليلات', 'Analytics']]];
+    function subnav(cur) {
+      var pend = IB.subs().filter(function (r) { return mine(r) && (r.status === 'sent' || r.status === 'paid'); }).length;
+      return '<nav class="snav fixed" aria-label="' + L('أقسام الاستوديو', 'Studio sections') + '" data-key="snav">' + SUBNAV.map(function (x) { return '<a href="#' + x[0] + '"' + (x[0] === cur ? ' aria-current="page"' : '') + '>' + ic(x[1], 's') + '<span>' + tx(x[2]) + '</span>' + (x[0] === 'subs' && pend ? '<i class="cnt hot num">' + n(pend) + '</i>' : '') + '</a>'; }).join('') + '</nav>';
+    }
+    function mine(r) { return !!byId(r.cid); }
+    function cName(id) { var c = byId(id); return c ? (c.title || L('كورس بدون عنوان', 'Untitled course')) : L('كورس محذوف', 'Deleted course'); }
+    function ago(t) {
+      var m = Math.max(0, Math.round((Date.now() - t) / 6e4));
+      if (m < 1) return L('الآن', 'Just now'); if (m < 60) return L('قبل ' + n(m) + ' د', m + ' min ago');
+      var h = Math.round(m / 60); if (h < 24) return L('قبل ' + n(h) + ' س', h + ' h ago'); return X.date(t);
+    }
+    function ini(s) { return String(s || '؟').split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join(''); }
+    var subTab = 'req', subOpen = null, notes = {}, decl = {}, codeTab = 'all', issued = null, ic2 = { cid: null, name: '', qty: 1 };
+    var RS = { sent: ['k-sky', 'bell', ['طلب جديد', 'New request']], awaiting: ['k-gold', 'card', ['بانتظار الدفع', 'Awaiting payment']], paid: ['k-indigo', 'review', ['وصل للتحقق', 'Receipt to check']], issued: ['k-green', 'key', ['صدر الكود', 'Code issued']], declined: ['k-rose', 'xc', ['مرفوض', 'Declined']], cancelled: ['k-slate', 'x', ['ألغاه الطالب', 'Cancelled by student']] };
+    function rPill(st) { var m = RS[st] || RS.sent; return pill(m[0], m[1], tx(m[2])); }
+    function payDefault() { var pr = ST.profile || {}; return pr.pay || L('حوّل المبلغ عبر زين كاش أو ماستر كارد حسب ما أرسله لك في المحادثة، ثم ارفع صورة الوصل هنا.', 'Pay via Zain Cash or card as I send you in our chat, then upload the receipt here.'); }
+
+    /* ---------- subscribers & requests ---------- */
+    function subsPage() {
+      var all = IB.subs().filter(mine).sort(function (a, b) { return b.at - a.at; });
+      var groups = { req: all.filter(function (r) { return ['sent', 'awaiting', 'paid'].indexOf(r.status) >= 0; }), done: all.filter(function (r) { return r.status === 'issued'; }), closed: all.filter(function (r) { return r.status === 'declined' || r.status === 'cancelled'; }) };
+      var actives = IB.codes().filter(function (x) { return mine(x) && x.used && !x.revoked; });
+      var tabs = [['req', L('الطلبات', 'Requests'), groups.req.length], ['active', L('المشتركون', 'Subscribers'), actives.length], ['closed', L('المغلقة', 'Closed'), groups.closed.length]];
+      var body;
+      if (subTab === 'active') body = actives.length ? '<div class="list card glass">' + actives.sort(function (a, b) { return b.usedAt - a.usedAt; }).map(function (x) { var c = byId(x.cid), end = x.usedAt + (c ? c.access : 240) * 864e5, left = Math.max(0, Math.ceil((end - Date.now()) / 864e5)); return '<div class="li"><span class="av g2 sm" aria-hidden="true">' + esc(ini(x.usedBy || x.forName)) + '</span><span class="t"><b>' + esc(x.usedBy || x.forName || L('طالب', 'Student')) + '</b><span>' + esc(cName(x.cid)) + ' · ' + L('منذ ', 'since ') + X.date(x.usedAt) + '</span></span><span class="pill plain ' + (left < 15 ? 'k-rose' : 'k-green') + '"><span class="num">' + n(left) + '</span> ' + L('يوماً', 'days') + '</span><button type="button" class="ibtn sm" data-act="sc-revoke" data-v="' + x.code + '" aria-label="' + L('إيقاف الوصول', 'Revoke access') + '" title="' + L('إيقاف الوصول', 'Revoke access') + '">' + ic('lock', 's') + '</button></div>'; }).join('') + '</div>'
+        : empty('users', L('لا مشتركين بعد', 'No subscribers yet'), L('عندما يفعّل طالب كوداً أصدرته يظهر هنا مع مدة وصوله.', 'When a student activates a code you issued, they appear here with their access period.'));
+      else { var list = subTab === 'req' ? groups.req.concat(groups.done.slice(0, 12)) : groups.closed; body = list.length ? list.map(reqCard).join('') : empty('send', L('لا طلبات هنا', 'Nothing here'), subTab === 'req' ? L('عندما يرسل طالب طلب اشتراك من صفحة كورسك يصلك إشعار ويظهر هنا.', 'When a student requests one of your courses you’re notified and it shows here.') : L('الطلبات المرفوضة والملغاة تظهر هنا.', 'Declined and cancelled requests show here.')); }
+      return subnav('subs') + '<div class="tabs fixed" role="tablist" data-key="subt">' + tabs.map(function (t) { return '<button type="button" role="tab" data-act="ss-tab" data-v="' + t[0] + '" aria-selected="' + (subTab === t[0]) + '">' + t[1] + (t[2] ? ' <span class="cnt num">' + n(t[2]) + '</span>' : '') + '</button>'; }).join('') + '</div>' +
+        '<section class="stack" data-key="subl-' + subTab + '">' + body + '</section>' +
+        '<p class="xs muted">' + ic('shield', 's') + ' ' + L('الدفع يتم بينك وبين الطالب خارج المنصة. لا تُصدر الكود إلا بعد التأكد من وصول المبلغ.', 'Payment happens between you and the student outside the platform. Issue the code only after you’ve received the money.') + '</p>';
+    }
+    function empty(icon, t, s2) { return '<div class="empty glass card"><span class="ti">' + ic(icon, 'xl') + '</span><h3>' + t + '</h3><p class="muted small">' + s2 + '</p></div>'; }
+    function reqCard(r) {
+      var open = subOpen === r.id, st = r.student || {}, c = byId(r.cid);
+      var meta = [st.uni ? esc(H.uniName(st.uni)) : '', st.stage != null && REF.stages[st.stage] ? tx(REF.stages[st.stage]) : ''].filter(Boolean).join(' · ');
+      var act = '';
+      if (open) {
+        if (r.status === 'sent') act = decl[r.id] ? '<div class="decide stack reveal"><b class="small">' + L('سبب الرفض — يصل للطالب', 'Reason — the student sees it') + '</b><div class="fld">' + ic('text') + '<textarea data-snote="' + r.id + '" rows="2" maxlength="300" placeholder="' + L('مثال: اكتمل العدد لهذا الفصل.', 'e.g. This term is full.') + '">' + esc(notes[r.id] || '') + '</textarea></div><div class="row"><button type="button" class="btn" data-act="ss-declno" data-v="' + r.id + '">' + L('رجوع', 'Back') + '</button><span class="grow"></span><button type="button" class="btn danger" data-act="ss-declyes" data-v="' + r.id + '">' + ic('xc', 's') + L('تأكيد الرفض', 'Confirm decline') + '</button></div></div>'
+          : '<div class="field"><label class="lab" for="pay-' + r.id + '">' + L('تعليمات الدفع للطالب', 'Payment instructions for the student') + '</label><div class="fld">' + ic('card') + '<textarea id="pay-' + r.id + '" data-spay="' + r.id + '" rows="2" maxlength="300">' + esc(notes['p' + r.id] != null ? notes['p' + r.id] : payDefault()) + '</textarea></div></div><div class="rq-acts"><button type="button" class="gbtn" data-act="ss-accept" data-v="' + r.id + '">' + ic('checkc', 's') + L('قبول وإرسال التعليمات', 'Accept & send instructions') + '</button><button type="button" class="btn danger-t" data-act="ss-decl" data-v="' + r.id + '">' + ic('xc', 's') + L('رفض', 'Decline') + '</button></div>';
+        else if (r.status === 'awaiting') act = '<div class="alert k-gold"><span class="ic">' + ic('clock') + '</span><div class="small">' + L('بانتظار أن يدفع الطالب ويرفع الوصل. أرسلت له: ', 'Waiting for payment and receipt. You sent: ') + '<i>' + esc(r.pay || '') + '</i></div></div><button type="button" class="btn sm" data-act="ss-paid" data-v="' + r.id + '">' + ic('checkc', 's') + L('استلمت المبلغ عبر المحادثة', 'I received it in our chat') + '</button>';
+        else if (r.status === 'paid') act = (r.receipt ? '<img class="receipt" src="' + esc(r.receipt) + '" alt="' + L('وصل الدفع', 'Payment receipt') + '">' : '<p class="small muted">' + L('أكّدت استلام المبلغ عبر المحادثة.', 'You confirmed payment in your chat.') + '</p>') + '<div class="rq-acts"><button type="button" class="gbtn" data-act="ss-issue" data-v="' + r.id + '">' + ic('key', 's') + L('إصدار كود التفعيل', 'Issue the activation code') + '</button><button type="button" class="btn danger-t" data-act="ss-decl" data-v="' + r.id + '">' + ic('xc', 's') + L('الوصل غير صحيح', 'Receipt not valid') + '</button></div>';
+        else if (r.status === 'issued') { var cd = IB.findCode(r.code); act = '<div class="ticket"><div class="row between wrap"><span class="xs muted">' + L('كود الطالب', 'Student code') + '</span><span class="xs muted">' + (cd && cd.used ? L('فعّله الطالب ', 'Activated ') + ago(cd.usedAt) : L('أُرسل للطالب بإشعار — لم يُفعّل بعد', 'Sent as a notification — not activated yet')) + '</span></div><div class="code">' + esc(r.code) + '</div></div>'; }
+        else act = '<div class="alert k-slate"><span class="ic">' + ic('info') + '</span><div class="small">' + (r.note ? esc(r.note) : L('ألغى الطالب الطلب.', 'The student cancelled.')) + '</div></div>';
+      }
+      return '<article class="rq card glass' + (open ? ' open' : '') + (r.status === 'sent' || r.status === 'paid' ? ' unseen' : '') + '" data-key="sr-' + r.id + '"><button type="button" class="rq-head" data-act="ss-open" data-v="' + r.id + '" aria-expanded="' + open + '"><span class="av g2" aria-hidden="true">' + esc(ini(st.name)) + '</span><span class="t"><b>' + esc(st.name || L('طالب', 'Student')) + '</b><span class="xs muted">' + esc(cName(r.cid)) + (c && c.price === 'paid' ? ' · ' + priceT(c) : '') + '</span><span class="xs muted">' + (meta ? meta + ' · ' : '') + ago(r.at) + '</span></span>' + rPill(r.status) + '<span class="dd-chev">' + ic('chev') + '</span></button>' +
+        '<div class="rq-panel">' + (open ? '<div class="rq-body stack">' + act + '</div>' : '') + '</div></article>';
+    }
+
+    /* ---------- codes ---------- */
+    function codesPage() {
+      var pub = ST.courses.filter(function (c) { return c.status === 'published'; });
+      if (!ic2.cid && pub[0]) ic2.cid = pub[0].id;
+      var all = IB.codes().filter(mine).sort(function (a, b) { return b.at - a.at; });
+      var f = { all: all, free: all.filter(function (x) { return !x.used && !x.revoked; }), used: all.filter(function (x) { return x.used && !x.revoked; }), off: all.filter(function (x) { return x.revoked; }) };
+      var cdd = dd({ id: 'cd-course', icon: 'layers', label: L('الكورس', 'Course'), value: ic2.cid ? esc(cName(ic2.cid)) : '', ph: L('اختر كورساً منشوراً', 'Choose a published course'), panel: function () { return '<div class="dd-list">' + pub.map(function (c) { var on = ic2.cid === c.id; return '<button type="button" class="opt" data-act="pick" data-dd="cd-course" data-v="' + c.id + '" aria-selected="' + on + '"><span class="uic ' + c.cover + ' swi"></span><span class="grow"><b>' + esc(c.title) + '</b><span>' + priceT(c) + ' · ' + n(c.access) + ' ' + L('يوماً', 'days') + '</span></span>' + (on ? ic('check') : '') + '</button>'; }).join('') + '</div>'; } });
+      var form = pub.length ? '<section class="card glass stack" data-key="cdform"><h2>' + ic('key') + L('إصدار كود يدوي', 'Issue a code manually') + '</h2><p class="small muted">' + L('لطالب دفع لك مباشرة عبر المحادثة. كل كود يُستخدم مرة واحدة ويرتبط بحساب أول من يفعّله.', 'For a student who paid you directly in chat. Each code works once and binds to the first account that activates it.') + '</p>' + cdd +
+        '<div class="grid g2"><div class="field"><label class="lab" for="cd-name">' + L('اسم الطالب', 'Student name') + ' <span class="optl">' + L('(للتذكير)', '(for your reference)') + '</span></label><div class="fld">' + ic('user') + '<input id="cd-name" data-cd="name" value="' + esc(ic2.name) + '" maxlength="50"></div></div>' +
+        '<div class="field"><span class="lab">' + L('العدد', 'How many') + '</span><div class="chips fixed">' + [1, 3, 5, 10].map(function (q) { return '<button type="button" class="chip" data-act="cd-qty" data-v="' + q + '" aria-pressed="' + (ic2.qty === q) + '">' + n(q) + '</button>'; }).join('') + '</div></div></div>' +
+        '<button type="button" class="gbtn" data-act="cd-issue">' + ic('plus', 's') + L('أصدر', 'Issue') + ' ' + (ic2.qty > 1 ? n(ic2.qty) + ' ' + L('أكواد', 'codes') : L('الكود', 'the code')) + '</button>' +
+        (issued ? '<div class="ticket stack reveal" data-key="iss"><span class="xs muted">' + L('صدرت الآن — انسخها وأرسلها للطالب عبر قناتك', 'Just issued — copy and send them on your channel') + '</span>' + issued.map(function (c) { return '<div class="row between wrap"><span class="code">' + esc(c) + '</span></div>'; }).join('') + '<div class="cut"></div><div class="row wrap"><button type="button" class="btn sm" data-act="cd-copy" data-v="' + esc(issued.join('\n')) + '">' + ic('copy', 's') + L('نسخ', 'Copy') + '</button><button type="button" class="btn sm" data-act="cd-copy" data-v="' + esc(L('كود تفعيل كورس «' + cName(ic2.cid) + '» على فارموسيا:\n', 'Activation code for “' + cName(ic2.cid) + '” on Pharmosia:\n') + issued.join('\n') + L('\nافتح الكورس واضغط «لديك كود؟» ثم الصقه.', '\nOpen the course, tap “Have a code?” and paste it.')) + '">' + ic('msg', 's') + L('نسخ مع رسالة جاهزة', 'Copy with a ready message') + '</button></div></div>' : '') + '</section>'
+        : empty('key', L('انشر كورساً أولاً', 'Publish a course first'), L('الأكواد تُصدر لكورسات منشورة فقط.', 'Codes are issued for published courses only.'));
+      var tabs = [['all', L('الكل', 'All'), f.all.length], ['free', L('غير مستخدمة', 'Unused'), f.free.length], ['used', L('مفعّلة', 'Activated'), f.used.length], ['off', L('موقوفة', 'Revoked'), f.off.length]];
+      var rows = f[codeTab].map(function (x) {
+        var stt = x.revoked ? pill('k-rose', 'lock', L('موقوف', 'Revoked')) : x.used ? pill('k-green', 'checkc', L('مفعّل', 'Activated')) : pill('k-sky', 'key', L('جاهز', 'Unused'));
+        return '<div class="li cdrow"><span class="code sm">' + esc(x.code) + '</span><span class="t"><b class="small">' + esc(cName(x.cid)) + '</b><span>' + (x.used ? esc(x.usedBy || '') + ' · ' + X.date(x.usedAt) : (x.forName ? esc(x.forName) + ' · ' : '') + L('صدر ', 'Issued ') + ago(x.at)) + (x.rid ? ' · ' + L('من طلب', 'from a request') : '') + '</span></span>' + stt +
+          '<button type="button" class="ibtn sm" data-act="cd-copy" data-v="' + x.code + '" aria-label="' + L('نسخ', 'Copy') + '">' + ic('copy', 's') + '</button>' + (x.revoked ? '<button type="button" class="ibtn sm" data-act="sc-restore" data-v="' + x.code + '" aria-label="' + L('إعادة التفعيل', 'Restore') + '">' + ic('unlock', 's') + '</button>' : '<button type="button" class="ibtn sm" data-act="sc-revoke" data-v="' + x.code + '" aria-label="' + L('إيقاف', 'Revoke') + '">' + ic('lock', 's') + '</button>') + '</div>';
+      }).join('');
+      return subnav('codes') + form + '<section class="stack" data-key="cdl"><div class="tabs fixed" role="tablist">' + tabs.map(function (t) { return '<button type="button" role="tab" data-act="cd-tab" data-v="' + t[0] + '" aria-selected="' + (codeTab === t[0]) + '">' + t[1] + (t[2] ? ' <span class="cnt num">' + n(t[2]) + '</span>' : '') + '</button>'; }).join('') + '</div>' +
+        (rows ? '<div class="list card glass">' + rows + '</div>' : empty('key', L('لا أكواد هنا', 'No codes here'), L('الأكواد التي تصدرها تظهر هنا مع حالتها.', 'Codes you issue appear here with their status.'))) + '</section>';
+    }
+
+    /* ---------- contact channel ---------- */
+    var RESP = [['خلال ساعة', 'within 1 hour'], ['خلال ٣ ساعات', 'within 3 hours'], ['خلال ٦ ساعات', 'within 6 hours'], ['خلال يوم', 'within a day']];
+    function channelPage() {
+      var f = X.f(), pr = ST.profile || (ST.profile = {}), tg = f.channel === 'telegram', ok = X.handleOk();
+      var preview = '<div class="contact glass"><div class="ch fixed"><span class="ic ' + (tg ? 'tg' : 'wa') + '">' + ic(tg ? 'tg' : 'wa', 'l') + '</span><div class="grow"><b>' + (f.channel === 'none' ? L('لا قناة بعد', 'No channel yet') : tg ? L('تيليجرام', 'Telegram') : L('واتساب', 'WhatsApp')) + '</b><span class="ltr d-block small">' + esc(f.channel === 'none' ? '—' : tg ? '@' + f.handle.replace(/^@/, '') : '+964 ' + digits(f.handle).replace(/^(964|0)/, '')) + '</span></div>' + pill('k-green', 'check', L('موثّق', 'Verified')) + '</div><dl class="kv"><dt>' + L('وقت الرد', 'Replies') + '</dt><dd>' + (pr.resp ? tx(pr.resp) : '—') + '</dd><dt>' + L('ساعات التواصل', 'Hours') + '</dt><dd>' + esc(pr.hours || L('حسب جدولي', 'Per my schedule')) + '</dd></dl></div>';
+      return subnav('channel') + '<div class="cols wide-side fixed"><section class="card glass lg stack" data-key="chf"><h2>' + L('قناة التواصل مع الطلاب', 'Your channel with students') + '</h2><p class="small muted">' + L('هذه القناة تظهر في صفحتك وصفحة كل كورس. يراسلك عليها الطلاب للاشتراك والدفع.', 'Shown on your page and every course page. Students use it to subscribe and pay.') + '</p>' +
+        H.seg('ch-type', f.channel === 'none' ? '' : f.channel, [['telegram', ic('tg', 's') + L('تيليجرام', 'Telegram')], ['whatsapp', ic('wa', 's') + L('واتساب', 'WhatsApp')]]) +
+        (f.channel === 'none' ? '' : '<div class="field reveal"><label class="lab" for="ch-h">' + (tg ? L('معرّف تيليجرام', 'Telegram username') : L('رقم واتساب', 'WhatsApp number')) + '</label><div class="fld">' + (tg ? '<span class="pre">@</span>' : '<span class="pre">+964</span>') + '<input id="ch-h" data-ch="handle" class="ltr" dir="ltr" value="' + esc(f.handle) + '" maxlength="32" ' + (tg ? 'placeholder="dr_name" autocapitalize="none" spellcheck="false"' : 'placeholder="770 123 4567" inputmode="tel"') + '></div><p class="xs ' + (ok ? 'muted' : 'err-t') + '" id="ch-ok">' + (ok ? ic('checkc', 's') + ' ' + L('صيغة صحيحة', 'Looks good') : L('اكتب معرّفاً أو رقماً صحيحاً', 'Enter a valid username or number')) + '</p></div>') +
+        '<div class="field"><span class="lab">' + L('وقت الرد المعتاد', 'Usual reply time') + '</span><div class="chips fixed">' + RESP.map(function (r, i) { return '<button type="button" class="chip" data-act="ch-resp" data-v="' + i + '" aria-pressed="' + (pr.resp && pr.resp[0] === r[0]) + '">' + tx(r) + '</button>'; }).join('') + '</div></div>' +
+        '<div class="field"><label class="lab" for="ch-hours">' + L('ساعات التواصل', 'Contact hours') + '</label><div class="fld">' + ic('clock') + '<input id="ch-hours" data-pr="hours" value="' + esc(pr.hours || '') + '" maxlength="60" placeholder="' + L('مثال: السبت–الخميس · ٤–٩ مساءً', 'e.g. Sat–Thu · 4–9 pm') + '"></div></div>' +
+        '<div class="field"><label class="lab" for="ch-pay">' + L('تعليمات الدفع الافتراضية', 'Default payment instructions') + '</label><div class="fld">' + ic('card') + '<textarea id="ch-pay" data-pr="pay" rows="3" maxlength="300" placeholder="' + esc(payDefault()) + '">' + esc(pr.pay || '') + '</textarea></div><p class="xs muted">' + L('تُرسل للطالب عند قبول طلبه، ويمكنك تعديلها لكل طلب.', 'Sent when you accept a request; editable per request.') + '</p></div>' +
+        '<div class="field"><span class="lab">' + L('شروط الاشتراك عندك', 'Your subscription terms') + ' <span class="optl">' + L('(حتى ٦)', '(up to 6)') + '</span></span><div class="fld">' + ic('review') + '<input id="ch-term" maxlength="120" placeholder="' + L('مثال: لا استرداد بعد مشاهدة محاضرتين.', 'e.g. No refund after two lectures.') + '"' + ((pr.terms || []).length >= 6 ? ' disabled' : '') + '><button type="button" class="btn sm" data-act="ch-tadd">' + ic('plus', 's') + L('إضافة', 'Add') + '</button></div>' +
+        ((pr.terms || []).length ? '<ul class="outl">' + pr.terms.map(function (t, i) { return '<li>' + ic('check', 's') + '<span class="grow">' + esc(t) + '</span><button type="button" class="ibtn xs" data-act="ch-tdel" data-v="' + i + '" aria-label="' + L('حذف', 'Remove') + '">' + ic('x', 's') + '</button></li>'; }).join('') + '</ul>' : '') + '</div>' +
+        '<p class="xs muted">' + ic('checkc', 's') + ' ' + L('يُحفظ تلقائياً ويظهر للطلاب فوراً.', 'Saves automatically and shows to students immediately.') + '</p></section>' +
+        '<aside class="stack sticky"><h3 class="small muted">' + L('كما يراه الطالب', 'As students see it') + '</h3>' + preview + '<button type="button" class="btn" data-act="pv-go" data-v="student" data-h="doctor-dS">' + ic('eye', 's') + L('صفحتي كطالب', 'My page as a student') + '</button></aside></div>';
+    }
+
+    /* ---------- analytics ---------- */
+    function statsPage() {
+      var subs = IB.subs().filter(mine), codes = IB.codes().filter(mine), act = codes.filter(function (x) { return x.used && !x.revoked; });
+      var rev = act.reduce(function (a, x) { var c = byId(x.cid); return a + (c && c.price === 'paid' ? +digits(c.amount) || 0 : 0); }, 0);
+      var acc = subs.filter(function (r) { return ['awaiting', 'paid', 'issued'].indexOf(r.status) >= 0; }).length, paid = subs.filter(function (r) { return ['paid', 'issued'].indexOf(r.status) >= 0; }).length, iss = subs.filter(function (r) { return r.status === 'issued'; }).length;
+      var funnel = [[L('طلبات', 'Requests'), subs.length], [L('مقبولة', 'Accepted'), acc], [L('مدفوعة', 'Paid'), paid], [L('كود صادر', 'Code issued'), iss], [L('مفعّلة', 'Activated'), subs.filter(function (r) { var c = r.code && IB.findCode(r.code); return c && c.used; }).length]];
+      var max = Math.max(1, subs.length);
+      var days = []; for (var i = 6; i >= 0; i--) { var d0 = new Date(); d0.setHours(0, 0, 0, 0); d0 = d0.getTime() - i * 864e5; days.push({ t: d0, c: subs.filter(function (r) { return r.at >= d0 && r.at < d0 + 864e5; }).length }); }
+      var dmax = Math.max(1, Math.max.apply(null, days.map(function (x) { return x.c; })));
+      var k = [['users', 'k-mint', n(act.length), L('مشتركون فعّالون', 'Active subscribers')], ['bell', 'k-sky', n(subs.filter(function (r) { return r.status === 'sent' || r.status === 'paid'; }).length), L('بانتظارك', 'Waiting on you')], ['key', 'k-gold', n(codes.length), L('أكواد صادرة', 'Codes issued')], ['card', 'k-violet', n(rev) + ' ' + L('د.ع', 'IQD'), L('إيراد تقديري', 'Estimated revenue')]];
+      var rows = ST.courses.map(function (c) { var cs = codes.filter(function (x) { return x.cid === c.id && x.used && !x.revoked; }).length, rq = subs.filter(function (r) { return r.cid === c.id; }).length; return '<tr><td><b class="small">' + esc(c.title || L('بدون عنوان', 'Untitled')) + '</b><span class="xs muted d-block">' + (c.status === 'published' ? L('منشور', 'Published') : L('مسودة', 'Draft')) + '</span></td><td class="num">' + n(rq) + '</td><td class="num">' + n(cs) + '</td><td class="num">' + n(lessons(c)) + '</td><td class="num">' + (c.price === 'paid' ? n(cs * (+digits(c.amount) || 0)) : '—') + '</td></tr>'; }).join('');
+      return subnav('stats') + '<section class="stats fixed ostats" data-key="stk">' + k.map(function (s2) { return '<div class="stat glass"><span class="ic ' + s2[1] + '">' + ic(s2[0]) + '</span><b class="num">' + s2[2] + '</b><span class="xs muted">' + s2[3] + '</span></div>'; }).join('') + '</section>' +
+        '<div class="grid g2" data-key="stg"><section class="card glass stack"><h2>' + ic('trend') + L('مسار الاشتراك', 'Subscription funnel') + '</h2><div class="funnel">' + funnel.map(function (f2) { return '<div class="fn"><span class="small">' + f2[0] + '</span><span class="bar"><i class="' + H.w5(f2[1] / max * 100) + '"></i></span><b class="num small">' + n(f2[1]) + '</b></div>'; }).join('') + '</div></section>' +
+        '<section class="card glass stack"><h2>' + ic('chart') + L('الطلبات آخر ٧ أيام', 'Requests, last 7 days') + '</h2><div class="wbars fixed sbars" role="img" aria-label="' + L('عدد الطلبات يومياً', 'Requests per day') + '">' + days.map(function (x) { var h = Math.round(x.c / dmax * 20) * 5; return '<div class="wb"><span class="num xs">' + (x.c ? n(x.c) : '') + '</span><i class="h' + h + (x.c ? ' on' : '') + '"></i><span class="xs muted">' + new Date(x.t).toLocaleDateString(S.lang === 'ar' && S.nums !== 'en' ? 'ar-IQ' : 'en-GB', { weekday: 'short' }) + '</span></div>'; }).join('') + '</div></section></div>' +
+        '<section class="card glass stack" data-key="stt"><h2>' + ic('layers') + L('حسب الكورس', 'By course') + '</h2>' + (rows ? '<div class="tscroll"><table class="stable"><thead><tr><th>' + L('الكورس', 'Course') + '</th><th>' + L('طلبات', 'Requests') + '</th><th>' + L('مشتركون', 'Subscribers') + '</th><th>' + L('دروس', 'Lessons') + '</th><th>' + L('إيراد تقديري', 'Est. revenue') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="small muted">' + L('لا كورسات بعد.', 'No courses yet.') + '</p>') + '</section>' +
+        '<p class="xs muted">' + ic('info', 's') + ' ' + L('الإيراد تقديري من الأكواد المفعّلة وسعر الكورس — المنصة لا تستلم أموالاً. إحصاءات المشاهدة والإكمال تُضاف عند ربط الخادم.', 'Revenue is estimated from activated codes and course price — the platform doesn’t handle money. Watch and completion stats arrive with the server.') + '</p>';
+    }
+
+    function copy(v) { try { navigator.clipboard.writeText(v); } catch (e) { /* clipboard unavailable */ } H.haptic('ok'); H.say('k-green', 'copy', L('نُسخ', 'Copied')); }
+    function click2(a, v, b) {
+      var r;
+      switch (a) {
+        case 'ss-tab': subTab = v; subOpen = null; break;
+        case 'ss-open': subOpen = subOpen === v ? null : v; break;
+        case 'ss-accept': IB.updSub(v, { status: 'awaiting', pay: (notes['p' + v] != null ? notes['p' + v] : payDefault()).trim() }, 'accepted'); H.haptic('ok'); H.say('k-green', 'send', L('قُبل الطلب وأُرسلت تعليمات الدفع للطالب.', 'Accepted — payment instructions sent.')); H.render(); return true;
+        case 'ss-decl': decl[v] = 1; H.haptic(); H.render(); return true;
+        case 'ss-declno': delete decl[v]; break;
+        case 'ss-declyes': var nt = (notes[v] || '').trim(); if (nt.length < 4) { H.haptic('err'); H.say('k-gold', 'warn', L('اكتب سبباً قصيراً للطالب.', 'Write a short reason for the student.')); return true; } IB.updSub(v, { status: 'declined', note: nt }, 'declined'); delete decl[v]; H.haptic('ok'); H.say('k-rose', 'send', L('أُبلغ الطالب بالرفض.', 'The student was told.')); H.render(); return true;
+        case 'ss-paid': IB.updSub(v, { status: 'paid' }, 'paid'); break;
+        case 'ss-issue': r = IB.sub(v); if (!r) return true; var cd = IB.issueCode(r.cid, r.student && r.student.name, r.id); IB.updSub(v, { status: 'issued', code: cd.code }, 'issued'); H.haptic('ok'); H.say('k-green', 'key', L('صدر الكود ووصل للطالب: ', 'Code issued and sent: ') + '<b class="ltr">' + cd.code + '</b>'); H.render(); return true;
+        case 'sc-revoke': IB.updCode(v, { revoked: true }); H.haptic('err'); H.say('k-rose', 'lock', L('أُوقف الكود — يفقد الطالب الوصول.', 'Code revoked — the student loses access.')); H.render(); return true;
+        case 'sc-restore': IB.updCode(v, { revoked: false }); break;
+        case 'cd-tab': codeTab = v; break;
+        case 'cd-qty': ic2.qty = +v; break;
+        case 'cd-issue': if (!ic2.cid) { H.haptic('err'); return true; } issued = []; for (var i = 0; i < ic2.qty; i++) issued.push(IB.issueCode(ic2.cid, ic2.name.trim()).code); ic2.name = ''; H.haptic('ok'); H.render(); return true;
+        case 'cd-copy': copy(v); return true;
+        case 'ch-type': var f = X.f(); if (f.channel !== v) { f.channel = v; f.handle = ''; X.saveF(); } H.haptic(); H.render('#ch-h'); return true;
+        case 'ch-resp': ST.profile = ST.profile || {}; ST.profile.resp = RESP[+v]; save(); break;
+        case 'ch-tadd': var ti = document.getElementById('ch-term'), tv = ti && ti.value.trim(); ST.profile = ST.profile || {}; ST.profile.terms = ST.profile.terms || []; if (!tv || ST.profile.terms.length >= 6) { H.haptic('err'); return true; } ST.profile.terms.push(tv); save(); H.haptic('ok'); H.render('#ch-term'); return true;
+        case 'ch-tdel': ST.profile.terms.splice(+v, 1); save(); break;
+        case 'pick': if (b.dataset.dd === 'cd-course') { ic2.cid = v; issued = null; S.open = null; break; } return false;
+        default: return false;
+      }
+      H.haptic(); H.render(); return true;
+    }
+    function input2(t) {
+      if (t.dataset.snote) { notes[t.dataset.snote] = t.value; return true; }
+      if (t.dataset.spay) { notes['p' + t.dataset.spay] = t.value; return true; }
+      if (t.dataset.cd) { ic2[t.dataset.cd] = t.value; return true; }
+      if (t.dataset.pr) { ST.profile = ST.profile || {}; ST.profile[t.dataset.pr] = t.value; save(); return true; }
+      if (t.dataset.ch) { X.f().handle = t.value; X.saveF(); var ok = X.handleOk(), p = document.getElementById('ch-ok'); if (p) { p.className = 'xs ' + (ok ? 'muted' : 'err-t'); p.innerHTML = ok ? ic('checkc', 's') + ' ' + L('صيغة صحيحة', 'Looks good') : L('اكتب معرّفاً أو رقماً صحيحاً', 'Enter a valid username or number'); } return true; }
+      return false;
     }
 
     /* ---------- actions ---------- */
@@ -138,6 +283,7 @@
     }
     function freshNl() { return { k: 'video', t: '', sk: 'yt', yt: '', file: null, d: '', p: false }; }
     function click(a, v, b) {
+      if (click2(a, v, b)) return true;
       var c = cur(), p;
       switch (a) {
         case 'st-new': newCourse(); return true;
@@ -185,6 +331,7 @@
       touch(c); H.haptic(); H.render(); return true;
     }
     function input(t) {
+      if (input2(t)) return true;
       var c = cur(); if (!c) return false;
       if (t.dataset.sf) { var k = t.dataset.sf; if (k === 'amount') { var dg = digits(t.value).slice(0, 7); if (dg !== t.value) t.value = dg; } c[k] = t.value; if (k === 'title') { var h1 = document.querySelector('.sed-head h1'); if (h1) h1.textContent = t.value || L('كورس بدون عنوان', 'Untitled course'); } touch(c); return true; }
       if (t.dataset.su) { c.units[+t.dataset.su].t = t.value; touch(c); return true; }
@@ -200,11 +347,12 @@
     function keydown(e) {
       if (e.key !== 'Enter') return false;
       if (e.target.id === 'st-out') { e.preventDefault(); click('st-outadd'); return true; }
+      if (e.target.id === 'ch-term') { e.preventDefault(); click('ch-tadd'); return true; }
       if (e.target.id === 'st-nt' && addU !== null) { e.preventDefault(); click('st-ladd', String(addU)); return true; }
       return false;
     }
     function onRoute() { if (S.route.name !== 'scourse') { tab = 'info'; addU = null; confirmDel = false; } }
 
-    return { overview: overview, editor: editor, click: click, input: input, change: change, keydown: keydown, onRoute: onRoute, title: function (id) { var c = byId(id); return c ? c.title : ''; } };
+    return { overview: overview, subs: subsPage, codes: codesPage, channel: channelPage, stats: statsPage, editor: editor, click: click, input: input, change: change, keydown: keydown, onRoute: onRoute, title: function (id) { var c = byId(id); return c ? c.title : ''; } };
   };
 })();

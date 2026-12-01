@@ -50,6 +50,17 @@ Files: `js/studio.js`, `studio.css`, catalogue injection in `js/inbox.js` (`inje
 - **Published courses join the catalogue** for every role: Explore, recommendations, the instructor’s public page (`#doctor-dS`) and the course page with description, curriculum and free-preview lessons. New courses show “New” instead of a rating and no sample reviews.
 - Preview limits: only file names are stored for uploads; lessons play in the simulated player.
 
+## 3.2b — Subscribers, student codes, contact channel, analytics
+
+Shared preview stores in `js/inbox.js`: `ph.subs` (requests), `ph.scodes` (student codes), `ph.slog` (events).
+
+- **Studio navigation**: Courses · Subscribers · Codes · Contact · Analytics (tabs on desktop, 5-icon grid on phones), also in the side menu with a pending-requests badge.
+- **Real request flow for studio courses** (student ↔ instructor):
+  student sends a request → instructor accepts with payment instructions (or declines with a reason) → student pays outside the platform and uploads the receipt (or the instructor confirms payment from chat) → instructor checks the receipt and issues `PHC-XXXX-XXXX` → the student activates it from the course page. Every step notifies the other side.
+- **Codes**: manual issuing (1/3/5/10) for students who paid in chat, with copy and a ready-made message; list with unused / activated / revoked; revoke and restore. Codes are single-use, tied to the course, and checked on activation (wrong course, used by another account, revoked). Revoking removes the student’s access.
+- **Contact channel**: Telegram/WhatsApp with validation, reply time, contact hours, default payment instructions, subscription terms (up to 6) — all shown on the instructor’s public page and course pages, with a live preview.
+- **Analytics**: active subscribers, waiting on you, codes issued, estimated revenue (from activated codes × price — the platform handles no money), subscription funnel, requests in the last 7 days, per-course table.
+- Sample (non-studio) courses keep the earlier simulated flow.
+
 ## Next
-- 3.2b Subscribers & requests, student codes `PHC-XXXX-XXXX`, contact channel, analytics.
 - 3.3 Admin panel.

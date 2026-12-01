@@ -62,10 +62,15 @@
       active: ['k-mint', 'key', ['تم تفعيل الاستوديو', 'Studio activated'], ['صالح لمدة ٣٦٥ يوماً', 'Valid for 365 days']]
     };
     var BASE = { k: 'k-gold', icon: 'teacher', t: ['أهلاً بك في فارموسيا', 'Welcome to Pharmosia'], s: ['أرسل طلب الانضمام لفتح الاستوديو', 'Send your join request to unlock the studio'], when: ['عند التسجيل', 'At sign-up'], unread: true, link: '#join' };
+    var SEV = { req: ['k-sky', 'send', ['طلب اشتراك جديد', 'New subscription request'], '#subs'], paid: ['k-indigo', 'card', ['طالب رفع وصل الدفع', 'A student uploaded a receipt'], '#subs'], redeemed: ['k-green', 'key', ['طالب فعّل كوده', 'A student activated their code'], '#subs'], cancelled: ['k-slate', 'x', ['طالب ألغى طلبه', 'A student cancelled'], '#subs'] };
     function syncN() {
+      var ST = IB.studio(), mineC = function (cid) { return ST.courses.some(function (c) { return c.id === cid; }); }, subs = IB.subs();
       DB.notifications = [BASE].concat(IB.log().filter(function (e) { return dj.rid && e.rid === dj.rid && EVN[e.k]; }).map(function (e) {
         var m = EVN[e.k];
         return { k: m[0], icon: m[1], t: m[2], s: m[3], when: [ago(e.at, 'ar'), ago(e.at, 'en')], unread: true, link: e.k === 'active' ? '#studio' : '#join' };
+      })).concat(IB.slog().filter(function (e) { var r = subs.find(function (x) { return x.id === e.rid; }); return SEV[e.k] && r && mineC(r.cid); }).map(function (e) {
+        var m = SEV[e.k], r = subs.find(function (x) { return x.id === e.rid; }), c = ST.courses.find(function (x) { return x.id === r.cid; }), who = (r.student && r.student.name || '') + ' · ' + (c ? c.title : '');
+        return { k: m[0], icon: m[1], t: m[2], s: [who, who], when: [ago(e.at, 'ar'), ago(e.at, 'en')], unread: true, link: m[3] };
       }));
     }
 
@@ -272,7 +277,8 @@
     }
 
     /* ---------- studio (3.2) ---------- */
-    var SX = window.PH_STUDIO ? window.PH_STUDIO(H, { MODES: MODES, f: function () { return dj.f; }, channel: function () { return dj.f.channel; }, daysLeft: daysLeft, date: date, exp: function () { return dj.exp; } }) : null;
+    var SX = window.PH_STUDIO ? window.PH_STUDIO(H, { MODES: MODES, f: function () { return dj.f; }, channel: function () { return dj.f.channel; }, daysLeft: daysLeft, date: date, exp: function () { return dj.exp; }, saveF: save, handleOk: handleOk }) : null;
+    function sp(k) { return function () { return st() === 'active' && SX ? SX[k]() : studioPage(); }; }
     function studioPage() {
       if (st() === 'active' && SX) return SX.overview();
       if (st() !== 'active') return '<div class="empty glass card lockpage" data-key="slock"><span class="ti">' + ic('lock', 'xl') + '</span><h3>' + L('الاستوديو مقفل', 'The studio is locked') + '</h3><p class="muted small">' + L('يُفتح بكود التفعيل السنوي بعد قبول طلب انضمامك.', 'It unlocks with your annual code once your join request is approved.') + '</p>' + statusPill() + '<a class="gbtn" href="#join">' + (st() === 'terms' || st() === 'form' ? L('ابدأ طلب الانضمام', 'Start your join request') : L('تابع طلبك', 'Track your request')) + '</a></div>';
@@ -284,7 +290,7 @@
       var navItem = H.navItem, grp = H.grp, s = st(), on = s === 'active';
       return H.sideTop() +
         '<a class="me glass" href="#account">' + H.avatarImg('s40') + '<span class="me-t"><b>' + esc(dj.f.display || user.name) + '</b><span>' + L('أستاذ', 'Instructor') + (dj.f.uni ? ' · ' + esc(uniLabel(dj.f.uni)) : '') + '</span></span><span class="me-go">' + L('حسابي', 'Account') + ic('chev', 'dir-chev s') + '</span></a>' +
-        grp('teach', L('التدريس', 'Teaching'), navItem('home', 'home', ['لوحتي', 'Dashboard']) + navItem('join', on ? 'key' : 'send', on ? ['الترخيص السنوي', 'Annual licence'] : ['طلب الانضمام', 'Join request'], s === 'changes' || s === 'approved' || s === 'rejected' ? 1 : 0, 'k-gold') + navItem('studio', on ? 'grid' : 'lock', ['الاستوديو', 'Studio'], 0, 'k-mint')) +
+        grp('teach', L('التدريس', 'Teaching'), navItem('home', 'home', ['لوحتي', 'Dashboard']) + navItem('join', on ? 'key' : 'send', on ? ['الترخيص السنوي', 'Annual licence'] : ['طلب الانضمام', 'Join request'], s === 'changes' || s === 'approved' || s === 'rejected' ? 1 : 0, 'k-gold') + navItem('studio', on ? 'grid' : 'lock', ['الاستوديو', 'Studio'], 0, 'k-mint') + (on ? navItem('subs', 'users', ['المشتركون', 'Subscribers'], IB.subs().filter(function (r) { return (r.status === 'sent' || r.status === 'paid') && IB.studio().courses.some(function (c) { return c.id === r.cid; }); }).length, 'k-sky') + navItem('codes', 'key', ['أكواد الطلاب', 'Student codes'], 0, 'k-gold') + navItem('channel', 'msg', ['قناة التواصل', 'Contact channel'], 0, 'k-indigo') + navItem('stats', 'chart', ['التحليلات', 'Analytics'], 0, 'k-violet') : '')) +
         grp('plat', L('المنصة', 'Platform'), navItem('explore', 'compass', ['تصفّح المنصة', 'Browse the platform']) + navItem('assistant', 'sparkle', ['المساعد الذكي', 'AI assistant'], 0, 'k-violet')) +
         H.menuTail();
     }
@@ -363,12 +369,12 @@
     function nav() { var on = st() === 'active'; return [['home', 'home', ['لوحتي', 'Dashboard']], ['join', on ? 'key' : 'send', on ? ['الترخيص', 'Licence'] : ['طلبي', 'Request']], ['assistant', 'sparkle', ['المساعد', 'Assistant']], ['studio', 'grid', ['الاستوديو', 'Studio']], ['account', 'user', ['حسابي', 'Account']]]; }
 
     var api = {
-      nav: [], titles: {}, subs: { join: ['الشروط، معلوماتك، ثم الإرسال', 'Terms, your details, then send'], studio: ['أنشئ كورساتك ورتّب دروسها وانشرها للطلاب', 'Create courses, arrange lessons and publish to students'], explore: ['شاهد المنصة كما يراها الطلاب', 'See the platform as students do'] },
-      order: { home: 0, join: 1, assistant: 2, studio: 3, account: 4 },
-      pages: { home: home, join: joinPage, studio: studioPage, scourse: function (id) { return st() === 'active' && SX ? SX.editor(id) : studioPage(); } }, noHead: ['home', 'scourse'], newestFirst: true,
+      nav: [], titles: {}, subs: { subs: ['اقبل الطلبات وتحقق من الدفع وأصدر الأكواد', 'Accept requests, check payments, issue codes'], codes: ['أصدر أكواداً وتابع حالتها', 'Issue codes and track them'], channel: ['كيف يصل إليك الطلاب', 'How students reach you'], stats: ['أداء كورساتك واشتراكاتك', 'How your courses and subscriptions perform'], join: ['الشروط، معلوماتك، ثم الإرسال', 'Terms, your details, then send'], studio: ['أنشئ كورساتك ورتّب دروسها وانشرها للطلاب', 'Create courses, arrange lessons and publish to students'], explore: ['شاهد المنصة كما يراها الطلاب', 'See the platform as students do'] },
+      order: { home: 0, join: 1, assistant: 2, studio: 3, subs: 3, codes: 3, channel: 3, stats: 3, account: 4 },
+      pages: { home: home, join: joinPage, studio: studioPage, subs: sp('subs'), codes: sp('codes'), channel: sp('channel'), stats: sp('stats'), scourse: function (id) { return st() === 'active' && SX ? SX.editor(id) : studioPage(); } }, noHead: ['home', 'scourse'], newestFirst: true,
       roleLabel: function () { return L('أستاذ', 'Instructor'); },
       menu: menu, click: function (a, v, b) { return click(a, v, b) || (SX && st() === 'active' ? SX.click(a, v, b) : false); }, input: function (t) { return input(t) || (SX ? SX.input(t) : false); }, change: function (t) { return change(t) || (SX ? SX.change(t) : false); }, keydown: function (e) { return SX ? SX.keydown(e) : false; },
-      refresh: function () { if (SX) SX.onRoute(); syncN(); api.nav = nav(); var on = st() === 'active'; api.titles = { home: ['لوحتي', 'Dashboard'], join: on ? ['الترخيص السنوي', 'Annual licence'] : ['طلب الانضمام', 'Join request'], studio: ['الاستوديو', 'Studio'] }; api.subs.join = on ? ['ترخيصك السنوي وتاريخ التجديد', 'Your annual licence and renewal date'] : st() === 'terms' || st() === 'form' ? ['الشروط، معلوماتك، ثم الإرسال', 'Terms, your details, then send'] : ['حالة طلبك وقرار الإدارة', 'Your request status and the team’s decision']; }
+      refresh: function () { if (SX) SX.onRoute(); syncN(); api.nav = nav(); var on = st() === 'active'; api.titles = { home: ['لوحتي', 'Dashboard'], join: on ? ['الترخيص السنوي', 'Annual licence'] : ['طلب الانضمام', 'Join request'], studio: ['الاستوديو', 'Studio'], subs: ['المشتركون والطلبات', 'Subscribers & requests'], codes: ['أكواد الطلاب', 'Student codes'], channel: ['قناة التواصل', 'Contact channel'], stats: ['التحليلات', 'Analytics'] }; api.subs.join = on ? ['ترخيصك السنوي وتاريخ التجديد', 'Your annual licence and renewal date'] : st() === 'terms' || st() === 'form' ? ['الشروط، معلوماتك، ثم الإرسال', 'Terms, your details, then send'] : ['حالة طلبك وقرار الإدارة', 'Your request status and the team’s decision']; }
     };
     api.refresh();
     return api;

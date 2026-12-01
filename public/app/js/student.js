@@ -177,10 +177,17 @@
     S.codeFor = forId || '';
     if (S.fails.until > Date.now()) { S.codeErr = L('محاولات كثيرة. انتظر ' + n(Math.ceil((S.fails.until - Date.now()) / 60000)) + ' دقيقة ثم أعد المحاولة.', 'Too many attempts. Wait ' + Math.ceil((S.fails.until - Date.now()) / 60000) + ' min and try again.'); haptic('err'); render('#code-in'); return; }
     if (!CODE_RX.test(v)) { S.fails.n++; if (S.fails.n >= 5) { S.fails = { n: 0, until: Date.now() + 10 * 60000 }; } lset('fails', S.fails); S.codeErr = L('صيغة الكود غير صحيحة. مثال: PHC-7KQ2-M9XA', 'Invalid format. Example: PHC-7KQ2-M9XA') + (S.fails.n >= 3 ? ' · ' + L('تبقّت ' + n(5 - S.fails.n) + ' محاولات', (5 - S.fails.n) + ' tries left') : ''); haptic('err'); render('#code-in'); return; }
-    var id = forId || (DB.courses.find(function (c) { return !isEnrolled(c.id) && c.price > 0; }) || DB.courses[0]).id, c = course(id);
+    var shared = window.PH_INBOX ? PH_INBOX.findCode(v) : null, target = forId ? course(forId) : null;
+    if (shared || (target && target.studio)) {
+      var bad = !shared ? L('هذا الكود غير صحيح. تأكد منه مع الأستاذ.', 'This code isn’t valid. Check it with the instructor.') : shared.revoked ? L('هذا الكود موقوف من الأستاذ.', 'The instructor revoked this code.') : shared.used && shared.usedBy !== user.name ? L('هذا الكود مستخدم من حساب آخر.', 'This code was used by another account.') : forId && shared.cid !== forId ? L('هذا الكود لكورس آخر.', 'This code is for another course.') : !course(shared.cid) ? L('الكورس غير متاح حالياً.', 'This course isn’t available right now.') : '';
+      if (bad) { S.fails.n++; if (S.fails.n >= 5) { S.fails = { n: 0, until: Date.now() + 10 * 60000 }; } lset('fails', S.fails); S.codeErr = bad; haptic('err'); render('#code-in'); return; }
+      PH_INBOX.updCode(shared.code, { used: true, usedBy: user.name, usedAt: Date.now() }); if (shared.rid) PH_INBOX.sev(shared.rid, 'redeemed');
+      forId = shared.cid;
+    }
+    var id = forId || (DB.courses.find(function (c) { return !isEnrolled(c.id) && c.price > 0 && !c.studio; }) || DB.courses[0]).id, c = course(id);
     S.enroll[id] = { code: v, since: Date.now(), ends: Date.now() + c.access * 864e5, done: [] }; lset('enroll', S.enroll);
     S.code = ''; S.codeErr = ''; S.fails = { n: 0, until: 0 }; lset('fails', S.fails); if (S.req[id]) { delete S.req[id]; lset('req', S.req); } haptic('ok');
-    say('k-green', 'checkc', '<b>' + L('تم التفعيل!', 'Activated!') + '</b> ' + esc(tx(c.t)) + ' — ' + L('متاح لمدة ' + n(c.access) + ' يوماً. (معاينة: يُقبل أي كود بالصيغة الصحيحة)', 'available for ' + c.access + ' days. (Preview: any correctly formatted code works)'), 8000);
+    say('k-green', 'checkc', '<b>' + L('تم التفعيل!', 'Activated!') + '</b> ' + esc(tx(c.t)) + ' — ' + L('متاح لمدة ' + n(c.access) + ' يوماً.', 'available for ' + c.access + ' days.') + (c.studio ? '' : ' ' + L('(معاينة: يُقبل أي كود بالصيغة الصحيحة للكورسات التوضيحية)', '(Preview: any well-formed code works for sample courses)')), 8000);
     render();
   }
 
@@ -253,7 +260,7 @@
     haptic('ok'); location.hash = '#' + (h || 'home'); location.reload();
   }
   function dock() {
-    var r = S.route.name, cur = r === 'scourse' ? 'studio' : r === 'course' || r === 'doctor' ? 'explore' : r === 'saved' ? 'my' : r;
+    var r = S.route.name, cur = ['scourse', 'subs', 'codes', 'channel', 'stats'].indexOf(r) >= 0 ? 'studio' : r === 'course' || r === 'doctor' ? 'explore' : r === 'saved' ? 'my' : r;
     var hide = ['course', 'doctor', 'practice', 'exam', 'lesson', 'scourse', 'assistant'].indexOf(r) >= 0;
     return '<nav class="dock glass fixed' + (S.dockAway || hide ? ' away' : '') + '" aria-label="' + L('التنقل', 'Navigation') + '"' + (hide ? ' inert' : '') + '>' + NAV.map(function (x) {
       var on = cur === x[0];
@@ -518,14 +525,27 @@
   /* ---------- in-app subscription request (tracks the external Telegram/WhatsApp flow) ---------- */
   var RSTEPS = [['sent', ['أُرسل الطلب', 'Request sent'], ['بانتظار قبول الأستاذ', 'Waiting for the instructor']], ['awaiting', ['بانتظار الدفع', 'Awaiting payment'], ['ادفع حسب تعليمات الأستاذ وارفع الوصل', 'Pay as instructed and upload the receipt']], ['paid', ['تم الدفع', 'Paid'], ['الأستاذ يتحقق من الوصل', 'The instructor is checking the receipt']], ['issued', ['صدر الكود', 'Code issued'], ['فعّله بضغطة', 'Activate it in one tap']]];
   function rIdx(st) { return RSTEPS.findIndex(function (x) { return x[0] === st; }); }
+  /* studio courses: requests and codes are shared with the instructor (PH_INBOX) */
+  var SNOTE = { accepted: ['k-gold', 'card', ['قُبل طلب اشتراكك', 'Your request was accepted'], ['ادفع حسب التعليمات وارفع الوصل', 'Pay as instructed and upload the receipt']], declined: ['k-rose', 'xc', ['لم يُقبل طلب اشتراكك', 'Your request wasn’t accepted'], ['افتح الكورس لقراءة السبب', 'Open the course to read why']], issued: ['k-green', 'key', ['صدر كود التفعيل', 'Your activation code is ready'], ['فعّله بضغطة من صفحة الكورس', 'Activate it from the course page']] };
+  function syncReqs() {
+    if (!window.PH_INBOX || user.role !== 'student') return;
+    var rids = {}; Object.keys(S.req).forEach(function (cid) { var r = S.req[cid]; if (!r.rid) return; rids[r.rid] = cid; var x = PH_INBOX.sub(r.rid); if (x) { r.status = x.status; r.code = x.code; r.note = x.note; r.pay = x.pay; } });
+    Object.keys(S.enroll).forEach(function (cid) { var e = S.enroll[cid], cd = e.code && PH_INBOX.findCode(e.code); if (cd && cd.revoked) { delete S.enroll[cid]; lset('enroll', S.enroll); } });
+    var base = DB.notifications.filter(function (x) { return !x.top; });
+    DB.notifications = base.concat(PH_INBOX.slog().filter(function (e) { return rids[e.rid] && SNOTE[e.k]; }).map(function (e) { var m = SNOTE[e.k], c = course(rids[e.rid]), t = c ? tx(c.t) : ''; return { top: true, at: e.at, k: m[0], icon: m[1], t: m[2], s: [m[3][0] + ' · ' + t, m[3][1] + ' · ' + t], when: [new Date(e.at).toLocaleTimeString('ar-IQ', { hour: 'numeric', minute: '2-digit' }), new Date(e.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })], unread: true, link: '#course-' + rids[e.rid] }; }));
+  }
   function reqBox(c, d) {
     var r = S.req[c.id];
+    if (r && r.rid && (r.status === 'declined' || r.status === 'cancelled')) return '<div class="reqbox glass stack" data-key="rq-' + c.id + '"><div class="alert k-rose"><span class="ic">' + ic('xc') + '</span><div class="small"><b>' + L('لم يُقبل طلبك', 'Your request wasn’t accepted') + '</b><br>' + esc(r.note || '') + '</div></div><button type="button" class="btn full" data-act="req-cancel" data-v="' + c.id + '">' + ic('refresh', 's') + L('إرسال طلب جديد', 'Send a new request') + '</button></div>';
+    var live = r && r.rid, pvh = live ? '<div class="pvhint"><span class="ic k-gold">' + ic('eye', 's') + '</span><span class="grow xs">' + L('في المعاينة: افتح حساب الأستاذ لقبول الطلب أو إصدار الكود.', 'In the preview: open the instructor account to accept or issue the code.') + '</span><button type="button" class="btn sm" data-act="pv-go" data-v="doctor" data-h="subs">' + ic('teacher', 's') + L('الأستاذ', 'Instructor') + '</button></div>' : '';
     if (!r) return '<div class="reqbox glass stack"><b>' + ic('send', 's') + ' ' + L('اشترك بخطوات منظمة', 'Subscribe step by step') + '</b><p class="small muted">' + L('أرسل طلبك من هنا ليصل للأستاذ ويتابع حالته حتى يصدر الكود — أوضح وأكثر أماناً من الرسائل فقط.', 'Send your request here so the instructor gets it and you can track it until your code is issued — clearer and safer than messages alone.') + '</p><button type="button" class="gbtn full" data-act="req-send" data-v="' + c.id + '">' + ic('send', 's') + L('أرسل طلب اشتراك', 'Send subscription request') + '</button></div>';
     var k = rIdx(r.status);
     var steps = '<div class="rsteps">' + RSTEPS.map(function (s2, i) { return '<div class="rstep' + (i < k ? ' done' : i === k ? ' now' : '') + '"><span class="rd">' + (i < k ? ic('check', 's') : '<span class="num">' + n(i + 1) + '</span>') + '</span><span><b class="small d-block">' + tx(s2[1]) + '</b>' + (i === k ? '<span class="xs muted">' + tx(s2[2]) + '</span>' : '') + '</span></div>'; }).join('') + '</div>';
     var act = '';
-    if (r.status === 'sent') act = '<button type="button" class="btn sm sim" data-act="req-sim" data-v="' + c.id + '">' + ic('sparkle', 's') + L('معاينة: الأستاذ يقبل الطلب', 'Preview: instructor accepts') + '</button>';
-    else if (r.status === 'awaiting') act = '<div class="alert k-gold"><span class="ic">' + ic('card') + '</span><div class="small"><b>' + L('المبلغ: ', 'Amount: ') + iqd(c.price) + '</b><br>' + L('ادفع فقط حسب تعليمات ' + esc(tx(d.name)) + ' في محادثته الموثّقة، ثم ارفع صورة الوصل.', 'Pay only as ' + esc(tx(d.name)) + ' instructs in their verified chat, then upload the receipt.') + '</div></div><label class="drop sm"><input type="file" accept="image/*" data-receipt="' + c.id + '"><span class="ti">' + ic('upload') + '</span><b>' + L('ارفع صورة الوصل', 'Upload the receipt') + '</b><span class="xs muted">JPG / PNG</span></label>';
+    if (r.status === 'sent' && live) act = pvh;
+    else if (r.status === 'sent') act = '<button type="button" class="btn sm sim" data-act="req-sim" data-v="' + c.id + '">' + ic('sparkle', 's') + L('معاينة: الأستاذ يقبل الطلب', 'Preview: instructor accepts') + '</button>';
+    else if (r.status === 'awaiting') act = '<div class="alert k-gold"><span class="ic">' + ic('card') + '</span><div class="small"><b>' + L('المبلغ: ', 'Amount: ') + iqd(c.price) + '</b><br>' + L('ادفع فقط حسب تعليمات ' + esc(tx(d.name)) + ' في محادثته الموثّقة، ثم ارفع صورة الوصل.', 'Pay only as ' + esc(tx(d.name)) + ' instructs in their verified chat, then upload the receipt.') + (r.pay ? '<span class="d-block paynote">' + ic('msg', 's') + ' ' + esc(r.pay) + '</span>' : '') + '</div></div><label class="drop sm"><input type="file" accept="image/*" data-receipt="' + c.id + '"><span class="ti">' + ic('upload') + '</span><b>' + L('ارفع صورة الوصل', 'Upload the receipt') + '</b><span class="xs muted">JPG / PNG</span></label>';
+    else if (r.status === 'paid' && live) act = (r.receipt ? '<img class="receipt" src="' + esc(r.receipt) + '" alt="' + L('الوصل', 'Receipt') + '">' : '') + pvh;
     else if (r.status === 'paid') act = (r.receipt ? '<img class="receipt" src="' + esc(r.receipt) + '" alt="' + L('الوصل', 'Receipt') + '">' : '') + '<button type="button" class="btn sm sim" data-act="req-sim" data-v="' + c.id + '">' + ic('sparkle', 's') + L('معاينة: الأستاذ يصدر الكود', 'Preview: instructor issues the code') + '</button>';
     else if (r.status === 'issued') act = '<div class="ticket"><span class="xs muted">' + L('كودك الخاص', 'Your code') + '</span><div class="code">' + esc(r.code) + '</div></div><button type="button" class="gbtn full" data-act="req-redeem" data-v="' + c.id + '">' + ic('key', 's') + L('فعّل الكورس الآن', 'Activate the course now') + '</button>';
     return '<div class="reqbox glass stack" data-key="rq-' + c.id + '"><div class="row between"><b>' + L('طلب الاشتراك', 'Subscription request') + '</b><span class="xs muted num">' + new Date(r.at).toLocaleDateString(S.lang === 'ar' && S.nums !== 'en' ? 'ar-IQ' : 'en-GB') + '</span></div>' + steps + act +
@@ -762,6 +782,7 @@
   function notificationsPage() {
     var items = DB.notifications.map(function (x, i) { return { x: x, i: i, unread: x.unread && S.read.indexOf(i) < 0 }; });
     if (EXT && EXT.newestFirst) items.reverse();
+    else items.sort(function (a, b) { return (b.x.top ? b.x.at : 0) - (a.x.top ? a.x.at : 0); });
     var list = S.ntab === 'unread' ? items.filter(function (o) { return o.unread; }) : items;
     return '<div class="row between wrap">' + seg('ntab', S.ntab, [['all', L('الكل', 'All')], ['unread', L('غير مقروءة', 'Unread') + (unread() ? ' <span class="num">' + unread() + '</span>' : '')]], 'w-auto') + (unread() ? '<button type="button" class="btn sm" data-act="readall">' + ic('checkc', 's') + L('تعليم الكل كمقروء', 'Mark all read') + '</button>' : '') + '</div>' +
       '<div class="card glass list" data-key="nl-' + S.ntab + '">' + (list.length ? list.map(function (o) {
@@ -904,7 +925,7 @@
     return head + body;
   }
   function render(focusSel) {
-    extSync();
+    extSync(); syncReqs();
     var h = document.documentElement;
     h.lang = S.lang; h.dir = S.lang === 'ar' ? 'rtl' : 'ltr'; h.dataset.theme = S.theme; h.dataset.fs = S.fs;
     var meta = $('meta[name=theme-color]'); if (meta) meta.content = S.theme === 'dark' ? '#0C1928' : '#F4F7FA';
@@ -1008,9 +1029,9 @@
       case 'mic': mic(); break;
       case 'ai-clear': S.chat = []; lset('chat', []); haptic(); render(); break;
       case 'lesson': markLesson(b.dataset.c, v); break;
-      case 'req-send': S.req[v] = { status: 'sent', at: Date.now() }; lset('req', S.req); haptic('ok'); say('k-green', 'send', L('أُرسل طلبك. ستصلك إشعارات بكل خطوة.', 'Request sent. You’ll be notified at each step.')); render(); break;
+      case 'req-send': S.req[v] = { status: 'sent', at: Date.now() }; if (course(v).studio && window.PH_INBOX) { var nr = PH_INBOX.addSub({ id: 'SR' + Date.now().toString(36), cid: v, at: Date.now(), student: { name: user.name, contact: user.contact, uni: user.uni, stage: user.stage != null ? +user.stage : null }, status: 'sent', note: '', pay: '', receipt: '', code: '' }); S.req[v].rid = nr.id; } lset('req', S.req); haptic('ok'); say('k-green', 'send', L('أُرسل طلبك. ستصلك إشعارات بكل خطوة.', 'Request sent. You’ll be notified at each step.')); render(); break;
       case 'req-sim': var rq = S.req[v]; rq.status = rq.status === 'sent' ? 'awaiting' : 'issued'; if (rq.status === 'issued') rq.code = genCode(); lset('req', S.req); haptic('ok'); render(); break;
-      case 'req-cancel': delete S.req[v]; lset('req', S.req); haptic(); render(); break;
+      case 'req-cancel': if (S.req[v] && S.req[v].rid && window.PH_INBOX && ['sent', 'awaiting', 'paid'].indexOf(S.req[v].status) >= 0) PH_INBOX.updSub(S.req[v].rid, { status: 'cancelled', note: L('ألغى الطالب الطلب.', 'The student cancelled.') }, 'cancelled'); delete S.req[v]; lset('req', S.req); haptic(); render(); break;
       case 'req-redeem': S.code = S.req[v].code; S.codeFor = v; redeem(v); break;
       case 'dev-out': S.devices = v === 'all' ? [] : S.devices.filter(function (d2) { return d2.id !== v; }); lset('devices', S.devices); haptic('ok'); say('k-green', 'logout', L('تم تسجيل الخروج من الجهاز.', 'Device signed out.')); render(); break;
       case 'pl-toggle': haptic(); if (PL.playing) { pause(); render(); } else play(); break;
@@ -1068,7 +1089,7 @@
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (EXT && EXT.change(t)) return;
-    if (t.dataset.receipt && t.files && t.files[0]) { var rid = t.dataset.receipt, fr = new FileReader(); fr.onload = function () { var im = new Image(); im.onload = function () { var cv = document.createElement('canvas'), sc = Math.min(1, 480 / im.width); cv.width = im.width * sc; cv.height = im.height * sc; cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); S.req[rid].receipt = cv.toDataURL('image/jpeg', 0.7); S.req[rid].status = 'paid'; lset('req', S.req); haptic('ok'); say('k-green', 'checkc', L('رُفع الوصل وأُرسل للأستاذ.', 'Receipt uploaded and sent to the instructor.')); render(); }; im.src = fr.result; }; fr.readAsDataURL(t.files[0]); return; }
+    if (t.dataset.receipt && t.files && t.files[0]) { var rid = t.dataset.receipt, fr = new FileReader(); fr.onload = function () { var im = new Image(); im.onload = function () { var cv = document.createElement('canvas'), sc = Math.min(1, 480 / im.width); cv.width = im.width * sc; cv.height = im.height * sc; cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); S.req[rid].receipt = cv.toDataURL('image/jpeg', 0.7); S.req[rid].status = 'paid'; lset('req', S.req); if (S.req[rid].rid && window.PH_INBOX) PH_INBOX.updSub(S.req[rid].rid, { status: 'paid', receipt: S.req[rid].receipt }, 'paid'); haptic('ok'); say('k-green', 'checkc', L('رُفع الوصل وأُرسل للأستاذ.', 'Receipt uploaded and sent to the instructor.')); render(); }; im.src = fr.result; }; fr.readAsDataURL(t.files[0]); return; }
     if (t.hasAttribute('data-quiet')) { S.quiet.on = t.checked; lset('quiet', S.quiet); haptic(); render(); return; }
     if (t.dataset.pref) { S.prefs[t.dataset.pref] = t.checked; lset('prefs', S.prefs); haptic(); }
     if ((t.id === 'photo-in' || t.hasAttribute('data-photo')) && t.files && t.files[0]) {
