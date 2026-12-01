@@ -1,0 +1,78 @@
+/* Pharmosia — instructor side (Stage 3.1) */
+.join{gap:18px}
+.join h2{margin:0}
+.jsteps{justify-content:center}
+.jsteps .pline{flex:1;height:3px;border-radius:2px;background:var(--bd);margin-top:16px;min-width:12px;transition:background .4s}
+.jsteps .pline.on{background:linear-gradient(90deg,#8FF5E0,#52E5C5)}
+.jnav{align-items:center;gap:10px;padding-top:6px;border-top:1px solid var(--bd);margin-top:4px;padding-top:14px}
+.slide-in{animation:djIn .45s var(--ease) both}
+@keyframes djIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* subject chips with remove */
+.chip.subj{padding-inline:14px 6px;gap:4px;min-height:36px;font-size:13px}
+.chip.subj .ibtn{width:26px;height:26px;min-height:26px;border-radius:50%;border:0;background:transparent}
+.field .chips{margin-top:8px}
+
+/* document slots */
+.docslot{border-radius:22px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;transition:border-color .3s,box-shadow .3s}
+.docslot .li{padding:0;border:0;background:transparent}
+.docslot .t span{word-break:break-all}
+.docslot.need{border-color:color-mix(in srgb,#D8B477 70%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,#D8B477 18%,transparent)}
+.docslot .row{align-items:center;gap:8px;flex-wrap:wrap}
+.dthumb{width:64px;height:64px;border-radius:14px;object-fit:cover;border:1px solid var(--bd);flex:none}
+.dthumb.ph{display:flex;align-items:center;justify-content:center;background:var(--field);color:var(--muted)}
+.docslot label.btn{cursor:pointer}
+
+/* review summary + pledge */
+.sumbox .kv{font-size:13px}
+.sumbox .kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.agree-doc{padding:0 14px 14px}
+.agree .chk .t{font-size:14px;line-height:1.6}
+.agree .chk .req{color:var(--err);font-weight:700}
+.dd-panel-pad{padding:12px 14px}
+.dd-panel-pad .kv dd{margin:0;overflow-wrap:anywhere}
+
+/* disabled-looking primary actions (still focusable for feedback) */
+[aria-disabled=true].btn{opacity:.6}
+
+/* tracker */
+.jtrack{gap:16px}
+.jt-head{align-items:center;gap:14px}
+.jt-head .grow{min-width:0}
+.aio.jt-orb{--s:58px;flex:none}
+.rstep.warn .rd{border-color:#D8B477;box-shadow:0 0 0 4px color-mix(in srgb,#D8B477 25%,transparent)}
+.ticket .code.big{font-size:clamp(17px,4.6vw,24px);letter-spacing:.1em;white-space:normal;word-break:break-all}
+.codein input.code{font-size:16px;letter-spacing:.08em}
+.lic{gap:10px}
+.lic .ring-p b{color:#F4F7FA}
+.lic .ring-p .bgc{stroke:rgba(255,255,255,.18)}
+.lic .row{gap:10px}
+
+/* dashboard */
+.dhello{background-color:color-mix(in srgb,#D8B477 14%,var(--glass))}
+.jgrid{align-items:start;gap:18px}
+.jgrid .steps .step{padding-bottom:12px}
+.jgrid .step .sn{width:38px;height:38px}
+.jgrid .step::before{inset-inline-start:17.5px;top:38px}
+.jgrid .step .sc{padding:6px 12px}
+.dtools{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dtools .tile{position:relative}
+.dtools.locked .tile{filter:saturate(.55)}
+.dtools.locked .tile-ic{opacity:.75}
+.lockb{position:absolute;top:10px;inset-inline-end:10px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--field);border:1px solid var(--bd);color:var(--muted)}
+.pubcard .row{align-items:center;gap:12px}
+.pubcard .av.lg{--s:64px}
+.clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.lockpage{gap:10px;align-items:center;text-align:center}
+.demo-role .seg{max-width:360px}
+
+@media (max-width:980px){.dtools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){
+  .jnav .btn,.jnav .gbtn{padding-inline:14px}
+  .dtools{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .aio.jt-orb{--s:48px}
+  .jt-head{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){.slide-in{animation:none}}
+.lic .code{white-space:normal;word-break:break-all;font-size:clamp(15px,4.2vw,20px);letter-spacing:.08em}
+.lic .pill{background:rgba(255,255,255,.12);color:#8FF5E0;border-color:rgba(255,255,255,.25)}

@@ -487,7 +487,7 @@
     return prev && prev.role ? Object.assign(prev, { isNew: false }) : { isNew: false, name: L('طالب فارموسيا', 'Pharmosia student'), contact: contact, via: 'login', role: 'student', disc: 'pharm', uni: 'uob', stage: '2', college: '', photo: null };
   }
   function openApp(user) {
-    try { localStorage.setItem('ph.user', JSON.stringify(user)); sessionStorage.setItem('ph.welcome', user.isNew ? '1' : ''); } catch (e) { /* storage unavailable */ }
+    try { if (user.role === 'doctor' && user.isNew) localStorage.removeItem('ph.dj'); localStorage.setItem('ph.user', JSON.stringify(user)); sessionStorage.setItem('ph.welcome', user.isNew ? '1' : ''); } catch (e) { /* storage unavailable */ }
     sSave('draft', null);
     location.href = 'index.html#home';
   }
@@ -548,7 +548,7 @@
       case 'help': haptic(); say('k-sky', 'help', L('الدعم الرسمي يُعلن عند الإطلاق. تابعنا على يوتيوب @Pharmosia.', 'Official support will be announced at launch. Follow us on YouTube @Pharmosia.')); break;
       case 'unnotice': S.notice = null; $('#notice').innerHTML = ''; break;
       case 'restart': S.done = null; S.mode = 'login'; S.google = null; render('#title'); break;
-      case 'next-stage': haptic(); say('k-gold', 'sparkle', L('هذه هي المرحلة القادمة من البناء.', 'That’s the next build stage.')); break;
+      case 'next-stage': haptic('ok'); if (S.done) openApp({ isNew: true, name: S.done.name, contact: S.done.contact, via: S.done.via, role: S.role || 'doctor', title: S.title, disc: S.disc, uni: S.uni, uniPending: S.uniPending, stage: S.role === 'student' ? S.stage : null, college: S.f.college.trim(), photo: null, news: S.agree.news }); break;
     }
   });
   document.addEventListener('input', function (e) {

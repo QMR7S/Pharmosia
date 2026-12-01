@@ -193,6 +193,7 @@
   }
   function grp(id, label, html) { var shut = S.groups[id]; return '<button type="button" class="side-sec gbtn-sec" data-act="grp" data-v="' + id + '" aria-expanded="' + !shut + '"><span class="grow">' + label + '</span>' + ic('chev', 's') + '</button><div class="side-grp' + (shut ? ' shut' : '') + '"><div class="side-grp-in">' + html + '</div></div>'; }
   function menuBody() {
+    if (EXT) return EXT.menu();
     var myCount = Object.keys(S.enroll).filter(isEnrolled).length;
     return '<div class="side-top"><a class="brand" href="#home"><span class="logo" aria-hidden="true"></span><span class="brand-t"><b>Pharmosia</b><b>فارموسيا</b></span></a>' +
       '<button type="button" class="ibtn sm hide-m" data-act="mini" aria-label="' + L('طي القائمة', 'Collapse menu') + '">' + ic('sidebar') + '</button><button type="button" class="ibtn sm show-m" data-act="drawer" aria-label="' + L('إغلاق القائمة', 'Close menu') + '">' + ic('x') + '</button></div>' +
@@ -729,6 +730,7 @@
 
   function notificationsPage() {
     var items = DB.notifications.map(function (x, i) { return { x: x, i: i, unread: x.unread && S.read.indexOf(i) < 0 }; });
+    if (EXT && EXT.newestFirst) items.reverse();
     var list = S.ntab === 'unread' ? items.filter(function (o) { return o.unread; }) : items;
     return '<div class="row between wrap">' + seg('ntab', S.ntab, [['all', L('الكل', 'All')], ['unread', L('غير مقروءة', 'Unread') + (unread() ? ' <span class="num">' + unread() + '</span>' : '')]], 'w-auto') + (unread() ? '<button type="button" class="btn sm" data-act="readall">' + ic('checkc', 's') + L('تعليم الكل كمقروء', 'Mark all read') + '</button>' : '') + '</div>' +
       '<div class="card glass list" data-key="nl-' + S.ntab + '">' + (list.length ? list.map(function (o) {
@@ -746,12 +748,12 @@
     var stageDd = dd({ id: 'a-stage', icon: 'book', label: L('المرحلة', 'Year'), value: val('stage', user.stage) != null ? tx(REF.stages[+val('stage', user.stage)]) : '', ph: L('اختر…', 'Choose…'), panel: function () { return opts('a-stage', REF.stages, val('stage', user.stage)); } });
     var dirty = Object.keys(E).length > 0;
     return '<section class="card glass lg prof fixed" data-key="prof"><div class="av-edit-wrap">' + avatarImg('s96') + '<label class="av-edit" aria-label="' + L('تغيير الصورة', 'Change photo') + '">' + ic('edit', 's') + '<input type="file" accept="image/*" id="photo-in" class="sr"></label></div>' +
-      '<div class="grow"><h2>' + esc(user.name) + '</h2><p class="muted small ltr-auto">' + esc(user.contact || '') + '</p><div class="row wrap"><span class="tag">' + ic('user', 's') + L('طالب', 'Student') + '</span>' + (user.via === 'google' || /gmail/.test(user.contact || '') ? '<span class="tag">' + ic('checkc', 's') + L('مرتبط بـ Google', 'Linked to Google') + '</span>' : '') + '</div>' +
+      '<div class="grow"><h2>' + esc(user.name) + '</h2><p class="muted small ltr-auto">' + esc(user.contact || '') + '</p><div class="row wrap"><span class="tag">' + ic(EXT ? 'teacher' : 'user', 's') + (EXT ? EXT.roleLabel() : L('طالب', 'Student')) + '</span>' + (user.verified ? '<span class="tag">' + ic('checkc', 's') + L('موثّق', 'Verified') + '</span>' : '') + (user.via === 'google' || /gmail/.test(user.contact || '') ? '<span class="tag">' + ic('checkc', 's') + L('مرتبط بـ Google', 'Linked to Google') + '</span>' : '') + '</div>' +
       '<div class="row wrap"><label class="btn sm">' + ic('upload', 's') + L('رفع صورة', 'Upload photo') + '<input type="file" accept="image/*" class="sr" data-photo></label>' + (user.photo ? '<button type="button" class="btn sm" data-act="photo-reset">' + ic('refresh', 's') + L('الصورة الافتراضية', 'Use default') + '</button>' : '') + '</div><p class="xs muted">' + L('الصورة اختيارية. JPG أو PNG حتى ٢ ميغابايت.', 'Optional. JPG or PNG up to 2 MB.') + '</p></div></section>' +
       '<section class="card glass stack" data-key="pinfo"><h2>' + L('المعلومات الشخصية', 'Personal details') + '</h2><div class="form g2">' +
       '<div class="field"><label class="lab" for="a-name">' + L('الاسم الكامل', 'Full name') + '</label><div class="fld">' + ic('user') + '<input id="a-name" data-edit="name" value="' + esc(val('name', user.name)) + '" maxlength="60" autocomplete="name"></div></div>' +
       '<div class="field"><label class="lab" for="a-ph">' + L('رقم الهاتف', 'Phone') + ' <span class="optl">' + L('(اختياري — لا يظهر للأساتذة)', '(optional — hidden from instructors)') + '</span></label><div class="fld"><span class="pre">+964</span><input id="a-ph" data-edit="phone" value="' + esc(val('phone', user.phone || '')) + '" class="ltr" dir="ltr" inputmode="tel" placeholder="770 123 4567" maxlength="14"></div></div></div></section>' +
-      '<section class="card glass stack" data-key="sinfo"><h2>' + L('الدراسة', 'Study') + '</h2>' + discDd + uniDd + stageDd +
+      '<section class="card glass stack" data-key="sinfo"><h2>' + (EXT ? L('العمل الأكاديمي', 'Academic work') : L('الدراسة', 'Study')) + '</h2>' + discDd + uniDd + (EXT ? '<a class="li link-row" href="#join"><span class="ic k-gold">' + ic('teacher') + '</span><span class="t"><b>' + L('الملف المهني والوثائق', 'Professional profile & documents') + '</b><span>' + L('اللقب والنبذة والمواد وقناة التواصل', 'Title, bio, subjects and contact channel') + '</span></span>' + ic('chev', 'dir-chev') + '</a>' : stageDd) +
       '<div class="field"><label class="lab" for="a-col">' + L('الكلية', 'College') + ' <span class="optl">' + L('(اختياري)', '(optional)') + '</span></label><div class="fld">' + ic('book') + '<input id="a-col" data-edit="college" value="' + esc(val('college', user.college || '')) + '" maxlength="80"></div></div></section>' +
       '<div class="savebar glass fixed' + (dirty ? ' on' : '') + '"' + (dirty ? '' : ' inert') + '><span class="grow small">' + L('لديك تغييرات غير محفوظة', 'You have unsaved changes') + '</span><button type="button" class="btn sm" data-act="edit-cancel">' + L('تجاهل', 'Discard') + '</button><button type="button" class="gbtn sm" data-act="edit-save">' + ic('check', 's') + L('حفظ', 'Save') + '</button></div>' +
       '<section class="card glass stack" data-key="links"><h2>' + L('الحسابات المرتبطة', 'Linked accounts') + '</h2><div class="li"><span class="ic k-sky">' + ic('globe') + '</span><span class="t"><b>Google</b><span>' + esc(user.contact || '') + '</span></span>' + pill('k-green', 'check', L('مرتبط', 'Linked')) + '</div><div class="li"><span class="ic tg">' + ic('tg') + '</span><span class="t"><b>' + L('تيليجرام', 'Telegram') + '</b><span>' + L('لاستلام التنبيهات وروابط القنوات', 'For alerts and channel links') + '</span></span><button type="button" class="btn sm" data-act="soon">' + L('ربط', 'Connect') + '</button></div></section>';
@@ -782,7 +784,9 @@
       '<button type="button" class="li glass card link-row fixed" data-act="soon"><span class="ic k-indigo">' + ic('download') + '</span><span class="t"><b>' + L('تنزيل نسخة من بياناتي', 'Download my data') + '</b></span>' + ic('chev', 'dir-chev') + '</button>' +
       '<button type="button" class="li glass card link-row fixed" data-act="logout"><span class="ic k-slate">' + ic('logout') + '</span><span class="t"><b>' + L('تسجيل الخروج', 'Sign out') + '</b></span></button>' +
       dd({ id: 'del', icon: 'trash', k: 'k-red', value: L('حذف الحساب', 'Delete account'), cls: 'danger-dd', panel: function () { return '<div class="alert k-red"><span class="ic">' + ic('warn') + '</span><div class="small"><b>' + L('هذا الإجراء لا يمكن التراجع عنه.', 'This can’t be undone.') + '</b> ' + L('ستفقد اشتراكاتك الفعّالة وتقدّمك وتقييماتك.', 'You’ll lose active subscriptions, progress and reviews.') + '</div></div><button type="button" class="dbtn full" data-act="delete">' + ic('trash', 's') + L('نعم، احذف حسابي', 'Yes, delete my account') + '</button>'; } }) +
-      '</section><p class="xs muted center">Pharmosia · ' + L('نسخة معاينة', 'Preview build') + ' 0.2</p>';
+      '</section>' +
+      '<section class="card glass stack demo-role" data-key="demo-role"><h2>' + ic('eye') + L('وضع المعاينة', 'Preview mode') + '</h2><p class="small muted">' + L('بدّل بين واجهة الطالب وواجهة الأستاذ لتجربة المنصة. هذا الخيار موجود في نسخة المعاينة فقط.', 'Switch between the student and instructor views to try the platform. This exists in the preview build only.') + '</p>' + seg('role-swap', EXT ? 'doctor' : 'student', [['student', ic('user', 's') + L('طالب', 'Student')], ['doctor', ic('teacher', 's') + L('أستاذ', 'Instructor')]]) + '</section>' +
+      '<p class="xs muted center">Pharmosia · ' + L('نسخة معاينة', 'Preview build') + ' 0.3</p>';
   }
   function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
   var installEvt = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; });
@@ -847,11 +851,19 @@
   var RTYPES = [['لم يصلني الكود', 'Didn’t receive a code'], ['الكود لا يعمل', 'Code doesn’t work'], ['مشكلة في المحتوى', 'Content problem'], ['احتيال أو حساب مزيف', 'Scam or fake account'], ['أخرى', 'Other']];
   function notFound() { return '<div class="empty glass card"><span class="ti">' + ic('search', 'xl') + '</span><h3>' + L('الصفحة غير موجودة', 'Page not found') + '</h3><a class="gbtn" href="#home">' + L('الرئيسية', 'Home') + '</a></div>'; }
 
+  /* ---------- role extension (instructor side lives in doctor.js) ---------- */
+  var EXT = user.role === 'doctor' && window.PH_DOCTOR ? window.PH_DOCTOR({
+    S: S, user: user, DB: DB, REF: REF, L: L, tx: tx, esc: esc, ic: ic, n: n, dd: dd, opts: opts, seg: seg, pill: pill, sec: sec, haptic: haptic, say: say,
+    render: function (f) { render(f); }, lget: lget, lset: lset, orb: orb, ring: ring, w5: w5, avatarImg: avatarImg, uniName: uniName, navItem: navItem, grp: grp, prefSw: prefSw, greeting: greeting
+  }) : null;
+  function extSync() { if (!EXT) return; EXT.refresh(); NAV = EXT.nav; Object.assign(TITLES, EXT.titles); Object.assign(SUBS, EXT.subs); Object.assign(ORDER, EXT.order); }
+
   /* ---------- render ---------- */
   function lessonRoute() { var m = /^(\w+)-(\d+-\d+)$/.exec(S.route.id || ''); return m ? lessonPage(m[1], m[2]) : notFound(); }
   var CTA = '';
   function page() {
     CTA = '';
+    if (EXT && EXT.pages[S.route.name]) return (EXT.noHead.indexOf(S.route.name) >= 0 ? '' : pageHead(S.route.name)) + EXT.pages[S.route.name](S.route.id);
     var r = S.route.name, body = r === 'home' ? home() : r === 'explore' ? explore() : r === 'course' ? coursePage(S.route.id) : r === 'doctor' ? doctorPage(S.route.id) :
       r === 'my' ? myCourses() : r === 'saved' ? savedPage() : r === 'notifications' ? notificationsPage() : r === 'account' ? accountPage() :
       r === 'settings' ? settingsPage() : r === 'terms' ? termsPage() : r === 'help' ? helpPage() : r === 'progress' ? progressPage() :
@@ -860,6 +872,7 @@
     return head + body;
   }
   function render(focusSel) {
+    extSync();
     var h = document.documentElement;
     h.lang = S.lang; h.dir = S.lang === 'ar' ? 'rtl' : 'ltr'; h.dataset.theme = S.theme; h.dataset.fs = S.fs;
     var meta = $('meta[name=theme-color]'); if (meta) meta.content = S.theme === 'dark' ? '#0C1928' : '#F4F7FA';
@@ -910,6 +923,7 @@
     if (a0 && !b) { haptic(); if (S.drawer) S.drawer = false; if (a0.closest('.sug') && S.q.trim()) saveRecent(S.q.trim()); return; }
     if (!b) return;
     var a = b.dataset.act, v = b.dataset.v;
+    if (EXT && EXT.click(a, v, b, e)) return;
     switch (a) {
       case 'drawer': S.drawer = !S.drawer; haptic(); render(S.drawer ? '#side .me' : '.menu-btn'); break;
       case 'mini': S.mini = !S.mini; rawSet('mini', S.mini ? '1' : '0'); haptic(); render(); break;
@@ -1000,7 +1014,8 @@
       case 'notify': case 'soon': haptic(); say('k-sky', 'info', L('هذه الميزة تُفعَّل مع النسخة الحية.', 'This turns on with the live app.')); break;
       case 'report': haptic('ok'); say('k-green', 'send', L('وصل بلاغك (معاينة). سيرد الدعم عبر الإشعارات.', 'Report received (preview). Support will reply via notifications.')); break;
       case 'logout': haptic(); try { localStorage.removeItem('ph.user'); } catch (x) { /* */ } location.href = 'auth.html'; break;
-      case 'delete': haptic('err'); ['user', 'enroll', 'saved', 'read', 'prefs', 'log', 'qb', 'chat', 'recent', 'goal'].forEach(function (k) { try { localStorage.removeItem('ph.' + k); } catch (x) { /* */ } }); location.href = 'auth.html#signup'; break;
+      case 'delete': haptic('err'); ['user', 'enroll', 'saved', 'read', 'prefs', 'log', 'qb', 'chat', 'recent', 'goal', 'dj'].forEach(function (k) { try { localStorage.removeItem('ph.' + k); } catch (x) { /* */ } }); location.href = 'auth.html#signup'; break;
+      case 'role-swap': if ((EXT ? 'doctor' : 'student') !== v) { haptic('ok'); user.role = v; if (v === 'doctor' && user.title == null) user.title = '1'; lset('user', user); location.hash = '#home'; location.reload(); } break;
       case 'unnotice': S.notice = null; $('#notice').innerHTML = ''; break;
       case 'back': haptic(); if (history.length > 1 && S.prevRoute) history.back(); else location.hash = '#home'; break;
     }
@@ -1010,6 +1025,7 @@
   document.addEventListener('focusout', function (e) { if (e.target.id === 'q') setTimeout(function () { if (document.activeElement && document.activeElement.closest && document.activeElement.closest('.search-card')) return; if (S.sug) { S.sug = false; if (S.q.trim()) saveRecent(S.q.trim()); render(); } }, 180); });
   document.addEventListener('input', function (e) {
     var t = e.target;
+    if (EXT && EXT.input(t)) return;
     if (t.id === 'pl-seek') { PL.t = +t.value; plUpdate(); return; }
     if (t.id === 'q') { S.q = t.value; clearTimeout(t._q); t._q = setTimeout(function () { render(); }, 160); }
     else if (t.id === 'code-in') { var c = normCode(t.value); if (t.value.length && c !== t.value) { t.value = c; } S.code = c === 'PHC-' && !t.value ? '' : c; S.codeFor = t.dataset.for; if (S.codeErr) { S.codeErr = ''; render(); } }
@@ -1018,6 +1034,7 @@
   document.addEventListener('submit', function (e) { if (e.target.dataset.form === 'ai') { e.preventDefault(); var i = $('#ai-q'); var v = i.value; i.value = ''; aiSend(v); setTimeout(function () { var j = $('#ai-q'); if (j) j.focus(); }, 50); } });
   document.addEventListener('change', function (e) {
     var t = e.target;
+    if (EXT && EXT.change(t)) return;
     if (t.dataset.receipt && t.files && t.files[0]) { var rid = t.dataset.receipt, fr = new FileReader(); fr.onload = function () { var im = new Image(); im.onload = function () { var cv = document.createElement('canvas'), sc = Math.min(1, 480 / im.width); cv.width = im.width * sc; cv.height = im.height * sc; cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); S.req[rid].receipt = cv.toDataURL('image/jpeg', 0.7); S.req[rid].status = 'paid'; lset('req', S.req); haptic('ok'); say('k-green', 'checkc', L('رُفع الوصل وأُرسل للأستاذ.', 'Receipt uploaded and sent to the instructor.')); render(); }; im.src = fr.result; }; fr.readAsDataURL(t.files[0]); return; }
     if (t.hasAttribute('data-quiet')) { S.quiet.on = t.checked; lset('quiet', S.quiet); haptic(); render(); return; }
     if (t.dataset.pref) { S.prefs[t.dataset.pref] = t.checked; lset('prefs', S.prefs); haptic(); }
@@ -1030,6 +1047,7 @@
     }
   });
   document.addEventListener('keydown', function (e) {
+    if (EXT && EXT.keydown(e)) return;
     if (e.key === 'Escape') { if (S.drawer) { S.drawer = false; render('.menu-btn'); } else if (S.open) { S.open = null; render(); } }
     if (e.key === 'Enter' && e.target.id === 'note-in') { e.preventDefault(); $('[data-act=note-add]').click(); }
     if (e.key === 'Enter' && e.target.id === 'qa-in') { e.preventDefault(); $('[data-act=qa-send]').click(); }
