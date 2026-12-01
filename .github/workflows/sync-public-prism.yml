@@ -30,12 +30,12 @@ jobs:
           git diff --check
       - name: Commit generated outputs
         run: |
-          if git diff --quiet -- public src/preview-control-assets.mjs; then
+          if git diff --quiet -- public src/preview-control-assets.mjs docs/PHARMOSIA_PRISM_COMPONENT_REVIEW.html; then
             echo "Generated public assets are already current."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public src/preview-control-assets.mjs
+          git add public src/preview-control-assets.mjs docs/PHARMOSIA_PRISM_COMPONENT_REVIEW.html
           git commit -m "build: regenerate public Prism pages and Worker fallback assets"
           git push origin "HEAD:${GITHUB_REF_NAME}"
