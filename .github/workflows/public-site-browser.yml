@@ -19,7 +19,7 @@ jobs:
         run: python3 scripts/build-public-prism.py --check
       - name: Install browser tools
         run: |
-          npm install --prefix "$RUNNER_TEMP/prism-tools" --ignore-scripts --no-audit --no-fund --save-exact playwright@1.56.1 axe-core@4.11.1
+          npm install --prefix "$RUNNER_TEMP/prism-tools" --ignore-scripts --no-audit --no-fund --save-exact playwright@1.56.1 axe-core@4.11.1 lighthouse@13.6.0
           "$RUNNER_TEMP/prism-tools/node_modules/.bin/playwright" install --with-deps chromium
       - name: Exercise the public site against the Worker fallback
         env:
@@ -30,6 +30,52 @@ jobs:
           node tests/public-prism-server.mjs &
           for attempt in {1..20}; do curl -fsS http://127.0.0.1:8765/ -o /dev/null && break; sleep 1; done
           node tests/public-prism-browser.cjs
+
+          CHROME_PATH="$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")"
+          LIGHTHOUSE="$RUNNER_TEMP/prism-tools/node_modules/.bin/lighthouse"
+          REPORT_DIR="$RUNNER_TEMP/prism-lighthouse"
+          mkdir -p "$REPORT_DIR"
+
+          run_lighthouse() {
+            local label="$1"
+            local url="$2"
+            local profile="$3"
+            local preset=()
+            if [ "$profile" = "desktop" ]; then
+              preset=(--preset=desktop)
+            fi
+            "$LIGHTHOUSE" "$url" \
+              --chrome-path="$CHROME_PATH" \
+              --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+              --only-categories=performance \
+              --max-wait-for-load=60000 \
+              --output=json \
+              --output-path="$REPORT_DIR/$label.json" \
+              --quiet "${preset[@]}"
+          }
+
+          run_lighthouse candidate-mobile "http://127.0.0.1:8765/" mobile
+          run_lighthouse candidate-desktop "http://127.0.0.1:8765/" desktop
+          run_lighthouse preview-mobile "https://pharmosia-auth-preview.mahmoudqmr7s.workers.dev/" mobile
+          run_lighthouse preview-desktop "https://pharmosia-auth-preview.mahmoudqmr7s.workers.dev/" desktop
+
+          node --input-type=module - "$REPORT_DIR" <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const dir = process.argv[2];
+          for (const name of fs.readdirSync(dir).filter(file => file.endsWith('.json')).sort()) {
+            const report = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+            const metric = key => report.audits[key]?.numericValue ?? null;
+            console.log(JSON.stringify({
+              report: name,
+              performance: Math.round((report.categories.performance?.score ?? 0) * 100),
+              fcpMs: metric('first-contentful-paint'),
+              lcpMs: metric('largest-contentful-paint'),
+              tbtMs: metric('total-blocking-time'),
+              cls: metric('cumulative-layout-shift'),
+            }));
+          }
+          NODE
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
