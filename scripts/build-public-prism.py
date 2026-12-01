@@ -56,9 +56,20 @@ glyphs = {
     'copy': 'M8 8h13v13H8z M16 8V3H3v13h5',
     'share': 'M12 16V3m-5 5 5-5 5 5 M4 12v9h16v-9',
 }
+# Verified Lucide 0.456.0 geometry (ISC); unmapped legacy glyphs retain their original paths.
+lucide_root = Path(__file__).resolve().parents[1] / 'assets' / 'lucide'
+lucide_glyphs = {}
+for geometry_file in ('geometry-a.json', 'geometry-b.json'):
+    lucide_glyphs.update(json.loads((lucide_root / geometry_file).read_text()))
+
 def svg(name, cls=''):
     classes = ' '.join(filter(None, (cls, 'directional' if name == 'arrow' else '')))
     extra = f' class="{classes}"' if classes else ''
+    if name in lucide_glyphs:
+        geometry = lucide_glyphs[name]
+        return (f'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"{extra} '
+                f'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+                f'{geometry}</svg>')
     return f'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"{extra}><path d="{glyphs[name]}"/></svg>'
 def button(ar,en,attr='',glyph=None):
     return f'<button type="button" {attr}>'+ (svg(glyph) if glyph else '') + t('span',ar,en) + '</button>'
