@@ -3,45 +3,88 @@
 **Recorded:** 2026-12-01 UTC  
 **Repository:** QMR7S/Pharmosia  
 **Branch:** `work/pharmosia-prism-v2`  
-**Pull request:** #3 — Open / Draft / Not merged  
-**Expected baseline:** `faa56a25a331aa3e6696e569133bb9fe5422d2dd`
+**Pull request:** [#3](https://github.com/QMR7S/Pharmosia/pull/3) — Open / Draft / Not merged  
+**Verified source baseline:** `faa56a25a331aa3e6696e569133bb9fe5422d2dd`  
+**Latest implementation/test head:** `2ade07a954de914db8bed7aeb039887ea6f11f37`  
+**Documentation follow-up:** `4cc8047`, `8c56d81`, `c738ad0`, then this checkpoint commit.
 
 ## Recovery status
 
-The original local commit `6a3c2fd` could not be found in GitHub or in the four Termux Git repositories and archive paths inspected. It is not represented as recovered. Its documented engineering scope is being rebuilt as new, reviewable commits on top of the verified remote baseline.
+The original local commit `6a3c2fd` was not recovered. It is not represented as restored. Its documented engineering scope was rebuilt as new, reviewable commits on top of the verified remote baseline. The remote branch history is preserved; no force-push was used.
 
-## Rebuilt batch 1 — verified Lucide icon geometry
+## Rebuilt batch 1 — Lucide icon geometry
 
-- New commit: `1737a9f30d93d991c00aa6206fc59c1a101a83e9`
+- Commit: `1737a9f30d93d991c00aa6206fc59c1a101a83e9`
 - Parent: `faa56a25a331aa3e6696e569133bb9fe5422d2dd`
 - Added 22 Lucide 0.456.0 vector geometry fragments and the ISC license/provenance record.
 - Updated the public-site generator and all 11 generated public routes plus the component review page.
-- The generator's `--check` step and the public-site Chromium browser workflow both passed in GitHub Actions run 20: https://github.com/QMR7S/Pharmosia/actions/runs/46595623800
+- Generator check and public-site Chromium browser workflow passed.
 
 ## Rebuilt batch 2 — optical interactions and defensive preferences
 
-This checkpoint includes the next additive source changes:
-- A mapped optical-glass layer for the actual public-site selectors, preserving layout and hit areas.
-- A single passive Pointer Events layer for hover/press light, pointer-position highlights and safe cancellation.
-- Defensive validation and cleanup of unsupported stored language/theme values.
-- Public-only service-worker cache revision `pharmosia-public-prism-v331`, with corresponding regression-test fixtures.
-- Regenerated `src/preview-control-assets.mjs` from the 60 public assets, including the updated 11 HTML routes, CSS, JS, preferences and service worker.
+- Commit: `6c267f1` with follow-up accessibility and keyboard corrections in `d94538e3`.
+- Added the optical-glass layer for real public-site selectors, a passive Pointer Events layer for hover/press light and pointer-position highlights, safe cancellation, and defensive language/theme preference validation.
+- Updated the public-only service-worker cache revision and regenerated the preview asset bundle.
+- The generated-site, JavaScript, Node and browser checks now pass on the current branch.
 
-The second batch is not considered verified until its GitHub Actions checks complete successfully.
+## Rebuilt batch 3 — cross-browser motion verification
+
+The first cross-browser run exposed a test-coordinate error, not a confirmed product interaction defect:
+- The test moved the pointer to `x + 2, y + 2`, in the rounded top-left corner of the install control.
+- The browser hit-test returned the parent `div.picker`, so the test was waiting for hover on a control the pointer had not actually hit.
+- Added a hit-test assertion, then moved the pointer to an interior point (25% of the control width, vertical center). The assertion now guards against repeating this false failure.
+- No production CSS or application interaction code was changed for this correction.
+
+## Latest verified CI evidence
+
+| Check | Result | Run |
+| --- | --- | --- |
+| Public site browser/build | PASS — 68 responsive combinations, 13 functional suites, nine axe scans with zero violations | [46603548286](https://github.com/QMR7S/Pharmosia/actions/runs/46603548286) |
+| Repository/auth regression | PASS — 71/71 Node tests, generated Worker asset sync, JavaScript syntax | [46603548343](https://github.com/QMR7S/Pharmosia/actions/runs/46603548343) |
+| Cross-browser matrix | PASS — Chromium 528/528, Firefox 528/528, WebKit 528/528; 1,584/1,584 total, no failures | [46603548365](https://github.com/QMR7S/Pharmosia/actions/runs/46603548365) |
+| Recovery bundle | PASS — Git Bundle creation and verification | [46603548268](https://github.com/QMR7S/Pharmosia/actions/runs/46603548268) |
+
+## Lighthouse 13.6.0
+
+The GitHub Actions audit now measures both the local candidate fallback and the currently published preview, in mobile and desktop profiles. JSON reports are retained in the browser evidence artifact.
+
+| Origin | Mobile | Desktop |
+| --- | ---: | ---: |
+| Local candidate | 97 | 98 |
+| Published preview v48 | 100 | 98 |
+
+- Candidate mobile: LCP 1.953 s, TBT 129 ms, CLS 0.0003.
+- Candidate desktop: LCP 0.485 s, TBT 0 ms, CLS 0.0882.
+- Preview mobile: LCP 0.917 s, TBT 17 ms, CLS 0.0003.
+- Preview desktop: LCP 0.272 s, TBT 0 ms, CLS 0.0890.
+- The desktop layout-shift audit identified `<main>` and the late load of `/app/space-2.woff2`. CLS is below 0.1 but close to the threshold. No app font or auth internals were changed.
+- These are lab runs, not field INP or independent-network measurements.
+
+Evidence: [browser screenshots, functional JSON and Lighthouse reports](https://github.com/QMR7S/Pharm.../actions/runs/46603548286/artifacts/15465181548).
 
 ## Deployment and safety baseline
 
-Read-only Cloudflare verification before this batch recorded:
-- Preview Worker `pharmosia-auth-preview`: version 48 at 100%, annotated with baseline commit `faa56a25...`.
-- Production Worker `pharmosia`: version 5.
-- No Worker deployment was performed during recovery.
-- No production, authentication, database, bot or Mini App changes were made.
+Read-only Cloudflare verification:
+- Preview Worker `pharmosia-auth-preview`: version **48**, deployment `a089df73-8c49-4949-a463-a8429382fc61`, 100% of preview traffic, source `faa56a25...`.
+- Production Worker `pharmosia`: version **5**, deployment `8a440333-d573-4262-9138-52bda61d371e`.
+- The live preview homepage returned HTTP 200 and retained `noindex, nofollow`.
+- No Worker deployment was performed during this continuation. The newer candidate has not been published.
+- No production, authentication, database, bot or Mini App changes were made. No Vercel or paid platform was introduced.
 
-## Next gates
+## Requirements registry
 
-1. Require the public-site browser workflow to pass.
-2. Require `node scripts/sync-control-preview-assets.mjs --check`, JavaScript syntax checks and the existing Node test suite to pass.
-3. Review the real preview only after a verified preview deployment; do not treat prototype checks as live-site evidence.
-4. Continue the remaining V3.3.1 route integration, Firefox/WebKit, touch, accessibility and performance gates.
-5. Keep PR #3 open as Draft. Never force-push or merge without owner approval.
-6. Save a verified Git Bundle for each successful engineering batch before continuing.
+- Original registry: **1,274** rows; **465 verified (36.50%)**. The remaining rows must not be marked complete without evidence.
+- Separate V2.1 register: **72** criteria; **49 verified**. It does not change the original denominator.
+- The previously referenced **308-item** subset has not been located as a distinct source file in the current repository. Reconcile it to the actual register before claiming closure.
+
+## Remaining release gates
+
+1. Native install/update/offline/uninstall acceptance on Android Chrome, iOS Safari, iPadOS, Windows Edge, Samsung Internet and Telegram's in-app browser.
+2. Independent VoiceOver, TalkBack and NVDA checks, plus 200% text scaling and physical-device navigation.
+3. Independent-network performance confirmation and field Core Web Vitals/INP after an authorized rollout.
+4. Owner decisions for source artwork, legal/policy text, catalog/data contract, official destination verification and production hostname/SEO/PWA identity.
+5. Final review and explicit owner approval before deploying the newer candidate to preview. Production merge and deployment require separate approval.
+
+## Continuation rule
+
+Start from the latest branch HEAD, not from the original local commit. Keep PR #3 open as Draft, do not force-push or merge, preserve the current preview and production deployments, and generate/verify a new Git Bundle after each successful engineering batch.
