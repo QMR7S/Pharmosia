@@ -16,3 +16,10 @@
 - Replaced the site's top-level modal navigation with an in-flow disclosure. Preserved localized controls, compact desktop navigation, Escape, Back, anchor focus and reduced motion.
 - Generator, Worker fallback asset sync, JavaScript syntax and git diff checks passed. Local Chromium launch was blocked by the missing executable behind /usr/bin/chromium. Browser assertions must be verified before release.
 - Rollback: revert this batch and regenerate the Worker asset snapshot. Next: verify install destinations and implement native/inline installation behavior.
+
+## Batch 3 — Official Website
+
+- Preserved the deployed app destination /app/ and the real /install/ fallback. The native browser event now uses the in-flow device guide and an indeterminate Liquid Progress state only while waiting for the actual browser choice.
+- Kept the manifest id, start_url and scope as well as root service-worker registration. Only new public assets joined the offline allowlist and the cache revision changed.
+- Generator, Worker packaging, JavaScript syntax and diff checks passed. Native device installation and browser interaction results are pending.
+- Rollback: restore the preceding public asset revision without changing the app manifest. Next: add published-content projection and prepare private legal review materials.

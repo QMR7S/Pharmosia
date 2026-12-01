@@ -9,7 +9,7 @@ const widths = process.env.PHARMOSIA_FUNCTION_ONLY ? [] : [320, 360, 375, 390, 4
 const report = { viewports: [], functional: [], axe: [] };
 const origin = new URL(url).origin;
 const fixture = new URL(url).hostname === '127.0.0.1';
-const candidateCache = 'pharmosia-public-prism-v331';
+const candidateCache = 'pharmosia-public-prism-extended-v1';
 const priorCache = 'pharmosia-public-prism-fixture-prior';
 
 async function screenshot(locator, name, options = {}) {
@@ -165,7 +165,7 @@ async function run() {
       assert.equal(await invalid.locator('html').getAttribute('lang'), 'ar');
       await invalidContext.close();
     });
-    await functional('Mobile modal, focus, Escape, browser Back and section navigation', async () => {
+    await functional('Inline navigation, focus, Escape, browser Back and section navigation', async () => {
       const headerCoordinates = () => page.evaluate(() => ['.bar .brand img','#language','#appearance','#menu-toggle'].map(selector => {
         const { x, y } = document.querySelector(selector).getBoundingClientRect();
         return [Math.round(x),Math.round(y)];
@@ -181,14 +181,14 @@ async function run() {
       await menuToggle.click();
       await menu.waitFor({state:'visible'});
       const menuBounds = await menu.boundingBox();
-      const actionBounds = await menu.locator('.menu-action .btn:visible').first().boundingBox();
-      assert.ok(actionBounds.y + actionBounds.height <= menuBounds.y + menuBounds.height);
+      assert.ok(menuBounds.height <= 500);
+      assert.equal(await menu.evaluate(element => getComputedStyle(element).position), 'static');
       await screenshot(page, 'mobile-navigation');
       assert.equal(await menu.locator('[data-menu-language], [data-menu-theme]').count(), 0);
       assert.equal(await menuToggle.getAttribute('aria-expanded'),'true');
       for (let index = 0; index < 8; index++) {
         await page.keyboard.press('Tab');
-        assert.equal(await page.evaluate(() => document.activeElement === document.body || document.querySelector('dialog').contains(document.activeElement)), true);
+        assert.equal(await page.evaluate(() => document.querySelector('#mobile-menu').contains(document.activeElement)), true);
       }
       await page.keyboard.press('Escape');
       await menu.waitFor({state:'hidden'});
@@ -290,11 +290,10 @@ async function run() {
             }
             const cta = view.locator('[data-install-guide]');
             await cta.click();
-            const sheet = view.locator('#install-dialog');
+            const sheet = view.locator('#install-guide-inline');
             await sheet.waitFor();
-            const box = await sheet.boundingBox();
-            if (viewport.width < 768) assert.ok(Math.abs(box.y + box.height - viewport.height) < 1);
-            else assert.ok(Math.abs(box.y + box.height / 2 - viewport.height / 2) < 2);
+            assert.equal(await sheet.evaluate(element => getComputedStyle(element).position), 'static');
+            assert.equal(await cta.getAttribute('aria-expanded'), 'true');
             await selectFromPicker(view,'install-device','android');
             assert.ok(await sheet.locator('[data-device=android]').isVisible());
             await view.goBack();

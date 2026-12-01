@@ -657,42 +657,47 @@ if (readiness) {
 fragment();
 initInstall();
 
-const installDialog = document.querySelector('#install-dialog');
-if (installDialog && typeof installDialog.showModal === 'function') {
+const installGuide = document.querySelector('#install-guide-inline');
+if (installGuide) {
+  const trigger = document.querySelector('[data-install-guide]');
   const content = document.querySelector('[data-install-content]');
   const home = content.parentElement;
-  const closeButton = installDialog.querySelector('[data-guide-close]');
-  let opener;
-  function closeInstall() {
-    if (!installDialog.open) return;
-    installDialog.close();
-    home.append(content);
-    opener?.focus({ preventScroll: true });
-    if (history.state?.prismInstall) history.back();
+  trigger.setAttribute('aria-controls', installGuide.id);
+  trigger.setAttribute('aria-expanded', 'false');
+  function setInstallGuide(open, focus = false) {
+    installGuide.hidden = !open;
+    trigger.setAttribute('aria-expanded', String(open));
+    if (open) {
+      installGuide.querySelector('[data-install-guide-body]').append(content);
+      if (focus) document.querySelector('#install-guide-title').focus();
+    } else {
+      home.append(content);
+      if (focus) trigger.focus({ preventScroll: true });
+    }
   }
-  for (const link of document.querySelectorAll('[data-install-guide]')) {
-    link.addEventListener('click', event => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      opener = link;
-      history.pushState({ ...history.state, prismInstall: true }, '');
-      installDialog.querySelector('[data-install-dialog-body]').append(content);
-      installDialog.showModal();
-      closeButton.focus({ preventScroll: true });
-    });
-  }
-  closeButton.addEventListener('click', closeInstall);
-  installDialog.addEventListener('cancel', event => {
+  trigger.addEventListener('click', event => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    closeInstall();
+    if (installGuide.hidden) {
+      history.pushState({ ...history.state, prismInstall: true }, '');
+      setInstallGuide(true, true);
+    } else if (history.state?.prismInstall) {
+      history.back();
+    } else {
+      setInstallGuide(false, true);
+    }
   });
-  installDialog.addEventListener('click', event => {
-    if (event.target !== installDialog) return;
-    const bounds = installDialog.getBoundingClientRect();
-    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) closeInstall();
+  installGuide.querySelector('[data-guide-close]').addEventListener('click', () => trigger.click());
+  installGuide.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.defaultPrevented) {
+      event.preventDefault();
+      trigger.click();
+    }
   });
+  trigger.addEventListener('prism-install-guide', () => setInstallGuide(true));
   window.addEventListener('popstate', () => {
-    if (!history.state?.prismInstall) closeInstall();
+    const open = Boolean(history.state?.prismInstall);
+    if (open === installGuide.hidden) setInstallGuide(open, !open);
   });
 }
 

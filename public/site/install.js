@@ -10,6 +10,9 @@ function deviceType() {
 
 export function initInstall() {
   const device = document.querySelector('#install-device');
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  if (!device) return;
+  const progress = document.querySelector('[data-install-progress]');
   const direct = document.querySelector('[data-install-direct]');
   const hints = document.querySelectorAll('[data-device]');
   const running = document.querySelector('[data-standalone]');
@@ -21,17 +24,14 @@ export function initInstall() {
   let available;
   const isStandalone = () => standalone.matches || navigator.standalone === true;
   function render() {
-    if (!device) return;
     for (const hint of hints) hint.hidden = device.value !== hint.dataset.device;
     running.hidden = !isStandalone();
     offline.hidden = navigator.onLine;
     direct.hidden = !available || isStandalone() || !navigator.onLine;
   }
-  if (device) {
-    device.value = deviceType();
-    device.dispatchEvent(new Event('change'));
-  }
-  device?.addEventListener('change', render);
+  device.value = deviceType();
+  device.dispatchEvent(new Event('change'));
+  device.addEventListener('change', render);
   standalone.addEventListener('change', render);
   window.addEventListener('beforeinstallprompt', event => {
     event.preventDefault();
@@ -45,12 +45,14 @@ export function initInstall() {
   window.addEventListener('online', render);
   window.addEventListener('offline', render);
   async function promptInstall(event) {
-    if (!available || !navigator.onLine || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (!available || isStandalone() || !navigator.onLine || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const prompt = available;
     available = undefined;
     promptError.hidden = true;
     dismissed.hidden = true;
+    event.currentTarget.dispatchEvent(new Event('prism-install-guide'));
+    progress.hidden = false;
     try {
       await prompt.prompt();
       if (prompt.userChoice && (await prompt.userChoice).outcome === 'dismissed') dismissed.hidden = false;
@@ -58,6 +60,8 @@ export function initInstall() {
       promptError.hidden = false;
       deviceTrigger.scrollIntoView({ block: 'center' });
       deviceTrigger.focus({ preventScroll: true });
+    } finally {
+      progress.hidden = true;
     }
     if (document.activeElement === direct) deviceTrigger.focus({ preventScroll: true });
     render();
@@ -65,5 +69,4 @@ export function initInstall() {
   direct?.addEventListener('click', promptInstall);
   document.querySelectorAll('[data-install]').forEach(link => link.addEventListener('click', promptInstall));
   render();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 }

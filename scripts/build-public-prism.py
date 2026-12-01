@@ -266,7 +266,6 @@ def layout(content, page_title=title, desc=description):
   <main id="main"{' tabindex="-1"'}>
     {content}
   </main>
-  {install_dialog if 'data-install-guide' in content else ''}
   {footer}
 </body>
 </html>
@@ -336,6 +335,13 @@ def preview_canvas(key, title, rows):
         body = feature_rows(rows,('user','ticket','lock'),'canvas-pills')
         body += link('#quick-activation','إرشادات التفعيل','Activation guidance','text-link','ticket-check')
     return f'<div class="product-canvas canvas-{key}">{heading}{body}</div>'
+install_disclosure = f'''<section id="install-guide-inline" class="prism-install-guide glass" aria-labelledby="install-guide-title" hidden>
+  <div class="prism-install-head">{t("h2","ثبّت فارموسيا","Install Pharmosia","id=install-guide-title tabindex=-1")}
+    {button("إغلاق","Close",'class="control" data-guide-close',"close")}</div>
+  <div data-install-guide-body></div>
+  {link("/install/","صفحة التثبيت","Installation page","text-link","download")}
+</section>'''
+
 hero=f'''
   <section class="wrap hero" aria-labelledby="hero-title">
     <div class="hero-copy">
@@ -345,6 +351,7 @@ hero=f'''
     </div>
     <div class="hero-actions">
       <div class="actions">{link("/app/","افتح التطبيق","Open app","btn primary","enter")}{link("/install/","ثبّت التطبيق","Install app","btn secondary","download",'data-install data-install-guide')}{link("#explore","استكشف المنصة","Explore the platform","text-link","compass")}</div>
+      {install_disclosure}
       <div class="availability">{svg("lock")}<div>{t("strong","التسجيل العام مغلق","Public registration closed")}{t("p","الدخول للحسابات المعتمدة.","Access for approved accounts.")}</div>{link("/help/#account-help","التفاصيل","Details","text-link","help")}</div>
     </div>
     <figure class="hero-art">
@@ -516,6 +523,10 @@ install=f'''
         <div data-install-home><div data-install-content>
         {dropdown("install-device","خطوات التثبيت حسب الجهاز","Install instructions by device",devices,"desktop")}
         <div class="device-help" aria-live="polite">{hints}</div>
+        <div class="liquid-progress" data-install-progress role="status" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" pathLength="100"/><circle cx="12" cy="12" r="9" pathLength="100" class="liquid-progress-arc"/></svg>
+          {t("span","بانتظار اختيارك في نافذة المتصفح","Waiting for your choice in the browser")}
+        </div>
         {t("p","تعذّر فتح نافذة التثبيت. اتبع الخطوات الموضحة لجهازك.","The install prompt could not open. Follow the steps for your device.","data-install-error role=status hidden")}
         {t("p","أنت تستخدم نافذة التطبيق.","You are using the app window.","data-standalone hidden")}
         {t("p","أُلغي التثبيت. يمكنك استخدام خطوات جهازك.","Installation was dismissed. You can use your device instructions.","data-install-dismissed role=status hidden")}
@@ -525,13 +536,6 @@ install=f'''
       </div>
     </div>
   </section>'''
-install_dialog = f'''<dialog id="install-dialog" class="guide-dialog glass" aria-labelledby="install-dialog-title">
-  <header>{t("h2","ثبّت فارموسيا","Install Pharmosia","id=install-dialog-title")}
-    {button("إغلاق","Close",'class="control" data-guide-close autofocus',"close")}</header>
-  <div data-install-dialog-body></div>
-  {link("/install/","صفحة التثبيت","Installation page","btn secondary","download")}
-</dialog>'''
-
 questions=[
 ('install-help','install','كيف أثبّت التطبيق؟','How do I install the app?','افتح دليل التثبيت واختر جهازك. إذا فتحت الرابط من تطبيق مراسلة، انتقل إلى متصفح الجهاز أولًا.','Open the installation guide and choose your device. If you opened the link in a messaging app, switch to your device browser first.'),
 ('account-help','account','لماذا لا أستطيع إنشاء حساب؟','Why can’t I create an account?','التسجيل العام مغلق حاليًا. الدخول إلى المعاينة متاح للحسابات المعتمدة.','Public registration is currently closed. Preview access is available to approved accounts.'),
