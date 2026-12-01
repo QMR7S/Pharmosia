@@ -92,10 +92,10 @@ window.DB = (function () {
   ];
 
   var notifications = [
-    { k: 'k-mint', icon: 'checkc', t: ['تم تفعيل كورس علم الأدوية ١', 'Pharmacology I activated'], s: ['يمكنك البدء بالمشاهدة الآن', 'You can start watching now'], when: ['قبل ساعة', '1 h ago'], unread: true },
-    { k: 'k-sky', icon: 'live', t: ['جلسة مباشرة اليوم ٨:٠٠ مساءً', 'Live session today 8:00 pm'], s: ['د. سارة الكاظمي · مراجعة أدوية القلب', 'Dr. Sara · cardio drugs review'], when: ['قبل ٣ ساعات', '3 h ago'], unread: true },
-    { k: 'k-gold', icon: 'file', t: ['ملف جديد في الوحدة الثانية', 'New file in Unit 2'], s: ['جدول مقارنة الأدوية · PDF', 'Drug comparison table · PDF'], when: ['أمس', 'Yesterday'] },
-    { k: 'k-rose', icon: 'clock', t: ['اشتراكك ينتهي خلال ١٤ يوماً', 'Subscription ends in 14 days'], s: ['الكيمياء الصيدلانية — مراجعة نهائية', 'Pharm. chemistry — final review'], when: ['قبل يومين', '2 days ago'] }
+    { k: 'k-mint', icon: 'checkc', t: ['تم تفعيل كورس علم الأدوية ١', 'Pharmacology I activated'], s: ['يمكنك البدء بالمشاهدة الآن', 'You can start watching now'], when: ['قبل ساعة', '1 h ago'], unread: true, link: '#course-c1' },
+    { k: 'k-sky', icon: 'live', t: ['جلسة مباشرة اليوم ٨:٠٠ مساءً', 'Live session today 8:00 pm'], s: ['د. سارة الكاظمي · مراجعة أدوية القلب', 'Dr. Sara · cardio drugs review'], when: ['قبل ٣ ساعات', '3 h ago'], unread: true, link: '#home' },
+    { k: 'k-gold', icon: 'file', t: ['ملف جديد في الوحدة الثانية', 'New file in Unit 2'], s: ['جدول مقارنة الأدوية · PDF', 'Drug comparison table · PDF'], when: ['أمس', 'Yesterday'], link: '#course-c1' },
+    { k: 'k-rose', icon: 'clock', t: ['اشتراكك ينتهي خلال ١٤ يوماً', 'Subscription ends in 14 days'], s: ['الكيمياء الصيدلانية — مراجعة نهائية', 'Pharm. chemistry — final review'], when: ['قبل يومين', '2 days ago'], link: '#my' }
   ];
 
   return { disciplines: disciplines, universities: window.REF.universities, stages: window.REF.stages, doctors: doctors, courses: courses, reviews: reviews, live: live, notifications: notifications };

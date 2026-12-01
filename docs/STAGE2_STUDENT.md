@@ -33,3 +33,15 @@ Replace `js/data.js` with API calls; activation must be redeemed server-side (co
 - **AI assistant** (`#assistant`): chat interface preview with suggested prompts (explain, summarise, quiz, revision plan). Real answers need a model API behind the Workers backend.
 - Home: compact greeting with notifications, resume card, six shortcut tiles, weekly snapshot.
 - Search history and live suggestions in Explore, pull-to-refresh, slide transitions between screens, text size setting, install-as-app card, Google preview now asks for the student's name.
+
+## 2.2 — Assistant orb, player, question bank, analytics
+
+- **Assistant orb** (`orb.css`): glass sphere character with eyes; states idle / listening / thinking / speaking / happy / surprised / alert; follows the pointer, blinks, reacts to taps. Used in the dock FAB, home tile, weekly report and chat.
+- **Assistant page**: modes (explain, summarize, quiz, study plan), suggested prompts, voice input (SpeechRecognition `ar-IQ`), daily limit (20), disclaimer. Answers are **canned preview answers** until the real AI backend is connected.
+- **Lesson player**: simulated playback (speed, ±10s, seek, fullscreen, moving watermark, resume, auto-complete at 90%), tabs: timestamped notes, Q&A, files, assistant shortcuts.
+- **Subscription request tracker**: sent → awaiting payment → paid (receipt upload) → code issued. Instructor steps are **simulated** in preview.
+- **Code redemption lockout** after 5 failed attempts (10 min). Devices list. Verified-instructor explainer.
+- **Question bank**: exam mode (timer, question grid, flags, submit review), mistakes review with spaced repetition (1/3/7 days), saved questions, level filter, report an error, ask-assistant per question.
+- **Progress**: readiness (60% accuracy + 40% completion), 20-week activity heatmap, exam countdowns, weekly report, achievements.
+- **Settings**: numerals ١٢٣/123, text size, install app, quiet hours, push permission.
+- **Notifications**: tap opens the target, swipe to mark read. Live-lesson reminders persist and export to calendar (ICS).
