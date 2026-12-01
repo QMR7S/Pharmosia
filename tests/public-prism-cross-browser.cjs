@@ -136,7 +136,13 @@ async function runInteractions(page, locale, scheme) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
   await page.setViewportSize({ width: 844, height: 390 });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
-  report.interactions.push({ locale, scheme, menu: 'PASS', preferences: 'PASS', ninePreviews: 'PASS', independentJourneys: 'PASS', pickerKeyboard: 'PASS', pointerHitArea: 'PASS', pointerCancel: 'PASS', penBlurCleanup: 'PASS', keyboardPress: 'PASS', text200Percent: 'PASS', shortLandscape: 'PASS' });
+  const reducedMotion = await trigger.evaluate(element => ({
+    matches: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    transition: getComputedStyle(element.querySelector('.picker-icon')).transitionDuration,
+  }));
+  assert.equal(reducedMotion.matches, true);
+  assert.equal(reducedMotion.transition, '0s');
+  report.interactions.push({ locale, scheme, menu: 'PASS', preferences: 'PASS', ninePreviews: 'PASS', independentJourneys: 'PASS', pickerKeyboard: 'PASS', pointerHitArea: 'PASS', pointerCancel: 'PASS', penBlurCleanup: 'PASS', keyboardPress: 'PASS', text200Percent: 'PASS', shortLandscape: 'PASS', reducedMotion: 'PASS' });
 }
 
 async function runStorageChecks(browser) {
@@ -187,6 +193,49 @@ async function runStorageChecks(browser) {
   assert.deepEqual(blockedErrors, []);
   report.interactions.push({ invalidStoredPreferences: 'PASS', deniedStorage: 'PASS' });
   await blockedContext.close();
+}
+
+async function runMotionChecks(browser) {
+  const context = await browser.newContext({
+    locale: 'en-US', colorScheme: 'dark', reducedMotion: 'no-preference', serviceWorkers: 'block',
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  try {
+    await page.goto(origin + '/install/', { waitUntil: 'domcontentloaded' });
+    const trigger = page.locator('#install-device-trigger');
+    const before = await trigger.boundingBox();
+    await page.mouse.move(before.x + 2, before.y + 2);
+    await page.waitForFunction(() => {
+      const element = document.querySelector('#install-device-trigger');
+      return element?.hasAttribute('data-prism-hover') &&
+        Math.abs(parseFloat(element.style.getPropertyValue('--prism-dx'))) > 0.5;
+    });
+    const motion = await trigger.evaluate(element => ({
+      reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+      transition: getComputedStyle(element.querySelector('.picker-icon')).transitionDuration,
+      iconTransform: getComputedStyle(element.querySelector('.picker-icon')).transform,
+      parentTransform: getComputedStyle(element).transform,
+    }));
+    assert.equal(motion.reduced, false);
+    assert.notEqual(motion.transition, '0s');
+    assert.notEqual(motion.iconTransform, 'none');
+    assert.equal(motion.parentTransform, 'none');
+    await page.mouse.down();
+    await page.waitForFunction(() => document.querySelector('#install-device-trigger')?.hasAttribute('data-prism-press'));
+    const during = await trigger.boundingBox();
+    assert.ok(Math.abs(during.x - before.x) < 0.1);
+    assert.ok(Math.abs(during.y - before.y) < 0.1);
+    assert.ok(Math.abs(during.width - before.width) < 0.1);
+    assert.ok(Math.abs(during.height - before.height) < 0.1);
+    await page.mouse.up();
+    await page.waitForFunction(() => !document.querySelector('#install-device-trigger')?.hasAttribute('data-prism-press'));
+    assert.deepEqual(errors, []);
+    report.interactions.push({ normalMotion: 'PASS', reactiveLight: 'PASS', iconMovement: 'PASS', fixedHitArea: 'PASS' });
+  } finally {
+    await context.close();
+  }
 }
 
 async function main() {
@@ -273,6 +322,7 @@ async function main() {
       }
     }
     await runStorageChecks(browser);
+    await runMotionChecks(browser);
   } finally {
     await browser.close();
     if (process.env.PHARMOSIA_CROSS_BROWSER_EVIDENCE) {
