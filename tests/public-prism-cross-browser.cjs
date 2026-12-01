@@ -207,7 +207,18 @@ async function runMotionChecks(browser) {
     const trigger = page.locator('#install-device-trigger');
     await trigger.scrollIntoViewIfNeeded();
     const before = await trigger.boundingBox();
-    await page.mouse.move(before.x + 2, before.y + 2);
+    const pointerPoint = { x: before.x + 2, y: before.y + 2 };
+    const hitTest = await page.evaluate(({ x, y }) => {
+      const target = document.querySelector('#install-device-trigger');
+      const actual = document.elementFromPoint(x, y);
+      const className = actual?.getAttribute('class')?.trim().replace(/\\s+/g, '.') || '';
+      return {
+        inside: Boolean(target && actual && (actual === target || target.contains(actual))),
+        actual: actual ? actual.tagName.toLowerCase() + (actual.id ? '#' + actual.id : '') + (className ? '.' + className : '') : 'none',
+      };
+    }, pointerPoint);
+    assert.equal(hitTest.inside, true, 'motion pointer must hit the install control; elementFromPoint=' + hitTest.actual);
+    await page.mouse.move(pointerPoint.x, pointerPoint.y);
     await page.waitForFunction(() => {
       const element = document.querySelector('#install-device-trigger');
       return element?.hasAttribute('data-prism-hover') &&
