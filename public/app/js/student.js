@@ -711,13 +711,21 @@
       (c.price ? '<section class="card glass stack"><h2>' + L('طريقة الاشتراك', 'How to subscribe') + '</h2>' + howTo(d, c) + '</section>' : '') +
       '<section class="stack">' + dd({ id: 'c-req', icon: 'info', k: 'k-sky', value: L('المتطلبات', 'Requirements'), panel: function () { return '<ul class="plain-l">' + c.reqs.map(function (r) { return '<li>' + ic('check', 's') + tx(r) + '</li>'; }).join('') + '</ul>'; } }) +
       dd({ id: 'c-terms', icon: 'review', k: 'k-gold', value: L('شروط الأستاذ لهذا الكورس', 'Instructor’s terms for this course'), panel: function () { return '<ul class="plain-l">' + d.terms.map(function (t) { return '<li>' + ic('check', 's') + tx(t) + '</li>'; }).join('') + '</ul><a class="linkbtn small" href="#terms">' + L('شروط فارموسيا العامة', 'Pharmosia general terms') + '</a>'; } }) +
-      dd({ id: 'c-faq', icon: 'help', k: 'k-mint', value: L('أسئلة شائعة', 'FAQ'), panel: function () { return faqList(FAQ_COURSE); } }) + '</section>' +
+      dd({ id: 'c-faq', icon: 'help', k: 'k-mint', value: L('أسئلة شائعة', 'FAQ'), panel: function () { return faqList(FAQ_COURSE); } }) + (window.PH_INBOX && user.role === 'student' ? dd({ id: 'c-report', icon: 'warn', k: 'k-rose', value: L('إبلاغ عن مشكلة في الكورس', 'Report a problem with this course'), panel: function () { return reportPanel(id); } }) : '') + '</section>' +
       '<section class="stack"><h2>' + L('التقييمات', 'Reviews') + '</h2>' + reviewsBlock(revs, c.rc, c.rating) + '</section>' +
       '<section class="stack"><div class="sec-h"><h2>' + L('كورسات أخرى للأستاذ', 'More from this instructor') + '</h2><a class="linkbtn" href="#doctor-' + d.id + '">' + L('ملف الأستاذ', 'Profile') + '</a></div><div class="hscroll fixed">' + d.courses.filter(function (x) { return x !== id; }).map(function (x) { return courseCard(course(x)); }).join('') + '</div></section></div>';
     var cta = '<div class="cta-bar glass fixed">' + (en ? '<span class="grow small"><b class="d-block">' + L('تقدّمك ' + progOf(id) + '%', 'Progress ' + progOf(id) + '%') + '</b><span class="bar"><i class="' + w5(progOf(id)) + '"></i></span></span>' + (nextLesson(id) ? '<a class="gbtn" href="#lesson-' + id + '-' + nextLesson(id).key + '">' + ic('play', 's') + L('أكمل', 'Continue') + '</a>' : '')
       : '<span class="grow"><span class="price">' + iqd(c.price) + '</span><span class="xs muted d-block">' + L(n(c.access) + ' يوماً وصول', c.access + ' days access') + '</span></span>' + (c.price === 0 ? '<button type="button" class="gbtn" data-act="free" data-v="' + id + '">' + L('سجّل مجاناً', 'Enrol free') + '</button>' : '<button type="button" class="ibtn" data-act="to-code" aria-label="' + L('عندي كود', 'I have a code') + '">' + ic('key') + '</button><button type="button" class="' + (d.channel.type === 'telegram' ? 'tgbtn' : 'wabtn') + '" data-act="contact" data-v="' + d.id + '">' + ic(d.channel.type === 'telegram' ? 'tg' : 'wa', 's') + L('اشترك', 'Subscribe') + '</button>')) + '</div>';
     CTA = cta;
     return head + '<div class="cols wide-side fixed">' + main + buy + '</div>';
+  }
+  var RPR = [['محتوى منسوخ أو بدون حقوق', 'Copied or unlicensed content'], ['أسئلة امتحان مسرّبة', 'Leaked exam questions'], ['ادعاء اعتماد أو شراكة غير صحيح', 'False accreditation or partnership claim'], ['طلب دفع خارج قناة الأستاذ المعلنة', 'Payment requested outside the listed channel'], ['محتوى مسيء أو غير لائق', 'Offensive or inappropriate content'], ['الكورس لا يطابق الوصف', 'Course doesn’t match its description']];
+  function reportPanel(cid) {
+    var done = lget('reported', {})[cid];
+    if (done) return '<div class="dd-panel-pad"><div class="alert k-green"><span class="ic">' + ic('checkc') + '</span><div class="small">' + L('وصل بلاغك لإدارة فارموسيا وستتم مراجعته. شكراً لمساعدتك.', 'Your report reached the Pharmosia team and will be reviewed. Thank you.') + '</div></div></div>';
+    var rp = S.rp || (S.rp = { reason: null, note: '' });
+    return '<div class="dd-panel-pad stack"><p class="xs muted">' + L('البلاغ يصل للإدارة فقط ولا يظهر اسمك للأستاذ.', 'Reports go to the team only; the instructor doesn’t see your name.') + '</p><div class="chips fixed rp-chips">' + RPR.map(function (r, i) { return '<button type="button" class="chip" data-act="rp-reason" data-v="' + i + '" aria-pressed="' + (rp.reason === i) + '">' + tx(r) + '</button>'; }).join('') + '</div>' +
+      '<div class="fld">' + ic('text') + '<textarea data-rp="1" rows="2" maxlength="400" placeholder="' + L('تفاصيل تساعدنا (اختياري)', 'Details that help us (optional)') + '">' + esc(rp.note) + '</textarea></div><button type="button" class="' + (rp.reason !== null ? 'gbtn' : 'btn') + '" data-act="rp-send" data-v="' + cid + '"' + (rp.reason !== null ? '' : ' aria-disabled="true"') + '>' + ic('send', 's') + L('إرسال البلاغ', 'Send report') + '</button></div>';
   }
   var FAQ_COURSE = [
     [['هل يمكنني مشاهدة الكورس على أكثر من جهاز؟', 'Can I watch on more than one device?'], ['نعم على أجهزتك الشخصية، مع حد أقصى يحدده الأستاذ. لا يجوز مشاركة الحساب.', 'Yes, on your own devices up to the instructor’s limit. Accounts can’t be shared.']],
@@ -1029,6 +1037,8 @@
       case 'mic': mic(); break;
       case 'ai-clear': S.chat = []; lset('chat', []); haptic(); render(); break;
       case 'lesson': markLesson(b.dataset.c, v); break;
+      case 'rp-reason': S.rp = S.rp || { reason: null, note: '' }; S.rp.reason = +v; haptic(); render(); break;
+      case 'rp-send': if (!S.rp || S.rp.reason === null) { haptic('err'); say('k-gold', 'warn', L('اختر سبب البلاغ أولاً.', 'Choose a reason first.')); break; } PH_INBOX.addReport({ id: 'RP' + Date.now().toString(36), cid: v, at: Date.now(), by: { name: user.name, contact: user.contact }, reason: S.rp.reason, note: S.rp.note.trim(), status: 'open' }); var rpd = lget('reported', {}); rpd[v] = Date.now(); lset('reported', rpd); S.rp = null; haptic('ok'); say('k-green', 'checkc', L('وصل بلاغك للإدارة. شكراً لك.', 'Report sent to the team. Thank you.')); render(); break;
       case 'req-send': S.req[v] = { status: 'sent', at: Date.now() }; if (course(v).studio && window.PH_INBOX) { var nr = PH_INBOX.addSub({ id: 'SR' + Date.now().toString(36), cid: v, at: Date.now(), student: { name: user.name, contact: user.contact, uni: user.uni, stage: user.stage != null ? +user.stage : null }, status: 'sent', note: '', pay: '', receipt: '', code: '' }); S.req[v].rid = nr.id; } lset('req', S.req); haptic('ok'); say('k-green', 'send', L('أُرسل طلبك. ستصلك إشعارات بكل خطوة.', 'Request sent. You’ll be notified at each step.')); render(); break;
       case 'req-sim': var rq = S.req[v]; rq.status = rq.status === 'sent' ? 'awaiting' : 'issued'; if (rq.status === 'issued') rq.code = genCode(); lset('req', S.req); haptic('ok'); render(); break;
       case 'req-cancel': if (S.req[v] && S.req[v].rid && window.PH_INBOX && ['sent', 'awaiting', 'paid'].indexOf(S.req[v].status) >= 0) PH_INBOX.updSub(S.req[v].rid, { status: 'cancelled', note: L('ألغى الطالب الطلب.', 'The student cancelled.') }, 'cancelled'); delete S.req[v]; lset('req', S.req); haptic(); render(); break;
@@ -1080,6 +1090,7 @@
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (EXT && EXT.input(t)) return;
+    if (t.dataset.rp) { S.rp = S.rp || { reason: null, note: '' }; S.rp.note = t.value; return; }
     if (t.id === 'pl-seek') { PL.t = +t.value; plUpdate(); return; }
     if (t.id === 'q') { S.q = t.value; clearTimeout(t._q); t._q = setTimeout(function () { render(); }, 160); }
     else if (t.id === 'code-in') { var c = normCode(t.value); if (t.value.length && c !== t.value) { t.value = c; } S.code = c === 'PHC-' && !t.value ? '' : c; S.codeFor = t.dataset.for; if (S.codeErr) { S.codeErr = ''; render(); } }

@@ -37,7 +37,7 @@
     function rec() { return dj.rid ? IB.find(dj.rid) : null; }
     function st() {
       var r = rec();
-      if (r && !dj.editing) return { 'new': 'review', changes: 'changes', approved: 'approved', rejected: 'rejected', active: 'active' }[r.status] || 'review';
+      if (r && !dj.editing) return { 'new': 'review', changes: 'changes', approved: 'approved', rejected: 'rejected', active: 'active', suspended: 'suspended' }[r.status] || 'review';
       return dj.terms ? 'form' : 'terms';
     }
 
@@ -59,7 +59,12 @@
       changes: ['k-gold', 'warn', ['مطلوب تعديل على طلبك', 'Changes requested'], ['افتح الطلب لقراءة ملاحظة الإدارة', 'Open your request to read the note']],
       approved: ['k-green', 'checkc', ['تم قبول طلبك 🎉', 'You’re approved 🎉'], ['كود التفعيل السنوي جاهز — فعّله لفتح الاستوديو', 'Your annual code is ready — activate it to open the studio']],
       rejected: ['k-rose', 'xc', ['لم يُقبل طلبك هذه المرة', 'Request not approved this time'], ['اقرأ السبب ويمكنك التعديل وإعادة الإرسال', 'Read the reason — you can edit and resend']],
-      active: ['k-mint', 'key', ['تم تفعيل الاستوديو', 'Studio activated'], ['صالح لمدة ٣٦٥ يوماً', 'Valid for 365 days']]
+      active: ['k-mint', 'key', ['تم تفعيل الاستوديو', 'Studio activated'], ['صالح لمدة ٣٦٥ يوماً', 'Valid for 365 days']],
+      suspended: ['k-rose', 'lock', ['أوقفت الإدارة حسابك مؤقتاً', 'The team suspended your account'], ['افتح طلبك لقراءة السبب', 'Open your request to read the reason']],
+      restored: ['k-green', 'unlock', ['أُعيد تفعيل حسابك', 'Your account is restored'], ['الاستوديو وكورساتك متاحة من جديد', 'Your studio and courses are back']],
+      renewed: ['k-mint', 'refresh', ['جُدّد ترخيصك السنوي', 'Your annual licence was renewed'], ['صالح لسنة إضافية', 'Valid for another year']],
+      chidden: ['k-rose', 'eyeoff', ['أوقفت الإدارة أحد كورساتك', 'The team hid one of your courses'], ['افتح الاستوديو لقراءة السبب', 'Open the studio to read why']],
+      cshown: ['k-green', 'eye', ['أُعيد إظهار كورسك', 'Your course is visible again'], ['يراه الطلاب من جديد', 'Students can see it again']]
     };
     var BASE = { k: 'k-gold', icon: 'teacher', t: ['أهلاً بك في فارموسيا', 'Welcome to Pharmosia'], s: ['أرسل طلب الانضمام لفتح الاستوديو', 'Send your join request to unlock the studio'], when: ['عند التسجيل', 'At sign-up'], unread: true, link: '#join' };
     var SEV = { req: ['k-sky', 'send', ['طلب اشتراك جديد', 'New subscription request'], '#subs'], paid: ['k-indigo', 'card', ['طالب رفع وصل الدفع', 'A student uploaded a receipt'], '#subs'], redeemed: ['k-green', 'key', ['طالب فعّل كوده', 'A student activated their code'], '#subs'], cancelled: ['k-slate', 'x', ['طالب ألغى طلبه', 'A student cancelled'], '#subs'] };
@@ -67,7 +72,7 @@
       var ST = IB.studio(), mineC = function (cid) { return ST.courses.some(function (c) { return c.id === cid; }); }, subs = IB.subs();
       DB.notifications = [BASE].concat(IB.log().filter(function (e) { return dj.rid && e.rid === dj.rid && EVN[e.k]; }).map(function (e) {
         var m = EVN[e.k];
-        return { k: m[0], icon: m[1], t: m[2], s: m[3], when: [ago(e.at, 'ar'), ago(e.at, 'en')], unread: true, link: e.k === 'active' ? '#studio' : '#join' };
+        return { k: m[0], icon: m[1], t: m[2], s: m[3], when: [ago(e.at, 'ar'), ago(e.at, 'en')], unread: true, link: ['active', 'restored', 'chidden', 'cshown', 'renewed'].indexOf(e.k) >= 0 ? '#studio' : '#join' };
       })).concat(IB.slog().filter(function (e) { var r = subs.find(function (x) { return x.id === e.rid; }); return SEV[e.k] && r && mineC(r.cid); }).map(function (e) {
         var m = SEV[e.k], r = subs.find(function (x) { return x.id === e.rid; }), c = ST.courses.find(function (x) { return x.id === r.cid; }), who = (r.student && r.student.name || '') + ' · ' + (c ? c.title : '');
         return { k: m[0], icon: m[1], t: m[2], s: [who, who], when: [ago(e.at, 'ar'), ago(e.at, 'en')], unread: true, link: m[3] };
@@ -91,11 +96,12 @@
     function priceText(f) { return f.price === 'free' ? L('مجاني', 'Free') : f.price === 'paid' ? L('مدفوع', 'Paid') + (digits(f.amount) ? ' · ' + n(+digits(f.amount)) + ' ' + L('د.ع', 'IQD') : '') : '—'; }
     function contactText(f) { return f.channel === 'telegram' ? '@' + f.handle.replace(/^@/, '') : f.channel === 'whatsapp' ? '+964 ' + digits(f.handle).replace(/^(964|0)/, '') : ''; }
     function statusPill() {
-      var m = { terms: ['k-slate', 'review', L('لم يُرسل بعد', 'Not sent yet')], form: ['k-slate', 'edit', L('مسودة', 'Draft')], review: ['k-indigo', 'clock', L('قيد المراجعة', 'In review')], changes: ['k-gold', 'warn', L('مطلوب تعديل', 'Changes needed')], rejected: ['k-rose', 'xc', L('غير مقبول', 'Not approved')], approved: ['k-green', 'checkc', L('مقبول', 'Approved')], active: ['k-mint', 'key', L('مفعّل', 'Active')] }[st()];
+      var m = { terms: ['k-slate', 'review', L('لم يُرسل بعد', 'Not sent yet')], form: ['k-slate', 'edit', L('مسودة', 'Draft')], review: ['k-indigo', 'clock', L('قيد المراجعة', 'In review')], changes: ['k-gold', 'warn', L('مطلوب تعديل', 'Changes needed')], rejected: ['k-rose', 'xc', L('غير مقبول', 'Not approved')], approved: ['k-green', 'checkc', L('مقبول', 'Approved')], active: ['k-mint', 'key', L('مفعّل', 'Active')], suspended: ['k-rose', 'lock', L('موقوف', 'Suspended')] }[st()];
       return pill(m[0], m[1], m[2]);
     }
     function normCode(v) { var c = String(v).toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.indexOf('PHD') === 0) c = c.slice(3); c = c.slice(0, 12); var o = 'PHD'; for (var i = 0; i < c.length; i += 4) o += '-' + c.slice(i, i + 4); return c.length ? o : ''; }
-    function daysLeft() { return Math.max(0, Math.ceil((dj.exp - Date.now()) / DAY)); }
+    function expT() { var r = rec(); return (r && IB.licenceEnd(r)) || dj.exp; }
+    function daysLeft() { return Math.max(0, Math.ceil((expT() - Date.now()) / DAY)); }
 
     /* ---------- validation ---------- */
     function validate() {
@@ -195,7 +201,7 @@
         '<dt>' + L('المرفق', 'Attachment') + '</dt><dd>' + (file ? '<bdi>' + esc(file.name) + '</bdi>' : L('لا يوجد', 'None')) + '</dd></dl>';
     }
     function rsteps(s) {
-      var k = { review: 1, changes: 1, rejected: 1, approved: 2, active: 3 }[s];
+      var k = { review: 1, changes: 1, rejected: 1, approved: 2, active: 3, suspended: 3 }[s];
       var a = [[['أُرسل الطلب', 'Request sent'], ''], [s === 'changes' ? ['مطلوب تعديل', 'Changes requested'] : s === 'rejected' ? ['غير مقبول', 'Not approved'] : ['مراجعة الإدارة', 'Team review'], L('عادةً خلال ٢–٣ أيام عمل', 'Usually within 2–3 working days')], [['كود التفعيل السنوي', 'Annual activation code'], L('فعّله لفتح الاستوديو', 'Activate it to open the studio')]];
       return '<div class="rsteps">' + a.map(function (x, i) {
         var done = i < k, now = i === k && s !== 'active', warn = now && (s === 'changes' || s === 'rejected');
@@ -212,7 +218,7 @@
     function licence(compact) {
       var left = daysLeft(), p = Math.round(left / 365 * 100), soon = left <= 30, r = rec();
       return '<div class="ticket lic stack" data-key="lic"><div class="row between"><span><span class="xs muted d-block">' + L('ترخيص الاستوديو السنوي', 'Annual studio licence') + '</span><b class="d-block">' + esc(dj.f.display) + '</b></span>' + H.ring(p, 60) + '</div>' +
-        '<div class="row between wrap"><span class="xs muted">' + L('فُعّل', 'Activated') + ' <b>' + date(dj.at) + '</b></span><span class="xs muted">' + L('ينتهي', 'Expires') + ' <b>' + date(dj.exp) + '</b></span></div>' +
+        '<div class="row between wrap"><span class="xs muted">' + L('فُعّل', 'Activated') + ' <b>' + date(dj.at) + '</b></span><span class="xs muted">' + L('ينتهي', 'Expires') + ' <b>' + date(expT()) + '</b></span></div>' +
         '<div class="cut"></div><div class="row between wrap"><span class="code">' + esc(r ? r.code : '') + '</span><span class="pill plain"><span class="num">' + n(left) + '</span> ' + L('يوماً متبقياً', 'days left') + '</span></div></div>' +
         (compact ? '' : '<p class="xs muted">' + (soon ? L('اقترب موعد التجديد — أرسل طلب التجديد الآن.', 'Renewal is due — send it now.') : L('يُفتح التجديد قبل الانتهاء بـ ٣٠ يوماً وسنذكّرك بإشعار.', 'Renewal opens 30 days before expiry; we’ll remind you.')) + '</p>');
     }
@@ -223,10 +229,11 @@
         '<button type="button" class="linkbtn xs" data-act="dj-edit">' + ic('edit', 's') + L('تعديل الطلب قبل القرار', 'Edit before the decision') + '</button>';
       else if (s === 'changes' || s === 'rejected') act = '<div class="alert ' + (s === 'changes' ? 'k-gold' : 'k-rose') + '"><span class="ic">' + ic(s === 'changes' ? 'warn' : 'xc') + '</span><div class="small"><b>' + (s === 'changes' ? L('المطلوب تعديله', 'What to change') : L('سبب عدم القبول', 'Reason')) + '</b><br>' + esc(r.note || '') + '</div></div>' +
         '<button type="button" class="gbtn full lg" data-act="dj-edit">' + ic('edit', 's') + L('عدّل الطلب وأعد إرساله', 'Edit and resend') + '</button>';
+      else if (s === 'suspended') act = '<div class="alert k-rose"><span class="ic">' + ic('lock') + '</span><div class="small"><b>' + L('الحساب موقوف مؤقتاً', 'Account temporarily suspended') + '</b><br>' + esc(r.note || '') + '</div></div><p class="xs muted">' + L('كورساتك مخفية عن الطلاب حتى إعادة التفعيل، واشتراكات الطلاب الحالية لا تتأثر. للاستفسار راسل SupportPharmosia@gmail.com.', 'Your courses are hidden until restored; current subscriptions aren’t affected. Questions: SupportPharmosia@gmail.com.') + '</p>';
       else if (s === 'approved') act = codeBlock(r);
       else if (s === 'active') act = licence() + '<a class="gbtn full lg" href="#studio">' + ic('grid', 's') + L('افتح الاستوديو', 'Open the studio') + '</a>';
-      var headT = { review: L('طلبك قيد المراجعة', 'Your request is in review'), changes: L('طلبك يحتاج تعديلاً بسيطاً', 'Your request needs a small change'), rejected: L('لم يُقبل طلبك هذه المرة', 'Not approved this time'), approved: L('مبروك! تم قبولك أستاذاً في فارموسيا', 'Congratulations — you’re approved!'), active: L('أنت أستاذ موثّق في فارموسيا', 'You’re a verified Pharmosia instructor') }[s];
-      var orbS = { review: 'thinking', changes: 'alert', rejected: 'alert', approved: 'happy', active: 'happy' }[s];
+      var headT = { review: L('طلبك قيد المراجعة', 'Your request is in review'), changes: L('طلبك يحتاج تعديلاً بسيطاً', 'Your request needs a small change'), rejected: L('لم يُقبل طلبك هذه المرة', 'Not approved this time'), approved: L('مبروك! تم قبولك أستاذاً في فارموسيا', 'Congratulations — you’re approved!'), suspended: L('حسابك موقوف مؤقتاً', 'Your account is suspended'), active: L('أنت أستاذ موثّق في فارموسيا', 'You’re a verified Pharmosia instructor') }[s];
+      var orbS = { review: 'thinking', changes: 'alert', rejected: 'alert', approved: 'happy', active: 'happy', suspended: 'alert' }[s];
       var log = IB.log().filter(function (e) { return e.rid === dj.rid && EVN[e.k]; }).reverse();
       return '<section class="card glass lg stack jtrack slide-in" data-key="jt">' + steps3(s === 'approved' || s === 'active' ? 4 : 3) +
         '<div class="row jt-head">' + H.orb(orbS, 'jt-orb', 'jt-orb') + '<span class="grow"><b class="d-block">' + headT + '</b><span class="xs muted">' + L('رقم الطلب', 'Request') + ' <bdi dir="ltr" class="num">' + esc(dj.rid) + '</bdi> · ' + date(r.at) + '</span></span>' + statusPill() + '</div>' +
@@ -238,14 +245,15 @@
 
     /* ---------- dashboard ---------- */
     var JOURNEY = [['إنشاء الحساب', 'Create account'], ['الشروط والتعليمات', 'Terms & instructions'], ['المعلومات وعيّنة الشرح', 'Details & teaching sample'], ['مراجعة الإدارة', 'Team review'], ['كود التفعيل وفتح الاستوديو', 'Activation code & studio']];
-    function jIdx() { return { terms: 1, form: 2, review: 3, changes: 2, rejected: 2, approved: 4, active: 5 }[st()]; }
-    function jNow() { return { terms: L('اقرأ الشروط ووافق عليها', 'Read and accept the terms'), form: L('أكمل معلوماتك وأرسل الطلب', 'Complete your details and send'), changes: L('الإدارة طلبت تعديلاً بسيطاً', 'The team asked for a small change'), rejected: L('اقرأ السبب وعدّل الطلب', 'Read the reason and edit'), review: L('عادةً خلال ٢–٣ أيام عمل', 'Usually 2–3 working days'), approved: L('الكود جاهز — فعّله الآن', 'Your code is ready — activate it'), active: '' }[st()]; }
+    function jIdx() { return { terms: 1, form: 2, review: 3, changes: 2, rejected: 2, approved: 4, active: 5, suspended: 4 }[st()]; }
+    function jNow() { return { terms: L('اقرأ الشروط ووافق عليها', 'Read and accept the terms'), form: L('أكمل معلوماتك وأرسل الطلب', 'Complete your details and send'), changes: L('الإدارة طلبت تعديلاً بسيطاً', 'The team asked for a small change'), rejected: L('اقرأ السبب وعدّل الطلب', 'Read the reason and edit'), review: L('عادةً خلال ٢–٣ أيام عمل', 'Usually 2–3 working days'), approved: L('الكود جاهز — فعّله الآن', 'Your code is ready — activate it'), active: '', suspended: L('الحساب موقوف مؤقتاً من الإدارة', 'Temporarily suspended by the team') }[st()]; }
     function cta() {
       var s = st();
       if (s === 'terms') return '<a class="gbtn full lg" href="#join">' + ic('send', 's') + L('ابدأ طلب الانضمام', 'Start your join request') + '</a><p class="xs muted center">' + L('دقيقتان فقط', 'Takes two minutes') + '</p>';
       if (s === 'form') { var p = filled(); return '<div class="row between"><b class="small">' + L('اكتمال الطلب', 'Request complete') + '</b><span class="num small">' + n(p) + '%</span></div><span class="bar"><i class="' + H.w5(p) + '"></i></span><a class="gbtn full lg" href="#join">' + ic('edit', 's') + L('أكمل طلبك', 'Continue your request') + '</a>'; }
       if (s === 'changes' || s === 'rejected') return '<a class="gbtn full lg" href="#join">' + ic('warn', 's') + L('اقرأ الملاحظة وعدّل', 'Read the note and edit') + '</a>';
       if (s === 'approved') return '<a class="gbtn full lg" href="#join">' + ic('key', 's') + L('فعّل كود الاستوديو', 'Activate your studio code') + '</a>';
+      if (s === 'suspended') return '<a class="btn full lg" href="#join">' + ic('lock', 's') + L('اقرأ سبب الإيقاف', 'Read why') + '</a>';
       if (s === 'active') return licence(true) + '<a class="gbtn full" href="#studio">' + ic('grid', 's') + L('افتح الاستوديو', 'Open the studio') + '</a>';
       return '<a class="btn full lg" href="#join">' + ic('eye', 's') + L('تابع حالة الطلب', 'Track your request') + '</a>';
     }
@@ -277,11 +285,11 @@
     }
 
     /* ---------- studio (3.2) ---------- */
-    var SX = window.PH_STUDIO ? window.PH_STUDIO(H, { MODES: MODES, f: function () { return dj.f; }, channel: function () { return dj.f.channel; }, daysLeft: daysLeft, date: date, exp: function () { return dj.exp; }, saveF: save, handleOk: handleOk }) : null;
+    var SX = window.PH_STUDIO ? window.PH_STUDIO(H, { MODES: MODES, f: function () { return dj.f; }, channel: function () { return dj.f.channel; }, daysLeft: daysLeft, date: date, exp: expT, saveF: save, handleOk: handleOk }) : null;
     function sp(k) { return function () { return st() === 'active' && SX ? SX[k]() : studioPage(); }; }
     function studioPage() {
       if (st() === 'active' && SX) return SX.overview();
-      if (st() !== 'active') return '<div class="empty glass card lockpage" data-key="slock"><span class="ti">' + ic('lock', 'xl') + '</span><h3>' + L('الاستوديو مقفل', 'The studio is locked') + '</h3><p class="muted small">' + L('يُفتح بكود التفعيل السنوي بعد قبول طلب انضمامك.', 'It unlocks with your annual code once your join request is approved.') + '</p>' + statusPill() + '<a class="gbtn" href="#join">' + (st() === 'terms' || st() === 'form' ? L('ابدأ طلب الانضمام', 'Start your join request') : L('تابع طلبك', 'Track your request')) + '</a></div>';
+      if (st() !== 'active') return '<div class="empty glass card lockpage" data-key="slock"><span class="ti">' + ic('lock', 'xl') + '</span><h3>' + (st() === 'suspended' ? L('الاستوديو موقوف مؤقتاً', 'The studio is suspended') : L('الاستوديو مقفل', 'The studio is locked')) + '</h3><p class="muted small">' + (st() === 'suspended' ? esc((rec() || {}).note || '') : L('يُفتح بكود التفعيل السنوي بعد قبول طلب انضمامك.', 'It unlocks with your annual code once your join request is approved.')) + '</p>' + statusPill() + '<a class="gbtn" href="#join">' + (st() === 'terms' || st() === 'form' ? L('ابدأ طلب الانضمام', 'Start your join request') : L('تابع طلبك', 'Track your request')) + '</a></div>';
       return licence() + '<div class="alert k-sky"><span class="ic">' + ic('info') + '</span><div class="small">' + L('أدوات الاستوديو الكاملة تأتي في المرحلة ٣.٢ من البناء.', 'The full studio tools arrive in build stage 3.2.') + '</div></div>' + toolsGrid();
     }
 
@@ -310,9 +318,9 @@
       var r = rec(); codeIn = normCode(codeIn);
       if (!CODE_RX.test(codeIn)) { codeErr = L('اكتب الكود كاملاً (١٢ حرفاً ورقماً بعد PHD).', 'Enter the full code (12 letters and digits after PHD).'); H.haptic('err'); H.render('#dj-code'); return; }
       if (!r || codeIn !== r.code) { codeErr = L('الكود غير صحيح أو لا يخص حسابك.', 'This code is wrong or isn’t for your account.'); H.haptic('err'); H.render('#dj-code'); return; }
-      dj.at = Date.now(); dj.exp = dj.at + YEAR; codeErr = ''; IB.update(dj.rid, { status: 'active', activatedAt: dj.at }, 'active');
+      dj.at = Date.now(); dj.exp = dj.at + YEAR; codeErr = ''; IB.update(dj.rid, { status: 'active', activatedAt: dj.at, exp: dj.at + YEAR }, 'active');
       user.verified = true; H.lset('user', user); save(); H.haptic('ok');
-      H.say('k-green', 'key', L('تم تفعيل الاستوديو حتى ', 'Studio unlocked until ') + '<b>' + date(dj.exp) + '</b>');
+      H.say('k-green', 'key', L('تم تفعيل الاستوديو حتى ', 'Studio unlocked until ') + '<b>' + date(expT()) + '</b>');
       H.render(); window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function readFile(t) {

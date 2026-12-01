@@ -62,5 +62,13 @@ Shared preview stores in `js/inbox.js`: `ph.subs` (requests), `ph.scodes` (stude
 - **Analytics**: active subscribers, waiting on you, codes issued, estimated revenue (from activated codes × price — the platform handles no money), subscription funnel, requests in the last 7 days, per-course table.
 - Sample (non-studio) courses keep the earlier simulated flow.
 
+## 3.3 — Admin panel (owner account)
+
+- **Owner dashboard**: new join requests, active instructors, live courses, active subscriptions, open reports, licences ending within 30 days — each links to its page.
+- **Instructors & licences** (`#instructors`): every approved instructor with licence dates and days left, courses, subscribers, contact. Actions: renew one year (extends from the current end date), temporary suspension with a reason, restore. Suspension locks the studio and hides the instructor’s courses from the catalogue; current subscriptions continue. The instructor is notified of every action.
+- **Course moderation** (`#moderation`): live studio courses with subscribers and open-report count; preview as student; hide with a reason / show again. A hidden course shows “Hidden by the team” with the reason in the studio and can’t be republished until restored.
+- **Reports** (`#reports`): students report a course from its page (6 reasons + optional details; the instructor never sees who). The owner is notified, can open the course, hide it straight from the report, or resolve with a note.
+- Shared stores: `ph.reports`; admin actions are logged in `ph.ilog` (suspended, restored, renewed, chidden, cshown, report); the licence end date lives on the join record (`exp`).
+
 ## Next
-- 3.3 Admin panel.
+- Stage 4: backend (Workers + D1 + R2), real Google sign-in, server-side roles and codes, uploads, e-mail to the owner.

@@ -23,7 +23,7 @@
     function priceT(c) { return c.price === 'free' ? L('مجاني', 'Free') : digits(c.amount) ? n(+digits(c.amount)) + ' ' + L('د.ع', 'IQD') : L('مدفوع', 'Paid'); }
     function errP(k) { return err[k] ? '<p class="err" role="alert">' + ic('warn') + esc(err[k]) + '</p>' : ''; }
     function lab(id, t, opt) { return '<label class="lab" for="' + id + '">' + t + (opt ? ' <span class="optl">' + L('(اختياري)', '(optional)') + '</span>' : '') + '</label>'; }
-    function stPill(c) { return c.status === 'published' ? pill('k-green', 'globe', L('منشور', 'Published')) : pill('k-slate', 'edit', L('مسودة', 'Draft')); }
+    function stPill(c) { return c.blocked ? pill('k-rose', 'eyeoff', L('موقوف من الإدارة', 'Hidden by the team')) : c.status === 'published' ? pill('k-green', 'globe', L('منشور', 'Published')) : pill('k-slate', 'edit', L('مسودة', 'Draft')); }
     function lessonMeta(x) { var v = +x.d || 0; return { video: L(n(v) + ' د', v + ' min'), file: L(n(v) + ' ص', v + ' pages'), quiz: L(n(v) + ' سؤال', v + ' questions'), text: L(n(v) + ' د قراءة', v + ' min read') }[x.k]; }
     function checks(c) {
       var ch = X.channel();
@@ -41,7 +41,7 @@
 
     /* ---------- overview ---------- */
     function overview() {
-      var pub = ST.courses.filter(function (c) { return c.status === 'published'; }), all = ST.courses.slice().sort(function (a, b) { return b.updated - a.updated; });
+      var pub = ST.courses.filter(function (c) { return c.status === 'published' && !c.blocked; }), all = ST.courses.slice().sort(function (a, b) { return b.updated - a.updated; });
       var k = [['globe', 'k-green', pub.length, L('منشورة', 'Published')], ['edit', 'k-slate', ST.courses.length - pub.length, L('مسودات', 'Drafts')], ['play', 'k-indigo', ST.courses.reduce(function (a, c) { return a + lessons(c); }, 0), L('دروس', 'Lessons')], ['eye', 'k-gold', ST.courses.reduce(function (a, c) { return a + previews(c); }, 0), L('دروس مجانية', 'Free previews')]];
       var left = X.daysLeft();
       return subnav('studio') + '<section class="lic-strip glass fixed" data-key="licstrip"><span class="ic k-mint">' + ic('key') + '</span><span class="grow"><b class="small d-block">' + L('ترخيص الاستوديو فعّال', 'Studio licence active') + '</b><span class="xs muted">' + L('ينتهي ', 'Expires ') + X.date(X.exp()) + '</span></span><span class="pill plain ' + (left <= 30 ? 'k-rose' : 'k-green') + '"><span class="num">' + n(left) + '</span> ' + L('يوماً', 'days') + '</span><a class="btn sm" href="#join">' + L('التفاصيل', 'Details') + '</a></section>' +
@@ -56,7 +56,7 @@
       var d = discOf(c.disc);
       return '<article class="scard glass" data-key="sc-' + c.id + '"><a class="scover ' + c.cover + '" href="#scourse-' + c.id + '"><span class="pat" aria-hidden="true"></span><b>' + esc(c.title || L('كورس بدون عنوان', 'Untitled course')) + '</b>' + stPill(c) + '</a>' +
         '<div class="sbody"><div class="row wrap xs muted sc-meta"><span>' + ic(d ? d.icon : 'cap', 's') + (d ? tx(d.name) : '—') + '</span><span>' + ic('layers', 's') + n(c.units.length) + ' ' + L('وحدة', 'units') + ' · ' + n(lessons(c)) + ' ' + L('درس', 'lessons') + '</span><span>' + ic(c.price === 'free' ? 'gift' : 'card', 's') + priceT(c) + '</span></div>' +
-        '<div class="row sc-acts"><a class="btn sm" href="#scourse-' + c.id + '">' + ic('edit', 's') + L('تعديل', 'Edit') + '</a>' + (c.status === 'published' ? '<button type="button" class="btn sm" data-act="pv-go" data-v="student" data-h="course-' + c.id + '">' + ic('eye', 's') + L('معاينة كطالب', 'Preview as student') + '</button>' : '<span class="xs muted">' + (ready(c) ? L('جاهز للنشر', 'Ready to publish') : L('أكمل الخطوات للنشر', 'Finish the steps to publish')) + '</span>') + '</div></div></article>';
+        '<div class="row sc-acts"><a class="btn sm" href="#scourse-' + c.id + '">' + ic('edit', 's') + L('تعديل', 'Edit') + '</a>' + (c.status === 'published' && !c.blocked ? '<button type="button" class="btn sm" data-act="pv-go" data-v="student" data-h="course-' + c.id + '">' + ic('eye', 's') + L('معاينة كطالب', 'Preview as student') + '</button>' : '<span class="xs muted">' + (c.blocked ? L('افتحه لقراءة سبب الإيقاف', 'Open it to read why') : ready(c) ? L('جاهز للنشر', 'Ready to publish') : L('أكمل الخطوات للنشر', 'Finish the steps to publish')) + '</span>') + '</div></div></article>';
     }
 
     /* ---------- editor ---------- */
@@ -120,6 +120,7 @@
         '<div class="sendbar fixed"><button type="button" class="btn" data-act="st-tab" data-v="info">' + ic('back', 'dir s') + L('المعلومات', 'Details') + '</button><span class="grow"></span><button type="button" class="gbtn" data-act="st-tab" data-v="publish">' + L('التالي: النشر', 'Next: publish') + ic('arrow', 'dir s') + '</button></div>';
     }
     function publish(c) {
+      if (c.blocked) return '<div class="alert k-rose"><span class="ic">' + ic('eyeoff') + '</span><div class="small"><b>' + L('أوقفت الإدارة هذا الكورس', 'The team hid this course') + '</b><br>' + esc(c.blocked.note || '') + '</div></div><p class="small muted">' + L('عدّل ما ذُكر في الملاحظة، ثم راسل الإدارة على SupportPharmosia@gmail.com لإعادة إظهاره. المشتركون الحاليون يحتفظون بوصولهم.', 'Fix what the note says, then email SupportPharmosia@gmail.com to restore it. Current subscribers keep access.') + '</p>';
       var ck = checks(c), ok = ready(c), pub = c.status === 'published';
       return '<div><h2>' + (pub ? L('الكورس منشور', 'The course is live') : L('جاهزية النشر', 'Ready to publish?')) + '</h2><p class="muted small">' + (pub ? L('يراه الطلاب الآن في صفحتك وفي الاستكشاف. أي تعديل يظهر لهم فوراً.', 'Students see it now on your page and in Explore. Edits show up immediately.') : L('أكمل العناصر المطلوبة، ثم انشر ليظهر الكورس للطلاب فوراً.', 'Complete the required items, then publish — students see it right away.')) + '</p></div>' +
         '<ul class="cklist">' + ck.map(function (x) { return '<li class="' + (x[0] ? 'ok' : x[3] ? 'need' : 'opt') + '"><span class="ic">' + ic(x[0] ? 'checkc' : x[3] ? 'warn' : 'info', 's') + '</span><span class="grow">' + x[1] + (x[3] || x[0] ? '' : ' <span class="optl">' + L('(مستحسن)', '(recommended)') + '</span>') + '</span>' + (x[0] ? '' : x[2] === 'channel' ? '<a class="linkbtn xs" href="#channel">' + L('أضفها', 'Add it') + '</a>' : '<button type="button" class="linkbtn xs" data-act="st-tab" data-v="' + x[2] + '">' + L('أكمل', 'Fix') + '</button>') + '</li>'; }).join('') + '</ul>' +

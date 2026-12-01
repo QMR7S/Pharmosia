@@ -39,6 +39,11 @@
       all.push(o); set('scodes', all); return o;
     },
     updCode: function (code, patch) { var a = this.codes(), r = a.find(function (x) { return x.code === code; }); if (!r) return null; Object.keys(patch).forEach(function (x) { r[x] = patch[x]; }); set('scodes', a); return r; },
+    /* ---- 3.3: reports from students ---- { id, cid, at, by:{name,contact}, reason, note, status: open|resolved, reply } */
+    reports: function () { return get('reports', []); },
+    addReport: function (o) { var a = this.reports(); a.push(o); set('reports', a); this.event(o.id, 'report'); return o; },
+    updReport: function (id, patch) { var a = this.reports(), r = a.find(function (x) { return x.id === id; }); if (!r) return null; Object.keys(patch).forEach(function (x) { r[x] = patch[x]; }); set('reports', a); return r; },
+    licenceEnd: function (r) { return r ? (r.exp || (r.activatedAt ? r.activatedAt + 365 * 864e5 : 0)) : 0; },
     studio: function () { var v = get('studio', null); return v && v.courses ? v : { courses: [] }; },
     saveStudio: function (v) { set('studio', v); },
     /* Put the active instructor's published studio courses into the catalogue every role sees. */
@@ -46,7 +51,7 @@
       var dj = get('dj', null), st = this.studio(), self = this;
       if (!dj || !dj.rid) return;
       var rec = this.find(dj.rid); if (!rec || rec.status !== 'active') return;
-      var f = dj.f, pr = st.profile || {}, pub = st.courses.filter(function (c) { return c.status === 'published'; });
+      var f = dj.f, pr = st.profile || {}, pub = st.courses.filter(function (c) { return c.status === 'published' && !c.blocked; });
       var ini = String(f.display || '').replace(/^(د\.|م\.|أ\.|Dr\.?)\s*/i, '').split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('');
       var dur = function (x) { var v = +x.d || 0; return x.k === 'video' ? v + ':00' : x.k === 'file' ? 'PDF · ' + v + ' ص' : x.k === 'quiz' ? v + ' سؤال' : v + ' دقائق قراءة'; };
       var doc = { id: 'dS', studio: true, name: [f.display, f.display], initials: ini || 'أ', g: '', title: [f.about ? f.about.slice(0, 60) : 'أستاذ في فارموسيا', 'Pharmosia instructor'], deg: ['أستاذ موثّق من فريق فارموسيا', 'Verified by the Pharmosia team'], disc: f.disc, uni: f.uni === 'other' ? 'uob' : f.uni, years: 0,

@@ -115,3 +115,9 @@ svg.up{transform:rotate(180deg)}
   .snav a{flex-direction:column;gap:2px;padding:6px 2px;min-height:52px;border-radius:16px;font-size:11px;justify-content:center}
   .snav a .cnt{position:absolute;top:2px;inset-inline-end:6px}
 }
+.rp-chips .chip{white-space:normal;text-align:start;min-height:36px;font-size:13px;line-height:1.5;padding-block:6px}
+.cmsw{width:44px!important;height:44px!important;border-radius:14px!important;flex:none}
+.rp-note{margin:0;padding:10px 12px;border-radius:14px;background:var(--field);line-height:1.8}
+.rpcard{gap:10px}
+.rpcard .row{gap:8px;align-items:center}
+.rpcard .ic{width:30px;height:30px;border-radius:10px}

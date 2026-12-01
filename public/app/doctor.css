@@ -176,3 +176,4 @@
 .ostats .stat .ic{grid-row:1/3}
 .ostats .stat .xs{grid-column:2}
 @media (max-width:640px){.fact{padding:8px}.fact .ic{display:none}}
+.ostats{grid-template-columns:repeat(3,minmax(0,1fr))}@media (max-width:640px){.ostats{grid-template-columns:repeat(2,minmax(0,1fr))}}
