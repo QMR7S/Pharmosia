@@ -83,7 +83,7 @@
     var DMAP = { pharmacy: 'pharm', medicine: 'med', dentistry: 'dent', nursing: 'nurs', engineering: 'eng', computing: 'cs', law: 'law', business: 'biz', science: 'sci' };
     var COVERS = ['cv-mint', 'cv-indigo', 'cv-sky', 'cv-gold', 'cv-rose', 'cv-green', 'cv-slate'];
     var KINDS = [['video', 'video', ['فيديو', 'Video']], ['file', 'file', ['ملف', 'File']], ['quiz', 'quiz', ['اختبار', 'Quiz']], ['text', 'text', ['ملاحظة مكتوبة', 'Written note']]];
-    var f = { academy: '', title: '', desc: '', price: '', disc: null, aId: null, sec: '', les: '', lk: 'video', lp: false, lsec: null, rights: false, code: { course: null, rid: '', days: 365, life: false, reason: '' } }, busy = false, err = '', open = { newc: false }, codes = { tab: '', list: null, counts: null };
+    var f = { academy: '', title: '', desc: '', price: '', disc: null, aId: null, sec: '', les: '', lk: 'video', lp: false, lsec: null, rights: false, code: { course: null, rid: '', mode: 'year', cdays: '', reason: '' } }, busy = false, err = '', open = { newc: false }, codes = { tab: '', list: null, counts: null };
     function hash(s) { var h = 0; s = String(s || ''); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
     function ov() { return LS.overview || { academies: [], courses: [], disciplines: [] }; }
     function discName(id) { var d = ov().disciplines.find(function (x) { return x.id === id; }); return d ? (S.lang === 'en' ? d.name_en : d.name_ar) : id; }
@@ -151,6 +151,25 @@
         '<button type="button" class="' + (rv.metadata_submission_ready && f.rights ? 'gbtn' : 'btn') + ' full lg" data-act="ls-submit"' + (rv.metadata_submission_ready && f.rights ? '' : ' aria-disabled="true"') + '>' + ic('send', 's') + L('أرسل للإدارة', 'Send to the team') + '</button></section>' : '';
       return head + banner + '<div class="cols wide-side fixed"><div class="stack">' + details + '<section class="card glass lg stack" data-key="lsc"><h2>' + L('الوحدات والدروس', 'Units & lessons') + '</h2>' + (secs || '<p class="small muted">' + L('ابدأ بإضافة وحدة.', 'Start by adding a unit.') + '</p>') + addS + addL + (ed ? '' : '') + '</section></div><aside class="stack sticky">' + submit + '</aside></div>';
     }
+    /* student-code duration: a specific number of days, annual, or unlimited (server policy permitting) */
+    function durField(lim) {
+      var md = f.code.mode || 'year', max = lim.max_duration_days || 3650, lifeOk = !!lim.course_lifetime;
+      var opts = [['custom', 'clock', L('مدة محددة', 'Set duration')], ['year', 'cal', L('سنوي', 'Annual')], ['life', 'unlock', L('بلا حدود', 'Unlimited')]];
+      return '<div class="field" data-key="lcdur"><span class="lab">' + L('مدة اشتراك الطالب بعد التفعيل', 'Student access after activation') + '</span><div class="seg3 fixed" role="radiogroup">' + opts.map(function (o) {
+        var off = o[0] === 'life' && !lifeOk;
+        return '<button type="button" class="chip' + (off ? ' off' : '') + '" role="radio" data-act="ls-cmode" data-v="' + o[0] + '" aria-checked="' + (md === o[0]) + '"' + (off ? ' aria-disabled="true"' : '') + '>' + ic(o[1], 's') + o[2] + '</button>';
+      }).join('') + '</div>' +
+        (md === 'custom' ? '<div class="fld dur-in">' + ic('clock') + '<input id="ls-cdays" data-lc="cdays" class="ltr num" dir="ltr" inputmode="numeric" value="' + esc(f.code.cdays) + '" maxlength="4" placeholder="30"><span class="xs muted" dir="' + (S.lang === 'en' ? 'ltr' : 'rtl') + '">' + L('يوماً، من ١ إلى ', 'days, 1 to ') + n(max) + '</span></div>' : '') +
+        '<p class="xs muted">' + (md === 'year' ? L('٣٦٥ يوماً تبدأ من لحظة تفعيل الطالب للكود.', '365 days starting when the student redeems the code.') : md === 'life' ? L('وصول دائم للكورس ما دام منشوراً.', 'Permanent access while the course stays published.') : L('اكتب عدد الأيام: شهر = ٣٠، فصل = ١٢٠.', 'Enter days: a month = 30, a term = 120.')) + '</p>' +
+        (!lifeOk ? '<p class="xs muted">' + ic('lock', 's') + L('خيار «بلا حدود» يتطلب تفعيله من المالك في سياسة الأكواد.', '“Unlimited” must be enabled by the owner in the code policy.') + '</p>' : '') + '</div>';
+    }
+    function durDays(lim) {
+      var md = f.code.mode || 'year';
+      if (md === 'life') return lim.course_lifetime ? null : false;
+      if (md === 'year') return 365;
+      var d = +digits(f.code.cdays), max = lim.max_duration_days || 3650;
+      return d >= 1 && d <= max ? d : false;
+    }
     function codesPage() {
       var cs = (ov().courses || []).filter(function (c) { return c.status === 'published'; }), st = LS.codes || {}, lim = st.limits || {};
       if (!codes.list) { codes.list = 'loading'; LS.listCodes(codes.tab).then(function (r) { codes.list = r.ok ? r.data.items : []; codes.counts = r.ok ? r.data.counts : null; codes.err = r.ok ? '' : LS.error(r, S.lang); H.render(); }); }
@@ -158,7 +177,7 @@
       var form = cs.length ? '<section class="card glass lg stack" data-key="lcf"><h2>' + ic('key') + L('إصدار كود لطالب', 'Issue a code to a student') + '</h2><p class="small muted">' + L('الكود يعمل لحساب الطالب المحدد فقط. اطلب من الطالب «معرّف حسابه» من صفحة الكورس.', 'The code works only for that student’s account. Ask the student for the account ID shown on the course page.') + '</p>' +
         dd({ id: 'ls-cc', icon: 'layers', label: L('الكورس', 'Course'), value: esc((cs.find(function (c) { return c.id === f.code.course; }) || {}).title || ''), panel: function () { return '<div class="dd-list">' + cs.map(function (c) { return '<button type="button" class="opt" data-act="pick" data-dd="ls-cc" data-v="' + c.id + '" aria-selected="' + (f.code.course === c.id) + '"><span class="grow"><b>' + esc(c.title) + '</b></span></button>'; }).join('') + '</div>'; } }) +
         '<div class="field"><label class="lab" for="ls-rid">' + L('معرّف حساب الطالب', 'Student account ID') + '</label><div class="fld">' + ic('user') + '<input id="ls-rid" data-lc="rid" class="ltr" dir="ltr" value="' + esc(f.code.rid) + '" maxlength="128" spellcheck="false" autocapitalize="off" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></div></div>' +
-        '<div class="field"><span class="lab">' + L('مدة الوصول بعد التفعيل', 'Access after activation') + '</span><div class="chips fixed">' + [90, 180, 365].map(function (d) { return '<button type="button" class="chip" data-act="ls-cdays" data-v="' + d + '" aria-pressed="' + (!f.code.life && f.code.days === d) + '">' + n(d) + ' ' + L('يوماً', 'days') + '</button>'; }).join('') + (lim.course_lifetime ? '<button type="button" class="chip" data-act="ls-cdays" data-v="life" aria-pressed="' + f.code.life + '">' + L('بلا انتهاء', 'No expiry') + '</button>' : '') + '</div></div>' +
+        durField(lim) +
         '<div class="field"><label class="lab" for="ls-why">' + L('ملاحظة للسجل', 'Note for the record') + '</label><div class="fld">' + ic('text') + '<input id="ls-why" data-lc="reason" value="' + esc(f.code.reason) + '" maxlength="500" placeholder="' + L('مثال: دفع عبر زين كاش — وصل ١٢٣', 'e.g. Paid via Zain Cash — receipt 123') + '"></div></div>' + errP() +
         '<button type="button" class="gbtn" data-act="ls-issue"' + (busy ? ' disabled' : '') + '>' + ic('key', 's') + L('أصدر الكود', 'Issue the code') + '</button>' +
         (LS.issued ? '<div class="ticket stack reveal" data-key="liss"><span class="xs muted">' + L('انسخه الآن — لن يظهر مرة أخرى', 'Copy it now — it won’t be shown again') + '</span><div class="code sm brk">' + esc(LS.issued.code) + '</div><div class="cut"></div><div class="row wrap"><button type="button" class="btn sm" data-act="cd-copy2" data-v="' + esc(LS.issued.code) + '">' + ic('copy', 's') + L('نسخ', 'Copy') + '</button><span class="xs muted">' + L('صالح للتفعيل حتى ', 'Redeem before ') + date(LS.issued.expires_at * 1000) + '</span></div></div>' : '') +
@@ -184,11 +203,13 @@
         case 'ls-lk': f.lk = v; H.render(); return true;
         case 'ls-les': if (!f.les.trim() || !f.lsec) { H.haptic('err'); return true; } run(LS.addLesson(f.cid, { section_id: f.lsec, title: f.les.trim(), kind: f.lk, preview: !!f.lp }), function () { f.les = ''; f.lp = false; }, '#ls-les'); return true;
         case 'ls-submit': if (!f.rights) { err = L('أكّد حقوق المحتوى أولاً.', 'Confirm the content rights first.'); H.haptic('err'); H.render(); return true; } run(LS.submitCourse(f.cid), function () { H.say('k-green', 'send', L('أُرسل الكورس لمراجعة الإدارة.', 'Sent to the team for review.')); }); return true;
-        case 'ls-cdays': if (v === 'life') f.code.life = true; else { f.code.life = false; f.code.days = +v; } H.render(); return true;
+        case 'ls-cmode': if (v === 'life' && !((LS.codes || {}).limits || {}).course_lifetime) { H.haptic('err'); H.say('k-gold', 'lock', L('«بلا حدود» غير مفعّل في سياسة الأكواد حالياً.', '“Unlimited” isn’t enabled in the code policy yet.')); return true; } f.code.mode = v; H.haptic(); H.render(v === 'custom' ? '#ls-cdays' : null); return true;
         case 'ls-issue':
           if (!/^[A-Za-z0-9_-]{1,128}$/.test(f.code.rid.trim())) { err = L('الصق معرّف حساب الطالب كما هو.', 'Paste the student’s account ID exactly.'); H.haptic('err'); H.render(); return true; }
           if (f.code.reason.trim().length < 3) { err = L('اكتب ملاحظة قصيرة للسجل (٣ أحرف على الأقل).', 'Add a short note for the record (3+ characters).'); H.haptic('err'); H.render(); return true; }
-          run(LS.issueCode({ recipient_id: f.code.rid.trim(), course_id: f.code.course, duration_days: f.code.life ? null : f.code.days, reason: f.code.reason.trim() }), function (r) { LS.issued = r.data; f.code.rid = ''; f.code.reason = ''; codes.list = null; }); return true;
+          var dur = durDays((LS.codes || {}).limits || {});
+          if (dur === false) { err = f.code.mode === 'custom' ? L('اكتب مدة صحيحة بالأيام.', 'Enter a valid number of days.') : L('هذا الخيار غير متاح حالياً.', 'This option isn’t available right now.'); H.haptic('err'); H.render(); return true; }
+          run(LS.issueCode({ recipient_id: f.code.rid.trim(), course_id: f.code.course, duration_days: dur, reason: f.code.reason.trim() }), function (r) { LS.issued = r.data; f.code.rid = ''; f.code.reason = ''; codes.list = null; }); return true;
         case 'cd-copy2': try { navigator.clipboard.writeText(v); } catch (e) { /* */ } H.haptic('ok'); H.say('k-green', 'copy', L('نُسخ الكود.', 'Code copied.')); return true;
         case 'ls-ctab': codes.tab = v; codes.list = null; H.render(); return true;
         case 'ls-ccancel': run(LS.cancelCode(v, L('ألغاه الأستاذ من الاستوديو', 'Cancelled by the instructor in the studio')), function () { codes.list = null; H.say('k-slate', 'xc', L('أُلغي الكود.', 'Code cancelled.')); }); return true;
@@ -201,7 +222,7 @@
     }
     function input(t) {
       if (t.dataset.ls) { var k = t.dataset.ls; if (k === 'price') { var d = digits(t.value).slice(0, 9); if (d !== t.value) t.value = d; } f[k] = t.value; return true; }
-      if (t.dataset.lc) { f.code[t.dataset.lc] = t.value; return true; }
+      if (t.dataset.lc) { if (t.dataset.lc === 'cdays') { var dd = digits(t.value).slice(0, 4); if (dd !== t.value) t.value = dd; f.code.cdays = dd; return true; } f.code[t.dataset.lc] = t.value; return true; }
       return false;
     }
     function change(t) {

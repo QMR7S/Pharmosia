@@ -77,12 +77,38 @@ instructor view). Any signed-in account can open the instructor view to apply; t
   draft, add units and lessons (kind, free preview), confirm content rights and submit for review
   (`/api/studio/academy|course|course/update|section|lesson|course/submit`). Status banners for review /
   published / rejected. The server has no reorder/delete/upload yet — the screen says so.
-- **Student codes**: for published courses only — paste the student's account ID, choose 90/180/365 days (or no
-  expiry if the owner's policy allows), add a note, `POST /api/codes/issue`; the code is shown once to copy.
+- **Student codes**: for published courses only — paste the student's account ID, choose **a set duration**
+  (1–`max_duration_days` days), **annual** (365) or **unlimited** (`duration_days: null`, only when the owner's
+  policy enables `course_lifetime`; otherwise the option is shown locked with a note), add a note, `POST /api/codes/issue`; the code is shown once to copy.
   List with filters and cancel unused codes (`/api/codes/list|cancel`). Limits shown from the policy.
 - Preview-only studio tools (subscription requests, contact channel, analytics) are hidden in live mode.
 - Tests: `t15` against a mocked API — application, change request and revision, wrong/valid licence code,
   academy → course → details → unit → lesson → rights → review, code issue and cancel — desktop and phone.
+
+## 4.4 — Owner Control on the real server
+`js/live-owner.js` (`PH_LOWNER`) replaces the preview owner screens when the session is live and the account
+holds `owner`/`admin`. Nothing is approved without the server's checks.
+- **MFA gate**: `GET /api/admin-mfa/status`, then `GET /api/control/access`. Without a valid step-up every admin
+  page shows the 6-digit TOTP form → `POST /api/admin-mfa/stepup {code}` (10-minute admin session, shown as a
+  chip with a refresh). Any `mfa_required` answer returns to the gate. If the owner has no TOTP yet the screen
+  links to the existing `/control/mfa.html` setup (bootstrap/recovery stay there).
+- **Dashboard**: `/api/control/overview` counts (pending requests, approved instructors, courses in review,
+  published, users, active enrolments). Payments stay off.
+- **Join requests**: `/api/control/applications` in tabs (new · changes · approved · declined). Decisions go to
+  `POST /api/control/decision` with `expected_revision` and the applicant message: approve, request_info,
+  reject, allow_reapply. The owner's own application is shown locked (no self-approval; the server also denies it).
+- **Instructor activation code = annual**: after approval the screen issues
+  `POST /api/control/codes/issue {recipient_id, duration_days: 365, reason}` — bound to the instructor's account,
+  shown once to copy. The same button renews a licence (another annual code). Licence state from
+  `/api/control/codes/licenses`.
+- **Instructors**: suspend / reactivate with a reason (decision `target_type: instructor`).
+- **Course review**: `/api/control/courses` + `/api/control/course-review?id=` (outline, price, rights
+  declaration). Return or reject with `expected_submission_id`; archive published courses. Publishing is not
+  routed on the server yet (`publication_allowed: false`) — the screen says so.
+- **Decision log**: `/api/control/audit`.
+- Tests: `t16` (mocked API, desktop + phone): gate, wrong/right TOTP, approve → annual code (365), own request
+  locked, suspend, course return with the review reference, audit, session expiry → gate, and student-code
+  durations `[45, 365, null]` with unlimited locked while the policy is off. Repo suite: 73 pass.
 
 ## Deploying (done by the owner — this session cannot deploy)
 1. Review first: `npx wrangler deploy -c wrangler.auth-preview.jsonc --dry-run` from the `Cloud-Farmosia` branch.

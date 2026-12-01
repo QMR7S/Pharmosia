@@ -66,7 +66,8 @@
           lset('user', u);
           if (!window.PH_LIVE || !window.DB) { boot(); return; }
           var studioLoad = u.role === 'doctor' && window.PH_LSTUDIO ? window.PH_LSTUDIO.load(u.roles).catch(function (e) { if (e && e.message === 'unauthenticated') throw e; window.PH_LSTUDIO.ready = false; }) : Promise.resolve();
-          return Promise.all([window.PH_LIVE.load(window.DB), studioLoad]).then(function () { boot(); }, function (e) { if (e && e.message === 'unauthenticated') { location.replace('auth.html'); return; } window.PH_LIVE.error = 'load_failed'; window.DB.courses = []; window.DB.doctors = []; window.DB.reviews = []; window.DB.live = []; window.DB.notifications = []; boot(); });
+          var ownerLoad = u.role === 'owner' && window.PH_LOWNER ? window.PH_LOWNER.load().catch(function (e) { if (e && e.message === 'unauthenticated') throw e; }) : Promise.resolve();
+          return Promise.all([window.PH_LIVE.load(window.DB), studioLoad, ownerLoad]).then(function () { boot(); }, function (e) { if (e && e.message === 'unauthenticated') { location.replace('auth.html'); return; } window.PH_LIVE.error = 'load_failed'; window.DB.courses = []; window.DB.doctors = []; window.DB.reviews = []; window.DB.live = []; window.DB.notifications = []; boot(); });
         });
       }).catch(function () { API.offline(boot); });
     },

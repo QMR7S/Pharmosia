@@ -177,3 +177,18 @@
 .ostats .stat .xs{grid-column:2}
 @media (max-width:640px){.fact{padding:8px}.fact .ic{display:none}}
 .ostats{grid-template-columns:repeat(3,minmax(0,1fr))}@media (max-width:640px){.ostats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 4.4 — owner Control on the real server */
+.lo-gate{align-items:center;text-align:center;max-width:460px;margin-inline:auto}
+.lo-gic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center}
+.lo-gate .otp{width:100%;max-width:260px}
+.lo-gate .otp input{text-align:center;font-size:22px;letter-spacing:.5em;font-weight:700}
+.lo-sess{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:2px 4px}
+.lo-sess .link{margin-inline-start:auto;display:inline-flex;align-items:center;gap:4px}
+.ostats.three{grid-template-columns:repeat(3,1fr)}
+.lo-lic{align-items:center;gap:8px}
+.lo-aud{align-items:center;gap:12px}
+.lo-outline{gap:10px;padding:10px 12px;border-radius:14px;background:rgba(142,163,183,.08)}
+.lo-outline .xs{display:flex;align-items:center;gap:6px}
+.lo-pay{display:flex;align-items:center;gap:6px}
+.pre{white-space:pre-wrap}

@@ -5,6 +5,7 @@
 (function () {
   'use strict';
   window.PH_OWNER = function (H) {
+    if (H.user.live && window.PH_LOWNER && window.PH_LOWNER.ready) return window.PH_LOWNER.ext(H);   // Stage 4.4: real Control
     var S = H.S, user = H.user, DB = H.DB, REF = H.REF, L = H.L, tx = H.tx, esc = H.esc, ic = H.ic, n = H.n, pill = H.pill, IB = window.PH_INBOX;
     var MODES = { rec: [['مسجّل', 'Recorded'], 'video'], live: [['مباشر', 'Live'], 'live'], mix: [['مسجّل ومباشر', 'Recorded + live'], 'layers'], rev: [['مراجعة امتحانات', 'Exam review'], 'quiz'] };
     var CHANGES = [['أرسل رابط عيّنة أوضح أو أطول (٣–١٠ دقائق).', 'Send a clearer or longer sample (3–10 minutes).'], ['أكمل النبذة بخبرتك وجهة عملك.', 'Add your experience and workplace to the bio.'], ['وضّح المادة والمرحلة التي ستشرحها.', 'Clarify the subject and year you’ll teach.']];
