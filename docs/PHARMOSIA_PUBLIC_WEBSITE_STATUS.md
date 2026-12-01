@@ -1,5 +1,19 @@
 # Pharmosia public website status
 
+## Current read-only state — 1 December 2026
+
+| Surface | Confirmed state |
+| --- | --- |
+| Preview Worker | `pharmosia-auth-preview`, version **48**, deployment `a089df73-8c49-4949-a463-a8429382fc61`, serving 100% of preview traffic. The deployed source is the owner-approved V3.1.1 commit `faa56a25a331aa3e6696e569133bb9fe5422d2dd`. Manifest identity remains `/app/`, start `/app/`, scope `/`. |
+| Production Worker | `pharmosia`, version **5**, deployment `8a440333-d573-4262-9138-52bda61d371e`. Production remains separate and unchanged. Preserve its legacy manifest identity at `/`. |
+| PR candidate | [PR #3](https://github.com/QMR7S/Pharmosia/pull/3), branch `work/pharmosia-prism-v2`, Open / Draft / Not merged. The newer candidate and its CI evidence are in GitHub; they have not been deployed to either Worker. See `PHARMOSIA_PRISM_V331_RECOVERY_CHECKPOINT.md` for the latest branch HEAD. |
+| Live preview check | Read-only homepage fetch returned HTTP 200 and retained `noindex, nofollow`. The current preview was inspected; no Worker was changed. |
+| Release separation | No merge, preview deployment, production deployment, D1/R2 change, auth change or Mini App change was performed during this continuation. |
+
+The current candidate has passed its 1,584-case Chromium/Firefox/WebKit matrix, 71 Node tests, the public browser/axe suite and the new Lighthouse CI audit. The performance scores and exact evidence links are recorded in `PHARMOSIA_TEST_EVIDENCE.md`.
+
+**Important:** preview version 48 is the already-published V3.1.1 build from `faa56a25`; it is not the newer GitHub candidate. A later preview deployment requires explicit owner approval. Production release and PR merge remain separate approvals.
+
 | Surface | Confirmed baseline |
 | --- | --- |
 | Production Worker | `pharmosia` on `pharmosia.mahmoudqmr7s.workers.dev`, version `09327df4-c036-4370-921e-7ee0c2830f0d`. Legacy static manifest starts at `/` with implicit identity. |
