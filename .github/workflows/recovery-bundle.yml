@@ -33,7 +33,8 @@ jobs:
         run: |
           set -euo pipefail
           git fetch origin "refs/heads/$HEAD_BRANCH:refs/remotes/origin/$HEAD_BRANCH"
-          git update-ref refs/heads/pharmosia-prism-recovery-checkpoint "refs/remotes/origin/$HEAD_BRANCH"
+          git cat-file -e "$HEAD_SHA^{commit}"
+          git update-ref refs/heads/pharmosia-prism-recovery-checkpoint "$HEAD_SHA"
           bundle="$RUNNER_TEMP/Pharmosia-Prism-${HEAD_SHA:0:12}.bundle"
           git bundle create "$bundle" refs/heads/pharmosia-prism-recovery-checkpoint
           git bundle verify "$bundle"
