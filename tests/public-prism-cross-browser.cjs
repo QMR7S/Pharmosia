@@ -205,6 +205,7 @@ async function runMotionChecks(browser) {
   try {
     await page.goto(origin + '/install/', { waitUntil: 'domcontentloaded' });
     const trigger = page.locator('#install-device-trigger');
+    await trigger.scrollIntoViewIfNeeded();
     const before = await trigger.boundingBox();
     await page.mouse.move(before.x + 2, before.y + 2);
     await page.waitForFunction(() => {
