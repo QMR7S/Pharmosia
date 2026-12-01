@@ -6,17 +6,17 @@
 'use strict';
 window.REF = (function () {
   var disciplines = [
-    { id: 'med', name: ['الطب', 'Medicine'], icon: 'stethoscope', k: 'k-mint', group: 'health' },
-    { id: 'pharm', name: ['الصيدلة', 'Pharmacy'], icon: 'pill', k: 'k-indigo', group: 'health' },
-    { id: 'dent', name: ['طب الأسنان', 'Dentistry'], icon: 'tooth', k: 'k-sky', group: 'health' },
-    { id: 'nurs', name: ['التمريض', 'Nursing'], icon: 'heart', k: 'k-rose', group: 'health' },
-    { id: 'lab', name: ['التحليلات المرضية', 'Medical laboratory'], icon: 'flask', k: 'k-gold', group: 'health' },
-    { id: 'eng', name: ['الهندسة', 'Engineering'], icon: 'gear2', k: 'k-slate', group: 'eng' },
-    { id: 'cs', name: ['علوم الحاسوب', 'Computer science'], icon: 'cpu', k: 'k-violet', group: 'eng' },
-    { id: 'law', name: ['القانون', 'Law'], icon: 'scale', k: 'k-gold', group: 'hum' },
-    { id: 'biz', name: ['الإدارة والاقتصاد', 'Business & economics'], icon: 'briefcase', k: 'k-green', group: 'hum' },
-    { id: 'sci', name: ['العلوم', 'Sciences'], icon: 'flask', k: 'k-sky', group: 'sci' },
-    { id: 'other', name: ['تخصص آخر', 'Other field'], icon: 'cap', k: 'k-slate', group: 'any' }
+    { id: 'med', years: 6, name: ['الطب', 'Medicine'], icon: 'stethoscope', k: 'k-mint', group: 'health' },
+    { id: 'pharm', years: 5, name: ['الصيدلة', 'Pharmacy'], icon: 'pill', k: 'k-indigo', group: 'health' },
+    { id: 'dent', years: 5, name: ['طب الأسنان', 'Dentistry'], icon: 'tooth', k: 'k-sky', group: 'health' },
+    { id: 'nurs', years: 4, name: ['التمريض', 'Nursing'], icon: 'heart', k: 'k-rose', group: 'health' },
+    { id: 'lab', years: 4, name: ['التحليلات المرضية', 'Medical laboratory'], icon: 'flask', k: 'k-gold', group: 'health' },
+    { id: 'eng', years: 4, name: ['الهندسة', 'Engineering'], icon: 'gear2', k: 'k-slate', group: 'eng' },
+    { id: 'cs', years: 4, name: ['علوم الحاسوب', 'Computer science'], icon: 'cpu', k: 'k-violet', group: 'eng' },
+    { id: 'law', years: 4, name: ['القانون', 'Law'], icon: 'scale', k: 'k-gold', group: 'hum' },
+    { id: 'biz', years: 4, name: ['الإدارة والاقتصاد', 'Business & economics'], icon: 'briefcase', k: 'k-green', group: 'hum' },
+    { id: 'sci', years: 4, name: ['العلوم', 'Sciences'], icon: 'flask', k: 'k-sky', group: 'sci' },
+    { id: 'other', years: 6, name: ['تخصص آخر', 'Other field'], icon: 'cap', k: 'k-slate', group: 'any' }
   ];
 
   /* Seed list of Iraqi universities. Coverage tags are broad groups and are
@@ -65,7 +65,19 @@ window.REF = (function () {
   var groupOf = { med: 'health', pharm: 'health', dent: 'health', nurs: 'health', lab: 'health', eng: 'eng', cs: 'eng', law: 'hum', biz: 'hum', sci: 'sci', other: 'any' };
   var stages = [['المرحلة الأولى', '1st year'], ['المرحلة الثانية', '2nd year'], ['المرحلة الثالثة', '3rd year'], ['المرحلة الرابعة', '4th year'], ['المرحلة الخامسة', '5th year'], ['المرحلة السادسة', '6th year'], ['خريج', 'Graduate']];
 
+  /* Study years follow the field: Medicine 6, Pharmacy & Dentistry 5, most others 4.
+     Index 6 always means "Graduate" so stored values stay compatible everywhere. */
+  var GRAD = 6;
+  function stagesFor(id) {
+    var d = disciplines.find(function (x) { return x.id === id; });
+    var n = d ? d.years : 6, out = [];
+    for (var i = 0; i < n; i++) out.push(i);
+    out.push(GRAD);
+    return out;
+  }
+  var groupNames = { health: ['التخصصات الصحية', 'Health sciences'], eng: ['الهندسة والتقنية', 'Engineering & tech'], hum: ['الإنسانية والإدارية', 'Humanities & business'], sci: ['العلوم الصرفة', 'Pure sciences'], any: ['أخرى', 'Other'] };
+
   var govs = [['بغداد', 'Baghdad'], ['البصرة', 'Basrah'], ['نينوى', 'Nineveh'], ['أربيل', 'Erbil'], ['السليمانية', 'Sulaymaniyah'], ['دهوك', 'Duhok'], ['كركوك', 'Kirkuk'], ['الأنبار', 'Anbar'], ['صلاح الدين', 'Salah al-Din'], ['ديالى', 'Diyala'], ['بابل', 'Babylon'], ['كربلاء', 'Karbala'], ['النجف', 'Najaf'], ['القادسية', 'Al-Qadisiyah'], ['واسط', 'Wasit'], ['ميسان', 'Maysan'], ['ذي قار', 'Dhi Qar'], ['المثنى', 'Muthanna'], ['حلبجة', 'Halabja']];
   var cityGov = { 'الديوانية': 'القادسية' };   // university city → governorate where the names differ
-  return { disciplines: disciplines, universities: universities, groupOf: groupOf, stages: stages, govs: govs, govOf: function (u) { return cityGov[u.city[0]] || u.city[0]; } };
+  return { disciplines: disciplines, universities: universities, groupOf: groupOf, stages: stages, GRAD: GRAD, stagesFor: stagesFor, groupNames: groupNames, govs: govs, govOf: function (u) { return cityGov[u.city[0]] || u.city[0]; } };
 })();

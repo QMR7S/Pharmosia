@@ -135,17 +135,42 @@
       return '<button type="button" class="opt" role="option" data-act="pick" data-dd="' + id + '" data-v="' + i + '" aria-selected="' + (cur === String(i)) + '"><span class="grow"><b>' + tx(t) + '</b></span>' + (cur === String(i) ? ic('check') : '') + '</button>';
     }).join('') + '</div>';
   }
-  function notice() {
-    if (!S.notice) return '';
-    var n = S.notice;
-    return '<div class="alert ' + n.k + ' notice" role="status"><span class="ic">' + ic(n.icon) + '</span><div class="grow small">' + n.html + '</div><button type="button" class="ibtn xs" data-act="unnotice" aria-label="' + L('إخفاء', 'Dismiss') + '">' + ic('x', 's') + '</button></div>';
+  /* ---------- modern toasts: glowing edge bar, kind tag, timer line; stack at the top, never block the form ---------- */
+  var KIND = { 'k-red': ['err', ['خطأ', 'Error']], 'k-green': ['ok', ['تم', 'Done']], 'k-gold': ['warn', ['تنبيه', 'Heads up']], 'k-sky': ['info', ['معلومة', 'Info']] };
+  function toastBox() {
+    var t = document.getElementById('toasts');
+    if (!t) { t = document.createElement('div'); t.id = 'toasts'; t.className = 'toasts fixed'; t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
+    return t;
   }
-  var noticeTimer;
+  function dismiss(el) {
+    if (!el || el.classList.contains('out')) return;
+    clearTimeout(el._t); el.classList.add('out');
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
+  }
   function say(k, icon, html, ms) {
-    S.notice = { k: k, icon: icon, html: html };
-    var slot = $('#notice'); if (slot) slot.innerHTML = notice();
-    clearTimeout(noticeTimer);
-    if (ms !== 0) noticeTimer = setTimeout(function () { S.notice = null; var s = $('#notice'); if (s) s.innerHTML = ''; }, ms || 6000);
+    var box = toastBox(), m = KIND[k] || KIND['k-sky'], life = ms === 0 ? 0 : (ms || (m[0] === 'err' ? 7000 : 5200));
+    var dup = box.querySelector('[data-msg="' + esc(html).slice(0, 60).replace(/"/g, '') + '"]'); if (dup) dismiss(dup);
+    var el = document.createElement('div');
+    el.className = 'tst ' + k + ' t-' + m[0];
+    el.setAttribute('role', m[0] === 'err' ? 'alert' : 'status');
+    el.dataset.msg = esc(html).slice(0, 60).replace(/"/g, '');
+    el.innerHTML = '<span class="tst-ic">' + ic(icon) + '</span><div class="tst-t"><span class="tst-k">' + tx(m[1]) + '</span><div class="tst-m">' + html + '</div></div>' +
+      '<button type="button" class="tst-x" data-act="unnotice" aria-label="' + L('إخفاء', 'Dismiss') + '">' + ic('x', 's') + '</button>' + (life ? '<span class="tst-line" aria-hidden="true"></span>' : '');
+    if (life) el.style.setProperty('--life', life + 'ms');
+    box.appendChild(el);
+    while (box.children.length > 3) dismiss(box.firstElementChild);
+    function arm(left) { el._end = Date.now() + left; el._t = setTimeout(function () { dismiss(el); }, left); }
+    if (life) {
+      arm(life);
+      el.addEventListener('pointerenter', function () { if (el._t) { clearTimeout(el._t); el._left = Math.max(800, el._end - Date.now()); el.classList.add('hold'); } });
+      el.addEventListener('pointerleave', function () { if (el.classList.contains('hold')) { el.classList.remove('hold'); arm(el._left); } });
+    }
+    /* swipe sideways to dismiss on touch screens */
+    var x0 = null;
+    el.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    el.addEventListener('touchmove', function (e) { if (x0 !== null) el.style.setProperty('--dx', (e.touches[0].clientX - x0) + 'px'); }, { passive: true });
+    el.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 70) dismiss(el); else el.style.setProperty('--dx', '0px'); });
+    return el;
   }
 
   /* ---------- views ---------- */
@@ -285,11 +310,32 @@
       '<div class="fld">' + ic('globe') + '<input id="f-uW" data-f="uW" class="ltr" dir="ltr" value="' + esc(S.f.uW) + '" maxlength="120" placeholder="' + L('الموقع الرسمي (اختياري) https://', 'Official website (optional) https://') + '"></div>' +
       '<div class="row fixed"><button type="button" class="btn sm" data-act="adduni-cancel">' + L('إلغاء', 'Cancel') + '</button><button type="button" class="gbtn sm grow" data-act="adduni-send">' + ic('send', 's') + L('إرسال للمراجعة', 'Send for review') + '</button></div></div>';
   }
+  function yearsTxt(d) { return L(d.years + ' مراحل + خريج', d.years + ' years + graduate'); }
+  /* field list: grouped, with icon and number of study years */
+  function discList() {
+    var html = '', last = null;
+    REF.disciplines.forEach(function (x) {
+      if (x.group !== last) { last = x.group; html += '<p class="dd-group">' + tx(REF.groupNames[x.group]) + '</p>'; }
+      var on = S.disc === x.id;
+      html += '<button type="button" class="opt" role="option" data-act="disc" data-v="' + x.id + '" aria-selected="' + on + '"><span class="di ' + x.k + '">' + ic(x.icon) + '</span>' +
+        '<span class="grow"><b>' + tx(x.name) + '</b><small>' + yearsTxt(x) + '</small></span>' + (on ? ic('check') : '') + '</button>';
+    });
+    return '<div class="dd-list scroll tall" role="listbox" aria-label="' + L('التخصص', 'Field') + '">' + html + '</div>';
+  }
+  /* year list follows the chosen field (index 6 = graduate) */
+  function stageList(d) {
+    if (!d) return '';
+    return '<div class="dd-list stage-list fixed c' + (d.years > 5 ? 3 : d.years) + '" role="listbox">' + REF.stagesFor(d.id).map(function (i) {
+      var on = S.stage === String(i), grad = i === REF.GRAD, name = tx(REF.stages[i]);
+      return '<button type="button" class="opt st' + (grad ? ' grad' : '') + '" role="option" data-act="pick" data-dd="stage" data-v="' + i + '" aria-selected="' + on + '" aria-label="' + esc(name) + '">' +
+        '<span class="num">' + (grad ? ic('cap', 's') : (i + 1)) + '</span><b>' + (grad ? name : esc(name.replace('المرحلة ', ''))) + '</b></button>';
+    }).join('') + '</div>';
+  }
   function step3() {
     var d = REF.disciplines.find(function (x) { return x.id === S.disc; });
-    var discs = '<div class="disc-grid fixed" role="radiogroup" aria-label="' + L('التخصص', 'Field') + '"' + described('disc') + '>' + REF.disciplines.map(function (x) {
-      return '<button type="button" class="disc" role="radio" aria-checked="' + (S.disc === x.id) + '" data-act="disc" data-v="' + x.id + '"><span class="di ' + x.k + '">' + ic(x.icon) + '</span>' + tx(x.name) + '</button>';
-    }).join('') + '</div>';
+    var discs = dd({ id: 'disc', err: 'disc', icon: d ? d.icon : 'cap', label: L('التخصص', 'Field') + (d ? '<span class="dd-sub"> · ' + yearsTxt(d) + '</span>' : ''),
+      value: d ? tx(d.name) : '', ph: L('اختر تخصصك…', 'Choose your field…'),
+      panel: discList });
     var uni = dd({ id: 'uni', err: 'uni', icon: 'building', label: S.role === 'doctor' ? L('الجامعة أو جهة العمل', 'University / affiliation') : L('الجامعة', 'University'),
       value: S.uni ? esc(uniName(S.uni)) : '', disabled: !d,
       ph: d ? L(uniList().length + ' جامعة تدرّس ' + tx(d.name), uniList().length + ' universities teach ' + tx(d.name)) : L('اختر التخصص أولاً', 'Choose a field first'),
@@ -302,9 +348,11 @@
       } });
     var extra = S.role === 'doctor'
       ? dd({ id: 'title', err: 'title', icon: 'badge', label: L('اللقب العلمي', 'Academic title'), value: S.title !== null ? tx(TITLES[+S.title]) : '', ph: L('اختر…', 'Choose…'), panel: function () { return optList('title', TITLES, S.title); } })
-      : dd({ id: 'stage', err: 'stage', icon: 'cap', label: L('المرحلة الدراسية', 'Year of study'), value: S.stage !== null ? tx(REF.stages[+S.stage]) : '', ph: L('اختر…', 'Choose…'), panel: function () { return optList('stage', REF.stages, S.stage); } });
+      : dd({ id: 'stage', err: 'stage', icon: 'cap', label: L('المرحلة الدراسية', 'Year of study'), disabled: !d,
+          value: S.stage !== null ? tx(REF.stages[+S.stage]) : '', ph: d ? L('اختر مرحلتك', 'Choose your year') : L('اختر التخصص أولاً', 'Choose a field first'),
+          panel: function () { return stageList(d); } });
     return '<div><h1 id="title">' + L('الدراسة والجامعة', 'Study & university') + '</h1><p class="lead">' + (S.role === 'doctor' ? L('اختصاصك وجهة عملك يظهران في ملفك المهني.', 'Your field and affiliation appear on your professional profile.') : L('نعرض لك الكورسات المناسبة لتخصصك ومرحلتك.', 'We’ll show courses that match your field and year.')) + '</p></div>' +
-      '<div><span class="lab">' + L('التخصص', 'Field') + '</span>' + discs + errHtml('disc') + '</div>' + uni + extra +
+      discs + uni + extra +
       field({ k: 'college', label: L('الكلية', 'College'), opt: true, icon: 'book', ph: L('مثال: كلية الصيدلة', 'e.g. College of Pharmacy'), max: 80, ek: 'done' });
   }
 
@@ -449,7 +497,7 @@
     $('.skip').textContent = L('انتقل إلى نموذج التسجيل', 'Skip to the form');
     var inner = S.live ? liveView() : S.done ? doneView() : (S.mode === 'login' ? loginView() : signupView());
     var key = S.live ? 'live' : S.done ? 'done-' + S.done.kind : S.mode;
-    morph($('#app'), '<div class="auth">' + topBar() + '<main class="auth-body fixed"><section id="card" class="auth-card glass" aria-labelledby="title">' + (S.done || S.live ? '' : tabs()) + '<div id="notice">' + notice() + '</div><div class="view" data-key="' + key + '">' + inner + '</div>' + footer() + '</section>' + hero() + '</main></div>');
+    morph($('#app'), '<div class="auth">' + topBar() + '<main class="auth-body fixed"><section id="card" class="auth-card glass" aria-labelledby="title">' + (S.done || S.live ? '' : tabs()) + '<div class="view" data-key="' + key + '">' + inner + '</div>' + footer() + '</section>' + hero() + '</main></div>');
     S.dirAnim = '';
     placeIndicators();
     if (focusSel) { var el = $(focusSel); if (el) el.focus({ preventScroll: true }); }
@@ -503,7 +551,8 @@
   }
   function next() {
     S.err = vStep(); S.open = null;
-    if (Object.keys(S.err).length) { render(); fail(); return; }
+    var nErr = Object.keys(S.err).length;
+    if (nErr) { render(); fail(); if (nErr > 1) say('k-red', 'warn', '<b>' + L('أكمل ' + nErr + ' حقول مطلوبة', 'Complete ' + nErr + ' required fields') + '</b> ' + L('الحقول المحددة بالأحمر.', 'They’re marked in red.')); return; }
     haptic('ok');
     if (S.step < 4) { S.step++; S.dirAnim = 'in-next'; saveDraft(); render('#title'); $('#card').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     S.busy = 'signup'; render();
@@ -550,13 +599,17 @@
       case 'telegram': haptic(); say('k-sky', 'tg', L('الدخول عبر تيليجرام يُفعَّل بعد ربط البوت الرسمي. استخدم Google الآن.', 'Telegram sign-in arrives once the official bot is connected. Use Google for now.')); break;
       case 'role': S.role = v; delete S.err.role; if (v === 'student') S.agree.instr = false; haptic(); saveDraft(); render('[data-act=role][data-v=' + v + ']'); break;
       case 'disc':
-        if (S.disc !== v) { S.disc = v; var u = REF.universities.find(function (x) { return x.id === S.uni; }), g = REF.groupOf[v]; if (u && g !== 'any' && u.groups.indexOf(g) < 0) S.uni = null; }
-        delete S.err.disc; haptic(); saveDraft(); render('[data-act=disc][data-v=' + v + ']'); break;
+        if (S.disc !== v) {
+          S.disc = v; var u = REF.universities.find(function (x) { return x.id === S.uni; }), g = REF.groupOf[v], nd = REF.disciplines.find(function (x) { return x.id === v; });
+          if (u && g !== 'any' && u.groups.indexOf(g) < 0) { S.uni = null; say('k-gold', 'warn', '<b>' + L('تم إلغاء اختيار الجامعة.', 'University cleared.') + '</b> ' + L('الجامعة السابقة لا تدرّس ' + tx(nd.name) + '.', 'The previous university doesn’t teach ' + tx(nd.name) + '.')); }
+          if (S.stage !== null && REF.stagesFor(v).indexOf(+S.stage) < 0) { S.stage = null; say('k-gold', 'warn', '<b>' + L('أعد اختيار مرحلتك.', 'Pick your year again.') + '</b> ' + L(tx(nd.name) + ' ' + yearsTxt(nd) + ' فقط.', tx(nd.name) + ' has ' + yearsTxt(nd) + ' only.')); }
+        }
+        delete S.err.disc; S.open = null; haptic(); saveDraft(); render('[data-act=dd][data-v=disc]'); break;
       case 'agree-doc': S.agree[v] = true; delete S.err.agree; S.open = null; haptic('ok'); saveDraft(); render('[data-agree=' + v + ']'); break;
       case 'goto': if (+v < S.step) { S.dirAnim = 'in-back'; S.step = +v; S.err = {}; S.open = null; haptic(); render('#title'); } break;
       case 'back': back(); break;
       case 'help': haptic(); say('k-sky', 'help', L('الدعم الرسمي يُعلن عند الإطلاق. تابعنا على يوتيوب @Pharmosia.', 'Official support will be announced at launch. Follow us on YouTube @Pharmosia.')); break;
-      case 'unnotice': S.notice = null; $('#notice').innerHTML = ''; break;
+      case 'unnotice': dismiss(b.closest('.tst')); break;
       case 'restart': S.done = null; S.mode = 'login'; S.google = null; render('#title'); break;
       case 'next-stage': haptic('ok'); if (S.done) openApp({ isNew: true, name: S.done.name, contact: S.done.contact, via: S.done.via, role: S.role || 'doctor', title: S.title, disc: S.disc, uni: S.uni, uniPending: S.uniPending, stage: S.role === 'student' ? S.stage : null, college: S.f.college.trim(), photo: null, news: S.agree.news }); break;
     }
