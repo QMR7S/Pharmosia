@@ -1,0 +1,1052 @@
+{
+  "project": "Pharmosia",
+  "verified_at": "2026-11-30",
+  "deployed_preview_version": "0.6.14-review-audit",
+  "development_target": "0.6",
+  "latest_verified_application_commit": "65b58b3168bd09b40d348b995296395cb106d395",
+  "branch": "work/auth-v03",
+  "pull_request": {
+    "number": 1,
+    "draft": true,
+    "merged": false
+  },
+  "preview_version_id": "0517185f-2d27-470d-9295-35a2a753ade6",
+  "preview_deployment_id": "5e1ecbee-8c0a-4414-8bb8-c54debfc330c",
+  "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
+  "migrations": {
+    "preview": "0001–0004 reconciled; 0005–0017 applied",
+    "production": "0001 schema observed; ledger absent",
+    "integrity": "ok",
+    "last_preview_bookmark": "00000049-00000000-00005133-5127648174900cedc086286508e9e4da"
+  },
+  "completed": [
+    "Foundation",
+    "Core",
+    "Auth preview",
+    "Learn",
+    "Studio",
+    "Control gated API/UI",
+    "first-owner TOTP candidate",
+    "preview schema reconciliation",
+    "Owner-only account and session management",
+    "Academy lifecycle and role revocation",
+    "Gated support tickets and resolution",
+    "Owner recovery candidate with code rotation and fresh OAuth",
+    "Staff one-time invitation and MFA enrollment",
+    "Support-only administrative scope",
+    "Staff invite cancellation and revocation",
+    "Real owner enrollment and MFA step-up",
+    "Owner catalog creation and rename",
+    "Manual/free grant revocation",
+    "Owner system audit and configuration status",
+    "Demand-driven visible discipline catalogue",
+    "Preliminary course rights declaration and atomic metadata submission",
+    "MFA-protected course review detail without storage keys",
+    "Code-first instructor licenses and course access code engine",
+    "Account-bound one-use redemption and owner license cancellation",
+    "Code entry and issuance functional preview",
+    "Fail-closed Studio license checks independent of code switches",
+    "Independent issuance/redemption/cancellation switches deployed in isolated preview",
+    "Versioned atomic renewal engine with bound renewal intents and revocation mapping",
+    "Basic actual D1 SQL same-code contention and renewal/revocation races in isolated synthetic QA database",
+    "Instructor scoped code management and renewal history functional UI/API",
+    "Owner license list, filters, renewal history and read-only policy summary",
+    "Instructor application reference, revision-safe review, public feedback, information request and controlled reapplication",
+    "Owner MFA versioned policy and issuance quota editor, atomic limit enforcement and audit history",
+    "Full Worker synthetic multi-role request integration, administrative expiry UI cleanup and private asset protection",
+    "Reconciled non-sensitive preview Wrangler configuration in source; native asset activation still pending",
+    "Explicitly authorized two additional exact verified Gmail Preview identities configured in runtime only, owner identity binding protected",
+    "Actual Preview D1 evidence of two new verified Google registrations and one separate non-owner pending instructor application",
+    "Control UI asynchronous license issuance and recoverable errors repair, reference search, countdown, explicit permanent license option, Studio application refresh; CI and Preview deployment verified",
+    "Actual owner MFA-bound non-owner instructor approval and finite 365-day instructor code issuance observed in live Preview D1",
+    "Redemption confirmation and explicit refresh, explicit permanent course code option, copy-once output preservation, tested and deployed",
+    "Recipient-specific pending instructor code metadata and approved instructor active-status eligibility, verified CI and deployed Preview",
+    "Diagnosed actual wrong-account screenshot against D1 and deployed clear role/switch guidance, administrative-only Studio UI guard",
+    "Exact recipient session verified in live D1; full Worker Studio lifecycle synthetic regression passed",
+    "Actual account-bound instructor code redemption and exact 365-day active license verified, including correct audit record",
+    "Studio and Learn stability improvements deployed; full Worker renewal/revocation lifecycle regression passed",
+    "Prepared and tested source-only private Stream read foundation; explicitly unrouted and unprovisioned",
+    "Verified actual licensed instructor ownership of two draft academies and one draft course in Preview D1",
+    "Stream source-only MP4 preflight, immutable release and checksum guards, native player controller tested",
+    "Actual two draft courses and two sections/lesson metadata verified in live Preview",
+    "Source-only quarantine upload and owner-MFA release/withdrawal API tested",
+    "Source-only Telegram signed two-phase notification account link/unlink tested",
+    "Source-only verified-enrollment ratings and moderation API tested",
+    "V0.6.13 Studio readiness and exact current review moderation guard deployed and verified",
+    "Source-only Stream promotion and whole-course publication synthetic lifecycle including student code verified",
+    "Connect/bot frozen at prepared source state per explicit user direction",
+    "V0.6.14 immutable course review reference persisted and protected by database trigger; Preview migration 0017 applied",
+    "Source-only Stream publication HEAD integrity checks tested against missing and changed objects",
+    "Source-only uncertain quarantine reconciliation and upload status regression passed",
+    "Offline scanner CLI contract tests passed; exact source blobs real local FFmpeg decode passed with mock antivirus",
+    "Real ClamAV 1.5.4 and FFmpeg 6.1.1 non-root scanner CLI acceptance in CI with generated clean media, EICAR, malformed input and incorrect checksum; separate scratch size and pipe output limits",
+    "Real Chromium read-only anonymous Preview acceptance at desktop 1280 and mobile-width 390 across Account, Studio, Learn and Control",
+    "Strict JSON media type and fatal UTF-8 decoding for Stream release decisions; synthetic regression CI passed",
+    "Account-bound student rating withdrawal, aggregate suppression and stale moderation denial; synthetic tests passed",
+    "Actual isolated Docker scanner CI: non-root, network disabled, read-only filesystem, capped resources, separately refreshed signatures, valid and rejected fixtures including missing signatures",
+    "Preview-only candidate route registry with explicit master/feature gates; full Worker integration regression passed",
+    "Account-bound rating history including archived courses; student course widget, history and owner moderation interfaces; real Chromium synthetic API acceptance at mobile and desktop widths",
+    "Strict private scanner binding client: fixed URL, no redirects, bounded JSON, exact verdict fields, full request/body deadline; regression CI passed",
+    "Source-only multipart planning and manifest/receipt validator for provisional 512 MiB lectures; no storage or upload route enabled",
+    "Multipart candidate journal: atomic license/session/ownership and quota reservation, exact manifest, serial claim and server receipt, completion intent, cross-exclusion with small-file upload; concurrent independent SQLite claim race passed",
+    "Bounded streaming whole-object SHA-256 verifier: exact length, rejects modified, excess and truncated bytes; real Python process fixtures passed",
+    "Internal multipart uncertainty status and expired claim denial added; latest CI pending at checkpoint",
+    "Multipart expiry/uncertainty regression passed",
+    "Unrouted authenticated R2 multipart adapter with atomic journal intents, actual part byte/hash verification, private upload identifiers, immutable completion receipt; fake storage failure/replay acceptance passed",
+    "Account-bound reservation list added to recover lost response reference without repeating external mutations; CI pending at checkpoint",
+    "Account-bound reservation list CI passed",
+    "Owner MFA non-destructive multipart freeze, recovery of uncertain completion metadata and immutable owner audit passed with mock R2",
+    "Owner-queued durable whole-object integrity job and single-claim streaming consumer passed with synthetic verifier binding; no publication or assets created",
+    "Persist integrity request reason and frozen queued job regression; stabilize fixed-window MFA test clock; latest CI pending",
+    "Previous MFA fixed-clock, reason and freeze regression CI passed",
+    "Private Unix socket integrity verifier and large scanner contract tests passed (12/12 Python tests); actual small scanner acceptance passed; later malformed-header test socket close race fixed",
+    "Internal one-job integrity dispatcher and read-only watchdog candidate CI passed (65/65 Node tests)",
+    "Large offline scanner implemented, 16 MiB isolated clean fixture rejected on ClamAV system file-limit warnings; explicit large-only 768 MiB subprocess cap fix committed, real acceptance pending",
+    "Verified previous isolated large-scanner fix run 46382566079 and real contract runs 46382566222, 46382646866 completed successfully; 16 MiB synthetic padded MP4 only.",
+    "Added exact 512 MiB boundary CI candidate and max+1 denial, streamed test fixture; result pending.",
+    "Added source-only preview-gated one-job scheduled dispatcher candidate and explicit false switches; new CI pending; no cron or binding provisioned.",
+    "Scheduler source candidate passed both dedicated tests and complete 67/67 Node CI run 46397595676; verified Cloudflare has no configured cron for either existing Worker, Preview and Production deployments unchanged.",
+    "Separate immutable large scanner claims/results and watchdog after exact integrity; synthetic R2/SQLite lifecycle, strict malformed verdicts and timeout: 69/69 CI passed.",
+    "Private local Unix large scan adapter and actual socket/sha256 contract tests with mocked AV/codec; CI passed. Offline isolated 512 MiB boundary workflow now accessible through existing PR, pending.",
+    "Exact multipart routes and scan-aware account/owner status committed, all switches false; latest CI pending. No cloud changes.",
+    "Confirmed isolated real AV/decode 16 MiB and exact 512 MiB padded-byte boundary passed (46398991844); not full-duration/load benchmark.",
+    "Fixed failing candidate route namespace fallthrough; 69/69 CI passed (46400224840).",
+    "Strengthened anonymous deployed-preview Chromium QA (46400609333 pending). No cloud deployment, data writes or payments."
+  ],
+  "pending": [
+    "Independent review and authenticated regression of latest Control",
+    "Remaining Control settings/rights/entitlement workflows",
+    "Pay (merchant payment integration deferred; financial design retained)",
+    "Stream",
+    "Connect",
+    "Design 2.0",
+    "QA",
+    "Launch"
+  ],
+  "ci": {
+    "run_id": 46400224840,
+    "status": "success",
+    "passed": 69,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "job_id": 141784466756,
+    "test_commit": "f22495bf4292a808fbbb3efcf1eea7916c75a3f7",
+    "includes_unrouted_candidates": false,
+    "nested_python_passed": 3,
+    "nested_python_skipped": 1,
+    "includes_default_off_candidates": true
+  },
+  "live_smoke": {
+    "version": "0.6.14-review-audit",
+    "pages": "Studio shell reachable",
+    "control_staff": 403,
+    "staff_status": 401,
+    "control_access": 401,
+    "authenticated_e2e": "actual registration, approval, issuance, redemption confirmed in D1; content lifecycle pending",
+    "control_overview": 401,
+    "admin_mfa_status": 401,
+    "service_status": 401,
+    "system_audit": 401,
+    "catalog_audit": 401,
+    "learn_disciplines_anonymous": 401,
+    "course_review_anonymous": 401,
+    "codes_status_anonymous": 401,
+    "control_codes_anonymous": 401,
+    "health": "configured; exact 0.6.14 returned",
+    "codes_js_http": 200,
+    "studio_overview_anonymous": 401,
+    "source_limitation": "date-only acquisition; not browser trace",
+    "code_management_anonymous": 401,
+    "studio_js_http": 200,
+    "application_anonymous": 401,
+    "application_response_anonymous": 401,
+    "control_application_anonymous": 401,
+    "control_js_http": 200,
+    "policy_anonymous": 401,
+    "policy_history_anonymous": 401,
+    "me_anonymous": 401,
+    "control_application_reference_anonymous": 401,
+    "learn_catalog_anonymous": 401,
+    "control_course_review_anonymous": 401,
+    "control_audit_anonymous": 401
+  },
+  "data": {
+    "users": 3,
+    "sessions": 18,
+    "pending_applications": 1,
+    "elevated_roles": 1,
+    "mfa_credentials": 1,
+    "recovery_credentials": 1,
+    "support_tickets": 0,
+    "staff_invites": 0,
+    "owners": 1,
+    "revoked_sessions": 17,
+    "active_mfa_sessions": 0,
+    "stepups": 9,
+    "disciplines": 11,
+    "catalog_decisions": 0,
+    "visible_disciplines": 0,
+    "published_courses": 0,
+    "course_review_submissions": 0,
+    "access_codes": 1,
+    "instructor_licenses": 1,
+    "code_redemptions": 1,
+    "code_renewals": 0,
+    "code_renewal_intents": 0,
+    "application_metadata": 2,
+    "application_events": 0,
+    "policy_changes": 0,
+    "verified_google_identities": 3,
+    "student_roles": 3,
+    "instructor_roles": 1,
+    "active_users": 3,
+    "active_sessions": 1,
+    "instructor_profiles": 1,
+    "academies": 2,
+    "courses": 2,
+    "enrollment_grants": 0,
+    "registration_audits": 3,
+    "control_decisions": 1,
+    "sections": 2,
+    "lessons": 2,
+    "active_instructor_licenses": 1,
+    "assets": 0
+  },
+  "security_blockers": [
+    "Independent MFA/recovery review, broader concurrency/load and Worker/browser HTTP acceptance; basic actual D1 SQL contention passed",
+    "Authenticated admin/instructor/staff E2E",
+    "Actual redemption verified; content, renewal/revocation and independent security acceptance pending",
+    "Remaining settings/content rights and entitlement workflows",
+    "No commercial publishing"
+  ],
+  "external_approvals": [
+    "Payment providers",
+    "Legal/operator setup",
+    "Cost approval if necessary"
+  ],
+  "known_issues": [
+    "Native preview ASSETS binding missing after content-only update; verified exact fallback",
+    "Production ledger absent",
+    "TOTP not phishing-resistant",
+    "Billing Read scope absent; total bill not verified",
+    "Wrangler non-sensitive source config aligned; actual native asset deployment not verified"
+  ],
+  "next_task": "Stability-first: verify actual live browser QA 46400609333, reproduce user-visible issues and correct critical defects before feature expansion; authenticated instructor/owner acceptance with real sessions, native assets, independent security review. Stream gateway, safe recovery, promotion, real R2/cost approval remain blocked. Bot/Connect frozen, Pay deferred.",
+  "owner_activation": {
+    "designation": "explicitly approved",
+    "candidate": "supportpharmosia@gmail.com",
+    "preview_identity_binding": "configured and verified",
+    "owner_role_granted": true,
+    "secret_bindings_provisioned": true,
+    "bootstrap_enabled": false,
+    "next": "independent review and authenticated regression of updated dashboard",
+    "secret_values_verified": false,
+    "admin_mfa_enabled": true,
+    "control_enabled": true,
+    "bootstrap_proof_binding_removed": true,
+    "enrollment_verified": true,
+    "stepup_verified": true
+  },
+  "marketplace_requirements": {
+    "discipline_visibility": "published courses from eligible instructors only",
+    "internal_taxonomy": "retained",
+    "deferred": [
+      "course covers and validated media",
+      "course classification refinements",
+      "rich previews",
+      "verified-enrollment ratings and reviews",
+      "final visual design"
+    ]
+  },
+  "access_strategy": {
+    "mode": "code-first",
+    "preview_enabled": true,
+    "merchant_integration": "deferred",
+    "actual_payments_enabled": false,
+    "license_and_grants_separate": true,
+    "code_expiry_days": 30,
+    "annual_duration_days": 365,
+    "custom_duration_days_max": 3650,
+    "outstanding_course_codes_cap": 50,
+    "daily_course_codes_cap": 200,
+    "commercial_publication": false,
+    "remaining": [
+      "pricing/legal/refunds",
+      "private content delivery",
+      "authenticated browser/Worker HTTP concurrency and broader load tests"
+    ],
+    "operations": {
+      "issue": true,
+      "redeem": true,
+      "cancel": true,
+      "license_enforcement": "unconditional",
+      "legacy_flag": "issue/redeem fallback only"
+    },
+    "renewal": {
+      "policy": "renewal-v1",
+      "mode": "carry_forward",
+      "instructor": true,
+      "course": true,
+      "owner_policy_ui": true
+    }
+  },
+  "hardening_candidate": {
+    "status": "ci_passed_preview_deployed_smoke_partial_authenticated_e2e_pending",
+    "changes": [
+      "unconditional Studio license checks",
+      "independent issuance and redemption switches with legacy fallback",
+      "independent cancellation default enabled",
+      "regression test expansion"
+    ],
+    "baseline_reverified": true,
+    "previous_version": "4da7698a-2eb7-4438-89ed-37440d00e9fd"
+  },
+  "renewal_candidate": {
+    "status": "ci_passed_preview_migrated_deployed_d1_sql_qa_passed_browser_pending",
+    "migration": "0014_code_renewals.sql",
+    "policy": "renewal-v1",
+    "commercial_payments": false,
+    "migration_statements_including_ledger": 20,
+    "previous_version": "b1d2a06d-5895-4823-9067-83fb6fe855a7"
+  },
+  "d1_concurrency_qa": {
+    "status": "passed_basic_direct_sql",
+    "evidence": "docs/evidence/D1_RENEWAL_QA_20261129.json",
+    "groups": 4,
+    "attempts": 24,
+    "successes": 4,
+    "expected_denials": 20,
+    "unexpected": 0,
+    "revocation_races": 2,
+    "qa_database_deleted": true
+  },
+  "code_management_candidate": {
+    "status": "ci_passed_preview_deployed_browser_pending",
+    "features": [
+      "scoped code list and filters",
+      "canonical entitlement status",
+      "owner license list",
+      "renewal history",
+      "read-only policy",
+      "copy-once and cancellation UI"
+    ]
+  },
+  "application_workflow_candidate": {
+    "status": "ci_passed_preview_migrated_deployed_browser_pending",
+    "migration": "0015_application_workflow.sql",
+    "features": [
+      "stable reference",
+      "revision-safe review",
+      "separate applicant feedback",
+      "request information",
+      "explicit reapplication authorization",
+      "immutable revision history"
+    ],
+    "migration_statements_including_ledger": 18
+  },
+  "policy_management_candidate": {
+    "status": "ci_passed_preview_migrated_deployed_browser_pending",
+    "migration": "0016_code_policy_control.sql",
+    "features": [
+      "versioned issuance limits",
+      "owner MFA update",
+      "immutable history",
+      "quota-only preserves pending renewals",
+      "explicit renewal invalidation acknowledgement"
+    ],
+    "migration_statements_including_ledger": 13,
+    "actual_d1_qa": {
+      "schema_migrations": 16,
+      "seed": "blocked by tool safety checks",
+      "concurrency": "not run",
+      "temporary_db_deleted_after_empty_unbound_verification": true
+    }
+  },
+  "active_code_policy": {
+    "issuance_version": "issuance-v1",
+    "renewal_version": "renewal-v1",
+    "unused_course_cap": 50,
+    "daily_course_cap": 200,
+    "validity_days": 30,
+    "max_duration_days": 3650,
+    "instructor_lifetime": true,
+    "course_lifetime": true,
+    "instructor_renewal": true,
+    "course_renewal": true
+  },
+  "control_acceptance_candidate": {
+    "status": "ci_passed_preview_deployed_real_browser_pending",
+    "features": [
+      "Wrangler non-sensitive configuration alignment",
+      "private asset route hardening",
+      "MFA expiry UI cleanup",
+      "full Worker request path synthetic integration",
+      "role-gated Control link"
+    ],
+    "native_assets": {
+      "status": "not_activated",
+      "reason": "direct uploader requires asset JWT Authorization header, current connector does not support custom headers",
+      "fallback_verified": true
+    }
+  },
+  "control_acceptance": {
+    "synthetic_worker": "passed",
+    "real_oauth_browser": "actual registrations, owner approval, finite code issuance and successful audited redemption confirmed in D1; authenticated browser trace and lifecycle pending",
+    "independent_review": "pending",
+    "policy_cloud_concurrency": "not_run",
+    "native_assets": "pending",
+    "production_ready": false
+  },
+  "preview_identity_candidate": {
+    "status": "real_registration_db_verified_instructor_approved",
+    "approved_additional_count": 2,
+    "roles_for_initial_login": "student_only",
+    "runtime_binding": "PREVIEW_ADDITIONAL_TEST_EMAILS",
+    "owner_binding_preserved": true,
+    "google_oauth_console": "not_inspected_or_changed; basic OIDC scope exception may apply",
+    "real_logins": "two distinct verified non-owner registrations observed; email mapping not persisted; actual browser trace not captured",
+    "addresses_stored_in_runtime_only": true,
+    "runtime_binding_verified": true,
+    "session_cleanup": "removing allowlist blocks new login; revoke existing sessions and suspend test accounts explicitly"
+  },
+  "real_acceptance_checkpoint": {
+    "verified_nonowner_registrations": 2,
+    "nonowner_approved_applications": 1,
+    "owner_pending_application_preserved": true,
+    "owner_approval_mfa_recorded": true,
+    "finite_instructor_code_issued": 1,
+    "duration_days": 365,
+    "code_consumed": true,
+    "code_revoked": false,
+    "licenses": 1,
+    "request_info_revision_live": false,
+    "emails_persisted": false,
+    "actual_browser_trace": false,
+    "db_read_only": true,
+    "last_recheck": "2026-11-30 UTC, active license confirmed after v0.6.12 deploy",
+    "wrong_account_rejection_confirmed": true,
+    "correct_recipient_session_verified": true,
+    "actual_redemption_verified": true,
+    "redemption_audit_verified": true,
+    "license_recipient_verified": true,
+    "license_duration_seconds": 31536000,
+    "actual_content_creation_verified": true,
+    "actual_content": {
+      "academies": 2,
+      "courses": 2,
+      "course_status": "draft",
+      "licensed_owner_verified": true,
+      "sections": 2,
+      "lessons": 2,
+      "assets": 0,
+      "review_submissions": 0,
+      "price_iqd_each": 50
+    }
+  },
+  "control_ui_repair_candidate": {
+    "status": "ci_passed_preview_deployed_actual_approval_issuance_observed",
+    "version": "0.6.8",
+    "findings": [
+      "async event.currentTarget reset after successful license issue",
+      "rate limit previously ended client administrative access",
+      "application reference lookup missing",
+      "blank duration interpreted as permanent",
+      "unclear application refresh and API error feedback"
+    ],
+    "schema_changes": false,
+    "browser_test": "VM mock DOM and Worker route integration; not a real browser",
+    "previous_version": "97aefd29-8aee-43c2-8929-f058a12a44cd",
+    "reported_issue_exact_cause": "not established; specific screen/error not provided"
+  },
+  "redemption_ui_candidate": {
+    "status": "ci_passed_preview_deployed_actual_redemption_verified",
+    "version": "0.6.9",
+    "features": [
+      "explicit refresh after successful redemption",
+      "prevent duplicate redemption in same page",
+      "explicit lifetime choice for course codes",
+      "preserve one-time issued course code",
+      "clear stale code management list",
+      "approved unlicensed Studio guidance"
+    ],
+    "schema_changes": false,
+    "browser_test": "VM mock DOM; not actual browser"
+  },
+  "recipient_status_candidate": {
+    "status": "ci_passed_preview_deployed_actual_redemption_verified",
+    "version": "0.6.10",
+    "features": [
+      "own pending instructor code duration and expiry only",
+      "approved instructor eligibility required for active license indicator",
+      "case-sensitive code entry guidance",
+      "recipient isolation regression"
+    ],
+    "schema_changes": false,
+    "browser_test": "VM mock DOM and synthetic Worker request; not actual authenticated browser"
+  },
+  "account_context_candidate": {
+    "status": "ci_passed_preview_deployed_actual_redemption_verified",
+    "version": "0.6.11",
+    "finding": "Actual user screenshot account ID matched bound owner, not issued code recipient; rejection expected and verified. Studio/account role and navigation context insufficient.",
+    "features": [
+      "role label on account and Studio",
+      "administrative-only account Studio switch guidance",
+      "hide administrative-only Studio redemption and application panels",
+      "normal logout/account chooser"
+    ],
+    "schema_changes": false,
+    "actual_wrong_account_confirmed": true
+  },
+  "acceptance_recheck": {
+    "status": "actual_draft_and_lesson_metadata_verified_review_pending",
+    "active_session_roles_at_inspection": [
+      "instructor"
+    ],
+    "unused_instructor_code": 0,
+    "active_licenses": 1,
+    "anonymous_protected_endpoints_401": 5,
+    "source_review": "self-review, not independent or authenticated browser",
+    "deployment_changed": false,
+    "active_session_matches_code_recipient": true,
+    "studio_full_worker_lifecycle_synthetic": "passed",
+    "actual_content_creation": true
+  },
+  "studio_stability_candidate": {
+    "status": "ci_passed_preview_deployed_real_content_retest_pending",
+    "version": "0.6.12",
+    "features": [
+      "distinguish committed write from refresh failure",
+      "block repeat write after ambiguous outcome",
+      "serialize Studio details, forms and review",
+      "hide course form until academy and discipline exist",
+      "Learn stale list cleanup and back-forward cache revalidation",
+      "full Worker renewal and revocation lifecycle regression"
+    ],
+    "schema_changes": false,
+    "browser_test": "VM mock DOM and synthetic Worker/SQLite, not real browser"
+  },
+  "stream_foundation_candidate": {
+    "status": "extended_integrity_candidate_tested_not_deployed",
+    "routed": false,
+    "deployed": false,
+    "r2_provisioned": false,
+    "features": [
+      "session-bound authorization",
+      "published and rights declaration gate",
+      "grant or authenticated preview",
+      "private R2 metadata/ETag/range",
+      "no-store and rate limit",
+      "provisional 512 MiB cap"
+    ],
+    "remaining": [
+      "real Control acceptance",
+      "final rights approval",
+      "upload quarantine and integrity",
+      "actual R2 and player",
+      "cost approval",
+      "independent review"
+    ],
+    "commit": "07a07828d6b0675082a6730e2bb0a39a80f1fc32",
+    "test_count": 2,
+    "test_environment": "synthetic SQLite and mock R2, not real R2/browser"
+  },
+  "stream_integrity_candidate": {
+    "status": "source_only_ci_passed_not_deployed",
+    "routed": false,
+    "deployed": false,
+    "migration_applied": false,
+    "features": [
+      "bounded progressive MP4 preflight",
+      "immutable verified object identity and SHA256",
+      "owner MFA-bound per-asset release and withdrawal",
+      "native player controller source only"
+    ],
+    "limitations": [
+      "trusted scanner and upload pipeline missing",
+      "approval API missing",
+      "real R2 and browser untested",
+      "no DRM",
+      "no billing activation"
+    ],
+    "commit": "9a6d96e2cd36b27efc4216e407d5b8882c3c432a",
+    "test_environment": "synthetic SQLite, mock R2, generated MP4 top-level box layout, mock video element",
+    "latest_review_bound": true,
+    "latest_verified_candidate_commit": "6df67bdb7c350fb7e1a48365b93529ea96711a70",
+    "live_activation": false
+  },
+  "stream_upload_candidate": {
+    "status": "source_only_ci_passed_not_deployed",
+    "pilot_limit_bytes": 8388608,
+    "routed": false,
+    "applied": false,
+    "features": [
+      "bounded raw MP4 upload",
+      "one attempt per lesson, immutable reservation",
+      "session and license ownership guard",
+      "separate quarantine binding",
+      "conditional create and checksum",
+      "uncertain outcome no retry",
+      "MFA release API candidate"
+    ],
+    "limitations": [
+      "pilot one attempt per lesson until explicit reconciliation workflow",
+      "no scanner or promotion",
+      "no real storage or billing"
+    ],
+    "latest_verified_candidate_commit": "6df67bdb7c350fb7e1a48365b93529ea96711a70",
+    "live_activation": false
+  },
+  "connect_candidate": {
+    "status": "frozen_prepared_user_deferred",
+    "telegram_initdata_verifier": true,
+    "linked_accounts": false,
+    "bot_created": false,
+    "notifications_sent": false,
+    "remaining": [
+      "UI and actual Telegram Mini App configuration",
+      "relink/retention policy",
+      "verified opt-in delivery and bot API integration",
+      "real Telegram test",
+      "independent review"
+    ],
+    "notification_only": true,
+    "challenge_expiry_seconds": 300,
+    "one_time_claim_and_explicit_google_session_confirmation": true,
+    "unlink_candidate": true,
+    "latest_verified_candidate_commit": "6df67bdb7c350fb7e1a48365b93529ea96711a70",
+    "live_activation": false,
+    "resume_only_on_explicit_user_request": true
+  },
+  "marketplace_ratings_candidate": {
+    "status": "source_only_ui_and_api_ci_passed_not_deployed",
+    "schema_applied": false,
+    "routed": false,
+    "features": [
+      "verified enrollment",
+      "no self-rating",
+      "one numeric rating per course",
+      "owner MFA moderation/withdrawal",
+      "aggregate only for visible courses",
+      "account-bound student withdrawal after access ends",
+      "withdrawn ratings excluded and cannot be newly moderated",
+      "private history including archived courses",
+      "course detail widget with aggregate and numeric submission",
+      "personal history withdrawal and owner MFA moderation pages"
+    ],
+    "remaining": [
+      "final edit/deletion/retention policy",
+      "catalogue card aggregate integration",
+      "independent review",
+      "actual authenticated browser acceptance",
+      "candidate schema and runtime activation"
+    ],
+    "api_candidate": true,
+    "privacy_threshold": 3,
+    "latest_verified_candidate_commit": "e0957cff58f216048482dbbe04ccca83eec19a1e",
+    "live_activation": false,
+    "withdrawal_policy": "immutable audit; one rating per user/course even after withdrawal; not physical deletion",
+    "browser_ci": {
+      "run_id": 46364629660,
+      "job_id": 141667342107,
+      "commit": "83fe00356afe9a4d92180a6f1813277ba407d23b",
+      "viewports": [
+        390,
+        1280
+      ],
+      "synthetic_api": true,
+      "actual_authenticated_browser": false
+    }
+  },
+  "release_gates_document": "docs/NEXT_RELEASE_GATES.md",
+  "stream_promotion_candidate": {
+    "status": "source_only_ci_passed_not_deployed",
+    "routed": false,
+    "applied": false,
+    "features": [
+      "trusted scanner contract, pinned version and SHA256",
+      "bounded verified quarantine read",
+      "create-only private object promotion",
+      "atomic verification and promotion records",
+      "MFA whole-course publication, latest review and every lesson released",
+      "synthetic end-to-end course code test"
+    ],
+    "limitations": [
+      "actual scanner service not implemented or deployed",
+      "8 MiB pilot",
+      "video-only publication pilot",
+      "real R2 and cost gates pending",
+      "orphan reconciliation and final publication policy pending"
+    ],
+    "commit": "2613acc26b687ffe27b19b55dc9610965c51649e",
+    "latest_verified_candidate_commit": "3a4e2e8fb7cab1352f8ebd80f0cefe55585177d3",
+    "test_environment": "synthetic SQLite and mock R2/scanner, not real scanner or storage",
+    "publication_storage_recheck": "source_only_ci_passed_pilot_20_assets"
+  },
+  "course_review_hardening": {
+    "status": "ci_passed_preview_deployed_actual_review_pending",
+    "version": "0.6.13",
+    "features": [
+      "explicit metadata readiness and reference",
+      "owner details before decision",
+      "atomic latest submission match for return/reject",
+      "no schema changes or publication activation"
+    ],
+    "limitations": [
+      "actual authenticated review browser test pending"
+    ]
+  },
+  "course_review_audit_candidate": {
+    "status": "ci_passed_preview_migrated_deployed_actual_review_pending",
+    "version": "0.6.14",
+    "migration": "0017_course_review_audit.sql",
+    "features": [
+      "immutable decision submission foreign key",
+      "database-level current review guard",
+      "audit list includes reference",
+      "legacy records preserved without invented references"
+    ],
+    "rollback": "old Worker course review decisions fail closed after migration; forward fix required"
+  },
+  "stream_reconciliation_candidate": {
+    "status": "source_only_ci_passed_not_deployed",
+    "routed": false,
+    "applied": false,
+    "features": [
+      "own upload status without private key or hash",
+      "owner MFA exact-object reconciliation",
+      "immutable recovery audit",
+      "missing or mismatched object denied",
+      "no retry, overwrite or delete",
+      "recovered object still needs scanner and release"
+    ],
+    "limitations": [
+      "missing object resolution and deletion still require separate operator workflow",
+      "real R2 tests pending",
+      "publication HEAD pilot 20 lessons per request"
+    ],
+    "latest_verified_candidate_commit": "ce01a50f3ce313f83502d80f86ebeb4c87711f7c"
+  },
+  "stream_scanner_candidate": {
+    "status": "source_only_real_cli_and_container_ci_passed_not_deployed",
+    "service_deployed": false,
+    "actual_antivirus_test": true,
+    "version": "pharmosia-scanner-v1",
+    "features": [
+      "bounded SHA256 checked input",
+      "ClamAV fail-closed wrapper",
+      "FFprobe profile",
+      "full FFmpeg decode",
+      "bounded subprocess and output",
+      "no raw metadata disclosure"
+    ],
+    "limitations": [
+      "CI-generated fixtures only; deployed private transport, production container supervision, real R2 and concurrent load not verified",
+      "pilot 8 MiB and synchronous timeout are provisional; large lectures need asynchronous pipeline"
+    ],
+    "latest_verified_candidate_commit": "989a8d893c03170a4999716e11954150c8493fa9",
+    "actual_ffmpeg_test": true,
+    "local_evidence": "docs/evidence/SCANNER_QA_20261130.json",
+    "real_ci": {
+      "run_id": 46362224310,
+      "job_id": 141659730002,
+      "python_tests": 7,
+      "clamav": "1.5.4",
+      "ffmpeg": "6.1.1",
+      "clean_media": true,
+      "eicar": true,
+      "malformed_media_denied": true,
+      "digest_mismatch_denied": true,
+      "non_root": true
+    },
+    "scratch_file_limit_bytes": 67108864,
+    "per_pipe_output_limit_bytes": 131072,
+    "container_acceptance": {
+      "run_id": 46362957995,
+      "job_id": 141662048739,
+      "commit": "db568fc96400574327da52f65f0f31f058f656d3",
+      "non_root": true,
+      "network_disabled": true,
+      "readonly": true,
+      "resource_limits": true,
+      "missing_signatures_denied": true,
+      "base_digest": "ubuntu@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b"
+    }
+  },
+  "anonymous_browser_acceptance": {
+    "status": "passed_real_chromium",
+    "run_id": 46362273157,
+    "job_id": 141659874117,
+    "commit": "18bd87ce97755c713bc9342f10c700c8ab9a7da3",
+    "viewports": [
+      1280,
+      390
+    ],
+    "pages": [
+      "Account",
+      "Studio",
+      "Learn",
+      "Control"
+    ],
+    "anonymous_gate": 401,
+    "studio_learn_redirect_to_account": true,
+    "control_hidden": true,
+    "overflow_observed": false,
+    "authenticated_browser": false,
+    "mfa_e2e": false,
+    "production_changed": false
+  },
+  "stream_release_parser_candidate": {
+    "status": "source_only_regression_ci_passed_not_deployed",
+    "commit": "997056af2dc8c4800bfcefa694f8bb25e3ea245a",
+    "run_id": 46362382532,
+    "changes": [
+      "exact JSON media type; strict UTF-8; regression for malformed types/bytes"
+    ],
+    "deployed": false
+  },
+  "candidate_routing": {
+    "status": "source_only_default_off_ci_passed_not_deployed",
+    "commit": "ed9aa4eb7b76b4c8ef8a93e2d2d266a490fc4a94",
+    "run_id": 46363054882,
+    "preview_only": true,
+    "stream_routes": 8,
+    "marketplace_routes": 8,
+    "master_and_feature_gates": true,
+    "flags_closed_in_source_config": true,
+    "live_activation": false,
+    "excludes_connect_pay": true
+  },
+  "stream_scanner_client": {
+    "status": "source_only_ci_passed_not_deployed",
+    "commit": "159afe4519e5969e05dbec82bc0229d540c410da",
+    "run_id": 46364825036,
+    "service_binding_live": false,
+    "deadline_ms": 30000,
+    "response_max_bytes": 4096
+  },
+  "stream_multipart_candidate": {
+    "status": "source_only_scan_and_candidate_routes_ci_passed_not_deployed",
+    "commit": "79b066175ce99d8e46ee5ecafaab45dd5574dd40",
+    "run_id": 46364996641,
+    "part_bytes": 8388608,
+    "max_bytes": 536870912,
+    "max_parts": 64,
+    "upload_route": false,
+    "storage_provisioned": false,
+    "full_object_verifier": true,
+    "async_scanner": true,
+    "journal": {
+      "commit": "c51214ed3649d6f1581a6d388170407048c50a7e",
+      "run_id": 46371510147,
+      "sqlite_race_commit": "a211a26e63cdc1c2b38361d5e7bb7b70da8cced4",
+      "sqlite_race_run": 46371568864,
+      "atomic_reservation": true,
+      "one_claim_per_part": true,
+      "one_inflight_per_reservation": true,
+      "lease_max_seconds": 120,
+      "automatic_retry": false,
+      "quota_provisional": true,
+      "daily_owner_bytes": 1073741824,
+      "daily_global_bytes": 4294967296,
+      "cumulative_owner_bytes": 2147483648,
+      "cumulative_global_bytes": 8589934592,
+      "daily_owner_attempts": 4,
+      "applied": false
+    },
+    "full_object_verifier_deployed": false,
+    "verifier_commit": "fe298b1d3833fa6f850f2967ce1d9dbbfd6d144f",
+    "verifier_test_run": 46371649078,
+    "verifier_chunk_bytes": 1048576,
+    "uncertainty_view": {
+      "commit": "8307664b7c91adfd863674fb3c25c279eba4d144",
+      "run_id": 46371827760,
+      "status": "source_only_ci_passed"
+    },
+    "storage_adapter": {
+      "commit": "c340bd9f0c6a0795c6f37c4d2c11f342362d1631",
+      "run_id": 46374705595,
+      "fake_r2": true,
+      "creation": true,
+      "part_integrity": true,
+      "completion_receipt": true,
+      "no_blind_retry": true,
+      "live_r2": false,
+      "routed": false,
+      "completion_is_integrity_pending": true
+    },
+    "reservation_list": {
+      "commit": "239e248791ee620a0e0963353b9530403241d400",
+      "run_id": 46374813915,
+      "status": "source_only_ci_passed"
+    },
+    "owner_recovery": {
+      "commit": "e91ca4259ec69b27dd78e379e696853ce395ab91",
+      "run_id": 46379142004,
+      "status": "source_only_mock_ci_passed",
+      "mfa": true,
+      "freeze": true,
+      "completion_head_recovery": true,
+      "non_destructive": true,
+      "provider_abort": false,
+      "unfreeze": false,
+      "quota_reclaim": false
+    },
+    "integrity_consumer": {
+      "commit": "b85be5d233319afb56ccf958bb7bea0b56552a1b",
+      "run_id": 46379371330,
+      "status": "source_only_mock_ci_passed",
+      "owner_queue": true,
+      "single_claim": true,
+      "conditional_etag": true,
+      "streamed_body": true,
+      "deadline_ms": 180000,
+      "service_binding_live": false,
+      "scheduler_live": false,
+      "automatic_retry": false,
+      "malware_scan": false,
+      "asset_creation": false,
+      "latest_reason_freeze_commit": "5545d5e92cdecac23a71c82d0101307d0b4155fc",
+      "latest_reason_freeze_run": 46379502177,
+      "latest_reason_freeze_status": "ci_passed"
+    },
+    "integrity_local_service": {
+      "status": "source_only_local_socket_tests_and_followup_ci_passed_not_deployed",
+      "commit": "73524c604e860df658024f2a3b8e65dafa7d0365",
+      "test_run": 46382059055,
+      "python_tests_passed": 12,
+      "last_socket_race_fix": "f08ccb9d70eded2d47643ce49d94991617f1e9cf",
+      "tcp_listener": false,
+      "cloud_binding_live": false,
+      "external_supervisor_required": true,
+      "latest_contract_run": 46382646866
+    },
+    "dispatcher": {
+      "status": "source_only_ci_passed",
+      "commit": "b68145436ffae0bb679e9039c3a266bcfa44bd89",
+      "run_id": 46382003003,
+      "global_serial_claim": true,
+      "watchdog_read_only": true,
+      "stalled_threshold_seconds": 240,
+      "automatic_retry": false,
+      "scheduled_trigger_live": false
+    },
+    "large_scanner": {
+      "status": "source_only_16_mib_isolated_ci_passed_max_boundary_pending",
+      "commit": "00bc20c477e3c8f18a3941517dc7b74a0becb876",
+      "contract_run": 46382059055,
+      "failed_isolated_run": 46382132409,
+      "failed_reason": "ClamAV warnings: system file size limit below maxfilesize/maxscansize, fail closed",
+      "new_isolated_run": 46382566079,
+      "new_contract_run": 46382566222,
+      "provisional_max_bytes": 536870912,
+      "large_child_scratch_cap_bytes": 805306368,
+      "small_child_scratch_cap_bytes": 67108864,
+      "max_duration_seconds": 900,
+      "actual_max_load_test": false,
+      "live": false,
+      "new_isolated_run_status": "success",
+      "new_contract_run_status": "success",
+      "latest_contract_run": 46382646866,
+      "max_boundary_test_commit": "18edb7506d20bfca63fad0c672f1763e175b78dd",
+      "max_boundary_test_status": "passed_isolated_synthetic_padded_512_mib",
+      "max_boundary_test_fixture": "synthetic padded short MP4; not full-duration or throughput benchmark",
+      "max_boundary_run": 46398991844,
+      "max_boundary_job": 141780235269,
+      "actual_max_byte_boundary_test": true
+    },
+    "scheduler": {
+      "status": "source_only_candidate_ci_passed_not_deployed",
+      "module_commit": "7c0f15908813c3d137630ef52e57ff28190289a6",
+      "tests_commit": "9d429296e8bfb898e26905573057064278ce505a",
+      "worker_commit": "ef5531181092a88a073795f0d1710d1f0fbad33a",
+      "default_off_config_commit": "a2dc33537b0592994ddf6b6415db54323698cd96",
+      "cron_candidate": "*/5 * * * *",
+      "cron_provisioned": false,
+      "live": false,
+      "automatic_retry": false,
+      "ci_run": 46397595676,
+      "ci_job": 141775460805,
+      "test_count": 2
+    },
+    "async_scan_candidate": {
+      "status": "source_only_mock_r2_binding_ci_passed_not_deployed",
+      "schema_commit": "8d297c2ec57a77ec01053fd16d8917ad29c5b9dc",
+      "consumer_commit": "763e1211847db07665e470a3ece421c00fad2f5d",
+      "integration_test_commit": "6f01e216af89d34622b43f7c9cca884bd57cbae6",
+      "negative_test_commit": "636c010f6e542821f8531bb494135f9ed4b666da",
+      "ci_run": 46398792097,
+      "ci_job": 141779545255,
+      "pinned_version": "pharmosia-large-scanner-v1",
+      "timeout_ms": 900000,
+      "global_serial_claim": true,
+      "automatic_retry": false,
+      "release": false,
+      "live": false
+    },
+    "large_scan_socket": {
+      "status": "source_only_socket_contract_ci_passed_mock_av_codec",
+      "adapter_commit": "eaaa163a0288df8b625e3dffc0eed1c4927977d5",
+      "tests_commit": "a5bdf380a419254cea4bb1288aad5bffd303362c",
+      "ci_run": 46398991890,
+      "docker_package_commit": "b6749555fb2182c39cbbdc467aedc2331b8fe357",
+      "gateway_live": false,
+      "external_supervisor_required": true
+    },
+    "routes_candidate": {
+      "status": "source_only_route_fallthrough_fixed_ci_passed_not_deployed",
+      "route_commit": "407c28be09e684e0dc28ab2d1085826edd486729",
+      "status_view_commit": "58230aca68ef003b73cd8677fe96bb44c2d2239a",
+      "default_off_commit": "afa53e93e578201e17b4b783443507f661855373",
+      "test_commit": "aab14861c3f7c9d8c8fe53484016994a7ffde31a",
+      "ci_run": 46400224840,
+      "live": false,
+      "failed_run": 46399269659,
+      "failed_reason": "Disabled multipart namespace fell through to generic Studio auth and returned 401 instead of 404",
+      "fix_commit": "f22495bf4292a808fbbb3efcf1eea7916c75a3f7",
+      "ci_job": 141784466756
+    }
+  },
+  "latest_live_recheck": {
+    "preview_version_id": "0517185f-2d27-470d-9295-35a2a753ade6",
+    "production_version_id": "09327df4-c036-4370-921e-7ee0c2830f0d",
+    "unchanged": true,
+    "checked_at": "2026-11-30"
+  },
+  "mfa_test_clock": {
+    "commit": "a6ecd8a54e1bd935f85937e40fbf560ab6314cfd",
+    "run_id": 46379588199,
+    "status": "ci_passed",
+    "observed_failure_run": 46379319971,
+    "reason": "fixed-window test crossed 300-second boundary; test-only fixed Date.now and persisted counter assertion; runtime unchanged"
+  },
+  "stability_audit": {
+    "status": "repair_first",
+    "reported_by_user": "2026-11-30: multiple project errors, specific reproduction details not yet supplied",
+    "confirmed_regression": {
+      "failed": 46399269659,
+      "fix": "f22495bf4292a808fbbb3efcf1eea7916c75a3f7",
+      "passed": 46400224840
+    },
+    "preview_browser": {
+      "commit": "fde587b564f9e0a7379483ac2b0c5e1edf741b97",
+      "run": 46400609333,
+      "status": "in_progress_at_checkpoint",
+      "scope": "anonymous real deployed preview; health, resource MIME, landing locale, mobile overflow, account/Studio/Learn/Control/MFA; no OAuth or authenticated writes"
+    },
+    "live_config": {
+      "preview_version": "0517185f-2d27-470d-9295-35a2a753ade6",
+      "production_version": "09327df4-c036-4370-921e-7ee0c2830f0d",
+      "native_assets_binding": false,
+      "local_http_probe": "DNS resolution unavailable in execution environment",
+      "changed": false
+    },
+    "remaining": [
+      "Reproduce user-observed defects, not infer symptoms",
+      "Authenticated browser acceptance",
+      "Native asset binding and deployment review",
+      "Independent security review",
+      "Freeze new features until critical defects addressed"
+    ]
+  }
+}

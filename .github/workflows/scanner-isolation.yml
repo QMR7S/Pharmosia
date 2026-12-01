@@ -1,0 +1,157 @@
+name: Isolated scanner container acceptance (candidate only)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scanner/**'
+      - '.github/workflows/scanner-isolation.yml'
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Acquire signatures separately from scan jobs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clamav clamav-freshclam ffmpeg
+          sudo systemctl stop clamav-freshclam.service || true
+          sudo freshclam
+          mkdir -p "$RUNNER_TEMP/scanner-signatures"
+          sudo find /var/lib/clamav -maxdepth 1 -type f \( -name '*.cvd' -o -name '*.cld' \) -exec cp '{}' "$RUNNER_TEMP/scanner-signatures/" \;
+          sudo chmod 0755 "$RUNNER_TEMP/scanner-signatures"
+          sudo find "$RUNNER_TEMP/scanner-signatures" -maxdepth 1 -type f -exec chmod 0444 '{}' \;
+          test -f "$RUNNER_TEMP/scanner-signatures/daily.cvd" || test -f "$RUNNER_TEMP/scanner-signatures/daily.cld"
+          test -f "$RUNNER_TEMP/scanner-signatures/main.cvd" || test -f "$RUNNER_TEMP/scanner-signatures/main.cld"
+          clamscan --version
+      - name: Build candidate with resolved base digest
+        run: |
+          docker pull ubuntu:24.04
+          base="$(docker image inspect ubuntu:24.04 --format '{{index .RepoDigests 0}}')"
+          test -n "$base"
+          echo "Base: $base"
+          docker build --build-arg "SCANNER_BASE=$base" -t pharmosia-scanner:ci scanner
+          test "$(docker image inspect pharmosia-scanner:ci --format '{{.Config.User}}')" = '65532:65532'
+      - name: Test clean and rejected fixtures inside restricted containers
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, subprocess, tempfile
+          from pathlib import Path
+          sigs = str(Path(os.environ["RUNNER_TEMP"]) / "scanner-signatures")
+          docker = ["docker", "run", "--rm", "-i", "--network", "none", "--read-only",
+                    "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+                    "--pids-limit", "64", "--memory", "2g", "--cpus", "2",
+                    "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=96m,mode=1777",
+                    "--mount", "type=bind,src="+sigs+",dst=/var/lib/clamav,readonly",
+                    "pharmosia-scanner:ci"]
+          def scan(data, digest=None):
+              return subprocess.run(docker+[digest or hashlib.sha256(data).hexdigest()],
+                                    input=data, capture_output=True, timeout=45)
+          with tempfile.TemporaryDirectory() as d:
+              p=Path(d)/"clean.mp4"
+              subprocess.run(["/usr/bin/ffmpeg","-v","error","-nostdin","-f","lavfi","-i","color=c=black:s=160x120:r=25",
+                              "-f","lavfi","-i","sine=frequency=440:sample_rate=44100","-t","1","-c:v","libx264",
+                              "-pix_fmt","yuv420p","-c:a","aac","-movflags","+faststart","-threads","1",str(p)],check=True,timeout=20)
+              clean=p.read_bytes()
+              r=scan(clean)
+              assert r.returncode==0, ("isolated clean scan failed",r.returncode,r.stdout[:200],r.stderr[:200])
+              assert json.loads(r.stdout)=={"sha256":hashlib.sha256(clean).hexdigest(),"scanner_version":"pharmosia-scanner-v1","malware_clean":True,"codec_profile":"h264-aac","container_valid":True}
+              marker=b"X5O!P%@AP[4"+bytes([92])+b"PZX54(P^)7CC)7}$"+b"EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"
+              assert len(marker)==68
+              for data,digest in [(clean,"0"*64),(b"not media"*10,None),(marker,None)]:
+                  r=scan(data,digest)
+                  assert r.returncode==1 and json.loads(r.stdout)=={"error":"scan_not_verified"}, "invalid fixture not safely rejected"
+              # A missing signature database must also fail closed. No host paths or secrets are mounted.
+              empty=Path(d)/"empty-db"
+              empty.mkdir(mode=0o755)
+              empty.chmod(0o755)
+              args=[s.replace("src="+sigs,"src="+str(empty)) for s in docker]
+              r=subprocess.run(args+[hashlib.sha256(clean).hexdigest()],input=clean,capture_output=True,timeout=45)
+              assert r.returncode==1 and json.loads(r.stdout)=={"error":"scan_not_verified"}
+              print("Restricted non-root, network-disabled, read-only container acceptance passed.")
+          PY
+      - name: Large-file scanner isolated acceptance (synthetic media)
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, struct, subprocess, tempfile
+          from pathlib import Path
+          sigs = str(Path(os.environ["RUNNER_TEMP"]) / "scanner-signatures")
+          docker = ["docker","run","--rm","-i","--network","none","--read-only",
+                    "--cap-drop","ALL","--security-opt","no-new-privileges","--pids-limit","64",
+                    "--memory","3g","--cpus","2","--tmpfs","/tmp:rw,noexec,nosuid,nodev,size=1536m,mode=1777",
+                    "--mount","type=bind,src="+sigs+",dst=/var/lib/clamav,readonly",
+                    "--entrypoint","/usr/bin/python3","pharmosia-scanner:ci","/opt/pharmosia/scan_large.py"]
+          def scan(data, n=None, digest=None):
+              return subprocess.run(docker+[str(len(data) if n is None else n),digest or hashlib.sha256(data).hexdigest()],
+                                    input=data,capture_output=True,timeout=180)
+          with tempfile.TemporaryDirectory() as d:
+              p=Path(d)/"media.mp4"
+              subprocess.run(["/usr/bin/ffmpeg","-v","error","-nostdin","-f","lavfi","-i","testsrc2=s=640x360:r=25",
+                              "-f","lavfi","-i","sine=frequency=440:sample_rate=44100","-t","12","-c:v","libx264",
+                              "-preset","ultrafast","-crf","15","-pix_fmt","yuv420p","-c:a","aac",
+                              "-movflags","+faststart","-threads","1",str(p)],check=True,timeout=40)
+              media=p.read_bytes()
+              # Valid free box extends file size; not a maximum-size or duration load test.
+              pad=max(8,16*1024*1024-len(media))
+              data=media+struct.pack(">I4s",pad,b"free")+bytes(pad-8)
+              assert len(data)>8*1024*1024
+              r=scan(data)
+              if r.returncode != 0:
+                  # Diagnostics ONLY for the generated CI fixture; never expose user media output.
+                  diagnostic = """import sys
+          from scan_large import scan_stream, run_large_tool
+          def runner(argv,timeout,workdir):
+              r=run_large_tool(argv,timeout,workdir)
+              print(argv[0],r.returncode,repr(r.stdout[:1000]),repr(r.stderr[:1000]),file=sys.stderr,flush=True)
+              return r
+          try:
+              print(scan_stream(sys.stdin.buffer,int(sys.argv[1]),sys.argv[2],runner))
+          except Exception as e:
+              print(type(e).__name__,str(e),file=sys.stderr,flush=True)
+              raise SystemExit(1)
+          """
+                  dres=subprocess.run(docker[:-1]+["-c",diagnostic,str(len(data)),hashlib.sha256(data).hexdigest()],input=data,capture_output=True,timeout=180)
+                  print("Synthetic-only diagnostic:",dres.stdout[:1500],dres.stderr[:3000],flush=True)
+              assert r.returncode==0,("large clean rejected",r.returncode,r.stdout[:200],r.stderr[:200])
+              assert json.loads(r.stdout)=={"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),"scanner_version":"pharmosia-large-scanner-v1","malware_clean":True,"codec_profile":"h264-aac","container_valid":True}
+              for sample,n,digest in [(data,len(data),"0"*64),(data[:-1],len(data),None),(data+b"x",len(data),None),(b"x"*(8*1024*1024+1),None,None)]:
+                  r=scan(sample,n,digest)
+                  assert r.returncode==1 and json.loads(r.stdout)=={"error":"scan_not_verified"}
+              print("Large-file real isolated AV and full decode acceptance passed at "+str(len(data))+" bytes.")
+          PY
+      - name: Maximum-size scanner boundary acceptance (synthetic padded media)
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, struct, subprocess, tempfile
+          from pathlib import Path
+          maximum = 512 * 1024 * 1024
+          sigs = str(Path(os.environ["RUNNER_TEMP"]) / "scanner-signatures")
+          docker = ["docker","run","--rm","-i","--network","none","--read-only",
+                    "--cap-drop","ALL","--security-opt","no-new-privileges","--pids-limit","64",
+                    "--memory","3g","--cpus","2","--tmpfs","/tmp:rw,noexec,nosuid,nodev,size=1536m,mode=1777",
+                    "--mount","type=bind,src="+sigs+",dst=/var/lib/clamav,readonly",
+                    "--entrypoint","/usr/bin/python3","pharmosia-scanner:ci","/opt/pharmosia/scan_large.py"]
+          with tempfile.TemporaryDirectory() as d:
+              p=Path(d)/"boundary.mp4"
+              subprocess.run(["/usr/bin/ffmpeg","-v","error","-nostdin","-f","lavfi","-i","color=c=black:s=160x120:r=25",
+                              "-f","lavfi","-i","sine=frequency=440:sample_rate=44100","-t","1","-c:v","libx264",
+                              "-pix_fmt","yuv420p","-c:a","aac","-movflags","+faststart","-threads","1",str(p)],check=True,timeout=30)
+              pad=maximum-p.stat().st_size
+              assert 8 <= pad < 2**32
+              with p.open("ab") as target:
+                  target.write(struct.pack(">I4s",pad,b"free"))
+                  target.truncate(maximum)
+              assert p.stat().st_size == maximum
+              with p.open("rb") as source:
+                  digest=hashlib.file_digest(source,"sha256").hexdigest()
+              # Stream the file to Docker; never allocate a 512 MiB input buffer.
+              with p.open("rb") as source:
+                  r=subprocess.run(docker+[str(maximum),digest],stdin=source,capture_output=True,timeout=240)
+              assert r.returncode==0,("maximum-size scan failed",r.returncode,r.stdout[:200],r.stderr[:200])
+              assert json.loads(r.stdout)=={"bytes":maximum,"sha256":digest,"scanner_version":"pharmosia-large-scanner-v1","malware_clean":True,"codec_profile":"h264-aac","container_valid":True}
+              r=subprocess.run(docker+[str(maximum+1),digest],input=b"",capture_output=True,timeout=30)
+              assert r.returncode==1 and json.loads(r.stdout)=={"error":"scan_not_verified"}
+              print("Maximum byte boundary passed; this padded short clip is not a full-duration or throughput benchmark.")
+          PY

@@ -1,0 +1,85 @@
+{
+  "date": "2026-11-29",
+  "application_commit": "c51ec2c7a81d9bbde2865365cb3c4a48e9b527d5",
+  "environment": "actual Cloudflare D1 REST API, disposable isolated database, no Worker binding, synthetic fixture only",
+  "qa_database": {
+    "name": "pharmosia-qa-renewal-20261129",
+    "id": "181a2cc0-7194-4d25-ac54-e162afab6cdf",
+    "migrations_applied": 14,
+    "deleted_verified": true,
+    "original_databases_preserved": true
+  },
+  "fixture": {
+    "users": 4,
+    "courses": 2,
+    "initial_seed_failure": "MFA expires_at exceeded verified_at+600 by one second; expected CHECK rejection; all seed mutations rolled back; corrected seed succeeded"
+  },
+  "same_code_concurrency": [
+    {
+      "scenario": "initial_instructor",
+      "attempts": 6,
+      "success": 1,
+      "expected_denials": 5,
+      "unexpected": 0
+    },
+    {
+      "scenario": "instructor_renewal",
+      "attempts": 6,
+      "success": 1,
+      "expected_denials": 5,
+      "unexpected": 0,
+      "extension_seconds": 2592000
+    },
+    {
+      "scenario": "initial_course",
+      "attempts": 6,
+      "success": 1,
+      "expected_denials": 5,
+      "unexpected": 0
+    },
+    {
+      "scenario": "course_renewal",
+      "attempts": 6,
+      "success": 1,
+      "expected_denials": 5,
+      "unexpected": 0,
+      "extension_seconds": 432000
+    }
+  ],
+  "wrong_account": "denied",
+  "course_revoke_race": {
+    "redeem": "succeeded",
+    "revoke": "succeeded",
+    "active_after_race": 0
+  },
+  "license_revoke_race": {
+    "redeem": "expected denial",
+    "cancel": "succeeded",
+    "active_after_race": 0,
+    "unrelated_student_lifetime_preserved": true
+  },
+  "expired_restart": {
+    "mode": "restart",
+    "duration_seconds": 345600,
+    "new_grant": true
+  },
+  "lifetime_replacement": "denied",
+  "final": {
+    "quick_check": "ok",
+    "foreign_key_errors": 0,
+    "renewals": 5,
+    "redemptions": 8,
+    "audit": {
+      "access_code_cancelled": 1,
+      "access_code_issued": 9,
+      "access_code_redeemed": 3,
+      "access_code_renewed": 5,
+      "entitlement_revoke": 1
+    }
+  },
+  "limitations": [
+    "Direct SQL trigger tests, not browser E2E or Worker HTTP concurrency",
+    "One observed ordering for each cancellation race, not exhaustive load test",
+    "Billing scope unavailable; no new paid product activated"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "commit": "d91dfd1bb9003be5f0e2fe9a4db060b8ae0b28b5",
+  "ci": {
+    "run_id": 46360393586,
+    "job_id": 141654004665,
+    "node_pass": 53,
+    "node_fail": 0,
+    "node_skipped": 0,
+    "python_pass": 3,
+    "python_skipped": 1,
+    "skip_reason": "FFmpeg executables unavailable"
+  },
+  "local": {
+    "source_blobs": {
+      "scanner/scan.py": "dea9eab6e40cd39d0dc1767315f8b437c39312bf",
+      "scanner/test_scan.py": "ccafd663dbf87ad7050e8fb6645a3ab924effadc"
+    },
+    "blob_match": true,
+    "ffmpeg": "7.1.5-0+deb13u1",
+    "test_count": 4,
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "actual_ffmpeg_generated_clip": true,
+    "actual_clamav": false,
+    "antivirus": "mocked",
+    "duration_seconds": 0.342,
+    "output": [
+      "test_contract_success ... ok",
+      "test_failed_or_skipped_scan_never_clean ... ok",
+      "test_hash_and_size_fail_before_tools ... ok",
+      "test_real_ffmpeg_with_mock_antivirus_only ... ok",
+      "Ran 4 tests in 0.342s",
+      "OK"
+    ]
+  },
+  "deployed": false
+}
