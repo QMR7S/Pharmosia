@@ -37,3 +37,10 @@
 - The admin Worker checks explicitly configured Cloudflare Access JWT signatures, audience and owner on every request. Critical operations additionally require a short-lived token issued for a separate, MFA-protected Access application. All unsafe requests require the exact admin Origin. The public Service Binding runs a separate read-only entrypoint.
 - Four local tests passed against real SQLite and signed RSA test tokens. They cover draft isolation, concurrent edits, scheduling/expiry, recovery, media privacy, hardening, and permissions. Hosted Cloudflare Access and D1 remain unverified.
 - Rollback: restore the previous preview Worker version and retain the new CMS database as an isolated resource if provisioned. Migration does not reference platform tables. Next: connect the protected Admin Studio to the API.
+
+## Batch 6 — Admin Studio Pro
+
+- Added the protected bilingual Studio with real API-backed content panels, block editor, private theme/language/viewport preview, autosave, reorder controls, audit, scheduling, media and destination settings.
+- Built Studio assets into an isolated output directory. Added paginated backup export with consistency checking and restoration only into a new local database. A test verifies restoration, pointer preservation and foreign-key rejection on corrupted snapshots.
+- Five SQLite/RSA tests, Studio asset packaging, JavaScript syntax and diff checks passed. Browser and real Access login checks remain pending.
+- Rollback: restore the preceding Studio Worker release, retaining D1 and immutable history. Next: connect the public preview and execute the acceptance ledger.

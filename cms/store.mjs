@@ -213,8 +213,11 @@ const backupQueries = Object.freeze({
   publications: 'SELECT * FROM publications WHERE id>? ORDER BY id LIMIT 41',
   media: 'SELECT id,mime,width,height,created_at FROM media WHERE id>? ORDER BY id LIMIT 41',
   journal: 'SELECT * FROM journal WHERE id>? ORDER BY id LIMIT 41',
-  destinations: 'SELECT * FROM destinations WHERE id>? ORDER BY id LIMIT 41',
+  destinations: "SELECT * FROM destinations WHERE id=1 AND ?=''",
 });
+export function backupState(db) {
+  return row(db, 'SELECT count(*) AS changes FROM journal');
+}
 export async function backupPage(db, table, after) {
   if (!Object.hasOwn(backupQueries, table) || !/^[-0-9a-f]{0,64}$/.test(after)) throw missing();
   const records = await rows(db, backupQueries[table], after);

@@ -205,3 +205,29 @@ test('Cloudflare Access JWT validation, role restriction, step-up, request origi
   assert.equal(preview.headers.get('x-robots-tag'), 'noindex, nofollow');
   database.close();
 });
+
+test('CMS backup restores into a fresh isolated database and preserves revisions and current effective content', async () => {
+  const { restoreSnapshot } = await import('../scripts/restore-prism-cms.mjs');
+  const { database, db } = fixture();
+  const added = await store.createEntry(db,owner,{ type:'guide',slug:'recovery',body:content('Recovery entry') });
+  await store.publishEntry(db,owner,added.entry.id,{ generation:1,confirm:true },false);
+  await store.editDraft(db,owner,added.entry.id,{ generation:2,body:content('Private later revision') });
+  const tables = {};
+  assert.equal((await store.backupState(db)).changes, 3);
+  for (const table of ['entries','revisions','publications','media','journal','destinations']) {
+    tables[table] = (await store.backupPage(db, table, '')).records;
+  }
+  const recovered = new DatabaseSync(':memory:');
+  await restoreSnapshot(structuredClone(tables), recovered);
+  const newStore = sqliteD1(recovered);
+  assert.deepEqual(await store.publishedContent(newStore), await store.publishedContent(db));
+  assert.equal((await store.getEntry(newStore,added.entry.id)).draft.body.locales.en.title, 'Private later revision');
+  assert.equal((await store.listJournal(newStore)).length, 3);
+  const invalid = new DatabaseSync(':memory:');
+  const damaged = structuredClone(tables);
+  damaged.entries[0].draft_revision = 'unknown';
+  await assert.rejects(restoreSnapshot(damaged, invalid), /Foreign key/);
+  recovered.close();
+  invalid.close();
+  database.close();
+});

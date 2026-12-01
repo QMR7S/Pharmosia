@@ -78,6 +78,7 @@ async function adminApi(request, url, env, owner) {
   if (method === 'GET' && path === '/api/admin/critical/session') return json({ ready: true });
   const image = /^\/api\/admin\/media\/([a-f0-9]{64})$/.exec(path);
   if (read && image) return imageResponse(await store.getMedia(db, image[1]), privateHeaders, method === 'HEAD');
+  if (method === 'GET' && path === '/api/admin/backup-state') return json(await store.backupState(db));
   const backup = /^\/api\/admin\/backup\/([a-z]+)$/.exec(path);
   if (method === 'GET' && backup) return json(await store.backupPage(db, backup[1], url.searchParams.get('after') ?? ''));
   if (method === 'POST' && path === '/api/admin/media') {
