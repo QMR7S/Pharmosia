@@ -53,15 +53,16 @@
     if (!navigator.vibrate) return;
     try { navigator.vibrate(kind === 'err' ? [28, 50, 28] : kind === 'ok' ? [14, 40, 22] : 9); } catch (e) { /* not allowed */ }
   }
+  /* ripple drawn in an overlay so the pressed element itself is never modified (keeps taps reliable) */
   document.addEventListener('pointerdown', function (e) {
     var b = e.target.closest('button, .chk, .opt');
     if (!b || b.disabled) return;
-    var r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, s = document.createElement('span');
-    s.className = 'rip'; s.style.width = s.style.height = d + 'px';
-    s.style.left = (e.clientX - r.left - d / 2) + 'px'; s.style.top = (e.clientY - r.top - d / 2) + 'px';
-    if (getComputedStyle(b).position === 'static') b.classList.add('rel');
-    b.classList.add('rip-host'); b.appendChild(s);
-    setTimeout(function () { s.remove(); }, 650);
+    var r = b.getBoundingClientRect(), cs = getComputedStyle(b), d = Math.max(r.width, r.height) * 2.2;
+    var box = document.createElement('span'), s = document.createElement('span');
+    box.className = 'rip-box'; box.style.left = r.left + 'px'; box.style.top = r.top + 'px'; box.style.width = r.width + 'px'; box.style.height = r.height + 'px'; box.style.borderRadius = cs.borderRadius; box.style.color = cs.color;
+    s.className = 'rip'; s.style.width = s.style.height = d + 'px'; s.style.left = (e.clientX - r.left - d / 2) + 'px'; s.style.top = (e.clientY - r.top - d / 2) + 'px';
+    box.appendChild(s); document.body.appendChild(box);
+    setTimeout(function () { box.remove(); }, 650);
   }, { passive: true });
 
   var GMARK = '<svg class="gmark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.6l-7.9-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
@@ -117,7 +118,7 @@
       (o.after || '') + '</div>' + (o.extra || '') + errHtml(o.k) + '</div>';
   }
   function seg(name, val, opts, cls) {
-    return '<div class="seg full fixed ' + (cls || '') + '" role="group">' + opts.map(function (o) { return '<button type="button" data-seg="' + name + '" data-v="' + o[0] + '" aria-pressed="' + (val === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
+    return '<div class="seg full fixed ' + (cls || '') + '" role="group"><span class="seg-ind" aria-hidden="true"></span>' + opts.map(function (o) { return '<button type="button" data-seg="' + name + '" data-v="' + o[0] + '" aria-pressed="' + (val === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
   }
   /* one drop-down component for every list on the screen */
   function dd(o) {
@@ -126,7 +127,7 @@
       '<button type="button" class="dd-head" data-act="dd" data-v="' + o.id + '" aria-expanded="' + open + '" aria-controls="ddp-' + o.id + '"' + (o.disabled ? ' disabled' : '') + (o.err ? described(o.err) : '') + '>' +
       (o.icon ? '<span class="dd-ic">' + ic(o.icon) + '</span>' : '') + '<span class="dd-t"><span class="dd-l">' + o.label + '</span><span class="dd-v' + (o.value ? '' : ' ph') + '">' + (o.value || o.ph) + '</span></span>' +
       (o.badge || '') + '<span class="dd-chev">' + ic('chev') + '</span></button>' +
-      (open ? '<div class="dd-panel" id="ddp-' + o.id + '">' + o.panel() + '</div>' : '') + '</div>' + (o.err ? errHtml(o.err) : '');
+      '<div class="dd-body" id="ddp-' + o.id + '"' + (open ? '' : ' inert') + '><div class="dd-in"><div class="dd-panel">' + o.panel() + '</div></div></div></div>' + (o.err ? errHtml(o.err) : '');
   }
   function optList(id, items, cur) {
     return '<div class="dd-list" role="listbox">' + items.map(function (t, i) {
@@ -148,12 +149,19 @@
 
   /* ---------- views ---------- */
   function topBar() {
+    function sw(act, cur, opts, label, auto) {
+      return '<div class="pref-sw glass fixed" role="group" aria-label="' + label + '"><span class="seg-ind" aria-hidden="true"></span>' + opts.map(function (o) {
+        return '<button type="button" data-act="' + act + '" data-v="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '"' + (o[2] ? ' aria-label="' + o[2] + '"' : '') + (o[3] ? ' lang="' + o[3] + '"' : '') + '>' + o[1] + '</button>';
+      }).join('') + (auto ? '<span class="auto" title="' + L('حسب إعدادات جهازك', 'Following your device') + '">' + L('تلقائي', 'Auto') + '</span>' : '') + '</div>';
+    }
     return '<header class="auth-top fixed"><a class="brand" href="/" aria-label="Pharmosia"><span class="logo" aria-hidden="true"></span><span class="brand-t"><b>Pharmosia</b><b>فارموسيا</b></span></a>' +
-      '<div class="row fixed"><button type="button" class="pref glass" data-act="lang" aria-label="' + L('تبديل اللغة — الحالية العربية', 'Switch language — currently English') + '"><span class="pv" lang="' + (S.lang === 'ar' ? 'en' : 'ar') + '">' + (S.lang === 'ar' ? 'EN' : 'ع') + '</span>' + (S.langAuto ? '<span class="auto">' + L('تلقائي', 'Auto') + '</span>' : '') + '</button>' +
-      '<button type="button" class="pref glass" data-act="theme" aria-label="' + L('تبديل الوضع الفاتح أو الداكن', 'Toggle light or dark mode') + '">' + ic(S.theme === 'dark' ? 'sun' : 'moon') + (S.themeAuto ? '<span class="auto">' + L('تلقائي', 'Auto') + '</span>' : '') + '</button></div></header>';
+      '<div class="row fixed prefs">' +
+      sw('lang', S.lang, [['ar', 'ع', 'العربية', 'ar'], ['en', 'EN', 'English', 'en']], L('اللغة', 'Language'), S.langAuto) +
+      sw('theme', S.theme, [['light', ic('sun'), L('فاتح', 'Light')], ['dark', ic('moon'), L('داكن', 'Dark')]], L('المظهر', 'Appearance'), S.themeAuto) +
+      '</div></header>';
   }
   function tabs() {
-    return '<div class="seg full lg fixed" role="tablist" aria-label="' + L('النموذج', 'Form') + '">' +
+    return '<div class="seg full lg fixed" role="tablist" aria-label="' + L('النموذج', 'Form') + '"><span class="seg-ind" aria-hidden="true"></span>' +
       '<button type="button" role="tab" data-act="mode" data-v="login" aria-selected="' + (S.mode === 'login') + '" aria-pressed="' + (S.mode === 'login') + '">' + L('تسجيل الدخول', 'Sign in') + '</button>' +
       '<button type="button" role="tab" data-act="mode" data-v="signup" aria-selected="' + (S.mode === 'signup') + '" aria-pressed="' + (S.mode === 'signup') + '">' + L('إنشاء حساب', 'Create account') + '</button></div>';
   }
@@ -200,7 +208,7 @@
       '<button type="submit" form="sf" class="gbtn lg"' + (S.busy === 'signup' ? ' disabled aria-busy="true"' : '') + '>' +
       (S.step < 4 ? L('متابعة', 'Continue') + ic('arrow', 'dir') : (S.busy === 'signup' ? '<span class="spin"></span>' + L('جارٍ إنشاء الحساب…', 'Creating account…') : L('إنشاء الحساب', 'Create account'))) + '</button></div>' +
       '<p class="swipe-hint">' + ic('sparkle', 's') + L('اسحب البطاقة يميناً أو يساراً للتنقل بين الخطوات', 'Swipe the card to move between steps') + '</p>';
-    return progress() + '<form id="sf" class="form step-body ' + S.dirAnim + '" data-form="signup" novalidate>' + body + '</form>' + nav;
+    return progress() + '<form id="sf" class="form step-body ' + S.dirAnim + '" data-key="step-' + S.step + '" data-form="signup" novalidate>' + body + '</form>' + nav;
   }
   function avatarRow(name, sub, verified) {
     return '<div class="me-card glass"><img class="av-img" src="' + (S.google && S.google.photo ? esc(S.google.photo) : AVATAR) + '" alt="" width="56" height="56"><div class="t grow"><b>' + esc(name) + '</b><span class="ltr">' + esc(sub) + '</span></div>' + (verified ? '<span class="pill k-green"><i>' + ic('check') + '</i>' + L('موثّق', 'Verified') + '</span>' : '') + '</div>';
@@ -327,7 +335,7 @@
     var open = S.open === 'doc-' + k;
     return '<div class="ag' + (open ? ' open' : '') + '"><div class="ag-row"><label class="chk grow"><input type="checkbox" data-agree="' + k + '"' + (S.agree[k] ? ' checked' : '') + '><span class="box">' + ic('check', 's') + '</span><span class="t">' + label + (req ? ' <span class="req" aria-label="' + L('مطلوب', 'required') + '">*</span>' : '') + '</span></label>' +
       (DOCS[k] ? '<button type="button" class="ag-read" data-act="dd" data-v="doc-' + k + '" aria-expanded="' + open + '">' + L('اقرأ', 'Read') + '<span class="dd-chev">' + ic('chev', 's') + '</span></button>' : '') + '</div>' +
-      (open ? '<div class="dd-panel">' + docBody(k, true) + '</div>' : '') + '</div>';
+      (DOCS[k] ? '<div class="dd-body"' + (open ? '' : ' inert') + '><div class="dd-in"><div class="dd-panel">' + docBody(k, true) + '</div></div></div>' : '') + '</div>';
   }
   function step4() {
     return '<div><h1 id="title">' + L('الموافقة والخصوصية', 'Agreement & privacy') + '</h1><p class="lead">' + L('افتح أي بند لقراءة ملخصه ونصه الكامل هنا مباشرة.', 'Open any item to read its summary and full text right here.') + '</p></div>' +
@@ -378,8 +386,49 @@
   }
   function footer() {
     var open = S.open && S.open.indexOf('foot-') === 0 ? S.open.slice(5) : null;
-    return (open ? '<div class="dd open foot-doc"><div class="dd-head static"><span class="dd-ic">' + ic(DOCS[open].icon) + '</span><span class="dd-t"><span class="dd-v">' + tx(DOCS[open].t) + '</span></span><button type="button" class="ibtn xs" data-act="dd" data-v="foot-' + open + '" aria-label="' + L('إغلاق', 'Close') + '">' + ic('x', 's') + '</button></div><div class="dd-panel">' + docBody(open, false) + '</div></div>' : '') +
+    if (open) S.lastFoot = open; var fd = open || S.lastFoot || 'terms';
+    return '<div class="dd foot-doc' + (open ? ' open' : '') + '"><div class="dd-body"' + (open ? '' : ' inert') + '><div class="dd-in"><div class="dd-head static"><span class="dd-ic">' + ic(DOCS[fd].icon) + '</span><span class="dd-t"><span class="dd-v">' + tx(DOCS[fd].t) + '</span></span><button type="button" class="ibtn xs" data-act="dd" data-v="foot-' + fd + '" aria-label="' + L('إغلاق', 'Close') + '">' + ic('x', 's') + '</button></div><div class="dd-panel">' + docBody(fd, false) + '</div></div></div></div>' +
       '<div class="auth-foot"><button type="button" data-act="dd" data-v="foot-terms" aria-expanded="' + (open === 'terms') + '">' + L('الشروط', 'Terms') + '</button><button type="button" data-act="dd" data-v="foot-privacy" aria-expanded="' + (open === 'privacy') + '">' + L('الخصوصية', 'Privacy') + '</button><button type="button" data-act="help">' + L('المساعدة', 'Help') + '</button><span class="sec">' + ic('lock') + L('اتصال مشفّر', 'Encrypted connection') + '</span></div>';
+  }
+
+  /* ---------- DOM morphing: keeps elements alive so CSS transitions animate ---------- */
+  function keyOf(n) { return n.nodeType === 1 ? (n.getAttribute('data-key') || n.id || '') : ''; }
+  function patch(a, b) {
+    var live = [].filter.call(a.childNodes, function (n) { return !(n.nodeType === 1 && n.classList.contains('rip')); });
+    var next = [].slice.call(b.childNodes);
+    next.forEach(function (y, i) {
+      var x = live[i];
+      if (!x) { a.appendChild(y); return; }
+      if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName || keyOf(x) !== keyOf(y)) { a.replaceChild(y, x); return; }
+      if (x.nodeType !== 1) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; return; }
+      var i2, at;
+      for (i2 = x.attributes.length - 1; i2 >= 0; i2--) { at = x.attributes[i2].name; if (!y.hasAttribute(at) && at !== 'style') x.removeAttribute(at); }
+      for (i2 = 0; i2 < y.attributes.length; i2++) { at = y.attributes[i2]; if (x.getAttribute(at.name) !== at.value) x.setAttribute(at.name, at.value); }
+      if (x.nodeName === 'INPUT') {
+        if (x.type === 'checkbox') x.checked = y.hasAttribute('checked');
+        else if (document.activeElement !== x && x.value !== (y.getAttribute('value') || '')) x.value = y.getAttribute('value') || '';
+      }
+      patch(x, y);
+    });
+    for (var j = next.length; j < live.length; j++) if (live[j].parentNode === a) a.removeChild(live[j]);
+  }
+  function morph(root, html) { var t = document.createElement('div'); t.innerHTML = html; patch(root, t); }
+  function placeIndicators() {
+    document.querySelectorAll('.seg-ind').forEach(function (ind) {
+      var on = ind.parentNode.querySelector('[aria-pressed=true]');
+      if (!on) { ind.style.opacity = '0'; return; }
+      ind.style.opacity = '1'; ind.style.width = on.offsetWidth + 'px'; ind.style.transform = 'translateX(' + on.offsetLeft + 'px)';
+    });
+  }
+  window.addEventListener('resize', placeIndicators);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeIndicators);
+  var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function transition(kind, x, y, fn) {
+    if (!document.startViewTransition || reduced) { fn(); return; }
+    var h = document.documentElement;
+    h.style.setProperty('--vx', x + 'px'); h.style.setProperty('--vy', y + 'px'); h.dataset.vt = kind;
+    var t = document.startViewTransition(fn);
+    t.finished.then(function () { delete h.dataset.vt; }, function () { delete h.dataset.vt; });
   }
 
   /* ---------- render ---------- */
@@ -390,10 +439,10 @@
     document.title = (S.mode === 'login' ? L('تسجيل الدخول', 'Sign in') : L('إنشاء حساب', 'Create account')) + ' | Pharmosia فارموسيا';
     $('.skip').textContent = L('انتقل إلى نموذج التسجيل', 'Skip to the form');
     var inner = S.done ? doneView() : (S.mode === 'login' ? loginView() : signupView());
-    var y = window.scrollY;
-    $('#app').innerHTML = '<div class="auth">' + topBar() + '<main class="auth-body fixed"><section id="card" class="auth-card glass" aria-labelledby="title">' + (S.done ? '' : tabs()) + '<div id="notice">' + notice() + '</div>' + inner + footer() + '</section>' + hero() + '</main></div>';
-    window.scrollTo(0, y);
+    var key = S.done ? 'done-' + S.done.kind : S.mode;
+    morph($('#app'), '<div class="auth">' + topBar() + '<main class="auth-body fixed"><section id="card" class="auth-card glass" aria-labelledby="title">' + (S.done ? '' : tabs()) + '<div id="notice">' + notice() + '</div><div class="view" data-key="' + key + '">' + inner + '</div>' + footer() + '</section>' + hero() + '</main></div>');
     S.dirAnim = '';
+    placeIndicators();
     if (focusSel) { var el = $(focusSel); if (el) el.focus({ preventScroll: true }); }
   }
   function refreshUni() {
@@ -449,8 +498,10 @@
     if (b.dataset.seg) { if (S[b.dataset.seg] !== b.dataset.v) { S[b.dataset.seg] = b.dataset.v; if (b.dataset.seg !== 'uType') S.err = {}; haptic(); render(); } return; }
     var a = b.dataset.act, v = b.dataset.v;
     switch (a) {
-      case 'lang': S.lang = S.lang === 'ar' ? 'en' : 'ar'; S.langAuto = false; save('lang', S.lang); haptic(); render('[data-act=lang]'); break;
-      case 'theme': S.theme = S.theme === 'dark' ? 'light' : 'dark'; S.themeAuto = false; save('theme', S.theme); haptic(); render('[data-act=theme]'); break;
+      case 'lang': if (v !== S.lang || S.langAuto) { haptic(); S.langAuto = false; save('lang', v); transition('lang', 0, 0, function () { S.lang = v; render(); }); } break;
+      case 'theme':
+        if (v !== S.theme || S.themeAuto) { haptic(); S.themeAuto = false; save('theme', v); var r = b.getBoundingClientRect(); transition('theme', r.left + r.width / 2, r.top + r.height / 2, function () { S.theme = v; render(); }); }
+        break;
       case 'mode': if (S.mode !== v) { S.mode = v; S.err = {}; S.done = null; S.open = null; history.replaceState(null, '', v === 'signup' ? '#signup' : '#'); haptic(); render('#title'); } break;
       case 'eye': S.showPw = !S.showPw; render('[data-act=eye]'); break;
       case 'remember': S.remember = b.checked; haptic(); break;
@@ -514,17 +565,30 @@
     if (e.key === 'Enter' && e.target.id === 'f-fg') { e.preventDefault(); $('[data-act=fg-send]').click(); }
   });
 
-  /* swipe between sign-up steps (touch) — layout is fixed right-to-left, so a left swipe moves forward */
-  var sx = 0, sy = 0, st = 0, tracking = false;
+  /* swipe between sign-up steps: the card follows the finger, then commits or springs back.
+     Layout is fixed right-to-left, so pulling the card to the left moves forward. */
+  var sw = null;
   document.addEventListener('touchstart', function (e) {
-    if (S.mode !== 'signup' || S.done || e.touches.length !== 1 || e.target.closest('input, textarea, .dd-panel, .disc-grid')) { tracking = false; return; }
-    tracking = !!e.target.closest('#card'); sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+    if (S.mode !== 'signup' || S.done || e.touches.length !== 1 || e.target.closest('input, textarea, .dd.open, .disc-grid, .psteps')) { sw = null; return; }
+    var card = e.target.closest('#card'); if (!card) { sw = null; return; }
+    sw = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), dx: 0, lock: null, el: card.querySelector('.view') };
   }, { passive: true });
-  document.addEventListener('touchend', function (e) {
-    if (!tracking) return; tracking = false;
-    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || Date.now() - st > 600) return;
-    if (dx < 0) next(); else back();
+  document.addEventListener('touchmove', function (e) {
+    if (!sw) return;
+    var dx = e.touches[0].clientX - sw.x, dy = e.touches[0].clientY - sw.y;
+    if (sw.lock === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) sw.lock = Math.abs(dx) > Math.abs(dy) * 1.4 ? 'x' : 'y';
+    if (sw.lock !== 'x') return;
+    var edge = (dx > 0 && S.step === 1) ? 0.25 : 1;           // resist past the first step
+    sw.dx = dx; sw.el.style.transition = 'none';
+    sw.el.style.transform = 'translateX(' + (dx * 0.55 * edge) + 'px)'; sw.el.style.opacity = String(1 - Math.min(Math.abs(dx) / 600, 0.35));
+  }, { passive: true });
+  document.addEventListener('touchend', function () {
+    if (!sw) return; var s0 = sw; sw = null;
+    var el = s0.el; el.style.transition = ''; el.style.transform = ''; el.style.opacity = '';
+    if (s0.lock !== 'x') return;
+    var fast = Math.abs(s0.dx) > 40 && Date.now() - s0.t < 280;
+    if (Math.abs(s0.dx) < 90 && !fast) return;              // springs back via CSS transition
+    if (s0.dx < 0) next(); else back();
   }, { passive: true });
 
   /* follow the device until the user chooses */

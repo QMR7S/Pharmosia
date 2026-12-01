@@ -21,6 +21,14 @@ Only new files were added under `public/app/` and this doc. Nothing on `main` or
 - Page layout is fixed right-to-left in both languages (`.fixed` containers); only the text inside follows the language.
 - Touch: ripple and press states, light haptics on Android (`navigator.vibrate`), swipe the card to move between steps, tappable step indicator to go back, Enter/arrow keys in lists, error shake with focus on the first problem, unsent sign-up progress kept for the session (passwords never stored).
 
+## Stage 1.2 updates (motion, touch, appearance)
+- Screen updates morph the existing page instead of redrawing it, so every change animates: drop-downs open and close by height, chevrons rotate, selectors slide.
+- Sliding selector pill for Sign in / Create account, Email / Phone, Public / Private, language (ع / EN) and theme (light / dark).
+- Theme change reveals in a circle from the switch; language change cross-fades (View Transitions, with a plain fallback).
+- Swipe: the card follows the finger with resistance on the first step, then advances or springs back; quick flicks count.
+- Press feedback: spring scale, ripple drawn in an overlay (never alters the tapped element), shine on primary buttons, light haptics on Android.
+- Look: aurora background with a dot grid, teal planet glow in dark mode, luminous glass edge on the card, fields and labels light up on focus.
+
 ## Preview mode
 `API.ready = false` in `public/app/js/auth.js`. In this mode nothing is sent anywhere and Google is simulated. To go live, implement these server endpoints (Workers + D1), then set `API.ready = true`:
 
