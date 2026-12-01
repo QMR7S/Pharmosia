@@ -14,7 +14,9 @@ A repeat Lighthouse run on the pre-optimization candidate exposed a mobile perfo
 - Post-generation homepage inventory: **149,930 characters**, 255 spans, 416 localized data attributes, and zero remaining `locale-ar` / `locale-en` spans. The 265 SVGs remain unchanged.
 - The first public browser check ran before generated outputs were fully synchronized. It first failed on stale public pages ([run 46607460185](https://github.com/QMR7S/Pharmosia/actions/runs/46607460185)), then on the generated component review page ([run 46607937787](https://github.com/QMR7S/Pharmosia/actions/runs/46607937787)). The sync workflow was corrected to commit both the 11 public pages, the Worker fallback manifest and `docs/PHARMOSIA_PRISM_COMPONENT_REVIEW.html`; the latest sync commit is `6e5fece8`. CI path filters now wait for the generated outputs and run the browser checks on the subsequent docs/PR update. These were generator-ordering failures, not browser assertion failures.
 
-**Status:** the DOM reduction and language-switch regression test are committed, but the post-optimization cross-browser and Lighthouse results are still pending. Do not mark the 95+ mobile performance target as met until the new isolated evidence confirms it.
+The first browser run after the text-node conversion exposed a related behavior dependency: FAQ, showcase and guide search were reading only visible `textContent`, while the old hidden locale spans had made both languages searchable. The public search helper now indexes the element's visible text plus all descendant `data-ar` / `data-en` values, preserving cross-language search. The existing Arabic query regression remains in place. The Worker fallback manifest was regenerated after the `public/app.js` update in commit `5dd22c9d`. The browser workflows now run after the generated assets are synchronized.
+
+**Status:** the DOM reduction, language-switch test and bilingual-search fix are committed. Post-fix cross-browser and Lighthouse results are pending. Do not mark the 95+ mobile performance target as met until the new evidence confirms it.
 
 ## Continuation verification — 1 December 2026
 
