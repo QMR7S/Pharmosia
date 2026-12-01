@@ -41,3 +41,17 @@ test('HTTP authentication requests are denied',async()=>{
  const url='http://admin.example.com/api/owner/login';
  assert.equal((await ownerAuthRoute(new Request(url,{method:'POST'}),{CMS_OWNER_AUTH_MODE:'independent',CMS_DB:{},CMS_ADMIN_ORIGIN:'http://admin.example.com'})).status,403);
 });
+
+test('session rejects expired timestamps even if database returns a row',async()=>{
+ const token=randomToken(),now=Math.floor(Date.now()/1000);
+ const request=new Request('https://admin.example.com/',{headers:{cookie:'__Host-pharmosia_owner='+token}});
+ const env={CMS_OWNER_AUTH_MODE:'independent',CMS_ADMIN_ORIGIN:'https://admin.example.com',CMS_DB:{prepare(){return {bind(){return {first:async()=>({created_at:now-3601,expires_at:now-1,verified_at:now-3601})}}}}}};
+ assert.equal(await sessionIdentity(request,env),null);
+});
+test('failed database revocation cannot report successful logout',async()=>{
+ const token=randomToken(),url='https://admin.example.com/api/owner/logout';
+ const env={CMS_OWNER_AUTH_MODE:'independent',CMS_ADMIN_ORIGIN:'https://admin.example.com',CMS_DB:{prepare(){return {bind(){return {run:async()=>({success:false})}}}}}};
+ const response=await ownerAuthRoute(new Request(url,{method:'POST',headers:{origin:'https://admin.example.com',cookie:'__Host-pharmosia_owner='+token}}),env);
+ assert.equal(response.status,503);
+ assert.equal(response.headers.get('set-cookie'),null);
+});
