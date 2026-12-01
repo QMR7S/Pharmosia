@@ -1,5 +1,37 @@
 # Pharmosia Prism V2 test evidence
 
+## Continuation verification — 1 December 2026
+
+**Candidate branch:** `work/pharmosia-prism-v2`  
+**PR:** [#3 — Open / Draft / Not merged](https://github.com/QMR7S/Pharmosia/pull/3)  
+**Candidate code under test:** local Worker fallback from the PR branch. The candidate was not deployed to Cloudflare during this continuation.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Public site browser and build | PASS | [GitHub Actions run 46603548286](https://github.com/QMR7S/Pharmosia/actions/runs/46603548286). Generated-site check passed; 68 viewport combinations (17 widths × 2 locales × 2 themes), 13 functional suites, and nine axe scans with zero violations. |
+| Repository/auth regression | PASS | [GitHub Actions run 46603548343](https://github.com/QMR7S/Pharmosia/actions/runs/46603548343). Preview asset sync check and JavaScript syntax checks passed; Node suite: 71 passed, 0 failed. |
+| Cross-browser matrix | PASS | [GitHub Actions run 46603548365](https://github.com/QMR7S/Pharmosia/actions/runs/46603548365). Chromium 528/528, Firefox 528/528, WebKit 528/528; total 1,584/1,584, no failures. Motion/hover interaction passed in all three engines. |
+| Recovery bundle | PASS | [GitHub Actions run 46603548268](https://github.com/QMR7S/Pharmosia/actions/runs/46603548268). Bundle created and verified for the tested source checkpoint. |
+| Read-only live preview check | PASS | Existing preview homepage returned HTTP 200 and retained `noindex, nofollow`. Current preview Worker remains v48; production remains v5. No deployment was performed. |
+
+### Lighthouse 13.6.0 — local candidate vs current published preview
+
+The CI audit is limited to the Performance category and retains JSON reports for both origins and profiles. Scores are lab observations, not field Core Web Vitals.
+
+| Origin | Profile | Performance | FCP/LCP | TBT | CLS |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Local candidate | Mobile | 97 | 1.953 s | 129 ms | 0.0003 |
+| Local candidate | Desktop | 98 | 0.485 s | 0 ms | 0.0882 |
+| Published preview v48 | Mobile | 100 | 0.917 s | 17 ms | 0.0003 |
+| Published preview v48 | Desktop | 98 | 0.272 s | 0 ms | 0.0890 |
+
+The desktop layout-shift audit identified the main `<main>` element and the late loading of `/app/space-2.woff2` as the cause. The observed CLS remains below 0.1 but is close to the threshold. No application font or auth internals were changed. Field INP was not measured, and the run was not an independent-network measurement.
+
+**Evidence artifact:** [Browser screenshots, browser JSON and four Lighthouse reports](https://github.com/QMR7S/Pharmosia/actions/runs/46603548286/artifacts/15465181548).
+
+**Deployment separation:** The currently published preview v48 was deployed from the owner-approved V3.1.1 source `faa56a25...`. The newer PR candidate remains in GitHub only. Production Worker v5 and the current preview Worker were not changed during this continuation.
+
+
 Candidate tested through the existing Worker fallback at a local HTTP loopback URL. Cloudflare was inspected read-only. Raw Lighthouse, browser JSON and 14 screenshots are supplied in the standalone browser evidence package.
 
 | Test | Observed outcome |
@@ -39,7 +71,7 @@ The first GitHub browser run passed 44 layouts, nine axe checks and four functio
 | PWA device guidance | PASS | Chromium profiles for Pixel 7, iPhone 13, iPad Mini and desktop. Tested selection, prompt success/failure and simulated iOS standalone indicators. |
 | Native PWA migration and assistive technology | NOT TESTED | Existing OS installations, native browser prompt/launch/upgrade/uninstall, Telegram In-App Browser and physical Apple/Android, NVDA, VoiceOver and TalkBack. |
 | Official social destinations | BLOCKED | All four configured link strings passed. YouTube opened and displayed Pharmosia. Cloud browser could not reach the Telegram pages. Instagram presented a login wall. |
-| Live release verification | OWNER APPROVAL REQUIRED | Current preview is Phase 1. Worker candidate validation used the local fallback. |
+| Live release verification | OWNER APPROVAL REQUIRED | The currently published preview is V3.1.1 on Worker v48 from `faa56a25`; the newer candidate is not deployed. Production remains on Worker v5. |
 
 ### Current Lighthouse 13.6.0 lab measurements
 
