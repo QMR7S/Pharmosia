@@ -86,6 +86,11 @@ async function run() {
     const context = await browser.newContext({ viewport: {width:390,height:844}, locale:'en-US', colorScheme:'dark', hasTouch:true, isMobile:true, reducedMotion:'reduce' });
     const page = await context.newPage();
     await page.goto(url);
+    await functional('Preload the Space Grotesk font before stylesheets', async () => {
+      const preload = page.locator('link[rel="preload"][as="font"][href="/app/space-2.woff2"]');
+      assert.equal(await preload.count(), 1);
+      assert.equal(await preload.getAttribute('crossorigin'), '');
+    });
     const root = page.locator('html');
     const menu = page.locator('#mobile-menu');
     const menuToggle = page.locator('#menu-toggle');

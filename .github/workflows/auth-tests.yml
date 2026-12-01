@@ -3,6 +3,14 @@ on:
   push:
     branches: ['work/auth-v03']
   pull_request:
+    paths:
+      - 'src/**'
+      - 'tests/*.test.mjs'
+      - 'docs/**'
+      - 'config/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'wrangler.toml'
 permissions:
   contents: read
 jobs:
