@@ -168,25 +168,19 @@ function renderCard(entry, language) {
 
 async function setup() {
   const root = document.querySelector('[data-prism-content]');
-  const ownerLink = document.querySelector('[data-prism-admin]');
-  if (!root && !ownerLink) return;
+  if (!root && !document.querySelector('[data-prism-open], [data-prism-install-link]')) return;
   let response;
   try {
     response = await fetch('/api/prism/content', { credentials: 'omit', signal: AbortSignal.timeout(6000) });
     if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return;
     response = await response.json();
   } catch { return; }
-  const adminOrigin = 'https://pharmosia-prism-cms-preview.mahmoudqmr7s.workers.dev';
   const { open, install } = response.links ?? {};
   if (open === '/app/') {
     for (const link of document.querySelectorAll('[data-prism-open]')) link.href = open;
   }
   if (['/install/', '/help/#install-help'].includes(install)) {
     for (const link of document.querySelectorAll('[data-prism-install-link]')) link.href = install;
-  }
-  if (ownerLink && response.adminUrl === adminOrigin + '/') {
-    ownerLink.href = response.adminUrl;
-    ownerLink.hidden = false;
   }
   if (!root || !Array.isArray(response.entries)) return;
   const entries = response.entries.filter(entry => Object.hasOwn(types, entry.type) && keys.test(entry.slug));

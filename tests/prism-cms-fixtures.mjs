@@ -10,10 +10,12 @@ export function sqliteD1(database) {
         const values = (numbered.length ? numbered : input).map(value =>
           value instanceof ArrayBuffer ? new Uint8Array(value) : value);
         const query = database.prepare(normalized);
+        const execute = () => ({ success: true, meta: query.run(...values) });
         return {
           first: async () => query.get(...values) ?? null,
           all: async () => ({ results: query.all(...values) }),
-          execute: () => ({ meta: query.run(...values) }),
+          execute,
+          run: async () => execute(),
         };
       },
     };

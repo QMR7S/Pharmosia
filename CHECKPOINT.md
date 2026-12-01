@@ -79,3 +79,9 @@ Chromium and Firefox each passed 528 route cases. The separate public browser su
 - Studio preserves UTC scheduling inputs across editor rerenders, serializes draft saves and supports cancelling a pending publication while preserving the active revision. Cancellation is recorded in the existing journal and follows the existing legal-content approval boundary.
 - The public content center displays release platforms and announcement categories, and wraps long Arabic and English content at narrow widths. The browser fixture exercises the Studio and public Worker on separate origins against the same SQLite database.
 - The public offline cache version advanced to refresh the revised content assets. Cloudflare reported Access disabled and Billing Read unavailable. The verified public Worker deployment remains version 48.
+
+## Secure owner preview integration
+
+- Recovery captures Stage 27 `c37d345`, the 20-commit owner branch through `886718a` and original recovery `6a3c2fd`. The two branches stay independently addressable.
+- The configured CMS preview uses an isolated owner password, TOTP, session rotation, sensitive-action verification and one-time authenticator recovery. Public content cannot advertise the administration URL.
+- Setup, private enrollment, Cloudflare account limits and `pharmosia.com` activation requirements are in [OWNER_AUTH_PREVIEW.md](docs/OWNER_AUTH_PREVIEW.md).

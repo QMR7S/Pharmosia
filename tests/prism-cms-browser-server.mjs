@@ -18,6 +18,7 @@ const encoded = value => Buffer.from(JSON.stringify(value)).toString('base64url'
 const types = { '.html':'text/html', '.css':'text/css', '.js':'application/javascript',
   '.png':'image/png', '.svg':'image/svg+xml', '.woff2':'font/woff2' };
 const env = {
+  CMS_OWNER_AUTH_MODE: 'access',
   CMS_DB: sqliteD1(database),
   ACCESS_ISSUER: issuer,
   ACCESS_AUDIENCE: 'prism-ci-owner-application',

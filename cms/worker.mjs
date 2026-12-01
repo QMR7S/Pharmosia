@@ -1,5 +1,7 @@
 import { CmsError, destinationPaths, HEX_ID, requireInput, versionToken } from './content.mjs';
-import { accessConfigured, ownerIdentity } from './identity.mjs';
+import { ownerIdentity } from './identity.mjs';
+import { ownerConfigured, sessionIdentity } from './owner-session.mjs';
+import { ownerAuthRoute } from './owner-auth-routes.mjs';
 import { inspectPng, PNG_LIMIT } from './png.mjs';
 import * as store from './store.mjs';
 
@@ -70,7 +72,8 @@ async function adminApi(request, url, env, owner) {
   const method = request.method;
   const read = readMethod(method);
   const critical = path.startsWith('/api/admin/critical/');
-  if (method === 'GET' && path === '/api/admin/session') return json({ owner: owner.email, role: 'owner' });
+  if (method === 'GET' && path === '/api/admin/session') return json({ owner: owner.email, role: 'owner',
+    authMode: env.CMS_OWNER_AUTH_MODE });
   if (method === 'GET' && path === '/api/admin/entries') return json(await store.listEntries(db));
   if (method === 'GET' && path === '/api/admin/audit') return json(await store.listJournal(db));
   if (method === 'GET' && path === '/api/admin/destinations') return json(await store.destinations(db));
@@ -114,8 +117,31 @@ export async function fetchAdmin(request, env) {
     const api = url.pathname.startsWith('/api/');
     const critical = url.pathname.startsWith('/api/admin/critical/');
     if (url.origin !== env.CMS_ADMIN_ORIGIN || !env.CMS_DB) throw new CmsError(403, 'access_denied');
-    const owner = await ownerIdentity(request, env, critical);
-    if (!owner) throw new CmsError(403, 'access_denied');
+    const mode = env.CMS_OWNER_AUTH_MODE;
+    if (mode !== 'access' && mode !== 'independent') throw new CmsError(403, 'access_denied');
+    if (mode === 'independent') {
+      if (url.protocol !== 'https:') throw new CmsError(403, 'access_denied');
+      if (!ownerConfigured(env)) throw new CmsError(503, 'service_unavailable');
+      const auth = await ownerAuthRoute(request, env);
+      if (auth) return auth;
+    }
+    const owner = mode === 'independent' ? await sessionIdentity(request, env, critical) : await ownerIdentity(request, env, critical);
+    if (!owner) {
+      if (mode === 'independent' && critical && await sessionIdentity(request, env)) {
+        throw new CmsError(403, 'step_up_required');
+      }
+      if (mode === 'independent' && readMethod(request.method) && env.CMS_ASSETS) {
+        const allowed = ['/owner-login.html','/owner-login.css','/owner-login.mjs'];
+        if (allowed.includes(url.pathname)) {
+          const asset = await env.CMS_ASSETS.fetch(request);
+          const response = new Response(asset.body, asset);
+          for (const [name,value] of Object.entries(privateHeaders)) response.headers.set(name,value);
+          return response;
+        }
+        if (url.pathname === '/') return new Response(null,{status:303,headers:{...privateHeaders,Location:'/owner-login.html'}});
+      }
+      throw new CmsError(403, 'access_denied');
+    }
     if (!readMethod(request.method) && request.headers.get('origin') !== url.origin) throw new CmsError(403, 'origin_denied');
     if (api) {
       const rate = await env.CMS_RATE_LIMIT.limit({ key: owner.id + (readMethod(request.method) ? ':read' : ':write') });
@@ -123,7 +149,8 @@ export async function fetchAdmin(request, env) {
       return await adminApi(request, url, env, owner);
     }
     if (!readMethod(request.method) || !env.CMS_ASSETS) throw new CmsError(404, 'not_found');
-    const asset = await env.CMS_ASSETS.fetch(request);
+    const assetRequest = url.pathname === '/' ? new Request(new URL('/index.html', url), request) : request;
+    const asset = await env.CMS_ASSETS.fetch(assetRequest);
     const response = new Response(asset.body, asset);
     for (const [name,value] of Object.entries(privateHeaders)) response.headers.set(name,value);
     return response;
@@ -136,9 +163,7 @@ export async function fetchPublished(request, env) {
     if (!env.CMS_DB || !readMethod(request.method)) throw new CmsError(404, 'not_found');
     if (url.pathname === '/api/prism/content') {
       const data = await store.publishedContent(env.CMS_DB);
-      if (env.CMS_ADMIN_READY === 'true' && accessConfigured(env) && env.CMS_ADMIN_ORIGIN) {
-        data.adminUrl = env.CMS_ADMIN_ORIGIN + '/';
-      }
+      // Public content must never disclose the owner-only administration destination.
       return request.method === 'HEAD' ? new Response(null, { headers:publicHeaders }) : json(data, 200, publicHeaders);
     }
     const legal = /^\/api\/prism\/legal\/([a-z0-9-]{1,63})$/.exec(url.pathname);

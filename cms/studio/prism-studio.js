@@ -30,7 +30,7 @@ const kinds = {
 };
 const labels = {
   revision_conflict: ['سبق تعديل هذه المراجعة. مدخلاتك ما زالت هنا.','This revision changed elsewhere. Your edits are still here.'],
-  access_denied: ['تعذّر إثبات صلاحياتك. أعد تسجيل الدخول عبر Access.','Access verification failed. Sign in again through Access.'],
+  access_denied: ['تعذّر إثبات صلاحياتك. أعد تسجيل الدخول.','Owner verification failed. Sign in again.'],
   step_up_required: ['أعد التحقق عبر الرابط الأمني ثم حاول من جديد.','Use the security link to verify again, then retry.'],
   rate_limited: ['انتظر دقيقة ثم أعد المحاولة.','Wait a minute and try again.'],
   service_unavailable: ['خدمة الاستوديو غير متاحة مؤقتًا.','Studio service is temporarily unavailable.'],
@@ -415,7 +415,7 @@ function metadata(body, type) {
 }
 function stepUpLink() {
   const link = node('a', t('إعادة التحقق للأعمال الحساسة','Verify again for sensitive actions'), 'btn secondary');
-  link.href = api + '/critical/session';
+  link.href = owner?.authMode === 'independent' ? '/owner-login.html?step=verify' : api + '/critical/session';
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   return link;
@@ -643,7 +643,7 @@ async function render() {
   else if (current === 'settings') panels = [await settingsPanel()];
   else if (current === 'audit') panels = [await auditPanel()];
   else if (current === 'permissions') panels = [card(t('الصلاحيات','Permissions'),
-    node('p',t('الجلسة تتحقق من صلاحية المالك عبر Cloudflare Access.','The session verifies the owner through Cloudflare Access.')),
+    node('p',t('الجلسة مخصصة لمالك الاستوديو.','The session is restricted to the Studio owner.')),
     node('bdi',owner.owner),stepUpLink())];
   else panels = [listPanel(current)];
   if (ticket !== epoch) return;
@@ -655,6 +655,7 @@ async function refreshEntries() { entries = await request('/entries'); }
 async function start() {
   applyPreferences();
   owner = await request('/session');
+  document.querySelector('#owner-logout').hidden = owner.authMode !== 'independent';
   document.querySelector('#studio-owner').textContent = owner.owner;
   await refreshEntries();
   await render();

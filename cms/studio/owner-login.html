@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Pharmosia — Admin Studio Pro</title>
+  <link rel="stylesheet" href="/owner-login.css">
+  <script type="module" src="/owner-login.mjs"></script>
+</head>
+<body>
+  <main>
+    <section class="panel" aria-labelledby="heading">
+      <header>
+        <p class="brand">Pharmosia</p>
+        <h1 id="heading">Admin Studio Pro</h1>
+      </header>
+      <form id="owner-login" method="post" action="/api/owner/login">
+        <label for="email">Owner email</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" maxlength="64" required>
+        <div id="recovery-input" hidden>
+          <label for="recovery">Recovery code</label>
+          <input id="recovery" name="recovery" type="password" maxlength="64" autocomplete="off">
+        </div>
+        <div id="recovery-setup" hidden>
+          <p>Enter this setup key in your authenticator, then enter its six-digit code.</p>
+          <output id="setup-key" aria-label="Authenticator setup key" dir="ltr"></output>
+        </div>
+        <div id="code-input">
+          <label for="code">Authenticator code</label>
+          <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+        </div>
+        <button type="submit">Sign in</button>
+        <p id="login-status" role="status"></p>
+      </form>
+      <noscript>JavaScript is required to sign in.</noscript>
+      <footer><a id="owner-recovery-link" href="?step=recovery">Recover authenticator</a></footer>
+    </section>
+  </main>
+</body>
+</html>

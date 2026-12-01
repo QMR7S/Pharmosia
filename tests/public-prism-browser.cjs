@@ -9,7 +9,7 @@ const widths = process.env.PHARMOSIA_FUNCTION_ONLY ? [] : [320, 360, 375, 390, 4
 const report = { viewports: [], functional: [], axe: [] };
 const origin = new URL(url).origin;
 const fixture = new URL(url).hostname === '127.0.0.1';
-const candidateCache = 'pharmosia-public-prism-extended-v2';
+const candidateCache = 'pharmosia-public-prism-extended-v3';
 const priorCache = 'pharmosia-public-prism-fixture-prior';
 
 async function screenshot(locator, name, options = {}) {
@@ -623,6 +623,7 @@ async function run() {
     });
     await context.close();
     await functional('Protected Admin Studio desktop, touch and persistence', () => require('./prism-cms-browser.cjs')(browser));
+    await functional('Independent owner login and logout over HTTPS', () => require('./prism-owner-browser.cjs')(browser));
   } finally {
     await browser.close();
     if (evidence) await fs.writeFile(path.join(evidence,'browser-results.json'), JSON.stringify(report,null,2));

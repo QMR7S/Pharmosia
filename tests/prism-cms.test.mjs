@@ -156,6 +156,7 @@ test('Cloudflare Access JWT validation, role restriction, step-up, request origi
   }, true, ['sign','verify']);
   const jwk = { ...await crypto.subtle.exportKey('jwk', keys.publicKey), kid: 'owner-test-key' };
   const env = {
+    CMS_OWNER_AUTH_MODE: 'access',
     ACCESS_ISSUER: 'https://prism-tests.cloudflareaccess.com',
     ACCESS_AUDIENCE: 'test-application-ordinary',
     ACCESS_CRITICAL_AUDIENCE: 'test-application-critical',

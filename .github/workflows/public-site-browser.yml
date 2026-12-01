@@ -9,6 +9,7 @@ on:
       - 'src/preview-control-assets.mjs'
       - 'src/prism-public.mjs'
       - 'tests/prism-cms-browser*'
+      - 'tests/prism-owner-browser*'
       - 'tests/public-prism-browser.cjs'
 permissions:
   contents: read
