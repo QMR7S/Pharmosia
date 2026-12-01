@@ -16,7 +16,17 @@ A repeat Lighthouse run on the pre-optimization candidate exposed a mobile perfo
 
 The first browser run after the text-node conversion exposed a related behavior dependency: FAQ, showcase and guide search were reading only visible `textContent`, while the old hidden locale spans had made both languages searchable. The public search helper now indexes the element's visible text plus all descendant `data-ar` / `data-en` values, preserving cross-language search. The existing Arabic query regression remains in place. The Worker fallback manifest was regenerated after the `public/app.js` update in commit `5dd22c9d`. The browser workflows now run after the generated assets are synchronized.
 
-**Status:** the DOM reduction, language-switch test and bilingual-search fix are committed. Post-fix cross-browser and Lighthouse results are pending. Do not mark the 95+ mobile performance target as met until the new evidence confirms it.
+**Post-optimization validation before font preload:**
+
+- [Public browser run 46608752649](https://github.com/QMR7S/Pharmosia/actions/runs/46608752649) passed the viewport, functional and accessibility checks, including the language-switch and cross-language search regressions.
+- [Cross-browser run 46608752616](https://github.com/QMR7S/Pharmosia/actions/runs/46608752616) passed **528/528** cases in Chromium, Firefox and WebKit (**1,584/1,584 total**).
+- [Auth/security run 46608752633](https://github.com/QMR7S/Pharmosia/actions/runs/46608752633) passed.
+- Lighthouse candidate scores: **96 mobile / 97 desktop**. Candidate mobile LCP 1.932 s, TBT 16 ms, CLS 0.0944; desktop LCP 0.503 s, TBT 0 ms, CLS 0.1014. Published preview v48: 100 mobile / 98 desktop.
+- The remaining issue is layout shift: candidate desktop CLS is slightly above 0.1. The audit identifies late loading of `/app/space-2.woff2`.
+
+The font preload is now implemented in generator commit `c6357474`; the public pages and Worker fallback manifest were regenerated in commit `3621dbf3`.
+
+**Current status:** DOM reduction, bilingual search preservation, the 1,584-case cross-browser matrix and the first 95+ Lighthouse pass are verified. The font-preload retest is pending; do not close the performance item until candidate CLS is below 0.1 on both mobile and desktop. No preview or production deployment was performed.
 
 ## Continuation verification — 1 December 2026
 
