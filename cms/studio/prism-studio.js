@@ -101,9 +101,13 @@ function card(title, ...children) {
   element.append(node('h2', title), ...children);
   return element;
 }
+let fieldNumber = 0;
 function label(title, input) {
-  const field = node('label', '', 'studio-field');
-  field.append(node('span', title), input);
+  const field = node('div', '', 'studio-field');
+  const caption = node('label', title);
+  input.id = 'prism-studio-field-' + ++fieldNumber;
+  caption.htmlFor = input.id;
+  field.append(caption, input);
   return field;
 }
 function input(value = '', type = 'text') {
