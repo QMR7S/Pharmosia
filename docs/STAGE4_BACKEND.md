@@ -110,6 +110,22 @@ holds `owner`/`admin`. Nothing is approved without the server's checks.
   locked, suspend, course return with the review reference, audit, session expiry → gate, and student-code
   durations `[45, 365, null]` with unlimited locked while the policy is off. Repo suite: 73 pass.
 
+## 4.5 — Platform settings (owner, real server)
+- **Lazy loading**: Control is limited to 12 requests per minute per address, so each owner page loads only its
+  own lists, and a decision reloads only the lists it touched.
+- **Code policy** (`GET/POST /api/control/codes/policy`): allow student codes, allow the **unlimited** option
+  (`course_lifetime`), longest set duration (1–3650), redeem window (1–30), unused and daily caps per instructor,
+  allow instructor codes. The instructor code term is fixed to annual (`instructor_lifetime: false` is always
+  sent). Uses the expected versions; renewal-invalidation is acknowledged only when the allow-flags change.
+- **Disciplines** (`/api/control/disciplines`, `POST /api/control/catalog/decision`): add a field (Arabic +
+  English name, slug generated from the English name) and rename. No delete (courses depend on fields).
+- **Users & academies** (`/api/control/users|academies`, `POST /api/control/manage`): suspend / restore a user,
+  end all sessions; activate / suspend / back to draft / archive an academy. The owner's own account and other
+  owners show no actions.
+- **Service status** card on the dashboard (`/api/control/service-status`).
+- Tests: `t17` (mocked API, desktop + phone): policy save (unlimited on, 730 days), add + rename a field,
+  suspend a user, activate an academy, own account locked. `t16` re-run: all pass.
+
 ## Deploying (done by the owner — this session cannot deploy)
 1. Review first: `npx wrangler deploy -c wrangler.auth-preview.jsonc --dry-run` from the `Cloud-Farmosia` branch.
    The config uploads `public/` as native assets (this also fixes the “native ASSETS absent” note) and keeps

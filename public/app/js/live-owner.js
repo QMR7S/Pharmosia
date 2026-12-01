@@ -11,7 +11,7 @@
   function post(p, b) { return A().call(p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); }
   var YEAR = 365;
   var LO = {
-    ready: false, state: 'loading', mfa: null, access: null, ov: null, apps: null, ins: null, lic: null, courses: null, audit: null, review: {}, issued: null,
+    ready: false, state: 'loading', mfa: null, access: null, ov: null, pol: null, disc: null, users: null, acad: null, svc: null, apps: null, ins: null, lic: null, courses: null, audit: null, review: {}, issued: null,
     load: function () {
       var self = this;
       return get('/api/admin-mfa/status').then(function (m) {
@@ -32,20 +32,28 @@
     },
     stepup: function (code) { var self = this; return post('/api/admin-mfa/stepup', { code: code }).then(function (r) { if (!r.ok) return r; return self.check().then(function () { return r; }); }); },
     guard: function (r) { if (r && r.status === 403 && r.data && r.data.error === 'mfa_required') { this.state = 'mfa'; this.access = null; } return r; },
-    list: function (path, key) { var self = this; return get(path).then(function (r) { self.guard(r); self[key] = r.ok ? r.data : { items: [], error: (r.data && r.data.error) || 'http_' + r.status }; return self[key]; }); },
-    refreshAll: function () {
-      var self = this;
-      return Promise.all([
-        get('/api/control/overview').then(function (r) { self.guard(r); self.ov = r.ok ? r.data.counts : null; }),
-        this.list('/api/control/applications', 'apps'), this.list('/api/control/instructors', 'ins'),
-        this.list('/api/control/codes/licenses', 'lic'), this.list('/api/control/courses', 'courses'), this.list('/api/control/audit', 'audit')
-      ]);
+    list: function (path, key) { var self = this; return get(path).then(function (r) { self.guard(r); self[key] = r.ok ? (key === 'ov' ? r.data.counts || {} : r.data) : { items: [], error: (r.data && r.data.error) || 'http_' + r.status }; return self[key]; }); },
+    /* Control is rate-limited (12 requests/minute per address), so lists load lazily per page and only
+       the lists a decision touched are reloaded. */
+    PATHS: { ov: '/api/control/overview', apps: '/api/control/applications', ins: '/api/control/instructors', lic: '/api/control/codes/licenses', courses: '/api/control/courses', audit: '/api/control/audit',
+      pol: '/api/control/codes/policy', disc: '/api/control/disciplines', users: '/api/control/users', acad: '/api/control/academies', svc: '/api/control/service-status' },
+    busy: {},
+    need: function (keys, done) {
+      var self = this, todo = keys.filter(function (k) { return !self[k] && !self.busy[k]; });
+      if (!todo.length || this.state !== 'ok') return;
+      todo.forEach(function (k) { self.busy[k] = true; });
+      todo.reduce(function (p, k) { return p.then(function () { return self.list(self.PATHS[k], k); }).then(function () { self.busy[k] = false; }); }, Promise.resolve()).then(done, done);
     },
+    drop: function (keys) { var self = this; keys.forEach(function (k) { self[k] = null; }); },
+    refreshAll: function () { this.drop(Object.keys(this.PATHS)); this.review = {}; return Promise.resolve(); },
     decide: function (b) { var self = this; return post('/api/control/decision', b).then(function (r) { self.guard(r); return r; }); },
     issueLicence: function (uid, reason) {
       var self = this;
       return post('/api/control/codes/issue', { recipient_id: uid, duration_days: YEAR, reason: reason }).then(function (r) { self.guard(r); if (r.ok) self.issued = { uid: uid, code: r.data.code, expires_at: r.data.expires_at }; return r; });
     },
+    savePolicy: function (b) { var self = this; return post('/api/control/codes/policy', b).then(function (r) { self.guard(r); return r; }); },
+    catalog: function (b) { var self = this; return post('/api/control/catalog/decision', b).then(function (r) { self.guard(r); return r; }); },
+    manage: function (b) { var self = this; return post('/api/control/manage', b).then(function (r) { self.guard(r); return r; }); },
     cancelCode: function (id, reason) { var self = this; return post('/api/control/codes/cancel', { code_id: id, reason: reason }).then(function (r) { self.guard(r); return r; }); },
     loadReview: function (id) { var self = this; return get('/api/control/course-review?id=' + encodeURIComponent(id)).then(function (r) { self.guard(r); self.review[id] = r.ok ? r.data : { error: (r.data && r.data.error) || 'http_' + r.status }; return self.review[id]; }); },
     error: function (r, lang) {
@@ -60,6 +68,8 @@
         transition_unavailable: ['هذا الإجراء غير متاح لهذه الحالة.', 'This action isn’t available for this state.'],
         review_changed: ['تغيّرت نسخة المراجعة. حدّث الصفحة.', 'The review changed. Refresh the page.'],
         invalid_review_reference: ['افتح تفاصيل المراجعة أولاً.', 'Open the review details first.'],
+        code_policy_denied: ['تغيّرت السياسة من مكان آخر، أو توجد أكواد تجديد ستُبطل. حدّث الصفحة.', 'The policy changed elsewhere or renewals would be invalidated. Refresh.'],
+        code_policy_limit_denied: ['القيم خارج الحدود المسموحة.', 'Values are outside the allowed limits.'],
         code_policy_unavailable: ['سياسة الأكواد غير مفعّلة.', 'The code policy isn’t active.'],
         policy_conflict_or_denied: ['لا تسمح السياسة الحالية (قد يملك الأستاذ ترخيصاً فعّالاً).', 'The policy doesn’t allow this (the instructor may hold an active licence).'],
         codes_disabled: ['الأكواد متوقفة مؤقتاً.', 'Codes are paused.'],
@@ -86,7 +96,7 @@
       p.then(function (r) { busy = false; if (r && r.ok === false) { err = LO.error(r, S.lang); H.haptic('err'); } else { H.haptic('ok'); if (ok) ok(r); } H.render(); },
         function () { busy = false; err = LO.error(null, S.lang); H.haptic('err'); H.render(); });
     }
-    function refresh(msg) { return LO.refreshAll().then(function () { if (msg) H.say(msg[0], msg[1], msg[2]); H.render(); }); }
+    function refresh(keys, msg) { LO.drop(keys); if (msg) H.say(msg[0], msg[1], msg[2]); H.render(); }
     function mins() { var a = LO.access; if (!a) return 0; return Math.max(0, Math.round((a.mfa_expires_in - (Date.now() - a.at) / 1000) / 60)); }
 
     /* ---------- MFA gate ---------- */
@@ -102,7 +112,7 @@
         '<div class="fld otp">' + ic('lock') + '<input id="lo-otp" data-lo="otp" class="ltr num" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="' + esc(otp) + '" placeholder="••••••" aria-label="' + L('رمز المصادقة', 'Authenticator code') + '"></div>' + errP() +
         '<button type="button" class="gbtn" data-act="lo-stepup"' + (busy ? ' disabled' : '') + '>' + ic('checkc', 's') + L('تأكيد ومتابعة', 'Verify and continue') + '</button></section>';
     }
-    function gated(fn) { return function () { return LO.state === 'ok' ? sessionChip() + fn() : gate(); }; }
+    function gated(fn, keys) { return function () { if (LO.state !== 'ok') return gate(); LO.need(keys || [], function () { H.render(); }); return sessionChip() + fn(); }; }
     function sessionChip() { var m = mins(); return '<div class="lo-sess xs muted" data-key="lo-sess">' + ic('shield', 's') + L('جلسة إدارية مؤكدة', 'Verified admin session') + (m ? ' · ' + L('تنتهي خلال ' + n(m) + ' د', m + ' min left') : '') + '<button type="button" class="linkbtn xs" data-act="lo-refresh">' + ic('refresh', 's') + L('تحديث', 'Refresh') + '</button></div>'; }
 
     /* ---------- dashboard ---------- */
@@ -113,6 +123,7 @@
       return '<section class="hello glass fixed ohello" data-key="hero"><div class="grow"><span class="eyebrow">' + H.greeting() + '</span><h1>' + L('لوحة المالك', 'Owner dashboard') + '</h1><div class="chips-l"><span>' + ic('shield', 's') + L('متصل بالخادم الحقيقي', 'Connected to the real server') + '</span></div></div></section>' +
         '<section class="stats fixed ostats" data-key="ostats">' + stats.map(function (s) { return '<a class="stat glass" href="' + s[4] + '"><span class="ic ' + s[1] + '">' + ic(s[0]) + '</span><b class="num">' + n(s[2] || 0) + '</b><span class="xs muted">' + s[3] + '</span></a>'; }).join('') + '</section>' +
         '<section class="stack" data-key="lo-recent"><div class="sec-h"><h2>' + L('أحدث طلبات الانضمام', 'Latest join requests') + '</h2><a class="small" href="#requests">' + L('الكل', 'All') + '</a></div>' + (items(LO.apps).slice(0, 3).map(appCard).join('') || empty(L('لا توجد طلبات بعد', 'No requests yet'))) + '</section>' +
+        svcCard() +
         '<p class="xs muted lo-pay">' + ic('info', 's') + L('الدفع الإلكتروني غير مفعّل؛ الاشتراك يتم بالأكواد المرتبطة بالحساب فقط.', 'Online payment is off; access is by account-bound codes only.') + '</p>';
     }
 
@@ -221,11 +232,83 @@
       }).join('') || empty(L('لا قرارات بعد', 'No decisions yet'), L('كل قرار إداري يُسجّل هنا مع سببه.', 'Every admin decision is recorded here with its reason.')) : loading()) + '</section>';
     }
 
+    /* ---------- 4.5 code policy ---------- */
+    var pf = null, cat = { ar: '', en: '', slug: '', why: '' }, ren = {}, ptab = 'users';
+    function pol() { return items(LO.pol)[0] || null; }
+    function pfInit() { var c = pol(); if (!c) return null; if (!pf || pf.v !== c.issuance_version + c.version) pf = { v: c.issuance_version + c.version, course_enabled: !!c.course_enabled, instructor_enabled: !!c.instructor_enabled, course_lifetime: !!c.course_lifetime, unused: String(c.unused_course_code_cap), daily: String(c.daily_course_code_cap), valid: String(c.unused_code_valid_days), max: String(c.max_custom_duration_days), why: '' }; return pf; }
+    function sw(k, title, sub, on, locked) {
+      return '<label class="sw-row' + (locked ? ' lo-lock' : '') + '"><span class="grow"><b>' + title + '</b><span class="xs muted d-block">' + sub + '</span></span><span class="sw"><input type="checkbox" data-lopf="' + k + '"' + (on ? ' checked' : '') + (locked ? ' disabled' : '') + '><span class="tr"></span></span></label>';
+    }
+    function numF(k, label, min, max, unit) { return '<div class="field"><label class="lab" for="lo-pf-' + k + '">' + label + '</label><div class="fld">' + ic('sliders') + '<input id="lo-pf-' + k + '" data-lopf="' + k + '" class="ltr num" dir="ltr" inputmode="numeric" maxlength="4" value="' + esc(pf[k]) + '"><span class="xs muted">' + unit + ' · ' + n(min) + '–' + n(max) + '</span></div></div>'; }
+    function policyPage() {
+      if (!LO.pol) return loading();
+      if (LO.pol.error) return '<p class="small muted">' + esc(LO.error({ data: LO.pol }, S.lang)) + '</p>';
+      var c = pol(); if (!c || !pfInit()) return empty(L('سياسة الأكواد غير مفعّلة', 'No code policy'));
+      return '<section class="card glass lg stack" data-key="lo-pol"><h2>' + ic('key') + L('أكواد الطلاب (يصدرها الأستاذ)', 'Student codes (issued by instructors)') + '</h2>' +
+        sw('course_enabled', L('السماح بإصدار أكواد الطلاب', 'Allow student codes'), L('عند الإيقاف لا يستطيع أي أستاذ إصدار أكواد جديدة.', 'When off, no instructor can issue new codes.'), pf.course_enabled) +
+        sw('course_lifetime', L('خيار «بلا حدود»', '“Unlimited” option'), L('يسمح للأستاذ بإصدار كود وصول دائم للكورس.', 'Lets instructors issue permanent-access codes.'), pf.course_lifetime) +
+        '<div class="grid g2">' + numF('max', L('أقصى «مدة محددة»', 'Longest set duration'), 1, 3650, L('يوم', 'days')) + numF('valid', L('مهلة تفعيل الكود', 'Time to redeem'), 1, 30, L('يوم', 'days')) + numF('unused', L('أكواد غير مستخدمة لكل أستاذ', 'Unused codes per instructor'), 0, 50, L('كود', 'codes')) + numF('daily', L('أكواد يومياً لكل أستاذ', 'Codes per day per instructor'), 0, 200, L('كود', 'codes')) + '</div></section>' +
+        '<section class="card glass lg stack" data-key="lo-pol2"><h2>' + ic('teacher') + L('كود تفعيل الأستاذ', 'Instructor activation code') + '</h2>' +
+        sw('instructor_enabled', L('السماح بإصدار أكواد الأساتذة', 'Allow instructor codes'), L('تُصدر من صفحة الطلبات بعد القبول.', 'Issued from Join requests after approval.'), pf.instructor_enabled) +
+        sw('instructor_lifetime', L('مدة كود الأستاذ: سنوي', 'Instructor code term: annual'), L('ثابت — ٣٦٥ يوماً من التفعيل، ويُجدَّد بكود سنوي جديد.', 'Fixed — 365 days from redemption, renewed with a new annual code.'), true, true) +
+        (c.pending_renewals ? '<div class="alert k-gold"><span class="ic">' + ic('warn') + '</span><span class="t small">' + L('يوجد ' + n(c.pending_renewals) + ' كود تجديد غير مستخدم؛ تغيير السماح بالأكواد يُبطلها.', n(c.pending_renewals) + ' unused renewal codes; changing what’s allowed invalidates them.') + '</span></div>' : '') + '</section>' +
+        '<section class="card glass stack" data-key="lo-pol3"><div class="field"><label class="lab" for="lo-pf-why">' + L('سبب التغيير (يُحفظ في السجل)', 'Reason (kept in the log)') + '</label><div class="fld">' + ic('text') + '<input id="lo-pf-why" data-lopf="why" maxlength="500" value="' + esc(pf.why) + '" placeholder="' + L('مثال: تفعيل الاشتراك الدائم لكورسات المراجعة', 'e.g. Enable permanent access for review courses') + '"></div></div>' + errP() +
+        '<div class="row wrap"><button type="button" class="gbtn" data-act="lo-pol-save"' + (busy ? ' disabled' : '') + '>' + ic('checkc', 's') + L('احفظ السياسة', 'Save policy') + '</button><button type="button" class="btn" data-act="lo-pol-reset">' + L('تراجع', 'Reset') + '</button></div><p class="xs muted">' + L('الإصدار الحالي: ', 'Current version: ') + '<bdi dir="ltr">' + esc(String(c.issuance_version).slice(0, 8)) + '</bdi></p></section>';
+    }
+    function intIn(v, a, b) { var x = Number(v); return v !== '' && Number.isInteger(x) && x >= a && x <= b ? x : null; }
+
+    /* ---------- 4.5 disciplines ---------- */
+    function slugOf(en) { return String(en || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64); }
+    function catalogPage() {
+      var list = items(LO.disc);
+      var add = '<section class="card glass lg stack" data-key="lo-cadd"><h2>' + ic('plus') + L('إضافة تخصص', 'Add a field') + '</h2><div class="grid g2">' +
+        '<div class="field"><label class="lab" for="lo-c-ar">' + L('الاسم بالعربية', 'Arabic name') + '</label><div class="fld">' + ic('text') + '<input id="lo-c-ar" data-locat="ar" maxlength="100" value="' + esc(cat.ar) + '" placeholder="' + L('مثال: التمريض', 'e.g. التمريض') + '"></div></div>' +
+        '<div class="field"><label class="lab" for="lo-c-en">' + L('الاسم بالإنجليزية', 'English name') + '</label><div class="fld">' + ic('globe') + '<input id="lo-c-en" data-locat="en" dir="ltr" class="ltr" maxlength="100" value="' + esc(cat.en) + '" placeholder="Nursing"></div></div></div>' +
+        '<p class="xs muted">' + L('المعرّف في الروابط: ', 'Link id: ') + '<bdi dir="ltr" class="num">' + esc(slugOf(cat.en) || '—') + '</bdi></p>' + errP() +
+        '<button type="button" class="gbtn" data-act="lo-cat-add"' + (busy ? ' disabled' : '') + '>' + ic('plus', 's') + L('أضف التخصص', 'Add field') + '</button></section>';
+      var rows = LO.disc ? list.map(function (d) {
+        var e = ren[d.id];
+        return '<article class="card glass stack lo-disc" data-key="ld-' + d.id + '"><div class="row"><span class="ic k-mint">' + ic('cap') + '</span><span class="t grow"><b>' + esc(d.name_ar) + '</b><span class="xs muted"><bdi dir="ltr">' + esc(d.name_en) + ' · ' + esc(d.slug) + '</bdi></span></span>' + (e ? '' : '<button type="button" class="btn sm" data-act="lo-ren" data-v="' + d.id + '">' + ic('edit', 's') + L('إعادة تسمية', 'Rename') + '</button>') + '</div>' +
+          (e ? '<div class="stack rq-dec reveal"><div class="grid g2"><div class="fld">' + ic('text') + '<input id="lo-r-ar-' + d.id + '" data-loren="' + d.id + '|ar" maxlength="100" value="' + esc(e.ar) + '"></div><div class="fld">' + ic('globe') + '<input data-loren="' + d.id + '|en" dir="ltr" class="ltr" maxlength="100" value="' + esc(e.en) + '"></div></div>' + errP() + '<div class="row wrap"><button type="button" class="gbtn sm" data-act="lo-ren-save" data-v="' + d.id + '"' + (busy ? ' disabled' : '') + '>' + L('حفظ', 'Save') + '</button><button type="button" class="btn sm" data-act="lo-ren-x" data-v="' + d.id + '">' + L('إلغاء', 'Cancel') + '</button></div></div>' : '') + '</article>';
+      }).join('') || empty(L('لا تخصصات بعد', 'No fields yet')) : loading();
+      return add + '<p class="xs muted">' + ic('info', 's') + L('الحذف غير متاح للحفاظ على الكورسات المرتبطة؛ يمكن إعادة التسمية فقط.', 'Fields can’t be deleted (courses depend on them); rename only.') + '</p><section class="stack" data-key="lo-dl">' + rows + '</section>';
+    }
+
+    /* ---------- 4.5 users & academies ---------- */
+    var UACT = { active: [['suspend', 'hold', ['إيقاف الحساب', 'Suspend'], 1], ['revoke_sessions', 'logout', ['إنهاء كل الجلسات', 'End all sessions'], 0]], suspended: [['reactivate', 'unlock', ['إعادة تفعيل', 'Restore'], 0]] };
+    var AACT = { draft: [['activate', 'checkc', ['تفعيل الأكاديمية', 'Activate'], 0], ['archive', 'archive', ['أرشفة', 'Archive'], 1]], active: [['suspend', 'hold', ['إيقاف', 'Suspend'], 1]], suspended: [['restore_draft', 'refresh', ['إرجاع لمسودة', 'Back to draft'], 0]] };
+    var RN = { owner: ['المالك', 'Owner'], admin: ['مشرف', 'Admin'], support: ['دعم', 'Support'], instructor: ['أستاذ', 'Instructor'], student: ['طالب', 'Student'] };
+    function manageUI(kind, id, acts) {
+      var k = kind + ':' + id, md = mode[k];
+      if (md) { var a = acts.filter(function (x) { return x[0] === md; })[0]; return '<div class="stack rq-dec reveal"><b class="small">' + H.tx(a[2]) + '</b><textarea id="lo-note-' + kind + id + '" data-lonote="' + k + '" rows="2" maxlength="500" placeholder="' + L('السبب (للسجل)', 'Reason (for the log)') + '">' + esc(note[k] || '') + '</textarea>' + errP() + '<div class="row wrap"><button type="button" class="gbtn sm" data-act="lo-man" data-v="' + kind + '|' + id + '|' + md + '"' + (busy ? ' disabled' : '') + '>' + L('تأكيد', 'Confirm') + '</button><button type="button" class="btn sm" data-act="lo-cancel" data-v="' + k + '">' + L('إلغاء', 'Cancel') + '</button></div></div>'; }
+      return acts.length ? '<div class="row wrap">' + acts.map(function (x) { return '<button type="button" class="btn sm' + (x[3] ? ' danger-t' : '') + '" data-act="lo-mode" data-v="' + k + '|' + x[0] + '">' + ic(x[1], 's') + H.tx(x[2]) + '</button>'; }).join('') + '</div>' : '';
+    }
+    function stP(s) { return s === 'active' ? pill('k-green', 'checkc', L('فعّال', 'Active')) : s === 'suspended' ? pill('k-rose', 'hold', L('موقوف', 'Suspended')) : s === 'draft' ? pill('k-slate', 'edit', L('مسودة', 'Draft')) : pill('k-slate', 'archive', esc(s)); }
+    function peoplePage() {
+      var tabs = [['users', L('المستخدمون', 'Users')], ['acad', L('الأكاديميات', 'Academies')]], body;
+      if (ptab === 'users') body = LO.users ? (LO.users.error ? '<p class="small muted">' + esc(LO.error({ data: LO.users }, S.lang)) + '</p>' : items(LO.users).map(function (u) {
+        var roles = String(u.roles || '').split(',').filter(Boolean), me = u.id === user.id, top = roles.indexOf('owner') >= 0;
+        return '<article class="card glass stack lo-user" data-key="lu-' + u.id + '"><div class="row"><span class="av g2" aria-hidden="true">' + esc(ini(u.display_name)) + '</span><span class="t grow"><b>' + esc(u.display_name || '—') + (me ? ' <span class="xs muted">(' + L('أنت', 'you') + ')</span>' : '') + '</b><span class="xs muted">' + roles.map(function (r) { return RN[r] ? H.tx(RN[r]) : esc(r); }).join(' · ') + ' · ' + date(u.created_at) + '</span></span>' + stP(u.status) + '</div>' +
+          (me || top ? '' : manageUI('user', u.id, UACT[u.status] || [])) + '</article>';
+      }).join('') || empty(L('لا مستخدمين', 'No users'))) : loading();
+      else body = LO.acad ? items(LO.acad).map(function (a) {
+        return '<article class="card glass stack lo-acad" data-key="la-' + a.id + '"><div class="row"><span class="ic k-indigo">' + ic('building') + '</span><span class="t grow"><b>' + esc(a.name) + '</b><span class="xs muted">' + esc(a.instructor || '') + ' · ' + n(a.courses || 0) + ' ' + L('كورس', 'courses') + '</span></span>' + stP(a.status) + '</div>' + manageUI('academy', a.id, AACT[a.status] || []) + '</article>';
+      }).join('') || empty(L('لا أكاديميات بعد', 'No academies yet')) : loading();
+      return '<div class="tabs fixed" role="tablist" data-key="lo-ptabs">' + tabs.map(function (t) { return '<button type="button" role="tab" data-act="lo-ptab" data-v="' + t[0] + '" aria-selected="' + (ptab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+        (ptab === 'acad' ? '<p class="xs muted">' + ic('info', 's') + L('الكورسات لا تظهر للطلاب إلا إذا كانت أكاديمية الأستاذ فعّالة.', 'Courses show to students only when the instructor’s academy is active.') + '</p>' : '') + '<section class="stack" data-key="lo-p-' + ptab + '">' + body + '</section>';
+    }
+    function svcCard() {
+      var v = items(LO.svc)[0]; if (!v) return '';
+      var f = [[L('تسجيل الدخول', 'Sign-in'), v.authentication], [L('التسجيل', 'Registration'), v.registration], [L('لوحة الإدارة', 'Control'), v.control], [L('المصادقة الثنائية', 'Two-step'), v.mfa], [L('الدفع الإلكتروني', 'Online payment'), false]];
+      return '<section class="card glass stack" data-key="lo-svc"><div class="sec-h"><h2>' + ic('shield') + L('حالة الخدمة', 'Service status') + '</h2>' + pill(v.environment === 'production' ? 'k-green' : 'k-gold', 'globe', v.environment === 'production' ? L('الإنتاج', 'Production') : L('معاينة', 'Preview')) + '</div><div class="row wrap lo-svc">' + f.map(function (x) { return pill(x[1] ? 'k-green' : 'k-slate', x[1] ? 'checkc' : 'minusc', x[0]); }).join('') + '</div></section>';
+    }
+
     function menu() {
       var navItem = H.navItem, grp = H.grp, pend = items(LO.apps).filter(function (a) { return aState(a) === 'new'; }).length, rev = items(LO.courses).filter(function (c) { return c.status === 'review'; }).length;
       return H.sideTop() +
         '<a class="me glass" href="#account">' + H.avatarImg('s40') + '<span class="me-t"><b>' + esc(user.name) + '</b><span>' + L('المالك', 'Owner') + '</span></span><span class="me-go">' + L('حسابي', 'Account') + ic('chev', 'dir-chev s') + '</span></a>' +
         grp('admin', L('الإدارة', 'Management'), navItem('home', 'home', ['لوحة المالك', 'Dashboard']) + navItem('requests', 'review', ['طلبات الانضمام', 'Join requests'], pend, 'k-gold') + navItem('instructors', 'teacher', ['الأساتذة والتراخيص', 'Instructors & licences']) + navItem('moderation', 'layers', ['مراجعة الكورسات', 'Course review'], rev, 'k-gold') + navItem('audit', 'archive', ['سجل القرارات', 'Decision log'])) +
+        grp('cfg', L('إعدادات المنصة', 'Platform settings'), navItem('policy', 'key', ['سياسة الأكواد', 'Code policy']) + navItem('catalog', 'grid', ['التخصصات', 'Disciplines']) + navItem('people', 'users', ['المستخدمون والأكاديميات', 'Users & academies'])) +
         grp('plat', L('المنصة', 'Platform'), navItem('explore', 'compass', ['تصفّح المنصة', 'Browse the platform'])) + H.menuTail();
     }
 
@@ -258,27 +341,59 @@
             delete mode[id]; delete note[id];
             H.say(md === 'approve' ? 'k-green' : md === 'reject' ? 'k-rose' : 'k-gold', 'send', md === 'approve' ? L('تم القبول وصدر كود التفعيل السنوي.', 'Approved — annual activation code issued.') : md === 'reject' ? L('أُبلغ الأستاذ بالرفض.', 'The instructor was told.') : L('أُرسلت الرسالة للأستاذ.', 'Message sent to the instructor.'));
             if (md === 'approve') tab = 'approved';
-            refresh();
+            refresh(['apps', 'ins', 'lic', 'ov', 'audit']);
           });
           return true;
-        case 'lo-issue': run(LO.issueLicence(v, L('كود تفعيل/تجديد سنوي للأستاذ', 'Annual instructor activation/renewal code')), function () { refresh(); }); return true;
+        case 'lo-pol-reset': pf = null; err = ''; H.haptic(); H.render(); return true;
+        case 'lo-pol-save':
+          var c = pol(); if (!c || !pf) return true;
+          var nums = { unused: intIn(pf.unused, 0, 50), daily: intIn(pf.daily, 0, 200), valid: intIn(pf.valid, 1, 30), max: intIn(pf.max, 1, 3650) };
+          if (Object.keys(nums).some(function (k) { return nums[k] === null; })) { err = L('تحقق من الأرقام: كل قيمة ضمن حدودها المكتوبة.', 'Check the numbers: each must be within its range.'); H.haptic('err'); H.render(); return true; }
+          if (pf.why.trim().length < 3) { err = L('اكتب سبب التغيير (٣ أحرف على الأقل).', 'Write the reason (3+ characters).'); H.haptic('err'); H.render('#lo-pf-why'); return true; }
+          var flags = pf.course_enabled !== !!c.course_enabled || pf.instructor_enabled !== !!c.instructor_enabled;
+          run(LO.savePolicy({ expected_issuance_version: c.issuance_version, expected_renewal_version: c.version, instructor_enabled: pf.instructor_enabled, course_enabled: pf.course_enabled, instructor_lifetime: false, course_lifetime: pf.course_lifetime,
+            acknowledge_renewal_invalidation: flags, unused_course_cap: nums.unused, daily_course_cap: nums.daily, validity_days: nums.valid, max_duration_days: nums.max, reason: pf.why.trim() }), function () { pf = null; refresh(['pol'], ['k-green', 'checkc', L('حُفظت سياسة الأكواد.', 'Code policy saved.')]); });
+          return true;
+        case 'lo-cat-add':
+          var sl = slugOf(cat.en);
+          if (cat.ar.trim().length < 2 || cat.en.trim().length < 2 || sl.length < 2) { err = L('اكتب الاسمين بالعربية والإنجليزية (حرفان على الأقل).', 'Enter both names (2+ characters).'); H.haptic('err'); H.render(); return true; }
+          if (items(LO.disc).some(function (d) { return d.slug === sl; })) { err = L('هذا التخصص موجود.', 'This field already exists.'); H.haptic('err'); H.render(); return true; }
+          run(LO.catalog({ action: 'discipline_create', name_ar: cat.ar.trim(), name_en: cat.en.trim(), slug: sl, reason: L('إضافة تخصص: ', 'Add field: ') + cat.ar.trim() }), function () { cat = { ar: '', en: '', slug: '', why: '' }; refresh(['disc'], ['k-green', 'plus', L('أُضيف التخصص.', 'Field added.')]); });
+          return true;
+        case 'lo-ren': var dsc = items(LO.disc).filter(function (d) { return d.id === v; })[0]; if (dsc) ren[v] = { ar: dsc.name_ar, en: dsc.name_en }; err = ''; H.haptic(); H.render('#lo-r-ar-' + v); return true;
+        case 'lo-ren-x': delete ren[v]; err = ''; H.render(); return true;
+        case 'lo-ren-save':
+          var d0 = items(LO.disc).filter(function (d) { return d.id === v; })[0], e0 = ren[v]; if (!d0 || !e0) return true;
+          if (e0.ar.trim().length < 2 || e0.en.trim().length < 2) { err = L('الاسم قصير جداً.', 'The name is too short.'); H.haptic('err'); H.render(); return true; }
+          run(LO.catalog({ action: 'discipline_rename', target_id: v, name_ar: e0.ar.trim(), name_en: e0.en.trim(), previous_ar: d0.name_ar, previous_en: d0.name_en, reason: L('إعادة تسمية تخصص', 'Rename field') }), function () { delete ren[v]; refresh(['disc'], ['k-green', 'edit', L('حُفظ الاسم الجديد.', 'Renamed.')]); });
+          return true;
+        case 'lo-ptab': ptab = v; err = ''; H.haptic(); H.render(); return true;
+        case 'lo-man':
+          p = v.split('|'); var mk = p[0] + ':' + p[1]; t = (note[mk] || '').trim();
+          if (t.length < 3) { err = L('اكتب السبب (٣ أحرف على الأقل).', 'Write the reason (3+ characters).'); H.haptic('err'); H.render(); return true; }
+          run(LO.manage({ target_type: p[0], target_id: p[1], action: p[2], reason: t }), function () { delete mode[mk]; delete note[mk]; refresh([p[0] === 'user' ? 'users' : 'acad'], ['k-green', 'checkc', L('سُجّل الإجراء.', 'Action recorded.')]); });
+          return true;
+        case 'lo-issue': run(LO.issueLicence(v, L('كود تفعيل/تجديد سنوي للأستاذ', 'Annual instructor activation/renewal code')), function () { refresh(['lic']); }); return true;
         case 'lo-sus':
           p = v.split('|'); t = (note['s:' + p[0]] || '').trim();
           if (t.length < 3) { err = L('اكتب السبب (٣ أحرف على الأقل).', 'Write the reason (3+ characters).'); H.haptic('err'); H.render(); return true; }
-          run(LO.decide({ target_type: 'instructor', target_id: p[0], action: p[1], reason: t }), function () { delete mode['s:' + p[0]]; delete note['s:' + p[0]]; refresh(p[1] === 'suspend' ? ['k-rose', 'hold', L('أُوقف الأستاذ.', 'Instructor suspended.')] : ['k-green', 'unlock', L('أُعيد تفعيل الأستاذ.', 'Instructor restored.')]); });
+          run(LO.decide({ target_type: 'instructor', target_id: p[0], action: p[1], reason: t }), function () { delete mode['s:' + p[0]]; delete note['s:' + p[0]]; refresh(['ins', 'audit'], p[1] === 'suspend' ? ['k-rose', 'hold', L('أُوقف الأستاذ.', 'Instructor suspended.')] : ['k-green', 'unlock', L('أُعيد تفعيل الأستاذ.', 'Instructor restored.')]); });
           return true;
         case 'lo-cdec':
           p = v.split('|'); t = (note['c:' + p[0]] || '').trim();
           if (t.length < 3) { err = L('اكتب السبب (٣ أحرف على الأقل).', 'Write the reason (3+ characters).'); H.haptic('err'); H.render(); return true; }
           var rv = LO.review[p[0]], cb = { target_type: 'course', target_id: p[0], action: p[1], reason: t };
           if (p[1] !== 'archive') { if (!rv || !rv.course || !rv.course.review_reference) { err = LO.error({ data: { error: 'invalid_review_reference' } }, S.lang); H.render(); return true; } cb.expected_submission_id = rv.course.review_reference; }
-          run(LO.decide(cb), function () { delete mode['c:' + p[0]]; delete note['c:' + p[0]]; delete LO.review[p[0]]; open[p[0]] = false; refresh(['k-gold', 'send', L('سُجّل القرار وأُبلغ الأستاذ.', 'Decision recorded.')]); });
+          run(LO.decide(cb), function () { delete mode['c:' + p[0]]; delete note['c:' + p[0]]; delete LO.review[p[0]]; open[p[0]] = false; refresh(['courses', 'audit', 'ov'], ['k-gold', 'send', L('سُجّل القرار وأُبلغ الأستاذ.', 'Decision recorded.')]); });
           return true;
       }
       return false;
     }
     function input(t) {
       if (t.dataset.lo === 'otp') { var d = t.value.replace(/\D/g, '').slice(0, 6); if (d !== t.value) t.value = d; otp = d; return true; }
+      if (t.dataset.lopf) { var k = t.dataset.lopf; if (!pf) return true; if (t.type === 'checkbox') { pf[k] = t.checked; H.haptic(); return true; } if (k !== 'why') { var dg = t.value.replace(/\D/g, '').slice(0, 4); if (dg !== t.value) t.value = dg; pf[k] = dg; } else pf.why = t.value; return true; }
+      if (t.dataset.locat) { cat[t.dataset.locat] = t.value; if (t.dataset.locat === 'en') { var sp = document.querySelector('[data-key=lo-cadd] bdi'); if (sp) sp.textContent = slugOf(t.value) || '—'; } return true; }
+      if (t.dataset.loren) { var q = t.dataset.loren.split('|'); if (ren[q[0]]) ren[q[0]][q[1]] = t.value; return true; }
       if (t.dataset.lonote) { note[t.dataset.lonote] = t.value; return true; }
       return false;
     }
@@ -286,12 +401,12 @@
 
     return {
       nav: [['home', 'home', ['لوحتي', 'Dashboard']], ['requests', 'review', ['الطلبات', 'Requests']], ['moderation', 'layers', ['الكورسات', 'Courses']], ['explore', 'compass', ['المنصة', 'Platform']], ['account', 'user', ['حسابي', 'Account']]],
-      titles: { home: ['لوحة المالك', 'Owner dashboard'], requests: ['طلبات الانضمام', 'Join requests'], instructors: ['الأساتذة والتراخيص', 'Instructors & licences'], moderation: ['مراجعة الكورسات', 'Course review'], audit: ['سجل القرارات', 'Decision log'] },
-      subs: { requests: ['اقبل الأستاذ وسلّمه كود تفعيل سنوي، أو اطلب تعديلاً', 'Approve and hand over an annual code, or ask for changes'], instructors: ['جدّد التراخيص السنوية أو أوقف المخالف', 'Renew annual licences or suspend violations'], moderation: ['راجع الكورسات المرسلة قبل نشرها', 'Review submitted courses before publishing'], audit: ['كل قرار مع سببه ووقته', 'Every decision with its reason and time'] },
-      order: { home: 0, requests: 1, instructors: 1, moderation: 1, audit: 1, explore: 3, account: 4 },
-      pages: { home: gated(home), requests: gated(requests), instructors: gated(instructorsPage), moderation: gated(coursesPage), audit: gated(auditPage) }, noHead: ['home'], newestFirst: true, noStudy: true,
+      titles: { home: ['لوحة المالك', 'Owner dashboard'], requests: ['طلبات الانضمام', 'Join requests'], instructors: ['الأساتذة والتراخيص', 'Instructors & licences'], moderation: ['مراجعة الكورسات', 'Course review'], audit: ['سجل القرارات', 'Decision log'], policy: ['سياسة الأكواد', 'Code policy'], catalog: ['التخصصات', 'Disciplines'], people: ['المستخدمون والأكاديميات', 'Users & academies'] },
+      subs: { requests: ['اقبل الأستاذ وسلّمه كود تفعيل سنوي، أو اطلب تعديلاً', 'Approve and hand over an annual code, or ask for changes'], instructors: ['جدّد التراخيص السنوية أو أوقف المخالف', 'Renew annual licences or suspend violations'], moderation: ['راجع الكورسات المرسلة قبل نشرها', 'Review submitted courses before publishing'], audit: ['كل قرار مع سببه ووقته', 'Every decision with its reason and time'], policy: ['حدود الأكواد ومددها وخيار «بلا حدود»', 'Code limits, durations and “unlimited”'], catalog: ['التخصصات التي تظهر للطلاب والأساتذة', 'Fields shown to students and instructors'], people: ['أوقف حساباً أو أنهِ جلساته، وفعّل الأكاديميات', 'Suspend accounts, end sessions, activate academies'] },
+      order: { home: 0, requests: 1, instructors: 1, moderation: 1, audit: 1, policy: 1, catalog: 1, people: 1, explore: 3, account: 4 },
+      pages: { home: gated(home, ['ov', 'apps', 'svc']), requests: gated(requests, ['apps', 'lic']), instructors: gated(instructorsPage, ['ins', 'lic']), moderation: gated(coursesPage, ['courses']), audit: gated(auditPage, ['audit']), policy: gated(policyPage, ['pol']), catalog: gated(catalogPage, ['disc']), people: gated(peoplePage, ['users', 'acad']) }, noHead: ['home'], newestFirst: true, noStudy: true,
       roleLabel: function () { return L('المالك', 'Owner'); },
-      menu: menu, click: click, input: input, change: function () { return false; }, keydown: keydown,
+      menu: menu, click: click, input: input, change: function (t) { return t && t.dataset && t.dataset.lopf ? input(t) : false; }, keydown: keydown,
       refresh: function () { H.S.read = H.S.read || []; }
     };
   };

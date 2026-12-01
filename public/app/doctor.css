@@ -192,3 +192,9 @@
 .lo-outline .xs{display:flex;align-items:center;gap:6px}
 .lo-pay{display:flex;align-items:center;gap:6px}
 .pre{white-space:pre-wrap}
+
+/* 4.5 — platform settings */
+.lo-lock{opacity:.75;cursor:default}
+.lo-disc .t,.lo-user .t,.lo-acad .t,.lo-ins .t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lo-svc{gap:6px}
+.lo-disc .row,.lo-user .row,.lo-acad .row{align-items:center;gap:10px}
