@@ -1,5 +1,21 @@
 # Pharmosia Prism V2 test evidence
 
+
+
+## Performance investigation and localization optimization — 1 December 2026
+
+A repeat Lighthouse run on the pre-optimization candidate exposed a mobile performance regression that must not be hidden by the earlier higher score:
+
+- [Run 46605525625](https://github.com/QMR7S/Pharmosia/actions/runs/46605525625): candidate mobile **82**, LCP 1.895 s, TBT 636 ms, CLS 0.0003; candidate desktop 100. The already-published preview v48 measured 100 mobile / 98 desktop.
+- Lighthouse diagnostics on the candidate showed approximately **2,611 DOM elements**, **265 inline SVG elements**, and **1,039 bilingual locale spans**. The large duplicated text-node structure was a concrete optimization target.
+- Commit `09a7f309` changes the public-page generator helper to emit one text node with `data-ar` / `data-en` attributes. The existing `public/app.js` language renderer already swaps these text nodes; no auth, database, bot or Mini App code was changed.
+- Added a browser regression assertion that the hero text changes to Arabic and English correctly when the language preference changes.
+- [Sync workflow 46607452912](https://github.com/QMR7S/Pharmosia/actions/runs/46607452912) regenerated the 11 public pages and the Worker fallback asset manifest. Generated commit: `cc1f112a`.
+- Post-generation homepage inventory: **149,930 characters**, 255 spans, 416 localized data attributes, and zero remaining `locale-ar` / `locale-en` spans. The 265 SVGs remain unchanged.
+- The first public browser check ran before the generated assets had synced and failed the generated-site check ([run 46607460185](https://github.com/QMR7S/Pharmosia/actions/runs/46607460185)). CI path filters were corrected so browser checks run after generated pages/manifest are present. This failure was an ordering issue, not a browser assertion failure.
+
+**Status:** the DOM reduction and language-switch regression test are committed, but the post-optimization cross-browser and Lighthouse results are still pending. Do not mark the 95+ mobile performance target as met until the new isolated evidence confirms it.
+
 ## Continuation verification — 1 December 2026
 
 **Candidate branch:** `work/pharmosia-prism-v2`  
