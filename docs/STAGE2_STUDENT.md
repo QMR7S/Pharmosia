@@ -23,3 +23,13 @@ Sample instructors and courses (`js/data.js`, placeholder contact handles). Any 
 
 ## For the live build
 Replace `js/data.js` with API calls; activation must be redeemed server-side (code bound to course + student, single use, expiry from activation), photo upload goes to private storage, and notification/privacy settings persist per user.
+
+## Stage 2.1 updates
+- Top bar shows only the official logo and name (plus menu on phones and back on detail screens); it compacts while scrolling. Page titles moved into the content.
+- Bottom dock: Home · Explore · **AI assistant** (raised centre button) · My courses · Progress. Single-line labels, pill behind the active icon, hides while scrolling down. Course and instructor screens show a sticky action bar instead (price + subscribe / continue).
+- Logo: transparent dark-mode version derived from the official artwork (`assets/logo-on-dark.png`) that cross-fades with the theme; install icons `assets/icon-192.png`, `icon-512.png` and `manifest.webmanifest`.
+- **My progress** (`#progress`): weekly goal ring, 7-day study chart, streak, lessons done, quiz accuracy, per-course progress with the next lesson, strengths/weak spots by subject, achievements. Updated by marking lessons done on course pages and by answering questions.
+- **Question bank** (`#qbank`, `#practice-<set>`): general, ministerial-style and clinical-case sets filtered by field; one question at a time with instant feedback and explanation, results saved to progress. Content in `js/learn.js` is sample material; ministerial-style sets are not official papers.
+- **AI assistant** (`#assistant`): chat interface preview with suggested prompts (explain, summarise, quiz, revision plan). Real answers need a model API behind the Workers backend.
+- Home: compact greeting with notifications, resume card, six shortcut tiles, weekly snapshot.
+- Search history and live suggestions in Explore, pull-to-refresh, slide transitions between screens, text size setting, install-as-app card, Google preview now asks for the student's name.

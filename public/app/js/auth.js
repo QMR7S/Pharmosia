@@ -89,6 +89,7 @@
   }
   function vStep() {
     var e = {};
+    if (S.step === 1 && S.google && S.f.name.trim().length < 3) e.name = L('أدخل اسمك الكامل (٣ أحرف على الأقل)', 'Enter your full name (3+ characters)');
     if (S.step === 1 && !S.google) {
       if (S.f.name.trim().length < 3) e.name = L('أدخل اسمك الكامل (٣ أحرف على الأقل)', 'Enter your full name (3+ characters)');
       if (S.signBy === 'email') { if (!RX.email.test(S.f.email.trim())) e.email = L('أدخل بريداً إلكترونياً صحيحاً', 'Enter a valid email'); }
@@ -216,7 +217,9 @@
   function step1() {
     if (S.google) {
       return '<div><h1 id="title">' + L('تم ربط حساب Google', 'Google account connected') + '</h1><p class="lead">' + L('أكمل ثلاث خطوات قصيرة لتجهيز حسابك.', 'Three short steps to finish setting up.') + '</p></div>' +
-        avatarRow(S.google.name, S.google.email, true) + '<button type="button" class="linkbtn small" data-act="ungoogle">' + L('استخدام حساب آخر', 'Use a different account') + '</button>';
+        avatarRow(S.f.name.trim() || L('اسمك', 'Your name'), S.google.email, true) +
+        field({ k: 'name', label: L('الاسم الكامل', 'Full name'), icon: 'user', ph: L('كما سيظهر في ملفك وتقييماتك', 'As shown on your profile and reviews'), ac: 'name', max: 60, ek: 'done', extra: '<p class="hint">' + L('في النسخة الحية يأتي اسمك من Google تلقائياً ويمكنك تعديله هنا.', 'In the live app your name comes from Google and you can edit it here.') + '</p>' }) +
+        '<button type="button" class="linkbtn small" data-act="ungoogle">' + L('استخدام حساب آخر', 'Use a different account') + '</button>';
     }
     return '<div><h1 id="title">' + L('أنشئ حسابك', 'Create your account') + '</h1><p class="lead">' + L('الطريقة الأسرع: سجّل بحساب Google بنقرة واحدة.', 'Fastest: sign up with your Google account in one tap.') + '</p></div>' +
       googleBtn('signup') + '<div class="or">' + L('أو أنشئ حساباً يدوياً', 'or sign up manually') + '</div>' +
@@ -462,9 +465,9 @@
     S.busy = 'google'; render();
     setTimeout(function () {
       S.busy = false; haptic('ok');
-      S.google = { name: L('مستخدم Google', 'Google user'), email: 'you@gmail.com', photo: null };
+      S.google = { name: '', email: 'you@gmail.com', photo: null };   // live: name, email and photo come from Google
       if (intent === 'login') { openApp(returning('you@gmail.com')); return; }
-      S.mode = 'signup'; S.step = 2; S.err = {}; S.dirAnim = 'in-next'; saveDraft(); render('#title');
+      S.mode = 'signup'; S.step = 1; S.err = {}; S.dirAnim = 'in-next'; saveDraft(); render('#f-name');
       say('k-sky', 'info', L('معاينة: تمت محاكاة ربط Google. صورتك من Google — أو الصورة الافتراضية — تُستخدم تلقائياً.', 'Preview: Google connection simulated. Your Google photo — or the default — is used automatically.'));
     }, 900);
   }
@@ -496,7 +499,7 @@
     S.busy = 'signup'; render();
     setTimeout(function () {
       S.busy = false;
-      S.done = { kind: 'signup', name: S.google ? S.google.name : S.f.name.trim(), contact: S.google ? S.google.email : (S.signBy === 'email' ? S.f.email.trim() : '+964 ' + digits(S.f.phone).replace(/^(\+?964|0)/, '')), via: S.google ? 'google' : S.signBy };
+      S.done = { kind: 'signup', name: S.f.name.trim(), contact: S.google ? S.google.email : (S.signBy === 'email' ? S.f.email.trim() : '+964 ' + digits(S.f.phone).replace(/^(\+?964|0)/, '')), via: S.google ? 'google' : S.signBy };
       if (S.role === 'student') { haptic('ok'); openApp({ isNew: true, name: S.done.name, contact: S.done.contact, via: S.done.via, role: 'student', disc: S.disc, uni: S.uni, uniPending: S.uniPending, stage: S.stage, college: S.f.college.trim(), photo: null, news: S.agree.news }); return; }
       saveDraft(); render('#title'); window.scrollTo({ top: 0, behavior: 'smooth' });
     }, 900);
