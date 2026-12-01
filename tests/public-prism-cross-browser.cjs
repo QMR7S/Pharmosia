@@ -99,7 +99,90 @@ async function runInteractions(page, locale, scheme) {
   await page.waitForFunction(() => !document.querySelector('#install-device-trigger')?.hasAttribute('data-prism-press'));
   await page.keyboard.press('Escape');
 
-  report.interactions.push({ locale, scheme, menu: 'PASS', preferences: 'PASS', ninePreviews: 'PASS', independentJourneys: 'PASS', pickerKeyboard: 'PASS', pointerHitArea: 'PASS' });
+  // Native touch/pen cancellation and keyboard equivalence.
+  const cancelled = await trigger.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    element.dispatchEvent(new PointerEvent('pointerdown', {
+      bubbles: true, pointerId: 71, pointerType: 'touch', isPrimary: true,
+      clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2,
+    }));
+    return element.hasAttribute('data-prism-press');
+  });
+  assert.equal(cancelled, true);
+  await trigger.evaluate(element => element.dispatchEvent(new PointerEvent('pointercancel', {
+    bubbles: true, pointerId: 71, pointerType: 'touch', isPrimary: true,
+  })));
+  assert.equal(await trigger.evaluate(element => element.hasAttribute('data-prism-press')), false);
+  await trigger.focus();
+  await page.keyboard.down('Enter');
+  assert.equal(await trigger.evaluate(element => element.hasAttribute('data-prism-press')), true);
+  await page.keyboard.up('Enter');
+  assert.equal(await trigger.evaluate(element => element.hasAttribute('data-prism-press')), false);
+  await trigger.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    element.dispatchEvent(new PointerEvent('pointerdown', {
+      bubbles: true, pointerId: 72, pointerType: 'pen', isPrimary: true,
+      clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2,
+    }));
+  });
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  assert.equal(await trigger.evaluate(element => element.hasAttribute('data-prism-press')), false);
+
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
+  await page.setViewportSize({ width: 844, height: 390 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
+  report.interactions.push({ locale, scheme, menu: 'PASS', preferences: 'PASS', ninePreviews: 'PASS', independentJourneys: 'PASS', pickerKeyboard: 'PASS', pointerHitArea: 'PASS', pointerCancel: 'PASS', penBlurCleanup: 'PASS', keyboardPress: 'PASS', text200Percent: 'PASS', shortLandscape: 'PASS' });
+}
+
+async function runStorageChecks(browser) {
+  const invalidContext = await browser.newContext({ locale: 'ar-IQ', colorScheme: 'dark', serviceWorkers: 'block' });
+  await invalidContext.addInitScript(() => {
+    localStorage.setItem('pharmosia-site-language', 'fr');
+    localStorage.setItem('pharmosia-site-appearance', 'neon');
+  });
+  const invalidPage = await invalidContext.newPage();
+  const invalidErrors = [];
+  invalidPage.on('pageerror', error => invalidErrors.push(error.message));
+  await invalidPage.goto(origin + '/', { waitUntil: 'domcontentloaded' });
+  assert.equal(await invalidPage.locator('html').getAttribute('lang'), 'ar');
+  assert.equal(await invalidPage.locator('html').getAttribute('data-theme'), 'system');
+  assert.equal(await invalidPage.locator('html').getAttribute('data-color'), 'dark');
+  assert.deepEqual(await invalidPage.evaluate(() => [
+    localStorage.getItem('pharmosia-site-language'),
+    localStorage.getItem('pharmosia-site-appearance'),
+  ]), [null, null]);
+  await invalidPage.evaluate(() => {
+    window.pharmosiaPreferences.setLanguage('unsupported');
+    window.pharmosiaPreferences.setTheme('unsupported');
+  });
+  assert.equal(await invalidPage.locator('html').getAttribute('lang'), 'ar');
+  assert.equal(await invalidPage.locator('html').getAttribute('data-theme'), 'system');
+  assert.deepEqual(invalidErrors, []);
+  await invalidContext.close();
+
+  const blockedContext = await browser.newContext({ locale: 'ar-IQ', colorScheme: 'light', serviceWorkers: 'block' });
+  await blockedContext.addInitScript(() => {
+    for (const method of ['getItem', 'setItem', 'removeItem']) {
+      Object.defineProperty(Storage.prototype, method, {
+        configurable: true,
+        value() { throw new DOMException('Storage denied', 'SecurityError'); },
+      });
+    }
+  });
+  const blockedPage = await blockedContext.newPage();
+  const blockedErrors = [];
+  blockedPage.on('pageerror', error => blockedErrors.push(error.message));
+  await blockedPage.goto(origin + '/', { waitUntil: 'domcontentloaded' });
+  assert.equal(await blockedPage.locator('html').getAttribute('lang'), 'ar');
+  assert.equal(await blockedPage.locator('html').getAttribute('data-color'), 'light');
+  await blockedPage.locator('#language').click();
+  assert.equal(await blockedPage.locator('html').getAttribute('lang'), 'en');
+  await blockedPage.locator('#appearance').click();
+  assert.ok(['light', 'dark'].includes(await blockedPage.locator('html').getAttribute('data-theme')));
+  assert.deepEqual(blockedErrors, []);
+  report.interactions.push({ invalidStoredPreferences: 'PASS', deniedStorage: 'PASS' });
+  await blockedContext.close();
 }
 
 async function main() {
@@ -185,6 +268,7 @@ async function main() {
         }
       }
     }
+    await runStorageChecks(browser);
   } finally {
     await browser.close();
     if (process.env.PHARMOSIA_CROSS_BROWSER_EVIDENCE) {
