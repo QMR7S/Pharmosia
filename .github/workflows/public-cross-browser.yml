@@ -2,7 +2,6 @@ name: Public site cross-browser matrix
 on:
   pull_request:
     paths:
-      - 'public/**'
       - 'src/preview-control-assets.mjs'
       - 'docs/**'
 permissions:

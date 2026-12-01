@@ -4,6 +4,7 @@ on:
     branches:
       - work/pharmosia-prism-v2
     paths:
+      - 'public/**'
       - 'scripts/build-public-prism.py'
       - 'tests/public-prism-browser.cjs'
       - '.github/workflows/sync-public-prism.yml'

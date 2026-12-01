@@ -18,6 +18,13 @@ const faqItems = [...document.querySelectorAll('.info-page details[data-category
 
 const normalizeSearch = value => value.normalize('NFKD').replace(/\p{Mark}/gu, '')
   .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').toLowerCase().trim();
+const searchableText = element => {
+  const values = [element.textContent, element.dataset?.ar, element.dataset?.en];
+  element.querySelectorAll?.('[data-ar][data-en]').forEach(node => {
+    values.push(node.dataset.ar, node.dataset.en);
+  });
+  return values.filter(Boolean).join(' ');
+};
 
 function resetQuestions() {
   faqSearch.value = '';
@@ -29,7 +36,7 @@ function filterQuestions() {
   const words = normalizeSearch(faqSearch.value).split(/\s+/);
   let matches = 0;
   for (const item of faqItems) {
-    const content = normalizeSearch(item.textContent);
+    const content = normalizeSearch(searchableText(item));
     const visible = (faqTopic.value === 'all' || item.dataset.category === faqTopic.value)
       && words.every(word => content.includes(word));
     item.hidden = !visible;
@@ -280,7 +287,7 @@ if (showcase) {
   search.addEventListener('input', () => {
     const query = normalizeSearch(search.value);
     const results = [...showcase.querySelectorAll('.canvas-courses li')];
-    results.forEach(item => { item.hidden = !normalizeSearch(item.textContent).includes(query); });
+    results.forEach(item => { item.hidden = !normalizeSearch(searchableText(item)).includes(query); });
     showcase.querySelector('[data-demo-empty]').hidden = results.some(item => !item.hidden);
   });
   showcase.querySelectorAll('[data-demo-filter]').forEach(filter => {
@@ -621,7 +628,7 @@ if (guide) {
     const terms = normalizeSearch(query.value).split(/\s+/).filter(Boolean);
     let matches = 0;
     for (const [index, entry] of entries.entries()) {
-      const content = normalizeSearch(entry.textContent + ' ' + entry.dataset.keywords);
+      const content = normalizeSearch(searchableText(entry) + ' ' + entry.dataset.keywords);
       entry.hidden = terms.length ? !terms.every(term => content.includes(term)) : !expanded && index >= 4;
       if (!entry.hidden) matches++;
     }
