@@ -35,10 +35,10 @@ window.PH_BOOT = function () {
     prefs: lget('prefs', { newCourses: true, live: true, expiry: true, offers: !!user.news, showName: true, visible: true }),
     q: '', disc: 'all', stage: null, price: null, sort: '0',
     open: null, drawer: false, mini: rawGet('mini') === '1', dtab: 'about', mytab: 'active', ntab: 'all',
-    code: '', codeErr: '', codeFor: null, notice: welcome ? { k: 'k-green', icon: 'sparkle', html: '' } : null, edit: {},
+    code: '', codeErr: '', codeFor: null, notice: null, allFields: false, setupHide: lget('setupHide', false), goalSet: lget('goalSet', false) || rawGet('goal') !== null, edit: {},
     log: lget('log', {}), qb: lget('qb', { ans: 0, cor: 0, topics: {}, sets: {} }), goal: lget('goal', 240), fs: rawGet('fs') || 'm',
     qtype: 'general', qdisc: user.disc || 'all', prac: null, chat: S0chat, recent: lget('recent', []), sug: false,
-    compact: false, dockAway: false, dir: '', ptab: 'notes', req: lget('req', {}), fails: lget('fails', { n: 0, until: 0 }), devices: lget('devices', [{ id: 'd2', name: 'iPhone', place: ['بغداد', 'Baghdad'], when: ['أمس', 'Yesterday'] }]), nums: rawGet('nums') || 'ar', exams: lget('exams', []), remind: lget('remind', []), groups: lget('groups', {}), quiet: lget('quiet', { on: false, from: 22, to: 7 }), pos: lget('pos', {}), notes: lget('notes', {}), qa: lget('qa', {}), aimode: 'explain', aiState: null, aiUse: lget('aiUse', null)
+    compact: false, dockAway: false, dir: '', ptab: 'notes', req: lget('req', {}), fails: lget('fails', { n: 0, until: 0 }), devices: lget('devices', [{ id: 'd2', name: 'iPhone', place: ['بغداد', 'Baghdad'], when: ['أمس', 'Yesterday'] }]), nums: rawGet('nums') || 'en', exams: lget('exams', []), remind: lget('remind', []), groups: lget('groups', {}), quiet: lget('quiet', { on: false, from: 22, to: 7 }), pos: lget('pos', {}), notes: lget('notes', {}), qa: lget('qa', {}), aimode: 'explain', aiState: null, aiUse: lget('aiUse', null)
   };
   function L(a, e) { return S.lang === 'ar' ? a : e; }
   function tx(p) { return p ? (S.lang === 'ar' ? p[0] : p[1]) : ''; }
@@ -154,13 +154,9 @@ window.PH_BOOT = function () {
     return '<a class="dc glass lift" href="#doctor-' + d.id + '" data-key="dc-' + d.id + '"><span class="av-wrap">' + docAv(d, 's72 ring') + '<span class="verified">' + ic('check') + '</span></span><h3>' + esc(tx(d.name)) + '</h3><span class="spec">' + esc(tx(d.title)) + '</span>' +
       '<span class="xs muted">' + esc(uniName(d.uni)) + '</span><div class="row">' + stars(d.rating, d.reviews) + '</div><span class="tag">' + ic(d.channel.type === 'telegram' ? 'tg' : 'wa', 's') + (d.channel.type === 'telegram' ? L('تيليجرام', 'Telegram') : L('واتساب', 'WhatsApp')) + '</span></a>';
   }
-  function notice() {
-    if (!S.notice) return '';
-    var html = S.notice.html || ('<b>' + L('حسابك جاهز يا ' + esc(firstName()) + ' 🎉', 'You’re all set, ' + esc(firstName()) + ' 🎉') + '</b>');
-    return '<div class="alert ' + S.notice.k + ' notice" role="status"><span class="ic">' + ic(S.notice.icon) + '</span><div class="grow small">' + html + '</div><button type="button" class="ibtn xs" data-act="unnotice" aria-label="' + L('إخفاء', 'Dismiss') + '">' + ic('x', 's') + '</button></div>';
-  }
-  var nTimer;
-  function say(k, icon, html, ms) { S.notice = { k: k, icon: icon, html: html }; var el = $('#notice'); if (el) el.innerHTML = notice(); clearTimeout(nTimer); nTimer = setTimeout(function () { S.notice = null; var e2 = $('#notice'); if (e2) e2.innerHTML = ''; }, ms || 6000); }
+  /* notices are modern toasts (js/toast.js); notice() stays for older callers and renders nothing */
+  function notice() { return ''; }
+  function say(k, icon, html, ms) { S.notice = null; if (window.PH_TOAST) PH_TOAST.say(k, icon, html, ms); }
 
   /* ---------- activation code ---------- */
   var CODE_RX = /^PHC-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
@@ -169,10 +165,12 @@ window.PH_BOOT = function () {
     var c = forId ? course(forId) : null;
     return '<div class="codebox" data-key="code-' + (forId || 'any') + '"><label class="lab" for="code-in">' + L('كود التفعيل', 'Activation code') + '</label>' +
       '<div class="row fixed codeflow"><div class="fld codein grow' + (S.codeErr && S.codeFor === (forId || '') ? ' bad' : '') + '">' + ic('key') + '<input id="code-in" data-for="' + (forId || '') + '" value="' + esc(S.codeFor === (forId || '') ? S.code : '') + '" placeholder="' + (user.live ? L('الصق الكود هنا', 'Paste the code here') : 'PHC-XXXX-XXXX') + '" autocomplete="one-time-code" autocapitalize="' + (user.live ? 'off' : 'characters') + '" spellcheck="false" maxlength="' + (user.live ? 64 : 13) + '" enterkeyhint="done" dir="ltr"></div>' +
-      '<button type="button" class="gbtn" data-act="redeem" data-v="' + (forId || '') + '">' + L('تفعيل', 'Activate') + '</button></div>' +
-      (S.codeErr && S.codeFor === (forId || '') ? '<p class="err" role="alert">' + ic('warn') + esc(S.codeErr) + '</p>' : '') +
+      (navigator.clipboard && navigator.clipboard.readText ? '<button type="button" class="btn paste" data-act="paste" data-v="' + (forId || '') + '" aria-label="' + L('لصق الكود', 'Paste code') + '">' + ic('copy', 's') + '<span class="hide-xs">' + L('لصق', 'Paste') + '</span></button>' : '') +
+      '<button type="button" class="gbtn" data-act="redeem" data-v="' + (forId || '') + '"' + (S.busyCode ? ' aria-busy="true" disabled' : '') + '>' + L('تفعيل', 'Activate') + '</button></div>' +
+      (S.codeErr && S.codeFor === (forId || '') ? '<p class="err" role="alert">' + ic('warn') + esc(S.codeErr) + '</p>' : '<p class="code-ok" id="code-ok-' + (forId || 'any') + '"' + (codeOk(forId) ? '' : ' hidden') + '>' + ic('checkc', 's') + L('صيغة الكود صحيحة — اضغط تفعيل', 'Code format looks right — tap Activate') + '</p>') +
       '<p class="hint">' + (c ? L('يصلك الكود من ' + esc(tx(doctor(c.doc).name)) + ' بعد إتمام الاشتراك معه.', 'You get the code from ' + esc(tx(doctor(c.doc).name)) + ' once you subscribe with them.') : L('الكود يحدد الكورس تلقائياً ويرتبط بحسابك فقط.', 'The code identifies the course and is tied to your account only.')) + '</p></div>';
   }
+  function codeOk(forId) { var v = S.codeFor === (forId || '') ? S.code : ''; return user.live && LV ? LV.isToken(v) : CODE_RX.test(v); }
   function redeem(forId) {
     var v = S.codeFor === (forId || '') ? S.code : '';
     S.codeFor = forId || '';
@@ -181,7 +179,7 @@ window.PH_BOOT = function () {
       S.busyCode = true; render();
       LV.redeem(v).then(function (r) {
         S.busyCode = false;
-        if (!r.ok) { S.codeErr = LV.codeError(r, S.lang); haptic('err'); render('#code-in'); return; }
+        if (!r.ok) { S.codeErr = LV.codeError(r, S.lang); haptic('err'); say('k-red', 'key', '<b>' + L('تعذّر التفعيل.', 'Couldn’t activate.') + '</b> ' + esc(S.codeErr)); render('#code-in'); return; }
         S.code = ''; S.codeErr = ''; haptic('ok');
         if (r.data && r.data.kind === 'instructor') { say('k-green', 'key', L('فُعّل ترخيص الأستاذ. أعد تحميل الصفحة لفتح الاستوديو.', 'Instructor licence activated. Reload to open the studio.'), 8000); render(); return; }
         return LV.load(DB).then(function () { S.enroll = LV.state.enroll; S.saved = LV.state.saved; say('k-green', 'checkc', '<b>' + (r.data && r.data.status === 'renewed' ? L('تم التجديد!', 'Renewed!') : L('تم التفعيل!', 'Activated!')) + '</b> ' + L('الكورس الآن في «كورساتي».', 'The course is now in My courses.'), 7000); location.hash = '#my'; render(); });
@@ -193,7 +191,7 @@ window.PH_BOOT = function () {
     var shared = window.PH_INBOX ? PH_INBOX.findCode(v) : null, target = forId ? course(forId) : null;
     if (shared || (target && target.studio)) {
       var bad = !shared ? L('هذا الكود غير صحيح. تأكد منه مع الأستاذ.', 'This code isn’t valid. Check it with the instructor.') : shared.revoked ? L('هذا الكود موقوف من الأستاذ.', 'The instructor revoked this code.') : shared.used && shared.usedBy !== user.name ? L('هذا الكود مستخدم من حساب آخر.', 'This code was used by another account.') : forId && shared.cid !== forId ? L('هذا الكود لكورس آخر.', 'This code is for another course.') : !course(shared.cid) ? L('الكورس غير متاح حالياً.', 'This course isn’t available right now.') : '';
-      if (bad) { S.fails.n++; if (S.fails.n >= 5) { S.fails = { n: 0, until: Date.now() + 10 * 60000 }; } lset('fails', S.fails); S.codeErr = bad; haptic('err'); render('#code-in'); return; }
+      if (bad) { S.fails.n++; if (S.fails.n >= 5) { S.fails = { n: 0, until: Date.now() + 10 * 60000 }; } lset('fails', S.fails); S.codeErr = bad; haptic('err'); say('k-red', 'key', '<b>' + L('تعذّر التفعيل.', 'Couldn’t activate.') + '</b> ' + esc(bad)); render('#code-in'); return; }
       PH_INBOX.updCode(shared.code, { used: true, usedBy: user.name, usedAt: Date.now() }); if (shared.rid) PH_INBOX.sev(shared.rid, 'redeemed');
       forId = shared.cid;
     }
@@ -289,32 +287,97 @@ window.PH_BOOT = function () {
 
   /* ---------- views ---------- */
   function sec(title, link, body, key) { return '<section class="stack" data-key="' + (key || '') + '"><div class="sec-h"><h2>' + title + '</h2>' + (link || '') + '</div>' + body + '</section>'; }
+  /* live lesson timing (local clock): live now / starts in / ended */
+  var SLOT = { morning: [9, 0], midday: [13, 30], evening: [20, 0] };
+  function liveState(l) {
+    var t = SLOT[l.slot] || [12, 0], st = new Date(); st.setHours(t[0], t[1], 0, 0);
+    var d = st - Date.now();
+    if (d > 0) return { k: 'soon', min: Math.ceil(d / 6e4) };
+    if (d > -60 * 6e4) return { k: 'live', min: Math.ceil((d + 60 * 6e4) / 6e4) };
+    return { k: 'done', min: 0 };
+  }
+  function dur(min) { var h = Math.floor(min / 60), m = min % 60; return h ? L(n(h) + 'س ' + (m ? n(m) + 'د' : ''), h + 'h ' + (m ? m + 'm' : '')) : L(n(m) + ' د', m + ' min'); }
+  function liveBadge(l) {
+    var ls = liveState(l);
+    if (ls.k === 'live') return '<span class="pill k-red plain live-now"><span class="pulse" aria-hidden="true"></span>' + L('مباشر الآن', 'Live now') + '</span>';
+    if (ls.k === 'soon') return '<span class="pill k-sky plain">' + ic('clock', 's') + L('يبدأ بعد ' + dur(ls.min), 'Starts in ' + dur(ls.min)) + '</span>';
+    return '<span class="pill k-slate plain">' + L('انتهى اليوم', 'Ended today') + '</span>';
+  }
+  /* weekly targets offered as a daily habit on the home page (stored as weekly minutes) */
+  var DAILY = [[120, ['20 دقيقة يومياً', '20 min a day'], ['ساعتان أسبوعياً', '2 h a week']], [240, ['35 دقيقة يومياً', '35 min a day'], ['4 ساعات أسبوعياً', '4 h a week']], [360, ['ساعة تقريباً يومياً', 'About 1 h a day'], ['6 ساعات أسبوعياً', '6 h a week']], [600, ['ساعة ونصف يومياً', '1.5 h a day'], ['10 ساعات أسبوعياً', '10 h a week']]];
+  function emptyBox(icon, t, sub, cta) { return '<div class="empty glass card mini-empty"><span class="ti">' + ic(icon, 'l') + '</span><h3>' + t + '</h3><p class="muted small">' + sub + '</p>' + (cta || '') + '</div>'; }
   function home() {
     var mine = Object.keys(S.enroll).filter(isEnrolled), d = disc(user.disc), un = unread();
-    var forYou = DB.courses.filter(function (c) { return !user.disc || REF.groupOf[c.disc] === REF.groupOf[user.disc]; }).sort(function (a, b) { return (b.disc === user.disc) - (a.disc === user.disc) || b.rating - a.rating; });
+    var st = user.stage != null ? +user.stage : null;
+    /* recommendations follow the student's own field and year first */
+    var forYou = DB.courses.filter(function (c) { return !c.blocked && (!user.disc || c.disc === user.disc || REF.groupOf[c.disc] === REF.groupOf[user.disc]); }).sort(function (a, b) {
+      function sc(c) { return (c.disc === user.disc ? 4 : 0) + (st !== null && c.stage === st ? 3 : st !== null && Math.abs(c.stage - st) === 1 ? 1 : 0); }
+      return sc(b) - sc(a) || b.rating - a.rating;
+    });
+    var exact = forYou.filter(function (c) { return c.disc === user.disc && (st === null || c.stage === st); }).length;
     var hero = '<section class="hello glass fixed" data-key="hero"><div class="grow"><span class="eyebrow">' + greeting() + '</span><h1>' + L('أهلاً، ', 'Hi, ') + esc(firstName()) + '</h1>' +
-      '<div class="chips-l">' + (d ? '<span>' + ic(d.icon, 's') + tx(d.name) + '</span>' : '') + '<span>' + ic('building', 's') + esc(uniName(user.uni)) + '</span>' + (user.stage != null ? '<span>' + ic('cap', 's') + tx(REF.stages[+user.stage]) + '</span>' : '') + '</div></div>' +
-      '<a class="bell-card glass" href="#notifications" aria-label="' + L('الإشعارات', 'Notifications') + '">' + ic('bell', 'l') + (un ? '<i class="bdg num">' + un + '</i>' : '') + '<span class="xs">' + (un ? L(n(un) + ' جديد', un + ' new') : L('لا جديد', 'All read')) + '</span></a></section>';
+      '<div class="chips-l">' + (d ? '<span>' + ic(d.icon, 's') + tx(d.name) + '</span>' : '') + '<span>' + ic('building', 's') + esc(uniName(user.uni)) + '</span>' + (st !== null ? '<span>' + ic('cap', 's') + tx(REF.stages[st]) + '</span>' : '') + '</div></div>' +
+      '<a class="bell-card glass" href="#notifications" aria-label="' + L('الإشعارات', 'Notifications') + '">' + ic('bell', 'l') + (un ? '<i class="bdg num">' + n(un) + '</i>' : '') + '<span class="xs">' + (un ? L(n(un) + ' جديد', un + ' new') : L('لا جديد', 'All read')) + '</span></a></section>';
+
+    /* complete your profile: three steps, disappears when done or dismissed */
+    var steps = [
+      ['photo', 'user', L('أضف صورتك', 'Add your photo'), L('تظهر للأساتذة في المجموعات', 'Shown to instructors in groups'), !!user.photo, '#account'],
+      ['goal', 'clock', L('حدّد هدفك اليومي', 'Set a daily goal'), L('نذكّرك ونقيس تقدّمك', 'We remind you and track progress'), S.goalSet, null],
+      ['course', 'key', L('فعّل أول كورس', 'Activate a first course'), L('بكود من أستاذك', 'With a code from your instructor'), mine.length > 0, '#explore']
+    ];
+    var doneN = steps.filter(function (x) { return x[4]; }).length;
+    var setup = (S.setupHide || doneN === 3) ? '' : '<section class="card glass setup fixed" data-key="setup"><div class="row between"><div class="grow"><h2>' + ic('sparkle') + L('أكمل ملفك', 'Finish your profile') + '</h2><p class="muted small">' + L(n(doneN) + ' من ' + n(3) + ' خطوات مكتملة', doneN + ' of 3 steps done') + '</p></div>' + ring(Math.round(doneN / 3 * 100), 54) +
+      '<button type="button" class="ibtn xs" data-act="setup-hide" aria-label="' + L('إخفاء', 'Hide') + '">' + ic('x', 's') + '</button></div><div class="setup-steps">' + steps.map(function (x, i) {
+        var inner = '<span class="ss-n' + (x[4] ? ' ok' : '') + '">' + (x[4] ? ic('check', 's') : n(i + 1)) + '</span><span class="grow"><b>' + x[2] + '</b><span class="xs muted">' + x[3] + '</span></span>' + (x[4] ? '<span class="pill k-green plain xs">' + L('تم', 'Done') + '</span>' : ic(S.lang === 'ar' ? 'chevl' : 'chevr', 's'));
+        return x[5] ? '<a class="ss' + (x[4] ? ' done' : '') + '" href="' + x[5] + '">' + inner + '</a>' : '<button type="button" class="ss' + (x[4] ? ' done' : '') + '" data-act="setup-goal">' + inner + '</button>';
+      }).join('') + '</div></section>';
+
     var cont = '';
     if (mine.length) {
       var id = mine.slice().sort(function (a, b) { return (S.enroll[b].last || 0) - (S.enroll[a].last || 0); })[0], c = course(id), nx = nextLesson(id), p = progOf(id);
       cont = '<a class="resume glass fixed" href="' + (nx ? '#lesson-' + id + '-' + nx.key : '#course-' + id) + '" data-key="resume"><span class="mcover cover ' + c.cover + '">' + ic('play', 'l') + '</span><span class="grow"><span class="xs eyebrow">' + L('أكمل من حيث توقفت', 'Pick up where you left off') + '</span><b>' + esc(tx(c.t)) + '</b><span class="xs muted">' + (nx ? L('التالي: ', 'Next: ') + esc(tx(nx.l.t)) : L('أنهيت كل الدروس 🎉', 'All lessons done 🎉')) + '</span><span class="bar"><i class="' + w5(p) + '"></i></span></span>' + ring(p, 58) + '</a>';
     }
-    var tiles = [['my', 'key', 'k-mint', ['تفعيل كود', 'Activate code'], ['افتح كورسك', 'Unlock a course']], ['qbank', 'quiz', 'k-indigo', ['بنك الأسئلة', 'Question bank'], ['عامة ووزارية وحالات', 'General, ministerial, cases']], ['assistant', 'sparkle', 'k-violet', ['المساعد الذكي', 'AI assistant'], ['اشرح، لخّص، اختبرني', 'Explain, summarise, quiz']], ['progress', 'chart', 'k-sky', ['تقدّمي', 'My progress'], ['تحليلات دراستك', 'Your study analytics']], ['saved', 'bookmark', 'k-gold', ['المحفوظات', 'Saved'], [n(S.saved.length) + ' كورس', S.saved.length + ' courses']], ['terms', 'review', 'k-rose', ['الشروط', 'Terms'], ['قبل أن تشترك', 'Before you subscribe']]];
-    var quick = '<section class="tiles fixed" data-key="tiles">' + tiles.map(function (t) { return '<a class="tile glass ' + t[2] + '" href="#' + t[0] + '">' + (t[0] === 'assistant' ? orb('idle', '', 'tile-orb') : '<span class="tile-ic">' + ic(t[1], 'l') + '</span>') + '<b>' + tx(t[3]) + '</b><span class="xs muted">' + tx(t[4]) + '</span></a>'; }).join('') + '</section>';
-    var wm = weekMin(), gp = Math.min(100, Math.round(wm / S.goal * 100));
-    var snap = '<a class="snap glass fixed" href="#progress" data-key="snap">' + ring(gp, 76) + '<span class="grow"><b>' + L('هدف الأسبوع', 'Weekly goal') + '</b><span class="small muted">' + hm(wm) + ' / ' + hm(S.goal) + '</span></span>' +
-      '<span class="snap-k"><b class="num">' + n(streak()) + '</b><span class="xs muted">' + L('أيام متتالية', 'day streak') + '</span></span><span class="snap-k"><b class="num">' + (S.qb.ans ? n(accuracy()) + '%' : '—') + '</b><span class="xs muted">' + L('دقة الأسئلة', 'accuracy') + '</span></span>' + ic('chev', 'dir-chev') + '</a>';
     var act = mine.length ? '' : '<section class="card glass activate fixed" data-key="act"><div class="grow stack"><h2>' + ic('key') + L('فعّل أول كورس لك', 'Activate your first course') + '</h2>' +
       '<ol class="mini-steps"><li><b>' + L('اختر كورساً', 'Pick a course') + '</b>' + L('حسب تخصصك ومرحلتك', 'By field and year') + '</li><li><b>' + L('راسل الأستاذ', 'Message the instructor') + '</b>' + L('تيليجرام أو واتساب', 'Telegram or WhatsApp') + '</li><li><b>' + L('أدخل الكود', 'Enter the code') + '</b>' + L('يُفتح فوراً', 'Opens instantly') + '</li></ol>' + codeBox('') + '</div></section>';
-    var liveSec = sec(L('دروس اليوم المباشرة', 'Today’s live lessons'), '', '<div class="tl">' + DB.live.map(function (l) {
-      var dd2 = doctor(l.doc);
-      return '<div class="tl-i ' + l.k + '"><span class="ic">' + ic(l.icon, 'l') + '</span><div class="grow"><span class="when">' + tx(l.when) + '</span><b class="d-block">' + tx(l.t) + '</b><a class="xs" href="#doctor-' + dd2.id + '">' + esc(tx(dd2.name)) + '</a></div><div class="row tl-act"><button type="button" class="btn sm' + (S.remind.indexOf(l.slot) >= 0 ? ' on' : '') + '" data-act="remind" data-v="' + l.slot + '" aria-pressed="' + (S.remind.indexOf(l.slot) >= 0) + '">' + ic(S.remind.indexOf(l.slot) >= 0 ? 'checkc' : 'bell', 's') + (S.remind.indexOf(l.slot) >= 0 ? L('سأذكّرك', 'Reminder on') : L('ذكّرني', 'Remind me')) + '</button><a class="ibtn sm" href="' + icsHref(l) + '" download="pharmosia-live.ics" aria-label="' + L('أضف للتقويم', 'Add to calendar') + '">' + ic('cal', 's') + '</a></div></div>';
-    }).join('') + '</div>', 'live');
-    return hero + cont + quick + snap + act +
-      sec(L('مقترحة لك', 'Recommended for you'), '<a class="linkbtn" href="#explore">' + L('عرض الكل', 'See all') + '</a>', '<div class="hscroll fixed">' + forYou.slice(0, 6).map(courseCard).join('') + '</div>', 'rec') +
-      '<div class="cols">' + liveSec + sec(L('تصفّح حسب التخصص', 'Browse by field'), '', '<div class="disc-grid fixed">' + REF.disciplines.filter(function (x) { return x.id !== 'other'; }).map(function (x) { return '<button type="button" class="disc" data-act="go-disc" data-v="' + x.id + '"><span class="di ' + x.k + '">' + ic(x.icon) + '</span>' + tx(x.name) + '</button>'; }).join('') + '</div>', 'fields') + '</div>' +
-      sec(L('أساتذة مميزون', 'Featured instructors'), '<a class="linkbtn" href="#explore">' + L('الكل', 'All') + '</a>', '<div class="hscroll fixed">' + DB.doctors.map(doctorCard).join('') + '</div>', 'docs');
+
+    /* shortcuts: brand colours; the sixth tile follows the student's state */
+    var tiles = [['my', 'key', 'k-mint', ['تفعيل كود', 'Activate code'], ['افتح كورسك', 'Unlock a course']], ['qbank', 'quiz', 'k-mint', ['بنك الأسئلة', 'Question bank'], ['عامة ووزارية وحالات', 'General, ministerial, cases']], ['assistant', 'sparkle', 'k-mint', ['المساعد الذكي', 'AI assistant'], ['اشرح، لخّص، اختبرني', 'Explain, summarise, quiz']],
+      ['progress', 'chart', 'k-mint', ['تقدّمي', 'My progress'], ['تحليلات دراستك', 'Your study analytics']], ['saved', 'bookmark', 'k-gold', ['المحفوظات', 'Saved'], [n(S.saved.length) + ' كورس', S.saved.length + ' courses']],
+      mine.length ? ['my', 'book', 'k-gold', ['كورساتي', 'My courses'], [n(mine.length) + ' مفعّل', mine.length + ' active']] : ['explore', 'compass', 'k-gold', ['استكشف', 'Explore'], ['كورسات تخصصك', 'Courses in your field']]];
+    var quick = '<section class="tiles fixed" data-key="tiles">' + tiles.map(function (t) { return '<a class="tile glass ' + t[2] + '" href="#' + t[0] + '">' + (t[0] === 'assistant' ? orb('idle', '', 'tile-orb') : '<span class="tile-ic">' + ic(t[1], 'l') + '</span>') + '<b>' + tx(t[3]) + '</b><span class="xs muted">' + tx(t[4]) + '</span></a>'; }).join('') + '</section>';
+
+    /* weekly goal: a quick inline choice for new students, then the ring */
+    var wm = weekMin(), gp = Math.min(100, Math.round(wm / S.goal * 100)), snap;
+    if (!S.goalSet) {
+      snap = '<section class="card glass goal-pick fixed" data-key="snap"><div class="row"><span class="tile-ic k-mint">' + ic('clock', 'l') + '</span><div class="grow"><h2>' + L('كم تريد أن تدرس يومياً؟', 'How much do you want to study daily?') + '</h2><p class="muted small">' + L('اختر هدفاً واقعياً، ويمكنك تغييره متى شئت.', 'Pick a realistic goal — change it any time.') + '</p></div></div>' +
+        dd({ id: 'hgoal', icon: 'trend', label: L('هدفك اليومي', 'Daily goal'), ph: L('اختر هدفك…', 'Choose a goal…'), value: '', panel: function () {
+          return '<div class="dd-list" role="listbox">' + DAILY.map(function (g) { return '<button type="button" class="opt" role="option" data-act="hgoal" data-v="' + g[0] + '" aria-selected="false"><span class="grow"><b>' + tx(g[1]) + '</b><small class="d-block muted">' + tx(g[2]) + '</small></span>' + (g[0] === 240 ? '<span class="pill k-mint plain xs">' + L('الأكثر اختياراً', 'Most picked') + '</span>' : '') + '</button>'; }).join('') + '</div>';
+        } }) + '</section>';
+    } else {
+      snap = '<a class="snap glass fixed" href="#progress" data-key="snap">' + ring(gp, 76) + '<span class="grow"><b>' + L('هدف الأسبوع', 'Weekly goal') + '</b><span class="small muted">' + hm(wm) + ' / ' + hm(S.goal) + '</span></span>' +
+        '<span class="snap-k"><b class="num">' + n(streak()) + '</b><span class="xs muted">' + L('أيام متتالية', 'day streak') + '</span></span><span class="snap-k"><b class="num">' + (S.qb.ans ? n(accuracy()) + '%' : '—') + '</b><span class="xs muted">' + L('دقة الأسئلة', 'accuracy') + '</span></span>' + ic('chev', 'dir-chev') + '</a>';
+    }
+
+    var lives = DB.live.slice().sort(function (a, b) { var o = { live: 0, soon: 1, done: 2 }; return o[liveState(a).k] - o[liveState(b).k]; });
+    var liveSec = sec(L('دروس اليوم المباشرة', 'Today’s live lessons'), '', lives.length ? '<div class="tl">' + lives.map(function (l) {
+      var dd2 = doctor(l.doc), on = S.remind.indexOf(l.slot) >= 0, ls = liveState(l);
+      return '<div class="tl-i ' + l.k + (ls.k === 'live' ? ' is-live' : ls.k === 'done' ? ' is-done' : '') + '"><span class="ic">' + ic(l.icon, 'l') + '</span><div class="grow"><div class="row tl-meta"><span class="when">' + tx(l.when) + '</span>' + liveBadge(l) + '</div><b class="d-block">' + tx(l.t) + '</b><a class="xs" href="#doctor-' + dd2.id + '">' + esc(tx(dd2.name)) + '</a></div>' +
+        (ls.k === 'done' ? '' : '<div class="row tl-act"><button type="button" class="btn sm' + (on ? ' on' : '') + '" data-act="remind" data-v="' + l.slot + '" aria-pressed="' + on + '">' + ic(on ? 'checkc' : 'bell', 's') + (on ? L('سأذكّرك', 'Reminding') : L('ذكّرني', 'Remind me')) + '</button><a class="ibtn sm" href="' + icsHref(l) + '" download="pharmosia-live.ics" aria-label="' + L('أضف إلى التقويم', 'Add to calendar') + '">' + ic('cal', 's') + '</a></div>') + '</div>';
+    }).join('') + '</div>' : emptyBox('live', L('لا دروس مباشرة اليوم', 'No live lessons today'), L('سنبلغك عندما يجدول أساتذتك درساً جديداً.', 'We’ll tell you when your instructors schedule one.')), 'live');
+
+    var rec = sec(L('مقترحة لك', 'Recommended for you') + (d ? '<span class="sec-sub">' + tx(d.name) + (st !== null ? ' · ' + tx(REF.stages[st]) : '') + '</span>' : ''), '<a class="linkbtn" href="#explore">' + L('عرض الكل', 'See all') + '</a>',
+      forYou.length ? (exact ? '' : '<p class="xs muted rec-note">' + ic('info', 's') + L('لا كورسات لمرحلتك بعد — هذه الأقرب لتخصصك.', 'Nothing for your year yet — these are closest to your field.') + '</p>') + '<div class="hscroll fixed">' + forYou.slice(0, 6).map(courseCard).join('') + '</div>'
+        : emptyBox('book', L('لا كورسات لتخصصك بعد', 'No courses for your field yet'), L('نضيف أساتذة جدداً باستمرار. تصفّح بقية التخصصات الآن.', 'New instructors join all the time. Browse other fields meanwhile.'), '<a class="btn sm" href="#explore">' + ic('compass', 's') + L('استكشف', 'Explore') + '</a>'), 'rec');
+
+    var docsList = DB.doctors.slice().sort(function (a, b) { return (b.disc === user.disc) - (a.disc === user.disc) || (b.rating || 0) - (a.rating || 0); });
+    var docs = sec(L('أساتذة مميزون', 'Featured instructors'), '<a class="linkbtn" href="#explore">' + L('الكل', 'All') + '</a>', docsList.length ? '<div class="hscroll fixed">' + docsList.map(doctorCard).join('') + '</div>' : emptyBox('teacher', L('لا أساتذة بعد', 'No instructors yet'), L('يظهر الأساتذة هنا بعد مراجعتهم.', 'Instructors appear here once reviewed.')), 'docs');
+
+    var fl = REF.disciplines.filter(function (x) { return x.id !== 'other'; }).sort(function (a, b) { return (b.id === user.disc) - (a.id === user.disc); });
+    var shown = S.allFields ? fl : fl.slice(0, 3);
+    var fields = sec(L('تصفّح حسب التخصص', 'Browse by field'), fl.length > 3 ? '<button type="button" class="linkbtn" data-act="fields-all" aria-expanded="' + S.allFields + '">' + (S.allFields ? L('عرض أقل', 'Show less') : L('عرض الكل (' + n(fl.length) + ')', 'See all (' + fl.length + ')')) + '</button>' : '',
+      '<div class="disc-grid fixed">' + shown.map(function (x) { return '<button type="button" class="disc' + (x.id === user.disc ? ' mine' : '') + '" data-act="go-disc" data-v="' + x.id + '"><span class="di ' + x.k + '">' + ic(x.icon) + '</span>' + tx(x.name) + (x.id === user.disc ? '<span class="pill k-mint plain xs">' + L('تخصصك', 'Yours') + '</span>' : '') + '</button>'; }).join('') + '</div>', 'fields');
+
+    return hero + setup + cont + act + quick + snap + liveSec + rec + docs + fields;
   }
   function icsHref(l) { var hh = { morning: '090000', midday: '133000', evening: '200000' }[l.slot], d0 = today().replace(/-/g, ''), d = doctor(l.doc); var ics = 'BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nDTSTART:' + d0 + 'T' + hh + '\nDURATION:PT1H\nSUMMARY:' + tx(l.t) + ' — ' + tx(d.name) + '\nBEGIN:VALARM\nTRIGGER:-PT15M\nACTION:DISPLAY\nDESCRIPTION:Pharmosia\nEND:VALARM\nEND:VEVENT\nEND:VCALENDAR'; return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics); }
   function greeting() { var h = new Date().getHours(); return h < 12 ? L('صباح الخير', 'Good morning') : h < 18 ? L('نهارك سعيد', 'Good afternoon') : L('مساء الخير', 'Good evening'); }
@@ -966,6 +1029,8 @@ window.PH_BOOT = function () {
     if (user.live && ['qbank', 'practice', 'exam', 'assistant'].indexOf(r) >= 0) body = '<div class="alert k-gold" data-key="demo-note"><span class="ic">' + ic('info') + '</span><span class="t small">' + (r === 'assistant' ? L('المساعد الذكي نموذج تجريبي ولم يُربط بالخادم بعد؛ لا تعتمد على إجاباته.', 'The AI assistant is a demo and isn’t connected yet; don’t rely on its answers.') : L('بنك الأسئلة نموذج تجريبي ولم يُربط بالخادم بعد؛ نتائجك تُحفظ على هذا الجهاز فقط.', 'The question bank is a demo and isn’t connected yet; results stay on this device.')) + '</span></div>' + body;
     return head + body;
   }
+  /* one digit style everywhere: Latin by default (setting “Arabic digits” keeps ١٢٣ from n()) */
+  function digits(html) { return S.nums === 'ar' ? html : html.replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x660); }); }
   function render(focusSel) {
     extSync(); syncReqs();
     if (user.live && window.PH_LNOTES) PH_LNOTES.apply(DB, S, user);   // live: notifications derived from server state
@@ -975,9 +1040,9 @@ window.PH_BOOT = function () {
     document.title = tx(TITLES[S.route.name] || ['فارموسيا', 'Pharmosia']) + ' · Pharmosia';
     $('.skip').textContent = L('انتقل إلى المحتوى', 'Skip to content');
     var key = S.route.name + (S.route.id ? '-' + S.route.id : '');
-    morph($('#app'), '<div class="shell fixed r-' + S.route.name + (S.drawer ? ' drawer-open' : '') + '"><aside class="side glass' + (S.mini ? ' mini' : '') + '" id="side" aria-label="' + L('القائمة', 'Menu') + '">' + menuBody() + '</aside>' +
+    morph($('#app'), digits('<div class="shell fixed r-' + S.route.name + (S.drawer ? ' drawer-open' : '') + '"><aside class="side glass' + (S.mini ? ' mini' : '') + '" id="side" aria-label="' + L('القائمة', 'Menu') + '">' + menuBody() + '</aside>' +
       '<button type="button" class="scrim" data-act="drawer" aria-label="' + L('إغلاق القائمة', 'Close menu') + '" tabindex="-1"></button>' +
-      '<div class="main">' + topBar() + pvBar() + '<div id="notice">' + notice() + '</div><main id="view" class="view ' + S.dir + '" data-key="' + key + '" tabindex="-1">' + page() + '</main></div>' + dock() + (CTA ? CTA.replace('class="cta-bar', 'data-key="cta-' + key + '" class="cta-bar') : '') + '</div>');
+      '<div class="main">' + topBar() + pvBar() + '<main id="view" class="view ' + S.dir + '" data-key="' + key + '" tabindex="-1">' + page() + '</main></div>' + dock() + (CTA ? CTA.replace('class="cta-bar', 'data-key="cta-' + key + '" class="cta-bar') : '') + '</div>'));
     placeIndicators(); placeLater();
     if (focusSel) { var el = $(focusSel); if (el) el.focus({ preventScroll: true }); }
   }
@@ -1037,6 +1102,18 @@ window.PH_BOOT = function () {
         else if (id === 'a-uni') S.edit.uni = val; else if (id === 'a-disc') { S.edit.disc = val; var u = REF.universities.find(function (x) { return x.id === (S.edit.uni || user.uni); }), g = REF.groupOf[val]; if (u && g !== 'any' && u.groups.indexOf(g) < 0) S.edit.uni = null; } else if (id === 'a-stage') S.edit.stage = val;
         S.open = null; haptic(); render(); break;
       case 'disc': S.disc = v; haptic(); render(); break;
+      case 'setup-hide': S.setupHide = true; lset('setupHide', true); haptic(); say('k-sky', 'info', L('أخفينا البطاقة. تجد هذه الخطوات دائماً في «حسابي».', 'Hidden. You’ll always find these steps in My account.')); render(); break;
+      case 'setup-goal': S.open = 'hgoal'; haptic(); render('[data-dd=hgoal] .opt'); var gpk = $('[data-key=snap]'); if (gpk) gpk.scrollIntoView({ behavior: 'smooth', block: 'center' }); break;
+      case 'hgoal': S.goal = +v; lset('goal', S.goal); S.goalSet = true; lset('goalSet', true); S.open = null; haptic('ok'); var gg = DAILY.find(function (x) { return x[0] === +v; }); say('k-green', 'trend', '<b>' + L('تم تحديد هدفك:', 'Goal set:') + '</b> ' + tx(gg[1]) + ' · ' + tx(gg[2]) + '.'); render(); break;
+      case 'fields-all': S.allFields = !S.allFields; haptic(); render('[data-act=fields-all]'); break;
+      case 'paste':
+        haptic();
+        navigator.clipboard.readText().then(function (txt) {
+          var t2 = String(txt || '').trim(); if (!t2) { say('k-gold', 'copy', L('الحافظة فارغة. انسخ الكود من رسالة الأستاذ أولاً.', 'Clipboard is empty. Copy the code from the instructor’s message first.')); return; }
+          S.code = user.live ? t2 : normCode(t2); S.codeFor = v || ''; S.codeErr = ''; render('#code-in');
+          say(codeOk(v) ? 'k-green' : 'k-gold', codeOk(v) ? 'checkc' : 'warn', codeOk(v) ? L('لُصق الكود. اضغط «تفعيل».', 'Code pasted. Tap Activate.') : L('لُصق نص لا يشبه كود التفعيل. تحقق منه.', 'Pasted text doesn’t look like an activation code. Check it.'));
+        }, function () { say('k-gold', 'lock', L('لم يُسمح بالوصول للحافظة. الصق الكود يدوياً في الحقل.', 'Clipboard access was blocked. Paste the code into the field manually.')); });
+        break;
       case 'go-disc': S.disc = v; haptic(); location.hash = '#explore'; break;
       case 'clear': S.disc = 'all'; S.stage = S.price = null; S.q = ''; haptic(); render(); break;
       case 'use-q': S.q = v; S.sug = false; haptic(); render(); break;
@@ -1100,7 +1177,7 @@ window.PH_BOOT = function () {
       case 'free': S.enroll[v] = { code: 'FREE', since: Date.now(), ends: Date.now() + course(v).access * 864e5, done: [] }; lset('enroll', S.enroll); haptic('ok'); say('k-green', 'gift', L('تم التسجيل في الكورس المجاني.', 'You’re enrolled in this free course.')); render(); break;
       case 'contact': var d = doctor(v); haptic(); say('k-sky', d.channel.type === 'telegram' ? 'tg' : 'wa', L('معاينة: في النسخة الحية يفتح هذا الزر محادثة ', 'Preview: in the live app this opens a chat with ') + '<b class="ltr">' + esc(d.channel.handle) + '</b>' + L(' مع رسالة جاهزة تتضمن اسم الكورس واسم المستخدم.', ' with a ready message including the course and your username.'), 8000); break;
       case 'play': e.preventDefault(); haptic(); say('k-gold', 'play', L('المعاينة المجانية ومشغّل الدروس يأتيان في مرحلة قادمة.', 'Free previews and the lesson player come in a later stage.')); break;
-      case 'remind': var ri = S.remind.indexOf(v); if (ri >= 0) S.remind.splice(ri, 1); else { S.remind.push(v); say('k-green', 'bell', L('سنذكّرك قبل بدء الدرس بـ ١٥ دقيقة.', 'We’ll remind you 15 minutes before it starts.')); } lset('remind', S.remind); haptic(ri >= 0 ? null : 'ok'); render(); break;
+      case 'remind': var ri = S.remind.indexOf(v); if (ri >= 0) { S.remind.splice(ri, 1); say('k-sky', 'bell', L('ألغينا التذكير لهذا الدرس.', 'Reminder removed for this lesson.')); } else { S.remind.push(v); say('k-green', 'bell', L('سنذكّرك قبل بدء الدرس بـ ' + n(15) + ' دقيقة.', 'We’ll remind you 15 minutes before it starts.')); } lset('remind', S.remind); haptic(ri >= 0 ? null : 'ok'); render(); break;
       case 'grp': S.groups[v] = !S.groups[v]; lset('groups', S.groups); haptic(); render(); break;
       case 'nums': S.nums = v; rawSet('nums', v); haptic(); render(); break;
       case 'q-from': S.quiet.from = +v; lset('quiet', S.quiet); haptic(); render(); break;
@@ -1119,7 +1196,7 @@ window.PH_BOOT = function () {
       case 'delete': haptic('err'); ['user', 'enroll', 'saved', 'read', 'prefs', 'log', 'qb', 'chat', 'recent', 'goal', 'dj'].forEach(function (k) { try { localStorage.removeItem('ph.' + k); } catch (x) { /* */ } }); location.href = 'auth.html#signup'; break;
       case 'pv': S.pv = !S.pv; haptic(); render(); break;
       case 'pv-go': switchRole(v, b.dataset.h); break;
-      case 'unnotice': S.notice = null; $('#notice').innerHTML = ''; break;
+      case 'unnotice': S.notice = null; break;
       case 'back': haptic(); if (history.length > 1 && S.prevRoute) history.back(); else location.hash = '#home'; break;
     }
   });
@@ -1134,6 +1211,7 @@ window.PH_BOOT = function () {
     if (t.id === 'q') { S.q = t.value; clearTimeout(t._q); t._q = setTimeout(function () { render(); }, 160); }
     else if (t.id === 'code-in' && user.live) { S.code = t.value.trim(); S.codeFor = t.dataset.for; if (S.codeErr) { S.codeErr = ''; render(); } }
     else if (t.id === 'code-in') { var c = normCode(t.value); if (t.value.length && c !== t.value) { t.value = c; } S.code = c === 'PHC-' && !t.value ? '' : c; S.codeFor = t.dataset.for; if (S.codeErr) { S.codeErr = ''; render(); } }
+    if (t.id === 'code-in') { var okEl = $('#code-ok-' + (t.dataset.for || 'any')); if (okEl) okEl.hidden = !codeOk(t.dataset.for); var fl = t.closest('.fld'); if (fl) fl.classList.toggle('good', codeOk(t.dataset.for)); }
     else if (t.dataset.edit) { S.edit[t.dataset.edit] = t.value; var sb = $('.savebar'); if (sb && !sb.classList.contains('on')) render(); }
   });
   document.addEventListener('submit', function (e) { if (e.target.dataset.form === 'ai') { e.preventDefault(); var i = $('#ai-q'); var v = i.value; i.value = ''; aiSend(v); setTimeout(function () { var j = $('#ai-q'); if (j) j.focus(); }, 50); } });
@@ -1207,8 +1285,10 @@ window.PH_BOOT = function () {
   window.addEventListener('languagechange', function () { if (S.langAuto) { S.lang = deviceLang(); render(); } });
   window.addEventListener('hashchange', go);
   if (!location.hash) history.replaceState(null, '', '#home');
-  if (welcome) setTimeout(function () { S.notice = null; var el = $('#notice'); if (el) el.innerHTML = ''; }, 4500);
   go();
+  /* keep live badges and countdowns fresh without disturbing typing or open menus */
+  setInterval(function () { var ae = document.activeElement; if (S.route.name === 'home' && !document.hidden && !S.open && !(ae && /INPUT|TEXTAREA/.test(ae.tagName))) render(); }, 60000);
+  if (welcome) setTimeout(function () { if (window.PH_TOAST) PH_TOAST.say('k-green', 'sparkle', '<b>' + L('حسابك جاهز يا ' + esc(firstName()) + ' 🎉', 'You’re all set, ' + esc(firstName()) + ' 🎉') + '</b> ' + L('أكمل ملفك بثلاث خطوات سريعة.', 'Finish your profile in three quick steps.'), 6500, L('مرحباً بك', 'Welcome')); }, 350);
 };
 /* Live mode (Stage 4.1) checks the server session before starting; the preview starts at once. */
 if (window.PH_API) window.PH_API.ready(window.PH_BOOT); else window.PH_BOOT();

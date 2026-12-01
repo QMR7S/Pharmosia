@@ -135,43 +135,8 @@
       return '<button type="button" class="opt" role="option" data-act="pick" data-dd="' + id + '" data-v="' + i + '" aria-selected="' + (cur === String(i)) + '"><span class="grow"><b>' + tx(t) + '</b></span>' + (cur === String(i) ? ic('check') : '') + '</button>';
     }).join('') + '</div>';
   }
-  /* ---------- modern toasts: glowing edge bar, kind tag, timer line; stack at the top, never block the form ---------- */
-  var KIND = { 'k-red': ['err', ['خطأ', 'Error']], 'k-green': ['ok', ['تم', 'Done']], 'k-gold': ['warn', ['تنبيه', 'Heads up']], 'k-sky': ['info', ['معلومة', 'Info']] };
-  function toastBox() {
-    var t = document.getElementById('toasts');
-    if (!t) { t = document.createElement('div'); t.id = 'toasts'; t.className = 'toasts fixed'; t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
-    return t;
-  }
-  function dismiss(el) {
-    if (!el || el.classList.contains('out')) return;
-    clearTimeout(el._t); el.classList.add('out');
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
-  }
-  function say(k, icon, html, ms) {
-    var box = toastBox(), m = KIND[k] || KIND['k-sky'], life = ms === 0 ? 0 : (ms || (m[0] === 'err' ? 7000 : 5200));
-    var dup = box.querySelector('[data-msg="' + esc(html).slice(0, 60).replace(/"/g, '') + '"]'); if (dup) dismiss(dup);
-    var el = document.createElement('div');
-    el.className = 'tst ' + k + ' t-' + m[0];
-    el.setAttribute('role', m[0] === 'err' ? 'alert' : 'status');
-    el.dataset.msg = esc(html).slice(0, 60).replace(/"/g, '');
-    el.innerHTML = '<span class="tst-ic">' + ic(icon) + '</span><div class="tst-t"><span class="tst-k">' + tx(m[1]) + '</span><div class="tst-m">' + html + '</div></div>' +
-      '<button type="button" class="tst-x" data-act="unnotice" aria-label="' + L('إخفاء', 'Dismiss') + '">' + ic('x', 's') + '</button>' + (life ? '<span class="tst-line" aria-hidden="true"></span>' : '');
-    if (life) el.style.setProperty('--life', life + 'ms');
-    box.appendChild(el);
-    while (box.children.length > 3) dismiss(box.firstElementChild);
-    function arm(left) { el._end = Date.now() + left; el._t = setTimeout(function () { dismiss(el); }, left); }
-    if (life) {
-      arm(life);
-      el.addEventListener('pointerenter', function () { if (el._t) { clearTimeout(el._t); el._left = Math.max(800, el._end - Date.now()); el.classList.add('hold'); } });
-      el.addEventListener('pointerleave', function () { if (el.classList.contains('hold')) { el.classList.remove('hold'); arm(el._left); } });
-    }
-    /* swipe sideways to dismiss on touch screens */
-    var x0 = null;
-    el.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
-    el.addEventListener('touchmove', function (e) { if (x0 !== null) el.style.setProperty('--dx', (e.touches[0].clientX - x0) + 'px'); }, { passive: true });
-    el.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 70) dismiss(el); else el.style.setProperty('--dx', '0px'); });
-    return el;
-  }
+  /* modern toasts live in js/toast.js (shared with the app) */
+  function say(k, icon, html, ms) { return window.PH_TOAST.say(k, icon, html, ms); }
 
   /* ---------- views ---------- */
   function topBar() {
@@ -609,7 +574,6 @@
       case 'goto': if (+v < S.step) { S.dirAnim = 'in-back'; S.step = +v; S.err = {}; S.open = null; haptic(); render('#title'); } break;
       case 'back': back(); break;
       case 'help': haptic(); say('k-sky', 'help', L('الدعم الرسمي يُعلن عند الإطلاق. تابعنا على يوتيوب @Pharmosia.', 'Official support will be announced at launch. Follow us on YouTube @Pharmosia.')); break;
-      case 'unnotice': dismiss(b.closest('.tst')); break;
       case 'restart': S.done = null; S.mode = 'login'; S.google = null; render('#title'); break;
       case 'next-stage': haptic('ok'); if (S.done) openApp({ isNew: true, name: S.done.name, contact: S.done.contact, via: S.done.via, role: S.role || 'doctor', title: S.title, disc: S.disc, uni: S.uni, uniPending: S.uniPending, stage: S.role === 'student' ? S.stage : null, college: S.f.college.trim(), photo: null, news: S.agree.news }); break;
     }

@@ -287,3 +287,17 @@ html[data-theme=dark] .dd-sub{color:var(--accent)}
 .stage-list.c5{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .stage-list.c5>.opt{padding:10px 2px;font-size:12px}
 .stage-list>.grad{grid-column:1/-1;flex-direction:row;min-height:54px;gap:10px}
+.tst.drag{transition:none}
+.tst.fly-r.out{animation:tst-fly-r .3s ease forwards}.tst.fly-l.out{animation:tst-fly-l .3s ease forwards}
+@keyframes tst-fly-r{to{opacity:0;transform:translateX(120%)}}@keyframes tst-fly-l{to{opacity:0;transform:translateX(-120%)}}
+
+/* ===== Stage 2 — brand always on the left of every header ===== */
+.auth-top{flex-direction:row-reverse}
+.top>.menu-btn{order:-2}
+.top>[data-act=back]{order:-1}
+.top>.pvchip,.top>.pill{order:1}
+.top>.grow{order:2}
+.top>.top-brand{order:3}
+.top,html[dir=rtl] .top{padding-inline:14px 18px}
+/* desktop: the top bar carries the brand, so the side menu shows only its collapse button */
+@media (min-width:981px){.side-top .brand{visibility:hidden;width:0;overflow:hidden}.side-top{justify-content:flex-start}}
