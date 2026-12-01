@@ -6,7 +6,7 @@
 **Pull request:** [#3](https://github.com/QMR7S/Pharmosia/pull/3) — Open / Draft / Not merged  
 **Verified source baseline:** `faa56a25a331aa3e6696e569133bb9fe5422d2dd`  
 **Latest implementation/test head:** `2ade07a954de914db8bed7aeb039887ea6f11f37`  
-**Documentation follow-up:** `4cc8047`, `8c56d81`, `c738ad0`, then this checkpoint commit.
+**Documentation follow-up:** `4cc8047`, `8c56d81`, `c738ad0`, `c3ab32e`, `93dd308`, and subsequent evidence refresh commits.
 
 ## Recovery status
 
@@ -39,10 +39,10 @@ The first cross-browser run exposed a test-coordinate error, not a confirmed pro
 
 | Check | Result | Run |
 | --- | --- | --- |
-| Public site browser/build | PASS — 68 responsive combinations, 13 functional suites, nine axe scans with zero violations | [46603548286](https://github.com/QMR7S/Pharmosia/actions/runs/46603548286) |
-| Repository/auth regression | PASS — 71/71 Node tests, generated Worker asset sync, JavaScript syntax | [46603548343](https://github.com/QMR7S/Pharmosia/actions/runs/46603548343) |
-| Cross-browser matrix | PASS — Chromium 528/528, Firefox 528/528, WebKit 528/528; 1,584/1,584 total, no failures | [46603548365](https://github.com/QMR7S/Pharmosia/actions/runs/46603548365) |
-| Recovery bundle | PASS — Git Bundle creation and verification | [46603548268](https://github.com/QMR7S/Pharmosia/actions/runs/46603548268) |
+| Public site browser/build | PASS — 68 responsive combinations, 13 functional suites, nine axe scans with zero violations | [46604893481](https://github.com/QMR7S/Pharmosia/actions/runs/46604893481) |
+| Repository/auth regression | PASS — 71/71 Node tests, generated Worker asset sync, JavaScript syntax | [46604893385](https://github.com/QMR7S/Pharmosia/actions/runs/46604893385) |
+| Cross-browser matrix | PASS — Chromium 528/528, Firefox 528/528, WebKit 528/528; 1,584/1,584 total, no failures | [46604893451](https://github.com/QMR7S/Pharmosia/actions/runs/46604893451) |
+| Recovery bundle | PASS — Git Bundle creation and verification | [46604893423](https://github.com/QMR7S/Pharmosia/actions/runs/46604893423) |
 
 ## Lighthouse 13.6.0
 
@@ -50,17 +50,17 @@ The GitHub Actions audit now measures both the local candidate fallback and the 
 
 | Origin | Mobile | Desktop |
 | --- | ---: | ---: |
-| Local candidate | 97 | 98 |
+| Local candidate | 98 | 100 |
 | Published preview v48 | 100 | 98 |
 
-- Candidate mobile: LCP 1.953 s, TBT 129 ms, CLS 0.0003.
-- Candidate desktop: LCP 0.485 s, TBT 0 ms, CLS 0.0882.
-- Preview mobile: LCP 0.917 s, TBT 17 ms, CLS 0.0003.
-- Preview desktop: LCP 0.272 s, TBT 0 ms, CLS 0.0890.
-- The desktop layout-shift audit identified `<main>` and the late load of `/app/space-2.woff2`. CLS is below 0.1 but close to the threshold. No app font or auth internals were changed.
+- Candidate mobile: LCP 1.953 s, TBT 19 ms, CLS 0.0003.
+- Candidate desktop: LCP 0.519 s, TBT 0 ms, CLS 0.0041 (an earlier cold run measured 0.0882).
+- Preview mobile: LCP 0.907 s, TBT 35 ms, CLS 0.0003.
+- Preview desktop: LCP 0.271 s, TBT 0 ms, CLS 0.0890.
+- The published preview desktop layout-shift audit identified `<main>` and the late load of `/app/space-2.woff2`; its CLS is 0.089, below 0.1 but close. The candidate desktop measured 0.0041 in the latest run after an earlier cold run at 0.0882. No app font or auth internals were changed.
 - These are lab runs, not field INP or independent-network measurements.
 
-Evidence: [browser screenshots, functional JSON and Lighthouse reports](https://github.com/QMR7S/Pharmosia/actions/runs/46603548286/artifacts/15465181548).
+Evidence: [browser screenshots, functional JSON and Lighthouse reports](https://github.com/QMR7S/Pharmosia/actions/runs/46604893481/artifacts/15466160143).
 
 ## Deployment and safety baseline
 
