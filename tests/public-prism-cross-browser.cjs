@@ -113,11 +113,13 @@ async function runInteractions(page, locale, scheme) {
     bubbles: true, pointerId: 71, pointerType: 'touch', isPrimary: true,
   })));
   assert.equal(await trigger.evaluate(element => element.hasAttribute('data-prism-press')), false);
-  await trigger.focus();
+  const keyboardTarget = page.locator('#language');
+  await keyboardTarget.focus();
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'language');
   await page.keyboard.down('Enter');
-  assert.equal(await trigger.evaluate(element => element.hasAttribute('data-prism-press')), true);
+  assert.equal(await keyboardTarget.evaluate(element => element.hasAttribute('data-prism-press')), true);
   await page.keyboard.up('Enter');
-  assert.equal(await trigger.evaluate(element => element.hasAttribute('data-prism-press')), false);
+  assert.equal(await keyboardTarget.evaluate(element => element.hasAttribute('data-prism-press')), false);
   await trigger.evaluate(element => {
     const rect = element.getBoundingClientRect();
     element.dispatchEvent(new PointerEvent('pointerdown', {
