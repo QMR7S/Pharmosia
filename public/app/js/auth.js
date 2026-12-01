@@ -463,7 +463,7 @@
     setTimeout(function () {
       S.busy = false; haptic('ok');
       S.google = { name: L('مستخدم Google', 'Google user'), email: 'you@gmail.com', photo: null };
-      if (intent === 'login') { S.done = { kind: 'login' }; render('#title'); say('k-sky', 'info', L('معاينة: تمت محاكاة الدخول عبر Google.', 'Preview: Google sign-in simulated.')); return; }
+      if (intent === 'login') { openApp(returning('you@gmail.com')); return; }
       S.mode = 'signup'; S.step = 2; S.err = {}; S.dirAnim = 'in-next'; saveDraft(); render('#title');
       say('k-sky', 'info', L('معاينة: تمت محاكاة ربط Google. صورتك من Google — أو الصورة الافتراضية — تُستخدم تلقائياً.', 'Preview: Google connection simulated. Your Google photo — or the default — is used automatically.'));
     }, 900);
@@ -476,7 +476,17 @@
   function submitLogin() {
     S.err = vLogin(); if (Object.keys(S.err).length) { render(); fail(); return; }
     S.busy = 'login'; render();
-    setTimeout(function () { S.busy = false; S.done = { kind: 'login' }; haptic('ok'); render('#title'); }, 800);
+    setTimeout(function () { S.busy = false; haptic('ok'); openApp(returning(S.loginBy === 'email' ? S.f.id.trim() : '+964 ' + digits(S.f.id).replace(/^(\+?964|0)/, ''))); }, 700);
+  }
+  /* hand the new session to the app (preview: browser storage; live: server session cookie) */
+  function returning(contact) {
+    var prev = null; try { prev = JSON.parse(localStorage.getItem('ph.user') || 'null'); } catch (e) { /* none */ }
+    return prev && prev.role ? Object.assign(prev, { isNew: false }) : { isNew: false, name: L('طالب فارموسيا', 'Pharmosia student'), contact: contact, via: 'login', role: 'student', disc: 'pharm', uni: 'uob', stage: '2', college: '', photo: null };
+  }
+  function openApp(user) {
+    try { localStorage.setItem('ph.user', JSON.stringify(user)); sessionStorage.setItem('ph.welcome', user.isNew ? '1' : ''); } catch (e) { /* storage unavailable */ }
+    sSave('draft', null);
+    location.href = 'index.html#home';
   }
   function next() {
     S.err = vStep(); S.open = null;
@@ -487,6 +497,7 @@
     setTimeout(function () {
       S.busy = false;
       S.done = { kind: 'signup', name: S.google ? S.google.name : S.f.name.trim(), contact: S.google ? S.google.email : (S.signBy === 'email' ? S.f.email.trim() : '+964 ' + digits(S.f.phone).replace(/^(\+?964|0)/, '')), via: S.google ? 'google' : S.signBy };
+      if (S.role === 'student') { haptic('ok'); openApp({ isNew: true, name: S.done.name, contact: S.done.contact, via: S.done.via, role: 'student', disc: S.disc, uni: S.uni, uniPending: S.uniPending, stage: S.stage, college: S.f.college.trim(), photo: null, news: S.agree.news }); return; }
       saveDraft(); render('#title'); window.scrollTo({ top: 0, behavior: 'smooth' });
     }, 900);
   }
