@@ -63,7 +63,7 @@ window.REF = (function () {
     { id: 'dijlah', name: ['جامعة دجلة', 'Dijlah University'], city: ['بغداد', 'Baghdad'], type: 'priv', groups: ['health', 'eng', 'hum'] }
   ];
   var groupOf = { med: 'health', pharm: 'health', dent: 'health', nurs: 'health', lab: 'health', eng: 'eng', cs: 'eng', law: 'hum', biz: 'hum', sci: 'sci', other: 'any' };
-  var stages = [['المرحلة الأولى', '1st year'], ['المرحلة الثانية', '2nd year'], ['المرحلة الثالثة', '3rd year'], ['المرحلة الرابعة', '4th year'], ['المرحلة الخامسة', '5th year'], ['المرحلة السادسة', '6th year'], ['الدراسات العليا', 'Postgraduate']];
+  var stages = [['المرحلة الأولى', '1st year'], ['المرحلة الثانية', '2nd year'], ['المرحلة الثالثة', '3rd year'], ['المرحلة الرابعة', '4th year'], ['المرحلة الخامسة', '5th year'], ['المرحلة السادسة', '6th year'], ['خريج', 'Graduate']];
 
   return { disciplines: disciplines, universities: universities, groupOf: groupOf, stages: stages };
 })();
