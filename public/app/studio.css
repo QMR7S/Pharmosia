@@ -121,3 +121,7 @@ svg.up{transform:rotate(180deg)}
 .rpcard{gap:10px}
 .rpcard .row{gap:8px;align-items:center}
 .rpcard .ic{width:30px;height:30px;border-radius:10px}
+/* live: account-bound codes */
+.acct-id{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:16px;background:var(--field);border:1px dashed var(--bd)}
+.acct-id code{font-size:12.5px;word-break:break-all;font-family:'Inter',monospace;direction:ltr}
+.live-steps .step .sc span{font-size:12.5px}

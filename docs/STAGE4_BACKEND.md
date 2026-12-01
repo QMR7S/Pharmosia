@@ -40,6 +40,28 @@ use the preview data in the browser. They are connected in the next parts:
   course codes (`/api/studio/*`, `/api/codes/*`).
 - **4.4** Control: owner MFA step-up, applications, licences, course review, catalogue, audit (`/api/admin-mfa/*`, `/api/control/*`).
 
+## 4.2 — Learning on the real backend (this build)
+`public/app/js/live.js`, wired into `student.js` only when live mode is on.
+- **Catalogue**: `GET /api/learn/catalog`, `/disciplines`, `/library`, `/favorites` replace the sample catalogue
+  completely (no mixing). Only courses the server considers visible appear (published, reviewed, licensed
+  instructor). Server disciplines map to the app's fields (pharmacy → Pharmacy, computing → Computer science…).
+  Sample live sessions, reviews and notifications are hidden in live mode.
+- **Course page**: `GET /api/learn/course?id=` loads sections and lessons on demand; students without access see
+  only preview lessons (the server enforces it). Hero shows field · academy instead of a year.
+- **Access by code**: buy panel explains the real flow — contact the instructor, send your **account ID** (copy
+  button), paste the account-bound code. `POST /api/codes/redeem` with the 43-character code; errors are
+  translated (unavailable / already have access / paused / too many attempts / session ended). On success the
+  library reloads and the course opens in *My courses*. An instructor licence code also works here.
+- **Favourites**: `POST/DELETE /api/learn/favorite` (optimistic, rolled back on failure).
+- **Progress**: “Mark as done” sends `POST /api/learn/progress` per lesson; enrolled courses preload their lessons so
+  progress, “continue where you left off” and the home screen are accurate.
+- Lesson playback stays a placeholder with a clear note: media delivery depends on the backend's Stream work,
+  which is still disabled.
+- Not yet connected (still local): question bank, AI assistant, study analytics, notes and Q&A. More than 30
+  catalogue courses need paging (the API supports it; not needed for the current catalogue).
+- Tests: `t14` browser flow against a mocked API (catalogue, course, favourite, bad/unavailable/valid code,
+  library reload, lesson progress) on desktop and phone; all earlier preview flows re-run without errors.
+
 ## Deploying (done by the owner — this session cannot deploy)
 1. Review first: `npx wrangler deploy -c wrangler.auth-preview.jsonc --dry-run` from the `Cloud-Farmosia` branch.
    The config uploads `public/` as native assets (this also fixes the “native ASSETS absent” note) and keeps

@@ -7,7 +7,8 @@
 'use strict';
 window.PH_BOOT = function () {
   var DB = window.DB, REF = window.REF, LEARN = window.LEARN, ic = window.ic;
-  if (window.PH_INBOX) PH_INBOX.injectStudio(DB);   // published studio courses join the catalogue
+  var LV = window.PH_LIVE;
+  if (window.PH_INBOX && !(LV && LV.ready)) PH_INBOX.injectStudio(DB);   // published studio courses join the catalogue (preview only)
   var AVATAR = 'assets/avatar-default.svg';
 
   /* ---------- storage ---------- */
@@ -30,7 +31,7 @@ window.PH_BOOT = function () {
     lang: rawGet('lang') || deviceLang(), langAuto: !rawGet('lang'),
     theme: rawGet('theme') || deviceTheme(), themeAuto: !rawGet('theme'),
     route: { name: 'home', id: null }, prevRoute: null,
-    enroll: lget('enroll', {}), saved: lget('saved', []), read: lget(RK, []),
+    enroll: LV && LV.ready ? LV.state.enroll : lget('enroll', {}), saved: LV && LV.ready ? LV.state.saved : lget('saved', []), read: lget(RK, []),
     prefs: lget('prefs', { newCourses: true, live: true, expiry: true, offers: !!user.news, showName: true, visible: true }),
     q: '', disc: 'all', stage: null, price: null, sort: '0',
     open: null, drawer: false, mini: rawGet('mini') === '1', dtab: 'about', mytab: 'active', ntab: 'all',
@@ -123,7 +124,7 @@ window.PH_BOOT = function () {
   function backBtn() { return '<button type="button" class="ibtn" data-act="back" aria-label="' + L('رجوع', 'Back') + '">' + ic('back', 'dir') + '</button>'; }
   function isEnrolled(id) { var e = S.enroll[id]; return e && e.ends > Date.now(); }
   function lessonsOf(c) { var out = []; c.curr.forEach(function (s, i) { s.l.forEach(function (l, j) { out.push({ key: i + '-' + j, s: s, l: l }); }); }); return out; }
-  function progOf(id) { var e = S.enroll[id], c = course(id); if (!e || !c) return 0; var t = lessonsOf(c).length; return t ? Math.round(((e.done || []).length / t) * 100) : 0; }
+  function progOf(id) { var e = S.enroll[id], c = course(id); if (!e || !c) return 0; if (e.live && !c.detail) return e.total ? Math.round(e.completed / e.total * 100) : 0; var t = lessonsOf(c).length; return t ? Math.round(((e.done || []).length / t) * 100) : 0; }
   function nextLesson(id) { var e = S.enroll[id] || {}, done = e.done || []; return lessonsOf(course(id)).find(function (x) { return done.indexOf(x.key) < 0; }); }
   function today(off) { var d = new Date(); d.setDate(d.getDate() - (off || 0)); return d.toISOString().slice(0, 10); }
   function logAdd(min, les, q) { var k = today(), e = S.log[k] || { min: 0, les: 0, q: 0 }; e.min += min || 0; e.les += les || 0; e.q += q || 0; S.log[k] = e; lset('log', S.log); }
@@ -146,7 +147,7 @@ window.PH_BOOT = function () {
       '<div class="row wrap">' + badge(c) + (en ? pill('k-green', 'check', L('مشترك', 'Enrolled')) : '') + '</div>' +
       '<a class="cc-t" href="#course-' + c.id + '"><h3>' + esc(tx(c.t)) + '</h3></a>' +
       '<a class="doc" href="#doctor-' + d.id + '">' + docAv(d, 's32') + '<span>' + esc(tx(d.name)) + '</span><span class="verified">' + ic('check') + '</span></a>' +
-      '<div class="meta">' + stars(c.rating, c.rc) + '<span class="dot-sep"></span><span>' + n(c.lessons) + ' ' + L('درس', 'lessons') + '</span><span class="dot-sep"></span><span>' + tx(REF.stages[c.stage]) + '</span></div>' +
+      '<div class="meta">' + stars(c.rating, c.rc) + '<span class="dot-sep"></span><span>' + n(c.lessons) + ' ' + L('درس', 'lessons') + '</span><span class="dot-sep"></span><span>' + (c.noStage ? esc(tx(c.discName)) : tx(REF.stages[c.stage])) + '</span></div>' +
       '<div class="cc-foot"><span class="price">' + iqd(c.price) + '</span><a class="btn sm" href="#course-' + c.id + '">' + L('التفاصيل', 'Details') + ic('arrow', 'dir s') + '</a></div></article>';
   }
   function doctorCard(d) {
@@ -167,7 +168,7 @@ window.PH_BOOT = function () {
   function codeBox(forId) {
     var c = forId ? course(forId) : null;
     return '<div class="codebox" data-key="code-' + (forId || 'any') + '"><label class="lab" for="code-in">' + L('كود التفعيل', 'Activation code') + '</label>' +
-      '<div class="row fixed codeflow"><div class="fld codein grow' + (S.codeErr && S.codeFor === (forId || '') ? ' bad' : '') + '">' + ic('key') + '<input id="code-in" data-for="' + (forId || '') + '" value="' + esc(S.codeFor === (forId || '') ? S.code : '') + '" placeholder="PHC-XXXX-XXXX" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="13" enterkeyhint="done" dir="ltr"></div>' +
+      '<div class="row fixed codeflow"><div class="fld codein grow' + (S.codeErr && S.codeFor === (forId || '') ? ' bad' : '') + '">' + ic('key') + '<input id="code-in" data-for="' + (forId || '') + '" value="' + esc(S.codeFor === (forId || '') ? S.code : '') + '" placeholder="' + (user.live ? L('الصق الكود هنا', 'Paste the code here') : 'PHC-XXXX-XXXX') + '" autocomplete="one-time-code" autocapitalize="' + (user.live ? 'off' : 'characters') + '" spellcheck="false" maxlength="' + (user.live ? 64 : 13) + '" enterkeyhint="done" dir="ltr"></div>' +
       '<button type="button" class="gbtn" data-act="redeem" data-v="' + (forId || '') + '">' + L('تفعيل', 'Activate') + '</button></div>' +
       (S.codeErr && S.codeFor === (forId || '') ? '<p class="err" role="alert">' + ic('warn') + esc(S.codeErr) + '</p>' : '') +
       '<p class="hint">' + (c ? L('يصلك الكود من ' + esc(tx(doctor(c.doc).name)) + ' بعد إتمام الاشتراك معه.', 'You get the code from ' + esc(tx(doctor(c.doc).name)) + ' once you subscribe with them.') : L('الكود يحدد الكورس تلقائياً ويرتبط بحسابك فقط.', 'The code identifies the course and is tied to your account only.')) + '</p></div>';
@@ -175,6 +176,18 @@ window.PH_BOOT = function () {
   function redeem(forId) {
     var v = S.codeFor === (forId || '') ? S.code : '';
     S.codeFor = forId || '';
+    if (user.live && LV && LV.ready) {
+      if (!LV.isToken(v)) { S.codeErr = L('الصق الكود كما وصلك من الأستاذ تماماً (٤٣ حرفاً ورقماً).', 'Paste the code exactly as the instructor sent it (43 characters).'); haptic('err'); render('#code-in'); return; }
+      S.busyCode = true; render();
+      LV.redeem(v).then(function (r) {
+        S.busyCode = false;
+        if (!r.ok) { S.codeErr = LV.codeError(r, S.lang); haptic('err'); render('#code-in'); return; }
+        S.code = ''; S.codeErr = ''; haptic('ok');
+        if (r.data && r.data.kind === 'instructor') { say('k-green', 'key', L('فُعّل ترخيص الأستاذ. أعد تحميل الصفحة لفتح الاستوديو.', 'Instructor licence activated. Reload to open the studio.'), 8000); render(); return; }
+        return LV.load(DB).then(function () { S.enroll = LV.state.enroll; S.saved = LV.state.saved; say('k-green', 'checkc', '<b>' + (r.data && r.data.status === 'renewed' ? L('تم التجديد!', 'Renewed!') : L('تم التفعيل!', 'Activated!')) + '</b> ' + L('الكورس الآن في «كورساتي».', 'The course is now in My courses.'), 7000); location.hash = '#my'; render(); });
+      });
+      return;
+    }
     if (S.fails.until > Date.now()) { S.codeErr = L('محاولات كثيرة. انتظر ' + n(Math.ceil((S.fails.until - Date.now()) / 60000)) + ' دقيقة ثم أعد المحاولة.', 'Too many attempts. Wait ' + Math.ceil((S.fails.until - Date.now()) / 60000) + ' min and try again.'); haptic('err'); render('#code-in'); return; }
     if (!CODE_RX.test(v)) { S.fails.n++; if (S.fails.n >= 5) { S.fails = { n: 0, until: Date.now() + 10 * 60000 }; } lset('fails', S.fails); S.codeErr = L('صيغة الكود غير صحيحة. مثال: PHC-7KQ2-M9XA', 'Invalid format. Example: PHC-7KQ2-M9XA') + (S.fails.n >= 3 ? ' · ' + L('تبقّت ' + n(5 - S.fails.n) + ' محاولات', (5 - S.fails.n) + ' tries left') : ''); haptic('err'); render('#code-in'); return; }
     var shared = window.PH_INBOX ? PH_INBOX.findCode(v) : null, target = forId ? course(forId) : null;
@@ -569,7 +582,12 @@ window.PH_BOOT = function () {
   function clock(t) { t = Math.max(0, Math.floor(t)); var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s2 = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s2).padStart(2, '0'); }
   var PL = { playing: false, t: 0, dur: 0, key: null, speed: 1, timer: null, acc: 0 };
   function lessonPage(cid, key) {
+    var c = course(cid), html = lessonPage0(cid, key);
+    return c && c.srv && c.detail ? '<div class="alert k-gold" data-key="srvnote"><span class="ic">' + ic('video') + '</span><div class="small">' + L('عرض الفيديو والملفات يُفعَّل مع خدمة البث الآمن في مرحلة لاحقة. تقدّمك وعلامة «مكتمل» تُحفظ على الخادم الآن.', 'Video and file delivery switch on with secure streaming in a later stage. Your progress and “done” marks are saved on the server now.') + '</div></div>' + html : html;
+  }
+  function lessonPage0(cid, key) {
     var c = course(cid); if (!c) return notFound();
+    if (liveDetail(c)) return '<div class="empty glass card" data-key="lload"><span class="ti">' + ic('clock', 'xl') + '</span><h3>' + L('جارٍ تحميل الدرس…', 'Loading the lesson…') + '</h3></div>';
     var all = lessonsOf(c), idx = all.findIndex(function (x) { return x.key === key; }); if (idx < 0) return notFound();
     var it = all[idx], l = it.l, en = isEnrolled(cid), lk = cid + ':' + key;
     if (!en && !l.p) return '<div class="empty glass card"><span class="ti">' + ic('lock', 'xl') + '</span><h3>' + L('هذا الدرس للمشتركين', 'This lesson is for subscribers') + '</h3><p class="muted small">' + L('فعّل الكورس بالكود أو أرسل طلب اشتراك.', 'Activate the course with a code or send a subscription request.') + '</p><a class="gbtn" href="#course-' + cid + '">' + L('صفحة الكورس', 'Course page') + '</a></div>';
@@ -670,7 +688,15 @@ window.PH_BOOT = function () {
       '<div class="step"><div class="sn"><span class="num">3</span></div><div class="sc"><b>' + L('استلم كود التفعيل', 'Receive your activation code') + '</b><span>' + L('كود خاص بحسابك، يصلك بعد تأكيد الدفع — ' + tx(d.response) + ' عادةً.', 'A code for your account only, sent after payment is confirmed — usually ' + tx(d.response) + '.') + '</span></div></div>' +
       '<div class="step"><div class="sn"><span class="num">4</span></div><div class="sc"><b>' + L('أدخل الكود وابدأ', 'Enter the code and start') + '</b><span>' + L('يُفتح الكورس فوراً لمدة ' + n(c ? c.access : 365) + ' يوماً.', 'The course opens instantly' + (c ? ' for ' + c.access + ' days' : '') + '.') + '</span></div></div></div>';
   }
+  /* live: access is granted by an account-bound code the instructor issues to your account ID */
+  function liveBuy(c) {
+    return '<div class="steps live-steps"><div class="step now"><div class="sn"><span class="num">' + n(1) + '</span></div><div class="sc"><b>' + L('تواصل مع الأستاذ', 'Contact the instructor') + '</b><span>' + L('اتفق معه على الاشتراك والدفع عبر قناته المعلنة.', 'Agree on subscription and payment on their listed channel.') + '</span></div></div>' +
+      '<div class="step"><div class="sn"><span class="num">' + n(2) + '</span></div><div class="sc"><b>' + L('أرسل له معرّف حسابك', 'Send them your account ID') + '</b><span>' + L('الكود يُصدر لحسابك فقط ولا يعمل لغيرك.', 'The code is issued to your account only.') + '</span></div></div>' +
+      '<div class="step"><div class="sn"><span class="num">' + n(3) + '</span></div><div class="sc"><b>' + L('الصق الكود وفعّل', 'Paste the code and activate') + '</b></div></div></div>' +
+      '<div class="acct-id"><span class="xs muted">' + L('معرّف حسابك', 'Your account ID') + '</span><div class="row"><code class="ltr grow">' + esc(user.id) + '</code><button type="button" class="btn sm" data-act="copy-id">' + ic('copy', 's') + L('نسخ', 'Copy') + '</button></div></div>' + codeBox(c.id);
+  }
   function contactCard(d) {
+    if (d.srv) return '<div class="contact glass"><div class="ch fixed"><span class="ic k-mint">' + ic('msg', 'l') + '</span><div class="grow"><b>' + L('التواصل مع الأستاذ', 'Contacting the instructor') + '</b><span class="d-block small muted">' + L('قناة التواصل تظهر هنا عند إضافتها من الاستوديو.', 'The contact channel appears here once added in the studio.') + '</span></div></div><p class="xs muted row top-al">' + ic('shield', 's') + L('ادفع فقط عبر الحساب الرسمي للأستاذ. فارموسيا لا تطلب منك الدفع لأي حساب آخر.', 'Only pay through the instructor’s official account. Pharmosia never asks you to pay any other account.') + '</p></div>';
     var tg = d.channel.type === 'telegram';
     return '<div class="contact glass"><div class="ch fixed"><span class="ic ' + (tg ? 'tg' : 'wa') + '">' + ic(tg ? 'tg' : 'wa', 'l') + '</span><div class="grow"><b>' + (tg ? L('تيليجرام', 'Telegram') : L('واتساب', 'WhatsApp')) + '</b><span class="ltr d-block small">' + esc(d.channel.handle) + '</span></div>' + pill('k-green', 'check', L('موثّق', 'Verified')) + '</div>' +
       '<dl class="kv"><dt>' + L('وقت الرد', 'Replies') + '</dt><dd>' + tx(d.response) + '</dd><dt>' + L('ساعات التواصل', 'Hours') + '</dt><dd>' + tx(d.hours) + '</dd><dt>' + L('اللغات', 'Languages') + '</dt><dd>' + tx(d.langs) + '</dd></dl>' +
@@ -686,11 +712,13 @@ window.PH_BOOT = function () {
         return '<div class="review"><div class="row"><span class="av ' + r.g + ' s32">' + esc(r.av) + '</span><b class="grow">' + tx(r.by) + '</b>' + stars(r.stars) + '<span class="xs muted">' + tx(r.when) + '</span></div><p class="small">' + tx(r.txt) + '</p>' + (r.reply ? '<div class="reply"><b>' + L('رد الأستاذ: ', 'Instructor reply: ') + '</b>' + tx(r.reply) + '</div>' : '') + '</div>';
       }).join('') + '</div><p class="xs muted">' + L('يستطيع تقييم الكورس فقط من فعّله بكود صحيح.', 'Only students who activated the course with a valid code can rate it.') + '</p></div>';
   }
+  function liveDetail(c) { if (c.srv && !c.detail && !c.loading && LV) { c.loading = true; LV.detail(c).then(function () { c.loading = false; render(); }, function () { c.loading = false; c.detailError = 'network'; render(); }); } return c.srv && !c.detail; }
   function coursePage(id) {
     var c = course(id); if (!c) return notFound();
+    liveDetail(c);
     var d = doctor(c.doc), en = isEnrolled(id), saved = S.saved.indexOf(id) >= 0;
     var revs = DB.reviews.filter(function (r) { return r.c === id; }); if (!revs.length && !c.studio) revs = DB.reviews.slice(0, 2);
-    var head = '<section class="c-hero cover ' + c.cover + '" data-key="ch-' + id + '"><div class="c-hero-in"><div class="row wrap">' + badge(c) + '<span class="tag on-dark">' + tx(disc(c.disc).name) + ' · ' + tx(REF.stages[c.stage]) + '</span></div><h1>' + esc(tx(c.t)) + '</h1>' +
+    var head = '<section class="c-hero cover ' + c.cover + '" data-key="ch-' + id + '"><div class="c-hero-in"><div class="row wrap">' + badge(c) + '<span class="tag on-dark">' + (c.noStage ? esc(tx(c.discName)) + ' · ' + esc(c.academy || '') : tx(disc(c.disc).name) + ' · ' + tx(REF.stages[c.stage])) + '</span></div><h1>' + esc(tx(c.t)) + '</h1>' +
       '<a class="doc on-dark" href="#doctor-' + d.id + '">' + docAv(d, 's40') + '<span><b>' + esc(tx(d.name)) + '</b><span class="xs d-block">' + esc(tx(d.title)) + '</span></span><span class="verified">' + ic('check') + '</span></a>' +
       '<div class="row wrap c-meta">' + stars(c.rating, c.rc) + '<span>' + ic('users', 's') + n(c.students) + ' ' + L('طالب', 'students') + '</span><span>' + ic('clock', 's') + L('آخر تحديث ', 'Updated ') + '<span class="num">' + c.updated + '</span></span></div></div></section>';
     var facts = '<div class="grid g4 keep facts">' + [['video', c.lessons, L('درس', 'lessons')], ['clock', c.hours, L('ساعة', 'hours')], ['file', c.files, L('ملف', 'files')], ['quiz', c.quizzes, L('اختبار', 'quizzes')]].map(function (f) { return '<div class="stat glass"><span class="si">' + ic(f[0]) + '</span><span><span class="sv">' + n(f[1]) + '</span><span class="sl d-block">' + f[2] + '</span></span></div>'; }).join('') + '</div>';
@@ -706,21 +734,21 @@ window.PH_BOOT = function () {
     var buy = '<aside class="stack sticky" data-key="buy-' + id + '"><div class="card glass stack buy">' +
       (en ? '<div class="ticket"><span class="xs muted">' + L('اشتراكك فعّال', 'Your subscription is active') + '</span><div class="code">' + esc(S.enroll[id].code) + '</div><div class="cut"></div><div class="row between"><span>' + L('متبقٍ', 'Remaining') + '</span><b class="num">' + n(daysLeft(id)) + ' ' + L('يوماً', 'days') + '</b></div></div><div class="row fixed">' + ring(progOf(id), 64) + '<span class="grow small"><b class="d-block">' + L('تقدّمك', 'Your progress') + '</b>' + (nextLesson(id) ? L('التالي: ', 'Next: ') + esc(tx(nextLesson(id).l.t)) : L('أنهيت الكورس!', 'Course complete!')) + '</span></div>' + (nextLesson(id) ? '<a class="gbtn lg full" href="#lesson-' + id + '-' + nextLesson(id).key + '">' + ic('play') + L('أكمل الدرس التالي', 'Continue next lesson') + '</a>' : '') + '<a class="btn full" href="#progress">' + ic('chart', 's') + L('تحليلات تقدّمي', 'My analytics') + '</a>'
         : '<div class="row between"><span class="price big">' + iqd(c.price) + '</span><button type="button" class="ibtn' + (saved ? ' on' : '') + '" data-act="save" data-v="' + id + '" aria-pressed="' + saved + '" aria-label="' + L('حفظ', 'Save') + '">' + ic('bookmark') + '</button></div>' +
-          '<ul class="feats-l"><li>' + ic('clock', 's') + L('وصول لمدة ' + n(c.access) + ' يوماً من التفعيل', c.access + ' days of access from activation') + '</li><li>' + ic('video', 's') + L(n(c.lessons) + ' درساً و' + n(c.files) + ' ملفاً', c.lessons + ' lessons and ' + c.files + ' files') + '</li><li>' + ic('quiz', 's') + L(n(c.quizzes) + ' اختبارات تفاعلية', c.quizzes + ' interactive quizzes') + '</li>' + (c.live ? '<li>' + ic('live', 's') + L('جلسات مباشرة أسبوعية', 'Weekly live sessions') + '</li>' : '') + '<li>' + ic('tg', 's') + L('قناة نقاش خاصة بالمشتركين', 'Private subscriber channel') + '</li></ul>' +
-          (c.price === 0 ? '<button type="button" class="gbtn lg full" data-act="free" data-v="' + id + '">' + ic('gift') + L('سجّل مجاناً', 'Enrol for free') + '</button>' : reqBox(c, d) + contactCard(d) + '<details class="havecode"><summary>' + ic('key', 's') + L('عندي كود تفعيل', 'I already have a code') + '</summary>' + codeBox(id) + '</details>')) +
+          '<ul class="feats-l"><li>' + ic('clock', 's') + L('وصول لمدة ' + n(c.access) + ' يوماً من التفعيل', c.access + ' days of access from activation') + '</li><li>' + ic('video', 's') + L(n(c.lessons) + ' درساً و' + n(c.files) + ' ملفاً', c.lessons + ' lessons and ' + c.files + ' files') + '</li><li>' + ic('quiz', 's') + L(n(c.quizzes) + ' اختبارات تفاعلية', c.quizzes + ' interactive quizzes') + '</li>' + (c.live ? '<li>' + ic('live', 's') + L('جلسات مباشرة أسبوعية', 'Weekly live sessions') + '</li>' : '') + (c.srv ? '' : '<li>' + ic('tg', 's') + L('قناة نقاش خاصة بالمشتركين', 'Private subscriber channel') + '</li>') + '</ul>' +
+          (c.srv ? liveBuy(c) : c.price === 0 ? '<button type="button" class="gbtn lg full" data-act="free" data-v="' + id + '">' + ic('gift') + L('سجّل مجاناً', 'Enrol for free') + '</button>' : reqBox(c, d) + contactCard(d) + '<details class="havecode"><summary>' + ic('key', 's') + L('عندي كود تفعيل', 'I already have a code') + '</summary>' + codeBox(id) + '</details>')) +
       '</div></aside>';
     var main = '<div class="stack">' + facts +
       (c.desc && tx(c.desc) ? '<section class="card glass stack"><h2>' + L('عن الكورس', 'About this course') + '</h2><p class="prose-p">' + esc(tx(c.desc)) + '</p></section>' : '') +
       '<section class="card glass stack"><h2>' + L('ماذا ستتعلّم', 'What you’ll learn') + '</h2><div class="grid g2">' + c.outcomes.map(function (o) { return '<p class="feat">' + ic('checkc') + tx(o) + '</p>'; }).join('') + '</div></section>' +
       '<section class="stack"><div class="sec-h"><h2>' + L('محتوى الكورس', 'Course content') + '</h2><span class="xs muted">' + n(c.curr.length) + ' ' + L('وحدات', 'units') + '</span></div>' + curr + '</section>' +
-      (c.price ? '<section class="card glass stack"><h2>' + L('طريقة الاشتراك', 'How to subscribe') + '</h2>' + howTo(d, c) + '</section>' : '') +
+      (c.price && !c.srv ? '<section class="card glass stack"><h2>' + L('طريقة الاشتراك', 'How to subscribe') + '</h2>' + howTo(d, c) + '</section>' : '') +
       '<section class="stack">' + dd({ id: 'c-req', icon: 'info', k: 'k-sky', value: L('المتطلبات', 'Requirements'), panel: function () { return '<ul class="plain-l">' + c.reqs.map(function (r) { return '<li>' + ic('check', 's') + tx(r) + '</li>'; }).join('') + '</ul>'; } }) +
       dd({ id: 'c-terms', icon: 'review', k: 'k-gold', value: L('شروط الأستاذ لهذا الكورس', 'Instructor’s terms for this course'), panel: function () { return '<ul class="plain-l">' + d.terms.map(function (t) { return '<li>' + ic('check', 's') + tx(t) + '</li>'; }).join('') + '</ul><a class="linkbtn small" href="#terms">' + L('شروط فارموسيا العامة', 'Pharmosia general terms') + '</a>'; } }) +
-      dd({ id: 'c-faq', icon: 'help', k: 'k-mint', value: L('أسئلة شائعة', 'FAQ'), panel: function () { return faqList(FAQ_COURSE); } }) + (window.PH_INBOX && user.role === 'student' ? dd({ id: 'c-report', icon: 'warn', k: 'k-rose', value: L('إبلاغ عن مشكلة في الكورس', 'Report a problem with this course'), panel: function () { return reportPanel(id); } }) : '') + '</section>' +
+      dd({ id: 'c-faq', icon: 'help', k: 'k-mint', value: L('أسئلة شائعة', 'FAQ'), panel: function () { return faqList(FAQ_COURSE); } }) + (window.PH_INBOX && user.role === 'student' && !user.live ? dd({ id: 'c-report', icon: 'warn', k: 'k-rose', value: L('إبلاغ عن مشكلة في الكورس', 'Report a problem with this course'), panel: function () { return reportPanel(id); } }) : '') + '</section>' +
       '<section class="stack"><h2>' + L('التقييمات', 'Reviews') + '</h2>' + reviewsBlock(revs, c.rc, c.rating) + '</section>' +
       '<section class="stack"><div class="sec-h"><h2>' + L('كورسات أخرى للأستاذ', 'More from this instructor') + '</h2><a class="linkbtn" href="#doctor-' + d.id + '">' + L('ملف الأستاذ', 'Profile') + '</a></div><div class="hscroll fixed">' + d.courses.filter(function (x) { return x !== id; }).map(function (x) { return courseCard(course(x)); }).join('') + '</div></section></div>';
     var cta = '<div class="cta-bar glass fixed">' + (en ? '<span class="grow small"><b class="d-block">' + L('تقدّمك ' + progOf(id) + '%', 'Progress ' + progOf(id) + '%') + '</b><span class="bar"><i class="' + w5(progOf(id)) + '"></i></span></span>' + (nextLesson(id) ? '<a class="gbtn" href="#lesson-' + id + '-' + nextLesson(id).key + '">' + ic('play', 's') + L('أكمل', 'Continue') + '</a>' : '')
-      : '<span class="grow"><span class="price">' + iqd(c.price) + '</span><span class="xs muted d-block">' + L(n(c.access) + ' يوماً وصول', c.access + ' days access') + '</span></span>' + (c.price === 0 ? '<button type="button" class="gbtn" data-act="free" data-v="' + id + '">' + L('سجّل مجاناً', 'Enrol free') + '</button>' : '<button type="button" class="ibtn" data-act="to-code" aria-label="' + L('عندي كود', 'I have a code') + '">' + ic('key') + '</button><button type="button" class="' + (d.channel.type === 'telegram' ? 'tgbtn' : 'wabtn') + '" data-act="contact" data-v="' + d.id + '">' + ic(d.channel.type === 'telegram' ? 'tg' : 'wa', 's') + L('اشترك', 'Subscribe') + '</button>')) + '</div>';
+      : '<span class="grow"><span class="price">' + iqd(c.price) + '</span><span class="xs muted d-block">' + L(n(c.access) + ' يوماً وصول', c.access + ' days access') + '</span></span>' + (c.price === 0 ? '<button type="button" class="gbtn" data-act="free" data-v="' + id + '">' + L('سجّل مجاناً', 'Enrol free') + '</button>' : '<button type="button" class="ibtn" data-act="to-code" aria-label="' + L('عندي كود', 'I have a code') + '">' + ic('key') + '</button>' + (c.srv ? '<button type="button" class="gbtn" data-act="to-code">' + ic('key', 's') + L('فعّل بكود', 'Activate with a code') + '</button>' : '<button type="button" class="' + (d.channel.type === 'telegram' ? 'tgbtn' : 'wabtn') + '" data-act="contact" data-v="' + d.id + '">' + ic(d.channel.type === 'telegram' ? 'tg' : 'wa', 's') + L('اشترك', 'Subscribe') + '</button>'))) + '</div>';
     CTA = cta;
     return head + '<div class="cols wide-side fixed">' + main + buy + '</div>';
   }
@@ -925,7 +953,7 @@ window.PH_BOOT = function () {
   function extSync() { if (!EXT) return; EXT.refresh(); NAV = EXT.nav; Object.assign(TITLES, EXT.titles); Object.assign(SUBS, EXT.subs); Object.assign(ORDER, EXT.order); }
 
   /* ---------- render ---------- */
-  function lessonRoute() { var m = /^(\w+)-(\d+-\d+)$/.exec(S.route.id || ''); return m ? lessonPage(m[1], m[2]) : notFound(); }
+  function lessonRoute() { var m = /^([\w-]+?)-(\d+-\d+)$/.exec(S.route.id || ''); return m ? lessonPage(m[1], m[2]) : notFound(); }
   var CTA = '';
   function page() {
     CTA = '';
@@ -978,7 +1006,9 @@ window.PH_BOOT = function () {
     e.done = e.done || []; var i = e.done.indexOf(key);
     if (i >= 0) { e.done.splice(i, 1); haptic(); }
     else { e.done.push(key); e.last = Date.now(); logAdd(18, 1, 0); haptic('ok'); say('k-green', 'checkc', L('أُضيف الدرس إلى تقدّمك.', 'Lesson added to your progress.') + (nextLesson(cid) ? '' : ' <b>' + L('أنهيت الكورس!', 'Course complete!') + '</b>'), 3500); }
-    lset('enroll', S.enroll); render();
+    if (user.live && LV && LV.ready) { var p = key.split('-').map(Number), c0 = course(cid), lx = c0 && c0.curr[p[0]] && c0.curr[p[0]].l[p[1]]; if (lx && lx.lid) LV.progress(lx.lid, i < 0).then(function (r) { if (!r.ok) { say('k-red', 'warn', L('لم يُحفظ التقدّم على الخادم. أعد المحاولة.', 'Progress wasn’t saved on the server. Try again.')); var k = e.done.indexOf(key); if (i < 0 && k >= 0) e.done.splice(k, 1); else if (i >= 0 && k < 0) e.done.push(key); render(); } }); }
+    else lset('enroll', S.enroll);
+    render();
   }
 
   /* ---------- events ---------- */
@@ -1009,7 +1039,8 @@ window.PH_BOOT = function () {
       case 'clear': S.disc = 'all'; S.stage = S.price = null; S.q = ''; haptic(); render(); break;
       case 'use-q': S.q = v; S.sug = false; haptic(); render(); break;
       case 'clear-recent': S.recent = []; lset('recent', []); render('#q'); break;
-      case 'save': var i = S.saved.indexOf(v); if (i >= 0) S.saved.splice(i, 1); else S.saved.push(v); lset('saved', S.saved); haptic(i >= 0 ? null : 'ok'); render(); break;
+      case 'save': var i = S.saved.indexOf(v); if (i >= 0) S.saved.splice(i, 1); else S.saved.push(v); haptic(i >= 0 ? null : 'ok'); render();
+        if (user.live && LV && LV.ready) LV.favorite(v, i < 0).then(function (r) { if (!r.ok) { var k = S.saved.indexOf(v); if (i < 0 && k >= 0) S.saved.splice(k, 1); else if (i >= 0 && k < 0) S.saved.push(v); say('k-red', 'warn', L('تعذّر حفظ التغيير على الخادم.', 'Couldn’t save that on the server.')); render(); } }); else lset('saved', S.saved); break;
       case 'dtab': S.dtab = v; haptic(); render(); var t = $('.tabs-seg'); if (t && t.getBoundingClientRect().top < 0) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); break;
       case 'mytab': S.mytab = v; haptic(); render(); break;
       case 'ntab': S.ntab = v; haptic(); render(); break;
@@ -1063,6 +1094,7 @@ window.PH_BOOT = function () {
       case 'readall': S.read = DB.notifications.map(function (x, k) { return k; }); lset(RK, S.read); haptic('ok'); render(); break;
       case 'readone': if (S.read.indexOf(+v) < 0) { S.read.push(+v); lset(RK, S.read); } haptic(); break;
       case 'redeem': redeem(v); break;
+      case 'copy-id': try { navigator.clipboard.writeText(user.id); } catch (x) { /* unavailable */ } haptic('ok'); say('k-green', 'copy', L('نُسخ معرّف حسابك.', 'Account ID copied.')); break;
       case 'free': S.enroll[v] = { code: 'FREE', since: Date.now(), ends: Date.now() + course(v).access * 864e5, done: [] }; lset('enroll', S.enroll); haptic('ok'); say('k-green', 'gift', L('تم التسجيل في الكورس المجاني.', 'You’re enrolled in this free course.')); render(); break;
       case 'contact': var d = doctor(v); haptic(); say('k-sky', d.channel.type === 'telegram' ? 'tg' : 'wa', L('معاينة: في النسخة الحية يفتح هذا الزر محادثة ', 'Preview: in the live app this opens a chat with ') + '<b class="ltr">' + esc(d.channel.handle) + '</b>' + L(' مع رسالة جاهزة تتضمن اسم الكورس واسم المستخدم.', ' with a ready message including the course and your username.'), 8000); break;
       case 'play': e.preventDefault(); haptic(); say('k-gold', 'play', L('المعاينة المجانية ومشغّل الدروس يأتيان في مرحلة قادمة.', 'Free previews and the lesson player come in a later stage.')); break;
@@ -1098,6 +1130,7 @@ window.PH_BOOT = function () {
     if (t.dataset.rp) { S.rp = S.rp || { reason: null, note: '' }; S.rp.note = t.value; return; }
     if (t.id === 'pl-seek') { PL.t = +t.value; plUpdate(); return; }
     if (t.id === 'q') { S.q = t.value; clearTimeout(t._q); t._q = setTimeout(function () { render(); }, 160); }
+    else if (t.id === 'code-in' && user.live) { S.code = t.value.trim(); S.codeFor = t.dataset.for; if (S.codeErr) { S.codeErr = ''; render(); } }
     else if (t.id === 'code-in') { var c = normCode(t.value); if (t.value.length && c !== t.value) { t.value = c; } S.code = c === 'PHC-' && !t.value ? '' : c; S.codeFor = t.dataset.for; if (S.codeErr) { S.codeErr = ''; render(); } }
     else if (t.dataset.edit) { S.edit[t.dataset.edit] = t.value; var sb = $('.savebar'); if (sb && !sb.classList.contains('on')) render(); }
   });

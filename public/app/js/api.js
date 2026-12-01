@@ -63,7 +63,9 @@
           if (!prev || prev.id !== u.id || !prev.live) { try { sessionStorage.setItem('ph.welcome', prev && prev.id === u.id ? '' : '1'); } catch (e) { /* */ } }
           var view = prev && prev.id === u.id && prev.view && u.roles.length ? prev.view : u.role;   // a real owner may look at the student view
           u.view = view; u.role = API.canView(u, view) ? view : u.role;
-          lset('user', u); boot();
+          lset('user', u);
+          if (!window.PH_LIVE || !window.DB) { boot(); return; }
+          return window.PH_LIVE.load(window.DB).then(boot, function (e) { if (e && e.message === 'unauthenticated') { location.replace('auth.html'); return; } window.PH_LIVE.error = 'load_failed'; window.DB.courses = []; window.DB.doctors = []; window.DB.reviews = []; window.DB.live = []; window.DB.notifications = []; boot(); });
         });
       }).catch(function () { API.offline(boot); });
     },
