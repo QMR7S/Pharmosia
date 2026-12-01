@@ -33,7 +33,7 @@ window.PH_BOOT = function () {
     route: { name: 'home', id: null }, prevRoute: null,
     enroll: LV && LV.ready ? LV.state.enroll : lget('enroll', {}), saved: LV && LV.ready ? LV.state.saved : lget('saved', []), read: lget(RK, []),
     prefs: lget('prefs', { newCourses: true, live: true, expiry: true, offers: !!user.news, showName: true, visible: true }),
-    q: '', disc: 'all', stage: null, price: null, sort: '0',
+    q: '', disc: user.role === 'student' && user.disc ? user.disc : 'all', stage: null, price: null, sort: '0', etab: 'courses', eview: rawGet('eview') || (innerWidth < 640 ? 'list' : 'grid'),
     open: null, drawer: false, mini: rawGet('mini') === '1', dtab: 'about', mytab: 'active', ntab: 'all',
     code: '', codeErr: '', codeFor: null, notice: null, allFields: false, setupHide: lget('setupHide', false), goalSet: lget('goalSet', false) || rawGet('goal') !== null, edit: {},
     log: lget('log', {}), qb: lget('qb', { ans: 0, cor: 0, topics: {}, sets: {} }), goal: lget('goal', 240), fs: rawGet('fs') || 'm',
@@ -224,7 +224,7 @@ window.PH_BOOT = function () {
   }
   function sideTop() {
     return '<div class="side-top"><a class="brand" href="#home"><span class="logo" aria-hidden="true"></span><span class="brand-t"><b>Pharmosia</b><b>فارموسيا</b></span></a>' +
-      '<button type="button" class="ibtn sm hide-m" data-act="mini" aria-label="' + L('طي القائمة', 'Collapse menu') + '">' + ic('sidebar') + '</button><button type="button" class="ibtn sm show-m" data-act="drawer" aria-label="' + L('إغلاق القائمة', 'Close menu') + '">' + ic('x') + '</button></div>';
+      '<button type="button" class="ibtn sm hide-m" data-act="mini" aria-label="' + L('طي القائمة', 'Collapse menu') + '">' + ic('sidebar') + '</button><button type="button" class="ibtn sm show-m" data-act="drawer" aria-label="' + L('إغلاق القائمة', 'Close menu') + '">' + ic('x') + '</button></div>' + sidePv();
   }
   function menuTail() {
     return grp('acct', L('الحساب', 'Account'), navItem('notifications', 'bell', ['الإشعارات', 'Notifications'], unread()) + navItem('account', 'user', ['حسابي', 'My account']) + navItem('settings', 'settings', ['الإعدادات', 'Settings'])) +
@@ -247,16 +247,30 @@ window.PH_BOOT = function () {
     return '<header class="top glass fixed' + (S.compact ? ' compact' : '') + '" id="topbar">' +
       (sub ? backBtn() : '') +
       '<a class="brand top-brand" href="#home" aria-label="Pharmosia — ' + L('الرئيسية', 'Home') + '"><span class="logo" aria-hidden="true"></span><span class="brand-t"><b>Pharmosia</b><b>فارموسيا</b></span></a>' +
-      '<span class="grow"></span>' + (user.live && ROLES.filter(function (r) { return window.PH_API.canView(user, r[0]); }).length < 2 ? '<span class="pill k-green plain hide-s">' + ic('checkc', 's') + L('متصل', 'Connected') + '</span>' : '<button type="button" class="pvchip" data-act="pv" aria-expanded="' + !!S.pv + '" aria-controls="pvbar">' + ic('eye', 's') + '<span class="pv-l">' + L('معاينة كـ', 'View as') + '</span><b>' + tx(roleOf(user.role)[2]) + '</b>' + ic('chev', 'pv-chev s') + '</button>') +
+      '<span class="grow"></span>' + (user.live && pvRoles().length < 2 ? '<span class="pill k-green plain hide-s">' + ic('checkc', 's') + L('متصل', 'Connected') + '</span>' : '') +
       '<button type="button" class="ibtn menu-btn" data-act="drawer" aria-label="' + L('القائمة', 'Menu') + '" aria-expanded="' + S.drawer + '">' + ic('list') + (unread() ? '<span class="dot"></span>' : '') + '</button></header>';
   }
   var ROLES = [['student', 'user', ['طالب', 'Student'], ['كيف يرى الطالب الكورسات والدروس', 'How students see courses and lessons']], ['doctor', 'teacher', ['أستاذ', 'Instructor'], ['طلب الانضمام والاستوديو', 'Join request and studio']], ['owner', 'shield', ['المالك', 'Owner'], ['طلبات الانضمام والقرارات', 'Join requests and decisions']]];
   function roleOf(r) { return ROLES.find(function (x) { return x[0] === r; }) || ROLES[0]; }
-  function pvBar() {
-    return '<div id="pvbar" class="pvbar' + (S.pv ? ' open' : '') + '" data-key="pvbar"><div class="pv-in"><div class="pv-card glass">' +
-      '<div class="row between"><b class="small">' + ic('eye', 's') + ' ' + L('عاين المنصة كما تظهر لكل حساب', 'Preview the platform as each account sees it') + '</b><span class="pill k-gold plain xs">' + L('بيانات توضيحية', 'Sample data') + '</span></div>' +
-      '<div class="pv-opts">' + ROLES.filter(function (r) { return !user.live || window.PH_API.canView(user, r[0]); }).map(function (r) { var on = user.role === r[0]; return '<button type="button" class="pv-opt' + (on ? ' on' : '') + '" data-act="pv-go" data-v="' + r[0] + '" aria-pressed="' + on + '"' + (S.pv ? '' : ' tabindex="-1"') + '><span class="ic ' + (on ? 'k-mint' : 'k-slate') + '">' + ic(r[1]) + '</span><span class="t"><b>' + tx(r[2]) + '</b><span>' + tx(r[3]) + '</span></span>' + (on ? ic('checkc', 's') : '') + '</button>'; }).join('') + '</div>' +
-      '<p class="xs muted">' + (user.live ? L('متصل بالخادم: تسجيل الدخول والصلاحيات حقيقية. الكورسات والطلبات المعروضة ما زالت توضيحية حتى تُربط في المراحل ٤.٢–٤.٤.', 'Connected: sign-in and roles are real. Courses and requests shown are still sample data until stages 4.2–4.4.') : L('كل حساب يحتفظ ببياناته. في النسخة النهائية يظهر هذا الزر لحساب المالك فقط.', 'Each account keeps its own data. In the final build only the owner sees this.')) + '</p></div></div></div>';
+  /* "View as" lives in the side panel and only for accounts allowed to preview:
+     instructor → student + instructor · owner → student + instructor + owner · student → hidden */
+  var PV_ALLOW = { owner: ['student', 'doctor', 'owner'], doctor: ['student', 'doctor'], student: [] };
+  function baseRole() {
+    var b = lget('base', null);
+    if (!b || !PV_ALLOW[b]) { b = user.role; lset('base', b); }
+    return b;
+  }
+  function pvRoles() {
+    if (user.live) return ROLES.filter(function (r) { return window.PH_API.canView(user, r[0]); });
+    var allow = PV_ALLOW[baseRole()] || [];
+    return ROLES.filter(function (r) { return allow.indexOf(r[0]) >= 0; });
+  }
+  function sidePv() {
+    var list = pvRoles(); if (list.length < 2) return '';
+    var open = !!S.pv, cur = roleOf(user.role);
+    return '<div class="side-pv' + (open ? ' open' : '') + '"><button type="button" class="side-pv-h" data-act="pv" aria-expanded="' + open + '" aria-controls="side-pv-list"><span class="nav-ic k-gold">' + ic('eye') + '</span><span class="grow"><span class="xs muted d-block">' + L('معاينة كـ', 'View as') + '</span><b>' + tx(cur[2]) + '</b></span>' + ic('chev', 'pv-chev s') + '</button>' +
+      '<div class="side-pv-b" id="side-pv-list"' + (open ? '' : ' inert') + '><div class="side-pv-in">' + list.map(function (r) { var on = user.role === r[0]; return '<button type="button" class="pv-opt' + (on ? ' on' : '') + '" data-act="pv-go" data-v="' + r[0] + '" aria-pressed="' + on + '"><span class="ic ' + (on ? 'k-mint' : 'k-slate') + '">' + ic(r[1]) + '</span><span class="t"><b>' + tx(r[2]) + '</b><span>' + tx(r[3]) + '</span></span>' + (on ? ic('checkc', 's') : '') + '</button>'; }).join('') +
+      '<p class="xs muted">' + (user.live ? L('الصلاحيات حقيقية من الخادم.', 'Roles come from the server.') : L('بيانات توضيحية — كل حساب يحتفظ ببياناته.', 'Sample data — each view keeps its own data.')) + '</p></div></div></div>';
   }
   var DEMO = {
     student: { name: 'حسين علي', contact: 'student.demo@pharmosia.app', via: 'google', role: 'student', disc: 'pharm', uni: 'uob', stage: '2', photo: null },
@@ -269,7 +283,7 @@ window.PH_BOOT = function () {
       if (v === user.role) { S.pv = false; if (h) location.hash = '#' + h; else render(); return; }
       user.view = v; user.role = v; lset('user', user); haptic('ok'); location.hash = '#' + (h || 'home'); location.reload(); return;
     }
-    if (!DEMO[v]) return;
+    if (!DEMO[v] || pvRoles().every(function (r) { return r[0] !== v; })) { haptic('err'); say('k-gold', 'lock', L('حسابك لا يملك هذه المعاينة.', 'Your account can’t preview this view.')); return; }
     if (v === user.role) { S.pv = false; if (h) location.hash = '#' + h; else render(); return; }
     var prof = lget('profiles', {}); prof[user.role] = user;
     var nu = prof[v] || DEMO[v]; nu.role = v; prof[v] = nu; lset('profiles', prof); lset('user', nu);
@@ -714,6 +728,7 @@ window.PH_BOOT = function () {
     var q = S.q.trim().toLowerCase();
     var list = DB.courses.filter(function (c) {
       var d = doctor(c.doc);
+      if (c.blocked) return false;
       if (S.disc !== 'all' && c.disc !== S.disc) return false;
       if (S.stage !== null && String(c.stage) !== S.stage) return false;
       if (S.price !== null) { var p = c.price; if ((S.price === '0' && p !== 0) || (S.price === '1' && !(p > 0 && p < 25000)) || (S.price === '2' && !(p >= 25000 && p <= 40000)) || (S.price === '3' && !(p > 40000))) return false; }
@@ -722,25 +737,61 @@ window.PH_BOOT = function () {
     var s = +S.sort;
     return list.sort(function (a, b) { return s === 0 ? b.rating - a.rating : s === 1 ? b.students - a.students : s === 2 ? (b.updated > a.updated ? 1 : -1) : a.price - b.price; });
   }
+  /* compact row used by the list view (phones): cover thumb, title, instructor, rating, price */
+  function courseRow(c) {
+    var d = doctor(c.doc), saved = S.saved.indexOf(c.id) >= 0, en = isEnrolled(c.id);
+    return '<article class="crow glass" data-key="cr-' + c.id + '"><a class="crow-cover cover ' + c.cover + '" href="#course-' + c.id + '" aria-label="' + esc(tx(c.t)) + '">' + ic('play') + '</a>' +
+      '<div class="crow-b"><div class="row wrap crow-tags">' + badge(c) + (en ? pill('k-green', 'check', L('مشترك', 'Enrolled')) : '') + '</div><a class="crow-t" href="#course-' + c.id + '"><h3>' + esc(tx(c.t)) + '</h3></a>' +
+      '<span class="xs muted crow-d">' + esc(tx(d.name)) + ' · ' + (c.noStage ? esc(tx(c.discName)) : tx(REF.stages[c.stage])) + '</span>' +
+      '<div class="crow-f">' + stars(c.rating, c.rc) + '<span class="price">' + iqd(c.price) + '</span></div></div>' +
+      '<button type="button" class="ibtn sm crow-bm' + (saved ? ' on' : '') + '" data-act="save" data-v="' + c.id + '" aria-pressed="' + saved + '" aria-label="' + L('حفظ', 'Save') + '">' + ic('bookmark') + '</button></article>';
+  }
+  function stageItems() { return S.disc !== 'all' ? REF.stagesFor(S.disc) : [0, 1, 2, 3, 4, 5]; }
   function explore() {
-    var list = filtered(), q = S.q.trim().toLowerCase();
-    var docs = q ? DB.doctors.filter(function (d) { return (d.name[0] + d.name[1] + d.title[0] + d.title[1]).toLowerCase().indexOf(q) >= 0; }) : [];
-    var active = (S.disc !== 'all') + (S.stage !== null) + (S.price !== null);
-    var qq = S.q.trim().toLowerCase(), sugs = '';
+    var list = filtered(), q = S.q.trim().toLowerCase(), mineD = disc(user.disc);
+    var docs = DB.doctors.filter(function (d) { return (S.disc === 'all' || d.disc === S.disc) && (!q || (d.name[0] + d.name[1] + d.title[0] + d.title[1]).toLowerCase().indexOf(q) >= 0); });
+    var qq = q, sugs = '';
     if (S.sug && !qq && S.recent.length) sugs = '<div class="sug"><div class="sug-h xs muted"><span class="grow">' + L('عمليات بحث أخيرة', 'Recent searches') + '</span><button type="button" class="linkbtn xs" data-act="clear-recent">' + L('مسح', 'Clear') + '</button></div><div class="chips">' + S.recent.map(function (r) { return '<button type="button" class="chip sm" data-act="use-q" data-v="' + esc(r) + '">' + ic('clock', 's') + esc(r) + '</button>'; }).join('') + '</div></div>';
-    else if (S.sug && qq) { var hits = DB.courses.filter(function (c) { return (c.t[0] + ' ' + c.t[1]).toLowerCase().indexOf(qq) >= 0; }).slice(0, 4).map(function (c) { return '<a class="sug-i" href="#course-' + c.id + '">' + ic('book', 's') + '<span class="grow">' + esc(tx(c.t)) + '</span><span class="xs muted">' + tx(disc(c.disc).name) + '</span></a>'; })
+    else if (S.sug && qq) { var hits = DB.courses.filter(function (c) { return !c.blocked && (c.t[0] + ' ' + c.t[1]).toLowerCase().indexOf(qq) >= 0; }).slice(0, 4).map(function (c) { return '<a class="sug-i" href="#course-' + c.id + '">' + ic('book', 's') + '<span class="grow">' + esc(tx(c.t)) + '</span><span class="xs muted">' + tx(disc(c.disc).name) + '</span></a>'; })
       .concat(DB.doctors.filter(function (d) { return (d.name[0] + ' ' + d.name[1]).toLowerCase().indexOf(qq) >= 0; }).slice(0, 3).map(function (d) { return '<a class="sug-i" href="#doctor-' + d.id + '">' + ic('teacher', 's') + '<span class="grow">' + esc(tx(d.name)) + '</span><span class="xs muted">' + esc(tx(d.title)) + '</span></a>'; }));
       if (hits.length) sugs = '<div class="sug">' + hits.join('') + '</div>'; }
-    return '<div class="card glass stack search-card" data-key="search"><div class="fld big">' + ic('search') + '<input id="q" type="search" value="' + esc(S.q) + '" placeholder="' + L('ابحث عن كورس، مادة، أو أستاذ…', 'Search courses, subjects or instructors…') + '" enterkeyhint="search" autocomplete="off"></div><div class="sug-slot">' + sugs + '</div>' +
-      '<div class="chips scroll fixed">' + [['all', ['الكل', 'All']]].concat(REF.disciplines.filter(function (x) { return x.id !== 'other'; }).map(function (x) { return [x.id, x.name]; })).map(function (x) { return '<button type="button" class="chip" data-act="disc" data-v="' + x[0] + '" aria-pressed="' + (S.disc === x[0]) + '">' + tx(x[1]) + '</button>'; }).join('') + '</div>' +
-      '<div class="grid g3 filters">' +
-      dd({ id: 'f-stage', icon: 'cap', label: L('المرحلة', 'Year'), value: S.stage !== null ? tx(REF.stages[+S.stage]) : '', ph: L('كل المراحل', 'All years'), panel: function () { return opts('f-stage', REF.stages, S.stage, L('كل المراحل', 'All years')); } }) +
+    /* field chips: the student's own field first, with icons */
+    var fl = REF.disciplines.filter(function (x) { return x.id !== 'other'; }).sort(function (a, b) { return (b.id === user.disc) - (a.id === user.disc); });
+    var chips = '<div class="chips scroll fixed fchips" role="group" aria-label="' + L('التخصص', 'Field') + '">' + '<button type="button" class="chip" data-act="disc" data-v="all" aria-pressed="' + (S.disc === 'all') + '">' + ic('grid', 's') + L('الكل', 'All') + '</button>' +
+      fl.map(function (x) { return '<button type="button" class="chip ' + x.k + (x.id === user.disc ? ' mine' : '') + '" data-act="disc" data-v="' + x.id + '" aria-pressed="' + (S.disc === x.id) + '">' + ic(x.icon, 's') + tx(x.name) + (x.id === user.disc ? '<span class="mine-dot" aria-label="' + L('تخصصك', 'Your field') + '"></span>' : '') + '</button>'; }).join('') + '</div>';
+    var dsel = disc(S.disc);
+    var filters = '<div class="grid g3 filters">' +
+      dd({ id: 'f-stage', icon: 'cap', label: L('المرحلة', 'Year') + (dsel ? '<span class="dd-sub"> · ' + tx(dsel.name) + '</span>' : ''), value: S.stage !== null ? tx(REF.stages[+S.stage]) : '', ph: L('كل المراحل', 'All years'), panel: function () {
+        return '<div class="dd-list" role="listbox"><button type="button" class="opt" role="option" data-act="pick" data-dd="f-stage" data-v="" aria-selected="' + (S.stage === null) + '"><span class="grow"><b>' + L('كل المراحل', 'All years') + '</b></span>' + (S.stage === null ? ic('check') : '') + '</button>' +
+          (user.stage != null && stageItems().indexOf(+user.stage) >= 0 ? '<button type="button" class="opt" role="option" data-act="pick" data-dd="f-stage" data-v="' + user.stage + '" aria-selected="false"><span class="grow"><b>' + L('مرحلتي', 'My year') + '</b><small class="d-block muted">' + tx(REF.stages[+user.stage]) + '</small></span>' + ic('user', 's') + '</button>' : '') +
+          stageItems().map(function (i) { var on = S.stage === String(i); return '<button type="button" class="opt" role="option" data-act="pick" data-dd="f-stage" data-v="' + i + '" aria-selected="' + on + '"><span class="grow"><b>' + tx(REF.stages[i]) + '</b></span>' + (on ? ic('check') : '') + '</button>'; }).join('') + '</div>';
+      } }) +
       dd({ id: 'f-price', icon: 'card', label: L('السعر', 'Price'), value: S.price !== null ? tx(PRICES[+S.price]) : '', ph: L('كل الأسعار', 'Any price'), panel: function () { return opts('f-price', PRICES, S.price, L('كل الأسعار', 'Any price')); } }) +
-      dd({ id: 'f-sort', icon: 'sliders', label: L('الترتيب', 'Sort'), value: tx(SORTS[+S.sort]), panel: function () { return opts('f-sort', SORTS, S.sort); } }) +
-      '</div>' + (active ? '<button type="button" class="linkbtn small" data-act="clear">' + ic('x', 's') + L('مسح الفلاتر (' + active + ')', 'Clear filters (' + active + ')') + '</button>' : '') + '</div>' +
-      (docs.length ? sec(L('أساتذة', 'Instructors'), '', '<div class="hscroll fixed">' + docs.map(doctorCard).join('') + '</div>', 'sdocs') : '') +
-      sec(L('الكورسات', 'Courses') + ' <span class="cnt num">' + list.length + '</span>', '', list.length ? '<div class="grid g3 cgrid" data-key="res">' + list.map(courseCard).join('') + '</div>' :
-        '<div class="empty glass card"><span class="ti">' + ic('search', 'xl') + '</span><h3>' + L('لا توجد نتائج', 'No results') + '</h3><p class="muted small">' + L('جرّب كلمة أخرى أو امسح الفلاتر.', 'Try another word or clear the filters.') + '</p><button type="button" class="btn" data-act="clear">' + L('مسح الفلاتر', 'Clear filters') + '</button></div>', 'courses');
+      dd({ id: 'f-sort', icon: 'sliders', label: L('الترتيب', 'Sort'), value: tx(SORTS[+S.sort]), panel: function () { return opts('f-sort', SORTS, S.sort); } }) + '</div>';
+    /* active filters as removable chips */
+    var act = [];
+    if (S.q.trim()) act.push(['q', ic('search', 's') + '«' + esc(S.q.trim()) + '»']);
+    if (S.disc !== 'all') act.push(['disc', ic(dsel.icon, 's') + tx(dsel.name)]);
+    if (S.stage !== null) act.push(['stage', ic('cap', 's') + tx(REF.stages[+S.stage])]);
+    if (S.price !== null) act.push(['price', ic('card', 's') + tx(PRICES[+S.price])]);
+    var actRow = act.length ? '<div class="chips active-f fixed">' + act.map(function (x) { return '<button type="button" class="chip sm on" data-act="unf" data-v="' + x[0] + '" aria-label="' + L('إزالة', 'Remove') + '">' + x[1] + ic('x', 's') + '</button>'; }).join('') + (act.length > 1 ? '<button type="button" class="linkbtn xs" data-act="clear">' + L('مسح الكل', 'Clear all') + '</button>' : '') + '</div>' : '';
+    var search = '<div class="card glass stack search-card" data-key="search"><div class="fld big">' + ic('search') + '<input id="q" type="search" value="' + esc(S.q) + '" placeholder="' + L('ابحث عن كورس، مادة، أو أستاذ…', 'Search courses, subjects or instructors…') + '" enterkeyhint="search" autocomplete="off"></div><div class="sug-slot">' + sugs + '</div>' + chips + filters + actRow + '</div>';
+    /* results bar: tabs + count + view toggle */
+    var bar = '<div class="res-bar fixed" data-key="resbar">' + seg('etab', S.etab, [['courses', L('الكورسات', 'Courses') + ' <span class="cnt num">' + n(list.length) + '</span>'], ['docs', L('الأساتذة', 'Instructors') + ' <span class="cnt num">' + n(docs.length) + '</span>']], 'etabs') +
+      (S.etab === 'courses' ? '<div class="seg fixed vtog" role="group" aria-label="' + L('طريقة العرض', 'View') + '"><span class="seg-ind" aria-hidden="true"></span><button type="button" data-act="eview" data-v="list" aria-pressed="' + (S.eview === 'list') + '" aria-label="' + L('قائمة', 'List') + '">' + ic('list', 's') + '</button><button type="button" data-act="eview" data-v="grid" aria-pressed="' + (S.eview === 'grid') + '" aria-label="' + L('شبكة', 'Grid') + '">' + ic('grid', 's') + '</button></div>' : '') + '</div>';
+    var empty;
+    if (S.etab === 'courses' && !list.length) {
+      var fixes = [];
+      if (S.stage !== null) fixes.push(['stage', L('إزالة فلتر المرحلة', 'Remove year filter')]);
+      if (S.price !== null) fixes.push(['price', L('إزالة فلتر السعر', 'Remove price filter')]);
+      if (S.disc !== 'all') fixes.push(['disc', L('كل التخصصات', 'All fields')]);
+      if (S.q.trim()) fixes.push(['q', L('مسح البحث', 'Clear search')]);
+      empty = '<div class="empty glass card"><span class="ti">' + ic('search', 'xl') + '</span><h3>' + L('لا توجد كورسات بهذه الفلاتر', 'No courses match these filters') + '</h3><p class="muted small">' + L('جرّب توسيع البحث:', 'Try widening your search:') + '</p><div class="row wrap center-row">' + fixes.map(function (f) { return '<button type="button" class="btn sm" data-act="unf" data-v="' + f[0] + '">' + ic('x', 's') + f[1] + '</button>'; }).join('') + '</div></div>';
+    }
+    var body = S.etab === 'docs'
+      ? (docs.length ? '<div class="grid g3 dgrid" data-key="dres">' + docs.map(doctorCard).join('') + '</div>' : '<div class="empty glass card"><span class="ti">' + ic('teacher', 'xl') + '</span><h3>' + L('لا أساتذة بهذا البحث', 'No instructors found') + '</h3><p class="muted small">' + L('جرّب تخصصاً آخر أو امسح البحث.', 'Try another field or clear the search.') + '</p><button type="button" class="btn sm" data-act="clear">' + L('مسح الفلاتر', 'Clear filters') + '</button></div>')
+      : (list.length ? (S.eview === 'list' ? '<div class="clist" data-key="res-l">' + list.map(courseRow).join('') + '</div>' : '<div class="grid g3 cgrid" data-key="res">' + list.map(courseCard).join('') + '</div>') : empty);
+    return search + bar + '<section class="stack" data-key="results">' + body + '</section>';
   }
 
   function howTo(d, c) {
@@ -1042,7 +1093,7 @@ window.PH_BOOT = function () {
     var key = S.route.name + (S.route.id ? '-' + S.route.id : '');
     morph($('#app'), digits('<div class="shell fixed r-' + S.route.name + (S.drawer ? ' drawer-open' : '') + '"><aside class="side glass' + (S.mini ? ' mini' : '') + '" id="side" aria-label="' + L('القائمة', 'Menu') + '">' + menuBody() + '</aside>' +
       '<button type="button" class="scrim" data-act="drawer" aria-label="' + L('إغلاق القائمة', 'Close menu') + '" tabindex="-1"></button>' +
-      '<div class="main">' + topBar() + pvBar() + '<main id="view" class="view ' + S.dir + '" data-key="' + key + '" tabindex="-1">' + page() + '</main></div>' + dock() + (CTA ? CTA.replace('class="cta-bar', 'data-key="cta-' + key + '" class="cta-bar') : '') + '</div>'));
+      '<div class="main">' + topBar() + '<main id="view" class="view ' + S.dir + '" data-key="' + key + '" tabindex="-1">' + page() + '</main></div>' + dock() + (CTA ? CTA.replace('class="cta-bar', 'data-key="cta-' + key + '" class="cta-bar') : '') + '</div>'));
     placeIndicators(); placeLater();
     if (focusSel) { var el = $(focusSel); if (el) el.focus({ preventScroll: true }); }
   }
@@ -1101,7 +1152,12 @@ window.PH_BOOT = function () {
         else if (id === 'r-type') S.rtype = val;
         else if (id === 'a-uni') S.edit.uni = val; else if (id === 'a-disc') { S.edit.disc = val; var u = REF.universities.find(function (x) { return x.id === (S.edit.uni || user.uni); }), g = REF.groupOf[val]; if (u && g !== 'any' && u.groups.indexOf(g) < 0) S.edit.uni = null; } else if (id === 'a-stage') S.edit.stage = val;
         S.open = null; haptic(); render(); break;
-      case 'disc': S.disc = v; haptic(); render(); break;
+      case 'disc':
+        S.disc = v; haptic();
+        if (S.stage !== null && stageItems().indexOf(+S.stage) < 0) { var dn = disc(v); S.stage = null; say('k-gold', 'cap', L('أزلنا فلتر المرحلة لأن ' + tx(dn.name) + ' ' + n(dn.years) + ' مراحل فقط.', 'Year filter removed — ' + tx(dn.name) + ' has ' + dn.years + ' years.')); }
+        render(); break;
+      case 'unf': if (v === 'q') S.q = ''; else if (v === 'disc') S.disc = 'all'; else S[v] = null; haptic(); render(); break;
+      case 'eview': S.eview = v; rawSet('eview', v); haptic(); render(); break;
       case 'setup-hide': S.setupHide = true; lset('setupHide', true); haptic(); say('k-sky', 'info', L('أخفينا البطاقة. تجد هذه الخطوات دائماً في «حسابي».', 'Hidden. You’ll always find these steps in My account.')); render(); break;
       case 'setup-goal': S.open = 'hgoal'; haptic(); render('[data-dd=hgoal] .opt'); var gpk = $('[data-key=snap]'); if (gpk) gpk.scrollIntoView({ behavior: 'smooth', block: 'center' }); break;
       case 'hgoal': S.goal = +v; lset('goal', S.goal); S.goalSet = true; lset('goalSet', true); S.open = null; haptic('ok'); var gg = DAILY.find(function (x) { return x[0] === +v; }); say('k-green', 'trend', '<b>' + L('تم تحديد هدفك:', 'Goal set:') + '</b> ' + tx(gg[1]) + ' · ' + tx(gg[2]) + '.'); render(); break;
@@ -1115,13 +1171,14 @@ window.PH_BOOT = function () {
         }, function () { say('k-gold', 'lock', L('لم يُسمح بالوصول للحافظة. الصق الكود يدوياً في الحقل.', 'Clipboard access was blocked. Paste the code into the field manually.')); });
         break;
       case 'go-disc': S.disc = v; haptic(); location.hash = '#explore'; break;
-      case 'clear': S.disc = 'all'; S.stage = S.price = null; S.q = ''; haptic(); render(); break;
+      case 'clear': S.disc = 'all'; S.stage = S.price = null; S.q = ''; haptic(); say('k-sky', 'filter', L('مُسحت كل الفلاتر.', 'All filters cleared.'), 3000); render(); break;
       case 'use-q': S.q = v; S.sug = false; haptic(); render(); break;
       case 'clear-recent': S.recent = []; lset('recent', []); render('#q'); break;
       case 'save': var i = S.saved.indexOf(v); if (i >= 0) S.saved.splice(i, 1); else S.saved.push(v); haptic(i >= 0 ? null : 'ok'); render();
         if (user.live && LV && LV.ready) LV.favorite(v, i < 0).then(function (r) { if (!r.ok) { var k = S.saved.indexOf(v); if (i < 0 && k >= 0) S.saved.splice(k, 1); else if (i >= 0 && k < 0) S.saved.push(v); say('k-red', 'warn', L('تعذّر حفظ التغيير على الخادم.', 'Couldn’t save that on the server.')); render(); } }); else lset('saved', S.saved); break;
       case 'dtab': S.dtab = v; haptic(); render(); var t = $('.tabs-seg'); if (t && t.getBoundingClientRect().top < 0) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); break;
       case 'mytab': S.mytab = v; haptic(); render(); break;
+      case 'etab': S.etab = v; haptic(); render(); break;
       case 'ntab': S.ntab = v; haptic(); render(); break;
       case 'qtype': S.qtype = v; haptic(); render(); break;
       case 'qdisc': S.qdisc = v; S.open = null; haptic(); render(); break;

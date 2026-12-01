@@ -510,7 +510,7 @@
   var OWNER = 'supportpharmosia@gmail.com';   // the owner account — join requests are delivered to it
   function openApp(user) {
     if (String(user.contact || '').trim().toLowerCase() === OWNER) user.role = 'owner';
-    try { if (user.role === 'doctor' && user.isNew) localStorage.removeItem('ph.dj'); localStorage.setItem('ph.user', JSON.stringify(user)); sessionStorage.setItem('ph.welcome', user.isNew ? '1' : ''); } catch (e) { /* storage unavailable */ }
+    try { if (user.role === 'doctor' && user.isNew) localStorage.removeItem('ph.dj'); localStorage.setItem('ph.user', JSON.stringify(user)); localStorage.removeItem('ph.base'); localStorage.removeItem('ph.profiles'); sessionStorage.setItem('ph.welcome', user.isNew ? '1' : ''); } catch (e) { /* storage unavailable */ }
     sSave('draft', null);
     location.href = 'index.html#' + (user.role === 'doctor' && user.isNew ? 'join' : 'home');
   }
