@@ -30,3 +30,14 @@ test('authentication endpoint rejects disabled mode and cross-origin requests',a
  assert.equal((await ownerAuthRoute(new Request(url,{method:'POST',headers:{origin:'https://other.example.com'}}),env)).status,403);
  assert.equal((await ownerAuthRoute(new Request(url),env)).status,405);
 });
+
+test('expired or missing database session is denied',async()=>{
+ const token=randomToken();
+ const request=new Request('https://admin.example.com/',{headers:{cookie:'__Host-pharmosia_owner='+token}});
+ const env={CMS_OWNER_AUTH_MODE:'independent',CMS_ADMIN_ORIGIN:'https://admin.example.com',CMS_DB:{prepare(){return {bind(){return {first:async()=>null}}}}}};
+ assert.equal(await sessionIdentity(request,env),null);
+});
+test('HTTP authentication requests are denied',async()=>{
+ const url='http://admin.example.com/api/owner/login';
+ assert.equal((await ownerAuthRoute(new Request(url,{method:'POST'}),{CMS_OWNER_AUTH_MODE:'independent',CMS_DB:{},CMS_ADMIN_ORIGIN:'http://admin.example.com'})).status,403);
+});
