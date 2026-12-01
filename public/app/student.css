@@ -668,3 +668,70 @@ html[dir=rtl] .gbtn-sec[aria-expanded=false] svg.i{transform:rotate(-90deg)}
 }
 .c-tabs .seg button{display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;white-space:nowrap}
 .c-tabs .seg button svg{flex:none}
+
+/* ===== Stage 4 — lesson page ===== */
+.lesson-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.lesson-wrap>*{direction:var(--tdir)}
+.lesson-main{min-width:0}
+.lesson-side{position:sticky;top:110px}
+.crumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--muted)}
+.crumbs a{color:var(--link);font-weight:700;text-decoration:none;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumbs svg{opacity:.6;flex:none}
+.lh-meta{gap:8px;align-items:center}
+.lh-meta .pill{gap:5px}
+.pl-list{border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 140px)}
+.pl-lh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.pl-scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:12px;margin:0 -6px;padding:0 6px}
+.pl-scroll.in-dd{max-height:min(420px,55vh)}
+.pl-uh{display:flex;align-items:center;gap:8px;padding:4px 4px 6px}
+.pl-uh .grow{display:flex;flex-direction:column;min-width:0}
+.pl-uh b{font-size:13.5px}
+.pl-unit{display:flex;flex-direction:column;gap:2px}
+.pl-it{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 10px;border-radius:14px;color:var(--ink);text-decoration:none;font-size:13px;transition:background-color .2s}
+.pl-it:hover{background:var(--field);text-decoration:none}
+.pl-it .grow{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-ic{width:28px;height:28px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--field);color:var(--muted)}
+.pl-it.ok .pl-ic{background:color-mix(in srgb,var(--k-green) 16%,transparent);color:var(--k-green)}
+.pl-it.now{background:color-mix(in srgb,var(--accent) 16%,var(--field));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 60%,transparent);font-weight:700}
+.pl-it.now .pl-ic{background:var(--accent);color:var(--accentInk)}
+.pl-it.locked{opacity:.5}
+.eq{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
+.eq i{width:3px;border-radius:2px;background:var(--link);animation:eq 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+.pl-mob{display:none}
+/* previous / complete / next */
+.lesson-nav2{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch}
+.ln-btn{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 14px;border-radius:18px;border:1px solid var(--bd);background:var(--glass);color:var(--ink);text-decoration:none;min-width:0}
+.ln-btn:hover{text-decoration:none;border-color:color-mix(in srgb,var(--accent) 55%,var(--bd))}
+.ln-btn .grow{display:flex;flex-direction:column;min-width:0}
+.ln-btn b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln-btn.nx{text-align:end}
+.ln-btn.ghost{visibility:hidden}
+.ln-btn.locked{opacity:.6}
+.ln-done{min-height:58px;border-radius:18px;padding:0 18px;gap:8px;display:inline-flex;align-items:center;justify-content:center}
+@media (max-width:1200px){
+  .lesson-wrap{grid-template-columns:minmax(0,1fr)}
+  .lesson-side{display:none}
+  .pl-mob{display:block}
+}
+@media (max-width:640px){
+  .lesson-nav2{grid-template-columns:1fr 1fr}
+  .lesson-nav2 .ln-done{grid-column:1/-1;order:-1}
+  .ln-btn{min-height:54px;padding:8px 10px}
+}
+@media (prefers-reduced-motion:reduce){.eq i{animation:none;height:8px}}
+
+/* ===== Stage 4 — My courses ===== */
+.my-sum .fs-i.warn{color:var(--k-gold)}
+.code-dd .dd-panel-pad{padding:4px 2px 6px}
+.mcard{display:flex;flex-direction:column;gap:12px;padding:14px}
+.mc-top{display:flex;align-items:center;gap:14px;color:var(--ink);text-decoration:none}
+.mc-top:hover{text-decoration:none}
+.mc-top .grow{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mc-top .pill{align-self:flex-start}
+.mc-foot{display:flex;align-items:center;gap:12px;padding-top:12px;border-top:1px dashed var(--bd)}
+.mc-next b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-next{min-width:0}
+.mcard.expired .mcover{filter:grayscale(.7)}
+.tgbtn.sm,.wabtn.sm{min-height:40px;padding:0 14px;font-size:13px}

@@ -156,7 +156,7 @@ window.PH_BOOT = function () {
   }
   /* notices are modern toasts (js/toast.js); notice() stays for older callers and renders nothing */
   function notice() { return ''; }
-  function say(k, icon, html, ms) { S.notice = null; if (window.PH_TOAST) PH_TOAST.say(k, icon, html, ms); }
+  function say(k, icon, html, ms, tag) { S.notice = null; if (window.PH_TOAST) PH_TOAST.say(k, icon, digits(String(html)), ms, tag); }
 
   /* ---------- activation code ---------- */
   var CODE_RX = /^PHC-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
@@ -674,7 +674,7 @@ window.PH_BOOT = function () {
     var media = video ? '<div class="player cover ' + c.cover + (PL.playing ? ' playing' : '') + '" id="player" data-key="pl-' + lk + '"><span class="wm" id="wm">' + esc(user.name) + ' · ' + esc(user.contact || '') + '</span>' +
       '<button type="button" class="pl-big" data-act="pl-toggle" aria-label="' + L('تشغيل', 'Play') + '">' + ic(PL.playing ? 'hold' : 'play', 'xl') + '</button>' +
       '<div class="pl-bar fixed"><button type="button" class="pl-b" data-act="pl-toggle" aria-label="' + L('تشغيل/إيقاف', 'Play/pause') + '">' + ic(PL.playing ? 'hold' : 'play') + '</button><button type="button" class="pl-b" data-act="pl-skip" data-v="-10" aria-label="-10">' + ic('back', 'dir') + '<small>10</small></button>' +
-      '<span class="pl-time num" id="pl-time">' + clock(PL.t) + ' / ' + clock(PL.dur) + '</span><input type="range" id="pl-seek" min="0" max="' + PL.dur + '" step="1" value="' + Math.floor(PL.t) + '" aria-label="' + L('موضع التشغيل', 'Position') + '" dir="ltr">' +
+      '<span class="pl-time num" id="pl-time" dir="ltr">' + clock(PL.t) + ' / ' + clock(PL.dur) + '</span><input type="range" id="pl-seek" min="0" max="' + PL.dur + '" step="1" value="' + Math.floor(PL.t) + '" aria-label="' + L('موضع التشغيل', 'Position') + '" dir="ltr">' +
       '<button type="button" class="pl-b" data-act="pl-skip" data-v="10" aria-label="+10"><small>10</small>' + ic('arrow', 'dir') + '</button><button type="button" class="pl-b spd" data-act="pl-speed">' + PL.speed + '×</button><button type="button" class="pl-b" data-act="pl-full" aria-label="' + L('ملء الشاشة', 'Full screen') + '">' + ic('grid') + '</button></div></div>'
       : '<div class="doc-view glass" data-key="dv-' + lk + '"><div class="doc-page"><b>' + esc(tx(l.t)) + '</b><span class="xs muted">' + esc(l.d) + '</span>' + '<i></i><i></i><i class="s"></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i></div><p class="xs muted center">' + L('عرض فقط داخل التطبيق — التنزيل غير متاح لحماية المحتوى.', 'View only in the app — downloads are disabled to protect the content.') + '</p></div>';
     var notes = (S.notes[lk] || []);
@@ -694,13 +694,30 @@ window.PH_BOOT = function () {
       body = '<div class="stack"><div class="row fixed"><div class="fld grow">' + ic('edit') + '<input id="note-in" placeholder="' + (video ? L('ملاحظة عند ' + clock(PL.t) + '…', 'Note at ' + clock(PL.t) + '…') : L('اكتب ملاحظة…', 'Write a note…')) + '" maxlength="300" enterkeyhint="done"></div><button type="button" class="gbtn" data-act="note-add">' + ic('plus', 's') + L('حفظ', 'Save') + '</button></div>' +
         (notes.length ? '<div class="list notes">' + notes.map(function (nt, i) { return '<div class="li"><button type="button" class="tstamp num" data-act="pl-seekto" data-v="' + nt.t + '"' + (video ? '' : ' disabled') + '>' + (video ? clock(nt.t) : '•') + '</button><span class="t"><b>' + esc(nt.x) + '</b></span><button type="button" class="ibtn sm" data-act="note-del" data-v="' + i + '" aria-label="' + L('حذف', 'Delete') + '">' + ic('trash', 's') + '</button></div>'; }).join('') + '</div>' : '<p class="small muted">' + L('ملاحظاتك تُحفظ مع الوقت، واضغط الوقت للرجوع للحظة نفسها.', 'Notes are saved with the time; tap a time to jump back to that moment.') + '</p>') + '</div>';
     }
-    return '<section class="lesson-head" data-key="lh-' + lk + '"><span class="tag">' + L('الوحدة ', 'Unit ') + n(+key.split('-')[0] + 1) + ' · ' + esc(tx(it.s.t)) + '</span><h1>' + esc(tx(l.t)) + '</h1><a class="small" href="#course-' + cid + '">' + esc(tx(c.t)) + '</a></section>' +
-      media +
-      '<div class="row fixed lesson-nav">' + (prev ? '<a class="btn" href="#lesson-' + cid + '-' + prev.key + '">' + ic('back', 'dir s') + L('السابق', 'Previous') + '</a>' : '<span></span>') + '<span class="grow"></span>' +
-      (en ? '<button type="button" class="' + (done ? 'btn' : 'gbtn') + '" data-act="lesson" data-c="' + cid + '" data-v="' + key + '" aria-pressed="' + done + '">' + ic(done ? 'checkc' : 'check', 's') + (done ? L('مكتمل', 'Completed') : L('علّمه مكتملاً', 'Mark complete')) + '</button>' : '<span class="pill k-sky plain">' + L('معاينة مجانية', 'Free preview') + '</span>') +
-      (next && (en || next.l.p) ? '<a class="btn" href="#lesson-' + cid + '-' + next.key + '">' + L('التالي', 'Next') + ic('arrow', 'dir s') + '</a>' : '') + '</div>' +
-      (video && en ? '<p class="xs muted">' + L('يُعلَّم الدرس مكتملاً تلقائياً عند مشاهدة ٩٠٪ منه.', 'Lessons are marked complete automatically at 90% watched.') + '</p>' : '') +
-      tabs + '<div class="view-in" data-key="pt-' + S.ptab + '">' + body + '</div>';
+    var doneList = en ? (S.enroll[cid].done || []) : [], cp = en ? progOf(cid) : 0, ui = +key.split('-')[0];
+    /* playlist: every item of the course, grouped by unit, with status */
+    var plist = c.curr.map(function (sct, i) {
+      var cnt = sct.l.filter(function (x, j) { return doneList.indexOf(i + '-' + j) >= 0; }).length;
+      return '<div class="pl-unit' + (i === ui ? ' cur' : '') + '"><div class="pl-uh"><span class="grow"><span class="xs muted">' + L('الوحدة ', 'Unit ') + n(i + 1) + '</span><b>' + esc(tx(sct.t)) + '</b></span><span class="xs muted num">' + n(cnt) + '/' + n(sct.l.length) + '</span></div>' +
+        sct.l.map(function (x, j) {
+          var k2 = i + '-' + j, isCur = k2 === key, ok = doneList.indexOf(k2) >= 0, open = en || x.l === undefined && (x.p), canOpen = en || x.p;
+          var icn = ok ? 'checkc' : !canOpen ? 'lock' : ({ video: 'play', file: 'file', quiz: 'quiz', text: 'text' }[x.k] || 'play');
+          return canOpen ? '<a class="pl-it' + (isCur ? ' now' : '') + (ok ? ' ok' : '') + '" href="#lesson-' + cid + '-' + k2 + '"' + (isCur ? ' aria-current="true"' : '') + '><span class="pl-ic">' + ic(icn, 's') + '</span><span class="grow">' + esc(tx(x.t)) + '</span><span class="xs muted num">' + esc(x.d) + '</span>' + (isCur ? '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>' : '') + '</a>'
+            : '<span class="pl-it locked"><span class="pl-ic">' + ic('lock', 's') + '</span><span class="grow">' + esc(tx(x.t)) + '</span><span class="xs muted num">' + esc(x.d) + '</span></span>';
+        }).join('') + '</div>';
+    }).join('');
+    var playlist = '<div class="pl-list glass" data-key="pll-' + cid + '"><div class="pl-lh"><b>' + L('محتوى الكورس', 'Course content') + '</b>' + (en ? '<span class="xs muted">' + L(n(doneList.length) + ' من ' + n(all.length) + ' مكتمل', doneList.length + ' of ' + all.length + ' done') + '</span>' : '') + '</div>' + (en ? '<span class="bar"><i class="' + w5(cp) + '"></i></span>' : '') + '<div class="pl-scroll">' + plist + '</div></div>';
+    var mobList = dd({ id: 'pl-mob', icon: 'list', label: L('الدرس ' + n(idx + 1) + ' من ' + n(all.length), 'Lesson ' + (idx + 1) + ' of ' + all.length), value: L('قائمة الدروس', 'All lessons'), badge: en ? '<span class="pill k-mint plain xs num">' + n(cp) + '%</span>' : '', cls: 'pl-mob', panel: function () { return '<div class="pl-scroll in-dd">' + plist + '</div>'; } });
+    var head = '<section class="lesson-head" data-key="lh-' + lk + '"><nav class="crumbs xs" aria-label="' + L('المسار', 'Breadcrumb') + '"><a href="#course-' + cid + '">' + esc(tx(c.t)) + '</a>' + ic(S.lang === 'ar' ? 'chevl' : 'chevr', 's') + '<span>' + L('الوحدة ', 'Unit ') + n(ui + 1) + ' · ' + esc(tx(it.s.t)) + '</span></nav><h1>' + esc(tx(l.t)) + '</h1>' +
+      '<div class="row wrap lh-meta"><span class="pill k-slate plain xs">' + ic({ video: 'video', file: 'file', quiz: 'quiz', text: 'text' }[l.k] || 'video', 's') + esc(l.d) + '</span><span class="xs muted">' + L('الدرس ' + n(idx + 1) + ' من ' + n(all.length), 'Lesson ' + (idx + 1) + ' of ' + all.length) + '</span>' + (done ? '<span class="pill k-green plain xs">' + ic('checkc', 's') + L('مكتمل', 'Completed') + '</span>' : '') + (!en ? '<span class="pill k-sky plain xs">' + L('معاينة مجانية', 'Free preview') + '</span>' : '') + '</div></section>';
+    var nxOk = next && (en || next.l.p);
+    var nav = '<div class="lesson-nav2 fixed">' +
+      (prev ? '<a class="ln-btn" href="#lesson-' + cid + '-' + prev.key + '">' + ic(S.lang === 'ar' ? 'chevr' : 'chevl') + '<span class="grow"><span class="xs muted">' + L('السابق', 'Previous') + '</span><b>' + esc(tx(prev.l.t)) + '</b></span></a>' : '<span class="ln-btn ghost"></span>') +
+      (en ? '<button type="button" class="ln-done ' + (done ? 'btn' : 'gbtn') + '" data-act="lesson" data-c="' + cid + '" data-v="' + key + '" aria-pressed="' + done + '">' + ic(done ? 'checkc' : 'check', 's') + '<span>' + (done ? L('مكتمل', 'Completed') : L('علّمه مكتملاً', 'Mark complete')) + '</span></button>' : '<a class="ln-done gbtn" href="#course-' + cid + '">' + ic('key', 's') + '<span>' + L('اشترك للمتابعة', 'Subscribe to continue') + '</span></a>') +
+      (next ? (nxOk ? '<a class="ln-btn nx" href="#lesson-' + cid + '-' + next.key + '">' : '<span class="ln-btn nx locked">') + '<span class="grow"><span class="xs muted">' + (nxOk ? L('التالي', 'Next') : L('التالي · للمشتركين', 'Next · subscribers')) + '</span><b>' + esc(tx(next.l.t)) + '</b></span>' + ic(nxOk ? (S.lang === 'ar' ? 'chevl' : 'chevr') : 'lock') + (nxOk ? '</a>' : '</span>') : '<span class="ln-btn ghost"></span>') + '</div>';
+    return '<div class="lesson-wrap fixed" data-key="lw-' + cid + '"><div class="lesson-main stack">' + head + mobList + media + nav +
+      (video && en ? '<p class="xs muted">' + L('يُعلَّم الدرس مكتملاً تلقائياً عند مشاهدة 90% منه.', 'Lessons are marked complete automatically at 90% watched.') + '</p>' : '') +
+      tabs + '<div class="view-in" data-key="pt-' + S.ptab + '">' + body + '</div></div><aside class="lesson-side">' + playlist + '</aside></div>';
   }
   function plUpdate() {
     var t = $('#pl-time'), sk = $('#pl-seek');
@@ -929,18 +946,34 @@ window.PH_BOOT = function () {
     ['يمكنك الإبلاغ عن أي مخالفة أو احتيال من صفحة المساعدة.', 'Report any violation or scam from the Help page.']
   ];
 
+  function expPill(id) {
+    var dl = daysLeft(id);
+    if (!isEnrolled(id)) return '<span class="pill k-red plain xs">' + ic('warn', 's') + L('منتهي', 'Expired') + '</span>';
+    if (dl <= 3) return '<span class="pill k-red plain xs">' + ic('clock', 's') + L('ينتهي خلال ' + n(dl) + ' أيام', 'Ends in ' + dl + ' days') + '</span>';
+    if (dl <= 14) return '<span class="pill k-gold plain xs">' + ic('clock', 's') + L('متبقٍ ' + n(dl) + ' يوماً', dl + ' days left') + '</span>';
+    return '<span class="xs muted">' + L('متبقٍ ' + n(dl) + ' يوماً', dl + ' days left') + '</span>';
+  }
   function myCourses() {
-    var ids = Object.keys(S.enroll), act = ids.filter(isEnrolled), exp = ids.filter(function (i) { return !isEnrolled(i); });
-    var tabs = seg('mytab', S.mytab, [['active', L('النشطة', 'Active') + ' <span class="num">' + act.length + '</span>'], ['expired', L('المنتهية', 'Expired') + ' <span class="num">' + exp.length + '</span>'], ['saved', L('المحفوظة', 'Saved') + ' <span class="num">' + S.saved.length + '</span>'], ['requests', L('الطلبات', 'Requests') + ' <span class="num">' + Object.keys(S.req).length + '</span>']], 'full tabs-seg');
-    var list = S.mytab === 'active' ? act : S.mytab === 'expired' ? exp : S.saved;
-    if (S.mytab === 'requests') return '<section class="card glass activate fixed" data-key="act"><div class="grow stack"><h2>' + ic('key') + L('تفعيل كورس بالكود', 'Activate a course with a code') + '</h2>' + codeBox('') + '</div></section>' + tabs + '<div class="view-in" data-key="my-requests">' + requestsList() + '</div>';
+    var ids = Object.keys(S.enroll).filter(function (i) { return course(i); }), act = ids.filter(isEnrolled), exp = ids.filter(function (i) { return !isEnrolled(i); });
+    act.sort(function (x, y) { return (S.enroll[y].last || 0) - (S.enroll[x].last || 0); });
+    var tabs = seg('mytab', S.mytab, [['active', L('النشطة', 'Active') + ' <span class="num">' + n(act.length) + '</span>'], ['expired', L('المنتهية', 'Expired') + ' <span class="num">' + n(exp.length) + '</span>'], ['saved', L('المحفوظة', 'Saved') + ' <span class="num">' + n(S.saved.length) + '</span>'], ['requests', L('الطلبات', 'Requests') + ' <span class="num">' + n(Object.keys(S.req).length) + '</span>']], 'full tabs-seg');
+    /* code card: full for newcomers, a compact inline drop-down once you have courses */
+    var code = ids.length ? dd({ id: 'my-code', icon: 'key', k: 'k-mint', label: L('تفعيل كورس جديد', 'Activate another course'), value: L('عندي كود تفعيل', 'I have an activation code'), cls: 'code-dd', panel: function () { return '<div class="dd-panel-pad">' + codeBox('') + '</div>'; } })
+      : '<section class="card glass activate fixed" data-key="act"><div class="grow stack"><h2>' + ic('key') + L('تفعيل كورس بالكود', 'Activate a course with a code') + '</h2>' + codeBox('') + '</div></section>';
+    /* summary strip */
+    var doneAll = act.reduce(function (t, i) { return t + ((S.enroll[i].done || []).length); }, 0), avg = act.length ? Math.round(act.reduce(function (t, i) { return t + progOf(i); }, 0) / act.length) : 0, soon = act.filter(function (i) { return daysLeft(i) <= 14; }).length;
+    var sum = ids.length ? '<div class="fact-strip glass fixed my-sum" data-key="mysum"><span class="fs-i">' + ic('book', 's') + '<b class="num">' + n(act.length) + '</b><span class="xs muted">' + L('نشط', 'active') + '</span></span><span class="fs-i">' + ic('trend', 's') + '<b class="num">' + n(avg) + '%</b><span class="xs muted">' + L('متوسط التقدّم', 'avg progress') + '</span></span><span class="fs-i">' + ic('checkc', 's') + '<b class="num">' + n(doneAll) + '</b><span class="xs muted">' + L('درس مكتمل', 'lessons done') + '</span></span><span class="fs-i' + (soon ? ' warn' : '') + '">' + ic('clock', 's') + '<b class="num">' + n(soon) + '</b><span class="xs muted">' + L('ينتهي قريباً', 'ending soon') + '</span></span></div>' : '';
+    if (S.mytab === 'requests') return code + sum + tabs + '<div class="view-in" data-key="my-requests">' + requestsList() + '</div>';
+    var list = S.mytab === 'active' ? act : S.mytab === 'expired' ? exp : S.saved.filter(function (i) { return course(i); });
     var body = list.length ? '<div class="stack">' + list.map(function (id) {
-      var c = course(id), e = S.enroll[id], p = e ? progOf(id) : 0;
-      return '<a class="mrow glass card fixed" href="#course-' + id + '" data-key="m-' + id + '"><span class="mcover cover ' + c.cover + '">' + ic('play') + '</span><span class="grow"><b>' + esc(tx(c.t)) + '</b><span class="xs muted d-block">' + esc(tx(doctor(c.doc).name)) + '</span>' +
-        (e && S.mytab !== 'saved' ? '<span class="row small"><span class="bar grow"><i class="' + w5(p) + '"></i></span><span class="num">' + p + '%</span></span><span class="xs ' + (isEnrolled(id) ? 'muted' : 'err-t') + '">' + (isEnrolled(id) ? L('ينتهي بعد ' + n(daysLeft(id)) + ' يوماً', 'Ends in ' + daysLeft(id) + ' days') : L('انتهى الاشتراك — جدّده مع الأستاذ', 'Expired — renew with the instructor')) + '</span>' : '<span class="price small">' + iqd(c.price) + '</span>') +
-        '</span>' + ic('chev', 'dir-chev') + '</a>';
-    }).join('') + '</div>' : '<div class="empty glass card"><span class="ti">' + ic(S.mytab === 'saved' ? 'bookmark' : 'book', 'xl') + '</span><h3>' + (S.mytab === 'saved' ? L('لا توجد كورسات محفوظة', 'Nothing saved yet') : L('لا توجد كورسات هنا بعد', 'No courses here yet')) + '</h3><p class="muted small">' + L('تصفّح الكورسات أو فعّل كورساً بالكود.', 'Browse courses or activate one with a code.') + '</p><a class="gbtn" href="#explore">' + ic('compass') + L('استكشف الكورسات', 'Explore courses') + '</a></div>';
-    return '<section class="card glass activate fixed" data-key="act"><div class="grow stack"><h2>' + ic('key') + L('تفعيل كورس بالكود', 'Activate a course with a code') + '</h2>' + codeBox('') + '</div></section>' + tabs + '<div class="view-in" data-key="my-' + S.mytab + '">' + body + '</div>';
+      var c = course(id), e = S.enroll[id], p = e ? progOf(id) : 0, d = doctor(c.doc), nx = e && isEnrolled(id) ? nextLesson(id) : null;
+      if (S.mytab === 'saved') return '<a class="mrow glass card fixed" href="#course-' + id + '" data-key="m-' + id + '"><span class="mcover cover ' + c.cover + '">' + ic('play') + '</span><span class="grow"><b>' + esc(tx(c.t)) + '</b><span class="xs muted d-block">' + esc(tx(d.name)) + '</span><span class="price small">' + iqd(c.price) + '</span></span>' + ic('chev', 'dir-chev') + '</a>';
+      var expired = !isEnrolled(id), tg = d.channel && d.channel.type === 'telegram';
+      return '<article class="mcard glass card' + (expired ? ' expired' : '') + '" data-key="m-' + id + '"><a class="mc-top fixed" href="#course-' + id + '"><span class="mcover cover ' + c.cover + '">' + ic('play') + '</span><span class="grow"><b>' + esc(tx(c.t)) + '</b><span class="xs muted d-block">' + esc(tx(d.name)) + '</span>' + expPill(id) + '</span>' + ring(p, 54) + '</a>' +
+        (expired ? '<div class="mc-foot fixed"><span class="grow xs muted">' + L('تقدّمك وملاحظاتك محفوظة. جدّد الاشتراك مع الأستاذ لتكمل.', 'Your progress and notes are kept. Renew with the instructor to continue.') + '</span>' + (d.channel && !d.srv ? '<button type="button" class="' + (tg ? 'tgbtn' : 'wabtn') + ' sm" data-act="contact" data-v="' + d.id + '">' + ic(tg ? 'tg' : 'wa', 's') + L('جدّد', 'Renew') + '</button>' : '') + '</div>'
+          : '<div class="mc-foot fixed"><span class="grow small mc-next">' + (nx ? '<span class="xs muted d-block">' + L('التالي', 'Up next') + '</span><b>' + esc(tx(nx.l.t)) + '</b>' : '<b>' + L('أنهيت كل الدروس 🎉', 'All lessons done 🎉') + '</b>') + '</span>' + (nx ? '<a class="gbtn sm" href="#lesson-' + id + '-' + nx.key + '">' + ic('play', 's') + (p ? L('أكمل', 'Continue') : L('ابدأ', 'Start')) + '</a>' : '<a class="btn sm" href="#progress">' + ic('chart', 's') + L('تحليلاتي', 'Analytics') + '</a>') + '</div>') + '</article>';
+    }).join('') + '</div>' : '<div class="empty glass card"><span class="ti">' + ic(S.mytab === 'saved' ? 'bookmark' : S.mytab === 'expired' ? 'clock' : 'book', 'xl') + '</span><h3>' + (S.mytab === 'saved' ? L('لا توجد كورسات محفوظة', 'Nothing saved yet') : S.mytab === 'expired' ? L('لا اشتراكات منتهية', 'No expired subscriptions') : L('لا توجد كورسات نشطة بعد', 'No active courses yet')) + '</h3><p class="muted small">' + (S.mytab === 'expired' ? L('عندما ينتهي اشتراك يظهر هنا مع زر التجديد.', 'Ended subscriptions show up here with a renew button.') : L('تصفّح الكورسات أو فعّل كورساً بالكود.', 'Browse courses or activate one with a code.')) + '</p>' + (S.mytab === 'expired' ? '' : '<a class="gbtn" href="#explore">' + ic('compass') + L('استكشف الكورسات', 'Explore courses') + '</a>') + '</div>';
+    return sum + code + tabs + '<div class="view-in" data-key="my-' + S.mytab + '">' + body + '</div>';
   }
   function savedPage() { S.mytab = 'saved'; return myCourses(); }
 
@@ -1133,7 +1166,13 @@ window.PH_BOOT = function () {
     var e = S.enroll[cid]; if (!e) return;
     e.done = e.done || []; var i = e.done.indexOf(key);
     if (i >= 0) { e.done.splice(i, 1); haptic(); }
-    else { e.done.push(key); e.last = Date.now(); logAdd(18, 1, 0); haptic('ok'); say('k-green', 'checkc', L('أُضيف الدرس إلى تقدّمك.', 'Lesson added to your progress.') + (nextLesson(cid) ? '' : ' <b>' + L('أنهيت الكورس!', 'Course complete!') + '</b>'), 3500); }
+    else {
+      e.done.push(key); e.last = Date.now(); logAdd(18, 1, 0); haptic('ok');
+      var c1 = course(cid), u1 = +key.split('-')[0], unitDone = c1 && c1.curr[u1] && c1.curr[u1].l.every(function (x, j) { return e.done.indexOf(u1 + '-' + j) >= 0; }), nx1 = nextLesson(cid);
+      if (!nx1) say('k-green', 'cert', '<b>' + L('مبروك! أنهيت الكورس كاملاً 🎉', 'Congrats — course complete! 🎉') + '</b> ' + L('شاهد تحليلاتك في «تقدّمي».', 'See your analytics in My progress.'), 7000, L('إنجاز', 'Milestone'));
+      else if (unitDone) say('k-green', 'layers', '<b>' + L('أنهيت الوحدة ' + n(u1 + 1) + '!', 'Unit ' + (u1 + 1) + ' complete!') + '</b> ' + L('التالي: ', 'Next: ') + esc(tx(nx1.l.t)), 6000, L('إنجاز', 'Milestone'));
+      else say('k-green', 'checkc', L('أُضيف الدرس إلى تقدّمك.', 'Lesson added to your progress.') + ' ' + L('التالي: ', 'Next: ') + '<b>' + esc(tx(nx1.l.t)) + '</b>', 4000);
+    }
     if (user.live && LV && LV.ready) { var p = key.split('-').map(Number), c0 = course(cid), lx = c0 && c0.curr[p[0]] && c0.curr[p[0]].l[p[1]]; if (lx && lx.lid) LV.progress(lx.lid, i < 0).then(function (r) { if (!r.ok) { say('k-red', 'warn', L('لم يُحفظ التقدّم على الخادم. أعد المحاولة.', 'Progress wasn’t saved on the server. Try again.')); var k = e.done.indexOf(key); if (i < 0 && k >= 0) e.done.splice(k, 1); else if (i >= 0 && k < 0) e.done.push(key); render(); } }); }
     else lset('enroll', S.enroll);
     render();
@@ -1357,6 +1396,8 @@ window.PH_BOOT = function () {
   go();
   /* keep live badges and countdowns fresh without disturbing typing or open menus */
   setInterval(function () { var ae = document.activeElement; if (S.route.name === 'home' && !document.hidden && !S.open && !(ae && /INPUT|TEXTAREA/.test(ae.tagName))) render(); }, 60000);
+  /* once a day: warn about subscriptions ending within a week */
+  (function () { var soon = Object.keys(S.enroll).filter(function (i) { return course(i) && isEnrolled(i) && daysLeft(i) <= 7; }); if (!soon.length || user.role !== 'student' || lget('expWarn', '') === today()) return; lset('expWarn', today()); setTimeout(function () { var c0 = course(soon[0]); say('k-gold', 'clock', '<b>' + L('اشتراك ينتهي قريباً', 'Subscription ending soon') + '</b> ' + esc(tx(c0.t)) + ' — ' + L('متبقٍ ' + n(daysLeft(soon[0])) + ' أيام. جدّده مع الأستاذ.', daysLeft(soon[0]) + ' days left. Renew with the instructor.'), 8000); }, welcome ? 1500 : 600); })();
   if (welcome) setTimeout(function () { if (window.PH_TOAST) PH_TOAST.say('k-green', 'sparkle', '<b>' + L('حسابك جاهز يا ' + esc(firstName()) + ' 🎉', 'You’re all set, ' + esc(firstName()) + ' 🎉') + '</b> ' + L('أكمل ملفك بثلاث خطوات سريعة.', 'Finish your profile in three quick steps.'), 6500, L('مرحباً بك', 'Welcome')); }, 350);
 };
 /* Live mode (Stage 4.1) checks the server session before starting; the preview starts at once. */
