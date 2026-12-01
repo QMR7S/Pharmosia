@@ -1,0 +1,57 @@
+name: Pharmosia recovery bundle
+on:
+  pull_request:
+    paths:
+      - 'public/**'
+      - 'src/**'
+      - 'scripts/**'
+      - 'assets/lucide/**'
+      - 'tests/**'
+      - 'docs/PHARMOSIA_PRISM_V331_RECOVERY_CHECKPOINT.md'
+      - '.github/workflows/recovery-bundle.yml'
+  push:
+    branches:
+      - 'work/pharmosia-prism-v2'
+permissions:
+  contents: read
+concurrency:
+  group: pharmosia-recovery-bundle-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  bundle:
+    name: Create and verify Git recovery bundle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - name: Create immutable recovery bundle from the PR branch
+        env:
+          HEAD_BRANCH: work/pharmosia-prism-v2
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          git fetch origin "refs/heads/$HEAD_BRANCH:refs/remotes/origin/$HEAD_BRANCH"
+          git update-ref refs/heads/pharmosia-prism-recovery-checkpoint "refs/remotes/origin/$HEAD_BRANCH"
+          bundle="$RUNNER_TEMP/Pharmosia-Prism-${HEAD_SHA:0:12}.bundle"
+          git bundle create "$bundle" refs/heads/pharmosia-prism-recovery-checkpoint
+          git bundle verify "$bundle"
+          git bundle list-heads "$bundle" | tee "$RUNNER_TEMP/bundle-heads.txt"
+          {
+            echo "repository=QMR7S/Pharmosia"
+            echo "branch=$HEAD_BRANCH"
+            echo "expected_head=$HEAD_SHA"
+            echo "bundle_head=$(git rev-parse refs/heads/pharmosia-prism-recovery-checkpoint)"
+            echo "parent=$(git rev-parse refs/heads/pharmosia-prism-recovery-checkpoint^)"
+            echo "sha256=$(sha256sum "$bundle" | cut -d' ' -f1)"
+          } | tee "$RUNNER_TEMP/bundle-manifest.txt"
+          test "$(git rev-parse refs/heads/pharmosia-prism-recovery-checkpoint)" = "$HEAD_SHA"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pharmosia-prism-recovery-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            ${{ runner.temp }}/Pharmosia-Prism-*.bundle
+            ${{ runner.temp }}/bundle-heads.txt
+            ${{ runner.temp }}/bundle-manifest.txt
+          retention-days: 30
