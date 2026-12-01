@@ -30,3 +30,10 @@
 - The existing public HTML and help remain usable during backend unavailability. No feature or legal records are seeded. Existing informational legal pages remain available.
 - Generator, Worker fallback asset sync, JavaScript syntax and diff checks passed. The private bilingual legal draft needs owner and data-flow review, and live feature/official link evidence is pending.
 - Rollback: revert public content assets and generator, keeping existing legal routes. Next: isolated schema, authenticated admin API, and atomic publication operations.
+
+## Batch 5 — Secure CMS Backend
+
+- Added an isolated D1 schema, immutable revisions/publications/audit, guarded atomic draft and publication changes, UTC selection and expiry, bounded PNG media, public media projection, and paginated backup reads.
+- The admin Worker checks explicitly configured Cloudflare Access JWT signatures, audience and owner on every request. Critical operations additionally require a short-lived token issued for a separate, MFA-protected Access application. All unsafe requests require the exact admin Origin. The public Service Binding runs a separate read-only entrypoint.
+- Four local tests passed against real SQLite and signed RSA test tokens. They cover draft isolation, concurrent edits, scheduling/expiry, recovery, media privacy, hardening, and permissions. Hosted Cloudflare Access and D1 remain unverified.
+- Rollback: restore the previous preview Worker version and retain the new CMS database as an isolated resource if provisioned. Migration does not reference platform tables. Next: connect the protected Admin Studio to the API.
