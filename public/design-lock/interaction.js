@@ -90,7 +90,7 @@ function applyLanguage() {
     element.textContent = arabic ? element.dataset.ar : element.dataset.en;
   }
   languageButton.textContent = arabic ? 'EN' : 'عربي';
-  languageButton.setAttribute('aria-label', arabic ? 'Switch to English' : 'التبديل إلى العربية');
+  languageButton.setAttribute('aria-label', arabic ? 'EN — Switch to English' : 'عربي — التبديل إلى العربية');
   themeButton.setAttribute('aria-label', arabic ? 'تبديل المظهر' : 'Toggle theme');
   menuButton.setAttribute('aria-label', arabic ? 'قائمة التنقل' : 'Navigation menu');
   select('#deviceLabel').textContent = copy('deviceFound') + device().name;

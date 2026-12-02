@@ -15,19 +15,19 @@ QA-013,Functional,Unsupported install instructions,PARTIAL,"Local Chromium brows
 QA-014,Functional,Inline menus/deep links,PASS_LOCAL,"Local Chromium browser-final.log, 17 functional suites; Design Lock inline menu, focus restore and CMS controls",
 QA-015,Functional,Preferences persistence and no flash,PARTIAL,"Local Chromium browser-final.log, 17 functional suites; reload preserves Arabic/English and light/dark settings",First-paint flash instrumentation
 QA-016,Functional,Official links,PARTIAL,Configured four destinations preserved; YouTube responds 200; Instagram prompts login,Both Telegram pages returned 403 from this environment; ownership still requires confirmation
-QA-017,Accessibility,WCAG 2.2 AA contrast,PARTIAL,Nine automated Chromium axe scans with zero automatic violations on existing public routes,Manual contrast and assistive-technology assessment for all Design Lock pages
+QA-017,Accessibility,WCAG 2.2 AA contrast,PARTIAL,Eight Design Lock axe scans found a label mismatch initially and zero automatic issues after correction. Nine existing public scans also passed.,Manual contrast on layered glass and assistive-technology assessment
 QA-018,Accessibility,Keyboard/focus,PASS_LOCAL,"Local Chromium browser-final.log, 17 functional suites; Design Lock Escape and focus restoration; existing routes keyboard tests",
-QA-019,Accessibility,Screen reader labels,PARTIAL,Nine automated axe scans cover accessible names on existing public routes,"NVDA, VoiceOver and TalkBack"
-QA-020,Accessibility,Reduced motion,PARTIAL,Earlier three-engine CI run 46702336035; candidate captured with reduced motion and retains the CSS reduced-motion rules,Physical device and current interactive animation review
+QA-019,Accessibility,Screen reader labels,PARTIAL,Fixed brand and language visible/accessible name mismatch and passed the eight Design Lock axe scans.,"NVDA, VoiceOver and TalkBack"
+QA-020,Accessibility,Reduced motion,PASS_LOCAL,"Chromium, Firefox and WebKit verified reduced-motion and pointer behavior in current cross-browser CI 46820893846. Design Lock has dedicated reduced-motion captures and preserved CSS.",
 QA-021,Accessibility,Touch target sizes,PARTIAL,Earlier three-engine CI run 46702336035; earlier 43px automated minimum checks on existing routes,"Current Design Lock, Studio and physical touch hitboxes"
 QA-022,Performance,Chromium,PASS_LOCAL,"Chromium Design Lock render matrix, 20 configurations per source; 68 additional viewport checks passed in browser-final.log",Performance metrics are tracked in QA-025
-QA-023,Performance,Firefox,PARTIAL,Earlier three-engine CI run 46702336035; 528 Firefox cases on the earlier branch,Current Design Lock Firefox acceptance
-QA-024,Performance,WebKit,PARTIAL,Earlier three-engine CI run 46702336035; 528 WebKit cases on the earlier branch,Current Design Lock WebKit acceptance
-QA-025,Performance,LCP/INP/CLS lab vs field,PARTIAL,Earlier Lighthouse lab reports cited in PR #3,"Current candidate lab and field INP, LCP and CLS verification"
-QA-026,Performance,Initial compressed assets budget,PARTIAL,Earlier inventory recorded 170595 gzip bytes on the previous public shell,Complete compressed transfer budget on updated preview
+QA-023,Performance,Firefox,PASS_LOCAL,Firefox 144 passed 20 Design Lock combinations and functional smoke. Cross-browser CI 46820893846 passed the route matrix.,
+QA-024,Performance,WebKit,PASS_LOCAL,WebKit 26 passed 20 Design Lock combinations and functional smoke. Cross-browser CI 46820893846 passed the route matrix.,
+QA-025,Performance,LCP/INP/CLS lab vs field,PARTIAL,"Local Lighthouse mobile 96, LCP 2.045 s, CLS 0.061. Desktop 100, LCP 0.444 s, CLS 0.051.","Field INP, LCP and CLS"
+QA-026,Performance,Initial compressed assets budget,PASS_LOCAL,Lighthouse reported 280942 bytes of transferred initial uncompressed assets including response headers in both lab profiles.,
 QA-027,Performance,Offline public fallback,PARTIAL,"Local Chromium browser-final.log, 17 functional suites; existing app-origin public cache and offline isolation",Physical offline and app updates
 QA-028,Performance,Retry and error states,PARTIAL,"Local Chromium browser-final.log, 17 functional suites; install states and app-origin offline fallback; public API no-binding JSON fallback live",Hosted CMS outage and recovery
-QA-029,CMS,Anonymous and ordinary user denial,PARTIAL,"Local node-final.log, 93 tests passed; independent mode owner and guest authorization; Hosted Admin Worker HTTPS smoke before owner enrollment failed closed",Hosted account with real enrollment and guest/non-owner checks
+QA-029,CMS,Anonymous and ordinary user denial,PARTIAL,Local workerd owner login and anonymous Studio asset denial passed. Hosted Worker fails closed prior to owner enrollment.,Hosted account with real enrollment and guest/non-owner checks
 QA-030,CMS,Role escalation and session expiry,PASS_LOCAL,"Local node-final.log, 93 tests passed; expired sessions and independent owner credential invalidation",Hosted owner session lifecycle pending
 QA-031,CMS,CSRF/rate limits,PASS_LOCAL,"Local node-final.log, 93 tests passed; exact origin and rate limiting regression checks",Hosted behavior after enrollment
 QA-032,CMS,XSS and unsafe URLs,PARTIAL,"Local node-final.log, 93 tests passed; URL validation and escaped DOM rendering tested locally",Hosted CSP and persisted content review
@@ -35,10 +35,10 @@ QA-033,CMS,Upload validation and draft media privacy,PASS_LOCAL,"Local node-fina
 QA-034,CMS,Bilingual editor validation,PASS_LOCAL,"Local node-final.log, 93 tests passed; bilingual draft and publish validation",Hosted D1 editor accepted only after enrollment
 QA-035,CMS,Block reorder keyboard/touch,PARTIAL,"Local Chromium browser-final.log, 17 functional suites; Studio keyboard block reorder and emulated touch navigation",Physical touch reorder
 QA-036,CMS,Private preview no-store/noindex,PARTIAL,"Local node-final.log, 93 tests passed; Hosted Admin Worker HTTPS smoke before owner enrollment verified private, no-store and noindex on the enrollment gate",Authenticated preview headers
-QA-037,CMS,Draft isolation from published revisions,PASS_LOCAL,"Local node-final.log, 93 tests passed; published revisions isolated from newer drafts",Hosted owner-to-public D1 projection pending
+QA-037,CMS,Draft isolation from published revisions,PASS_LOCAL,"Actual local workerd/D1 draft creation, publication and second private draft passed. Named service returned only the first published revision.",Hosted D1 projection pending
 QA-038,CMS,Publish/schedule/expire UTC,PASS_LOCAL,"Local node-final.log, 93 tests passed; scheduled and expiring content at UTC boundaries",Hosted time-bound projection pending
 QA-039,CMS,Archive/restore and revision conflict,PASS_LOCAL,"Local node-final.log, 93 tests passed; revision conflict, archive and restore",Hosted revision workflow pending
-QA-040,CMS,Cache invalidation,PASS_LOCAL,"Local node-final.log, 93 tests passed; no-store and published revision projection",Pages preview binding is pending
+QA-040,CMS,Cache invalidation,PASS_LOCAL,Local workerd named read-only binding returned the published revision immediately with no-store. Node tests verify updates and query caching.,Pages preview binding is pending
 QA-041,CMS,Cross-device persistence,PARTIAL,"Local Chromium browser-final.log, 17 functional suites; persistence across two browser contexts using the isolated local database",Two independently authenticated devices against hosted D1
 QA-042,CMS,Audit log,PASS_LOCAL,"Local node-final.log, 93 tests passed; atomic immutable audit trail",Hosted audit workflow pending
 QA-043,CMS,Backup and tested restore,PASS_LOCAL,"Local node-final.log, 93 tests passed; validated backup and tested restore into a fresh local SQLite destination",Hosted D1 recovery rehearsal

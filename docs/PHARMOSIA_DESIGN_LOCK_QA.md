@@ -23,3 +23,11 @@ Initial HTTPS smoke checks returned HTTP 503 with private, no-store and noindex 
 ## Recovery
 
 Roll back the public preview to `https://6997804b.pharmosia.pages.dev/design-lock/` or revert the preview commit with a normal forward commit. The pre-edit bundle covers the fetched branch refs and the exact baseline. The separate historical `f932c82b` archive was verified and imported as a local recovery ref. The `6a3c2fd` object was not present in the remote refs or that historical archive, so this run did not replay it. Its engineering changes already carried on the branch stay in place.
+
+## Accessibility and performance follow-up
+
+Eight dedicated Design Lock axe scans found a visible/accessible name mismatch on the brand and language switch in the initial deployment. The follow-up uses the visible brand text for the link's accessible name and starts each language button's accessible name with its visible selector text. All eight scans passed automated checks after the fix. Contrast remains a manual review item because the design layers gradients and translucent surfaces.
+
+Chromium 143, Firefox 144 and WebKit 26 each passed the 20 Design Lock viewport, language and theme combinations and the interaction regressions. GitHub [cross-browser matrix](https://github.com/QMR7S/Pharmosia/actions/runs/46820893846) and [browser suite](https://github.com/QMR7S/Pharmosia/actions/runs/46820893875) passed on the first preview batch. Local Lighthouse scored 96 on mobile and 100 on desktop. LCP was 2.045 s and 0.444 s, and CLS was 0.061 and 0.051. These are local lab measurements. Field INP remains unverified. The local lab transferred 280,942 bytes with uncompressed files and response headers.
+
+The bundled Studio Worker also passed local workerd owner login, protected asset serving and actual D1 publication via the named read-only service. Posting a newer draft preserved the earlier public revision. The local workerd binary exercised these flows with its latest supported compatibility date, 2026-06-02. Hosted owner and Pages binding acceptance remain pending.
