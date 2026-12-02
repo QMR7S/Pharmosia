@@ -576,7 +576,11 @@ window.PH_BOOT = function () {
   }
 
   /* ---------- AI assistant (interface preview) with animated orb ---------- */
-  function orb(state, cls, key) { return '<span class="aio ' + (cls || '') + '" data-state="' + (state || 'idle') + '"' + (key ? ' data-key="' + key + '"' : '') + ' data-orb role="img" aria-label="' + L('المساعد الذكي', 'AI assistant') + '"><span class="glow"></span><span class="ball"></span><span class="eyes"><span class="eye"></span><span class="eye"></span></span><span class="dots"><i></i><i></i><i></i></span><span class="bang"><b>!</b></span><span class="ping"></span></span>'; }
+  /* Pharmosia orb: a 3D glass character (tilts toward the pointer, floats, blinks, reacts) */
+  function orb(state, cls, key) { var big = / big/.test(' ' + (cls || '')); return '<span class="aio ' + (cls || '') + '" data-state="' + (state || 'idle') + '"' + (key ? ' data-key="' + key + '"' : '') + ' data-orb role="img" aria-label="' + L('المساعد الذكي', 'AI assistant') + '">' + (big ? '<span class="shade"></span><span class="orbit"><i></i><i></i><i></i></span>' : '') + '<span class="glow"></span><span class="body"><span class="ball"></span><span class="core"></span><span class="rim"></span><span class="spec"></span><span class="eyes"><span class="eye"></span><span class="eye"></span></span><span class="dots"><i></i><i></i><i></i></span><span class="bang"><b>!</b></span><span class="zz">z</span></span><span class="ping"></span>' + (big ? '<span class="burst"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="hearts"><i>♥</i><i>♥</i><i>♥</i></span>' : '') + '</span>'; }
+  var REACTS = ['wink', 'hop', 'spin', 'love', 'shy', 'cheer'];
+  function react(o, name) { if (!o) return; name = name || REACTS[Math.floor(Math.random() * REACTS.length)]; o.dataset.react = ''; void o.offsetWidth; o.dataset.react = name; clearTimeout(o._rt); o._rt = setTimeout(function () { o.dataset.react = ''; }, 1400); }
+
   function md(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); }
   var AI_LIMIT = 20;
   var AIMODES = [['explain', 'book', ['اشرح', 'Explain']], ['summary', 'text', ['لخّص', 'Summarise']], ['quiz', 'quiz', ['اختبرني', 'Quiz me']], ['plan', 'cal', ['خطة دراسة', 'Study plan']]];
@@ -636,7 +640,7 @@ window.PH_BOOT = function () {
   function lookAll(x, y) { document.querySelectorAll('[data-orb]').forEach(function (o) { var r = o.getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2), d = Math.max(1, Math.hypot(dx, dy)); o.style.setProperty('--ex', (dx / d * Math.min(1, d / 220)).toFixed(2)); o.style.setProperty('--ey', (dy / d * Math.min(1, d / 220)).toFixed(2)); }); }
   document.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; px = [e.clientX, e.clientY]; clearTimeout(lookT); lookAll(e.clientX, e.clientY); lookT = setTimeout(function () { px = null; }, 2500); }, { passive: true });
   setInterval(function () { if (px || document.hidden) return; document.querySelectorAll('[data-orb]').forEach(function (o) { o.style.setProperty('--ex', (Math.random() * 1.6 - 0.8).toFixed(2)); o.style.setProperty('--ey', (Math.random() * 1.2 - 0.5).toFixed(2)); }); }, 2600);
-  function poke(o) { var prev = o.dataset.state; o.dataset.state = Math.random() < 0.5 ? 'happy' : 'surprised'; haptic('ok'); setTimeout(function () { o.dataset.state = prev === 'happy' || prev === 'surprised' ? 'idle' : prev; }, 900); }
+  function poke(o) { react(o); haptic('ok'); }
 
   /* ---------- in-app subscription request (tracks the external Telegram/WhatsApp flow) ---------- */
   var RSTEPS = [['sent', ['أُرسل الطلب', 'Request sent'], ['بانتظار قبول الأستاذ', 'Waiting for the instructor']], ['awaiting', ['بانتظار الدفع', 'Awaiting payment'], ['ادفع حسب تعليمات الأستاذ وارفع الوصل', 'Pay as instructed and upload the receipt']], ['paid', ['تم الدفع', 'Paid'], ['الأستاذ يتحقق من الوصل', 'The instructor is checking the receipt']], ['issued', ['صدر الكود', 'Code issued'], ['فعّله بضغطة', 'Activate it in one tap']]];
@@ -1361,10 +1365,12 @@ window.PH_BOOT = function () {
 
   /* ---------- role extension (instructor side lives in doctor.js) ---------- */
   var EXTF = user.role === 'doctor' ? window.PH_DOCTOR : user.role === 'owner' ? window.PH_OWNER : null;
-  var EXT = EXTF ? EXTF({
+  var HAPI = {
     S: S, user: user, DB: DB, REF: REF, L: L, tx: tx, esc: esc, ic: ic, n: n, dd: dd, opts: opts, seg: seg, pill: pill, sec: sec, haptic: haptic, say: say,
-    render: function (f) { render(f); }, lget: lget, lset: lset, orb: orb, ring: ring, w5: w5, course: course, lessonsOf: lessonsOf, ago: ago, T: T, avatarImg: avatarImg, uniName: uniName, navItem: navItem, grp: grp, prefSw: prefSw, greeting: greeting, sideTop: sideTop, menuTail: menuTail, seg: seg
-  }) : null;
+    render: function (f) { render(f); }, lget: lget, lset: lset, orb: orb, ring: ring, w5: w5, course: course, lessonsOf: lessonsOf, ago: ago, T: T, firstName: firstName, today: today, secs: secs, clock: clock, lecNo: lecNo, isEnrolled: isEnrolled, nextLesson: nextLesson, avatarImg: avatarImg, uniName: uniName, navItem: navItem, grp: grp, prefSw: prefSw, greeting: greeting, sideTop: sideTop, menuTail: menuTail, seg: seg
+  };
+  var EXT = EXTF ? EXTF(HAPI) : null;
+  var ASSIST = window.PH_ASSIST ? window.PH_ASSIST(HAPI) : null; window.PH_REACT = react;
   function extSync() { if (!EXT) return; EXT.refresh(); NAV = EXT.nav; Object.assign(TITLES, EXT.titles); Object.assign(SUBS, EXT.subs); Object.assign(ORDER, EXT.order); }
 
   /* ---------- render ---------- */
@@ -1376,7 +1382,7 @@ window.PH_BOOT = function () {
     var r = S.route.name, body = r === 'home' ? home() : r === 'explore' ? explore() : r === 'course' ? coursePage(S.route.id) : r === 'doctor' ? doctorPage(S.route.id) :
       r === 'my' ? myCourses() : r === 'saved' ? savedPage() : r === 'notifications' ? notificationsPage() : r === 'account' ? accountPage() :
       r === 'settings' ? settingsPage() : r === 'terms' ? termsPage() : r === 'help' ? helpPage() : r === 'progress' ? progressPage() :
-      r === 'qbank' ? qbankPage() : r === 'practice' ? practicePage(S.route.id) : r === 'exam' ? examPage(S.route.id) : r === 'lesson' ? lessonRoute() : r === 'assistant' ? assistantPage() : notFound();
+      r === 'qbank' ? qbankPage() : r === 'practice' ? practicePage(S.route.id) : r === 'exam' ? examPage(S.route.id) : r === 'lesson' ? lessonRoute() : r === 'assistant' ? (ASSIST ? ASSIST.page() : assistantPage()) : notFound();
     var head = ['home', 'course', 'doctor', 'practice', 'exam', 'lesson', 'assistant'].indexOf(r) >= 0 || r === 'terms' ? '' : pageHead(r);
     if (user.live && ['qbank', 'practice', 'exam', 'assistant'].indexOf(r) >= 0) body = '<div class="alert k-gold" data-key="demo-note"><span class="ic">' + ic('info') + '</span><span class="t small">' + (r === 'assistant' ? L('المساعد الذكي نموذج تجريبي ولم يُربط بالخادم بعد؛ لا تعتمد على إجاباته.', 'The AI assistant is a demo and isn’t connected yet; don’t rely on its answers.') : L('بنك الأسئلة نموذج تجريبي ولم يُربط بالخادم بعد؛ نتائجك تُحفظ على هذا الجهاز فقط.', 'The question bank is a demo and isn’t connected yet; results stay on this device.')) + '</span></div>' + body;
     return head + body;
@@ -1406,6 +1412,7 @@ window.PH_BOOT = function () {
   var DETAIL = ['course', 'doctor', 'practice', 'exam', 'lesson', 'scourse'];
   function go() {
     var r = parse(), p = S.prevRoute, changed = !p || r.name !== p.name || r.id !== p.id;
+    if (changed && p && p.name === 'assistant' && ASSIST) ASSIST.leave();
     if (r.name === 'doctor' && changed) S.dtab = 'about';
     if (r.name === 'my' && changed && p && p.name !== 'saved') S.mytab = 'active';
     if ((r.name === 'practice' || r.name === 'exam') && changed) { S.prac = null; if (!EX || EX.done || EX.set !== r.id) EX = null; }
@@ -1478,6 +1485,7 @@ window.PH_BOOT = function () {
     if (!b) return;
     var a = b.dataset.act, v = b.dataset.v;
     if (EXT && EXT.click(a, v, b, e)) return;
+    if (ASSIST && /^as-/.test(a) && ASSIST.click(a, v, b)) return;
     switch (a) {
       case 'drawer': S.drawer = !S.drawer; haptic(); render(S.drawer ? '#side .me' : '.menu-btn'); break;
       case 'mini': S.mini = !S.mini; rawSet('mini', S.mini ? '1' : '0'); haptic(); render(); break;
@@ -1592,7 +1600,7 @@ window.PH_BOOT = function () {
       case 'note-add': var ni = $('#note-in'), lk2 = PL.key; if (ni && ni.value.trim() && lk2) { (S.notes[lk2] = S.notes[lk2] || []).push({ t: Math.floor(PL.t), x: ni.value.trim() }); S.notes[lk2].sort(function (a2, b2) { return a2.t - b2.t; }); lset('notes', S.notes); ni.value = ''; haptic('ok'); render('#note-in'); } break;
       case 'note-del': S.notes[PL.key].splice(+v, 1); lset('notes', S.notes); haptic(); render(); break;
       case 'qa-send': var qi = $('#qa-in'); if (qi && qi.value.trim()) { var pq = PL.key.split(':'), kq = S.qak || 'q'; PH_DISC.add({ cid: pq[0], key: pq[1], by: meId(), name: user.name, k: kq, x: qi.value.trim() }); qi.value = ''; haptic('ok'); say('k-green', 'send', kq === 'q' ? L('أُرسل سؤالك للأستاذ وسيصلك إشعار بالرد.', 'Sent to the instructor — you’ll be notified of the reply.') : L('نُشر تعليقك.', 'Comment posted.')); render(); } break;
-      case 'ai-lesson': var pp = PL.key.split(':'), lc = course(pp[0]), li = lessonsOf(lc).find(function (x) { return x.key === pp[1]; }); location.hash = '#assistant'; setTimeout(function () { if (v === 'quiz') aiSend(L('اختبرني في درس: ', 'Quiz me on: ') + tx(li.l.t), null, { lesson: { c: pp[0], t: li.l.t } }); else aiSend((v === 'sum' ? L('لخّص درس: ', 'Summarise the lesson: ') : L('اشرح درس: ', 'Explain the lesson: ')) + tx(li.l.t)); }, 60); break;
+      case 'ai-lesson': var pp = PL.key.split(':'); pause(); location.hash = '#assistant'; if (ASSIST) setTimeout(function () { ASSIST.fromLesson(pp[0], pp[1], v); }, 60); break;
       case 'to-code': haptic(); var side = $('.c-side'); if (S.route.name === 'course' && (!side || !side.offsetParent)) { S.ctab = 'join'; render(); var hc = $('.join-pane details.havecode'); if (hc) hc.open = true; } var cb = $('.buy #code-in'); if (cb) { cb.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { cb.focus({ preventScroll: true }); }, 350); } break;
       case 'readall': S.read = DB.notifications.map(function (x, k) { return k; }); lset(RK, S.read); if (user.live && window.PH_LNOTES) PH_LNOTES.mark(DB, user, S.read); haptic('ok'); render(); break;
       case 'readone': if (S.read.indexOf(+v) < 0) { S.read.push(+v); lset(RK, S.read); if (user.live && window.PH_LNOTES) PH_LNOTES.mark(DB, user, [+v]); } haptic(); break;
@@ -1630,6 +1638,7 @@ window.PH_BOOT = function () {
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (EXT && EXT.input(t)) return;
+    if (ASSIST && (t.id === 'as-q' || t.id === 'as-search') && ASSIST.input(t)) return;
     if (t.dataset.rp) { S.rp = S.rp || { reason: null, note: '' }; S.rp.note = t.value; return; }
     if (t.id === 'pl-seek') { PL.t = +t.value; if (PL.yt) ytCmd('seekTo', [PL.t, true]); if (PL.ended && PL.t < PL.dur) { PL.ended = false; render(); } plUpdate(); return; }
     if (t.id === 'pl-vol') { PL.vol = +t.value / 100; PL.muted = PL.vol === 0; if (PL.yt) ytCmd('setVolume', [+t.value]); var vb = $('[data-act=pl-mute]'); if (vb) vb.innerHTML = ic(PL.vol === 0 ? 'mute' : 'volume'); t.style.setProperty('--p', t.value + '%'); return; }
@@ -1658,6 +1667,7 @@ window.PH_BOOT = function () {
   });
   document.addEventListener('keydown', function (e) {
     if (EXT && EXT.keydown(e)) return;
+    if (ASSIST && ASSIST.keydown(e)) return;
     if (e.key === 'Escape') { if (S.drawer) { S.drawer = false; render('.menu-btn'); } else if (S.open) { S.open = null; render(); } }
     if (e.key === 'Enter' && e.target.id === 'note-in') { e.preventDefault(); $('[data-act=note-add]').click(); }
     if (e.key === 'Enter' && e.target.id === 'qa-in') { e.preventDefault(); $('[data-act=qa-send]').click(); }
