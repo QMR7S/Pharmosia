@@ -10,8 +10,15 @@ const navigation = select('#mobileNav');
 const guide = select('#installGuide');
 const result = select('#installResult');
 const waiting = select('#review-install-wait');
+const installStatus = select('#installStatus');
+const installLabel = select('#installAction [data-i18n]');
+const installPage = select('#appInstallPage');
+const sameAppOrigin = new URL(installPage.href).origin === location.origin;
+const standalone = matchMedia('(display-mode: standalone)');
 let deferred;
 let resultKey;
+let nativeInstallPending = false;
+let browserConfirmedInstall = false;
 
 const messages = {
   ar: {
@@ -21,6 +28,9 @@ const messages = {
     installFailed:'تعذّر فتح طلب التثبيت. استخدم الدليل أدناه.',
     installOffline:'أنت بلا اتصال. أعد الاتصال وحاول مجددًا.',
     installComplete:'أكّد المتصفح تثبيت التطبيق.',
+    installStandalone:'أنت تستخدم نافذة التطبيق.',
+    installOpenApp:'تابع التثبيت من موقع التطبيق، ثم اتبع تعليمات متصفح جهازك.',
+    installOnApp:'انتقل إلى صفحة تثبيت التطبيق',
     installTelegram:'افتح هذه الصفحة في متصفح الجهاز لعرض خيارات التثبيت.',
     installTechNote:'يعتمد ظهور خيار التثبيت على المتصفح والجهاز.',
   },
@@ -31,6 +41,9 @@ const messages = {
     installFailed:'The install prompt could not open. Use the guide below.',
     installOffline:'You are offline. Reconnect and try again.',
     installComplete:'The browser confirmed installation.',
+    installStandalone:'You are using the app window.',
+    installOpenApp:'Continue from the app website and follow the instructions in your device browser.',
+    installOnApp:'Go to app installation',
     installTelegram:'Open this page in your device browser to see installation options.',
     installTechNote:'Installation availability depends on your browser and device.',
   },
@@ -59,6 +72,14 @@ function applyAppearance() {
   icon.replaceChildren(...select('#'+theme+'-theme-icon').content.firstElementChild.cloneNode(true).children);
 }
 
+function updateInstallCopy() {
+  const ready = deferred && navigator.onLine && !isStandalone();
+  installStatus.textContent = copy(ready ? 'installReady' : 'installCardCopy');
+  installLabel.textContent = copy(ready ? 'installNow' : 'checkInstall');
+}
+
+function isStandalone() { return standalone.matches || navigator.standalone === true; }
+
 function applyLanguage() {
   const arabic = root.lang === 'ar';
   for (const element of document.querySelectorAll('[data-i18n]')) {
@@ -73,7 +94,7 @@ function applyLanguage() {
   themeButton.setAttribute('aria-label', arabic ? 'تبديل المظهر' : 'Toggle theme');
   menuButton.setAttribute('aria-label', arabic ? 'قائمة التنقل' : 'Navigation menu');
   select('#deviceLabel').textContent = copy('deviceFound') + device().name;
-  if (deferred) select('#installStatus').textContent = copy('installReady');
+  updateInstallCopy();
   if (resultKey) result.textContent = copy(resultKey);
   document.dispatchEvent(new Event('prism-language'));
 }
@@ -93,21 +114,43 @@ function showResult(key, openGuide = true) {
 }
 
 async function install(event) {
-  const fromHero = event.currentTarget.id === 'installTop';
+  if (nativeInstallPending) return;
+  if (event.currentTarget.id === 'installTop') select('#install').scrollIntoView();
+  if (!sameAppOrigin) {
+    installPage.hidden = !navigator.onLine;
+    showResult(navigator.onLine ? 'installOpenApp' : 'installOffline');
+    return;
+  }
+  if (isStandalone()) {
+    showResult('installStandalone', false);
+    return;
+  }
+  if (browserConfirmedInstall) {
+    showResult('installComplete', false);
+    return;
+  }
   if (!navigator.onLine || !deferred) {
     showResult(navigator.onLine ? device().fallback : 'installOffline');
-  } else {
-    const prompt = deferred;
-    deferred = null;
-    waiting.hidden = false;
-    result.hidden = true;
-    try {
-      await prompt.prompt();
-      showResult((await prompt.userChoice).outcome === 'accepted' ? 'installRequested' : 'installDismissed', false);
-    } catch { showResult('installFailed'); }
-    finally { waiting.hidden = true; }
+    return;
   }
-  if (fromHero) select('#install').scrollIntoView();
+  const prompt = deferred;
+  deferred = null;
+  nativeInstallPending = true;
+  waiting.hidden = false;
+  result.hidden = true;
+  updateInstallCopy();
+  try {
+    await prompt.prompt();
+    const choice = await prompt.userChoice;
+    if (!browserConfirmedInstall) {
+      showResult(choice?.outcome === 'accepted' ? 'installRequested' : 'installDismissed', false);
+    }
+  } catch {
+    if (!browserConfirmedInstall) showResult('installFailed');
+  } finally {
+    nativeInstallPending = false;
+    waiting.hidden = true;
+  }
 }
 
 languageButton.addEventListener('click', () => {
@@ -125,17 +168,35 @@ navigation.addEventListener('click', event => { if (event.target.closest('a')) s
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && !navigation.hidden) setMenu(false, true); });
 select('#installTop').addEventListener('click', install);
 select('#installAction').addEventListener('click', install);
-window.addEventListener('beforeinstallprompt', event => {
-  event.preventDefault();
-  deferred = event;
-  applyLanguage();
-});
-window.addEventListener('appinstalled', () => { deferred = null; showResult('installComplete', false); });
+if (sameAppOrigin) {
+  const manifest = document.createElement('link');
+  manifest.rel = 'manifest';
+  manifest.href = '/manifest.webmanifest';
+  document.head.append(manifest);
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    browserConfirmedInstall = false;
+    deferred = event;
+    updateInstallCopy();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferred = null;
+    browserConfirmedInstall = true;
+    waiting.hidden = true;
+    updateInstallCopy();
+    showResult('installComplete', false);
+  });
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+}
+window.addEventListener('online', updateInstallCopy);
+window.addEventListener('offline', updateInstallCopy);
+standalone.addEventListener('change', updateInstallCopy);
 document.querySelectorAll('.btn').forEach(button => button.addEventListener('pointermove', event => {
   const point = button.getBoundingClientRect();
   button.style.setProperty('--mx', (event.clientX - point.left) + 'px');
   button.style.setProperty('--my', (event.clientY - point.top) + 'px');
 }));
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 applyAppearance();
 applyLanguage();

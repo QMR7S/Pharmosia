@@ -50,6 +50,33 @@ module.exports = async function verifyDesignLock(browser, origin) {
     await page.locator('#installAction').click();
     await page.locator('#installResult').waitFor();
     assert.equal(await page.locator('#installGuide details[open]').count(),1);
+    const installPage = page.getByRole('link',{name:'Go to app installation'});
+    assert.equal(await installPage.getAttribute('href'),
+      'https://pharmosia-auth-preview.mahmoudqmr7s.workers.dev/install/');
+    assert.equal(await page.locator('link[rel="manifest"]').count(),0);
+    await page.route('**/design-lock/',async route=>{
+      const source = await route.fetch();
+      const body = (await source.text()).replace(
+        'href="https://pharmosia-auth-preview.mahmoudqmr7s.workers.dev/install/"',
+        'href="/install/"');
+      await route.fulfill({response:source,body});
+    });
+    await page.reload();
+    assert.equal(await page.locator('link[rel="manifest"]').count(),1);
+    await page.evaluate(()=>{
+      const event=new Event('beforeinstallprompt',{cancelable:true});
+      event.prompt=()=>Promise.resolve();
+      event.userChoice=new Promise(resolve=>{window.finishInstall=resolve;});
+      window.dispatchEvent(event);
+    });
+    assert.match(await page.locator('#installAction').innerText(),/install now/i);
+    await page.locator('#installAction').click();
+    await page.locator('#review-install-wait').waitFor();
+    await page.locator('#installAction').click();
+    assert.equal(await page.locator('#installResult').isVisible(),false);
+    await page.evaluate(()=>window.finishInstall({outcome:'dismissed'}));
+    await page.locator('#review-install-wait').waitFor({state:'hidden'});
+    assert.match(await page.locator('#installResult').innerText(),/closed/i);
     await page.evaluate(()=>{
       const event=new Event('beforeinstallprompt',{cancelable:true});
       event.prompt=()=>Promise.resolve();
@@ -58,9 +85,12 @@ module.exports = async function verifyDesignLock(browser, origin) {
     });
     await page.locator('#installAction').click();
     await page.locator('#review-install-wait').waitFor();
-    await page.evaluate(()=>window.finishInstall({outcome:'dismissed'}));
+    await page.evaluate(()=>{
+      window.dispatchEvent(new Event('appinstalled'));
+      window.finishInstall({outcome:'accepted'});
+    });
     await page.locator('#review-install-wait').waitFor({state:'hidden'});
-    assert.match(await page.locator('#installResult').innerText(),/closed/i);
+    assert.match(await page.locator('#installResult').innerText(),/confirmed installation/i);
     assert.equal(await page.locator('[data-prism-admin]').count(),0);
     await page.getByText('Test guide',{exact:true}).waitFor();
     await page.reload();
