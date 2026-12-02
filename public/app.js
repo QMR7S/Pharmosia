@@ -1,7 +1,7 @@
 /* Pharmosia official website v1.0 — UI layer. Dependency-free and CSP-safe (no inline scripts or styles). */
 (() => {
   'use strict';
-  const PLATFORM = 'https://pharmosia-auth-preview.mahmoudqmr7s.workers.dev';
+  const PLATFORM = '';   // the platform lives on this same site under /app/ (served by the platform Worker through _worker.js)
   const root = document.documentElement;
   const page = document.body.dataset.page || 'home';
   const $ = (s, el = document) => el.querySelector(s);

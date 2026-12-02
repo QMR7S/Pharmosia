@@ -4,7 +4,7 @@
  * - New release: installed copies download the new files in the background, then the page offers "Update"
  *   (and a system notification is shown if the user allowed notifications).
  */
-const VERSION = '1.0.0', HASH = 'd890be0002';
+const VERSION = '1.0.0', HASH = 'a75e28d032';
 const CACHE = `pharmosia-app-${VERSION}-${HASH}`;
 const at = u => new URL(u === '/' ? './' : u.replace(/^\//, ''), self.registration.scope).href;
 const T = (lang, ar, en) => (lang === 'en' ? en : ar);
@@ -51,10 +51,11 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('message', e => { if (e.data?.type === 'skip-waiting') self.skipWaiting(); });
 
+const PLATFORM_PATH = /^\/(app|api|control|account|studio|learn|support|open|install)(\/|$)/;
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
-  if (url.pathname.endsWith('/install-manifest.json') || url.pathname.endsWith('/sw.js') || url.pathname.includes('/api/')) return;
+  if (url.pathname.endsWith('/install-manifest.json') || url.pathname.endsWith('/sw.js') || url.pathname.includes('/api/') || PLATFORM_PATH.test(url.pathname)) return;   // the platform has its own service worker and data
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).catch(async () => (await caches.match(req, { ignoreSearch: true })) || (await caches.match(at('/'))) || Response.error()));
     return;
