@@ -1,0 +1,154 @@
+/* Public Prism materials. The app palette and brand assets have their own entry points. */
+:root {
+  --bg: #e5ebf2;
+  --surface: #f2f5fb;
+  --ink: #192337;
+  --muted: #4b5c72;
+  --accent: #09678b;
+  --prism-violet: #6744ae;
+  --prism-amber: #805416;
+  --glass: rgb(236 242 250 / 91%);
+  --context: rgb(244 247 253 / 95%);
+  --tint: #e3edf8;
+  --halo: #a7bbe766;
+  --glow: #b6a4e84d;
+  --line: #778baa67;
+  --control-line: #60718b;
+  --prism-edge: #8797b76b;
+  --action: #4936a3;
+  --prism-action: linear-gradient(132deg, #5641b6, #37449f 56%, #126982);
+}
+:root[data-color="dark"] {
+  --bg: #0b1420;
+  --surface: #172436;
+  --ink: #f0f4fc;
+  --muted: #a9b8cb;
+  --accent: #77d9f7;
+  --prism-violet: #c0aaff;
+  --prism-amber: #efd094;
+  --glass: rgb(22 34 52 / 88%);
+  --context: rgb(23 36 54 / 96%);
+  --tint: #23344c;
+  --halo: #204b7770;
+  --glow: #6a479959;
+  --line: #8093b265;
+  --control-line: #8297b4;
+  --prism-edge: #8c9bc27d;
+  --action: #a99df7;
+  --on-action: #16183d;
+  --prism-action: linear-gradient(132deg, #c0aaff, #9aa8ff 55%, #77d9f7);
+}
+.prism-icon { color: var(--prism-violet); }
+.prism-icon-glass { inline-size: 3.25rem; block-size: 3.25rem; stroke: none; }
+.btn.primary { background: var(--prism-action); }
+.prism-inline-menu {
+  display: grid;
+  color: var(--ink);
+  gap: .25rem;
+  margin-block-start: .45rem;
+  max-block-size: min(65dvh, 30rem);
+  border-radius: var(--radius);
+  padding: .65rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  animation: prism-unfold 160ms var(--ease);
+}
+.prism-inline-menu .menu-links { overflow: visible; }
+@keyframes prism-unfold {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: none; }
+}
+@media (min-width: 640px) {
+  .prism-inline-menu .menu-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1152px) {
+  .prism-inline-menu .menu-links { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .prism-inline-menu[data-rail] .menu-links { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prism-inline-menu { animation: none; }
+}
+
+.prism-install-guide {
+  margin-block-start: .7rem;
+  padding: clamp(.65rem, 3vw, 1rem);
+  border-radius: var(--radius);
+  animation: prism-unfold 160ms var(--ease);
+}
+.prism-install-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .55rem;
+  margin-block-end: .6rem;
+}
+.prism-install-head h2 { font-size: clamp(1.25rem, 4vw, 1.65rem); }
+.liquid-progress {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  gap: .65rem;
+  min-block-size: 44px;
+  padding: .5rem .85rem;
+  margin-block: .6rem;
+  border: 1px solid #57617a;
+  border-radius: 999px;
+  color: #eef4ff;
+  background: #222630;
+  box-shadow: inset 0 1px 0 #ffffff25, 0 6px 16px #0e162a50;
+}
+.liquid-progress svg { width: 1.5rem; height: 1.5rem; color: #77d9f7; }
+.liquid-progress circle:first-child { stroke: #667389; }
+.liquid-progress-arc {
+  stroke-dasharray: 26 74;
+  transform-origin: center;
+  animation: prism-progress-rotation 1.4s linear infinite;
+}
+@keyframes prism-progress-rotation { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .prism-install-guide, .liquid-progress-arc { animation: none; }
+}
+
+.prism-content-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .75rem;
+  margin-block-end: 1rem;
+}
+.prism-content-filters label { display: grid; gap: .25rem; }
+.prism-content-filters :is(input, select) {
+  min-block-size: 44px;
+  min-inline-size: 0;
+  padding-inline: .65rem;
+  border: 1px solid var(--control-line);
+  border-radius: .65rem;
+  background: var(--surface);
+}
+.prism-content-card { border-radius: var(--radius); padding: .5rem .85rem; margin-block: .55rem; overflow-wrap: anywhere; }
+.prism-content-summary { min-block-size: 44px; cursor: pointer; padding-block: .3rem; }
+.prism-content-summary > span { display: inline-flex; align-items: center; gap: .6rem; max-inline-size: 100%; vertical-align: middle; }
+.prism-content-summary .prism-icon { flex: none; }
+.prism-content-summary strong, .prism-content-summary small { display: block; }
+.prism-content-summary .prism-card-label { min-inline-size: 0; }
+.prism-content-card .btn { max-inline-size: 100%; white-space: normal; }
+.prism-content-summary small, .prism-content-meta { color: var(--muted); }
+.prism-content-card > :not(summary) { margin-block: .45rem; }
+.prism-copy { white-space: pre-line; }
+.prism-notice, .prism-block-card {
+  padding: .65rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: .7rem;
+  background: var(--tint);
+}
+.prism-content-image { display: block; max-width: 100%; height: auto; border-radius: .7rem; }
+.prism-content-filters fieldset { border: 0; min-inline-size: 0; padding: 0; margin: 0; }
+.prism-content-filters legend { margin-block-end: .25rem; }
+.prism-content-filters [aria-pressed="true"] { border-color: var(--accent); background: var(--tint); }
+.prism-notice[data-tone="violet"] { border-inline-start: 4px solid var(--prism-violet); }
+.prism-notice[data-tone="cyan"] { border-inline-start: 4px solid var(--accent); }
+.prism-notice[data-tone="amber"] { border-inline-start: 4px solid var(--prism-amber); }
+.prism-notice[data-tone="emerald"] { border-inline-start: 4px solid #148477; }
+.prism-notice[data-tone="rose"] { border-inline-start: 4px solid #b75f93; }
+.prism-legal-history { margin-block: .5rem; }
+.prism-legal-history summary { min-block-size: 44px; cursor: pointer; }

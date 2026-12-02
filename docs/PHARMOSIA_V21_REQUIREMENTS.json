@@ -1,0 +1,1175 @@
+{
+  "scope": "Separately scored additive V2.1 requirements",
+  "total": 72,
+  "verified": 49,
+  "verified_percentage": 68.06,
+  "counts": {
+    "VERIFIED PASS": 49,
+    "MANUAL TEST REQUIRED": 12,
+    "PARTIALLY IMPLEMENTED": 6,
+    "OWNER APPROVAL REQUIRED": 4,
+    "FAIL": 1
+  },
+  "requirements": [
+    {
+      "id": "PRISM-V21-01-01",
+      "section": 1,
+      "description": "Refine the existing public website through implementation and deployment.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "scripts/build-public-prism.py",
+        "public/site.css",
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Git commits and live staging evidence show changes across all 11 sections.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-02-01",
+      "section": 2,
+      "description": "Recover and continue the existing branch, draft PR and preview Worker.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "GitHub branch and Cloudflare deployments were read before two preview versions were uploaded.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-03-01",
+      "section": 3,
+      "description": "Retain the original specification, handoff and 1,274 requirement IDs.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "docs/PHARMOSIA_PRISM_MASTER_SPECIFICATION.md",
+        "docs/PHARMOSIA_REQUIREMENTS_MATRIX.json"
+      ],
+      "test_evidence": "Original IDs and source text were compared. V2.1 requirements are kept here.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-04-01",
+      "section": 4,
+      "description": "Reproduce the localization displacement and delayed product preview.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "docs/PHARMOSIA_V21_REPORT.md",
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "Before and after Chromium coordinates and screenshots are in the evidence archive.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-05-01",
+      "section": 5,
+      "description": "Owner visual acceptance of Premium Academic design.",
+      "implementation_status": "MANUAL TEST REQUIRED",
+      "verification_status": "MANUAL TEST REQUIRED",
+      "related_files": [
+        "public/site.css",
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Dark/light Arabic and English captures available.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "Review with the owner on an actual phone.",
+      "result": "MANUAL TEST REQUIRED"
+    },
+    {
+      "id": "PRISM-V21-06-01",
+      "section": 6,
+      "description": "Reuse central typography, palette, spacing, icon and interaction tokens.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "public/site.css",
+        "scripts/build-public-prism.py"
+      ],
+      "test_evidence": "CSS inspection and Chromium screenshots show the original seven palette anchors and shared controls.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-06-02",
+      "section": 6,
+      "description": "Provide a private component review page.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "docs/PHARMOSIA_PRISM_COMPONENT_REVIEW.html",
+        "scripts/build-public-prism.py"
+      ],
+      "test_evidence": "Generator builds the sample under docs, outside public asset delivery.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-07-01",
+      "section": 7,
+      "description": "Use layered, contrasting glass for navigation, dropdown and product surfaces with a solid fallback.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "public/site.css"
+      ],
+      "test_evidence": "CSS feature checks, reduced transparency rule and actual light/dark renderings.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-07-02",
+      "section": 7,
+      "description": "Independently benchmark compositing on low-powered devices and contrast across all glass layers.",
+      "implementation_status": "MANUAL TEST REQUIRED",
+      "verification_status": "MANUAL TEST REQUIRED",
+      "related_files": [
+        "public/site.css",
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Chromium lab data available.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "Measure GPU/scroll cost and focus contrast on physical devices.",
+      "result": "MANUAL TEST REQUIRED"
+    },
+    {
+      "id": "PRISM-V21-08-01",
+      "section": 8,
+      "description": "Organize key content with semantic icon-led components.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "scripts/build-public-prism.py",
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Live comparisons for all 11 sections include status, install steps, trust, FAQ and footer.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-09-01",
+      "section": 9,
+      "description": "Use one authored outline SVG vocabulary plus official social marks.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "scripts/build-public-prism.py",
+        "public/site.css"
+      ],
+      "test_evidence": "Shared glyph map, consistent stroke and decorative SVG accessibility attributes.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-09-02",
+      "section": 9,
+      "description": "Check optical alignment and icon announcements on all platforms.",
+      "implementation_status": "MANUAL TEST REQUIRED",
+      "verification_status": "MANUAL TEST REQUIRED",
+      "related_files": [
+        "public/site.css",
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "Browser keyboard and axe cover representative states.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "Run native assistive technology matrix.",
+      "result": "MANUAL TEST REQUIRED"
+    },
+    {
+      "id": "PRISM-V21-10-01",
+      "section": 10,
+      "description": "Use a coherent hierarchy of buttons, icon controls, segments and dropdown triggers.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "scripts/build-public-prism.py",
+        "public/site.css",
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "Rendered actions, pointer press assertion and keyboard tests.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-10-02",
+      "section": 10,
+      "description": "Define loading and success for each future asynchronous action.",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "verification_status": "PARTIALLY IMPLEMENTED",
+      "related_files": [
+        "public/site.css",
+        "public/site/install.js"
+      ],
+      "test_evidence": "Install flow tracks prompt state. Public read-only actions do not submit data.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "When an asynchronous feature is approved, test its pending and result states.",
+      "result": "PARTIALLY IMPLEMENTED"
+    },
+    {
+      "id": "PRISM-V21-11-01",
+      "section": 11,
+      "description": "Keep mobile navigation compact, floating and focusable with a visible current section.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "public/site.css",
+        "public/app.js",
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "Verified mobile toolbar coordinates, active fragment, short landscape and navigation focus.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-11-02",
+      "section": 11,
+      "description": "Verify Android Back and physical safe areas.",
+      "implementation_status": "MANUAL TEST REQUIRED",
+      "verification_status": "MANUAL TEST REQUIRED",
+      "related_files": [
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "Chromium browser Back and CSS safe-area behavior are covered.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "Run device-specific Back and safe-area checks.",
+      "result": "MANUAL TEST REQUIRED"
+    },
+    {
+      "id": "PRISM-V21-12-01",
+      "section": 12,
+      "description": "Present grouped glass menu with icons, visible open-app action and bounded scrolling.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "scripts/build-public-prism.py",
+        "public/site.css",
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "Visual comparison and panel button bounds confirmed the bottom action is visible.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-12-02",
+      "section": 12,
+      "description": "Escape, Back, selection, backdrop taps and focus behavior.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "public/app.js",
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "Modal regression and click/keyboard checks.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-12-03",
+      "section": 12,
+      "description": "Smooth closing animation.",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "verification_status": "PARTIALLY IMPLEMENTED",
+      "related_files": [
+        "public/site.css",
+        "public/app.js"
+      ],
+      "test_evidence": "Opening animates. Native modal dismissal is immediate.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "If required by acceptance, add dismissal animation that preserves focus and Escape.",
+      "result": "PARTIALLY IMPLEMENTED"
+    },
+    {
+      "id": "PRISM-V21-13-01",
+      "section": 13,
+      "description": "Unify device and help selection with a native fallback.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "scripts/build-public-prism.py",
+        "public/site.css",
+        "public/app.js",
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "Open, dismiss, keyboard navigation, selection and visible bounds pass in Chromium.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-13-02",
+      "section": 13,
+      "description": "Cross-browser dropdown collision and nested contextual menus as needed.",
+      "implementation_status": "MANUAL TEST REQUIRED",
+      "verification_status": "MANUAL TEST REQUIRED",
+      "related_files": [
+        "public/site.css",
+        "public/app.js"
+      ],
+      "test_evidence": "Current two pickers flip vertically and constrain height.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "Verify in real Safari; implement nested controls only for an approved use case.",
+      "result": "MANUAL TEST REQUIRED"
+    },
+    {
+      "id": "PRISM-V21-14-01",
+      "section": 14,
+      "description": "Preserve header control coordinates and active view when switching language.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "public/site.css",
+        "public/app.js",
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "Coordinates compared in both languages while the menu was open; active preview and open FAQ state preserved.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-14-02",
+      "section": 14,
+      "description": "Keep scroll and wrapping stable across every translated section.",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "verification_status": "PARTIALLY IMPLEMENTED",
+      "related_files": [
+        "public/app.js",
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "Active section offset is preserved in the switch handler. 200% reflow checked at 320 pixels.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "Manually confirm every text-length and screen-reader context.",
+      "result": "PARTIALLY IMPLEMENTED"
+    },
+    {
+      "id": "PRISM-V21-15-01",
+      "section": 15,
+      "description": "Use automatic locale and theme plus direct controls, persistence and device defaults.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "public/app.js",
+        "public/site/preferences.js",
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "Preference, fallback, system-theme and language regression passed.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-16-01",
+      "section": 16,
+      "description": "Show the illustrative product above the CTA group on mobile.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "scripts/build-public-prism.py",
+        "public/site.css",
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "The live product preview appears hundreds of CSS pixels earlier at width 390.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-17-01",
+      "section": 17,
+      "description": "Display the actual registration state with its own notice and contextual help.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "scripts/build-public-prism.py"
+      ],
+      "test_evidence": "Live notice says public registration is closed and only approved access is available.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-18-01",
+      "section": 18,
+      "description": "Provide nine visually distinct, clearly illustrative product canvases.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "scripts/build-public-prism.py",
+        "public/site.css",
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "Each tab maps to its own canvas structure. No actual course, instructor or enrollment data is fabricated.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-19-01",
+      "section": 19,
+      "description": "Improve tab visibility, keyboard navigation, swipe, paging and viewport control.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "public/site.css",
+        "public/app.js",
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "Selected tab exposure, edge hint, CDP swipe, buttons and focus were tested.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-20-01",
+      "section": 20,
+      "description": "Use an academic bento layout and an honest protected catalog entry.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "scripts/build-public-prism.py",
+        "public/site.css",
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Live tiles and account-only catalog entry. No public query.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-20-02",
+      "section": 20,
+      "description": "Wire collection loading, empty, error and published availability states.",
+      "implementation_status": "OWNER APPROVAL REQUIRED",
+      "verification_status": "OWNER APPROVAL REQUIRED",
+      "related_files": [
+        "scripts/build-public-prism.py",
+        "docs/PHARMOSIA_V21_OWNER_DECISIONS.md"
+      ],
+      "test_evidence": "Catalog contract is drafted. Data access remains gated.",
+      "priority": "normal",
+      "dependencies": [
+        "Approved public data contract"
+      ],
+      "required_action": "Approve public contract before wiring collection states.",
+      "result": "OWNER APPROVAL REQUIRED"
+    },
+    {
+      "id": "PRISM-V21-21-01",
+      "section": 21,
+      "description": "Non-repeated student view, labeled actions and activation help.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "scripts/build-public-prism.py",
+        "public/site.css",
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Live student section has a course path panel, account link and activation help.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-22-01",
+      "section": 22,
+      "description": "Distinct instructor workflow with review and approved access.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "scripts/build-public-prism.py",
+        "public/site.css",
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Live violet/gold instructor card, review sequence and original role link.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-23-01",
+      "section": 23,
+      "description": "Connected journey with six steps per role and segmented controls.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "scripts/build-public-prism.py",
+        "public/site.css",
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "Original six steps retained for each audience; instructor switch regression passed.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-24-01",
+      "section": 24,
+      "description": "Icon-led trust cards with privacy, content-rights and support actions.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "scripts/build-public-prism.py",
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Live cards and links; no new security certifications or guarantees.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-25-01",
+      "section": 25,
+      "description": "Custom device selector and guided install steps for six device contexts.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "scripts/build-public-prism.py",
+        "public/site/install.js",
+        "public/app.js",
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "Chromium verifies Android, iPhone, iPad and Windows detection and manual selection for all six options.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-25-02",
+      "section": 25,
+      "description": "Handle offline, unavailable or dismissed prompt and simulated standalone.",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "verification_status": "PARTIALLY IMPLEMENTED",
+      "related_files": [
+        "public/site/install.js",
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "Prompt success/failure, offline and simulated standalone checked. Dismissal is implemented.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "Verify dismissal and native prompt behavior on supported OS browsers.",
+      "result": "PARTIALLY IMPLEMENTED"
+    },
+    {
+      "id": "PRISM-V21-26-01",
+      "section": 26,
+      "description": "Redesign FAQ disclosure, question filtering and contextual help.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "scripts/build-public-prism.py",
+        "public/app.js",
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "Open FAQ survives language toggle; search, category and empty state checked.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-27-01",
+      "section": 27,
+      "description": "Group footer destinations and render compact official social actions.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "scripts/build-public-prism.py",
+        "public/site.css",
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Platform, help, legal and community groups appear in live screenshots.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-28-01",
+      "section": 28,
+      "description": "Preserve official social URLs and distinguish Telegram channel from support.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "config/pharmosia-official-links.json",
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "All four exact hrefs asserted by Chromium.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-28-02",
+      "section": 28,
+      "description": "Verify outside Telegram and Instagram profiles.",
+      "implementation_status": "MANUAL TEST REQUIRED",
+      "verification_status": "MANUAL TEST REQUIRED",
+      "related_files": [
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Prior browser could not reach Telegram and Instagram asked for sign-in.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "Verify in available ordinary clients.",
+      "result": "MANUAL TEST REQUIRED"
+    },
+    {
+      "id": "PRISM-V21-29-01",
+      "section": 29,
+      "description": "Provide motion tokens, reduced motion and focused component transitions.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "public/site.css",
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "Motion duration tokens and reduced-motion styles inspected. Reduced-motion keyboard run passed.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-29-02",
+      "section": 29,
+      "description": "Theme and language animation, closing and loading variants.",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "verification_status": "PARTIALLY IMPLEMENTED",
+      "related_files": [
+        "public/site.css",
+        "public/app.js"
+      ],
+      "test_evidence": "Theme and language are stable. Full taxonomy of motion variants is incomplete.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "Review additional motion only where it serves an actual interaction.",
+      "result": "PARTIALLY IMPLEMENTED"
+    },
+    {
+      "id": "PRISM-V21-30-01",
+      "section": 30,
+      "description": "Touch and pressed feedback without blocking vertical scroll or pinch zoom.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "public/site.css",
+        "public/app.js",
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "CDP swipe, CSS pan-y/pinch-zoom and pressed-state transform assertion.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-30-02",
+      "section": 30,
+      "description": "Tactile response on Android and iOS hardware.",
+      "implementation_status": "MANUAL TEST REQUIRED",
+      "verification_status": "MANUAL TEST REQUIRED",
+      "related_files": [
+        "tests/public-prism-browser.cjs",
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Chromium touch emulation available.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "Confirm real tap timing and native browser gestures.",
+      "result": "MANUAL TEST REQUIRED"
+    },
+    {
+      "id": "PRISM-V21-31-01",
+      "section": 31,
+      "description": "Responsive typography, 200% reflow and tighter rhythm.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "public/site.css",
+        "tests/public-prism-browser.cjs",
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "At 320px and 200% root text both languages remained within page width.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-32-01",
+      "section": 32,
+      "description": "Test all 12 widths plus short landscape and viewport collision.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "public/site.css",
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "48 viewport cases include 480px; interaction tests include landscape and picker bounds.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-32-02",
+      "section": 32,
+      "description": "Test real dynamic browser bars and physical safe areas.",
+      "implementation_status": "MANUAL TEST REQUIRED",
+      "verification_status": "MANUAL TEST REQUIRED",
+      "related_files": [
+        "public/site.css",
+        "tests/public-prism-browser.cjs"
+      ],
+      "test_evidence": "CSS dvh and safe-area rules inspected.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "Run native iOS/Android profiles.",
+      "result": "MANUAL TEST REQUIRED"
+    },
+    {
+      "id": "PRISM-V21-33-01",
+      "section": 33,
+      "description": "Polish shared style across public routes.",
+      "implementation_status": "PARTIALLY IMPLEMENTED",
+      "verification_status": "PARTIALLY IMPLEMENTED",
+      "related_files": [
+        "public/site.css",
+        "scripts/build-public-prism.py",
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Before/after imagery and automated constraints checked.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "Owner acceptance across all browsers and surfaces remains open.",
+      "result": "PARTIALLY IMPLEMENTED"
+    },
+    {
+      "id": "PRISM-V21-34-01",
+      "section": 34,
+      "description": "Retain approved logo and icon inventory.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "scripts/build-public-prism.py",
+        "public/manifest.webmanifest",
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Brand assets and manifest are byte-for-byte unchanged.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-34-02",
+      "section": 34,
+      "description": "Supply original master and real app screenshots.",
+      "implementation_status": "OWNER APPROVAL REQUIRED",
+      "verification_status": "OWNER APPROVAL REQUIRED",
+      "related_files": [
+        "docs/PHARMOSIA_V21_OWNER_DECISIONS.md"
+      ],
+      "test_evidence": "Approved bitmap derivatives retained.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "Provide originals and permissions.",
+      "result": "OWNER APPROVAL REQUIRED"
+    },
+    {
+      "id": "PRISM-V21-35-01",
+      "section": 35,
+      "description": "Recheck live performance and report both passes.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Independent preview Lighthouse runs and comparable curl phase data.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-35-02",
+      "section": 35,
+      "description": "Achieve preview Lighthouse Performance 95+ on the tested runs.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "FAIL",
+      "related_files": [
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Recorded live scores 97, 94, 97, 93.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "Repeat from an independent network and isolate edge/TLS effects before accepting production.",
+      "result": "FAIL"
+    },
+    {
+      "id": "PRISM-V21-35-03",
+      "section": 35,
+      "description": "Field INP.",
+      "implementation_status": "MANUAL TEST REQUIRED",
+      "verification_status": "MANUAL TEST REQUIRED",
+      "related_files": [
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "No field dataset collected.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "Measure field INP after authorized rollout.",
+      "result": "MANUAL TEST REQUIRED"
+    },
+    {
+      "id": "PRISM-V21-36-01",
+      "section": 36,
+      "description": "Preserve preview PWA identity and public-only offline cache.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "public/manifest.webmanifest",
+        "public/sw.js",
+        "tests/public-prism-browser.cjs",
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Manifest /app/ verified live. Offline routes and cache exclusion regression passed.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-36-02",
+      "section": 36,
+      "description": "Phase 1 physical PWA upgrade, uninstall/reinstall and duplicate prevention.",
+      "implementation_status": "MANUAL TEST REQUIRED",
+      "verification_status": "MANUAL TEST REQUIRED",
+      "related_files": [
+        "public/manifest.webmanifest",
+        "public/sw.js",
+        "docs/PHARMOSIA_V21_OWNER_DECISIONS.md"
+      ],
+      "test_evidence": "Browser fixture and live profile evidence available.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "Run an actual installation update on Android, iOS/iPadOS and Edge.",
+      "result": "MANUAL TEST REQUIRED"
+    },
+    {
+      "id": "PRISM-V21-37-01",
+      "section": 37,
+      "description": "Run automated accessibility and keyboard regression.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "tests/public-prism-browser.cjs",
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Nine axe scans, Escape, focus, keyboard navigation and text scaling.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-37-02",
+      "section": 37,
+      "description": "Full WCAG 2.2 AA and real VoiceOver, TalkBack and NVDA.",
+      "implementation_status": "MANUAL TEST REQUIRED",
+      "verification_status": "MANUAL TEST REQUIRED",
+      "related_files": [
+        "docs/PHARMOSIA_V21_OWNER_DECISIONS.md",
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Automated checks and representative keyboard checks complete.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "Complete independent manual accessibility acceptance.",
+      "result": "MANUAL TEST REQUIRED"
+    },
+    {
+      "id": "PRISM-V21-38-01",
+      "section": 38,
+      "description": "Verify deployed public headers, noindex, byte match and auth boundaries.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "docs/PHARMOSIA_V21_REPORT.md",
+        "public/_headers"
+      ],
+      "test_evidence": "HTTP checks, identical retained modules and strict 19-binding comparison.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-39-01",
+      "section": 39,
+      "description": "Preserve localized metadata, robots and preview noindex.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "scripts/build-public-prism.py",
+        "tests/public-prism-browser.cjs",
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Metadata and noindex assertions pass.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-39-02",
+      "section": 39,
+      "description": "Finalize production canonical, hreflang, sitemap and share URLs.",
+      "implementation_status": "OWNER APPROVAL REQUIRED",
+      "verification_status": "OWNER APPROVAL REQUIRED",
+      "related_files": [
+        "docs/PHARMOSIA_V21_OWNER_DECISIONS.md"
+      ],
+      "test_evidence": "Production origin and locale route scheme are pending.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "Approve public production hostname and indexing scope.",
+      "result": "OWNER APPROVAL REQUIRED"
+    },
+    {
+      "id": "PRISM-V21-40-01",
+      "section": 40,
+      "description": "Prepare legal and public-catalog drafts and QA OAuth plan.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "docs/PHARMOSIA_V21_OWNER_DECISIONS.md"
+      ],
+      "test_evidence": "Bilingual non-binding draft, proposed data allowlist and QA plan documented.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-40-02",
+      "section": 40,
+      "description": "Approve legal, catalog and actual OAuth QA.",
+      "implementation_status": "OWNER APPROVAL REQUIRED",
+      "verification_status": "OWNER APPROVAL REQUIRED",
+      "related_files": [
+        "docs/PHARMOSIA_V21_OWNER_DECISIONS.md"
+      ],
+      "test_evidence": "Live OAuth flow requires approved account and ephemeral-write authorization.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "Review all three items before proceeding.",
+      "result": "OWNER APPROVAL REQUIRED"
+    },
+    {
+      "id": "PRISM-V21-41-01",
+      "section": 41,
+      "description": "Retain original verification denominator and independently classify V2.1 criteria.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Original registry and the separately counted V2.1 register remain in GitHub.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-42-01",
+      "section": 42,
+      "description": "Capture real before/after for all eleven sections, phone and desktop.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Both staging releases captured section by section. After captures also cover Arabic/English and both themes.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-42-02",
+      "section": 42,
+      "description": "Owner visual acceptance.",
+      "implementation_status": "MANUAL TEST REQUIRED",
+      "verification_status": "MANUAL TEST REQUIRED",
+      "related_files": [
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Comparison set demonstrates the changes.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "Review on real target devices.",
+      "result": "MANUAL TEST REQUIRED"
+    },
+    {
+      "id": "PRISM-V21-43-01",
+      "section": 43,
+      "description": "Rerun existing tests and extend behavioral checks.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "tests/public-prism-browser.cjs",
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Repeated Node, HTTP, browser and axe checks plus protected cache, modal, language and picker assertions.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-44-01",
+      "section": 44,
+      "description": "Publish to the existing staging Worker with a matched configuration.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Wrangler dry-run, pre/post version reads, public HTTP checks and rollback anchor recorded.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-45-01",
+      "section": 45,
+      "description": "Preserve production, auth, D1/R2, Worker bindings and production PWA identity.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Preview-only release with identical retained modules/bindings and production version readback.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-46-01",
+      "section": 46,
+      "description": "Save code, test evidence, separate matrix, release and rollback documentation in existing branch.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "GitHub commits recorded under draft PR #3.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-47-01",
+      "section": 47,
+      "description": "Document choices, risk and recommended owner actions.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "docs/PHARMOSIA_V21_OWNER_DECISIONS.md"
+      ],
+      "test_evidence": "Decision register covers artwork, legal, catalog, QA, native devices, production SEO and release.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-48-01",
+      "section": 48,
+      "description": "Provide actual staging link, visual evidence, test summary and release gates.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Release report and evidence archive.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    },
+    {
+      "id": "PRISM-V21-49-01",
+      "section": 49,
+      "description": "Iterate after live review and keep the candidate in staging.",
+      "implementation_status": "IMPLEMENTED",
+      "verification_status": "VERIFIED PASS",
+      "related_files": [
+        "docs/PHARMOSIA_V21_REPORT.md"
+      ],
+      "test_evidence": "Version 44 live observations led to the pinned menu action and tab overflow refinement.",
+      "priority": "normal",
+      "dependencies": [],
+      "required_action": "",
+      "result": "VERIFIED PASS"
+    }
+  ]
+}

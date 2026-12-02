@@ -1,0 +1,6 @@
+{
+  "telegram": {"platform":"telegram","url":"https://t.me/Pharmosia","username":"@Pharmosia","ar":"القناة الرسمية","en":"Official channel"},
+  "support": {"platform":"telegram","url":"https://t.me/Farmosia","username":"@Farmosia","ar":"التواصل والدعم","en":"Contact & support"},
+  "instagram": {"platform":"instagram","url":"https://www.instagram.com/Pharmosia.iq/","username":"@Pharmosia.iq","ar":"إنستغرام","en":"Instagram"},
+  "youtube": {"platform":"youtube","url":"https://www.youtube.com/@Pharmosia","username":"@Pharmosia","ar":"يوتيوب","en":"YouTube"}
+}

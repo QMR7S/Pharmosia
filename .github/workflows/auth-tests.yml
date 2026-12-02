@@ -3,6 +3,15 @@ on:
   push:
     branches: ['work/auth-v03']
   pull_request:
+    paths:
+      - 'src/**'
+      - 'cms/**'
+      - 'tests/*.test.mjs'
+      - 'docs/**'
+      - 'config/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'wrangler.toml'
 permissions:
   contents: read
 jobs:
@@ -12,5 +21,5 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: node --version
       - run: node scripts/sync-control-preview-assets.mjs --check
-      - run: find src public -type f \( -name '*.mjs' -o -name '*.js' \) -print0 | xargs -0 -n1 node --check
-      - run: node --test tests/*.test.mjs
+      - run: find src public cms -type f \( -name '*.mjs' -o -name '*.js' \) -print0 | xargs -0 -n1 node --check
+      - run: node --test tests/*.test.mjs cms/owner-auth.test.mjs

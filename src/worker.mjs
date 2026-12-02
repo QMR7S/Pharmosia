@@ -3,6 +3,7 @@ import {candidateHandler,isCandidatePath} from './candidate-routes.mjs';
 import {scheduledIntegrity} from './stream-multipart-scheduler.mjs';
 import {staffEnroll} from './staff.mjs';
 import {previewControlAsset} from './preview-control-assets.mjs';
+import {isPrismPublicPath,prismPublicResponse} from './prism-public.mjs';
 import {support} from './support.mjs';
 import {adminMfa} from './admin-mfa.mjs';
 import {control} from './control.mjs';
@@ -102,6 +103,7 @@ async function callback(req,env,url){
 }
 export default {async scheduled(controller,env){await scheduledIntegrity(controller,env);},async fetch(req,env){
  const url=new URL(req.url);
+ if(isPrismPublicPath(url.pathname))return prismPublicResponse(req,env);
  if(url.pathname!=='/api'&&!url.pathname.startsWith('/api/')){if(env.PREVIEW_MODE==='true'){const asset=previewControlAsset(req,{fallback:!env.ASSETS||typeof env.ASSETS.fetch!=='function'});if(asset)return asset;}if(!env.ASSETS||typeof env.ASSETS.fetch!=='function')return json({error:'assets_unavailable'},503);return env.ASSETS.fetch(req);}
  if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.6.14',authentication:authReady(env)?'configured':'disabled'});
  if(!authReady(env))return json({error:'authentication_unavailable'},503);

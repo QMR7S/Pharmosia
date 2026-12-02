@@ -1,0 +1,21 @@
+/* Integration rules for approved markup and the reused Stage 27 content panel. */
+[hidden] { display: none !important; }
+.prism-content-filters .actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.prism-content-filters .btn.secondary, .prism-content-card .btn.secondary {
+  color: var(--text);
+  background: var(--panel);
+  border-color: var(--stroke2);
+}
+.prism-content-card .text-link, .policy-link { text-decoration: underline; text-underline-offset: .2em; }
+.prism-content-filters input { color: var(--text); background: var(--panel); font: inherit; }
+.hero-grid > *, .dashboard > *, .note-grid > *, .folder-row > * { min-inline-size: 0; }
+@media (max-width: 360px) {
+  .nav { gap: .5rem; }
+  .brand { min-inline-size: 0; flex-shrink: 1; }
+  .brand > span { min-inline-size: 0; }
+  .brand-tag { letter-spacing: .1em; }
+  .nav-actions { flex-shrink: 0; }
+  .social-link { flex-wrap: wrap; gap: .3rem; }
+  .social-link > span:last-child { flex-basis: 100%; overflow-wrap: anywhere; direction: ltr; unicode-bidi: isolate; }
+  .dash-brand > span, .note > small { overflow-wrap: anywhere; white-space: normal; }
+}

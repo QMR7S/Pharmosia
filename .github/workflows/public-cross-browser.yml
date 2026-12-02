@@ -1,0 +1,40 @@
+name: Public site cross-browser matrix
+on:
+  pull_request:
+    paths:
+      - 'src/preview-control-assets.mjs'
+      - 'docs/**'
+permissions:
+  contents: read
+concurrency:
+  group: public-cross-browser-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  matrix:
+    name: ${{ matrix.browser }} · 528 route cases
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install pinned browser runner and selected engine
+        run: |
+          npm install --prefix "$RUNNER_TEMP/prism-tools" --ignore-scripts --no-audit --no-fund --save-exact playwright@1.56.1
+          "$RUNNER_TEMP/prism-tools/node_modules/.bin/playwright" install --with-deps ${{ matrix.browser }}
+      - name: Exercise all public routes, widths, locales and themes
+        env:
+          NODE_PATH: ${{ runner.temp }}/prism-tools/node_modules
+          PHARMOSIA_BROWSER: ${{ matrix.browser }}
+          PHARMOSIA_CROSS_BROWSER_EVIDENCE: ${{ runner.temp }}/prism-cross-browser-evidence
+        run: |
+          node tests/public-prism-server.mjs &
+          for attempt in {1..20}; do curl -fsS http://127.0.0.1:8765/ -o /dev/null && break; sleep 1; done
+          node tests/public-prism-cross-browser.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: prism-cross-browser-${{ matrix.browser }}
+          path: ${{ runner.temp }}/prism-cross-browser-evidence

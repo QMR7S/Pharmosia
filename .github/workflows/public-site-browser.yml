@@ -2,80 +2,88 @@ name: Public site browser checks
 on:
   pull_request:
     paths:
-      - 'public/index.html'
-      - 'public/app.js'
-      - 'public/site.css'
+      - 'config/pharmosia-official-links.json'
+      - 'cms/**'
+      - 'docs/**'
       - 'public/site/**'
-      - 'public/manifest.webmanifest'
-      - '.github/workflows/public-site-browser.yml'
+      - 'src/preview-control-assets.mjs'
+      - 'src/prism-public.mjs'
+      - 'tests/prism-cms-browser*'
+      - 'tests/prism-owner-browser*'
+      - 'tests/public-prism-browser.cjs'
 permissions:
   contents: read
 jobs:
   public-site:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Install Chromium test runner
+      - name: Check generated site
+        run: python3 scripts/build-public-prism.py --check
+      - name: Install browser tools
         run: |
-          mkdir -p "$RUNNER_TEMP/pharmosia-site-browser"
-          cd "$RUNNER_TEMP/pharmosia-site-browser"
-          npm install --ignore-scripts --no-audit --no-fund --save-exact playwright@1.56.1
-          npx playwright install --with-deps chromium
-      - name: Exercise the public website on desktop and mobile widths
+          npm install --prefix "$RUNNER_TEMP/prism-tools" --ignore-scripts --no-audit --no-fund --save-exact playwright@1.56.1 axe-core@4.11.1 lighthouse@13.6.0
+          "$RUNNER_TEMP/prism-tools/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Exercise the public site against the Worker fallback
+        env:
+          NODE_PATH: ${{ runner.temp }}/prism-tools/node_modules
+          PHARMOSIA_AXE: ${{ runner.temp }}/prism-tools/node_modules/axe-core/axe.min.js
+          PHARMOSIA_EVIDENCE_DIR: ${{ runner.temp }}/prism-evidence
         run: |
-          python3 -m http.server 8765 --bind 127.0.0.1 --directory public &
-          cd "$RUNNER_TEMP/pharmosia-site-browser"
-          cat > public-site.cjs <<'JS'
-          const { chromium } = require('playwright');
-          const assert = require('node:assert/strict');
-          const url = 'http://127.0.0.1:8765/';
-          async function check() {
-            const browser = await chromium.launch();
-            try {
-              for (const [width, locale, colorScheme] of [[320,'ar-IQ','light'],[390,'en-US','dark'],[1280,'ar-IQ','dark']]) {
-                const context = await browser.newContext({viewport:{width,height:860},locale,colorScheme});
-                try {
-                  const page = await context.newPage();
-                  const errors = [];
-                  await page.addInitScript(value => localStorage.setItem('pharmosia-language',value),locale.startsWith('ar')?'en':'ar');
-                  page.on('pageerror', error => errors.push(error.message));
-                  await page.goto(url);
-                  const root = page.locator('html');
-                  const initial = locale.split('-')[0];
-                  const next = initial === 'ar' ? 'en' : 'ar';
-                  assert.equal(await root.getAttribute('lang'),initial);
-                  assert.equal(await root.getAttribute('data-theme'),'system');
-                  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme),colorScheme);
-                  const position = () => page.locator('.hero-copy').evaluate(el => el.getBoundingClientRect().left);
-                  const before = await position();
-                  await page.locator('#preview-study').click();
-                  assert.equal(await page.locator('#panel-study').isVisible(),true);
-                  assert.equal(await page.locator('#panel-courses').isVisible(),false);
-                  await page.locator('[data-language='+next+']').click();
-                  assert.equal(await root.getAttribute('lang'),next);
-                  // Chromium can round a percentage width differently between RTL and LTR.
-                  assert.ok(Math.abs(await position()-before)<0.5,'heading column moved');
-                  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth>innerWidth),false,'alternate language overflow');
-                  assert.equal(await page.locator('#preview-study').getAttribute('aria-pressed'),'true');
-                  await page.locator('#appearance').click();
-                  const choice = colorScheme === 'dark' ? 'light' : 'dark';
-                  await page.reload();
-                  assert.equal(await root.getAttribute('lang'),next);
-                  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme),choice);
-                  await page.locator('#device-defaults').click();
-                  assert.equal(await root.getAttribute('lang'),initial);
-                  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme),colorScheme);
-                  await page.locator('footer a[href="#privacy"]').click();
-                  assert.equal(await page.locator('#privacy').evaluate(el => el.open),true);
-                  await page.locator('.nav a[href="#policies"][aria-current="location"]').waitFor();
-                  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth>innerWidth),false);
-                  assert.deepEqual(errors,[]);
-                  console.log('Passed width '+width+' with '+locale+' / '+colorScheme);
-                } finally { await context.close(); }
-              }
-            } finally { await browser.close(); }
+          node tests/public-prism-server.mjs &
+          for attempt in {1..20}; do curl -fsS http://127.0.0.1:8765/ -o /dev/null && break; sleep 1; done
+          node tests/public-prism-browser.cjs
+
+          CHROME_PATH="$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")"
+          LIGHTHOUSE="$RUNNER_TEMP/prism-tools/node_modules/.bin/lighthouse"
+          REPORT_DIR="$RUNNER_TEMP/prism-lighthouse"
+          mkdir -p "$REPORT_DIR"
+
+          run_lighthouse() {
+            local label="$1"
+            local url="$2"
+            local profile="$3"
+            local preset=()
+            if [ "$profile" = "desktop" ]; then
+              preset=(--preset=desktop)
+            fi
+            "$LIGHTHOUSE" "$url" \
+              --chrome-path="$CHROME_PATH" \
+              --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+              --only-categories=performance \
+              --max-wait-for-load=60000 \
+              --output=json \
+              --output-path="$REPORT_DIR/$label.json" \
+              --quiet "${preset[@]}"
           }
-          check().catch(error=>{console.error(error);process.exitCode=1});
-          JS
-          node public-site.cjs
+
+          run_lighthouse candidate-mobile "http://127.0.0.1:8765/" mobile
+          run_lighthouse candidate-desktop "http://127.0.0.1:8765/" desktop
+          run_lighthouse preview-mobile "https://pharmosia-auth-preview.mahmoudqmr7s.workers.dev/" mobile
+          run_lighthouse preview-desktop "https://pharmosia-auth-preview.mahmoudqmr7s.workers.dev/" desktop
+
+          node --input-type=module - "$REPORT_DIR" <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const dir = process.argv[2];
+          for (const name of fs.readdirSync(dir).filter(file => file.endsWith('.json')).sort()) {
+            const report = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+            const metric = key => report.audits[key]?.numericValue ?? null;
+            console.log(JSON.stringify({
+              report: name,
+              performance: Math.round((report.categories.performance?.score ?? 0) * 100),
+              fcpMs: metric('first-contentful-paint'),
+              lcpMs: metric('largest-contentful-paint'),
+              tbtMs: metric('total-blocking-time'),
+              cls: metric('cumulative-layout-shift'),
+            }));
+          }
+          NODE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: prism-browser-evidence
+          path: |
+            ${{ runner.temp }}/prism-evidence
+            ${{ runner.temp }}/prism-lighthouse
