@@ -1,0 +1,56 @@
+# Integration plan — connecting the Stage 5–10 interface to the server
+
+Status: proposed 2026-12-02. Branch `Cloud-Farmosia`. Production is untouched until the owner approves each
+deployment step. `main` stays as it is.
+
+## Why integrate before migrating
+In live mode the interface reads and writes the server directly (`js/api.js`, `live*.js`). The preview's
+`localStorage` contains only synthetic sample records, so nothing needs to be copied out of browsers.
+The "migration" is therefore: (1) D1 migrations for the new tables, (2) Worker endpoints,
+(3) live adapters in the interface, (4) tests, then (5) Preview → (6) Production deployment.
+
+## Baseline (verified today)
+- Server: 73/73 Node tests pass (`node --test tests/*.test.mjs`), all files pass `node --check`.
+- Fixed: `src/preview-control-assets.mjs` was out of sync with `public/_headers` since Stage 5
+  (YouTube frames, then microphone). The CI check would have failed; it now passes.
+- New: `tests/ui/` (Playwright, real CSP) and `.github/workflows/cloud-farmosia.yml` run on every push.
+- Fixed: the skip link (`#view`) routed keyboard users to an empty page.
+
+## Gap matrix
+| Feature (stage) | Server today | Needed |
+|---|---|---|
+| Google sign-in, session, MFA, roles | ✅ `/api/auth/*`, `/api/admin-mfa/*` | email/password screens are shown in live mode but the server is Google-only → hide them in live mode |
+| Catalogue, course, favourites, progress | ✅ `/api/learn/*` | resume position + 20-slice watch map (extend progress) |
+| Preferences | ✅ `/api/learn/preferences` (unused by `/app`) | wire Stage 9 prefs to it; add the new fields |
+| Profile (field, university, year, college, phone, photo) | ❌ kept in `localStorage profile.*` | `user_profiles` table + `/api/account/profile` |
+| Studio courses/sections/lessons, review | ✅ `/api/studio/*` | lesson questions, chapters, tools, cover image (R2), external links |
+| Lecture questions + answers (5–6) | ❌ | `lesson_questions`, `lesson_answers` + stats endpoint |
+| Lecture Q&A / comments (6) | ❌ | `lesson_threads`, `lesson_replies` with instructor moderation |
+| Notes (5) | ❌ | `lesson_notes` |
+| Instructor insights, nudges (7) | ❌ | read endpoints over answers/watch; nudges as notifications |
+| Activation codes, licences, renewals | ✅ `/api/codes/*`, Control | — |
+| Subscription requests (student → instructor) | ❌ | `subscription_requests` workflow ending in the existing code issue |
+| Course reports | ❌ (ratings exist) | `course_reports` + Control queue |
+| AI assistant (8) | ❌ | Worker endpoint, per-user daily limit, conversation store. **Model provider = owner decision (cost).** |
+| Data export / delete account (9) | ❌ | `/api/account/export`, deletion request with grace period |
+| Telegram link | ✅ `/api/connect/*` (unused by `/app`) | wire the account page to it |
+| Users, suspension (10) | ✅ `/api/control/users`, `/api/control/manage` | wire the Users page |
+| Owner audit (10) | ✅ `/api/control/audit`, `system-audit`, `management-audit` | wire the Activity log |
+| Announcements, platform settings, university requests (10) | ❌ (`/app` already calls `/api/universities/requests`, which does not exist) | `announcements`, `platform_settings`, `university_requests` |
+| Notifications read state | partial (`live-notes.js` derives from state) | `notification_reads` keyed by id, not list index |
+
+## Stages (each: migration + endpoints + adapter + Node tests + UI tests, CI green, then commit)
+- **I1 — Account foundation:** profile table and endpoint, preferences wiring, hide non-Google sign-in in live mode, Telegram link, notification read state by id.
+- **I2 — Lecture layer:** questions/answers, Q&A threads, notes, watch map and resume; Studio authoring of questions, chapters and tools.
+- **I3 — Instructor insights and subscription requests:** insights reads, nudges, request → code workflow, course reports.
+- **I4 — Owner centre:** users and audit wired to existing Control APIs; announcements, platform settings, university requests (owner + MFA only).
+- **I5 — Data rights:** export and account deletion request.
+- **I6 — AI assistant on the server:** after the owner chooses a provider; until then the local assistant stays and is labelled as such.
+- **I7 — Live-mode end-to-end tests:** the Worker run locally against SQLite/D1 with synthetic identities; the UI suite rerun in live mode.
+- **I8 — Preview deployment (owner approval):** Time Travel bookmark, apply migrations to Preview D1 only, stage a version inheriting all bindings, compare, deploy, verify health and anonymous 401s, record evidence in `DEPLOYMENT_STATUS.md`.
+- **I9 — Production (separate owner approval):** same procedure with its own checklist; payments stay off.
+
+## Rules carried forward
+No secrets in the repo; no payment activation; no self-approval of the owner's own application;
+no fake roles in real D1; migrations are additive and tested on an isolated database first;
+every owner write goes through an MFA session and is audited server-side.
