@@ -15,7 +15,7 @@ jobs:
           T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          body='{"deployment_configs":{"production":{"services":{"PLATFORM":{"service":"pharmosia-auth-preview","environment":"production"}}},"preview":{"services":{"PLATFORM":{"service":"pharmosia-auth-preview","environment":"production"}}}}}'
+          body='{"deployment_configs":{"production":{"services":{"PLATFORM":{"service":"pharmosia-auth-preview"}}},"preview":{"services":{"PLATFORM":{"service":"pharmosia-auth-preview"}}}}}'
           curl -s -X PATCH -H "Authorization: Bearer $T" -H "Content-Type: application/json" --data "$body" "https://api.cloudflare.com/client/v4/accounts/$A/pages/projects/pharmosia" | python3 -c "
           import json,sys;d=json.load(sys.stdin);print('success',d.get('success'),d.get('errors'))
           r=d.get('result') or {}
