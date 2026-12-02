@@ -1274,3 +1274,4 @@ html[data-motion=reduce] *,html[data-motion=reduce] *::before,html[data-motion=r
 html[data-contrast=high]{--muted:#24384C;--bd:rgba(12,25,40,.45);--glass:rgba(255,255,255,.9);--link:#04584A}
 html[data-contrast=high][data-theme=dark]{--muted:#D5E2EE;--bd:rgba(255,255,255,.55);--glass:rgba(12,25,40,.92);--link:#7FF0D6}
 html[data-contrast=high] .chip,html[data-contrast=high] .btn,html[data-contrast=high] .card{border-width:1.5px}
+.or-sep{display:flex;align-items:center;gap:10px;margin:14px 0 6px}.or-sep::before,.or-sep::after{content:'';flex:1;height:1px;background:var(--bd)}

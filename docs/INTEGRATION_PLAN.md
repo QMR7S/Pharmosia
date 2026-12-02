@@ -80,7 +80,15 @@ The "migration" is therefore: (1) D1 migrations for the new tables, (2) Worker e
   course code from `/api/codes/issue` that is bound to that student and course → **activated** by the student
   with one tap, through the same `code_redemptions` triggers as a typed code (session-bound; no plaintext code
   is stored or sent); course reports (one open report per student and course). Test: `tests/engage.test.mjs`.
-  Owner handling of reports comes with I4 (Control, MFA). Next: **I3b** interface.
+  Owner handling of reports comes with I4 (Control, MFA).
+- **I3b — done (2026-12-02).** `/app` live mode (`js/live-engage.js`): on a server course the student sends a
+  tracked request (the pasted-code path stays as an alternative), sees the instructor's payment note, and
+  activates with one tap; course reports go to `/api/engage/report`; the server inbox (requests, reminders)
+  joins the notifications. Instructor: Subscription requests (accept with instructions, decline with a reason,
+  "payment confirmed — issue code" for 1 / 3 / 4 / 12 months → `/api/codes/issue` + link), Learning insights
+  (students, lectures, hardest questions, select those behind → reminder) and a Student questions overview that
+  links into the Studio lesson panels — the preview's local discussion/insights are no longer shown in live mode.
+  Inbox refresh every 60 s while visible, re-rendering only on change. Test: `tests/ui/test_live_engage.py`.
 
 ## Stages (each: migration + endpoints + adapter + Node tests + UI tests, CI green, then commit)
 - **I1 — Account foundation:** profile table and endpoint, preferences wiring, hide non-Google sign-in in live mode, Telegram link, notification read state by id.

@@ -24,6 +24,7 @@ async def run(b, c):
         errs = []
         pg = await new_page(b, errs)
         await pg.goto(base + '/__test/login?u=s1&to=lesson-c1-0-1'); await pg.wait_for_timeout(2200)
+        await pg.wait_for_function("window.PH_LLEC && typeof PH_LLEC.state.l2 === 'object'"); await pg.wait_for_load_state('networkidle'); await pg.wait_for_timeout(300)
         st = await pg.evaluate("JSON.stringify(PH_LLEC.state['l2'])")
         c.ok(st and '"answer"' not in st and 'IV bypasses' not in st, 'no answers or explanations sent before answering')
         c.eq(await pg.locator('.lec-ch .lc').count(), 2, 'chapters from the server')

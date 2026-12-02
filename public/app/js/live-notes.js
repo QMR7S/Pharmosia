@@ -91,7 +91,7 @@
   window.PH_LNOTES = {
     /* replace DB.notifications with live ones and map the stored read ids onto indexes */
     apply: function (DB, S, user) {
-      var role = user.role, list = role === 'owner' ? owner() : role === 'doctor' ? doctor() : student(DB, user);
+      var role = user.role, list = (role === 'owner' ? owner() : role === 'doctor' ? doctor() : student(DB, user)).concat(window.PH_LENG_NOTES ? window.PH_LENG_NOTES() : []);
       var base = list.filter(function (x) { return x.id === 'base' || x.id === 'welcome'; }), rest = list.filter(function (x) { return base.indexOf(x) < 0; });
       rest.sort(function (a, b) { return b.at - a.at; });
       DB.notifications = role === 'owner' || role === 'doctor' ? base.concat(rest.slice().reverse()) : rest.concat(base);   // owner/instructor pages list newest-first by reversing

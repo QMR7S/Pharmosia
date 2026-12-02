@@ -271,3 +271,21 @@
 .la-qf .seg{font-size:12.5px}.la-qf .seg button{padding-inline:8px;line-height:1.25}
 .la-qh .ibtn{width:30px;height:30px}
 @media (max-width:560px){.la-panel{padding:8px;margin-inline:-6px}.la-q{padding:8px}.la-qh{gap:6px}}
+
+/* ---------- I3b: live requests, insights, reminders ---------- */
+.le-card .row{gap:10px;align-items:center}
+.le-card .av.s32{flex:none}
+.le-msg{margin:0;padding:8px 10px;border-radius:12px;background:var(--field);overflow-wrap:anywhere}
+.le-note{margin:0;overflow-wrap:anywhere}
+.le-acts{gap:8px}
+.le-kpi .card{display:flex;flex-direction:column;gap:4px;padding:14px}
+.le-kpi b.num{font-size:26px}
+.le-tbl{display:flex;flex-direction:column}
+.le-row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px dashed var(--bd)}
+.le-row:last-child{border-bottom:0}
+.le-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent2);flex:none}
+.le-row .grow{min-width:0}.le-row b{overflow-wrap:anywhere}
+.le-bar{width:90px;height:8px;border-radius:99px;background:var(--field);border:1px solid var(--bd);overflow:hidden;flex:none}
+.le-bar i{display:block;height:100%;width:var(--w,0%);background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:inherit;transition:width .6s ease}
+.le-n{min-width:38px;text-align:center;flex:none}
+@media (max-width:560px){.le-bar{width:54px}.le-kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.le-kpi b.num{font-size:20px}}
