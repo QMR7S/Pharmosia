@@ -1,0 +1,161 @@
+/* Pharmosia — Studio authoring in live mode (I2c).
+   Inside the live course editor: lesson tools for the course, and an inline panel under each lesson with
+   Questions (MCQ / multiple answers / short answer), Chapters and the lesson's Discussion (reply / hide).
+   Everything is saved through /api/lecture/*; the server re-validates and audits every change. */
+'use strict';
+(function () {
+  window.PH_LAUTH = function (H) {
+    var S = H.S, L = H.L, esc = H.esc, ic = H.ic, n = H.n;
+    function A() { return window.PH_API; }
+    function get(p) { return A().call(p); }
+    function post(p, b) { return A().call(p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); }
+    var st = { course: {}, lesson: {}, open: null, tab: 'qs', qs: null, ch: null, reply: {}, busy: false, err: '', editing: null };
+    var TYPES = [['mcq', 'quiz', ['اختيار من متعدد', 'Multiple choice']], ['multi', 'checkc', ['إجابات متعددة', 'Multiple answers']], ['sa', 'edit', ['إجابة قصيرة', 'Short answer']]];
+    var TOOLS = [['quiz', 'quiz', ['أسئلة المحاضرة', 'Lecture questions']], ['notes', 'edit', ['ملاحظات الطالب', 'Student notes']], ['qa', 'msg', ['النقاش والأسئلة', 'Discussion']], ['files', 'file', ['الملفات', 'Files']], ['download', 'download', ['التنزيل للمشاهدة دون إنترنت', 'Offline download']]];
+    function clock(s) { s = Math.max(0, s | 0); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+    function secs(v) { var m = /^\s*(\d{1,3})(?::([0-5]?\d))?\s*$/.exec(String(v || '')); return m ? (+m[1]) * (m[2] === undefined ? 1 : 60) + (m[2] === undefined ? 0 : +m[2]) : null; }
+    function done(msg) { st.busy = false; st.err = ''; H.haptic('ok'); if (msg) H.say('k-green', 'checkc', msg, 2600); H.render(); }
+    function fail(r) { st.busy = false; st.err = r && r.data && r.data.error === 'invalid_question' ? L('سؤال غير مكتمل: تأكد من النص والخيارات والإجابة الصحيحة.', 'A question is incomplete: check its text, options and correct answer.') : L('تعذّر الحفظ. حاول مرة أخرى.', 'Couldn’t save. Please try again.'); H.haptic('err'); H.render(); }
+
+    function loadCourse(cid) { if (st.course[cid] === 'loading') return; st.course[cid] = 'loading'; get('/api/lecture/course?id=' + encodeURIComponent(cid)).then(function (r) { st.course[cid] = r.ok ? r.data : { error: true }; H.render(); }); }
+    function loadLesson(lid) { st.lesson[lid] = 'loading'; return get('/api/lecture/lesson?id=' + encodeURIComponent(lid)).then(function (r) { st.lesson[lid] = r.ok ? r.data : { error: true }; if (st.open === lid) { st.qs = null; st.ch = null; } H.render(); }); }
+    function draftQs(d) { return (d.questions || []).map(function (x) { return { id: x.id, kind: x.kind, prompt: x.prompt, options: (x.options || []).slice(), answer: x.kind === 'sa' ? (x.answer || '') : (x.answer || []).slice(), explanation: x.explanation || '', stats: x.stats }; }); }
+
+    /* ---- course tools ---- */
+    function toolsBlock(cid) {
+      var c = st.course[cid]; if (!c) { loadCourse(cid); return ''; }
+      if (c === 'loading' || c.error) return '';
+      var t = c.tools, ed = c.editable;
+      return '<section class="card glass stack la-tools" data-key="la-tools"><h2>' + ic('sliders') + L('أدوات الدرس للطلاب', 'Lesson tools for students') + '</h2>' +
+        TOOLS.map(function (x) { return '<label class="sw-row"><span class="grow"><b>' + ic(x[1], 's') + ' ' + H.tx(x[2]) + '</b></span><span class="sw"><input type="checkbox" data-la-tool="' + x[0] + '"' + (t[x[0]] ? ' checked' : '') + (ed ? '' : ' disabled') + '><span class="tr"></span></span></label>'; }).join('') +
+        '<div class="set-row"><span class="grow"><b>' + L('أنواع الأسئلة المسموحة', 'Allowed question types') + '</b></span><div class="row wrap">' + TYPES.map(function (x) { var on = (t.qtypes || []).indexOf(x[0]) >= 0; return '<button type="button" class="chip sm" data-act="la-qtype" data-v="' + x[0] + '" aria-pressed="' + on + '"' + (ed ? '' : ' disabled') + '>' + H.tx(x[2]) + '</button>'; }).join('') + '</div></div>' +
+        '<p class="xs muted">' + L('الإيقاف يطبَّق على الخادم فوراً: لا يستطيع الطالب الإجابة أو الكتابة في أداة متوقفة.', 'Applies on the server at once: students can’t answer or post in a tool that is off.') + '</p></section>';
+    }
+    function counts(cid, lid) { var c = st.course[cid]; return c && c.lessons ? c.lessons.find(function (x) { return x.id === lid; }) : null; }
+    /* a small badge row on each lesson */
+    function badges(cid, lid) {
+      var x = counts(cid, lid); if (!x) return '';
+      return '<span class="la-b">' + (x.questions ? '<i class="k-indigo">' + ic('quiz', 's') + n(x.questions) + '</i>' : '') + (x.chapters ? '<i class="k-sky">' + ic('list', 's') + n(x.chapters) + '</i>' : '') + (x.waiting ? '<i class="k-gold">' + ic('msg', 's') + n(x.waiting) + '</i>' : '') + '</span>';
+    }
+
+    /* ---- inline lesson panel ---- */
+    function panel(cid, l) {
+      if (st.open !== l.id) return '';
+      var d = st.lesson[l.id];
+      if (!d || d === 'loading') { if (!d) loadLesson(l.id); return '<div class="la-panel reveal" data-key="la-p-' + l.id + '"><p class="small muted">' + L('جارٍ التحميل…', 'Loading…') + '</p></div>'; }
+      if (d.error) return '<div class="la-panel" data-key="la-p-' + l.id + '"><p class="err">' + ic('warn') + L('تعذّر تحميل الدرس.', 'Couldn’t load the lesson.') + '</p></div>';
+      var c = st.course[cid] || {}, ed = c.editable !== false, waiting = (d.threads || []).filter(function (t) { return t.kind === 'q' && !t.hidden && !(t.replies || []).some(function (r) { return r.instructor; }); }).length;
+      var tabs = [['qs', 'quiz', L('الأسئلة', 'Questions'), (d.questions || []).length], ['ch', 'list', L('الفصول', 'Chapters'), (d.chapters || []).length], ['qa', 'msg', L('النقاش', 'Discussion'), waiting]];
+      var body = st.tab === 'ch' ? chapters(d, ed) : st.tab === 'qa' ? discussion(d) : questions(d, ed, c.tools || {});
+      return '<div class="la-panel reveal" data-key="la-p-' + l.id + '"><div class="lt-tabs fixed" role="tablist">' + tabs.map(function (t) { var on = st.tab === t[0]; return '<button type="button" role="tab" class="lt-t' + (on ? ' on' : '') + '" data-act="la-tab" data-v="' + t[0] + '" aria-selected="' + on + '">' + ic(t[1], 's') + '<span>' + t[2] + '</span>' + (t[3] ? '<i class="num">' + n(t[3]) + '</i>' : '') + '</button>'; }).join('') + '</div>' +
+        (ed ? '' : '<div class="alert k-indigo"><span class="ic">' + ic('lock') + '</span><div class="small">' + L('الكورس قيد المراجعة؛ الأسئلة والفصول للقراءة فقط الآن.', 'The course is under review; questions and chapters are read-only for now.') + '</div></div>') +
+        body + (st.err ? '<p class="err" role="alert">' + ic('warn') + esc(st.err) + '</p>' : '') + '</div>';
+    }
+    function questions(d, ed, tools) {
+      if (!st.qs) st.qs = draftQs(d);
+      var allowed = tools.qtypes || ['mcq', 'multi', 'sa'];
+      var list = st.qs.map(function (q, i) {
+        var open = st.editing === i, ty = TYPES.find(function (t) { return t[0] === q.kind; }) || TYPES[0];
+        var stat = q.stats && q.stats.answered ? '<span class="xs muted">' + L(n(q.stats.answered) + ' إجابة · ' + n(Math.round(q.stats.correct / q.stats.answered * 100)) + '% صحيحة', q.stats.answered + ' answers · ' + Math.round(q.stats.correct / q.stats.answered * 100) + '% right') + '</span>' : '';
+        var head = '<div class="la-qh"><span class="num la-qn">' + n(i + 1) + '</span><span class="grow"><span class="xs muted">' + H.tx(ty[2]) + '</span><b class="small d-block" dir="auto">' + esc(q.prompt || L('سؤال جديد', 'New question')) + '</b>' + stat + '</span>' +
+          (ed ? '<button type="button" class="ibtn xs" data-act="la-qup" data-v="' + i + '" aria-label="' + L('للأعلى', 'Move up') + '"' + (i ? '' : ' disabled') + '>' + ic('chevu', 's') + '</button><button type="button" class="ibtn xs" data-act="la-qedit" data-v="' + i + '" aria-expanded="' + open + '" aria-label="' + L('تعديل', 'Edit') + '">' + ic('edit', 's') + '</button><button type="button" class="ibtn xs" data-act="la-qdel" data-v="' + i + '" aria-label="' + L('حذف', 'Delete') + '">' + ic('trash', 's') + '</button>' : '') + '</div>';
+        if (!open || !ed) return '<div class="la-q" data-key="la-q' + i + '">' + head + '</div>';
+        var form = '<div class="la-qf stack">' + H.seg('la-qkind', q.kind, TYPES.filter(function (t) { return allowed.indexOf(t[0]) >= 0 || t[0] === q.kind; }).map(function (t) { return [t[0], H.tx(t[2])]; })) +
+          '<div class="fld ta"><textarea dir="auto" data-la-q="prompt" data-i="' + i + '" rows="2" maxlength="1000" placeholder="' + L('نص السؤال', 'Question text') + '">' + esc(q.prompt) + '</textarea></div>';
+        if (q.kind === 'sa') form += '<div class="field"><span class="lab">' + L('الإجابة النموذجية (تظهر للطالب بعد إجابته)', 'Model answer (shown after the student answers)') + '</span><div class="fld ta"><textarea dir="auto" data-la-q="answer" data-i="' + i + '" rows="2" maxlength="2000">' + esc(q.answer) + '</textarea></div></div>';
+        else form += '<span class="lab">' + (q.kind === 'multi' ? L('الخيارات — حدّد كل الإجابات الصحيحة', 'Options — tick every correct answer') : L('الخيارات — حدّد الإجابة الصحيحة', 'Options — tick the correct answer')) + '</span>' + q.options.map(function (o, j) {
+            var ok = q.answer.indexOf(j) >= 0;
+            return '<div class="la-opt"><button type="button" class="la-ok' + (ok ? ' on' : '') + '" data-act="la-ans" data-v="' + i + ':' + j + '" role="' + (q.kind === 'multi' ? 'checkbox' : 'radio') + '" aria-checked="' + ok + '" aria-label="' + L('صحيحة', 'Correct') + '">' + ic('check', 's') + '</button><div class="fld grow"><input dir="auto" data-la-o="' + i + ':' + j + '" value="' + esc(o) + '" maxlength="300" placeholder="' + L('الخيار ', 'Option ') + (j + 1) + '"></div>' + (q.options.length > 2 ? '<button type="button" class="ibtn xs" data-act="la-odel" data-v="' + i + ':' + j + '" aria-label="' + L('حذف الخيار', 'Remove option') + '">' + ic('x', 's') + '</button>' : '') + '</div>';
+          }).join('') + (q.options.length < 8 ? '<button type="button" class="linkbtn small" data-act="la-oadd" data-v="' + i + '">' + ic('plus', 's') + L('أضف خياراً', 'Add an option') + '</button>' : '');
+        form += '<div class="field"><span class="lab">' + L('التوضيح (اختياري — يظهر بعد الإجابة)', 'Explanation (optional — shown after answering)') + '</span><div class="fld ta"><textarea dir="auto" data-la-q="explanation" data-i="' + i + '" rows="2" maxlength="2000">' + esc(q.explanation) + '</textarea></div></div></div>';
+        return '<div class="la-q open" data-key="la-q' + i + '">' + head + form + '</div>';
+      }).join('');
+      return '<div class="stack">' + (list || '<p class="small muted">' + L('لا أسئلة بعد. أضف أول سؤال ليظهر للطلاب تحت المحاضرة.', 'No questions yet. Add the first one; students see it under the lecture.') + '</p>') +
+        (ed ? '<div class="row wrap la-acts">' + (st.qs.length < 50 ? '<button type="button" class="btn sm" data-act="la-qadd">' + ic('plus', 's') + L('أضف سؤالاً', 'Add a question') + '</button>' : '') + '<span class="grow"></span><button type="button" class="gbtn sm" data-act="la-qsave"' + (st.busy ? ' disabled' : '') + '>' + ic('checkc', 's') + L('حفظ الأسئلة', 'Save questions') + '</button></div>' +
+          '<p class="xs muted">' + L('الإجابات الصحيحة لا تُرسل للطالب إلا بعد أن يجيب. حذف سؤال يخفيه عن الطلاب ويحفظ إجاباتهم السابقة.', 'Correct answers reach a student only after they answer. Deleting a question hides it and keeps past answers.') + '</p>' : '') + '</div>';
+    }
+    function chapters(d, ed) {
+      if (!st.ch) st.ch = (d.chapters || []).map(function (x) { return { t: clock(x.at), title: x.title }; });
+      return '<div class="stack">' + (st.ch.length ? st.ch.map(function (x, i) { return '<div class="la-ch"><div class="fld la-time"><input data-la-ch="t" data-i="' + i + '" value="' + esc(x.t) + '" class="ltr num" dir="ltr" inputmode="numeric" maxlength="6" placeholder="0:00"' + (ed ? '' : ' disabled') + '></div><div class="fld grow"><input dir="auto" data-la-ch="title" data-i="' + i + '" value="' + esc(x.title) + '" maxlength="120" placeholder="' + L('عنوان الفصل', 'Chapter title') + '"' + (ed ? '' : ' disabled') + '></div>' + (ed ? '<button type="button" class="ibtn xs" data-act="la-chdel" data-v="' + i + '" aria-label="' + L('حذف', 'Delete') + '">' + ic('trash', 's') + '</button>' : '') + '</div>'; }).join('') : '<p class="small muted">' + L('قسّم المحاضرة إلى فصول ليقفز الطالب للجزء الذي يحتاجه.', 'Split the lecture into chapters so students can jump to what they need.') + '</p>') +
+        (ed ? '<div class="row wrap la-acts">' + (st.ch.length < 30 ? '<button type="button" class="btn sm" data-act="la-chadd">' + ic('plus', 's') + L('أضف فصلاً', 'Add a chapter') + '</button>' : '') + '<span class="grow"></span><button type="button" class="gbtn sm" data-act="la-chsave"' + (st.busy ? ' disabled' : '') + '>' + ic('checkc', 's') + L('حفظ الفصول', 'Save chapters') + '</button></div><p class="xs muted">' + L('الوقت بصيغة دقائق:ثوانٍ، مثل 12:30.', 'Time as minutes:seconds, e.g. 12:30.') + '</p>' : '') + '</div>';
+    }
+    function discussion(d) {
+      var th = d.threads || [];
+      if (!th.length) return '<p class="small muted">' + L('لا أسئلة أو تعليقات من الطلاب بعد.', 'No questions or comments from students yet.') + '</p>';
+      return '<div class="stack la-disc">' + th.map(function (t) {
+        var mine = (t.replies || []).filter(function (r) { return r.instructor; });
+        return '<div class="th' + (mine.length ? ' answered' : '') + (t.hidden ? ' la-hidden' : '') + '" data-key="la-t-' + t.id + '"><div class="qa-i"><span class="av s32">' + esc(String(t.author || '؟').charAt(0)) + '</span><div class="grow"><b class="small">' + esc(t.author) + ' <span class="pill ' + (t.kind === 'q' ? 'k-gold' : 'k-slate') + ' plain xs">' + (t.kind === 'q' ? L('سؤال', 'Question') : L('تعليق', 'Comment')) + '</span>' + (t.hidden ? ' <span class="pill k-rose plain xs">' + L('مخفي', 'Hidden') + '</span>' : '') + '</b><p class="small" dir="auto">' + esc(t.body) + '</p></div>' + (t.hidden ? '' : '<button type="button" class="ibtn xs" data-act="la-hide" data-v="t:' + t.id + '" aria-label="' + L('إخفاء', 'Hide') + '">' + ic('eyeoff', 's') + '</button>') + '</div>' +
+          (t.replies || []).map(function (r) { return '<div class="qa-i reply"><span class="av s32">' + esc(String(r.author || '؟').charAt(0)) + '</span><div class="grow"><b class="small">' + esc(r.author) + (r.instructor ? ' <span class="pill k-mint plain xs">' + L('ردّك', 'Your reply') + '</span>' : '') + '</b><p class="small" dir="auto">' + esc(r.body) + '</p></div><button type="button" class="ibtn xs" data-act="la-hide" data-v="r:' + r.id + '" aria-label="' + L('إخفاء', 'Hide') + '">' + ic('eyeoff', 's') + '</button></div>'; }).join('') +
+          (t.hidden ? '' : '<div class="row fixed la-reply"><div class="fld grow">' + ic('msg') + '<input dir="auto" data-la-reply="' + t.id + '" value="' + esc(st.reply[t.id] || '') + '" maxlength="1000" placeholder="' + L('اكتب ردّك…', 'Write your reply…') + '"></div><button type="button" class="gbtn sm" data-act="la-reply" data-v="' + t.id + '">' + ic('send', 's') + '</button></div>') + '</div>';
+      }).join('') + '</div>';
+    }
+
+    function validate(list) {
+      for (var i = 0; i < list.length; i++) {
+        var q = list[i], bad = String(q.prompt || '').trim().length < 3;
+        if (!bad && q.kind === 'sa') bad = !String(q.answer || '').trim();
+        if (!bad && q.kind !== 'sa') bad = q.options.length < 2 || q.options.some(function (o) { return !String(o).trim(); }) || !q.answer.length || (q.kind === 'mcq' && q.answer.length !== 1);
+        if (bad) return i;
+      }
+      return -1;
+    }
+    function click(a, v, b) {
+      var p, q, cid;
+      switch (a) {
+        case 'la-open': st.open = st.open === v ? null : v; st.tab = 'qs'; st.qs = null; st.ch = null; st.err = ''; st.editing = null; if (st.open) loadLesson(v); H.haptic(); H.render(); return true;
+        case 'la-tab': st.tab = v; st.err = ''; H.haptic(); H.render(); return true;
+        case 'la-qadd': st.qs.push({ id: null, kind: 'mcq', prompt: '', options: ['', ''], answer: [], explanation: '' }); st.editing = st.qs.length - 1; H.haptic(); H.render('[data-la-q=prompt][data-i="' + st.editing + '"]'); return true;
+        case 'la-qedit': st.editing = st.editing === +v ? null : +v; H.haptic(); H.render(); return true;
+        case 'la-qdel': st.qs.splice(+v, 1); st.editing = null; H.haptic(); H.render(); return true;
+        case 'la-qup': p = +v; if (p > 0) { q = st.qs[p]; st.qs[p] = st.qs[p - 1]; st.qs[p - 1] = q; } st.editing = null; H.haptic(); H.render(); return true;
+        case 'la-qkind': q = st.qs[st.editing]; if (!q) return true; q.kind = v; if (v === 'sa') { q.answer = typeof q.answer === 'string' ? q.answer : ''; q.options = []; } else { if (!Array.isArray(q.answer)) q.answer = []; if (q.options.length < 2) q.options = ['', '']; if (v === 'mcq' && q.answer.length > 1) q.answer = q.answer.slice(0, 1); } H.haptic(); H.render(); return true;
+        case 'la-ans': p = v.split(':'); q = st.qs[+p[0]]; var j = +p[1]; if (q.kind === 'mcq') q.answer = [j]; else { var k = q.answer.indexOf(j); if (k >= 0) q.answer.splice(k, 1); else q.answer.push(j); } H.haptic(); H.render(); return true;
+        case 'la-oadd': q = st.qs[+v]; if (q.options.length < 8) q.options.push(''); H.haptic(); H.render('[data-la-o="' + v + ':' + (q.options.length - 1) + '"]'); return true;
+        case 'la-odel': p = v.split(':'); q = st.qs[+p[0]]; var o = +p[1]; q.options.splice(o, 1); q.answer = q.answer.filter(function (x) { return x !== o; }).map(function (x) { return x > o ? x - 1 : x; }); H.haptic(); H.render(); return true;
+        case 'la-qsave':
+          var bad = validate(st.qs); if (bad >= 0) { st.editing = bad; st.err = L('أكمل السؤال ' + n(bad + 1) + ': النص، والخيارات، والإجابة الصحيحة.', 'Complete question ' + (bad + 1) + ': text, options and the correct answer.'); H.haptic('err'); H.render(); return true; }
+          st.busy = true; H.render();
+          post('/api/lecture/questions', { lesson_id: st.open, questions: st.qs.map(function (x) { var o = { kind: x.kind, prompt: x.prompt.trim(), answer: x.kind === 'sa' ? String(x.answer).trim() : x.answer.slice().sort(function (m, k2) { return m - k2; }), explanation: String(x.explanation || '').trim() || null }; if (x.id) o.id = x.id; if (x.kind !== 'sa') o.options = x.options.map(function (y) { return y.trim(); }); return o; }) })
+            .then(function (r) { if (!r.ok) return fail(r); st.editing = null; cid = st.lesson[st.open] && st.lesson[st.open].course_id; loadLesson(st.open); if (cid) loadCourse(cid); done(L('حُفظت الأسئلة وتظهر للطلاب الآن.', 'Questions saved — students see them now.')); });
+          return true;
+        case 'la-chadd': st.ch.push({ t: '', title: '' }); H.haptic(); H.render('[data-la-ch=t][data-i="' + (st.ch.length - 1) + '"]'); return true;
+        case 'la-chdel': st.ch.splice(+v, 1); H.haptic(); H.render(); return true;
+        case 'la-chsave':
+          var out = [], seen = {};
+          for (var i = 0; i < st.ch.length; i++) { var s0 = secs(st.ch[i].t), tt = String(st.ch[i].title || '').trim(); if (s0 === null || !tt || seen[s0]) { st.err = L('تحقّق من الفصل ' + n(i + 1) + ': الوقت بصيغة 12:30 وعنوان غير فارغ، بدون تكرار للوقت.', 'Check chapter ' + (i + 1) + ': time like 12:30, a title, and no duplicate times.'); H.haptic('err'); H.render(); return true; } seen[s0] = 1; out.push({ at: s0, title: tt }); }
+          st.busy = true; H.render();
+          post('/api/lecture/chapters', { lesson_id: st.open, chapters: out }).then(function (r) { if (!r.ok) return fail(r); loadLesson(st.open); cid = st.lesson[st.open] && st.lesson[st.open].course_id; if (cid) loadCourse(cid); done(L('حُفظت الفصول.', 'Chapters saved.')); });
+          return true;
+        case 'la-reply':
+          var txt = String(st.reply[v] || '').trim(); if (!txt) { H.haptic('err'); return true; }
+          post('/api/lecture/reply', { thread_id: v, body: txt }).then(function (r) { if (!r.ok) return fail(r); st.reply[v] = ''; loadLesson(st.open); cid = st.lesson[st.open] && st.lesson[st.open].course_id; if (cid) loadCourse(cid); done(L('أُرسل ردّك للطالب.', 'Reply sent to the student.')); });
+          return true;
+        case 'la-hide':
+          p = v.split(':'); post('/api/lecture/hide', p[0] === 't' ? { thread_id: p[1] } : { reply_id: p[1] }).then(function (r) { if (!r.ok) return fail(r); loadLesson(st.open); done(L('أُخفي المنشور عن الطلاب.', 'Hidden from students.')); });
+          return true;
+        case 'la-qtype':
+          cid = b.closest('[data-la-cid]') && b.closest('[data-la-cid]').dataset.laCid; var c = cid && st.course[cid]; if (!c || !c.tools) return true;
+          var qt = (c.tools.qtypes || []).slice(), at = qt.indexOf(v); if (at >= 0) { if (qt.length === 1) { H.haptic('err'); H.say('k-gold', 'info', L('اترك نوعاً واحداً على الأقل.', 'Keep at least one type.'), 2500); return true; } qt.splice(at, 1); } else qt.push(v);
+          saveTools(cid, { qtypes: qt }); return true;
+      }
+      return false;
+    }
+    function saveTools(cid, patch) {
+      post('/api/lecture/tools', { course_id: cid, tools: patch }).then(function (r) { if (!r.ok) return fail(r); var c = st.course[cid]; if (c && r.data && r.data.tools) c.tools = r.data.tools; Object.keys(st.lesson).forEach(function (k) { if (st.lesson[k] && st.lesson[k].course_id === cid) delete st.lesson[k]; }); done(L('حُفظت أدوات الدرس.', 'Lesson tools saved.')); });
+    }
+    function input(t) {
+      var i = +t.dataset.i;
+      if (t.dataset.laQ && st.qs && st.qs[i]) { st.qs[i][t.dataset.laQ] = t.value; return true; }
+      if (t.dataset.laO && st.qs) { var p = t.dataset.laO.split(':'); st.qs[+p[0]].options[+p[1]] = t.value; return true; }
+      if (t.dataset.laCh && st.ch && st.ch[i]) { st.ch[i][t.dataset.laCh] = t.value; return true; }
+      if (t.dataset.laReply) { st.reply[t.dataset.laReply] = t.value; return true; }
+      return false;
+    }
+    function change(t) {
+      if (!t.dataset.laTool) return false;
+      var cid = t.closest('[data-la-cid]') && t.closest('[data-la-cid]').dataset.laCid; if (!cid) return true;
+      var o = {}; o[t.dataset.laTool] = t.checked; saveTools(cid, o); return true;
+    }
+    return { tools: toolsBlock, badges: badges, panel: panel, click: click, input: input, change: change, state: st };
+  };
+})();

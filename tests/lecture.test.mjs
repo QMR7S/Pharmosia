@@ -134,6 +134,13 @@ test('real SQLite lecture layer: authoring, hidden answers, scoring, notes, watc
  r=await f.call('lesson?id=l2','s3');assert.equal(r.data.threads.length,0);
  r=await f.call('lesson?id=l2','teacher');assert.equal(r.data.owner,true);assert.equal(r.data.threads[0].hidden,true);assert.ok('answer' in r.data.questions[0]);
  assert.equal(f.run('query',"SELECT count(*) AS n FROM audit_events WHERE action LIKE 'lecture_%'").results[0].n>=5,true);
+ // owner overview: counts per lesson, other users get nothing
+ r=await f.call('course?id=c1','teacher');assert.equal(r.status,200);assert.equal(r.data.editable,true);
+ const l2=r.data.lessons.find(x=>x.id==='l2');assert.equal(l2.questions,2);assert.equal(l2.chapters,2);assert.equal(l2.waiting,0);
+ r=await f.call('course?id=c1','teacher2');assert.equal(r.status,404);
+ r=await f.call('course?id=c1','s1');assert.equal(r.status,404);
+ r=await f.call('thread','s3','POST',{lesson_id:'l2',kind:'q',body:'Unanswered question here'});assert.equal(r.status,200);
+ r=await f.call('course?id=c1','teacher');assert.equal(r.data.lessons.find(x=>x.id==='l2').waiting,1);
  // tools: turning quiz/notes/qa off is enforced server-side
  r=await f.call('tools','teacher','POST',{course_id:'c1',tools:{quiz:false,notes:false,qa:false,admin:true}});assert.equal(r.status,400);
  r=await f.call('tools','teacher2','POST',{course_id:'c1',tools:{quiz:false}});assert.equal(r.status,404);

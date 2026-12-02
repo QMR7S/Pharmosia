@@ -85,6 +85,13 @@ export async function lecture(req,env,p,json){
   }else out.threads=[];
   return json(out);
  }
+ // the owner's overview of a course: tools + per-lesson counts (questions, chapters, unanswered Q&A)
+ if(get&&path==='/api/lecture/course'){
+  const cid=url.searchParams.get('id');if(!idOk(cid))return bad();
+  const c=await q(db,"SELECT c.id,c.status,ct.tools FROM courses c JOIN academies a ON a.id=c.academy_id LEFT JOIN course_tools ct ON ct.course_id=c.id WHERE c.id=? AND a.owner_id=?",cid,uid).first();if(!c)return none();
+  const rows=(await q(db,"SELECT l.id,(SELECT count(*) FROM lesson_questions x WHERE x.lesson_id=l.id AND x.removed_at IS NULL) AS questions,(SELECT count(*) FROM lesson_chapters x WHERE x.lesson_id=l.id) AS chapters,(SELECT count(*) FROM lesson_threads t WHERE t.lesson_id=l.id AND t.hidden_at IS NULL AND t.kind='q' AND NOT EXISTS(SELECT 1 FROM lesson_replies r WHERE r.thread_id=t.id AND r.hidden_at IS NULL AND r.user_id=?)) AS waiting FROM lessons l WHERE l.course_id=? ORDER BY l.section_id,l.position LIMIT 500",uid,cid).all()).results;
+  return json({course_id:c.id,editable:['draft','published'].includes(c.status),tools:tools(c),lessons:rows});
+ }
  if(get)return none();
  const b=await body(req,path==='/api/lecture/questions'?65536:8192);if(!b)return bad('invalid_body');
 

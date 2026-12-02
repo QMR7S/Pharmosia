@@ -62,7 +62,14 @@ The "migration" is therefore: (1) D1 migrations for the new tables, (2) Worker e
   until answered, server scoring and class statistics, short-answer self-check, notes, own Q&A threads with the
   instructor's replies, chapters, course tools and the resume point/watch map (every 10 s and on pause). A
   server lesson never falls back to the preview's sample question bank. Test: `tests/ui/test_live_lecture.py`
-  (incl. a fresh device and an unenrolled student). Next: **I2c** Studio authoring in live mode.
+  (incl. a fresh device and an unenrolled student).
+- **I2c — done (2026-12-02).** Live Studio course editor (`js/live-authoring.js`): lesson tools per course
+  (questions / notes / Q&A / files / download, allowed question types), and an inline panel per lesson with
+  Questions (add, edit, reorder, delete, correct answers, explanation), Chapters (mm:ss) and Discussion
+  (reply, hide). New owner read `GET /api/lecture/course` (tools + per-lesson counts incl. unanswered questions).
+  `tests/live/server.mjs` now runs studio + codes too, with test sessions stored hashed like real sign-in and a
+  licence created through the real code/redemption triggers. Test: `tests/ui/test_live_studio.py` (instructor
+  edits → database → what the student sees). Media upload (cover, photo, files) stays for the R2 step.
 
 ## Stages (each: migration + endpoints + adapter + Node tests + UI tests, CI green, then commit)
 - **I1 — Account foundation:** profile table and endpoint, preferences wiring, hide non-Google sign-in in live mode, Telegram link, notification read state by id.

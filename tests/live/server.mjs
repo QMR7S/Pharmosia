@@ -8,20 +8,28 @@ import {DatabaseSync} from 'node:sqlite';
 import {account} from '../../src/account.mjs';
 import {learn} from '../../src/learn.mjs';
 import {lecture} from '../../src/lecture.mjs';
+import {studio} from '../../src/studio.mjs';
+import {codes} from '../../src/codes.mjs';
+import {hash} from '../../src/security.mjs';
 import {readdirSync} from 'node:fs';
 const root=new URL('../../',import.meta.url),port=+process.argv[2]||8788,origin='http://127.0.0.1:'+port;
 const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');
 for(const n of readdirSync(new URL('database/migrations/',root)).filter(n=>/^\d{4}_.*\.sql$/.test(n)).sort())sql.exec(readFileSync(new URL('database/migrations/'+n,root),'utf8'));
 const now=Math.floor(Date.now()/1000);
 sql.exec(`INSERT INTO users(id,display_name,status) VALUES ('s1','Student One','active'),('s2','Student Two','active'),('teacher','Teacher','active'),('rev','Reviewer','active');
-INSERT INTO user_roles(user_id,role_code) VALUES ('s1','student'),('s2','student'),('teacher','instructor');
+INSERT INTO user_roles(user_id,role_code) VALUES ('s1','student'),('s2','student'),('teacher','instructor'),('teacher','student'),('rev','owner');
 INSERT INTO instructor_profiles(user_id,verification_status,reviewed_by,reviewed_at) VALUES ('teacher','approved','rev',CURRENT_TIMESTAMP);
+INSERT INTO instructor_applications(user_id,specialization,institution,bio,status,reviewed_by,reviewed_at) VALUES ('teacher','Pharmacology','University of Baghdad','Synthetic test instructor profile.','approved','rev',CURRENT_TIMESTAMP);
 INSERT INTO disciplines VALUES ('pharm','pharm','الصيدلة','Pharmacy');
 INSERT INTO academies(id,owner_id,slug,name,status) VALUES ('a','teacher','a','Test Academy','active');
 INSERT INTO courses(id,academy_id,discipline_id,slug,title,price_iqd,status,reviewed_by,reviewed_at) VALUES ('c1','a','pharm','c1','Pharmacology test course',25000,'published','rev',CURRENT_TIMESTAMP);
 INSERT INTO sections(id,course_id,title,position) VALUES ('sec','c1','Unit 1',0);
 INSERT INTO lessons(id,course_id,section_id,title,position,kind,preview) VALUES ('l1','c1','sec','Intro',0,'video',1),('l2','c1','sec','Absorption',1,'video',0);
 INSERT INTO enrollment_grants(id,user_id,course_id,source,source_ref,starts_at) VALUES ('g1','s1','c1','manual','g1',${now-10});
+INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES ('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','rev',unixepoch()-1,unixepoch()+3600),('bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb','teacher',unixepoch()-1,unixepoch()+3600);
+INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES ('fixture-mfa','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',unixepoch()-1,unixepoch()+300);
+INSERT INTO access_codes(id,kind,issuer_id,recipient_id,session_hash,mfa_id,code_hash,duration_days,expires_at,reason) VALUES ('lic1','instructor','rev','teacher','aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','fixture-mfa','ddddddddddddddddddddddddddddddddddddddddddd',365,unixepoch()+300,'Synthetic fixture');
+INSERT INTO code_redemptions(id,code_id,user_id,session_hash) VALUES ('red1','lic1','teacher','bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb');
 INSERT INTO lesson_questions(id,lesson_id,course_id,position,kind,prompt,options,answer,explanation,created_by) VALUES
  ('q1','l2','c1',0,'mcq','Which route gives 100% bioavailability?','["Oral","Intravenous","Intramuscular"]','[1]','IV bypasses absorption.','teacher'),
  ('q2','l2','c1',1,'multi','Which drugs inhibit CYP3A4?','["Ketoconazole","Rifampicin","Clarithromycin"]','[0,2]','Rifampicin is an inducer.','teacher'),
@@ -30,10 +38,11 @@ INSERT INTO lesson_answers(user_id,question_id,picks,correct) VALUES ('s2','q1',
 INSERT INTO lesson_chapters(lesson_id,course_id,position,at_seconds,title) VALUES ('l2','c1',0,0,'Absorption'),('l2','c1',1,240,'Distribution');
 INSERT INTO lesson_threads(id,lesson_id,course_id,user_id,kind,body) VALUES ('t1','l2','c1','s1','q','Why is Vd large for lipophilic drugs?'),('t2','l2','c1','s2','q','Another student question');
 INSERT INTO lesson_replies(id,thread_id,user_id,body) VALUES ('r1','t1','teacher','They distribute into fat and tissues.');`);
+const TOKENS={};for(const u of ['s1','s2','teacher']){TOKENS[u]=(u+'_test_session_token_'+'x'.repeat(43)).slice(0,43);sql.prepare('INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,unixepoch()-1,unixepoch()+86400)').run(await hash(TOKENS[u]),u)}
 const clean=v=>v===undefined?null:typeof v==='boolean'?(v?1:0):v;
 const DB={prepare(q){return{bind(...p){p=p.map(clean);const st=()=>sql.prepare(q);return{q,p,all:async()=>({results:st().all(...p)}),first:async()=>st().get(...p)||null,run:async()=>{const r=st().run(...p);return{meta:{changes:Number(r.changes)}}}}}}},
  async batch(list){sql.exec('BEGIN');try{const out=list.map(s=>sql.prepare(s.q).run(...s.p));sql.exec('COMMIT');return out}catch(e){sql.exec('ROLLBACK');throw e}}};
-const env={DB,PUBLIC_ORIGIN:origin,AUTH_RATE_LIMIT:{limit:async()=>({success:true})}};
+const env={DB,PUBLIC_ORIGIN:origin,AUTH_RATE_LIMIT:{limit:async()=>({success:true})},CODES_ENABLED:'true',CODES_ISSUE_ENABLED:'true',CODES_REDEEM_ENABLED:'true',CODES_CANCEL_ENABLED:'true'};
 const json=(b,status=200,h={})=>Response.json(b,{status,headers:{'Cache-Control':'no-store',...h}});
 const headers={};for(const l of readFileSync(new URL('public/_headers',root),'utf8').split('\n')){const m=/^\s+([A-Za-z-]+):\s*(.+)$/.exec(l);if(m)headers[m[1]]=m[2].trim()}
 const TYPES={html:'text/html',css:'text/css',js:'text/javascript',png:'image/png',svg:'image/svg+xml',woff2:'font/woff2',webmanifest:'application/manifest+json',jpg:'image/jpeg',webp:'image/webp'};
@@ -50,6 +59,8 @@ async function handle(req){
  if(url.pathname.startsWith('/api/account/'))return account(req,env,principal(req),json);
  if(url.pathname.startsWith('/api/learn/'))return learn(req,env,principal(req),json);
  if(url.pathname.startsWith('/api/lecture/'))return lecture(req,env,principal(req),json);
+ if(url.pathname.startsWith('/api/studio/'))return studio(req,env,principal(req),json);
+ if(url.pathname.startsWith('/api/codes/')){const p=principal(req);const h=new Headers(req.headers);if(p&&TOKENS[p.id])h.set('Cookie','__Host-pharmosia_session='+TOKENS[p.id]);return codes(new Request(req,{headers:h}),env,p,json)}
  if(url.pathname.startsWith('/api/'))return json({error:'not_found'},404);
  let p=decodeURIComponent(url.pathname);if(p==='/'||p==='/app'||p==='/app/')p='/app/index.html';
  const f=new URL('public'+p,root);

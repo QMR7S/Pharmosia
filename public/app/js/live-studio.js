@@ -83,6 +83,7 @@
     var DMAP = { pharmacy: 'pharm', medicine: 'med', dentistry: 'dent', nursing: 'nurs', engineering: 'eng', computing: 'cs', law: 'law', business: 'biz', science: 'sci' };
     var COVERS = ['cv-mint', 'cv-indigo', 'cv-sky', 'cv-gold', 'cv-rose', 'cv-green', 'cv-slate'];
     var KINDS = [['video', 'video', ['فيديو', 'Video']], ['file', 'file', ['ملف', 'File']], ['quiz', 'quiz', ['اختبار', 'Quiz']], ['text', 'text', ['ملاحظة مكتوبة', 'Written note']]];
+    var AU = window.PH_LAUTH ? window.PH_LAUTH(H) : null;
     var f = { academy: '', title: '', desc: '', price: '', disc: null, aId: null, sec: '', les: '', lk: 'video', lp: false, lsec: null, rights: false, code: { course: null, rid: '', mode: 'year', cdays: '', reason: '' } }, busy = false, err = '', open = { newc: false }, codes = { tab: '', list: null, counts: null };
     function hash(s) { var h = 0; s = String(s || ''); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
     function ov() { return LS.overview || { academies: [], courses: [], disciplines: [] }; }
@@ -137,7 +138,7 @@
       var secs = c.sections.map(function (s, i) {
         var ls = c.lessons.filter(function (l) { return l.section_id === s.id; });
         return '<div class="unit glass" data-key="ls-' + s.id + '"><div class="unit-h"><span class="unum num">' + n(i + 1) + '</span><b class="grow">' + esc(s.title) + '</b><span class="xs muted">' + n(ls.length) + ' ' + L('درس', 'lessons') + '</span></div><div class="lrows">' +
-          (ls.length ? ls.map(function (l) { var k = KINDS.find(function (x) { return x[0] === l.kind; }) || KINDS[0]; return '<div class="lrow"><span class="ic k-indigo">' + ic(k[1], 's') + '</span><span class="grow lr-t"><b class="small">' + esc(l.title) + '</b><span class="xs muted">' + tx(k[2]) + (l.preview ? ' · ' + L('معاينة مجانية', 'Free preview') : '') + '</span></span></div>'; }).join('') : '<p class="xs muted lr-empty">' + L('لا دروس بعد.', 'No lessons yet.') + '</p>') + '</div></div>';
+          (ls.length ? ls.map(function (l) { var k = KINDS.find(function (x) { return x[0] === l.kind; }) || KINDS[0], lo = AU && AU.state.open === l.id; return (AU ? '<button type="button" class="lrow la-row" data-act="la-open" data-v="' + l.id + '" aria-expanded="' + lo + '">' : '<div class="lrow">') + '<span class="ic k-indigo">' + ic(k[1], 's') + '</span><span class="grow lr-t"><b class="small">' + esc(l.title) + '</b><span class="xs muted">' + tx(k[2]) + (l.preview ? ' · ' + L('معاينة مجانية', 'Free preview') : '') + '</span></span>' + (AU ? AU.badges(co.id, l.id) + ic('chev', 'dd-chev s') + '</button>' + AU.panel(co.id, l) : '</div>'); }).join('') : '<p class="xs muted lr-empty">' + L('لا دروس بعد.', 'No lessons yet.') + '</p>') + '</div></div>';
       }).join('');
       var addS = ed ? '<div class="addl stack"><b class="small">' + L('أضف وحدة', 'Add a unit') + '</b><div class="fld">' + ic('layers') + '<input id="ls-sec" data-ls="sec" value="' + esc(f.sec) + '" maxlength="200" placeholder="' + L('عنوان الوحدة', 'Unit title') + '"><button type="button" class="btn sm" data-act="ls-sec">' + ic('plus', 's') + L('إضافة', 'Add') + '</button></div></div>' : '';
       var addL = ed && c.sections.length ? '<div class="addl stack"><b class="small">' + L('أضف درساً', 'Add a lesson') + '</b>' +
@@ -149,7 +150,7 @@
       var submit = ed ? '<section class="card glass lg stack" data-key="lsub"><h2>' + ic('send') + L('إرسال للمراجعة', 'Send for review') + '</h2><ul class="cklist"><li class="' + (rv.description_present ? 'ok' : 'need') + '"><span class="ic">' + ic(rv.description_present ? 'checkc' : 'warn', 's') + '</span><span class="grow">' + L('وصف الكورس', 'Course description') + '</span></li><li class="' + (rv.lesson_count ? 'ok' : 'need') + '"><span class="ic">' + ic(rv.lesson_count ? 'checkc' : 'warn', 's') + '</span><span class="grow">' + L('درس واحد على الأقل', 'At least one lesson') + '</span></li></ul>' +
         '<label class="chk"><input type="checkbox" data-lsr="1"' + (f.rights ? ' checked' : '') + '><span class="box">' + ic('check', 's') + '</span><span class="t small">' + L('أؤكد أن المحتوى من إعدادي أو أملك حق نشره، وسأقدّم ما يثبت ذلك قبل النشر عند الطلب.', 'I confirm the content is mine or I have the right to publish it, and I’ll provide evidence before publication if asked.') + '</span></label>' + errP() +
         '<button type="button" class="' + (rv.metadata_submission_ready && f.rights ? 'gbtn' : 'btn') + ' full lg" data-act="ls-submit"' + (rv.metadata_submission_ready && f.rights ? '' : ' aria-disabled="true"') + '>' + ic('send', 's') + L('أرسل للإدارة', 'Send to the team') + '</button></section>' : '';
-      return head + banner + '<div class="cols wide-side fixed"><div class="stack">' + details + '<section class="card glass lg stack" data-key="lsc"><h2>' + L('الوحدات والدروس', 'Units & lessons') + '</h2>' + (secs || '<p class="small muted">' + L('ابدأ بإضافة وحدة.', 'Start by adding a unit.') + '</p>') + addS + addL + (ed ? '' : '') + '</section></div><aside class="stack sticky">' + submit + '</aside></div>';
+      return head + banner + '<div class="cols wide-side fixed" data-la-cid="' + esc(co.id) + '"><div class="stack">' + details + '<section class="card glass lg stack" data-key="lsc"><h2>' + L('الوحدات والدروس', 'Units & lessons') + '</h2>' + (secs || '<p class="small muted">' + L('ابدأ بإضافة وحدة.', 'Start by adding a unit.') + '</p>') + addS + addL + (ed ? '' : '') + '</section></div><aside class="stack sticky">' + submit + (AU ? AU.tools(co.id) : '') + '</aside></div>';
     }
     /* student-code duration: a specific number of days, annual, or unlimited (server policy permitting) */
     function durField(lim) {
@@ -189,6 +190,7 @@
       return subnav('codes') + licStrip() + form + '<section class="stack" data-key="lcl2"><div class="tabs fixed" role="tablist">' + tabs.map(function (t) { return '<button type="button" role="tab" data-act="ls-ctab" data-v="' + t[0] + '" aria-selected="' + (codes.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>' + list + '</section>';
     }
     function click(a, v, b) {
+      if (AU && /^la-/.test(a)) return AU.click(a, v, b);
       switch (a) {
         case 'ls-acad': if (f.academy.trim().length < 2) { err = L('اكتب اسماً للأكاديمية', 'Enter an academy name'); H.render(); return true; } run(LS.createAcademy(f.academy.trim()), function () { f.academy = ''; H.say('k-green', 'building', L('أُنشئت الأكاديمية.', 'Academy created.')); }); return true;
         case 'ls-newc-o': open.newc = true; err = ''; f.title = ''; f.desc = ''; f.price = ''; f.disc = null; H.haptic(); H.render('#ls-t'); return true;
@@ -221,11 +223,13 @@
       return false;
     }
     function input(t) {
+      if (AU && AU.input(t)) return true;
       if (t.dataset.ls) { var k = t.dataset.ls; if (k === 'price') { var d = digits(t.value).slice(0, 9); if (d !== t.value) t.value = d; } f[k] = t.value; return true; }
       if (t.dataset.lc) { if (t.dataset.lc === 'cdays') { var dd = digits(t.value).slice(0, 4); if (dd !== t.value) t.value = dd; f.code.cdays = dd; return true; } f.code[t.dataset.lc] = t.value; return true; }
       return false;
     }
     function change(t) {
+      if (AU && AU.change(t)) return true;
       if (t.dataset.lsp) { f.lp = t.checked; return true; }
       if (t.dataset.lsr) { f.rights = t.checked; H.render(); return true; }
       return false;

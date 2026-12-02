@@ -52,6 +52,7 @@ window.ICONS = {
   ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
   pulse:'<path d="M3 12h4l2.5-6 5 12 2.5-6H21"/>',
   history:'<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6M3 4v4h4M12 8v4l3 2"/>',
+  chevu:'<path d="m6 15 6-6 6 6"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   trend:'<path d="m3 17 6-6 4 4 8-8M15 7h6v6"/>',
