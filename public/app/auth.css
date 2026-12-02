@@ -164,3 +164,4 @@ html[dir=rtl] .fld input.ltr{text-align:right}
 .toast{max-width:calc(100% - 24px)}
 .toast{left:12px;right:12px;margin:0 auto;width:fit-content;transform:none}
 
+.role.shut{opacity:.6;border-style:dashed;cursor:not-allowed}.role.shut .ti{filter:grayscale(.6)}

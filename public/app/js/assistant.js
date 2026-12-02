@@ -7,7 +7,7 @@
 'use strict';
 window.PH_ASSIST = function (H) {
   var S = H.S, L = H.L, tx = H.tx, esc = H.esc, ic = H.ic, n = H.n, user = H.user;
-  var LIMIT = 20, MAXC = 500;
+  var MAXC = 500; function LIM() { var P = window.PH_PLATFORM && PH_PLATFORM.get(); return P && P.aiLimit > 0 ? P.aiLimit : 20; }
   var MODES = [
     ['explain', 'book', ['اشرح', 'Explain'], ['شرح مبسّط بخطوات وأمثلة', 'Clear steps and examples']],
     ['summary', 'text', ['لخّص', 'Summarise'], ['أهم النقاط في دقيقة', 'Key points in a minute']],
@@ -23,7 +23,7 @@ window.PH_ASSIST = function (H) {
   function cur() { var l = convs(); return l.find(function (c) { return c.id === st.cur; }) || null; }
   function upd(fn) { var l = convs(), c = l.find(function (x) { return x.id === st.cur; }); if (!c) return; fn(c); c.up = Date.now(); save(l); }
   function used() { var d = H.lget('aiUse', {}); return d.day === H.today() ? d.n : 0; }
-  window.PH_ASSIST_STATS = function () { return { convs: convs().filter(function (c) { return c.msgs.length; }).length, used: used(), limit: LIMIT }; };
+  window.PH_ASSIST_STATS = function () { return { convs: convs().filter(function (c) { return c.msgs.length; }).length, used: used(), limit: LIM() }; };
   window.PH_ASSIST_RESET = function () { st.cur = null; st.hist = false; st.del = null; };
 
   /* ---------- tiny markdown: ### heading, **bold**, - list, 1. list ---------- */
@@ -90,7 +90,7 @@ window.PH_ASSIST = function (H) {
   function newConv(cx) { var l = convs(), c = { id: 'c' + Date.now().toString(36), title: '', at: Date.now(), up: Date.now(), pin: false, ctx: cx || null, msgs: [] }; l.push(c); save(l); st.cur = c.id; H.lset('aiCur', st.cur); return c; }
   function send(text, mode) {
     text = String(text || '').trim(); if (!text || st.stream) return;
-    if (used() >= LIMIT) { H.haptic('err'); H.say('k-gold', 'info', '<b>' + L('وصلت لحد اليوم (' + n(LIMIT) + ' رسالة).', 'You’ve reached today’s limit (' + LIMIT + ' messages).') + '</b> ' + L('يتجدد غداً.', 'It resets tomorrow.')); orbState('alert', 900); return; }
+    if (used() >= LIM()) { H.haptic('err'); H.say('k-gold', 'info', '<b>' + L('وصلت لحد اليوم (' + n(LIM()) + ' رسالة).', 'You’ve reached today’s limit (' + LIM() + ' messages).') + '</b> ' + L('يتجدد غداً.', 'It resets tomorrow.')); orbState('alert', 900); return; }
     H.lset('aiUse', { day: H.today(), n: used() + 1 });
     if (!cur()) newConv(st.ctx);
     var cx = ctxOf(); mode = mode || st.mode;
@@ -178,7 +178,7 @@ window.PH_ASSIST = function (H) {
     if (!st.info) return '';
     return '<section class="as-info reveal" data-key="as-info"><div class="as-steps">' + [[ic('book', 's'), L('اختر الوضع', 'Pick a mode'), L('شرح، تلخيص، اختبار، أو خطة.', 'Explain, summarise, quiz or plan.')], [ic('msg', 's'), L('اسأل', 'Ask'), L('اكتب أو تكلّم بالعربي أو الإنجليزي.', 'Type or speak, Arabic or English.')], [ic('link', 's'), L('راجع المصدر', 'Check the source'), L('كل رد يشير لمحاضرته ودقيقتها.', 'Each reply points to its lecture and minute.')], [ic('quiz', 's'), L('ثبّت المعلومة', 'Lock it in'), L('اختبر نفسك بعد كل شرح.', 'Quiz yourself after each explanation.')]].map(function (x, i) { return '<div class="as-step"><span class="as-sn num">' + n(i + 1) + '</span>' + x[0] + '<b>' + x[1] + '</b><span class="xs muted">' + x[2] + '</span></div>'; }).join('') + '</div>' +
       '<div class="as-rules"><div><b class="small">' + ic('warn', 's') + L('تنبيهات', 'Heads-up') + '</b><ul class="xs"><li>' + L('للتعلّم فقط، وليس استشارة طبية أو علاجية.', 'For learning only — not medical or treatment advice.') + '</li><li>' + L('قد يخطئ؛ راجع أستاذك والمصدر دائماً.', 'It can be wrong; always check the source and your instructor.') + '</li><li>' + L('لا تكتب بيانات شخصية أو معلومات مرضى.', 'Don’t share personal data or patient information.') + '</li></ul></div>' +
-      '<div><b class="small">' + ic('review', 's') + L('الشروط', 'Terms') + '</b><ul class="xs"><li>' + L('حد يومي ' + n(LIMIT) + ' رسالة في المعاينة.', 'A daily limit of ' + LIMIT + ' messages in the preview.') + '</li><li>' + L('المحادثات تُحفظ على جهازك ويمكنك حذفها متى شئت.', 'Chats are stored on your device; delete them any time.') + '</li><li>' + L('الصوت يُستخدم فقط أثناء ضغطك على المايك.', 'The microphone is used only while you’re talking to it.') + '</li></ul></div></div></section>';
+      '<div><b class="small">' + ic('review', 's') + L('الشروط', 'Terms') + '</b><ul class="xs"><li>' + L('حد يومي ' + n(LIM()) + ' رسالة في المعاينة.', 'A daily limit of ' + LIM() + ' messages in the preview.') + '</li><li>' + L('المحادثات تُحفظ على جهازك ويمكنك حذفها متى شئت.', 'Chats are stored on your device; delete them any time.') + '</li><li>' + L('الصوت يُستخدم فقط أثناء ضغطك على المايك.', 'The microphone is used only while you’re talking to it.') + '</li></ul></div></div></section>';
   }
   function suggestions(cx) {
     var li = lecInfo(cx), out = [];
@@ -219,7 +219,7 @@ window.PH_ASSIST = function (H) {
   function page() {
     var c0 = cur(), msgs = c0 ? c0.msgs : [], cx = ctxOf(), li = lecInfo(cx), u = used(), sNow = stateNow();
     var head = '<div class="as-head fixed">' + H.orb(sNow, 'hd', 'as-head-orb') + '<div class="grow"><b>' + L('مساعد فارموسيا', 'Pharmosia assistant') + '</b><span class="xs as-st">' + ({ listening: L('يستمع…', 'Listening…'), thinking: L('يفكّر…', 'Thinking…'), speaking: L('يكتب الرد…', 'Replying…'), sleepy: L('نائم… المسني لأستيقظ', 'Napping… tap me'), idle: L('متصل · جاهز لمساعدتك', 'Online · ready to help') }[sNow] || '') + '</span></div>' +
-      '<span class="as-use" title="' + L('رسائل اليوم', 'Messages today') + '"><span class="mring"><i class="' + H.w5(u / LIMIT * 100) + '"></i></span><span class="xs num">' + n(u) + '/' + n(LIMIT) + '</span></span>' +
+      '<span class="as-use" title="' + L('رسائل اليوم', 'Messages today') + '"><span class="mring"><i class="' + H.w5(u / LIM() * 100) + '"></i></span><span class="xs num">' + n(u) + '/' + n(LIM()) + '</span></span>' +
       '<button type="button" class="ibtn sm as-hbtn" data-act="as-hist" aria-expanded="' + st.hist + '" aria-label="' + L('السجل', 'History') + '">' + ic('clock', 's') + '</button><button type="button" class="ibtn sm" data-act="as-new" aria-label="' + L('محادثة جديدة', 'New chat') + '">' + ic('plus', 's') + '</button><button type="button" class="ibtn sm' + (st.voice ? ' on' : '') + '" data-act="as-von" aria-label="' + L('محادثة صوتية', 'Voice chat') + '">' + ic('wave', 's') + '</button><button type="button" class="ibtn sm' + (st.info ? ' on' : '') + '" data-act="as-info" aria-expanded="' + st.info + '" aria-label="' + L('تعليمات وشروط', 'How it works & terms') + '">' + ic('info', 's') + '</button></div>';
     var body;
     if (st.voice) body = voicePanel();

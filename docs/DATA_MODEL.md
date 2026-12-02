@@ -62,6 +62,20 @@ Assistant replies in the preview are built locally from the lecture's own data (
 chapters, questions, the student's progress). The live model call has to go through a
 Worker. Keys stay in Worker secrets and are never sent to the client.
 
+## Owner controls (`js/platform.js` → `PH_PLATFORM`, Stage 10)
+| Key | Shape | Server target |
+|---|---|---|
+| `ph.platform` | `{ aiLimit, regStudent, regDoctor, maint:{on,msg}, upd }` | `platform_settings` (owner-only, MFA) |
+| `ph.bcast` | `[{ id, at, t, x, aud:'all'\|'student'\|'doctor', disc, k:'info'\|'important', by }]` (last 100) | `announcements` |
+| `ph.bseen` | `[broadcastId]` | `announcement_reads` |
+| `ph.unireq` | `[{ id, at, name, gov, type, site, disc, by, status:'open'\|'added'\|'declined', note }]` | `university_requests` |
+| `ph.unis` | `[{ id, name:[ar,en], city:[ar,en], type, groups }]` | `universities` |
+| `ph.ausers` | `{ [contact]: { status:'suspended', note, at } }` | `users.status` + `user_suspensions` |
+| `ph.audit` | `[{ at, k, x }]` (last 500, append-only) | `audit_log` (server-written, includes session/MFA identity) |
+
+The users list in the owner panel is derived from requests, subscriptions, discussion,
+answers and reports, so the preview never invents accounts.
+
 ## Export
 Settings → Data → "Download a copy of my data" writes `pharmosia-my-data-YYYY-MM-DD.json`. It contains only the signed-in user's own records; the photo is replaced by a placeholder. The live app should offer the same export from the server.
 

@@ -232,7 +232,8 @@
   }
   function step2() {
     function card(v, icon, k, t, d) {
-      return '<button type="button" class="role" role="radio" aria-checked="' + (S.role === v) + '" data-act="role" data-v="' + v + '"><span class="ti ' + k + '">' + ic(icon, 'l') + '</span><span class="grow"><b>' + t + '</b><span>' + d + '</span></span><span class="go">' + ic(S.role === v ? 'check' : 'arrow', S.role === v ? '' : 'dir') + '</span></button>';
+      var shut = closed(v); if (shut) d = L('التسجيل بهذه الصفة متوقف مؤقتاً من إدارة المنصة.', 'Sign-ups with this role are paused by the platform team.');
+      return '<button type="button" class="role' + (shut ? ' shut' : '') + '" role="radio" aria-checked="' + (S.role === v) + '"' + (shut ? ' aria-disabled="true"' : '') + ' data-act="role" data-v="' + v + '"><span class="ti ' + k + '">' + ic(shut ? 'lock' : icon, 'l') + '</span><span class="grow"><b>' + t + '</b><span>' + d + '</span></span><span class="go">' + ic(S.role === v ? 'check' : 'arrow', S.role === v ? '' : 'dir') + '</span></button>';
     }
     return '<div><h1 id="title">' + L('كيف ستستخدم فارموسيا؟', 'How will you use Pharmosia?') + '</h1><p class="lead">' + L('يحدد هذا ما تراه بعد تسجيل الدخول. يمكن للأستاذ أن يتعلّم أيضاً.', 'This decides what you see after signing in. Instructors can learn too.') + '</p></div>' +
       '<div class="stack" role="radiogroup" aria-labelledby="title"' + described('role') + '>' +
@@ -508,7 +509,9 @@
     return prev && prev.role ? Object.assign(prev, { isNew: false }) : { isNew: false, name: L('طالب فارموسيا', 'Pharmosia student'), contact: contact, via: 'login', role: 'student', disc: 'pharm', uni: 'uob', stage: '2', college: '', photo: null };
   }
   var OWNER = 'supportpharmosia@gmail.com';   // the owner account — join requests are delivered to it
+  function closed(role) { var P = window.PH_PLATFORM && PH_PLATFORM.get(); return !!P && ((role === 'student' && !P.regStudent) || (role === 'doctor' && !P.regDoctor)); }
   function openApp(user) {
+    if (user.isNew && user.uniPending && window.PH_PLATFORM) PH_PLATFORM.addUniReq(user.uniPending, { name: user.name, contact: user.contact, role: user.role });
     if (String(user.contact || '').trim().toLowerCase() === OWNER) user.role = 'owner';
     try { if (user.role === 'doctor' && user.isNew) localStorage.removeItem('ph.dj'); localStorage.setItem('ph.user', JSON.stringify(user)); localStorage.removeItem('ph.base'); localStorage.removeItem('ph.profiles'); sessionStorage.setItem('ph.welcome', user.isNew ? '1' : ''); } catch (e) { /* storage unavailable */ }
     sSave('draft', null);
@@ -562,7 +565,7 @@
       case 'google': fakeGoogle(b.dataset.intent); break;
       case 'ungoogle': S.google = null; saveDraft(); render(); break;
       case 'telegram': haptic(); say('k-sky', 'tg', L('الدخول عبر تيليجرام يُفعَّل بعد ربط البوت الرسمي. استخدم Google الآن.', 'Telegram sign-in arrives once the official bot is connected. Use Google for now.')); break;
-      case 'role': S.role = v; delete S.err.role; if (v === 'student') S.agree.instr = false; haptic(); saveDraft(); render('[data-act=role][data-v=' + v + ']'); break;
+      case 'role': if (closed(v)) { haptic('err'); say('k-gold', 'lock', L('التسجيل بهذه الصفة متوقف مؤقتاً. حاول لاحقاً أو راسل الدعم.', 'Sign-ups with this role are paused. Try later or contact support.')); break; } S.role = v; delete S.err.role; if (v === 'student') S.agree.instr = false; haptic(); saveDraft(); render('[data-act=role][data-v=' + v + ']'); break;
       case 'disc':
         if (S.disc !== v) {
           S.disc = v; var u = REF.universities.find(function (x) { return x.id === S.uni; }), g = REF.groupOf[v], nd = REF.disciplines.find(function (x) { return x.id === v; });

@@ -666,6 +666,14 @@ window.PH_BOOT = function () {
     DB.notifications = DB.notifications.filter(function (x) { return !x.disc; }).concat(items);
     if (fresh.length) { lset('dtold', told); setTimeout(function () { var f0 = fresh[0]; if (f0.nudge) say('k-gold', 'bell', '<b>' + L('تذكير من أستاذك', 'A reminder from your instructor') + '</b> ' + esc(f0.nudge.x), 7000, L('تذكير', 'Reminder')); else say('k-mint', 'msg', '<b>' + L('ردّ الأستاذ على سؤالك', 'The instructor replied to your question') + '</b> ' + esc(String(f0.replies[f0.replies.length - 1].x).slice(0, 80)), 7000, L('النقاش', 'Discussion')); }, 900); }
   }
+  /* owner announcements (Stage 10): appended as notifications, read state per broadcast id */
+  var bcToast = false;
+  function syncBcast() {
+    if (!window.PH_PLATFORM) return;
+    var seen = PH_PLATFORM.seen(), list = PH_PLATFORM.forUser(user);
+    DB.notifications = DB.notifications.filter(function (x) { return !x.bc; }).concat(list.map(function (b) { var imp = b.k === 'important'; return { bc: b.id, top: true, at: b.at, k: imp ? 'k-gold' : 'k-sky', icon: 'megaphone', t: [b.t, b.t], s: [b.x, b.x], when: [ago(b.at), ago(b.at)], unread: seen.indexOf(b.id) < 0, link: '#notifications' }; }));
+    if (!bcToast) { bcToast = true; var imp = list.filter(function (b) { return b.k === 'important' && seen.indexOf(b.id) < 0; }).pop(); if (imp) setTimeout(function () { say('k-gold', 'megaphone', '<b>' + esc(imp.t) + '</b> ' + esc(imp.x.slice(0, 90)), 6000); }, 900); }
+  }
   function syncReqs() {
     if (!window.PH_INBOX || user.role !== 'student') return;
     var rids = {}; Object.keys(S.req).forEach(function (cid) { var r = S.req[cid]; if (!r.rid) return; rids[r.rid] = cid; var x = PH_INBOX.sub(r.rid); if (x) { r.status = x.status; r.code = x.code; r.note = x.note; r.pay = x.pay; } });
@@ -1381,6 +1389,19 @@ window.PH_BOOT = function () {
   var CTA = '';
   function page() {
     CTA = '';
+    var PF = window.PH_PLATFORM, blocked = PF && user.role !== 'owner' && PF.status(user.contact) === 'suspended';
+    if (blocked && ['help', 'terms', 'settings'].indexOf(S.route.name) < 0) return suspendedPage();
+    var maint = PF && user.role !== 'owner' && PF.get().maint.on ? '<div class="alert k-gold maint fixed" data-key="maint" role="status"><span class="ic">' + ic('megaphone') + '</span><div class="small"><b>' + L('تنبيه من إدارة فارموسيا', 'Notice from the Pharmosia team') + '</b><br>' + esc(PF.get().maint.msg || L('نجري صيانة قصيرة؛ قد تتأخر بعض الخدمات.', 'Short maintenance underway; some services may be slow.')) + '</div></div>' : '';
+    return maint + pageInner();
+  }
+  function suspendedPage() {
+    var u = PH_PLATFORM.users()[String(user.contact || '').trim().toLowerCase()] || {};
+    return '<section class="card glass lg stack center susp" data-key="susp"><span class="ti k-rose">' + ic('ban', 'xl') + '</span><h1>' + L('الحساب موقوف مؤقتاً', 'Account temporarily suspended') + '</h1>' +
+      '<p class="muted">' + L('أوقفت إدارة فارموسيا هذا الحساب. لا يمكنك فتح الكورسات أو المحاضرات حالياً.', 'The Pharmosia team suspended this account. Courses and lectures are unavailable for now.') + '</p>' +
+      (u.note ? '<div class="alert k-rose"><span class="ic">' + ic('info') + '</span><div class="small"><b>' + L('السبب', 'Reason') + ':</b> ' + esc(u.note) + '</div></div>' : '') +
+      '<div class="row wrap center"><a class="btn" href="#help">' + ic('help', 's') + L('المساعدة والتواصل', 'Help & contact') + '</a><a class="btn" href="#terms">' + ic('review', 's') + L('الشروط', 'Terms') + '</a><button type="button" class="btn" data-act="logout">' + ic('logout', 's') + L('تسجيل الخروج', 'Sign out') + '</button></div></section>';
+  }
+  function pageInner() {
     if (EXT && EXT.pages[S.route.name]) return (EXT.noHead.indexOf(S.route.name) >= 0 ? '' : pageHead(S.route.name)) + EXT.pages[S.route.name](S.route.id);
     var r = S.route.name, body = r === 'home' ? home() : r === 'explore' ? explore() : r === 'course' ? coursePage(S.route.id) : r === 'doctor' ? doctorPage(S.route.id) :
       r === 'my' ? myCourses() : r === 'saved' ? savedPage() : r === 'notifications' ? notificationsPage() : r === 'account' ? accountPage() :
@@ -1393,7 +1414,7 @@ window.PH_BOOT = function () {
   /* one digit style everywhere: Latin by default (setting “Arabic digits” keeps ١٢٣ from n()) */
   function digits(html) { return S.nums === 'ar' ? html : html.replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x660); }); }
   function render(focusSel) {
-    extSync(); syncReqs(); syncDisc();
+    extSync(); syncReqs(); syncDisc(); syncBcast();
     if (user.live && window.PH_LNOTES) PH_LNOTES.apply(DB, S, user);   // live: notifications derived from server state
     var h = document.documentElement;
     h.lang = S.lang; h.dir = S.lang === 'ar' ? 'rtl' : 'ltr'; h.dataset.theme = S.theme; h.dataset.fs = S.fs; if (ACC) ACC.apply();
@@ -1607,8 +1628,8 @@ window.PH_BOOT = function () {
       case 'qa-send': var qi = $('#qa-in'); if (qi && qi.value.trim()) { var pq = PL.key.split(':'), kq = S.qak || 'q'; PH_DISC.add({ cid: pq[0], key: pq[1], by: meId(), name: user.name, k: kq, x: qi.value.trim() }); qi.value = ''; haptic('ok'); say('k-green', 'send', kq === 'q' ? L('أُرسل سؤالك للأستاذ وسيصلك إشعار بالرد.', 'Sent to the instructor — you’ll be notified of the reply.') : L('نُشر تعليقك.', 'Comment posted.')); render(); } break;
       case 'ai-lesson': var pp = PL.key.split(':'); pause(); location.hash = '#assistant'; if (ASSIST) setTimeout(function () { ASSIST.fromLesson(pp[0], pp[1], v); }, 60); break;
       case 'to-code': haptic(); var side = $('.c-side'); if (S.route.name === 'course' && (!side || !side.offsetParent)) { S.ctab = 'join'; render(); var hc = $('.join-pane details.havecode'); if (hc) hc.open = true; } var cb = $('.buy #code-in'); if (cb) { cb.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { cb.focus({ preventScroll: true }); }, 350); } break;
-      case 'readall': S.read = DB.notifications.map(function (x, k) { return k; }); lset(RK, S.read); if (user.live && window.PH_LNOTES) PH_LNOTES.mark(DB, user, S.read); haptic('ok'); render(); break;
-      case 'readone': if (S.read.indexOf(+v) < 0) { S.read.push(+v); lset(RK, S.read); if (user.live && window.PH_LNOTES) PH_LNOTES.mark(DB, user, [+v]); } haptic(); break;
+      case 'readall': if (window.PH_PLATFORM) PH_PLATFORM.markSeen(DB.notifications.filter(function (x) { return x.bc; }).map(function (x) { return x.bc; })); S.read = DB.notifications.map(function (x, k) { return k; }); lset(RK, S.read); if (user.live && window.PH_LNOTES) PH_LNOTES.mark(DB, user, S.read); haptic('ok'); render(); break;
+      case 'readone': if (window.PH_PLATFORM && DB.notifications[+v] && DB.notifications[+v].bc) PH_PLATFORM.markSeen([DB.notifications[+v].bc]); if (S.read.indexOf(+v) < 0) { S.read.push(+v); lset(RK, S.read); if (user.live && window.PH_LNOTES) PH_LNOTES.mark(DB, user, [+v]); } haptic(); break;
       case 'redeem': redeem(v); break;
       case 'copy-id': try { navigator.clipboard.writeText(user.id); } catch (x) { /* unavailable */ } haptic('ok'); say('k-green', 'copy', L('نُسخ معرّف حسابك.', 'Account ID copied.')); break;
       case 'free': S.enroll[v] = { code: 'FREE', since: Date.now(), ends: Date.now() + course(v).access * 864e5, done: [] }; lset('enroll', S.enroll); haptic('ok'); say('k-green', 'gift', L('تم التسجيل في الكورس المجاني.', 'You’re enrolled in this free course.')); render(); break;

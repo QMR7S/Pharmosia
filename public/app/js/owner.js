@@ -10,7 +10,9 @@
     var MODES = { rec: [['مسجّل', 'Recorded'], 'video'], live: [['مباشر', 'Live'], 'live'], mix: [['مسجّل ومباشر', 'Recorded + live'], 'layers'], rev: [['مراجعة امتحانات', 'Exam review'], 'quiz'] };
     var CHANGES = [['أرسل رابط عيّنة أوضح أو أطول (٣–١٠ دقائق).', 'Send a clearer or longer sample (3–10 minutes).'], ['أكمل النبذة بخبرتك وجهة عملك.', 'Add your experience and workplace to the bio.'], ['وضّح المادة والمرحلة التي ستشرحها.', 'Clarify the subject and year you’ll teach.']];
     var REJECT = [['العيّنة لا تكفي لتقييم مستوى الشرح.', 'The sample isn’t enough to judge the teaching.'], ['المعلومات غير مكتملة أو غير دقيقة.', 'The details are incomplete or inaccurate.'], ['التخصص غير متاح على المنصة حالياً.', 'This field isn’t on the platform yet.']];
-    var tab = 'new', mode = {}, notes = {};
+    var tab = 'new', mode = {}, notes = {}, AD = null;
+    function lg(k, x) { if (window.PH_PLATFORM) PH_PLATFORM.log(k, x); }
+    function nm(id) { var r = IB.find(id); return r && r.f ? r.f.display : ''; }
 
     function loc(lang) { return lang === 'ar' && S.nums !== 'en' ? 'ar-IQ' : 'en-GB'; }
     function date(t) { return new Date(t).toLocaleDateString(loc(S.lang), { year: 'numeric', month: 'short', day: 'numeric' }); }
@@ -166,14 +168,14 @@
         case 'ad-do':
           key = v; var note = (txt[key] || '').trim(), kind = act[key], id = key.slice(3);
           if (kind !== 'resolve' && note.length < 6) { H.haptic('err'); H.say('k-gold', 'warn', L('اكتب سبباً واضحاً — سيصل للأستاذ.', 'Write a clear reason — the instructor will see it.')); return true; }
-          if (kind === 'suspend') { IB.update(id, { status: 'suspended', note: note, suspendedAt: Date.now() }, 'suspended'); H.say('k-rose', 'lock', L('أُوقف الأستاذ وأُبلغ بالسبب.', 'Instructor suspended and notified.')); }
-          else if (kind === 'hide') hideCourse(id, note);
-          else if (kind === 'resolve') { IB.updReport(id, { status: 'resolved', reply: note || L('راجعنا البلاغ.', 'Reviewed.'), resolvedAt: Date.now() }); H.say('k-green', 'checkc', L('أُغلق البلاغ.', 'Report closed.')); }
+          if (kind === 'suspend') { IB.update(id, { status: 'suspended', note: note, suspendedAt: Date.now() }, 'suspended'); lg('isusp', nm(id)); H.say('k-rose', 'lock', L('أُوقف الأستاذ وأُبلغ بالسبب.', 'Instructor suspended and notified.')); }
+          else if (kind === 'hide') { hideCourse(id, note); lg('chide', courseTitle(id)); }
+          else if (kind === 'resolve') { IB.updReport(id, { status: 'resolved', reply: note || L('راجعنا البلاغ.', 'Reviewed.'), resolvedAt: Date.now() }); lg('rresolve', ''); H.say('k-green', 'checkc', L('أُغلق البلاغ.', 'Report closed.')); }
           delete act[key]; H.haptic('ok'); H.render(); return true;
-        case 'ad-restore': IB.update(v, { status: 'active', note: '' }, 'restored'); H.haptic('ok'); H.say('k-green', 'unlock', L('أُعيد تفعيل الأستاذ.', 'Instructor restored.')); H.render(); return true;
-        case 'ad-renew': r = IB.find(v); var end = Math.max(Date.now(), IB.licenceEnd(r)) + YEAR; IB.update(v, { exp: end }, 'renewed'); H.haptic('ok'); H.say('k-green', 'refresh', L('جُدّد الترخيص حتى ', 'Licence renewed until ') + '<b>' + date(end) + '</b>'); H.render(); return true;
-        case 'ad-cshow': var ST = studio(), c = ST.courses.find(function (x) { return x.id === v; }); if (c) { delete c.blocked; IB.saveStudio(ST); evDoc('cshown'); } H.haptic('ok'); H.say('k-green', 'eye', L('أُعيد إظهار الكورس.', 'Course visible again.')); H.render(); return true;
-        case 'ad-rphide': r = IB.reports().find(function (x) { return x.id === v; }); if (r) { hideCourse(r.cid, tx(RPR[r.reason] || RPR[0]) + (r.note ? ' — ' + r.note : '')); IB.updReport(v, { status: 'resolved', reply: L('أُوقف الكورس.', 'Course hidden.'), resolvedAt: Date.now() }); } H.haptic('ok'); H.render(); return true;
+        case 'ad-restore': IB.update(v, { status: 'active', note: '' }, 'restored'); lg('irestore', nm(v)); H.haptic('ok'); H.say('k-green', 'unlock', L('أُعيد تفعيل الأستاذ.', 'Instructor restored.')); H.render(); return true;
+        case 'ad-renew': r = IB.find(v); var end = Math.max(Date.now(), IB.licenceEnd(r)) + YEAR; IB.update(v, { exp: end }, 'renewed'); lg('irenew', nm(v)); H.haptic('ok'); H.say('k-green', 'refresh', L('جُدّد الترخيص حتى ', 'Licence renewed until ') + '<b>' + date(end) + '</b>'); H.render(); return true;
+        case 'ad-cshow': var ST = studio(), c = ST.courses.find(function (x) { return x.id === v; }); if (c) { delete c.blocked; IB.saveStudio(ST); evDoc('cshown'); lg('cshow', c.title); } H.haptic('ok'); H.say('k-green', 'eye', L('أُعيد إظهار الكورس.', 'Course visible again.')); H.render(); return true;
+        case 'ad-rphide': r = IB.reports().find(function (x) { return x.id === v; }); if (r) { hideCourse(r.cid, tx(RPR[r.reason] || RPR[0]) + (r.note ? ' — ' + r.note : '')); lg('chide', courseTitle(r.cid)); IB.updReport(v, { status: 'resolved', reply: L('أُوقف الكورس.', 'Course hidden.'), resolvedAt: Date.now() }); } H.haptic('ok'); H.render(); return true;
         default: return false;
       }
       H.haptic(); H.render(); return true;
@@ -194,7 +196,7 @@
       var stats = [['bell', 'k-sky', count('new'), L('طلبات انضمام جديدة', 'New join requests'), '#requests'], ['teacher', 'k-mint', ins.length, L('أساتذة فعّالون', 'Active instructors'), '#instructors'], ['layers', 'k-indigo', pubC, L('كورسات منشورة', 'Live courses'), '#moderation'], ['users', 'k-green', IB.codes().filter(function (x) { return x.used && !x.revoked; }).length, L('اشتراكات فعّالة', 'Active subscriptions'), '#moderation'], ['warn', 'k-rose', IB.reports().filter(function (r) { return r.status === 'open'; }).length, L('بلاغات مفتوحة', 'Open reports'), '#reports'], ['clock', 'k-gold', soon, L('تراخيص تنتهي خلال ٣٠ يوماً', 'Licences ending in 30 days'), '#instructors']];
       return '<section class="hello glass fixed ohello" data-key="hero"><div class="grow"><span class="eyebrow">' + H.greeting() + '</span><h1>' + L('لوحة المالك', 'Owner dashboard') + '</h1><div class="chips-l"><span>' + ic('shield', 's') + L('إدارة فارموسيا', 'Pharmosia team') + '</span><span>' + ic('mail', 's') + '<bdi dir="ltr">' + esc(user.contact) + '</bdi></span></div></div>' +
         '<a class="bell-card glass" href="#notifications" aria-label="' + L('الإشعارات', 'Notifications') + '">' + ic('bell', 'l') + (un ? '<i class="bdg num">' + un + '</i>' : '') + '<span class="xs">' + (un ? L(n(un) + ' جديد', un + ' new') : L('لا جديد', 'All read')) + '</span></a></section>' +
-        '<section class="stats fixed ostats" data-key="ostats">' + stats.map(function (s) { return '<a class="stat glass" href="' + s[4] + '"><span class="ic ' + s[1] + '">' + ic(s[0]) + '</span><b class="num">' + n(s[2]) + '</b><span class="xs muted">' + s[3] + '</span></a>'; }).join('') + '</section>' +
+        '<section class="stats fixed ostats" data-key="ostats">' + stats.map(function (s) { return '<a class="stat glass" href="' + s[4] + '"><span class="ic ' + s[1] + '">' + ic(s[0]) + '</span><b class="num">' + n(s[2]) + '</b><span class="xs muted">' + s[3] + '</span></a>'; }).join('') + '</section>' + (AD ? AD.home() : '') +
         '<section class="stack" data-key="orecent"><div class="sec-h"><h2>' + L('أحدث طلبات الانضمام', 'Latest join requests') + '</h2><a class="small" href="#requests">' + L('الكل', 'All') + '</a></div>' + (recent.length ? recent.map(card).join('') : empty(L('لا توجد طلبات بعد', 'No requests yet'), L('جرّب: بدّل إلى حساب الأستاذ وأرسل طلباً، ثم عد هنا.', 'Try it: switch to the instructor account, send a request, then come back.'))) + '</section>' +
         '<section class="card glass stack" data-key="opv"><h2>' + ic('eye') + L('عاين المنصة', 'Preview the platform') + '</h2><p class="small muted">' + L('شاهد كل شيء كما يظهر للطالب والأستاذ بدقة.', 'See everything exactly as students and instructors do.') + '</p><div class="row wrap"><button type="button" class="btn" data-act="pv-go" data-v="student">' + ic('user', 's') + L('معاينة كطالب', 'Preview as student') + '</button><button type="button" class="btn" data-act="pv-go" data-v="doctor">' + ic('teacher', 's') + L('معاينة كأستاذ', 'Preview as instructor') + '</button></div></section>';
     }
@@ -202,14 +204,15 @@
       var navItem = H.navItem, grp = H.grp;
       return H.sideTop() +
         '<a class="me glass" href="#account">' + H.avatarImg('s40') + '<span class="me-t"><b>' + esc(user.name) + '</b><span>' + L('المالك', 'Owner') + ' · <bdi dir="ltr">' + esc(user.contact) + '</bdi></span></span><span class="me-go">' + L('حسابي', 'Account') + ic('chev', 'dir-chev s') + '</span></a>' +
-        grp('admin', L('الإدارة', 'Management'), navItem('home', 'home', ['لوحة المالك', 'Dashboard']) + navItem('requests', 'review', ['طلبات الانضمام', 'Join requests'], count('new'), 'k-gold') + navItem('instructors', 'teacher', ['الأساتذة والتراخيص', 'Instructors & licences'], 0, 'k-mint') + navItem('moderation', 'layers', ['مراجعة الكورسات', 'Course moderation'], 0, 'k-indigo') + navItem('reports', 'warn', ['البلاغات', 'Reports'], IB.reports().filter(function (r) { return r.status === 'open'; }).length, 'k-rose')) +
-        grp('plat', L('المنصة', 'Platform'), navItem('explore', 'compass', ['تصفّح المنصة', 'Browse the platform']) + navItem('assistant', 'sparkle', ['المساعد الذكي', 'AI assistant'], 0, 'k-violet')) +
+        grp('admin', L('الإدارة', 'Management'), navItem('home', 'home', ['لوحة المالك', 'Dashboard']) + navItem('requests', 'review', ['طلبات الانضمام', 'Join requests'], count('new'), 'k-gold') + navItem('instructors', 'teacher', ['الأساتذة والتراخيص', 'Instructors & licences'], 0, 'k-mint') + navItem('moderation', 'layers', ['مراجعة الكورسات', 'Course moderation'], 0, 'k-indigo') + navItem('reports', 'warn', ['البلاغات', 'Reports'], IB.reports().filter(function (r) { return r.status === 'open'; }).length, 'k-rose') + navItem('users', 'users', ['المستخدمون', 'Users'], 0, 'k-green') + navItem('broadcast', 'megaphone', ['الإعلانات', 'Announcements'], 0, 'k-sky') + navItem('audit', 'history', ['سجل النشاط', 'Activity log'], 0, 'k-slate')) +
+        grp('plat', L('المنصة', 'Platform'), navItem('platform', 'sliders', ['إعدادات المنصة', 'Platform controls'], window.PH_PLATFORM ? PH_PLATFORM.uniReqs().filter(function (r) { return r.status === 'open'; }).length : 0, 'k-indigo') + navItem('explore', 'compass', ['تصفّح المنصة', 'Browse the platform']) + navItem('assistant', 'sparkle', ['المساعد الذكي', 'AI assistant'], 0, 'k-violet')) +
         H.menuTail();
     }
 
     /* ---------- actions ---------- */
     function seen(id) { var r = IB.find(id); if (r && !r.seen) { r.seen = true; IB.save(r); } }
     function click(a, v, b) {
+      if (AD && /^(au|bc|aud|pf|uni)-/.test(a) && AD.click(a, v, b)) return true;
       if (adClick(a, v)) return true;
       var p;
       switch (a) {
@@ -221,10 +224,10 @@
         case 'ow-confirm':
           var note = (notes[v] || '').trim();
           if (note.length < 8) { H.haptic('err'); H.say('k-gold', 'warn', L('اكتب ملاحظة واضحة للأستاذ أولاً.', 'Write a clear note for the instructor first.')); return true; }
-          var md = mode[v]; IB.update(v, { status: md === 'changes' ? 'changes' : 'rejected', note: note, decidedAt: Date.now() }, md === 'changes' ? 'changes' : 'rejected');
+          var md = mode[v]; IB.update(v, { status: md === 'changes' ? 'changes' : 'rejected', note: note, decidedAt: Date.now() }, md === 'changes' ? 'changes' : 'rejected'); lg(md === 'changes' ? 'changes' : 'reject', nm(v));
           delete mode[v]; delete notes[v]; H.haptic('ok'); H.say(md === 'changes' ? 'k-gold' : 'k-rose', 'send', md === 'changes' ? L('أُرسل طلب التعديل للأستاذ بإشعار.', 'Change request sent to the instructor.') : L('أُبلغ الأستاذ بالرفض وسببه.', 'The instructor was told, with the reason.')); H.render(); return true;
         case 'ow-approve':
-          var code = IB.code(); IB.update(v, { status: 'approved', code: code, note: '', decidedAt: Date.now() }, 'approved');
+          var code = IB.code(); IB.update(v, { status: 'approved', code: code, note: '', decidedAt: Date.now() }, 'approved'); lg('approve', nm(v));
           H.haptic('ok'); H.say('k-green', 'key', L('تم القبول وأُرسل الكود للأستاذ: ', 'Approved — code sent to the instructor: ') + '<b class="ltr">' + esc(code) + '</b>'); H.render(); return true;
         case 'ow-copy': try { navigator.clipboard.writeText(v); } catch (e) { /* clipboard unavailable */ } H.haptic('ok'); H.say('k-green', 'copy', L('نُسخ الكود', 'Code copied')); return true;
       }
@@ -234,14 +237,15 @@
 
     var api = {
       nav: [['home', 'home', ['لوحتي', 'Dashboard']], ['requests', 'review', ['الطلبات', 'Requests']], ['assistant', 'sparkle', ['المساعد', 'Assistant']], ['explore', 'compass', ['المنصة', 'Platform']], ['account', 'user', ['حسابي', 'Account']]],
-      titles: { home: ['لوحة المالك', 'Owner dashboard'], requests: ['طلبات الانضمام', 'Join requests'], instructors: ['الأساتذة والتراخيص', 'Instructors & licences'], moderation: ['مراجعة الكورسات', 'Course moderation'], reports: ['البلاغات', 'Reports'] },
-      subs: { instructors: ['جدّد التراخيص أو أوقف الحسابات المخالفة', 'Renew licences or suspend violating accounts'], moderation: ['راجع الكورسات المنشورة وأوقف المخالف منها', 'Review live courses and hide violations'], reports: ['بلاغات الطلاب عن الكورسات', 'Student reports about courses'], requests: ['راجع طلبات الأساتذة واتخذ القرار — يصلهم بإشعار', 'Review instructor requests and decide — they’re notified'], explore: ['المنصة كما يراها الطلاب', 'The platform as students see it'] },
-      order: { home: 0, requests: 1, instructors: 1, moderation: 1, reports: 1, assistant: 2, explore: 3, account: 4 },
-      pages: { home: home, requests: requests, instructors: instructorsPage, moderation: coursesPage, reports: reportsPage }, noHead: ['home'], newestFirst: true, noStudy: true,
+      titles: { home: ['لوحة المالك', 'Owner dashboard'], requests: ['طلبات الانضمام', 'Join requests'], instructors: ['الأساتذة والتراخيص', 'Instructors & licences'], moderation: ['مراجعة الكورسات', 'Course moderation'], reports: ['البلاغات', 'Reports'], users: ['المستخدمون', 'Users'], broadcast: ['الإعلانات', 'Announcements'], audit: ['سجل النشاط', 'Activity log'], platform: ['إعدادات المنصة', 'Platform controls'] },
+      subs: { instructors: ['جدّد التراخيص أو أوقف الحسابات المخالفة', 'Renew licences or suspend violating accounts'], moderation: ['راجع الكورسات المنشورة وأوقف المخالف منها', 'Review live courses and hide violations'], reports: ['بلاغات الطلاب عن الكورسات', 'Student reports about courses'], requests: ['راجع طلبات الأساتذة واتخذ القرار — يصلهم بإشعار', 'Review instructor requests and decide — they’re notified'], explore: ['المنصة كما يراها الطلاب', 'The platform as students see it'], users: ['ابحث عن أي حساب وأوقف المخالف أو ارفع إيقافه', 'Find any account; suspend or restore it'], broadcast: ['أرسل إعلاناً يصل كإشعار للطلاب أو الأساتذة', 'Send an announcement as an in-app notification'], audit: ['كل قرار وحدث مهم بالترتيب الزمني', 'Every decision and key event, in order'], platform: ['التسجيل، تنبيه الصيانة، حد المساعد، والجامعات المقترحة', 'Sign-ups, maintenance notice, assistant limit and suggested universities'] },
+      order: { home: 0, requests: 1, instructors: 1, moderation: 1, reports: 1, users: 1, broadcast: 1, audit: 1, platform: 3, assistant: 2, explore: 3, account: 4 },
+      pages: { home: home, requests: requests, instructors: instructorsPage, moderation: coursesPage, reports: reportsPage, users: function () { return AD.users(); }, broadcast: function () { return AD.bcast(); }, audit: function () { return AD.audit(); }, platform: function () { return AD.platform(); } }, noHead: ['home'], newestFirst: true, noStudy: true,
       roleLabel: function () { return L('المالك', 'Owner'); },
-      menu: menu, click: click, input: input, change: function () { return false; }, keydown: function () { return false; },
+      menu: menu, click: click, input: function (t) { return input(t) || (AD ? AD.input(t) : false); }, change: function (t) { return AD ? AD.change(t) : false; }, keydown: function () { return false; },
       refresh: function () { syncN(); }
     };
+    AD = window.PH_ADMIN ? window.PH_ADMIN(H, { empty: empty, fact: fact, discOf: discOf, uniLabel: uniLabel, ago: ago, ini: ini, courseTitle: courseTitle }) : null;
     api.refresh();
     return api;
   };
