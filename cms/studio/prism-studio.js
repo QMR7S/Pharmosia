@@ -186,7 +186,7 @@ function applyPreferences() {
   for (const part of document.querySelectorAll('[data-ar][data-en]')) part.textContent = part.dataset[language()];
   const switcher = document.querySelector('#studio-language');
   switcher.textContent = t('EN', 'ع');
-  switcher.setAttribute('aria-label', t('Switch to English', 'التبديل إلى العربية'));
+  switcher.setAttribute('aria-label', t('EN — Switch to English', 'ع — التبديل إلى العربية'));
   document.querySelector('#studio-theme').setAttribute('aria-pressed', String(root.dataset.color === 'dark'));
 }
 document.querySelector('#studio-language').addEventListener('click', () => {
