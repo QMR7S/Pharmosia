@@ -1,0 +1,38 @@
+# Read-only look at the Cloudflare account. Changes nothing. Runs on pushes to ops/inspect.
+name: Cloudflare read-only inspection
+on:
+  push:
+    branches: [ops/inspect]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pages deployment detail and build log
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set +e
+          API="https://api.cloudflare.com/client/v4/accounts/$A/pages/projects/pharmosia"
+          id=$(curl -s -H "Authorization: Bearer $T" "$API/deployments?per_page=10" | python3 -c "
+          import json,sys
+          for d in json.load(sys.stdin)['result']:
+            m=(d.get('deployment_trigger') or {}).get('metadata') or {}
+            if m.get('branch')=='release/site': print(d['id']); break")
+          echo "deployment $id"
+          curl -s -H "Authorization: Bearer $T" "$API/deployments/$id" | python3 -c "
+          import json,sys
+          r=json.load(sys.stdin)['result']
+          print({k:r.get(k) for k in ('environment','uses_functions','is_skipped','short_id')})
+          print('build_config', r.get('build_config'))
+          print('keys', sorted(r.keys()))"
+          echo "== build log"
+          curl -s -H "Authorization: Bearer $T" "$API/deployments/$id/history/logs?size=200" | python3 -c "
+          import json,sys
+          for l in json.load(sys.stdin)['result']['data']: print(l.get('line'))"
+          echo "== project configs"
+          curl -s -H "Authorization: Bearer $T" "$API" | python3 -c "
+          import json,sys
+          r=json.load(sys.stdin)['result']; print(json.dumps(r.get('deployment_configs'),indent=1)[:2500])"
