@@ -24,7 +24,8 @@ async function body(req,limit){
 
 /* ---------- ready-made connections the owner can start from (all editable) ---------- */
 export const PRESETS=Object.freeze([
- {id:'gemini',label:'Google Gemini',kind:'gemini',base_url:'https://generativelanguage.googleapis.com/v1beta',model:'gemini-2.5-flash',vision:true,files:true,free:true,key_ref:'GEMINI_API_KEY',site:'https://aistudio.google.com/apikey'},
+ {id:'gemini',label:'Google Gemini',kind:'gemini',base_url:'https://generativelanguage.googleapis.com/v1beta',model:'gemini-3.5-flash',vision:true,files:true,free:true,key_ref:'GEMINI_API_KEY',site:'https://aistudio.google.com/apikey'},
+ {id:'gemini_lite',label:'Google Gemini Flash-Lite',kind:'gemini',base_url:'https://generativelanguage.googleapis.com/v1beta',model:'gemini-3.1-flash-lite',vision:true,files:true,free:true,key_ref:'GEMINI_API_KEY',site:'https://aistudio.google.com/apikey'},
  {id:'groq',label:'Groq',kind:'openai',base_url:'https://api.groq.com/openai/v1',model:'llama-3.3-70b-versatile',vision:false,files:false,free:true,key_ref:'GROQ_API_KEY',site:'https://console.groq.com/keys'},
  {id:'openrouter',label:'OpenRouter (free models)',kind:'openai',base_url:'https://openrouter.ai/api/v1',model:'openrouter/free',vision:true,files:false,free:true,key_ref:'OPENROUTER_API_KEY',site:'https://openrouter.ai/keys'},
  {id:'mistral',label:'Mistral',kind:'openai',base_url:'https://api.mistral.ai/v1',model:'mistral-small-latest',vision:true,files:false,free:true,key_ref:'MISTRAL_API_KEY',site:'https://console.mistral.ai/api-keys'},
@@ -87,7 +88,7 @@ function request(row,key,input,env){
  }
  if(row.kind==='gemini'){
   const contents=msgs.map(m=>({role:m.role==='assistant'?'model':'user',parts:(m.parts||[]).map(p=>({inline_data:{mime_type:p.mime,data:p.data}})).concat([{text:m.text}])}));
-  return {url:base+'/models/'+row.model+':streamGenerateContent?alt=sse',init:{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:input.system}]},contents,generationConfig:{temperature:input.temperature,maxOutputTokens:input.max_tokens}})}};
+  return {url:base+'/models/'+row.model+':streamGenerateContent?alt=sse',init:{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:input.system}]},contents,generationConfig:/^gemini-3/.test(row.model)?{temperature:input.temperature,maxOutputTokens:input.max_tokens+4096,thinkingConfig:{thinkingLevel:'low'}}:{temperature:input.temperature,maxOutputTokens:input.max_tokens}})}};
  }
  return null;
 }
