@@ -7,18 +7,20 @@ Run: python3 scripts/build.py
 """
 import hashlib, json, pathlib, re
 
-VERSION = "4.0.0"
+VERSION = "1.0.0"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUB = ROOT / "public"
-FILES = ["/", "/styles.css", "/app.js", "/install.js", "/manifest.webmanifest", "/brand.svg",
-         "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png", "/icons/apple-touch-icon.png", "/icons/favicon-32.png",
-         "/fonts/inter.woff2", "/fonts/plex-arabic-400.woff2", "/fonts/plex-arabic-500.woff2", "/fonts/plex-arabic-600.woff2", "/fonts/plex-arabic-700.woff2"]
+FILES = ["/", "/policies.html", "/styles.css", "/app.js", "/install.js", "/manifest.webmanifest",
+         "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png", "/icons/apple-touch-icon.png", "/icons/favicon-32.png", "/icons/badge-96.png",
+         "/brand/avatar-telegram.webp", "/brand/avatar-support.webp", "/brand/avatar-instagram.webp", "/brand/avatar-youtube.webp",
+         "/fonts/inter.woff2", "/fonts/tajawal-400.woff2", "/fonts/tajawal-500.woff2", "/fonts/tajawal-700.woff2", "/fonts/tajawal-800.woff2"]
 
-idx = PUB / "index.html"
-html = idx.read_text(encoding="utf-8")
 sprite = (ROOT / "scripts" / "sprite.svg").read_text(encoding="utf-8").strip()
-html = re.sub(r"<!--sprite:start-->.*?<!--sprite:end-->", lambda m: "<!--sprite:start-->\n" + sprite + "\n<!--sprite:end-->", html, flags=re.S)
-idx.write_text(html, encoding="utf-8")
+for page in ("index.html", "policies.html"):
+    f = PUB / page
+    html = f.read_text(encoding="utf-8")
+    html = re.sub(r"<!--sprite:start-->.*?<!--sprite:end-->", lambda m: "<!--sprite:start-->\n" + sprite + "\n<!--sprite:end-->", html, flags=re.S)
+    f.write_text(html, encoding="utf-8")
 
 entries, agg = [], hashlib.sha256()
 for url in FILES:

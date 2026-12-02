@@ -3,30 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pharmosia | فارموسيا — مساحتك التعليمية</title>
-<meta name="description" content="Pharmosia — منصة تعليمية عراقية متعددة التخصصات. افتح المنصة أو ثبّت التطبيق مباشرة على جهازك.">
-<meta name="theme-color" content="#06080f" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#eef1f7" media="(prefers-color-scheme: light)">
+<title>Pharmosia | فارموسيا — المعرفة بمنظور جديد</title>
+<meta name="description" content="Pharmosia — منصة تعليمية عراقية متعددة التخصصات. افتح المنصة أو ثبّت التطبيق الرسمي مباشرة على جهازك.">
+<meta name="theme-color" content="#070d17">
 <meta name="color-scheme" content="dark light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pharmosia">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="Pharmosia">
 <meta property="og:title" content="Pharmosia | فارموسيا">
-<meta property="og:description" content="تعلّم. اكتشف. انمُ مع فارموسيا.">
-<meta property="og:image" content="/icons/icon-512.png">
+<meta property="og:description" content="Knowledge. Evolved. — المعرفة بمنظور جديد.">
+<meta property="og:image" content="icons/icon-512.png">
 <meta property="og:type" content="website">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="icon" href="brand.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="preload" href="fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/tajawal-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <script src="app.js" defer></script>
 <script src="install.js" defer></script>
 </head>
-<body>
+<body data-page="home">
 <!--sprite:start-->
 <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
@@ -80,59 +79,79 @@
 <symbol id="b-telegram" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></symbol>
 <symbol id="b-instagram" viewBox="0 0 24 24" fill="currentColor"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></symbol>
 <symbol id="b-youtube" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></symbol>
+<symbol id="i-exam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol>
+<symbol id="i-notes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></symbol>
+<symbol id="i-analytics" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></symbol>
+<symbol id="i-teach" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></symbol>
+<symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></symbol>
+<symbol id="i-drive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></symbol>
+<symbol id="i-cookie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol>
+<symbol id="i-megaphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+<symbol id="i-academy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></symbol>
+<symbol id="i-bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol>
+<symbol id="i-login" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></symbol>
+<symbol id="i-wrench" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+<symbol id="i-monitordown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13V7"/><path d="m15 10-3 3-3-3"/><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M12 17v4"/><path d="M8 21h8"/></symbol>
+<symbol id="i-gauge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+<symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></symbol>
 </svg>
 <!--sprite:end-->
 <a class="skip" href="#main"><span data-en="Skip to content">انتقل إلى المحتوى</span></a>
-<div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+<div class="aurora" aria-hidden="true"></div>
 <div class="scrollbar" aria-hidden="true"><i id="scrollFill"></i></div>
 
+<!-- ============ HEADER (brand always on the left) ============ -->
 <header class="topbar" id="topbar">
-  <div class="bar glass">
-    <a class="brand" href="#top" aria-label="Pharmosia">
+  <div class="bar" dir="ltr">
+    <a class="brand" href="#top" aria-label="Pharmosia — فارموسيا">
       <span class="appicon sm"><img src="icons/icon-192.png" alt="" width="40" height="40"></span>
-      <span class="brand-text"><b>Pharmosia</b><small data-en="Learn · Discover · Grow">تعلّم · اكتشف · انمُ</small></span>
+      <span class="brand-text"><b>Pharmosia</b><small>فارموسيا</small></span>
     </a>
-
-    <nav class="desk-nav" aria-label="الأقسام" data-en-aria="Sections">
-      <a href="#showcase" data-spy="showcase"><span data-en="Inside">داخل المنصة</span></a>
+    <nav class="desk-nav" aria-label="الأقسام" data-en-aria="Sections" data-follow-dir>
       <a href="#features" data-spy="features"><span data-en="Features">المميزات</span></a>
-      <a href="#updates" data-spy="updates"><span data-en="Updates">التحديثات</span></a>
-      <a href="#guide" data-spy="guide"><span data-en="Guide">التعليمات</span></a>
+      <a href="#updates" data-spy="updates"><span data-en="What's new">الجديد</span></a>
+      <a href="#guide" data-spy="guide"><span data-en="Guides">التعليمات</span></a>
+      <a href="#community" data-spy="community"><span data-en="Community">التواصل</span></a>
       <a href="#help" data-spy="help"><span data-en="Help">المساعدة</span></a>
     </nav>
-
     <div class="tools">
       <button class="iconbtn" id="themeBtn" type="button" aria-label="تبديل المظهر" data-en-aria="Toggle theme">
         <svg class="i only-dark"><use href="#i-moon"/></svg><svg class="i only-light"><use href="#i-sun"/></svg>
       </button>
-
       <div class="dd" data-dd="select" data-name="lang" data-align="end">
-        <button class="dd-trigger iconbtn lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="اللغة" data-en-aria="Language"><span class="dd-label">عربي</span></button>
-        <div class="dd-menu" role="listbox" hidden>
-          <button type="button" role="option" data-value="ar" aria-selected="true"><svg class="i"><use href="#i-globe"/></svg><span>العربية</span><small>AR</small></button>
-          <button type="button" role="option" data-value="en" aria-selected="false"><svg class="i"><use href="#i-globe"/></svg><span>English</span><small>EN</small></button>
+        <button class="dd-trigger iconbtn lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="اللغة" data-en-aria="Language"><svg class="i"><use href="#i-globe"/></svg><span class="dd-label" id="langLabel">AR</span></button>
+        <div class="dd-menu narrow" role="listbox" hidden data-follow-dir>
+          <p class="dd-title" data-en="Language">اللغة</p>
+          <button type="button" role="option" data-value="ar" aria-selected="true"><span class="opt-ico">ع</span><span class="opt-text"><b>العربية</b><small>Arabic</small></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
+          <button type="button" role="option" data-value="en" aria-selected="false"><span class="opt-ico">En</span><span class="opt-text"><b>English</b><small>الإنجليزية</small></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
         </div>
       </div>
-
-      <div class="dd" data-dd="menu" data-align="end">
-        <button class="dd-trigger iconbtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="القائمة" data-en-aria="Menu">
-          <svg class="i"><use href="#i-menu"/></svg>
-        </button>
-        <div class="dd-menu wide" role="menu" hidden>
-          <p class="dd-title" data-en="Explore the website">استكشف الموقع</p>
-          <a role="menuitem" href="#top"><svg class="i"><use href="#i-home"/></svg><span data-en="Home">الرئيسية</span></a>
-          <a role="menuitem" href="#showcase"><svg class="i"><use href="#i-compass"/></svg><span data-en="Inside Pharmosia">داخل فارموسيا</span></a>
-          <a role="menuitem" href="#features"><svg class="i"><use href="#i-sparkles"/></svg><span data-en="Platform features">مميزات المنصة</span></a>
-          <a role="menuitem" href="#updates"><svg class="i"><use href="#i-refresh"/></svg><span data-en="Updates & additions">التحديثات والإضافات</span></a>
-          <a role="menuitem" href="#journeys"><svg class="i"><use href="#i-users"/></svg><span data-en="Student & instructor journeys">رحلة الطالب والأستاذ</span></a>
-          <a role="menuitem" href="#guide"><svg class="i"><use href="#i-book"/></svg><span data-en="Instructions">التعليمات</span></a>
-          <a role="menuitem" href="#community"><svg class="i"><use href="#i-msg"/></svg><span data-en="Community & support">التواصل والدعم</span></a>
-          <a role="menuitem" href="#help"><svg class="i"><use href="#i-support"/></svg><span data-en="Help center">مركز المساعدة</span></a>
-          <a role="menuitem" href="#policies"><svg class="i"><use href="#i-shield"/></svg><span data-en="Terms & privacy">الشروط والخصوصية</span></a>
-          <div class="dd-sep"></div>
-          <a role="menuitem" class="accent-violet" href="https://pharmosia-auth-preview.mahmoudqmr7s.workers.dev/app/" target="_blank" rel="noopener" data-platform><svg class="i"><use href="#i-external"/></svg><span data-en="Open the platform">فتح المنصة</span></a>
-          <button role="menuitem" type="button" class="accent-cyan" data-install><svg class="i"><use href="#i-download"/></svg><span data-en="Install the app">تثبيت التطبيق</span></button>
-          <button role="menuitem" type="button" data-share><svg class="i"><use href="#i-share"/></svg><span data-en="Share the website">مشاركة الموقع</span></button>
+      <div class="dd" data-dd="menu" data-align="end" data-mega>
+        <button class="dd-trigger iconbtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="القائمة" data-en-aria="Menu"><svg class="i"><use href="#i-menu"/></svg></button>
+        <div class="dd-menu mega" role="menu" hidden data-follow-dir>
+          <p class="dd-title" data-en="Explore Pharmosia">استكشف فارموسيا</p>
+          <div class="mega-grid">
+            <a role="menuitem" href="#showcase"><span class="opt-ico t-mint"><svg class="i"><use href="#i-phone"/></svg></span><span class="opt-text"><b data-en="Inside the app">داخل التطبيق</b><small data-en="Previews">معاينات</small></span></a>
+            <a role="menuitem" href="#features"><span class="opt-ico t-emerald"><svg class="i"><use href="#i-sparkles"/></svg></span><span class="opt-text"><b data-en="Features">المميزات</b><small data-en="Everything included">كل ما تقدّمه المنصة</small></span></a>
+            <a role="menuitem" href="#updates"><span class="opt-ico t-gold"><svg class="i"><use href="#i-megaphone"/></svg></span><span class="opt-text"><b data-en="What's new">الجديد</b><small data-en="Version 1.0">الإصدار 1.0</small></span></a>
+            <a role="menuitem" href="#status"><span class="opt-ico t-cyan"><svg class="i"><use href="#i-activity"/></svg></span><span class="opt-text"><b data-en="System status">حالة النظام</b><small data-en="Live measurements">قياسات مباشرة</small></span></a>
+            <a role="menuitem" href="#journeys"><span class="opt-ico t-violet"><svg class="i"><use href="#i-users"/></svg></span><span class="opt-text"><b data-en="Journeys">الرحلات</b><small data-en="Students &amp; instructors">الطالب والأستاذ</small></span></a>
+            <a role="menuitem" href="#guide"><span class="opt-ico t-mint"><svg class="i"><use href="#i-book"/></svg></span><span class="opt-text"><b data-en="Guides">التعليمات</b><small data-en="Step by step">خطوة بخطوة</small></span></a>
+            <a role="menuitem" href="#community"><span class="opt-ico t-cyan"><svg class="i"><use href="#b-telegram"/></svg></span><span class="opt-text"><b data-en="Community">التواصل</b><small data-en="Official channels">القنوات الرسمية</small></span></a>
+            <a role="menuitem" href="#help"><span class="opt-ico t-rose"><svg class="i"><use href="#i-support"/></svg></span><span class="opt-text"><b data-en="Help">المساعدة</b><small data-en="FAQ">الأسئلة الشائعة</small></span></a>
+            <a role="menuitem" href="policies.html"><span class="opt-ico t-slate"><svg class="i"><use href="#i-scale"/></svg></span><span class="opt-text"><b data-en="Policies">السياسات</b><small data-en="Terms &amp; privacy">الشروط والخصوصية</small></span></a>
+          </div>
+          <div class="mega-actions">
+            <a class="btn btn-primary sm" href="https://pharmosia-auth-preview.mahmoudqmr7s.workers.dev/app/" target="_blank" rel="noopener" data-platform role="menuitem"><svg class="i"><use href="#i-external"/></svg><span data-en="Open platform">فتح المنصة</span></a>
+            <button class="btn btn-cyan sm" type="button" data-install role="menuitem"><svg class="i"><use href="#i-download"/></svg><span data-en="Install">تثبيت</span></button>
+            <button class="btn btn-ghost sm" type="button" data-share role="menuitem"><svg class="i"><use href="#i-share"/></svg><span data-en="Share">مشاركة</span></button>
+          </div>
         </div>
       </div>
     </div>
@@ -144,346 +163,396 @@
 <section class="hero" id="top">
   <div class="hero-icon" id="heroIcon">
     <span class="halo" aria-hidden="true"></span>
-    <div class="appicon xl"><img src="icons/icon-512.png" alt="أيقونة تطبيق Pharmosia الرسمية" data-en-alt="Official Pharmosia app icon" width="132" height="132"></div>
+    <div class="appicon xl"><img src="icons/icon-512.png" alt="أيقونة تطبيق Pharmosia الرسمية" data-en-alt="Official Pharmosia app icon" width="140" height="140"></div>
   </div>
-  <p class="eyebrow"><span data-en="YOUR LEARNING SPACE">YOUR LEARNING SPACE · مساحتك التعليمية</span></p>
+  <p class="wordmark" dir="ltr"><b>Pharmosia</b><span>فارموسيا</span></p>
+  <p class="tagline" dir="ltr"><i></i><span>Knowledge. Evolved.</span><i></i></p>
   <h1><span data-en="Learn. Discover.<br><em class='grad'>Grow with Pharmosia.</em>">تعلّم. اكتشف.<br><em class="grad">انمُ مع فارموسيا.</em></span></h1>
-  <p class="lead"><span data-en="An Iraqi multi-discipline learning platform. Open it in your browser, or install it on your device in one tap.">منصة تعليمية عراقية متعددة التخصصات. افتحها مباشرة من المتصفح، أو ثبّتها على جهازك بضغطة واحدة.</span></p>
+  <p class="lead"><span data-en="An Iraqi multi-discipline university learning platform. Open it in your browser, or install the official app on your device.">منصة تعليمية جامعية عراقية متعددة التخصصات. افتحها مباشرة من المتصفح، أو ثبّت التطبيق الرسمي على جهازك.</span></p>
 
   <div class="cta">
-    <a class="btn btn-violet btn-lg" href="https://pharmosia-auth-preview.mahmoudqmr7s.workers.dev/app/" target="_blank" rel="noopener" data-platform>
+    <a class="btn btn-primary btn-lg" href="https://pharmosia-auth-preview.mahmoudqmr7s.workers.dev/app/" target="_blank" rel="noopener" data-platform>
       <svg class="i"><use href="#i-external"/></svg><span data-en="Open Pharmosia">فتح المنصة</span>
     </a>
     <div class="cta-row">
-      <button class="btn btn-cyan" type="button" data-install>
-        <svg class="i"><use href="#i-download"/></svg><span data-install-label data-en="Install app">تثبيت التطبيق</span>
-      </button>
-      <a class="btn btn-amber" href="#features"><svg class="i"><use href="#i-compass"/></svg><span data-en="Discover">اكتشف</span></a>
+      <button class="btn btn-cyan" type="button" data-install><svg class="i"><use href="#i-download"/></svg><span data-install-label>تثبيت التطبيق</span></button>
+      <a class="btn btn-gold" href="#features"><svg class="i"><use href="#i-compass"/></svg><span data-en="Discover">اكتشف</span></a>
     </div>
   </div>
 
-  <!-- store-style app card with real data -->
   <article class="appcard glass" aria-labelledby="appcardTitle">
     <div class="appcard-head">
       <div class="appicon md"><img src="icons/icon-192.png" alt="" width="64" height="64"></div>
-      <div>
+      <div class="appcard-id">
         <h2 id="appcardTitle">Pharmosia</h2>
-        <p><span data-en="Education · Web app (PWA)">تعليم · تطبيق ويب (PWA)</span></p>
-        <span class="status" id="installStatus" data-state="idle"><i></i><b data-en="Ready to install">جاهز للتثبيت</b></span>
+        <p><span data-en="Education · Official app">تعليم · التطبيق الرسمي</span></p>
+        <span class="status" id="installStatus" data-state="idle"><i></i><b>جاهز للتثبيت</b></span>
       </div>
+      <button class="btn btn-cyan sm appcard-btn" type="button" data-install><span data-install-short>تثبيت</span></button>
     </div>
     <dl class="appmeta">
+      <div><dt data-en="Version">الإصدار</dt><dd id="metaVersion" dir="ltr">1.0</dd></div>
       <div><dt data-en="Size">الحجم</dt><dd id="metaSize" dir="ltr">—</dd></div>
-      <div><dt data-en="Version">الإصدار</dt><dd id="metaVersion" dir="ltr">—</dd></div>
-      <div><dt data-en="Files">الملفات</dt><dd id="metaFiles">—</dd></div>
-      <div><dt data-en="Offline">بدون إنترنت</dt><dd data-en="Supported">مدعوم</dd></div>
+      <div><dt data-en="Files">الملفات</dt><dd id="metaFiles" dir="ltr">—</dd></div>
+      <div><dt data-en="Offline">دون اتصال</dt><dd><svg class="i ok"><use href="#i-check"/></svg></dd></div>
     </dl>
   </article>
 
   <ul class="trust">
-    <li><span class="pill pill-mint"><svg class="i"><use href="#i-shield"/></svg><span data-en="Approved accounts only">للحسابات المعتمدة</span></span></li>
-    <li><span class="pill pill-cyan"><svg class="i"><use href="#i-zap"/></svg><span data-en="Fast & lightweight">خفيف وسريع</span></span></li>
-    <li><span class="pill pill-amber"><svg class="i"><use href="#i-globe"/></svg><span data-en="Arabic · English">عربي · English</span></span></li>
+    <li><span class="pill pill-mint"><svg class="i"><use href="#i-shield"/></svg><span data-en="Approved accounts">حسابات معتمدة</span></span></li>
+    <li><span class="pill pill-cyan"><svg class="i"><use href="#i-zap"/></svg><span data-en="Lightweight">خفيف وسريع</span></span></li>
+    <li><span class="pill pill-gold"><svg class="i"><use href="#i-globe"/></svg><span>عربي · English</span></span></li>
   </ul>
 </section>
 
 <!-- ============ SHOWCASE ============ -->
 <section class="section" id="showcase" aria-labelledby="showcaseTitle">
-  <div class="sectionhead">
-    <p class="eyebrow">01 · THE EXPERIENCE</p>
-    <h2 id="showcaseTitle" data-en="Inside Pharmosia">داخل فارموسيا</h2>
-    <p data-en="Swipe through six illustrative previews of the learning experience.">اسحب بين ست معاينات توضيحية لتجربة التعلّم داخل المنصة.</p>
-  </div>
-
-  <div class="showcase glass">
+  <header class="sectionhead">
+    <p class="eyebrow" data-en="Inside the app">داخل التطبيق</p>
+    <h2 id="showcaseTitle" data-en="A closer look at Pharmosia">نظرة أقرب على فارموسيا</h2>
+    <p data-en="Swipe through the main screens of the learning experience.">اسحب بين الشاشات الرئيسية لتجربة التعلّم.</p>
+  </header>
+  <div class="showcase">
     <div class="showcase-bar">
-      <div class="dd" data-dd="select" data-name="slide">
-        <button class="dd-trigger chip-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
-          <svg class="i"><use href="#i-compass"/></svg><span class="dd-label">اكتشاف الكورسات</span><svg class="i chev"><use href="#i-chevron"/></svg>
+      <div class="dd grow" data-dd="select" data-name="slide">
+        <button class="dd-trigger select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+          <span class="st-ico t-mint"><svg class="i"><use href="#i-home"/></svg></span><span class="st-text"><small data-en="Screen">الشاشة</small><b class="dd-label">الرئيسية</b></span><svg class="i chev"><use href="#i-chevron"/></svg>
         </button>
         <div class="dd-menu" role="listbox" hidden>
-          <button type="button" role="option" data-value="0" aria-selected="true"><svg class="i"><use href="#i-compass"/></svg><span data-en="Course discovery">اكتشاف الكورسات</span><small>01</small></button>
-          <button type="button" role="option" data-value="1" aria-selected="false"><svg class="i"><use href="#i-play"/></svg><span data-en="Lectures">المحاضرات</span><small>02</small></button>
-          <button type="button" role="option" data-value="2" aria-selected="false"><svg class="i"><use href="#i-chart"/></svg><span data-en="Progress">التقدّم</span><small>03</small></button>
-          <button type="button" role="option" data-value="3" aria-selected="false"><svg class="i"><use href="#i-key"/></svg><span data-en="Activation">التفعيل</span><small>04</small></button>
-          <button type="button" role="option" data-value="4" aria-selected="false"><svg class="i"><use href="#i-bell"/></svg><span data-en="Notifications">الإشعارات</span><small>05</small></button>
-          <button type="button" role="option" data-value="5" aria-selected="false"><svg class="i"><use href="#i-sliders"/></svg><span data-en="Settings">الإعدادات</span><small>06</small></button>
+          <button type="button" role="option" data-value="0" aria-selected="true"><span class="opt-ico t-mint"><svg class="i"><use href="#i-home"/></svg></span><span class="opt-text"><b data-en="Home">الرئيسية</b><small data-en="Continue where you stopped">تابع من حيث توقفت</small></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
+          <button type="button" role="option" data-value="1" aria-selected="false"><span class="opt-ico t-emerald"><svg class="i"><use href="#i-compass"/></svg></span><span class="opt-text"><b data-en="Discover">الاكتشاف</b><small data-en="Courses by discipline">الكورسات حسب التخصص</small></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
+          <button type="button" role="option" data-value="2" aria-selected="false"><span class="opt-ico t-cyan"><svg class="i"><use href="#i-play"/></svg></span><span class="opt-text"><b data-en="Lecture">المحاضرة</b><small data-en="Chapters &amp; resources">فصول ومصادر</small></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
+          <button type="button" role="option" data-value="3" aria-selected="false"><span class="opt-ico t-mint"><svg class="i"><use href="#i-analytics"/></svg></span><span class="opt-text"><b data-en="Progress">التقدّم</b><small data-en="Completion at a glance">الإنجاز بنظرة</small></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
+          <button type="button" role="option" data-value="4" aria-selected="false"><span class="opt-ico t-gold"><svg class="i"><use href="#i-key"/></svg></span><span class="opt-text"><b data-en="Activation">التفعيل</b><small data-en="Activate with a code">التفعيل بالكود</small></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
+          <button type="button" role="option" data-value="5" aria-selected="false"><span class="opt-ico t-rose"><svg class="i"><use href="#i-bell"/></svg></span><span class="opt-text"><b data-en="Notifications">الإشعارات</b><small data-en="Stay up to date">ابقَ على اطلاع</small></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
         </div>
       </div>
       <div class="pager">
         <button class="iconbtn sm" type="button" id="slidePrev" aria-label="السابق" data-en-aria="Previous"><svg class="i back"><use href="#i-arrow"/></svg></button>
-        <span class="counter"><b id="slideNow">01</b> / 06</span>
+        <span class="counter" dir="ltr"><b id="slideNow">01</b> / 06</span>
         <button class="iconbtn sm" type="button" id="slideNext" aria-label="التالي" data-en-aria="Next"><svg class="i fwd"><use href="#i-arrow"/></svg></button>
       </div>
     </div>
 
-    <div class="track" id="track" tabindex="0" aria-roledescription="carousel">
-      <!-- 1 discovery -->
-      <article class="slide" data-i="0">
-        <div class="device">
-          <div class="d-head"><span class="d-tag tag-violet"><svg class="i"><use href="#i-compass"/></svg></span><b data-en="Discover">اكتشف</b><em>01</em></div>
-          <div class="d-search"><svg class="i"><use href="#i-search"/></svg><span data-en="Search courses…">ابحث عن كورس…</span></div>
-          <div class="d-chips"><span class="on" data-en="All">الكل</span><span data-en="Sciences">العلوم</span><span data-en="Medicine">الطب</span><span data-en="Engineering">الهندسة</span></div>
-          <div class="d-list">
-            <div class="d-row"><span class="d-ico c-violet"><svg class="i"><use href="#i-book"/></svg></span><div><b data-en="Science fundamentals">أساسيات العلوم</b><small data-en="12 lectures · illustrative">١٢ محاضرة · توضيحي</small></div></div>
-            <div class="d-row"><span class="d-ico c-cyan"><svg class="i"><use href="#i-cap"/></svg></span><div><b data-en="Learning skills">مهارات التعلّم</b><small data-en="8 lectures · illustrative">٨ محاضرات · توضيحي</small></div></div>
-            <div class="d-row"><span class="d-ico c-amber"><svg class="i"><use href="#i-folder"/></svg></span><div><b data-en="Study resources">مصادر الدراسة</b><small data-en="Files & notes">ملفات وملاحظات</small></div></div>
+    <div class="track" id="track" tabindex="0" aria-roledescription="carousel" aria-label="معاينات التطبيق" data-en-aria="App previews">
+      <article class="slide" data-i="0" aria-label="1 / 6">
+        <div class="phone"><div class="screen">
+          <div class="sbar" dir="ltr"><b>9:41</b><span class="island"></span><span class="sig"><i></i><i></i><i></i></span></div>
+          <div class="abar"><span class="appicon xs"><img src="icons/icon-192.png" alt="" width="26" height="26" loading="lazy"></span><b data-en="Home">الرئيسية</b><span class="abtn"><svg class="i"><use href="#i-bell"/></svg><em></em></span></div>
+          <div class="scr">
+            <p class="hello" data-en="Good evening 👋">مساء الخير 👋</p>
+            <div class="resume">
+              <small data-en="Continue learning">تابع التعلّم</small>
+              <b data-en="Science fundamentals">أساسيات العلوم</b>
+              <span data-en="Lecture 4 · 12 min left">المحاضرة ٤ · متبقٍ ١٢ دقيقة</span>
+              <div class="pbar"><i class="anim-w" data-w="64"></i></div>
+              <span class="resume-play"><svg class="i"><use href="#i-play"/></svg></span>
+            </div>
+            <div class="qgrid">
+              <span><svg class="i"><use href="#i-book"/></svg><b data-en="My courses">كورساتي</b></span>
+              <span><svg class="i"><use href="#i-folder"/></svg><b data-en="Resources">المصادر</b></span>
+              <span><svg class="i"><use href="#i-exam"/></svg><b data-en="Exams">الاختبارات</b></span>
+              <span><svg class="i"><use href="#i-notes"/></svg><b data-en="Notes">الملاحظات</b></span>
+            </div>
           </div>
-        </div>
-        <h3 data-en="Course discovery">اكتشاف الكورسات</h3>
-        <p data-en="Search and filter courses by discipline.">ابحث وصفِّ الكورسات حسب التخصص.</p>
+          <nav class="tabs" aria-hidden="true"><i class="on"><svg class="i"><use href="#i-home"/></svg></i><i><svg class="i"><use href="#i-compass"/></svg></i><i><svg class="i"><use href="#i-analytics"/></svg></i><i><svg class="i"><use href="#i-user"/></svg></i></nav>
+        </div></div>
+        <h3 data-en="Home">الرئيسية</h3><p data-en="Pick up exactly where you left off.">تابع من النقطة التي توقفت عندها تماماً.</p>
       </article>
-      <!-- 2 lectures -->
-      <article class="slide" data-i="1">
-        <div class="device">
-          <div class="d-head"><span class="d-tag tag-cyan"><svg class="i"><use href="#i-play"/></svg></span><b data-en="Lecture">المحاضرة</b><em>02</em></div>
-          <div class="d-player"><span class="d-play"><svg class="i"><use href="#i-play"/></svg></span><div class="d-seek"><i></i></div></div>
-          <div class="d-list">
-            <div class="d-row done"><span class="d-ico c-mint"><svg class="i"><use href="#i-check"/></svg></span><div><b data-en="1. Introduction">١. المقدمة</b><small>12:40</small></div></div>
-            <div class="d-row active"><span class="d-ico c-cyan"><svg class="i"><use href="#i-play"/></svg></span><div><b data-en="2. Core concepts">٢. المفاهيم الأساسية</b><small data-en="Playing · 18:05">قيد التشغيل · 18:05</small></div></div>
-            <div class="d-row"><span class="d-ico c-slate"><svg class="i"><use href="#i-lock"/></svg></span><div><b data-en="3. Applications">٣. التطبيقات</b><small>21:10</small></div></div>
+      <article class="slide" data-i="1" aria-label="2 / 6">
+        <div class="phone"><div class="screen">
+          <div class="sbar" dir="ltr"><b>9:41</b><span class="island"></span><span class="sig"><i></i><i></i><i></i></span></div>
+          <div class="abar"><span class="appicon xs"><img src="icons/icon-192.png" alt="" width="26" height="26" loading="lazy"></span><b data-en="Discover">اكتشف</b><span class="abtn"><svg class="i"><use href="#i-search"/></svg></span></div>
+          <div class="scr">
+            <div class="m-search"><svg class="i"><use href="#i-search"/></svg><span class="typing" data-en="Search courses…">ابحث عن كورس…</span></div>
+            <div class="chips"><span class="on" data-en="All">الكل</span><span data-en="Medicine">الطب</span><span data-en="Pharmacy">الصيدلة</span><span data-en="Engineering">الهندسة</span></div>
+            <div class="clist">
+              <div class="ccard stagger"><span class="cimg g1"><svg class="i"><use href="#i-book"/></svg></span><div><b data-en="Science fundamentals">أساسيات العلوم</b><small data-en="12 lectures · 4 files">١٢ محاضرة · ٤ ملفات</small></div></div>
+              <div class="ccard stagger"><span class="cimg g2"><svg class="i"><use href="#i-cap"/></svg></span><div><b data-en="Study skills">مهارات الدراسة</b><small data-en="8 lectures · 2 files">٨ محاضرات · ملفان</small></div></div>
+              <div class="ccard stagger"><span class="cimg g3"><svg class="i"><use href="#i-exam"/></svg></span><div><b data-en="Exam preparation">التحضير للامتحانات</b><small data-en="10 lectures · quizzes">١٠ محاضرات · اختبارات</small></div></div>
+            </div>
           </div>
-        </div>
-        <h3 data-en="Lectures">المحاضرات</h3>
-        <p data-en="Organised chapters that remember where you stopped.">فصول منظّمة تتذكّر أين توقفت.</p>
+          <nav class="tabs" aria-hidden="true"><i><svg class="i"><use href="#i-home"/></svg></i><i class="on"><svg class="i"><use href="#i-compass"/></svg></i><i><svg class="i"><use href="#i-analytics"/></svg></i><i><svg class="i"><use href="#i-user"/></svg></i></nav>
+        </div></div>
+        <h3 data-en="Discover">الاكتشاف</h3><p data-en="Find courses by discipline in seconds.">اعثر على الكورسات حسب تخصصك خلال ثوانٍ.</p>
       </article>
-      <!-- 3 progress -->
-      <article class="slide" data-i="2">
-        <div class="device">
-          <div class="d-head"><span class="d-tag tag-mint"><svg class="i"><use href="#i-chart"/></svg></span><b data-en="Progress">التقدّم</b><em>03</em></div>
-          <div class="ringpill"><svg class="ring" viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="18"/><circle class="val c-mint" cx="22" cy="22" r="18" pathLength="100" data-val="67"/></svg><div><b>67%</b><small data-en="Course completion">إكمال الكورس</small></div></div>
-          <div class="ringpill"><svg class="ring" viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="18"/><circle class="val c-violet" cx="22" cy="22" r="18" pathLength="100" data-val="85"/></svg><div><b>85%</b><small data-en="Weekly goal">هدف الأسبوع</small></div></div>
-          <div class="ringpill"><svg class="ring" viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="18"/><circle class="val c-amber" cx="22" cy="22" r="18" pathLength="100" data-val="40"/></svg><div><b>4 / 10</b><small data-en="Quizzes passed">اختبارات منجزة</small></div></div>
-        </div>
-        <h3 data-en="Progress">التقدّم</h3>
-        <p data-en="See your progress at a glance, course by course.">تابع تقدّمك بنظرة واحدة لكل كورس.</p>
-      </article>
-      <!-- 4 activation -->
-      <article class="slide" data-i="3">
-        <div class="device">
-          <div class="d-head"><span class="d-tag tag-amber"><svg class="i"><use href="#i-key"/></svg></span><b data-en="Activation">التفعيل</b><em>04</em></div>
-          <ol class="d-steps">
-            <li class="ok"><i><svg class="i"><use href="#i-check"/></svg></i><span data-en="Approved account">حساب معتمد</span></li>
-            <li class="ok"><i><svg class="i"><use href="#i-check"/></svg></i><span data-en="Choose course">اختيار الكورس</span></li>
-            <li class="now"><i>3</i><span data-en="Enter code">إدخال الكود</span></li>
-            <li><i>4</i><span data-en="Start learning">بدء التعلّم</span></li>
-          </ol>
-          <div class="d-code" dir="ltr"><span>PH</span><span>••••</span><span>••••</span></div>
-        </div>
-        <h3 data-en="Code activation">التفعيل بالكود</h3>
-        <p data-en="Activate a course with the code from its approved source.">فعّل الكورس بالكود من مصدره المعتمد.</p>
-      </article>
-      <!-- 5 notifications -->
-      <article class="slide" data-i="4">
-        <div class="device">
-          <div class="d-head"><span class="d-tag tag-rose"><svg class="i"><use href="#i-bell"/></svg></span><b data-en="Notifications">الإشعارات</b><em class="badge">3</em></div>
-          <div class="d-notes">
-            <div class="d-note n-cyan"><svg class="i"><use href="#i-play"/></svg><div><b data-en="New lecture added">أضيفت محاضرة جديدة</b><small data-en="2 min ago">قبل دقيقتين</small></div></div>
-            <div class="d-note n-violet"><svg class="i"><use href="#i-msg"/></svg><div><b data-en="Instructor announcement">إعلان من الأستاذ</b><small data-en="1 hour ago">قبل ساعة</small></div></div>
-            <div class="d-note n-rose"><svg class="i"><use href="#i-info"/></svg><div><b data-en="System update">تحديث النظام</b><small data-en="Today">اليوم</small></div></div>
+      <article class="slide" data-i="2" aria-label="3 / 6">
+        <div class="phone"><div class="screen">
+          <div class="sbar" dir="ltr"><b>9:41</b><span class="island"></span><span class="sig"><i></i><i></i><i></i></span></div>
+          <div class="abar"><span class="appicon xs"><img src="icons/icon-192.png" alt="" width="26" height="26" loading="lazy"></span><b data-en="Lecture">المحاضرة</b><span class="abtn"><svg class="i"><use href="#i-dots"/></svg></span></div>
+          <div class="scr">
+            <div class="player"><span class="pplay"><svg class="i"><use href="#i-play"/></svg></span><div class="seek" dir="ltr"><i class="anim-w" data-w="46"></i></div><small class="ptime" dir="ltr">18:05 / 38:40</small></div>
+            <div class="chap">
+              <div class="row done"><span class="d c-mint"><svg class="i"><use href="#i-check"/></svg></span><b data-en="1. Introduction">١. المقدمة</b><small dir="ltr">12:40</small></div>
+              <div class="row now"><span class="d c-cyan"><svg class="i"><use href="#i-play"/></svg></span><b data-en="2. Core concepts">٢. المفاهيم الأساسية</b><small dir="ltr">38:40</small></div>
+              <div class="row"><span class="d c-gold"><svg class="i"><use href="#i-folder"/></svg></span><b data-en="Lecture notes (PDF)">ملزمة المحاضرة (PDF)</b><small dir="ltr">2.4 MB</small></div>
+              <div class="row"><span class="d c-slate"><svg class="i"><use href="#i-exam"/></svg></span><b data-en="Short quiz">اختبار قصير</b><small data-en="5 Qs">٥ أسئلة</small></div>
+            </div>
           </div>
-        </div>
-        <h3 data-en="Notifications">الإشعارات</h3>
-        <p data-en="Stay up to date with lectures and announcements.">ابقَ على اطلاع بالمحاضرات والإعلانات.</p>
+          <nav class="tabs" aria-hidden="true"><i><svg class="i"><use href="#i-home"/></svg></i><i class="on"><svg class="i"><use href="#i-compass"/></svg></i><i><svg class="i"><use href="#i-analytics"/></svg></i><i><svg class="i"><use href="#i-user"/></svg></i></nav>
+        </div></div>
+        <h3 data-en="Lectures">المحاضرات</h3><p data-en="Chapters, files and quizzes in one place.">الفصول والملفات والاختبارات في مكان واحد.</p>
       </article>
-      <!-- 6 settings -->
-      <article class="slide" data-i="5">
-        <div class="device">
-          <div class="d-head"><span class="d-tag tag-slate"><svg class="i"><use href="#i-sliders"/></svg></span><b data-en="Settings">الإعدادات</b><em>06</em></div>
-          <div class="d-settings">
-            <div><svg class="i"><use href="#i-globe"/></svg><span data-en="Language">اللغة</span><small data-en="Arabic">العربية</small></div>
-            <div><svg class="i"><use href="#i-moon"/></svg><span data-en="Appearance">المظهر</span><i class="tg on"></i></div>
-            <div><svg class="i"><use href="#i-bell"/></svg><span data-en="Notifications">الإشعارات</span><i class="tg on"></i></div>
-            <div><svg class="i"><use href="#i-download"/></svg><span data-en="Offline files">الملفات دون اتصال</span><i class="tg"></i></div>
-            <div><svg class="i"><use href="#i-shield"/></svg><span data-en="Privacy">الخصوصية</span><svg class="i chev-side"><use href="#i-chevron"/></svg></div>
+      <article class="slide" data-i="3" aria-label="4 / 6">
+        <div class="phone"><div class="screen">
+          <div class="sbar" dir="ltr"><b>9:41</b><span class="island"></span><span class="sig"><i></i><i></i><i></i></span></div>
+          <div class="abar"><span class="appicon xs"><img src="icons/icon-192.png" alt="" width="26" height="26" loading="lazy"></span><b data-en="Progress">التقدّم</b><span class="abtn"><svg class="i"><use href="#i-analytics"/></svg></span></div>
+          <div class="scr">
+            <div class="ringpill"><svg class="ring" viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="18"/><circle class="val c-mint" cx="22" cy="22" r="18" pathLength="100" data-val="67"/></svg><div><b dir="ltr">67%</b><small data-en="Course completion">إكمال الكورس</small></div></div>
+            <div class="ringpill"><svg class="ring" viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="18"/><circle class="val c-cyan" cx="22" cy="22" r="18" pathLength="100" data-val="85"/></svg><div><b dir="ltr">85%</b><small data-en="Weekly goal">هدف الأسبوع</small></div></div>
+            <div class="ringpill"><svg class="ring" viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="18"/><circle class="val c-gold" cx="22" cy="22" r="18" pathLength="100" data-val="40"/></svg><div><b dir="ltr">4 / 10</b><small data-en="Quizzes passed">اختبارات منجزة</small></div></div>
           </div>
-        </div>
-        <h3 data-en="Settings">الإعدادات</h3>
-        <p data-en="Language, appearance and notifications your way.">اللغة والمظهر والإشعارات كما تفضّل.</p>
+          <nav class="tabs" aria-hidden="true"><i><svg class="i"><use href="#i-home"/></svg></i><i><svg class="i"><use href="#i-compass"/></svg></i><i class="on"><svg class="i"><use href="#i-analytics"/></svg></i><i><svg class="i"><use href="#i-user"/></svg></i></nav>
+        </div></div>
+        <h3 data-en="Progress">التقدّم</h3><p data-en="Completion, goals and quizzes at a glance.">نسبة الإنجاز والأهداف والاختبارات بنظرة واحدة.</p>
+      </article>
+      <article class="slide" data-i="4" aria-label="5 / 6">
+        <div class="phone"><div class="screen">
+          <div class="sbar" dir="ltr"><b>9:41</b><span class="island"></span><span class="sig"><i></i><i></i><i></i></span></div>
+          <div class="abar"><span class="appicon xs"><img src="icons/icon-192.png" alt="" width="26" height="26" loading="lazy"></span><b data-en="Activate a course">تفعيل كورس</b><span class="abtn"><svg class="i"><use href="#i-key"/></svg></span></div>
+          <div class="scr">
+            <ol class="vsteps">
+              <li class="ok"><i><svg class="i"><use href="#i-check"/></svg></i><span data-en="Approved account">حساب معتمد</span></li>
+              <li class="ok"><i><svg class="i"><use href="#i-check"/></svg></i><span data-en="Choose the course">اختيار الكورس</span></li>
+              <li class="now"><i>3</i><span data-en="Enter the code">إدخال الكود</span></li>
+              <li><i>4</i><span data-en="Start learning">بدء التعلّم</span></li>
+            </ol>
+            <div class="code" dir="ltr"><span>PH</span><span class="tp">7K2Q</span><span class="tp d2">••••</span></div>
+            <span class="mbtn" data-en="Activate">تفعيل</span>
+          </div>
+          <nav class="tabs" aria-hidden="true"><i class="on"><svg class="i"><use href="#i-home"/></svg></i><i><svg class="i"><use href="#i-compass"/></svg></i><i><svg class="i"><use href="#i-analytics"/></svg></i><i><svg class="i"><use href="#i-user"/></svg></i></nav>
+        </div></div>
+        <h3 data-en="Code activation">التفعيل بالكود</h3><p data-en="Activate a course with the code from its approved source.">فعّل الكورس بالكود من مصدره المعتمد.</p>
+      </article>
+      <article class="slide" data-i="5" aria-label="6 / 6">
+        <div class="phone"><div class="screen">
+          <div class="sbar" dir="ltr"><b>9:41</b><span class="island"></span><span class="sig"><i></i><i></i><i></i></span></div>
+          <div class="abar"><span class="appicon xs"><img src="icons/icon-192.png" alt="" width="26" height="26" loading="lazy"></span><b data-en="Notifications">الإشعارات</b><span class="abtn"><b class="badge" dir="ltr">3</b></span></div>
+          <div class="scr notes">
+            <div class="note-m n-cyan stagger"><svg class="i"><use href="#i-play"/></svg><div><b data-en="New lecture added">أضيفت محاضرة جديدة</b><small data-en="Science fundamentals · now">أساسيات العلوم · الآن</small></div></div>
+            <div class="note-m n-violet stagger"><svg class="i"><use href="#i-megaphone"/></svg><div><b data-en="Instructor announcement">إعلان من الأستاذ</b><small data-en="1 hour ago">قبل ساعة</small></div></div>
+            <div class="note-m n-gold stagger"><svg class="i"><use href="#i-exam"/></svg><div><b data-en="Quiz reminder">تذكير بالاختبار</b><small data-en="Tomorrow 8:00 PM">غداً ٨:٠٠ مساءً</small></div></div>
+            <div class="note-m n-mint stagger"><svg class="i"><use href="#i-check"/></svg><div><b data-en="Course activated">تم تفعيل الكورس</b><small data-en="Yesterday">أمس</small></div></div>
+          </div>
+          <nav class="tabs" aria-hidden="true"><i class="on"><svg class="i"><use href="#i-home"/></svg></i><i><svg class="i"><use href="#i-compass"/></svg></i><i><svg class="i"><use href="#i-analytics"/></svg></i><i><svg class="i"><use href="#i-user"/></svg></i></nav>
+        </div></div>
+        <h3 data-en="Notifications">الإشعارات</h3><p data-en="Lectures, announcements and reminders as they happen.">المحاضرات والإعلانات والتذكيرات لحظة صدورها.</p>
       </article>
     </div>
     <div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
-    <p class="fine" data-en="Illustrative previews — not live platform data.">معاينات توضيحية — ليست بيانات حقيقية من المنصة.</p>
+    <p class="fine" data-en="Screens are illustrative; the content shown is sample data.">الشاشات توضيحية، والمحتوى المعروض بيانات نموذجية.</p>
   </div>
 </section>
 
 <!-- ============ FEATURES ============ -->
 <section class="section" id="features" aria-labelledby="featuresTitle">
-  <div class="sectionhead">
-    <p class="eyebrow">02 · FEATURES</p>
-    <h2 id="featuresTitle" data-en="Platform features">مميزات المنصة</h2>
-    <p data-en="Tap any feature to learn more.">اضغط على أي ميزة لمعرفة التفاصيل.</p>
-  </div>
-  <div class="iconstudio glass">
-    <div class="tiles" role="listbox" aria-label="المميزات" data-en-aria="Features" id="tiles">
-      <button type="button" role="option" class="tile t-violet" data-f="0" aria-selected="true"><span class="tile-ico"><svg class="i"><use href="#i-compass"/></svg></span><span data-en="Discover">الاكتشاف</span></button>
-      <button type="button" role="option" class="tile t-cyan" data-f="1" aria-selected="false"><span class="tile-ico"><svg class="i"><use href="#i-play"/></svg></span><span data-en="Lectures">المحاضرات</span></button>
-      <button type="button" role="option" class="tile t-amber" data-f="2" aria-selected="false"><span class="tile-ico"><svg class="i"><use href="#i-key"/></svg></span><span data-en="Activation">التفعيل</span></button>
-      <button type="button" role="option" class="tile t-mint" data-f="3" aria-selected="false"><span class="tile-ico"><svg class="i"><use href="#i-chart"/></svg></span><span data-en="Progress">التقدّم</span></button>
-      <button type="button" role="option" class="tile t-cyan" data-f="4" aria-selected="false"><span class="tile-ico"><svg class="i"><use href="#i-download"/></svg></span><span data-en="Install">التثبيت</span></button>
-      <button type="button" role="option" class="tile t-violet" data-f="5" aria-selected="false"><span class="tile-ico"><svg class="i"><use href="#i-globe"/></svg></span><span data-en="Bilingual">لغتان</span></button>
-      <button type="button" role="option" class="tile t-mint" data-f="6" aria-selected="false"><span class="tile-ico"><svg class="i"><use href="#i-shield"/></svg></span><span data-en="Security">الأمان</span></button>
-      <button type="button" role="option" class="tile t-rose" data-f="7" aria-selected="false"><span class="tile-ico"><svg class="i"><use href="#i-support"/></svg></span><span data-en="Support">الدعم</span></button>
+  <header class="sectionhead">
+    <p class="eyebrow" data-en="Platform features">مميزات المنصة</p>
+    <h2 id="featuresTitle" data-en="Everything Pharmosia offers">كل ما تقدّمه فارموسيا</h2>
+    <p data-en="Browse every feature by category. Items marked “Coming soon” are on the published roadmap.">تصفّح جميع المميزات حسب الفئة. ما يحمل وسم «قريباً» ضمن خطة التطوير المعلنة.</p>
+  </header>
+  <div class="feat-bar">
+    <div class="dd grow" data-dd="select" data-name="featCat">
+      <button class="dd-trigger select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+        <span class="st-ico t-emerald"><svg class="i"><use href="#i-layers"/></svg></span><span class="st-text"><small data-en="Category">الفئة</small><b class="dd-label">كل المميزات</b></span><svg class="i chev"><use href="#i-chevron"/></svg>
+      </button>
+      <div class="dd-menu" role="listbox" hidden id="featMenu"></div>
     </div>
-    <div class="tile-detail" id="tileDetail" aria-live="polite">
-      <span class="tile-ico big t-violet" id="tdIco"><svg class="i"><use href="#i-compass"/></svg></span>
-      <div><h3 id="tdTitle">الاكتشاف</h3><p id="tdText"></p></div>
-    </div>
+    <div class="feat-count"><b id="featCount" dir="ltr">0</b><span data-en="features">ميزة</span></div>
   </div>
+  <div class="feat-legend">
+    <span class="pill pill-mint sm"><i class="dot"></i><span data-en="Available">متوفر</span></span>
+    <span class="pill pill-violet sm"><i class="dot"></i><span data-en="Coming soon">قريباً</span></span>
+    <span class="pill pill-gold sm"><i class="dot"></i><span data-en="Awaiting approval">بانتظار الموافقة</span></span>
+  </div>
+  <div class="features" id="featGrid" aria-live="polite"></div>
 </section>
 
 <!-- ============ UPDATES ============ -->
 <section class="section" id="updates" aria-labelledby="updatesTitle">
-  <div class="sectionhead">
-    <p class="eyebrow">03 · UPDATES</p>
-    <h2 id="updatesTitle" data-en="Updates & additions">التحديثات والإضافات</h2>
-    <p data-en="What's available now and what's coming next.">ما هو متوفر الآن وما الذي يأتي لاحقاً.</p>
+  <header class="sectionhead">
+    <p class="eyebrow" data-en="What's new">الجديد</p>
+    <h2 id="updatesTitle" data-en="Version 1.0 — the first release">الإصدار 1.0 — الإطلاق الأول</h2>
+    <p data-en="What ships today, and what comes next.">ما يتوفر اليوم، وما الذي يأتي بعده.</p>
+  </header>
+  <div class="release glass">
+    <div class="release-head">
+      <span class="ver" dir="ltr">v1.0.0</span>
+      <div><b data-en="Official first release">الإصدار الرسمي الأول</b><small data-en="December 2026">ديسمبر 2026</small></div>
+      <span class="pill pill-mint sm" data-en="Current">الحالي</span>
+    </div>
+    <ul class="relnotes">
+      <li><span class="tag t-mint" data-en="New">جديد</span><span data-en="Official website with the approved brand identity.">الموقع الرسمي بالهوية المعتمدة.</span></li>
+      <li><span class="tag t-mint" data-en="New">جديد</span><span data-en="Direct app installation with real download, storage and integrity measurements.">تثبيت مباشر للتطبيق مع قياس حقيقي للتنزيل والتخزين والسلامة.</span></li>
+      <li><span class="tag t-mint" data-en="New">جديد</span><span data-en="Install and update notifications on your device.">إشعارات التثبيت والتحديث على جهازك.</span></li>
+      <li><span class="tag t-cyan" data-en="Access">الوصول</span><span data-en="Approved accounts and course activation by code.">الحسابات المعتمدة وتفعيل الكورسات بالكود.</span></li>
+      <li><span class="tag t-cyan" data-en="Experience">التجربة</span><span data-en="Arabic &amp; English, dark &amp; light themes, offline support.">عربي وإنجليزي، مظهر داكن وفاتح، وعمل دون اتصال.</span></li>
+      <li><span class="tag t-gold" data-en="Trust">الثقة</span><span data-en="Published terms, privacy and content policies.">نشر الشروط وسياسات الخصوصية والمحتوى.</span></li>
+    </ul>
   </div>
-  <div class="legend">
-    <span class="pill pill-mint"><svg class="i"><use href="#i-check"/></svg><span data-en="Available">متوفر</span></span>
-    <span class="pill pill-cyan"><svg class="i"><use href="#i-clock"/></svg><span data-en="In progress">قيد العمل</span></span>
-    <span class="pill pill-violet"><svg class="i"><use href="#i-plussq"/></svg><span data-en="Planned">مخطط</span></span>
-    <span class="pill pill-amber"><svg class="i"><use href="#i-pause"/></svg><span data-en="Awaiting approval">بانتظار الموافقة</span></span>
-  </div>
+  <h3 class="subhead" data-en="Roadmap">خطة التطوير</h3>
   <ol class="timeline">
-    <li class="tl tl-mint"><span class="tl-dot"></span><div class="note glass">
-      <div class="note-top"><b data-en="Official website 4.0">الموقع الرسمي 4.0</b><span class="pill pill-mint sm" data-en="Available">متوفر</span></div>
-      <p data-en="Direct install with a real download meter, dark &amp; light themes, Arabic &amp; English, offline support.">تثبيت مباشر مع عدّاد تنزيل حقيقي، مظهر داكن وفاتح، عربي وإنجليزي، ويعمل بدون إنترنت.</p></div></li>
-    <li class="tl tl-mint"><span class="tl-dot"></span><div class="note glass">
-      <div class="note-top"><b data-en="Approved accounts &amp; code activation">الحسابات المعتمدة والتفعيل بالكود</b><span class="pill pill-mint sm" data-en="Available">متوفر</span></div>
-      <p data-en="Access is for approved accounts; courses are activated with a code from their approved source.">الدخول للحسابات المعتمدة، وتفعيل الكورسات بكود من مصدره المعتمد.</p></div></li>
-    <li class="tl tl-cyan"><span class="tl-dot"></span><div class="note glass">
-      <div class="note-top"><b data-en="Core platform: identity, courses &amp; progress">نواة المنصة: الهوية والكورسات والتقدّم</b><span class="pill pill-cyan sm" data-en="In progress">قيد العمل</span></div>
-      <p data-en="Role verification, course management and progress tracking.">التحقق من الأدوار، إدارة الكورسات، ومتابعة التقدّم.</p></div></li>
-    <li class="tl tl-violet"><span class="tl-dot"></span><div class="note glass">
-      <div class="note-top"><b data-en="Protected video &amp; Telegram app">الفيديو المحمي وتطبيق تيليجرام</b><span class="pill pill-violet sm" data-en="Planned">مخطط</span></div>
-      <p data-en="Protected lecture streaming and a Telegram bot &amp; Mini App.">بث محمي للمحاضرات، وبوت وتطبيق مصغّر على تيليجرام.</p></div></li>
-    <li class="tl tl-amber"><span class="tl-dot"></span><div class="note glass">
-      <div class="note-top"><b data-en="Electronic payments">الدفع الإلكتروني</b><span class="pill pill-amber sm" data-en="Awaiting approval">بانتظار الموافقة</span></div>
-      <p data-en="Activated only after written approval from payment providers.">لن يُفعّل إلا بعد الموافقات الرسمية المكتوبة من مزوّدي الدفع.</p></div></li>
+    <li class="tl tl-cyan"><span class="tl-dot"></span><div class="note">
+      <div class="note-top"><b data-en="Course management &amp; instructor tools">إدارة الكورسات وأدوات الأستاذ</b><span class="pill pill-cyan sm" data-en="In progress">قيد العمل</span></div>
+      <p data-en="Course creation and review, academies, and analytics for instructors.">إنشاء الكورسات ومراجعتها، الأكاديميات، وتحليلات للأستاذ.</p></div></li>
+    <li class="tl tl-violet"><span class="tl-dot"></span><div class="note">
+      <div class="note-top"><b data-en="Exams, notes &amp; protected video">الاختبارات والملاحظات والفيديو المحمي</b><span class="pill pill-violet sm" data-en="Coming soon">قريباً</span></div>
+      <p data-en="Quizzes, personal notes, and protected lecture streaming with a deterrent watermark.">اختبارات، ملاحظات شخصية، وبث محمي للمحاضرات مع علامة مائية رادعة.</p></div></li>
+    <li class="tl tl-violet"><span class="tl-dot"></span><div class="note">
+      <div class="note-top"><b data-en="Telegram bot &amp; Mini App">بوت وتطبيق مصغّر في تيليجرام</b><span class="pill pill-violet sm" data-en="Coming soon">قريباً</span></div>
+      <p data-en="Notifications, quick support and course access from Telegram.">إشعارات ودعم سريع ووصول للكورسات من تيليجرام.</p></div></li>
+    <li class="tl tl-gold"><span class="tl-dot"></span><div class="note">
+      <div class="note-top"><b data-en="Electronic payments">الدفع الإلكتروني</b><span class="pill pill-gold sm" data-en="Awaiting approval">بانتظار الموافقة</span></div>
+      <p data-en="Enabled only after written approval from payment providers.">لن يُفعّل إلا بعد الموافقات الرسمية المكتوبة من مزوّدي الدفع.</p></div></li>
   </ol>
+</section>
+
+<!-- ============ STATUS ============ -->
+<section class="section" id="status" aria-labelledby="statusTitle">
+  <header class="sectionhead">
+    <p class="eyebrow" data-en="System status">حالة النظام</p>
+    <h2 id="statusTitle" data-en="Live measurements">قياسات مباشرة</h2>
+    <p data-en="Measured now, from your device — nothing here is a fixed value.">تُقاس الآن من جهازك — لا توجد هنا قيم ثابتة.</p>
+  </header>
+  <div class="status-grid" id="statusGrid">
+    <div class="ringpill big" data-k="platform"><svg class="ring" viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="18"/><circle class="val" cx="22" cy="22" r="18" pathLength="100"/></svg><div><b>…</b><small data-en="Platform">المنصة</small></div><span class="sdot"></span></div>
+    <div class="ringpill big" data-k="site"><svg class="ring" viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="18"/><circle class="val" cx="22" cy="22" r="18" pathLength="100"/></svg><div><b>…</b><small data-en="Website response">استجابة الموقع</small></div><span class="sdot"></span></div>
+    <div class="ringpill big" data-k="net"><svg class="ring" viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="18"/><circle class="val" cx="22" cy="22" r="18" pathLength="100"/></svg><div><b>…</b><small data-en="Your connection">اتصالك</small></div><span class="sdot"></span></div>
+    <div class="ringpill big" data-k="storage"><svg class="ring" viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="18"/><circle class="val" cx="22" cy="22" r="18" pathLength="100"/></svg><div><b>…</b><small data-en="Free storage for the app">المساحة المتاحة للتطبيق</small></div><span class="sdot"></span></div>
+    <div class="ringpill big" data-k="app"><svg class="ring" viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="18"/><circle class="val" cx="22" cy="22" r="18" pathLength="100"/></svg><div><b>…</b><small data-en="App on this device">التطبيق على هذا الجهاز</small></div><span class="sdot"></span></div>
+    <div class="ringpill big" data-k="version"><svg class="ring" viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="18"/><circle class="val" cx="22" cy="22" r="18" pathLength="100"/></svg><div><b dir="ltr">v1.0</b><small data-en="Current release">الإصدار الحالي</small></div><span class="sdot"></span></div>
+  </div>
+  <div class="status-foot"><small id="statusTime"></small><button class="btn btn-ghost sm" type="button" id="statusRefresh"><svg class="i"><use href="#i-refresh"/></svg><span data-en="Measure again">إعادة القياس</span></button></div>
 </section>
 
 <!-- ============ JOURNEYS ============ -->
 <section class="section" id="journeys" aria-labelledby="journeysTitle">
-  <div class="sectionhead">
-    <p class="eyebrow">04 · YOUR NEXT STEP</p>
+  <header class="sectionhead">
+    <p class="eyebrow" data-en="Your next step">خطوتك التالية</p>
     <h2 id="journeysTitle" data-en="Your journey starts here">رحلتك تبدأ من هنا</h2>
     <p data-en="Choose your path and follow the steps.">اختر مسارك وتابع الخطوات.</p>
-  </div>
+  </header>
   <div class="journey glass">
     <div class="journey-bar">
-      <div class="dd" data-dd="select" data-name="role">
-        <button class="dd-trigger chip-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
-          <svg class="i"><use href="#i-cap"/></svg><span class="dd-label">رحلة الطالب</span><svg class="i chev"><use href="#i-chevron"/></svg>
+      <div class="dd grow" data-dd="select" data-name="role">
+        <button class="dd-trigger select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+          <span class="st-ico t-cyan"><svg class="i"><use href="#i-cap"/></svg></span><span class="st-text"><small data-en="Path">المسار</small><b class="dd-label">رحلة الطالب</b></span><svg class="i chev"><use href="#i-chevron"/></svg>
         </button>
         <div class="dd-menu" role="listbox" hidden>
-          <button type="button" role="option" data-value="0" aria-selected="true"><svg class="i"><use href="#i-cap"/></svg><span data-en="Student journey">رحلة الطالب</span></button>
-          <button type="button" role="option" data-value="1" aria-selected="false"><svg class="i"><use href="#i-user"/></svg><span data-en="Instructor journey">رحلة الأستاذ</span></button>
+          <button type="button" role="option" data-value="0" aria-selected="true"><span class="opt-ico t-cyan"><svg class="i"><use href="#i-cap"/></svg></span><span class="opt-text"><b data-en="Student journey">رحلة الطالب</b><small data-en="From account to learning">من الحساب إلى التعلّم</small></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
+          <button type="button" role="option" data-value="1" aria-selected="false"><span class="opt-ico t-violet"><svg class="i"><use href="#i-teach"/></svg></span><span class="opt-text"><b data-en="Instructor journey">رحلة الأستاذ</b><small data-en="From application to publishing">من الطلب إلى النشر</small></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
         </div>
       </div>
-      <span class="counter" id="stepCount">1 / 5</span>
+      <span class="counter" id="stepCount" dir="ltr">1 / 5</span>
     </div>
     <ol class="stepper" id="stepper"></ol>
     <div class="journey-actions">
-      <button class="btn btn-ghost sm" type="button" id="stepPrev"><span data-en="Previous">السابق</span></button>
-      <button class="btn btn-violet sm" type="button" id="stepNext"><span data-en="Next">التالي</span></button>
+      <button class="btn btn-ghost sm" type="button" id="stepPrev"><svg class="i back"><use href="#i-arrow"/></svg><span data-en="Previous">السابق</span></button>
+      <button class="btn btn-primary sm" type="button" id="stepNext"><span id="stepNextLabel">التالي</span><svg class="i fwd"><use href="#i-arrow"/></svg></button>
     </div>
   </div>
 </section>
 
-<!-- ============ GUIDE ============ -->
+<!-- ============ GUIDE CENTER ============ -->
 <section class="section" id="guide" aria-labelledby="guideTitle">
-  <div class="sectionhead">
-    <p class="eyebrow">05 · INSTRUCTIONS</p>
-    <h2 id="guideTitle" data-en="Everything you need to get started">كل ما تحتاجه للبدء</h2>
-    <p data-en="Clear instructions for activation and installation.">تعليمات واضحة للتفعيل والتثبيت.</p>
-  </div>
-  <div class="grid2">
-    <article class="panel glass">
-      <div class="panel-head"><span class="tile-ico t-amber"><svg class="i"><use href="#i-key"/></svg></span><div><h3 data-en="Activation guide">دليل التفعيل</h3><small data-en="Choose your role">اختر دورك</small></div></div>
-      <div class="dd block" data-dd="select" data-name="actRole">
-        <button class="dd-trigger field-trigger amber" type="button" aria-haspopup="listbox" aria-expanded="false">
-          <svg class="i"><use href="#i-key"/></svg><span class="dd-label">طالب</span><svg class="i chev"><use href="#i-chevron"/></svg>
+  <header class="sectionhead">
+    <p class="eyebrow" data-en="Instructions">التعليمات</p>
+    <h2 id="guideTitle" data-en="Guide center">مركز التعليمات</h2>
+    <p data-en="Clear, step-by-step instructions for everything you need.">تعليمات واضحة خطوة بخطوة لكل ما تحتاجه.</p>
+  </header>
+  <div class="guide glass">
+    <div class="guide-bar">
+      <div class="dd grow" data-dd="select" data-name="guide">
+        <button class="dd-trigger select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+          <span class="st-ico t-cyan"><svg class="i"><use href="#i-download"/></svg></span><span class="st-text"><small data-en="Guide">الدليل</small><b class="dd-label">تثبيت التطبيق</b></span><svg class="i chev"><use href="#i-chevron"/></svg>
         </button>
         <div class="dd-menu" role="listbox" hidden>
-          <button type="button" role="option" data-value="student" aria-selected="true"><svg class="i"><use href="#i-cap"/></svg><span data-en="Student">طالب</span></button>
-          <button type="button" role="option" data-value="instructor" aria-selected="false"><svg class="i"><use href="#i-user"/></svg><span data-en="Instructor">أستاذ</span></button>
+          <button type="button" role="option" data-value="install" aria-selected="true"><span class="opt-ico t-cyan"><svg class="i"><use href="#i-download"/></svg></span><span class="opt-text"><b data-en="Installing the app">تثبيت التطبيق</b><small data-en="Android, iPhone, computer">أندرويد، آيفون، الكمبيوتر</small></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
+          <button type="button" role="option" data-value="account" aria-selected="false"><span class="opt-ico t-mint"><svg class="i"><use href="#i-login"/></svg></span><span class="opt-text"><b data-en="Account &amp; sign-in">الحساب وتسجيل الدخول</b><small data-en="Approved accounts">الحسابات المعتمدة</small></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
+          <button type="button" role="option" data-value="activation" aria-selected="false"><span class="opt-ico t-gold"><svg class="i"><use href="#i-key"/></svg></span><span class="opt-text"><b data-en="Activating a course">تفعيل كورس</b><small data-en="Using a code">استخدام الكود</small></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
+          <button type="button" role="option" data-value="learning" aria-selected="false"><span class="opt-ico t-emerald"><svg class="i"><use href="#i-play"/></svg></span><span class="opt-text"><b data-en="Learning on Pharmosia">التعلّم على فارموسيا</b><small data-en="Lectures, files, progress">المحاضرات والملفات والتقدّم</small></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
+          <button type="button" role="option" data-value="trouble" aria-selected="false"><span class="opt-ico t-rose"><svg class="i"><use href="#i-wrench"/></svg></span><span class="opt-text"><b data-en="Troubleshooting">حل المشكلات</b><small data-en="Common issues">المشكلات الشائعة</small></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
         </div>
       </div>
-      <ol class="guide-steps" id="actSteps"></ol>
-      <div class="callout c-amber"><svg class="i"><use href="#i-alert"/></svg><p data-en="Never share your activation code. Pharmosia support will never ask you for your password.">لا تشارك كود التفعيل مع أحد. الدعم لن يطلب منك كلمة المرور أبداً.</p></div>
-      <a class="btn btn-amber block" href="https://pharmosia-auth-preview.mahmoudqmr7s.workers.dev/app/" target="_blank" rel="noopener" data-platform><svg class="i"><use href="#i-key"/></svg><span data-en="Activate in the platform">التفعيل داخل المنصة</span></a>
-    </article>
-
-    <article class="panel glass">
-      <div class="panel-head"><span class="tile-ico t-cyan"><svg class="i"><use href="#i-download"/></svg></span><div><h3 data-en="Install Pharmosia">تثبيت فارموسيا</h3><small data-en="Your device was detected automatically">تم التعرّف على جهازك تلقائياً</small></div></div>
-      <div class="dd block" data-dd="select" data-name="device">
-        <button class="dd-trigger field-trigger cyan" type="button" aria-haspopup="listbox" aria-expanded="false">
-          <svg class="i"><use href="#i-phone"/></svg><span class="dd-label">Android</span><svg class="i chev"><use href="#i-chevron"/></svg>
+      <div class="dd" data-dd="select" data-name="device" id="deviceDD">
+        <button class="dd-trigger select-trigger compact" type="button" aria-haspopup="listbox" aria-expanded="false">
+          <span class="st-ico t-slate"><svg class="i"><use href="#i-phone"/></svg></span><span class="st-text"><small data-en="Device">الجهاز</small><b class="dd-label">Android</b></span><svg class="i chev"><use href="#i-chevron"/></svg>
         </button>
         <div class="dd-menu" role="listbox" hidden>
-          <button type="button" role="option" data-value="android" aria-selected="true"><svg class="i"><use href="#i-phone"/></svg><span>Android</span></button>
-          <button type="button" role="option" data-value="ios" aria-selected="false"><svg class="i"><use href="#i-phone"/></svg><span>iPhone / iPad</span></button>
-          <button type="button" role="option" data-value="desktop" aria-selected="false"><svg class="i"><use href="#i-monitor"/></svg><span data-en="Computer">الكمبيوتر</span></button>
+          <button type="button" role="option" data-value="android" aria-selected="true"><span class="opt-ico t-mint"><svg class="i"><use href="#i-phone"/></svg></span><span class="opt-text"><b>Android</b><small>Chrome · Samsung Internet</small></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
+          <button type="button" role="option" data-value="ios" aria-selected="false"><span class="opt-ico t-slate"><svg class="i"><use href="#i-phone"/></svg></span><span class="opt-text"><b>iPhone / iPad</b><small>Safari</small></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
+          <button type="button" role="option" data-value="desktop" aria-selected="false"><span class="opt-ico t-cyan"><svg class="i"><use href="#i-monitor"/></svg></span><span class="opt-text"><b data-en="Computer">الكمبيوتر</b><small>Chrome · Edge</small></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
         </div>
       </div>
-      <ol class="guide-steps" id="devSteps"></ol>
-      <div class="callout c-cyan"><svg class="i"><use href="#i-info"/></svg><p data-en="Installation stores the app files in your browser so it opens fast and works offline. You can remove it at any time.">التثبيت يحفظ ملفات التطبيق في متصفحك ليفتح بسرعة ويعمل دون اتصال، ويمكنك إزالته في أي وقت.</p></div>
-      <button class="btn btn-cyan block" type="button" data-install><svg class="i"><use href="#i-download"/></svg><span data-install-label data-en="Install app">تثبيت التطبيق</span></button>
-    </article>
+    </div>
+    <ol class="guide-steps" id="guideSteps"></ol>
+    <div class="callout" id="guideNote"></div>
+    <div class="guide-cta" id="guideCta"></div>
   </div>
 </section>
 
 <!-- ============ COMMUNITY ============ -->
 <section class="section" id="community" aria-labelledby="communityTitle">
-  <div class="sectionhead">
-    <p class="eyebrow">06 · OFFICIAL COMMUNITY</p>
+  <header class="sectionhead">
+    <p class="eyebrow" data-en="Official community">المجتمع الرسمي</p>
     <h2 id="communityTitle" data-en="Stay connected">ابقَ على تواصل</h2>
-    <p data-en="Official Pharmosia channels and support.">قنوات فارموسيا الرسمية والدعم.</p>
+    <p data-en="These are the only official Pharmosia accounts. Beware of impersonators.">هذه هي حسابات فارموسيا الرسمية الوحيدة. احذر من الحسابات المنتحلة.</p>
+  </header>
+  <div class="community">
+    <a class="feature-soc s-tg" href="https://t.me/Pharmosia" target="_blank" rel="noopener">
+      <img class="avatar" src="brand/avatar-telegram.webp" alt="" width="88" height="88" loading="lazy">
+      <div class="fs-text">
+        <span class="pill pill-cyan sm"><svg class="i"><use href="#b-telegram"/></svg><span data-en="Main channel">القناة الرئيسية</span></span>
+        <b data-en="Pharmosia on Telegram">فارموسيا على تيليجرام</b>
+        <small data-en="Announcements, new courses and updates — first.">الإعلانات والكورسات الجديدة والتحديثات أولاً بأول.</small>
+        <span class="handle" dir="ltr">@Pharmosia</span>
+      </div>
+      <span class="btn btn-cyan sm fs-btn"><span data-en="Join">انضم</span><svg class="i fwd"><use href="#i-arrow"/></svg></span>
+    </a>
+    <div class="soc-list">
+      <div class="soc-row s-sup">
+        <img class="avatar" src="brand/avatar-support.webp" alt="" width="56" height="56" loading="lazy">
+        <div class="sr-text"><b data-en="Support &amp; contact">الدعم والتواصل</b><small><span data-en="Telegram">تيليجرام</span> · <span dir="ltr">@Farmosia</span></small></div>
+        <button class="iconbtn sm" type="button" data-copy="@Farmosia" aria-label="نسخ المعرّف" data-en-aria="Copy handle"><svg class="i"><use href="#i-copy"/></svg></button>
+        <a class="btn btn-mint sm" href="https://t.me/Farmosia" target="_blank" rel="noopener"><span data-en="Message">راسلنا</span></a>
+      </div>
+      <div class="soc-row s-ig">
+        <img class="avatar" src="brand/avatar-instagram.webp" alt="" width="56" height="56" loading="lazy">
+        <div class="sr-text"><b data-en="Instagram">إنستغرام</b><small dir="ltr">@Pharmosia.iq</small></div>
+        <button class="iconbtn sm" type="button" data-copy="@Pharmosia.iq" aria-label="نسخ المعرّف" data-en-aria="Copy handle"><svg class="i"><use href="#i-copy"/></svg></button>
+        <a class="btn btn-rose sm" href="https://www.instagram.com/Pharmosia.iq/" target="_blank" rel="noopener"><span data-en="Follow">متابعة</span></a>
+      </div>
+      <div class="soc-row s-yt">
+        <img class="avatar" src="brand/avatar-youtube.webp" alt="" width="56" height="56" loading="lazy">
+        <div class="sr-text"><b data-en="YouTube">يوتيوب</b><small dir="ltr">@Pharmosia</small></div>
+        <button class="iconbtn sm" type="button" data-copy="@Pharmosia" aria-label="نسخ المعرّف" data-en-aria="Copy handle"><svg class="i"><use href="#i-copy"/></svg></button>
+        <a class="btn btn-red sm" href="https://www.youtube.com/@Pharmosia" target="_blank" rel="noopener"><span data-en="Subscribe">اشتراك</span></a>
+      </div>
+    </div>
   </div>
-  <div class="social">
-    <a class="soc glass s-tg" href="https://t.me/Pharmosia" target="_blank" rel="noopener">
-      <span class="soc-ico"><svg class="i"><use href="#b-telegram"/></svg></span>
-      <span class="soc-txt"><b data-en="Telegram channel">قناة تيليجرام</b><small dir="ltr">@Pharmosia</small></span>
-      <svg class="i go fwd"><use href="#i-arrow"/></svg>
-    </a>
-    <a class="soc glass s-sup" href="https://t.me/Farmosia" target="_blank" rel="noopener">
-      <span class="soc-ico"><svg class="i"><use href="#i-support"/></svg></span>
-      <span class="soc-txt"><b data-en="Support &amp; contact">التواصل والدعم</b><small dir="ltr">@Farmosia</small></span>
-      <svg class="i go fwd"><use href="#i-arrow"/></svg>
-    </a>
-    <a class="soc glass s-ig" href="https://www.instagram.com/Pharmosia.iq/" target="_blank" rel="noopener">
-      <span class="soc-ico"><svg class="i"><use href="#b-instagram"/></svg></span>
-      <span class="soc-txt"><b data-en="Instagram">إنستغرام</b><small dir="ltr">@Pharmosia.iq</small></span>
-      <svg class="i go fwd"><use href="#i-arrow"/></svg>
-    </a>
-    <a class="soc glass s-yt" href="https://www.youtube.com/@Pharmosia" target="_blank" rel="noopener">
-      <span class="soc-ico"><svg class="i"><use href="#b-youtube"/></svg></span>
-      <span class="soc-txt"><b data-en="YouTube">يوتيوب</b><small dir="ltr">@Pharmosia</small></span>
-      <svg class="i go fwd"><use href="#i-arrow"/></svg>
-    </a>
-  </div>
+  <div class="callout c-gold safety"><svg class="i"><use href="#i-shield"/></svg><p data-en="Pharmosia will never ask for your password or activation code in a private message, and never asks for payment to a personal account.">فارموسيا لن تطلب منك كلمة المرور أو كود التفعيل في رسالة خاصة، ولن تطلب الدفع إلى حساب شخصي.</p></div>
 </section>
 
 <!-- ============ HELP ============ -->
 <section class="section" id="help" aria-labelledby="helpTitle">
-  <div class="sectionhead">
-    <p class="eyebrow">07 · HELP CENTER</p>
+  <header class="sectionhead">
+    <p class="eyebrow" data-en="Help center">مركز المساعدة</p>
     <h2 id="helpTitle" data-en="How can we help?">كيف يمكننا مساعدتك؟</h2>
-  </div>
+  </header>
   <div class="panel glass">
-    <div class="panel-head"><span class="tile-ico t-rose"><svg class="i"><use href="#i-support"/></svg></span><div><h3 data-en="Frequently asked questions">الأسئلة الشائعة</h3><small id="faqCount"></small></div></div>
-    <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="faqSearch" type="search" placeholder="ابحث في الأسئلة…" data-en-ph="Search questions…" autocomplete="off"></label>
-    <div class="dd block" data-dd="select" data-name="faqCat">
-      <button class="dd-trigger field-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
-        <svg class="i"><use href="#i-folder"/></svg><span class="dd-label">كل الأسئلة</span><svg class="i chev"><use href="#i-chevron"/></svg>
-      </button>
-      <div class="dd-menu" role="listbox" hidden>
-        <button type="button" role="option" data-value="all" aria-selected="true"><svg class="i"><use href="#i-layers"/></svg><span data-en="All questions">كل الأسئلة</span></button>
-        <button type="button" role="option" data-value="access" aria-selected="false"><svg class="i"><use href="#i-key"/></svg><span data-en="Access &amp; activation">الوصول والتفعيل</span></button>
-        <button type="button" role="option" data-value="install" aria-selected="false"><svg class="i"><use href="#i-download"/></svg><span data-en="Installation">التثبيت</span></button>
-        <button type="button" role="option" data-value="support" aria-selected="false"><svg class="i"><use href="#i-support"/></svg><span data-en="Support">الدعم</span></button>
+    <div class="help-bar">
+      <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="faqSearch" type="search" placeholder="ابحث في الأسئلة…" data-en-ph="Search questions…" autocomplete="off" enterkeyhint="search"></label>
+      <div class="dd" data-dd="select" data-name="faqCat">
+        <button class="dd-trigger select-trigger compact" type="button" aria-haspopup="listbox" aria-expanded="false">
+          <span class="st-ico t-rose"><svg class="i"><use href="#i-layers"/></svg></span><span class="st-text"><small id="faqCount"></small><b class="dd-label">كل الأسئلة</b></span><svg class="i chev"><use href="#i-chevron"/></svg>
+        </button>
+        <div class="dd-menu" role="listbox" hidden>
+          <button type="button" role="option" data-value="all" aria-selected="true"><span class="opt-ico t-rose"><svg class="i"><use href="#i-layers"/></svg></span><span class="opt-text"><b data-en="All questions">كل الأسئلة</b></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
+          <button type="button" role="option" data-value="access" aria-selected="false"><span class="opt-ico t-gold"><svg class="i"><use href="#i-key"/></svg></span><span class="opt-text"><b data-en="Access &amp; activation">الوصول والتفعيل</b></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
+          <button type="button" role="option" data-value="install" aria-selected="false"><span class="opt-ico t-cyan"><svg class="i"><use href="#i-download"/></svg></span><span class="opt-text"><b data-en="Installation">التثبيت</b></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
+          <button type="button" role="option" data-value="privacy" aria-selected="false"><span class="opt-ico t-mint"><svg class="i"><use href="#i-lock"/></svg></span><span class="opt-text"><b data-en="Privacy &amp; security">الخصوصية والأمان</b></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
+          <button type="button" role="option" data-value="support" aria-selected="false"><span class="opt-ico t-violet"><svg class="i"><use href="#i-support"/></svg></span><span class="opt-text"><b data-en="Support">الدعم</b></span><svg class="i opt-check"><use href="#i-check"/></svg></button>
+        </div>
       </div>
     </div>
     <div class="faq" id="faqList"></div>
@@ -493,67 +562,60 @@
 
 <!-- ============ POLICIES ============ -->
 <section class="section" id="policies" aria-labelledby="policiesTitle">
-  <div class="sectionhead">
-    <p class="eyebrow">08 · TRUST &amp; TRANSPARENCY</p>
-    <h2 id="policiesTitle" data-en="Terms &amp; privacy">الشروط والخصوصية</h2>
-    <p data-en="A guide to each policy. The binding full text is published on the platform.">دليل لكل سياسة، والنص الكامل المعتمد منشور على المنصة.</p>
+  <header class="sectionhead">
+    <p class="eyebrow" data-en="Trust &amp; transparency">الثقة والشفافية</p>
+    <h2 id="policiesTitle" data-en="Terms, privacy &amp; policies">الشروط والخصوصية والسياسات</h2>
+    <p data-en="Version 1.0 · Effective 2 December 2026.">الإصدار 1.0 · سارية من 2 ديسمبر 2026.</p>
+  </header>
+  <div class="policy-grid">
+    <a class="pcard" href="policies.html#privacy"><span class="opt-ico t-mint"><svg class="i"><use href="#i-shield"/></svg></span><b data-en="Privacy policy">سياسة الخصوصية</b><small data-en="What we collect, why, and your rights.">ما نجمعه، ولماذا، وحقوقك.</small><svg class="i go fwd"><use href="#i-arrow"/></svg></a>
+    <a class="pcard" href="policies.html#terms"><span class="opt-ico t-cyan"><svg class="i"><use href="#i-file"/></svg></span><b data-en="Terms of use">شروط الاستخدام</b><small data-en="The agreement between you and Pharmosia.">الاتفاق بينك وبين فارموسيا.</small><svg class="i go fwd"><use href="#i-arrow"/></svg></a>
+    <a class="pcard" href="policies.html#activation"><span class="opt-ico t-gold"><svg class="i"><use href="#i-key"/></svg></span><b data-en="Activation &amp; access">التفعيل والاشتراكات</b><small data-en="Codes, access periods and requests.">الأكواد ومدد الوصول والطلبات.</small><svg class="i go fwd"><use href="#i-arrow"/></svg></a>
+    <a class="pcard" href="policies.html#content"><span class="opt-ico t-violet"><svg class="i"><use href="#i-folder"/></svg></span><b data-en="Content &amp; copyright">المحتوى والملكية الفكرية</b><small data-en="Protecting instructors' work.">حماية أعمال الأساتذة.</small><svg class="i go fwd"><use href="#i-arrow"/></svg></a>
+    <a class="pcard" href="policies.html#instructors"><span class="opt-ico t-emerald"><svg class="i"><use href="#i-teach"/></svg></span><b data-en="Instructor policy">سياسة الأساتذة</b><small data-en="Joining, standards and conduct.">الانضمام والمعايير والسلوك.</small><svg class="i go fwd"><use href="#i-arrow"/></svg></a>
+    <a class="pcard" href="policies.html#conduct"><span class="opt-ico t-rose"><svg class="i"><use href="#i-users"/></svg></span><b data-en="Acceptable use">الاستخدام المقبول</b><small data-en="Keeping the community safe.">للحفاظ على مجتمع آمن.</small><svg class="i go fwd"><use href="#i-arrow"/></svg></a>
+    <a class="pcard" href="policies.html#cookies"><span class="opt-ico t-slate"><svg class="i"><use href="#i-cookie"/></svg></span><b data-en="Cookies &amp; storage">ملفات الارتباط والتخزين</b><small data-en="What is stored on your device.">ما يُخزَّن على جهازك.</small><svg class="i go fwd"><use href="#i-arrow"/></svg></a>
+    <a class="pcard" href="policies.html#accessibility"><span class="opt-ico t-cyan"><svg class="i"><use href="#i-eye"/></svg></span><b data-en="Accessibility">إمكانية الوصول</b><small data-en="Our commitment to everyone.">التزامنا تجاه الجميع.</small><svg class="i go fwd"><use href="#i-arrow"/></svg></a>
   </div>
-  <div class="grid2">
-    <article class="panel glass">
-      <div class="panel-head"><span class="tile-ico t-mint"><svg class="i"><use href="#i-shield"/></svg></span><div><h3 data-en="Official policies">السياسات الرسمية</h3><small data-en="Choose a document">اختر مستنداً</small></div></div>
-      <div class="dd block" data-dd="select" data-name="policy">
-        <button class="dd-trigger field-trigger mint" type="button" aria-haspopup="listbox" aria-expanded="false">
-          <svg class="i"><use href="#i-shield"/></svg><span class="dd-label">الخصوصية</span><svg class="i chev"><use href="#i-chevron"/></svg>
-        </button>
-        <div class="dd-menu" role="listbox" hidden>
-          <button type="button" role="option" data-value="privacy" aria-selected="true"><svg class="i"><use href="#i-shield"/></svg><span data-en="Privacy">الخصوصية</span></button>
-          <button type="button" role="option" data-value="terms" aria-selected="false"><svg class="i"><use href="#i-file"/></svg><span data-en="Terms of use">شروط الاستخدام</span></button>
-          <button type="button" role="option" data-value="subscriptions" aria-selected="false"><svg class="i"><use href="#i-key"/></svg><span data-en="Subscriptions">الاشتراكات</span></button>
-          <button type="button" role="option" data-value="content-policy" aria-selected="false"><svg class="i"><use href="#i-folder"/></svg><span data-en="Content policy">سياسة المحتوى</span></button>
-          <button type="button" role="option" data-value="instructor-policy" aria-selected="false"><svg class="i"><use href="#i-cap"/></svg><span data-en="Instructor policy">سياسة الأساتذة</span></button>
-          <button type="button" role="option" data-value="accessibility" aria-selected="false"><svg class="i"><use href="#i-eye"/></svg><span data-en="Accessibility">إمكانية الوصول</span></button>
-        </div>
-      </div>
-      <div class="policy" id="policyBody" aria-live="polite"></div>
-    </article>
-
-    <article class="panel glass">
-      <div class="panel-head"><span class="tile-ico t-violet"><svg class="i"><use href="#i-lock"/></svg></span><div><h3 data-en="This website &amp; your privacy">هذا الموقع وخصوصيتك</h3><small data-en="What actually happens on this site">ما يحدث فعلياً في هذا الموقع</small></div></div>
-      <ul class="facts">
-        <li><svg class="i"><use href="#i-check"/></svg><span data-en="No cookies, no ads and no tracking or analytics tools.">لا ملفات تعريف ارتباط، ولا إعلانات، ولا أدوات تتبّع أو تحليلات.</span></li>
-        <li><svg class="i"><use href="#i-check"/></svg><span data-en="No forms: this site never asks for your name, phone, password or code.">لا نماذج: الموقع لا يطلب اسمك أو هاتفك أو كلمة مرورك أو كودك.</span></li>
-        <li><svg class="i"><use href="#i-check"/></svg><span data-en="Your language and theme choice are saved only on your device.">اختيار اللغة والمظهر يُحفظ على جهازك فقط.</span></li>
-        <li><svg class="i"><use href="#i-check"/></svg><span data-en="Installed app files live in your browser storage and can be removed here.">ملفات التطبيق المثبّت تُحفظ في ذاكرة متصفحك ويمكن حذفها من هنا.</span></li>
-      </ul>
-      <button class="btn btn-ghost block" type="button" id="clearData"><svg class="i"><use href="#i-x"/></svg><span data-en="Remove saved files &amp; preferences">حذف الملفات والتفضيلات المحفوظة</span></button>
-    </article>
+  <div class="panel glass sitefacts">
+    <div class="panel-head"><span class="opt-ico t-mint"><svg class="i"><use href="#i-lock"/></svg></span><div><h3 data-en="This website &amp; your privacy">هذا الموقع وخصوصيتك</h3><small data-en="What actually happens on this site">ما يحدث فعلياً في هذا الموقع</small></div></div>
+    <ul class="facts">
+      <li><svg class="i"><use href="#i-check"/></svg><span data-en="No cookies, no ads, no tracking or analytics.">لا ملفات تعريف ارتباط، ولا إعلانات، ولا تتبّع أو تحليلات.</span></li>
+      <li><svg class="i"><use href="#i-check"/></svg><span data-en="No forms: this site never asks for your name, phone, password or code.">لا نماذج: الموقع لا يطلب اسمك أو هاتفك أو كلمة مرورك أو كودك.</span></li>
+      <li><svg class="i"><use href="#i-check"/></svg><span data-en="Language and theme are saved only on your device.">اللغة والمظهر يُحفظان على جهازك فقط.</span></li>
+      <li><svg class="i"><use href="#i-check"/></svg><span data-en="App files are stored only when you install, and can be removed here.">ملفات التطبيق تُخزَّن فقط عند التثبيت، ويمكن حذفها من هنا.</span></li>
+    </ul>
+    <button class="btn btn-ghost block" type="button" id="clearData"><svg class="i"><use href="#i-x"/></svg><span data-en="Remove saved files &amp; preferences">حذف الملفات والتفضيلات المحفوظة</span></button>
   </div>
 </section>
 </main>
 
 <footer class="footer">
-  <div class="foot glass">
-    <div class="foot-brand">
-      <span class="appicon sm"><img src="icons/icon-192.png" alt="" width="40" height="40" loading="lazy"></span>
-      <div><b>Pharmosia · فارموسيا</b><small data-en="Knowledge. Evolved.">المعرفة بمنظور جديد.</small></div>
+  <div class="foot">
+    <div class="foot-brand" dir="ltr">
+      <span class="appicon md"><img src="icons/icon-192.png" alt="" width="52" height="52" loading="lazy"></span>
+      <div><b>Pharmosia <span>فارموسيا</span></b><small>Knowledge. Evolved. — المعرفة بمنظور جديد</small></div>
     </div>
     <div class="foot-dds">
       <div class="dd block" data-dd="menu" data-up>
-        <button class="dd-trigger field-trigger" type="button" aria-haspopup="menu" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg><span data-en="Website directory">دليل الموقع</span><svg class="i chev"><use href="#i-chevron"/></svg></button>
+        <button class="dd-trigger select-trigger" type="button" aria-haspopup="menu" aria-expanded="false"><span class="st-ico t-mint"><svg class="i"><use href="#i-compass"/></svg></span><span class="st-text"><small data-en="Navigate">تنقّل</small><b data-en="Website directory">دليل الموقع</b></span><svg class="i chev"><use href="#i-chevron"/></svg></button>
         <div class="dd-menu" role="menu" hidden>
-          <a role="menuitem" href="#showcase"><svg class="i"><use href="#i-compass"/></svg><span data-en="Inside Pharmosia">داخل فارموسيا</span></a>
-          <a role="menuitem" href="#features"><svg class="i"><use href="#i-sparkles"/></svg><span data-en="Features">المميزات</span></a>
-          <a role="menuitem" href="#updates"><svg class="i"><use href="#i-refresh"/></svg><span data-en="Updates">التحديثات</span></a>
-          <a role="menuitem" href="#guide"><svg class="i"><use href="#i-book"/></svg><span data-en="Instructions">التعليمات</span></a>
-          <a role="menuitem" href="#help"><svg class="i"><use href="#i-support"/></svg><span data-en="Help">المساعدة</span></a>
+          <a role="menuitem" href="#showcase"><span class="opt-ico t-mint"><svg class="i"><use href="#i-phone"/></svg></span><span class="opt-text"><b data-en="Inside the app">داخل التطبيق</b></span></a>
+          <a role="menuitem" href="#features"><span class="opt-ico t-emerald"><svg class="i"><use href="#i-sparkles"/></svg></span><span class="opt-text"><b data-en="Features">المميزات</b></span></a>
+          <a role="menuitem" href="#updates"><span class="opt-ico t-gold"><svg class="i"><use href="#i-megaphone"/></svg></span><span class="opt-text"><b data-en="What's new">الجديد</b></span></a>
+          <a role="menuitem" href="#status"><span class="opt-ico t-cyan"><svg class="i"><use href="#i-activity"/></svg></span><span class="opt-text"><b data-en="System status">حالة النظام</b></span></a>
+          <a role="menuitem" href="#guide"><span class="opt-ico t-mint"><svg class="i"><use href="#i-book"/></svg></span><span class="opt-text"><b data-en="Guides">التعليمات</b></span></a>
+          <a role="menuitem" href="#help"><span class="opt-ico t-rose"><svg class="i"><use href="#i-support"/></svg></span><span class="opt-text"><b data-en="Help">المساعدة</b></span></a>
         </div>
       </div>
       <div class="dd block" data-dd="menu" data-up>
-        <button class="dd-trigger field-trigger" type="button" aria-haspopup="menu" aria-expanded="false"><svg class="i"><use href="#i-shield"/></svg><span data-en="Policies">السياسات</span><svg class="i chev"><use href="#i-chevron"/></svg></button>
+        <button class="dd-trigger select-trigger" type="button" aria-haspopup="menu" aria-expanded="false"><span class="st-ico t-slate"><svg class="i"><use href="#i-scale"/></svg></span><span class="st-text"><small data-en="Legal">قانوني</small><b data-en="Policies">السياسات</b></span><svg class="i chev"><use href="#i-chevron"/></svg></button>
         <div class="dd-menu" role="menu" hidden>
-          <a role="menuitem" href="#policies" data-policy-link="privacy"><svg class="i"><use href="#i-shield"/></svg><span data-en="Privacy">الخصوصية</span></a>
-          <a role="menuitem" href="#policies" data-policy-link="terms"><svg class="i"><use href="#i-file"/></svg><span data-en="Terms of use">شروط الاستخدام</span></a>
-          <a role="menuitem" href="#policies" data-policy-link="accessibility"><svg class="i"><use href="#i-eye"/></svg><span data-en="Accessibility">إمكانية الوصول</span></a>
+          <a role="menuitem" href="policies.html#privacy"><span class="opt-ico t-mint"><svg class="i"><use href="#i-shield"/></svg></span><span class="opt-text"><b data-en="Privacy">الخصوصية</b></span></a>
+          <a role="menuitem" href="policies.html#terms"><span class="opt-ico t-cyan"><svg class="i"><use href="#i-file"/></svg></span><span class="opt-text"><b data-en="Terms of use">شروط الاستخدام</b></span></a>
+          <a role="menuitem" href="policies.html#activation"><span class="opt-ico t-gold"><svg class="i"><use href="#i-key"/></svg></span><span class="opt-text"><b data-en="Activation &amp; access">التفعيل والاشتراكات</b></span></a>
+          <a role="menuitem" href="policies.html#content"><span class="opt-ico t-violet"><svg class="i"><use href="#i-folder"/></svg></span><span class="opt-text"><b data-en="Content &amp; copyright">المحتوى والملكية الفكرية</b></span></a>
+          <a role="menuitem" href="policies.html#cookies"><span class="opt-ico t-slate"><svg class="i"><use href="#i-cookie"/></svg></span><span class="opt-text"><b data-en="Cookies &amp; storage">ملفات الارتباط والتخزين</b></span></a>
         </div>
       </div>
     </div>
@@ -563,7 +625,7 @@
       <a class="iconbtn" href="https://www.youtube.com/@Pharmosia" target="_blank" rel="noopener" aria-label="YouTube"><svg class="i"><use href="#b-youtube"/></svg></a>
       <a class="iconbtn" href="https://t.me/Farmosia" target="_blank" rel="noopener" aria-label="Support"><svg class="i"><use href="#i-support"/></svg></a>
     </div>
-    <p class="fine"><span>© 2026 Pharmosia</span> · <span id="footVersion"></span></p>
+    <p class="fine" dir="ltr">© 2026 Pharmosia · <span id="footVersion">v1.0.0</span></p>
   </div>
 </footer>
 
@@ -571,22 +633,31 @@
 
 <!-- ============ INSTALLER ============ -->
 <div class="backdrop" id="isBackdrop" hidden></div>
-<section class="sheet glass" id="isSheet" role="dialog" aria-modal="true" aria-labelledby="isTitle" hidden>
+<section class="sheet" id="isSheet" role="dialog" aria-modal="true" aria-labelledby="isTitle" hidden>
   <div class="grab" id="isGrab" aria-hidden="true"><i></i></div>
-  <header class="sheet-head">
+  <header class="sheet-head" id="isHead">
     <div class="appicon md"><img src="icons/icon-192.png" alt="" width="56" height="56"></div>
     <div class="sheet-title"><h2 id="isTitle" data-en="Install Pharmosia">تثبيت فارموسيا</h2><small id="isSub"></small></div>
     <button class="iconbtn sm" type="button" id="isClose" aria-label="إغلاق" data-en-aria="Close"><svg class="i"><use href="#i-x"/></svg></button>
   </header>
 
+  <div class="sensors" id="isSensors" role="group" aria-label="فحص الجهاز" data-en-aria="Device check">
+    <div class="sensor" data-s="secure"><svg class="i"><use href="#i-lock"/></svg><span><b data-en="Secure connection">اتصال آمن</b><small>…</small></span><i class="sd"></i></div>
+    <div class="sensor" data-s="support"><svg class="i"><use href="#i-cpu"/></svg><span><b data-en="Browser support">دعم المتصفح</b><small>…</small></span><i class="sd"></i></div>
+    <div class="sensor" data-s="storage"><svg class="i"><use href="#i-drive"/></svg><span><b data-en="Storage">المساحة</b><small>…</small></span><i class="sd"></i></div>
+    <div class="sensor" data-s="network"><svg class="i"><use href="#i-wifi"/></svg><span><b data-en="Network">الشبكة</b><small>…</small></span><i class="sd"></i></div>
+    <div class="sensor" data-s="installable"><svg class="i"><use href="#i-plussq"/></svg><span><b data-en="Home screen">الشاشة الرئيسية</b><small>…</small></span><i class="sd"></i></div>
+    <div class="sensor" data-s="notify"><svg class="i"><use href="#i-bell"/></svg><span><b data-en="Notifications">الإشعارات</b><small>…</small></span><i class="sd"></i></div>
+  </div>
+
   <div class="gauge">
     <svg class="gauge-ring" viewBox="0 0 120 120" aria-hidden="true">
-      <defs><linearGradient id="gGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fd6ff"/><stop offset=".55" stop-color="#8e7cff"/><stop offset="1" stop-color="#f2c474"/></linearGradient></defs>
+      <defs><linearGradient id="gGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#52e5c5"/><stop offset=".55" stop-color="#4fd6ff"/><stop offset="1" stop-color="#d8b477"/></linearGradient></defs>
       <circle class="g-trk" cx="60" cy="60" r="52"/>
       <circle class="g-val" id="isRing" cx="60" cy="60" r="52" pathLength="1000"/>
     </svg>
     <div class="gauge-center" role="progressbar" id="isBarRole" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="isTitle">
-      <b id="isPct" dir="ltr">0%</b><small id="isStage" data-en="Ready">جاهز</small>
+      <b id="isPct" dir="ltr">0%</b><small id="isStage">جاهز</small>
     </div>
   </div>
 
@@ -594,38 +665,39 @@
     <div class="meter-bar"><i id="isBar"></i></div>
     <div class="meter-row">
       <span><svg class="i"><use href="#i-db"/></svg><b id="isBytes" dir="ltr">0 KB</b></span>
-      <span><svg class="i"><use href="#i-zap"/></svg><b id="isSpeed" dir="ltr">—</b></span>
+      <span><svg class="i"><use href="#i-gauge"/></svg><b id="isSpeed" dir="ltr">—</b></span>
       <span><svg class="i"><use href="#i-clock"/></svg><b id="isEta">—</b></span>
     </div>
     <p class="meter-file" id="isFile" dir="ltr">&nbsp;</p>
   </div>
 
   <ol class="stages" id="isStages">
-    <li data-st="prepare"><svg class="mini" viewBox="0 0 24 24"><circle class="trk" cx="12" cy="12" r="9"/><circle class="val" cx="12" cy="12" r="9" pathLength="100"/></svg><div><b data-en="Preparing package">تحضير الحزمة</b><small class="st-note"></small></div><span class="pill sm st-pill"></span></li>
-    <li data-st="download"><svg class="mini" viewBox="0 0 24 24"><circle class="trk" cx="12" cy="12" r="9"/><circle class="val" cx="12" cy="12" r="9" pathLength="100"/></svg><div><b data-en="Downloading files">تنزيل الملفات</b><small class="st-note"></small></div><span class="pill sm st-pill"></span></li>
-    <li data-st="install"><svg class="mini" viewBox="0 0 24 24"><circle class="trk" cx="12" cy="12" r="9"/><circle class="val" cx="12" cy="12" r="9" pathLength="100"/></svg><div><b data-en="Installing on device">التثبيت على الجهاز</b><small class="st-note"></small></div><span class="pill sm st-pill"></span></li>
-    <li data-st="verify"><svg class="mini" viewBox="0 0 24 24"><circle class="trk" cx="12" cy="12" r="9"/><circle class="val" cx="12" cy="12" r="9" pathLength="100"/></svg><div><b data-en="Verifying integrity">التحقق من السلامة</b><small class="st-note"></small></div><span class="pill sm st-pill"></span></li>
+    <li data-st="prepare"><svg class="mini" viewBox="0 0 24 24"><circle class="trk" cx="12" cy="12" r="9"/><circle class="val" cx="12" cy="12" r="9" pathLength="100"/></svg><div><b data-en="Preparing package">تحضير الحزمة</b><small class="st-note"></small></div><span class="st-pill"></span></li>
+    <li data-st="download"><svg class="mini" viewBox="0 0 24 24"><circle class="trk" cx="12" cy="12" r="9"/><circle class="val" cx="12" cy="12" r="9" pathLength="100"/></svg><div><b data-en="Downloading files">تنزيل الملفات</b><small class="st-note"></small></div><span class="st-pill"></span></li>
+    <li data-st="install"><svg class="mini" viewBox="0 0 24 24"><circle class="trk" cx="12" cy="12" r="9"/><circle class="val" cx="12" cy="12" r="9" pathLength="100"/></svg><div><b data-en="Installing on device">التثبيت على الجهاز</b><small class="st-note"></small></div><span class="st-pill"></span></li>
+    <li data-st="verify"><svg class="mini" viewBox="0 0 24 24"><circle class="trk" cx="12" cy="12" r="9"/><circle class="val" cx="12" cy="12" r="9" pathLength="100"/></svg><div><b data-en="Verifying integrity">التحقق من السلامة</b><small class="st-note"></small></div><span class="st-pill"></span></li>
   </ol>
 
-  <div class="ios-guide" id="isIos" hidden>
-    <p data-en="To finish on iPhone / iPad:">لإكمال التثبيت على iPhone / iPad:</p>
-    <ol>
-      <li><svg class="i"><use href="#i-iosshare"/></svg><span data-en="Tap the Share button in Safari">اضغط زر المشاركة في Safari</span></li>
-      <li><svg class="i"><use href="#i-plussq"/></svg><span data-en="Choose “Add to Home Screen”">اختر «إضافة إلى الشاشة الرئيسية»</span></li>
-      <li><svg class="i"><use href="#i-check"/></svg><span data-en="Tap “Add”, then open Pharmosia from your home screen">اضغط «إضافة» ثم افتح فارموسيا من الشاشة الرئيسية</span></li>
-    </ol>
+  <div class="finish" id="isFinish" hidden>
+    <div class="finish-head"><svg class="i"><use href="#i-plussq"/></svg><b id="isFinishTitle"></b></div>
+    <ol class="finish-steps" id="isFinishSteps"></ol>
   </div>
+
+  <label class="toggle-row" id="isNotifyRow">
+    <span class="tr-text"><svg class="i"><use href="#i-bell"/></svg><span data-en="Notify me when installation completes">أشعِرني عند اكتمال التثبيت</span></span>
+    <input type="checkbox" id="isNotify" checked><i class="sw" aria-hidden="true"></i>
+  </label>
 
   <div class="sheet-actions">
-    <button class="btn btn-cyan btn-lg block" type="button" id="isMain"><svg class="i"><use href="#i-download"/></svg><span id="isMainLabel">بدء التثبيت</span></button>
-    <button class="btn btn-ghost block" type="button" id="isAlt"><span id="isAltLabel">تصغير</span></button>
+    <button class="btn btn-cyan btn-lg block" type="button" id="isMain"><svg class="i"><use href="#i-download"/></svg><span>بدء التثبيت</span></button>
+    <button class="btn btn-ghost block" type="button" id="isAlt"><span id="isAltLabel">ليس الآن</span></button>
   </div>
-  <p class="fine" data-en="Progress is measured from the real files your device downloads and stores.">النسبة محسوبة من الملفات الفعلية التي ينزّلها جهازك ويخزّنها.</p>
+  <p class="fine" data-en="Every percentage is measured from the real files your device downloads, stores and verifies.">كل نسبة محسوبة من الملفات الفعلية التي ينزّلها جهازك ويخزّنها ويتحقق منها.</p>
 </section>
 
-<button class="minipill glass" id="isMini" type="button" hidden aria-label="عرض تقدّم التثبيت" data-en-aria="Show install progress">
+<button class="minipill" id="isMini" type="button" hidden aria-label="عرض تقدّم التثبيت" data-en-aria="Show install progress">
   <svg class="mini-ring" viewBox="0 0 36 36"><circle class="trk" cx="18" cy="18" r="15"/><circle class="val" id="isMiniRing" cx="18" cy="18" r="15" pathLength="100"/></svg>
-  <b id="isMiniPct" dir="ltr">0%</b><span id="isMiniTxt" data-en="Installing">جارٍ التثبيت</span>
+  <b id="isMiniPct" dir="ltr">0%</b><span id="isMiniTxt">جارٍ التثبيت</span>
 </button>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>

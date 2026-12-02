@@ -1,27 +1,50 @@
-/* Pharmosia service worker — offline shell + versioned app cache. VERSION/HASH are written by scripts/build.py */
-const VERSION = '4.0.0', HASH = '4b66e6ee89';
+/* Pharmosia service worker v1.0 — VERSION/HASH are stamped by scripts/build.py
+ * - Ordinary visitors: nothing is stored; requests go to the network.
+ * - After an installation: the installed files are served offline; navigations are network-first.
+ * - New release: installed copies download the new files in the background, then the page offers "Update"
+ *   (and a system notification is shown if the user allowed notifications).
+ */
+const VERSION = '1.0.0', HASH = 'd890be0002';
 const CACHE = `pharmosia-app-${VERSION}-${HASH}`;
+const at = u => new URL(u === '/' ? './' : u.replace(/^\//, ''), self.registration.scope).href;
+const T = (lang, ar, en) => (lang === 'en' ? en : ar);
 
-const at = u => new URL(u === '/' ? './' : u.replace(/^\//, ''), self.registration.scope).href; // resolve inside the worker's scope
-async function fileList() {
-  try { const r = await fetch(at('/install-manifest.json'), { cache: 'no-store' }); const m = await r.json(); return m.files.map(f => at(f.url)); }
-  catch { return ['/', '/styles.css', '/app.js', '/install.js', '/manifest.webmanifest', '/icons/icon-192.png'].map(at); }
+async function installedBefore() {
+  const keys = await caches.keys();
+  return keys.some(k => k.startsWith('pharmosia-app-') && k !== CACHE);
 }
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    const urls = await fileList();
-    // the in-page installer may already have stored (and verified) these files — only fetch what is missing
-    await Promise.all(urls.map(async u => { if (!(await cache.match(u))) { const r = await fetch(u, { cache: 'no-cache' }); if (r.ok) await cache.put(u, r); } }));
-    if (!(await cache.match(at('/index.html')))) { const r = await cache.match(at('/')); if (r) await cache.put(at('/index.html'), r.clone()); }
+    const had = (await cache.keys()).length > 0;            // the in-page installer already stored this release
+    if (!had && !(await installedBefore())) { await caches.delete(CACHE); return; } // plain visitor: store nothing
+    const m = await (await fetch(at('/install-manifest.json'), { cache: 'no-store' })).json();
+    await Promise.all(m.files.map(async f => {
+      const u = at(f.url);
+      if (await cache.match(u)) return;
+      const r = await fetch(u, { cache: 'no-cache' });
+      if (!r.ok) throw new Error(u);
+      await cache.put(u, r.clone());
+      if (f.url === '/') await cache.put(at('/index.html'), r);
+    }));
+    await cache.put(at('/install-manifest.json'), new Response(JSON.stringify(m), { headers: { 'content-type': 'application/json' } }));
+    if (!had && self.registration.showNotification && self.Notification?.permission === 'granted') {
+      await self.registration.showNotification('فارموسيا · Pharmosia', {
+        body: `تحديث جديد جاهز (الإصدار ${VERSION}) — افتح التطبيق للتحديث. · Update ${VERSION} is ready.`,
+        icon: at('/icons/icon-192.png'), badge: at('/icons/badge-96.png'), tag: 'pharmosia-update', data: { url: at('/') }
+      });
+    }
   })());
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter(k => (k.startsWith('pharmosia-app-') || k.startsWith('pharmosia-public-')) && k !== CACHE).map(k => caches.delete(k)));
+    const cache = await caches.open(CACHE);
+    if ((await cache.keys()).length) { // only drop old releases once this one is complete
+      const keys = await caches.keys();
+      await Promise.all(keys.filter(k => (k.startsWith('pharmosia-app-') || k.startsWith('pharmosia-public-')) && k !== CACHE).map(k => caches.delete(k)));
+    } else await caches.delete(CACHE);
     await self.clients.claim();
   })());
 });
@@ -31,18 +54,21 @@ self.addEventListener('message', e => { if (e.data?.type === 'skip-waiting') sel
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
-  if (url.pathname.endsWith('/install-manifest.json') || url.pathname.endsWith('/sw.js')) return; // always network
+  if (url.pathname.endsWith('/install-manifest.json') || url.pathname.endsWith('/sw.js') || url.pathname.includes('/api/')) return;
   if (req.mode === 'navigate') {
-    // network first so visitors always get the latest page; cached shell when offline
     e.respondWith(fetch(req).catch(async () => (await caches.match(req, { ignoreSearch: true })) || (await caches.match(at('/'))) || Response.error()));
     return;
   }
-  // static assets: cache first, then network (and keep a copy)
-  e.respondWith((async () => {
-    const hit = await caches.match(req, { ignoreSearch: true });
-    if (hit) return hit;
-    const res = await fetch(req);
-    if (res.ok && res.type === 'basic') { const c = await caches.open(CACHE); c.put(req, res.clone()); }
-    return res;
+  e.respondWith((async () => (await caches.match(req, { ignoreSearch: true })) || fetch(req))());
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const target = e.notification.data?.url || at('/');
+  e.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const w = wins.find(c => c.url.startsWith(self.registration.scope));
+    if (w) { await w.focus(); return; }
+    await self.clients.openWindow(target);
   })());
 });

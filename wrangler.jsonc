@@ -1,1 +1,6 @@
-{"name":"pharmosia","compatibility_date":"2026-11-29","assets":{"directory":"./public"}}
+{
+  // Cloudflare Pages project (pharmosia.pages.dev). Static files in ./public, Pages Functions in ./functions.
+  "name": "pharmosia",
+  "compatibility_date": "2026-11-29",
+  "pages_build_output_dir": "./public"
+}

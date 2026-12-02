@@ -1,63 +1,88 @@
 {
  "name": "Pharmosia",
- "version": "4.0.0",
- "hash": "4b66e6ee89",
- "total": 753947,
+ "version": "1.0.0",
+ "hash": "d890be0002",
+ "total": 650730,
  "files": [
   {
    "url": "/",
-   "size": 66871,
-   "sha256": "bc8a294ac9c91f53b0b807fc6d2347ae7141f0a3c2f79c70288d0fd921dc70b3"
+   "size": 90114,
+   "sha256": "8c98db1370a770917467c7539240f33ce4cec5e609a06d4bf295893afec3d610"
+  },
+  {
+   "url": "/policies.html",
+   "size": 71349,
+   "sha256": "468c97de9e27a4d3861db5aae26c5273fcfeaa26869062564f72aa9ee2531c65"
   },
   {
    "url": "/styles.css",
-   "size": 43800,
-   "sha256": "4a16d84e4ca9fc4d6816dc16597a50fe5027c54a3437f1a979d7cda885e3eaf2"
+   "size": 53035,
+   "sha256": "6cb3061f163f11d6da2d093e02b5779c877b20a07ed1c565e4f7c5eaa9594b33"
   },
   {
    "url": "/app.js",
-   "size": 32057,
-   "sha256": "db3d5acebcbf47b6b3dd7c716c711b9c7996726c611e8bfa444dedc32cc0766d"
+   "size": 50055,
+   "sha256": "6aac58e4fc0219e756cab959d0fdf65b270424524d4292a5a994104f8b6f87c7"
   },
   {
    "url": "/install.js",
-   "size": 25384,
-   "sha256": "332cd5cebaced29a80e1f82591c9ad24a4d2e5ee7e46b32f5289e1ff67ef51af"
+   "size": 34700,
+   "sha256": "a9fe7e58510c000c9c2ce27c0fd9554a8be1378f477832bfa2e4e96d59889ac4"
   },
   {
    "url": "/manifest.webmanifest",
-   "size": 1000,
-   "sha256": "4ab5117613fa9985889d7416e46111d8eeda7e914e8a226e9fbe5de0f9a494f9"
-  },
-  {
-   "url": "/brand.svg",
-   "size": 2661,
-   "sha256": "9841a3712193209e01b3f21af9f72364509343fdf1cdcfbcb1e0b1944627a690"
+   "size": 1269,
+   "sha256": "854e5ff951f05cd21500b21f43f3893e77b9076b579f772acec62b8929c7da75"
   },
   {
    "url": "/icons/icon-192.png",
-   "size": 42111,
-   "sha256": "9c11416bbcaf2c38d2d0ef5d69f38daf61b8ac9bcf810f108cd90fa2c39bd588"
+   "size": 25941,
+   "sha256": "8873894da38861286c69c27fa296dc17c397b713d9e44282c9be788132d86258"
   },
   {
    "url": "/icons/icon-512.png",
-   "size": 167163,
-   "sha256": "8de4e07b04387f6475b24d3a2a789f291a3bef250690d3d088d7091c6d6cb214"
+   "size": 115196,
+   "sha256": "b155d425c15ee8d38cfd42df3331a03fb4bf768a2723ef5f79a7df62dfa755ee"
   },
   {
    "url": "/icons/maskable-512.png",
-   "size": 110661,
-   "sha256": "8224ffec5c3c6ac1c7a3202b5d7e6e58e521d3cecae4dfd7a45ef76b1f0bf5c7"
+   "size": 69903,
+   "sha256": "ff6cb0313272b1da645d9929e73e059693ba51365dc7c04acf67ec2708f39c63"
   },
   {
    "url": "/icons/apple-touch-icon.png",
-   "size": 33199,
-   "sha256": "6eb7d296e158abfb368885cf265f8bca0ff93eed962059d821c50ff50f31e7f9"
+   "size": 17957,
+   "sha256": "6914e210f8f5b85be7bfb4699f5d28675bc2a8205170aa3c8c5a73e8284381e1"
   },
   {
    "url": "/icons/favicon-32.png",
-   "size": 2672,
-   "sha256": "d63ed7cbb25079bc72f0a41347dbcaabc8b21f15e57c3889db170a21459cb857"
+   "size": 2401,
+   "sha256": "938db23ea9175d1ddf67f26de3e2e8c4158d7f5011c00d1a0cbfc925ec466642"
+  },
+  {
+   "url": "/icons/badge-96.png",
+   "size": 11026,
+   "sha256": "098ed67fecc628ccc11201d2f40b8846388e7ae555e5ccf4a5008dfb05185a01"
+  },
+  {
+   "url": "/brand/avatar-telegram.webp",
+   "size": 5668,
+   "sha256": "7ff9187ea0de6edbe3ca09e8d7d2a8569edca98f5256ebe609cd8ff43add5bb3"
+  },
+  {
+   "url": "/brand/avatar-support.webp",
+   "size": 6172,
+   "sha256": "d5244a0e84b827300f097e2ec0915da37bc1765f3f80ebdb3755303b09b44dd0"
+  },
+  {
+   "url": "/brand/avatar-instagram.webp",
+   "size": 5442,
+   "sha256": "643b270e5b55ec2683a979bac3d9b1b25c595dd425e570a87665ee3b1576a634"
+  },
+  {
+   "url": "/brand/avatar-youtube.webp",
+   "size": 5902,
+   "sha256": "c73605375b2b33b4e586d4ec1795843c138073bab525197e14d3c50f3fb33fa6"
   },
   {
    "url": "/fonts/inter.woff2",
@@ -65,24 +90,24 @@
    "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
   },
   {
-   "url": "/fonts/plex-arabic-400.woff2",
-   "size": 42848,
-   "sha256": "6010e7fd0dce5d527583951750728cbe3c895efbd16aa0f809ab8c824878c9d8"
+   "url": "/fonts/tajawal-400.woff2",
+   "size": 8932,
+   "sha256": "6c9081fd00db08800850fa7d214593aa94992be5159e97557aa60197252cb95a"
   },
   {
-   "url": "/fonts/plex-arabic-500.woff2",
-   "size": 45296,
-   "sha256": "90aef64fea9794f232332e907d45810ab268d1a11721340025eba2a2cdb36d5c"
+   "url": "/fonts/tajawal-500.woff2",
+   "size": 8940,
+   "sha256": "4255019c1cd986f7cda7869df69baf72730d61304ae14baba4acfeb13085da54"
   },
   {
-   "url": "/fonts/plex-arabic-600.woff2",
-   "size": 45688,
-   "sha256": "16734a5adb27b0f363e566cbbeacec480da0dc0baa19c8f0053251c2e2bc0eac"
+   "url": "/fonts/tajawal-700.woff2",
+   "size": 9024,
+   "sha256": "fa5e72326681abee3a4952be582e1c2c2abb27932ef262610c078ce89541f919"
   },
   {
-   "url": "/fonts/plex-arabic-700.woff2",
-   "size": 44280,
-   "sha256": "04c730b4292731ccedadd5bd80756124364ae4923895145d9cd7b1f28e443de1"
+   "url": "/fonts/tajawal-800.woff2",
+   "size": 9448,
+   "sha256": "5fa525682b4805d95c59943bc4405b993dc9e028fd93cb96f4b50911f3b428b7"
   }
  ]
 }
