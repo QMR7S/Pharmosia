@@ -39,6 +39,17 @@ The "migration" is therefore: (1) D1 migrations for the new tables, (2) Worker e
 | Announcements, platform settings, university requests (10) | ❌ (`/app` already calls `/api/universities/requests`, which does not exist) | `announcements`, `platform_settings`, `university_requests` |
 | Notifications read state | partial (`live-notes.js` derives from state) | `notification_reads` keyed by id, not list index |
 
+## Progress
+- **I1 — done (2026-12-02).** Migration `0018_account_profile.sql` (`user_profiles`, `user_preferences`,
+  `notification_reads`); `src/account.mjs` routed at `/api/account/{profile,prefs,notifications}` — own
+  account only, same-origin + rate limit on writes, whitelisted preference keys, validated profile fields.
+  `/app` loads profile/prefs/read state at sign-in and sends changes back (`js/api.js`); profile study
+  details are no longer kept only in `localStorage`. The photo stays on the device until R2 (I2).
+  Sign-in in live mode was already Google-only; unused email/password endpoint constants removed.
+  Telegram linking (`src/connect-link.mjs`) is an unrouted candidate that needs a bot token — deferred, owner decision.
+  Tests: `tests/account.test.mjs` (Node, SQLite) and `tests/ui/test_live_account.py` (browser against the real
+  modules via `tests/live/server.mjs`), including a fresh-device restore and account isolation.
+
 ## Stages (each: migration + endpoints + adapter + Node tests + UI tests, CI green, then commit)
 - **I1 — Account foundation:** profile table and endpoint, preferences wiring, hide non-Google sign-in in live mode, Telegram link, notification read state by id.
 - **I2 — Lecture layer:** questions/answers, Q&A threads, notes, watch map and resume; Studio authoring of questions, chapters and tools.

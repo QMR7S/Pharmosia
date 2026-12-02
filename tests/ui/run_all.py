@@ -3,7 +3,7 @@ import asyncio, importlib, os, sys, time, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from playwright.async_api import async_playwright
 from harness import Check
-MODULES = ['test_navigation', 'test_assistant', 'test_account', 'test_owner']
+MODULES = ['test_navigation', 'test_assistant', 'test_account', 'test_owner', 'test_live_account']
 async def main(names):
     exe = os.environ.get('CHROME_PATH')
     total = 0

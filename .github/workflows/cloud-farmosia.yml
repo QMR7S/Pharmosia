@@ -21,6 +21,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4.4.0 — live tests need node:sqlite (Node 22+)
+        with:
+          node-version: '22'
       - run: python3 -m pip install --disable-pip-version-check --no-input playwright==1.63.0
       - run: python3 -m playwright install --with-deps chromium
       - run: python3 tests/ui/run_all.py

@@ -22,7 +22,7 @@
   function toUser(p) {
     var extra = lget('profile.' + p.id) || {};                       // study details the server does not keep yet
     return { id: p.id, live: true, name: p.display_name || 'Pharmosia', contact: extra.contact || '', via: 'google', roles: p.roles || [], role: viewOf(p.roles),
-      disc: extra.disc || null, uni: extra.uni || null, stage: extra.stage != null ? extra.stage : null, college: extra.college || '', photo: extra.photo || null };
+      disc: null, uni: null, stage: null, college: '', phone: '', photo: extra.photo || null };
   }
   var ERRORS = {
     google_access_denied: ['ألغيت الدخول من Google.', 'You cancelled the Google sign-in.'],
@@ -63,11 +63,13 @@
           if (!prev || prev.id !== u.id || !prev.live) { try { sessionStorage.setItem('ph.welcome', prev && prev.id === u.id ? '' : '1'); } catch (e) { /* */ } }
           var view = prev && prev.id === u.id && prev.view && u.roles.length ? prev.view : u.role;   // a real owner may look at the student view
           u.view = view; u.role = API.canView(u, view) ? view : u.role;
+          return API.loadAccount(u).then(function () {
           lset('user', u);
           if (!window.PH_LIVE || !window.DB) { boot(); return; }
           var studioLoad = u.role === 'doctor' && window.PH_LSTUDIO ? window.PH_LSTUDIO.load(u.roles).catch(function (e) { if (e && e.message === 'unauthenticated') throw e; window.PH_LSTUDIO.ready = false; }) : Promise.resolve();
           var ownerLoad = u.role === 'owner' && window.PH_LOWNER ? window.PH_LOWNER.load().catch(function (e) { if (e && e.message === 'unauthenticated') throw e; }) : Promise.resolve();
           return Promise.all([window.PH_LIVE.load(window.DB), studioLoad, ownerLoad]).then(function () { boot(); }, function (e) { if (e && e.message === 'unauthenticated') { location.replace('auth.html'); return; } window.PH_LIVE.error = 'load_failed'; window.DB.courses = []; window.DB.doctors = []; window.DB.reviews = []; window.DB.live = []; window.DB.notifications = []; boot(); });
+          });
         });
       }).catch(function () { API.offline(boot); });
     },
@@ -91,7 +93,67 @@
         location.replace('auth.html');
       });
     },
-    saveProfile: function (u) { if (!u || !u.id) return; lset('profile.' + u.id, { disc: u.disc, uni: u.uni, stage: u.stage, college: u.college, photo: u.photo, contact: u.contact }); },
+    /* I1: profile, synced preferences and notification read state come from /api/account/*.
+       The photo stays on this device until media storage (R2) is connected. */
+    saveProfile: function (u) {
+      if (!u || !u.id) return;
+      lset('profile.' + u.id, { photo: u.photo, contact: u.contact });
+      var now = { name: u.name, field: u.disc || null, university: u.uni && u.uni !== 'pending' ? u.uni : null, study_year: u.stage === null || u.stage === undefined || u.stage === '' ? null : +u.stage, college: u.college || null, phone: u.phone ? String(u.phone).replace(/\D/g, '') || null : null };
+      var last = API.synced || {}, diff = {};
+      Object.keys(now).forEach(function (k) { if (now[k] !== last[k] && !(k === 'name' && (!now.name || now.name.length < 2))) diff[k] = now[k]; });
+      if (!Object.keys(diff).length) return;
+      call('/api/account/profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(diff) }).then(function (r) {
+        if (r.ok) { API.synced = Object.assign({}, last, diff); return; }
+        if (window.PH_TOAST) PH_TOAST.say('k-red', 'warn', r.status === 400 ? 'تعذّر حفظ بعض الحقول — تحقّق منها. · Some fields couldn’t be saved.' : 'تعذّر الحفظ على الخادم، سنعيد المحاولة. · Couldn’t save to the server.', 4000);
+      });
+    },
+    loadAccount: function (u) {
+      return Promise.all([call('/api/account/profile'), call('/api/account/notifications')]).then(function (rs) {
+        var a = rs[0], n = rs[1];
+        if (a.ok && a.data && a.data.profile) {
+          var p = a.data.profile;
+          u.name = p.name || u.name; u.disc = p.field || null; u.uni = p.university || null; u.stage = p.study_year === null || p.study_year === undefined ? null : String(p.study_year); u.college = p.college || ''; u.phone = p.phone || '';
+          API.synced = { name: u.name, field: p.field, university: p.university, study_year: p.study_year, college: p.college, phone: p.phone };
+          API.applyPrefs(a.data.prefs || {});
+        }
+        if (n.ok && n.data && Array.isArray(n.data.read)) {
+          var k = 'notes.read', local = []; try { local = JSON.parse(localStorage.getItem('ph.nread.' + u.id) || '[]'); } catch (e) { /* */ }
+          var all = local.concat(n.data.read.filter(function (x) { return local.indexOf(x) < 0; })); void k;
+          try { localStorage.setItem('ph.nread.' + u.id, JSON.stringify(all.slice(-300))); } catch (e) { /* */ }
+        }
+      }, function () { /* offline: keep the local copy */ });
+    },
+    /* server → local keys the app already reads at start-up */
+    applyPrefs: function (p) {
+      var raw = { lang: 'lang', theme: 'theme', fs: 'fs', nums: 'nums' }, json = { goal: 'goal', autoNext: 'autoNext', quiet: 'quiet' }, local = lget('prefs') || {};
+      Object.keys(p).forEach(function (k) {
+        try {
+          if (raw[k]) { if (p[k] === null) localStorage.removeItem('ph.' + k); else localStorage.setItem('ph.' + k, p[k]); }
+          else if (json[k]) lset(k, p[k]);
+          else local[k] = p[k];
+        } catch (e) { /* storage unavailable */ }
+      });
+      lset('prefs', local);
+    },
+    /* local change → server, batched */
+    queuePref: function (k, v) {
+      if (!API.user) return;
+      if (k === 'prefs') { Object.keys(v || {}).forEach(function (x) { API.pending[x] = v[x]; }); } else API.pending[k] = v;
+      clearTimeout(API.pt); API.pt = setTimeout(API.flushPrefs, 700);
+    },
+    pending: {},
+    flushPrefs: function () {
+      var b = API.pending; API.pending = {};
+      var allow = ['lang', 'theme', 'fs', 'nums', 'goal', 'autoNext', 'playSpeed', 'playQual', 'resume', 'saver', 'aiVoice', 'aiRate', 'motion', 'contrast', 'haptics', 'newCourses', 'live', 'expiry', 'offers', 'showName', 'visible', 'quiet'];
+      Object.keys(b).forEach(function (k) { if (allow.indexOf(k) < 0) delete b[k]; });
+      if (b.playSpeed !== undefined) b.playSpeed = +b.playSpeed; if (b.aiRate !== undefined) b.aiRate = +b.aiRate; if (b.playQual !== undefined) b.playQual = String(b.playQual);
+      if (!Object.keys(b).length) return;
+      call('/api/account/prefs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+    },
+    markRead: function (ids) {
+      ids = (ids || []).filter(function (x) { return typeof x === 'string' && /^[A-Za-z0-9:_.-]{1,96}$/.test(x); }).slice(0, 100);
+      if (ids.length) call('/api/account/notifications', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ read: ids }) });
+    },
     errorText: function (code, lang) { var e = ERRORS[code] || (code ? ERRORS.login : null); return e ? e[lang === 'en' ? 1 : 0] : ''; },
     call: call
   };

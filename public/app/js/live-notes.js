@@ -102,6 +102,7 @@
       var ids = readIds(user.id);
       idx.forEach(function (i) { var x = DB.notifications[i]; if (x && x.id && ids.indexOf(x.id) < 0) ids.push(x.id); });
       saveIds(user.id, ids);
+      if (window.PH_API && PH_API.markRead) PH_API.markRead(idx.map(function (i) { var x = DB.notifications[i]; return x && x.id; }).filter(Boolean));
     }
   };
 })();

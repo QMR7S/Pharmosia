@@ -13,9 +13,9 @@ window.PH_BOOT = function () {
 
   /* ---------- storage ---------- */
   function lget(k, d) { try { var v = localStorage.getItem('ph.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
-  function lset(k, v) { try { localStorage.setItem('ph.' + k, JSON.stringify(v)); } catch (e) { /* unavailable */ } if (k === 'user' && v && v.live && window.PH_API) window.PH_API.saveProfile(v); }
+  function lset(k, v) { try { localStorage.setItem('ph.' + k, JSON.stringify(v)); } catch (e) { /* unavailable */ } if (k === 'user' && v && v.live && window.PH_API) window.PH_API.saveProfile(v); if (user && user.live && window.PH_API && PH_API.queuePref && ['prefs', 'goal', 'autoNext', 'quiet'].indexOf(k) >= 0) PH_API.queuePref(k, v); }
   function rawGet(k) { try { return localStorage.getItem('ph.' + k); } catch (e) { return null; } }
-  function rawSet(k, v) { try { localStorage.setItem('ph.' + k, v); } catch (e) { /* unavailable */ } }
+  function rawSet(k, v) { try { localStorage.setItem('ph.' + k, v); } catch (e) { /* unavailable */ } if (user.live && window.PH_API && PH_API.queuePref && ['lang', 'theme', 'fs', 'nums'].indexOf(k) >= 0) PH_API.queuePref(k, v); }
   var mqDark = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
   function deviceLang() { var l = (navigator.languages && navigator.languages[0]) || navigator.language || 'ar'; return /^(ar|ku|ckb|fa)/i.test(l) ? 'ar' : (/^en/i.test(l) ? 'en' : 'ar'); }
   function deviceTheme() { return mqDark && mqDark.matches ? 'dark' : 'light'; }
@@ -1518,7 +1518,7 @@ window.PH_BOOT = function () {
       case 'lang': if (v !== S.lang || S.langAuto) { haptic(); S.langAuto = false; rawSet('lang', v); vt('lang', 0, 0, function () { S.lang = v; render(); }); } break;
       case 'theme': if (v !== S.theme || S.themeAuto) { haptic(); S.themeAuto = false; rawSet('theme', v); var r = b.getBoundingClientRect(); vt('theme', r.left + r.width / 2, r.top + r.height / 2, function () { S.theme = v; render(); }); } break;
       case 'fs': S.fs = v; rawSet('fs', v); haptic(); render(); break;
-      case 'auto': try { localStorage.removeItem('ph.lang'); localStorage.removeItem('ph.theme'); } catch (x) { /* */ } S.langAuto = S.themeAuto = true; S.lang = deviceLang(); S.theme = deviceTheme(); haptic('ok'); render(); break;
+      case 'auto': try { localStorage.removeItem('ph.lang'); localStorage.removeItem('ph.theme'); } catch (x) { /* */ } if (user.live && window.PH_API && PH_API.queuePref) { PH_API.queuePref('lang', null); PH_API.queuePref('theme', null); } S.langAuto = S.themeAuto = true; S.lang = deviceLang(); S.theme = deviceTheme(); haptic('ok'); render(); break;
       case 'dd': S.open = S.open === v ? null : v; haptic(); render(); break;
       case 'pick':
         var id = b.dataset.dd, val = v === '' ? null : v;

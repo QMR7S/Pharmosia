@@ -12,11 +12,7 @@
   var REF = window.REF, ic = window.ic;
   var API = {
     ready: false,
-    googleStart: '/api/auth/google/start',
-    login: '/api/auth/login',
-    signup: '/api/auth/signup',
-    reset: '/api/auth/password-reset',
-    uniRequest: '/api/universities/requests'
+    googleStart: '/api/auth/google/start'   // live sign-in is Google-only; email/password screens exist in preview mode only
   };
   var AVATAR = 'assets/avatar-default.svg';
 

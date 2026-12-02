@@ -8,7 +8,12 @@ Production D1 is not touched until the owner approves that plan.
 Conventions: `cid` = course id, `key` = lesson key inside a course, `by` = user id,
 `at` = epoch ms.
 
-## Identity and settings (per device)
+## Identity and settings
+Live mode (I1): `/api/account/profile` ↔ `ph.user` (name, field→`disc`, university→`uni`, study_year→`stage`,
+college, phone); `/api/account/prefs` ↔ `ph.prefs`, `ph.lang`, `ph.theme`, `ph.fs`, `ph.nums`, `ph.goal`,
+`ph.autoNext`, `ph.quiet`; `/api/account/notifications` ↔ `ph.nread.<uid>`. Tables: `user_profiles`,
+`user_preferences` (JSON, ≤2 KB, whitelisted keys), `notification_reads`.
+
 | Key | Shape | Server target |
 |---|---|---|
 | `ph.user` | `{ id, name, role, uni, stage, live?, isNew? }` | `users` (live accounts already come from the API) |
