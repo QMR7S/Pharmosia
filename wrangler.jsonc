@@ -1,6 +1,11 @@
 {
-  // Cloudflare Pages project (pharmosia.pages.dev). Static files in ./public, Pages Functions in ./functions.
+  // Cloudflare Pages project (pharmosia.pages.dev). Static files in ./public; ./public/_worker.js routes the platform
+  // paths (/app, /api, /control …) to the platform Worker through the PLATFORM service binding below.
+  // (_worker.js takes over from ./functions; the website's /api/status check lives in _worker.js now.)
   "name": "pharmosia",
   "compatibility_date": "2026-11-29",
-  "pages_build_output_dir": "./public"
+  "pages_build_output_dir": "./public",
+  "services": [
+    { "binding": "PLATFORM", "service": "pharmosia-auth-preview" }
+  ]
 }
