@@ -883,6 +883,8 @@ window.PH_BOOT = function () {
         : (q.k === 'sa' && st.ok[i] === undefined) ? '<span></span>' : '<button type="button" class="gbtn" data-act="lq-go" data-v="1">' + (i < qs.length - 1 ? L('السؤال التالي', 'Next question') : L('عرض النتيجة', 'See result')) + ic(S.lang === 'ar' ? 'chevl' : 'chevr', 's') + '</button>') + '</div>';
     return '<div class="lq" data-key="lq-' + lk + '">' + head + counters + desc + body + why + foot + '</div>';
   }
+  function lqFail() { haptic('err'); say('k-red', 'warn', L('تعذّر إرسال الإجابة. تحقّق من الاتصال وأعد المحاولة.', 'Couldn’t send your answer. Check your connection and retry.'), 3500); }
+  function lqSaid(q, ok) { say(ok ? 'k-green' : 'k-red', ok ? 'checkc' : 'xc', ok ? '<b>' + L('إجابة صحيحة!', 'Correct!') + '</b> ' + L('اقرأ التوضيح لتثبيت الفكرة.', 'Read the explanation to lock it in.') : '<b>' + L('ليست صحيحة.', 'Not quite.') + '</b> ' + L('الإجابة الصحيحة محددة بالأخضر.', 'The right answer is marked in green.'), 3200, tx(PH_LECTURE.type(q.k)[1])); }
   function lqAct(a, v, b) {
     var lk = PL.key, parts = lk.split(':'), c = course(parts[0]), Tl = toolsOf(c), it = lessonsOf(c).find(function (x) { return x.key === parts[1]; }), qs = PH_LECTURE.forLesson(c, parts[1], Tl.qtypes, it && it.l), st = lqState(lk), i = st.i, q = qs[i];
     if (a === 'lq-reset') { S.lq[lk] = { i: 0, sel: {}, ans: {}, ok: {}, done: false }; haptic(); render(); return; }
@@ -893,12 +895,20 @@ window.PH_BOOT = function () {
       st.sel[i] = sel; haptic(); render(); return;
     }
     if (a === 'lq-submit') {
-      if (q.k === 'sa') { var ta = $('#lq-sa'), val = ta ? ta.value.trim() : ''; if (!val) { haptic('err'); say('k-gold', 'edit', L('اكتب إجابتك أولاً.', 'Write your answer first.'), 2500); return; } st.ans[i] = val; haptic(); render(); return; }
+      if (q.k === 'sa') { var ta = $('#lq-sa'), val = ta ? ta.value.trim() : ''; if (!val) { haptic('err'); say('k-gold', 'edit', L('اكتب إجابتك أولاً.', 'Write your answer first.'), 2500); return; }
+        if (q.srv) { if (st.busy) return; st.busy = true; PH_LLEC.answer(q, { text: val }).then(function () { st.busy = false; st.ans[i] = val; haptic(); render(); }, function () { st.busy = false; lqFail(); }); return; }
+        st.ans[i] = val; haptic(); render(); return; }
+      if (q.srv) {
+        if (st.busy) return; st.busy = true; var pk = (st.sel[i] || []).slice();
+        PH_LLEC.answer(q, { picks: pk }).then(function (res) { st.busy = false; st.ans[i] = pk; st.ok[i] = !!res.correct; haptic(res.correct ? 'ok' : 'err'); lqSaid(q, !!res.correct); render(); }, function () { st.busy = false; lqFail(); });
+        return;
+      }
       st.ans[i] = (st.sel[i] || []).slice(); var ok = PH_LECTURE.check(q, st.ans[i]); st.ok[i] = ok; haptic(ok ? 'ok' : 'err');
       if (window.PH_DISC && q.id) PH_DISC.answer({ cid: parts[0], key: parts[1], qid: q.id, by: meId(), pick: st.ans[i], ok: ok });
       say(ok ? 'k-green' : 'k-red', ok ? 'checkc' : 'xc', ok ? '<b>' + L('إجابة صحيحة!', 'Correct!') + '</b> ' + L('اقرأ التوضيح لتثبيت الفكرة.', 'Read the explanation to lock it in.') : '<b>' + L('ليست صحيحة.', 'Not quite.') + '</b> ' + L('الإجابة الصحيحة محددة بالأخضر.', 'The right answer is marked in green.'), 3200, tx(PH_LECTURE.type(q.k)[1]));
       render(); return;
     }
+    if (a === 'lq-self' && q.srv) { var sv = v === '1'; PH_LLEC.answer(q, { self: sv }).then(function () { st.ok[i] = sv; haptic(sv ? 'ok' : ''); render(); }, lqFail); return; }
     if (a === 'lq-self') { st.ok[i] = v === '1'; if (window.PH_DISC && q.id) PH_DISC.answer({ cid: parts[0], key: parts[1], qid: q.id, by: meId(), pick: null, ok: st.ok[i] }); haptic(v === '1' ? 'ok' : ''); render(); return; }
     if (a === 'lq-go') {
       if (+v < 0) { st.i = Math.max(0, i - 1); haptic(); render(); return; }
@@ -926,11 +936,13 @@ window.PH_BOOT = function () {
     var c = normCurr(course(cid)); if (!c) return notFound();
     if (liveDetail(c)) return '<div class="empty glass card" data-key="lload"><span class="ti">' + ic('clock', 'xl') + '</span><h3>' + L('جارٍ تحميل المحاضرة…', 'Loading the lecture…') + '</h3></div>';
     var all = lessonsOf(c), idx = all.findIndex(function (x) { return x.key === key; }); if (idx < 0) return notFound();
-    var it = all[idx], l = it.l, en = isEnrolled(cid), lk = cid + ':' + key, TL = toolsOf(c);
+    var it = all[idx], l = it.l, en = isEnrolled(cid), lk = cid + ':' + key;
+    if (user.live && window.PH_LLEC && l.lid) PH_LLEC.ensure(c, l, lk, S, lqState, render);
+    var TL = toolsOf(c);
     if (!en && !l.p) return '<div class="empty glass card"><span class="ti">' + ic('lock', 'xl') + '</span><h3>' + L('هذه المحاضرة للمشتركين', 'This lecture is for subscribers') + '</h3><p class="muted small">' + L('فعّل الكورس بالكود أو أرسل طلب اشتراك.', 'Activate the course with a code or send a subscription request.') + '</p><a class="gbtn" href="#course-' + cid + '">' + L('صفحة الكورس', 'Course page') + '</a></div>';
     var doneList = en ? (S.enroll[cid].done || []) : [], done = doneList.indexOf(key) >= 0, ui = +key.split('-')[0], cp = en ? progOf(cid) : 0, no = lecNo(c, key);
     var video = l.k === 'video', yt = video ? ytOf(l) : '';
-    if (PL.key !== lk) { pause(); PL.key = lk; PL.dur = video ? secs(l.d) || 600 : 0; PL.t = S.prefs.resume === false ? 0 : (S.pos[lk] || 0); PL.yt = null; PL.ended = false; PL.cd = null; clearInterval(PL.cdT); S.plMenu = null; S.open = null; S.fopen = null; S.ltab = null; PL.chs = chOf(l); PL.ask = video && PL.t > 15 && PL.t < PL.dur - 20; }
+    if (PL.key !== lk) { pause(); PL.key = lk; PL.lid = l.lid || null; PL.dur = video ? secs(l.d) || 600 : 0; PL.t = S.prefs.resume === false ? 0 : (S.pos[lk] || 0); PL.yt = null; PL.ended = false; PL.cd = null; clearInterval(PL.cdT); S.plMenu = null; S.open = null; S.fopen = null; S.ltab = null; PL.chs = chOf(l); PL.ask = video && PL.t > 15 && PL.t < PL.dur - 20; }
     clearTimeout(S.readT); if (en && !done && (l.k === 'file' || l.k === 'text')) S.readT = setTimeout(function () { if (PL.key === lk && S.route.name === 'lesson') { markDone(cid, key, L('تمت القراءة.', 'Read.')); render(); } }, 5000);
     var media = video ? videoMedia(c, l, lk, yt, cid, key) : l.k === 'quiz' ? '<section class="card glass quiz-media" data-key="qm-' + lk + '">' + lectureQuiz(c, key, lk, TL.qtypes, l) + '</section>' : '<section class="card glass">' + docView({ t: l.t, d: l.d }, lk) + '</section>';
     var stat = done ? '<span class="pill k-green plain xs">' + ic('checkc', 's') + (video ? L('تمت المشاهدة', 'Watched') : l.k === 'quiz' ? L('تم الحل', 'Solved') : L('تمت القراءة', 'Read')) + '</span>'
@@ -944,7 +956,7 @@ window.PH_BOOT = function () {
       '<div class="lh-row fixed"><div class="grow"><span class="lh-no">' + L('المحاضرة ' + n(no), 'Lecture ' + no) + '</span><h1>' + esc(T(l.t)) + '</h1></div>' + dlBtn + '</div>' +
       '<div class="row wrap lh-meta"><span class="pill k-slate plain xs">' + ic(yt ? 'play' : ({ video: 'clock', file: 'file', quiz: 'quiz', text: 'text' }[l.k] || 'clock'), 's') + (video ? L(n(mins(l)) + ' دقيقة', mins(l) + ' min') : esc(l.d)) + (yt ? ' · YouTube' : '') + '</span>' + (l.files && l.files.length ? '<span class="pill k-sky plain xs">' + ic('file', 's') + L(n(l.files.length) + ' ملف', l.files.length + ' file' + (l.files.length > 1 ? 's' : '')) + '</span>' : '') + stat + '</div>' + dlInfo + '</section>';
     /* tools: one tidy tab bar and a single panel (the instructor decides which tabs exist) */
-    var notes = S.notes[lk] || [], qa = (S.qa[lk] || []).map(function (x) { return typeof x === 'string' ? { k: 'q', x: x, replies: [] } : Object.assign({ replies: [] }, x); }).concat(window.PH_DISC ? PH_DISC.forLesson(cid, key).filter(function (t) { return t.by === meId(); }) : []);
+    var notes = S.notes[lk] || [], qa = user.live && l.lid ? ((S.qaLive && S.qaLive[lk]) || []) : (S.qa[lk] || []).map(function (x) { return typeof x === 'string' ? { k: 'q', x: x, replies: [] } : Object.assign({ replies: [] }, x); }).concat(window.PH_DISC ? PH_DISC.forLesson(cid, key).filter(function (t) { return t.by === meId(); }) : []);
     var qN = TL.quiz && video ? PH_LECTURE.forLesson(c, key, TL.qtypes, l).length : 0;
     var tabs = [];
     if (TL.quiz && video) tabs.push(['quiz', 'quiz', L('الأسئلة', 'Questions'), qN]);
@@ -989,7 +1001,7 @@ window.PH_BOOT = function () {
       PL.t = Math.min(PL.dur, PL.t + 0.25 * PL.speed); PL.acc += 0.25 * PL.speed;
       if (PL.acc >= 60) { PL.acc -= 60; logAdd(1, 0, 0); }
       var parts = PL.key.split(':'), cid = parts[0], key = parts[1];
-      if (Math.floor(PL.t * 4) % 20 === 0) { S.pos[PL.key] = PL.t; lset('pos', S.pos); if (window.PH_DISC && isEnrolled(cid)) PH_DISC.watch(cid, key, meId(), PL.t, PL.dur); }
+      if (Math.floor(PL.t * 4) % 20 === 0) { S.pos[PL.key] = PL.t; lset('pos', S.pos); if (user.live && window.PH_LLEC && PL.lid) PH_LLEC.watch(PL.lid, PL.t, PL.dur); else if (window.PH_DISC && isEnrolled(cid)) PH_DISC.watch(cid, key, meId(), PL.t, PL.dur); }
       if (isEnrolled(cid) && PL.t / PL.dur >= 0.9 && (S.enroll[cid].done || []).indexOf(key) < 0) { markDone(cid, key, L('أحسنت! اكتمل الدرس تلقائياً.', 'Nice! Lesson completed automatically.')); render(); }
       if (PL.t >= PL.dur) { pause(); plEnded(); }
       plUpdate();
@@ -1005,7 +1017,7 @@ window.PH_BOOT = function () {
     }
     render();
   }
-  function pause() { if (PL.timer) clearInterval(PL.timer); if (PL.wm) clearInterval(PL.wm); PL.timer = PL.wm = null; if (PL.playing && PL.key) { S.pos[PL.key] = PL.t; lset('pos', S.pos); } PL.playing = false; }
+  function pause() { if (PL.timer) clearInterval(PL.timer); if (PL.wm) clearInterval(PL.wm); PL.timer = PL.wm = null; if (PL.playing && PL.key) { S.pos[PL.key] = PL.t; lset('pos', S.pos); if (user.live && window.PH_LLEC && PL.lid) PH_LLEC.watch(PL.lid, PL.t, PL.dur, true); } PL.playing = false; }
 
   var SORTS = [['الأعلى تقييماً', 'Top rated'], ['الأكثر طلاباً', 'Most students'], ['الأحدث', 'Newest'], ['السعر: الأقل أولاً', 'Price: low to high']];
   var PRICES = [['مجاني', 'Free'], ['أقل من ٢٥ ألف', 'Under 25k'], ['٢٥–٤٠ ألف', '25k–40k'], ['أكثر من ٤٠ ألف', 'Over 40k']];
@@ -1494,7 +1506,7 @@ window.PH_BOOT = function () {
     if (!d || d.event !== 'infoDelivery' || !d.info) return;
     var inf = d.info;
     if (inf.duration) PL.dur = inf.duration;
-    if (typeof inf.currentTime === 'number') { PL.t = inf.currentTime; var pk2 = PL.key.split(':'); if (window.PH_DISC && PL.dur && isEnrolled(pk2[0]) && Math.floor(PL.t) % 5 === 0 && PL.lastW !== Math.floor(PL.t)) { PL.lastW = Math.floor(PL.t); S.pos[PL.key] = PL.t; lset('pos', S.pos); PH_DISC.watch(pk2[0], pk2[1], meId(), PL.t, PL.dur); } }
+    if (typeof inf.currentTime === 'number') { PL.t = inf.currentTime; var pk2 = PL.key.split(':'); if (window.PH_DISC && PL.dur && isEnrolled(pk2[0]) && Math.floor(PL.t) % 5 === 0 && PL.lastW !== Math.floor(PL.t)) { PL.lastW = Math.floor(PL.t); S.pos[PL.key] = PL.t; lset('pos', S.pos); PH_DISC.watch(pk2[0], pk2[1], meId(), PL.t, PL.dur); } if (user.live && window.PH_LLEC && PL.lid && PL.dur) PH_LLEC.watch(PL.lid, PL.t, PL.dur); }
     if (inf.playerState === 0 && !PL.ended) { PL.playing = false; plEnded(); } else if (inf.playerState !== undefined && (inf.playerState === 1) !== PL.playing) { PL.playing = inf.playerState === 1; if (PL.playing) PL.ended = false; render(); }
     plUpdate();
     var parts = PL.key.split(':');
@@ -1623,9 +1635,14 @@ window.PH_BOOT = function () {
       case 'pl-speed': var sp = [0.75, 1, 1.25, 1.5, 2]; PL.speed = sp[(sp.indexOf(PL.speed) + 1) % sp.length]; haptic(); render(); break;
       case 'pl-full': var box = $('#player'); try { if (document.fullscreenElement) document.exitFullscreen(); else if (box && box.requestFullscreen) box.requestFullscreen().catch(function () { /* blocked */ }); } catch (x) { /* blocked */ } break;
       case 'ptab': S.ptab = v; haptic(); render(); break;
-      case 'note-add': var ni = $('#note-in'), lk2 = PL.key; if (ni && ni.value.trim() && lk2) { (S.notes[lk2] = S.notes[lk2] || []).push({ t: Math.floor(PL.t), x: ni.value.trim() }); S.notes[lk2].sort(function (a2, b2) { return a2.t - b2.t; }); lset('notes', S.notes); ni.value = ''; haptic('ok'); render('#note-in'); } break;
-      case 'note-del': S.notes[PL.key].splice(+v, 1); lset('notes', S.notes); haptic(); render(); break;
-      case 'qa-send': var qi = $('#qa-in'); if (qi && qi.value.trim()) { var pq = PL.key.split(':'), kq = S.qak || 'q'; PH_DISC.add({ cid: pq[0], key: pq[1], by: meId(), name: user.name, k: kq, x: qi.value.trim() }); qi.value = ''; haptic('ok'); say('k-green', 'send', kq === 'q' ? L('أُرسل سؤالك للأستاذ وسيصلك إشعار بالرد.', 'Sent to the instructor — you’ll be notified of the reply.') : L('نُشر تعليقك.', 'Comment posted.')); render(); } break;
+      case 'note-add': var ni = $('#note-in'), lk2 = PL.key;
+        if (ni && ni.value.trim() && lk2 && user.live && PL.lid && window.PH_LLEC) { var nb = ni.value.trim(), nt0 = Math.floor(PL.t); ni.disabled = true; PH_LLEC.addNote(PL.lid, nt0, nb).then(function (d) { (S.notes[lk2] = S.notes[lk2] || []).push({ id: d.id, t: d.at, x: d.body }); S.notes[lk2].sort(function (a2, b2) { return a2.t - b2.t; }); var n2 = $('#note-in'); if (n2) { n2.value = ''; n2.disabled = false; } haptic('ok'); render('#note-in'); }, function () { var n2 = $('#note-in'); if (n2) n2.disabled = false; haptic('err'); say('k-red', 'warn', L('تعذّر حفظ الملاحظة.', 'Couldn’t save the note.'), 3000); }); break; }
+        if (ni && ni.value.trim() && lk2) { (S.notes[lk2] = S.notes[lk2] || []).push({ t: Math.floor(PL.t), x: ni.value.trim() }); S.notes[lk2].sort(function (a2, b2) { return a2.t - b2.t; }); lset('notes', S.notes); ni.value = ''; haptic('ok'); render('#note-in'); } break;
+      case 'note-del': var nd = (S.notes[PL.key] || [])[+v]; if (nd && nd.id && user.live && window.PH_LLEC) { PH_LLEC.delNote(nd.id).then(function () { var arr = S.notes[PL.key] || [], k3 = arr.indexOf(nd); if (k3 >= 0) arr.splice(k3, 1); haptic(); render(); }, function () { haptic('err'); say('k-red', 'warn', L('تعذّر حذف الملاحظة.', 'Couldn’t delete the note.'), 3000); }); break; }
+        S.notes[PL.key].splice(+v, 1); lset('notes', S.notes); haptic(); render(); break;
+      case 'qa-send': var qi = $('#qa-in');
+        if (qi && qi.value.trim() && user.live && PL.lid && window.PH_LLEC) { var kq2 = S.qak || 'q', qb2 = qi.value.trim(), lkq = PL.key; qi.disabled = true; PH_LLEC.thread(PL.lid, kq2, qb2).then(function (d) { S.qaLive = S.qaLive || {}; (S.qaLive[lkq] = S.qaLive[lkq] || []).unshift({ id: d.id, k: kq2, x: qb2, at: Date.now(), replies: [] }); var q3 = $('#qa-in'); if (q3) { q3.value = ''; q3.disabled = false; } haptic('ok'); say('k-green', 'send', kq2 === 'q' ? L('أُرسل سؤالك للأستاذ وسيصلك إشعار بالرد.', 'Sent to the instructor — you’ll be notified of the reply.') : L('نُشر تعليقك.', 'Comment posted.')); render(); }, function (e) { var q3 = $('#qa-in'); if (q3) q3.disabled = false; haptic('err'); say('k-red', 'warn', e && e.message === 'daily_limit' ? L('وصلت للحد اليومي للأسئلة والتعليقات.', 'You’ve reached today’s limit.') : L('تعذّر الإرسال. هل أنت مشترك في الكورس؟', 'Couldn’t send. Are you subscribed to the course?'), 3500); }); break; }
+        if (qi && qi.value.trim()) { var pq = PL.key.split(':'), kq = S.qak || 'q'; PH_DISC.add({ cid: pq[0], key: pq[1], by: meId(), name: user.name, k: kq, x: qi.value.trim() }); qi.value = ''; haptic('ok'); say('k-green', 'send', kq === 'q' ? L('أُرسل سؤالك للأستاذ وسيصلك إشعار بالرد.', 'Sent to the instructor — you’ll be notified of the reply.') : L('نُشر تعليقك.', 'Comment posted.')); render(); } break;
       case 'ai-lesson': var pp = PL.key.split(':'); pause(); location.hash = '#assistant'; if (ASSIST) setTimeout(function () { ASSIST.fromLesson(pp[0], pp[1], v); }, 60); break;
       case 'to-code': haptic(); var side = $('.c-side'); if (S.route.name === 'course' && (!side || !side.offsetParent)) { S.ctab = 'join'; render(); var hc = $('.join-pane details.havecode'); if (hc) hc.open = true; } var cb = $('.buy #code-in'); if (cb) { cb.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { cb.focus({ preventScroll: true }); }, 350); } break;
       case 'readall': if (window.PH_PLATFORM) PH_PLATFORM.markSeen(DB.notifications.filter(function (x) { return x.bc; }).map(function (x) { return x.bc; })); S.read = DB.notifications.map(function (x, k) { return k; }); lset(RK, S.read); if (user.live && window.PH_LNOTES) PH_LNOTES.mark(DB, user, S.read); haptic('ok'); render(); break;

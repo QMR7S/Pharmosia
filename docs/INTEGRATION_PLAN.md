@@ -58,7 +58,11 @@ The "migration" is therefore: (1) D1 migrations for the new tables, (2) Worker e
   moderation need the licensed course owner; questions and chapters are editable on draft **and** published
   courses (decision: instructors add questions after publishing) and every authoring/moderation write is audited.
   Course tools (quiz/notes/Q&A off) are enforced on the server. Tests: `tests/lecture.test.mjs`.
-  Next: **I2b** student lecture page in live mode, **I2c** Studio authoring in live mode.
+- **I2b — done (2026-12-02).** `/app` lecture page in live mode (`js/live-lecture.js`): questions without answers
+  until answered, server scoring and class statistics, short-answer self-check, notes, own Q&A threads with the
+  instructor's replies, chapters, course tools and the resume point/watch map (every 10 s and on pause). A
+  server lesson never falls back to the preview's sample question bank. Test: `tests/ui/test_live_lecture.py`
+  (incl. a fresh device and an unenrolled student). Next: **I2c** Studio authoring in live mode.
 
 ## Stages (each: migration + endpoints + adapter + Node tests + UI tests, CI green, then commit)
 - **I1 — Account foundation:** profile table and endpoint, preferences wiring, hide non-Google sign-in in live mode, Telegram link, notification read state by id.

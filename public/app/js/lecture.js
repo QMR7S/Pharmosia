@@ -33,6 +33,8 @@ window.PH_LECTURE = (function () {
   ];
   /* questions for one lesson: the instructor's own, otherwise samples; filtered by the allowed types */
   function forLesson(c, key, allowed, lesson) {
+    /* a server lesson (live mode) only ever shows its own questions — never the sample bank */
+    if (lesson && lesson.lid) return (lesson.qs || []).filter(function (x) { return !allowed || !allowed.length || allowed.indexOf(x.k) >= 0; });
     var own = lesson && lesson.qs && lesson.qs.length ? lesson.qs : null;
     var base = own || (c && (c.disc === 'pharm' || c.disc === 'med') ? PHARM : GENERIC);
     var ok = allowed && allowed.length ? allowed : TYPES.map(function (t) { return t[0]; });

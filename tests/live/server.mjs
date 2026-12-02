@@ -7,9 +7,11 @@ import {readFileSync,existsSync,statSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import {account} from '../../src/account.mjs';
 import {learn} from '../../src/learn.mjs';
+import {lecture} from '../../src/lecture.mjs';
+import {readdirSync} from 'node:fs';
 const root=new URL('../../',import.meta.url),port=+process.argv[2]||8788,origin='http://127.0.0.1:'+port;
 const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');
-for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0018_account_profile.sql'])sql.exec(readFileSync(new URL('database/migrations/'+n,root),'utf8'));
+for(const n of readdirSync(new URL('database/migrations/',root)).filter(n=>/^\d{4}_.*\.sql$/.test(n)).sort())sql.exec(readFileSync(new URL('database/migrations/'+n,root),'utf8'));
 const now=Math.floor(Date.now()/1000);
 sql.exec(`INSERT INTO users(id,display_name,status) VALUES ('s1','Student One','active'),('s2','Student Two','active'),('teacher','Teacher','active'),('rev','Reviewer','active');
 INSERT INTO user_roles(user_id,role_code) VALUES ('s1','student'),('s2','student'),('teacher','instructor');
@@ -19,7 +21,15 @@ INSERT INTO academies(id,owner_id,slug,name,status) VALUES ('a','teacher','a','T
 INSERT INTO courses(id,academy_id,discipline_id,slug,title,price_iqd,status,reviewed_by,reviewed_at) VALUES ('c1','a','pharm','c1','Pharmacology test course',25000,'published','rev',CURRENT_TIMESTAMP);
 INSERT INTO sections(id,course_id,title,position) VALUES ('sec','c1','Unit 1',0);
 INSERT INTO lessons(id,course_id,section_id,title,position,kind,preview) VALUES ('l1','c1','sec','Intro',0,'video',1),('l2','c1','sec','Absorption',1,'video',0);
-INSERT INTO enrollment_grants(id,user_id,course_id,source,source_ref,starts_at) VALUES ('g1','s1','c1','manual','g1',${now-10});`);
+INSERT INTO enrollment_grants(id,user_id,course_id,source,source_ref,starts_at) VALUES ('g1','s1','c1','manual','g1',${now-10});
+INSERT INTO lesson_questions(id,lesson_id,course_id,position,kind,prompt,options,answer,explanation,created_by) VALUES
+ ('q1','l2','c1',0,'mcq','Which route gives 100% bioavailability?','["Oral","Intravenous","Intramuscular"]','[1]','IV bypasses absorption.','teacher'),
+ ('q2','l2','c1',1,'multi','Which drugs inhibit CYP3A4?','["Ketoconazole","Rifampicin","Clarithromycin"]','[0,2]','Rifampicin is an inducer.','teacher'),
+ ('q3','l2','c1',2,'sa','Define first-pass metabolism.',NULL,'"Metabolism before the drug reaches systemic circulation."',NULL,'teacher');
+INSERT INTO lesson_answers(user_id,question_id,picks,correct) VALUES ('s2','q1','[0]',0);
+INSERT INTO lesson_chapters(lesson_id,course_id,position,at_seconds,title) VALUES ('l2','c1',0,0,'Absorption'),('l2','c1',1,240,'Distribution');
+INSERT INTO lesson_threads(id,lesson_id,course_id,user_id,kind,body) VALUES ('t1','l2','c1','s1','q','Why is Vd large for lipophilic drugs?'),('t2','l2','c1','s2','q','Another student question');
+INSERT INTO lesson_replies(id,thread_id,user_id,body) VALUES ('r1','t1','teacher','They distribute into fat and tissues.');`);
 const clean=v=>v===undefined?null:typeof v==='boolean'?(v?1:0):v;
 const DB={prepare(q){return{bind(...p){p=p.map(clean);const st=()=>sql.prepare(q);return{q,p,all:async()=>({results:st().all(...p)}),first:async()=>st().get(...p)||null,run:async()=>{const r=st().run(...p);return{meta:{changes:Number(r.changes)}}}}}}},
  async batch(list){sql.exec('BEGIN');try{const out=list.map(s=>sql.prepare(s.q).run(...s.p));sql.exec('COMMIT');return out}catch(e){sql.exec('ROLLBACK');throw e}}};
@@ -39,6 +49,7 @@ async function handle(req){
  if(url.pathname==='/api/auth/logout')return json({ok:true},200,{'Set-Cookie':'test_uid=; Path=/; Max-Age=0'});
  if(url.pathname.startsWith('/api/account/'))return account(req,env,principal(req),json);
  if(url.pathname.startsWith('/api/learn/'))return learn(req,env,principal(req),json);
+ if(url.pathname.startsWith('/api/lecture/'))return lecture(req,env,principal(req),json);
  if(url.pathname.startsWith('/api/'))return json({error:'not_found'},404);
  let p=decodeURIComponent(url.pathname);if(p==='/'||p==='/app'||p==='/app/')p='/app/index.html';
  const f=new URL('public'+p,root);
