@@ -1,0 +1,51 @@
+# Deploys the platform with PRODUCTION settings (users reach it at https://pharmosia.pages.dev/app/ through the Pages
+# PLATFORM binding). Runs only when a tested commit is pushed to the branch deploy/production.
+# Rollback: `wrangler rollback` to the previous version of pharmosia-auth-preview (recorded in docs/DEPLOYMENT_STATUS.md).
+# Needs two repository secrets the owner adds himself: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+# Database migrations are NOT run here; they are applied separately with a recorded restore point.
+name: Deploy platform production
+on:
+  push:
+    branches: [deploy/production]
+permissions:
+  contents: read
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/deploy/production'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Checks before deploying
+        run: |
+          node scripts/sync-control-preview-assets.mjs --check
+          for f in src/*.mjs; do node --check "$f"; done
+          node --test tests/*.test.mjs
+      - name: Cloudflare credentials present
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          [ -n "$T" ] || { echo "::error::Repository secret CLOUDFLARE_API_TOKEN is missing"; exit 1; }
+          [ -n "$A" ] || { echo "::error::Repository secret CLOUDFLARE_ACCOUNT_ID is missing"; exit 1; }
+      - name: Deploy the platform (production settings)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy --config wrangler.production.jsonc
+      - name: Smoke test
+        run: |
+          B=https://pharmosia.pages.dev
+          sleep 5
+          curl -fsS "$B/api/health"; echo
+          for p in /api/account/profile /api/assistant/state /api/control/ai; do
+            s=$(curl -s -o /dev/null -w '%{http_code}' -H "Origin: $B" "$B$p"); echo "$p → $s"
+            [ "$s" = 401 ] || [ "$s" = 403 ] || exit 1
+          done
+          curl -fsS -o /dev/null "$B/app/index.html" && echo "app page OK"
