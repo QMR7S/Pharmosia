@@ -35,7 +35,8 @@ window.PH_TOAST = (function () {
     el.querySelector('.tst-x').addEventListener('click', function (e) { e.stopPropagation(); dismiss(el); });
     if (life) el.style.setProperty('--life', life + 'ms');
     b.appendChild(el);
-    while (b.children.length > 3) dismiss(b.firstElementChild);
+    var live = Array.prototype.filter.call(b.children, function (c) { return !c.classList.contains('out'); });
+    for (var k = 0; k < live.length - 3; k++) dismiss(live[k]);
     function arm(left) { el._end = Date.now() + left; el._t = setTimeout(function () { dismiss(el); }, left); }
     if (life) {
       arm(life);

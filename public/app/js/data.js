@@ -77,7 +77,7 @@ window.DB = (function () {
   courses.forEach(function (c) {
     c.curr = curricula[c.id] || genericCurriculum();
     /* lesson tools the instructor controls (sample: c2 hides comments and allows MCQ + cases only) */
-    c.tools = c.id === 'c2' ? { files: true, notes: true, qa: false, quiz: true, download: false, qtypes: ['mcq', 'case'] } : { files: true, notes: true, qa: true, quiz: true, download: true, qtypes: ['mcq', 'tf', 'short', 'case'] };
+    c.tools = c.id === 'c2' ? { files: true, notes: true, qa: false, quiz: true, download: false, qtypes: ['mcq', 'multi'] } : { files: true, notes: true, qa: true, quiz: true, download: true, qtypes: ['mcq', 'multi', 'sa'] };
     c.outcomes = [['فهم المادة بعمق مع ربطها بالتطبيق العملي', 'Deep understanding linked to practice'], ['حل أسئلة السنوات السابقة بثقة', 'Solve past exam questions confidently'], ['ملخصات جاهزة للمراجعة قبل الامتحان', 'Ready summaries for pre-exam review'], ['متابعة مباشرة مع الأستاذ عبر قناة الكورس', 'Direct follow-up with the instructor via the course channel']];
     c.reqs = [['حساب فارموسيا موثّق', 'A verified Pharmosia account'], ['معرفة أساسية بمواد المرحلة السابقة', 'Basic knowledge of the previous year'], ['اتصال إنترنت لمشاهدة المحاضرات', 'Internet connection for streaming']];
   });

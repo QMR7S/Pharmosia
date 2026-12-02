@@ -38,7 +38,7 @@ window.PH_BOOT = function () {
     code: '', codeErr: '', codeFor: null, notice: null, allFields: false, setupHide: lget('setupHide', false), goalSet: lget('goalSet', false) || rawGet('goal') !== null, edit: {},
     log: lget('log', {}), qb: lget('qb', { ans: 0, cor: 0, topics: {}, sets: {} }), goal: lget('goal', 240), fs: rawGet('fs') || 'm',
     qtype: 'general', qdisc: user.disc || 'all', prac: null, chat: S0chat, recent: lget('recent', []), sug: false,
-    compact: false, dockAway: false, dir: '', ptab: 'notes', lq: {}, dl: lget('dl', {}), dpage: {}, dzoom: 100, plMenu: null, qak: 'q', plu: null, req: lget('req', {}), fails: lget('fails', { n: 0, until: 0 }), devices: lget('devices', [{ id: 'd2', name: 'iPhone', place: ['بغداد', 'Baghdad'], when: ['أمس', 'Yesterday'] }]), nums: rawGet('nums') || 'en', exams: lget('exams', []), remind: lget('remind', []), groups: lget('groups', {}), quiet: lget('quiet', { on: false, from: 22, to: 7 }), pos: lget('pos', {}), notes: lget('notes', {}), qa: lget('qa', {}), aimode: 'explain', aiState: null, aiUse: lget('aiUse', null)
+    compact: false, dockAway: false, dir: '', ptab: 'notes', lq: {}, autoNext: lget('autoNext', true), dlm: null, fopen: null, ltab: null, dl: lget('dl', {}), dpage: {}, dzoom: 100, plMenu: null, qak: 'q', plu: null, req: lget('req', {}), fails: lget('fails', { n: 0, until: 0 }), devices: lget('devices', [{ id: 'd2', name: 'iPhone', place: ['بغداد', 'Baghdad'], when: ['أمس', 'Yesterday'] }]), nums: rawGet('nums') || 'en', exams: lget('exams', []), remind: lget('remind', []), groups: lget('groups', {}), quiet: lget('quiet', { on: false, from: 22, to: 7 }), pos: lget('pos', {}), notes: lget('notes', {}), qa: lget('qa', {}), aimode: 'explain', aiState: null, aiUse: lget('aiUse', null)
   };
   function L(a, e) { return S.lang === 'ar' ? a : e; }
   function tx(p) { return p ? (S.lang === 'ar' ? p[0] : p[1]) : ''; }
@@ -46,7 +46,7 @@ window.PH_BOOT = function () {
   function $(s, r) { return (r || document).querySelector(s); }
   function n(v) { return S.lang === 'ar' && S.nums !== 'en' ? Number(v).toLocaleString('ar-IQ') : Number(v).toLocaleString('en-US'); }
   function iqd(v) { return v === 0 ? L('مجاني', 'Free') : '<span class="num">' + n(v) + '</span> <small>' + L('د.ع', 'IQD') + '</small>'; }
-  function course(id) { return DB.courses.find(function (c) { return c.id === id; }); }
+  function course(id) { return normCurr(DB.courses.find(function (c) { return c.id === id; })); }
   function doctor(id) { return DB.doctors.find(function (d) { return d.id === id; }); }
   function disc(id) { return REF.disciplines.find(function (d) { return d.id === id; }); }
   function uniName(id) { if (id === 'pending') return user.uniPending ? user.uniPending.name : ''; var u = REF.universities.find(function (x) { return x.id === id; }); return u ? tx(u.name) : ''; }
@@ -142,7 +142,7 @@ window.PH_BOOT = function () {
   }
   function courseCard(c) {
     var d = doctor(c.doc), saved = S.saved.indexOf(c.id) >= 0, en = isEnrolled(c.id);
-    return '<article class="cc glass lift" data-key="cc-' + c.id + '"><a class="cc-cover cover ' + c.cover + '" href="#course-' + c.id + '" aria-label="' + esc(tx(c.t)) + '"><span class="cc-disc">' + tx(disc(c.disc).name) + '</span><span class="play">' + ic('play') + '</span></a>' +
+    return '<article class="cc glass lift" data-key="cc-' + c.id + '"><a class="cc-cover cover ' + c.cover + (c.img ? ' has-img' : '') + '" href="#course-' + c.id + '" aria-label="' + esc(tx(c.t)) + '">' + (c.img ? '<img class="c-img" src="' + esc(c.img) + '" alt="" loading="lazy">' : '') + '<span class="cc-disc">' + tx(disc(c.disc).name) + '</span><span class="play">' + ic('play') + '</span></a>' +
       '<span class="bm"><button type="button" class="ibtn sm' + (saved ? ' on' : '') + '" data-act="save" data-v="' + c.id + '" aria-pressed="' + saved + '" aria-label="' + L('حفظ', 'Save') + '">' + ic('bookmark') + '</button></span>' +
       '<div class="row wrap">' + badge(c) + (en ? pill('k-green', 'check', L('مشترك', 'Enrolled')) : '') + '</div>' +
       '<a class="cc-t" href="#course-' + c.id + '"><h3>' + esc(tx(c.t)) + '</h3></a>' +
@@ -208,6 +208,9 @@ window.PH_BOOT = function () {
     ['my', 'book', ['كورساتي', 'Courses']], ['progress', 'chart', ['تقدّمي', 'Progress']]
   ];
   function unread() { return DB.notifications.filter(function (x, i) { return x.unread && S.read.indexOf(i) < 0; }).length; }
+  /* the general question banks are on the way: listed, but marked "soon" */
+  var SOON = [['quiz', ['بنك الأسئلة العامة', 'General question bank']], ['stethoscope', ['الكيسات', 'Clinical cases']], ['cert', ['الأسئلة الوزارية', 'Ministerial questions']]];
+  function soonNav() { return SOON.map(function (x) { return '<a class="nav soon" href="#qbank" aria-disabled="true"><span class="nav-ic k-slate">' + ic(x[0]) + '</span><span class="lbl">' + tx(x[1]) + '</span><span class="soon-pill">' + L('قريباً', 'Soon') + '</span></a>'; }).join(''); }
   function navItem(id, icon, label, count, k) {
     var r = S.route.name, on = r === id || (id === 'explore' && (r === 'course' || r === 'doctor')) || (id === 'qbank' && r === 'practice');
     return '<a class="nav" href="#' + id + '"' + (on ? ' aria-current="page"' : '') + '><span class="nav-ic' + (k ? ' ' + k : '') + '">' + ic(icon) + '</span><span class="lbl">' + tx(label) + '</span>' + (count ? '<span class="cnt hot num">' + count + '</span>' : '') + '</a>';
@@ -219,7 +222,7 @@ window.PH_BOOT = function () {
     return sideTop() +
       '<a class="me glass" href="#account">' + avatarImg('s40') + '<span class="me-t"><b>' + esc(user.name) + '</b><span>' + esc(tx(disc(user.disc) && disc(user.disc).name)) + ' · ' + esc(uniName(user.uni)) + '</span></span><span class="me-go">' + L('حسابي', 'Account') + ic('chev', 'dir-chev s') + '</span></a>' +
       grp('learn', L('التعلّم', 'Learning'), navItem('home', 'home', NAV[0][2]) + navItem('explore', 'compass', NAV[1][2]) + navItem('my', 'book', ['كورساتي', 'My courses'], myCount) + navItem('saved', 'bookmark', ['المحفوظات', 'Saved'], S.saved.length)) +
-      grp('smart', L('الدراسة الذكية', 'Smart study'), navItem('assistant', 'sparkle', ['المساعد الذكي', 'AI assistant'], 0, 'k-violet') + navItem('qbank', 'quiz', ['بنك الأسئلة', 'Question bank'], dueList().length, 'k-indigo') + navItem('progress', 'chart', ['تقدّمي وتحليلاتي', 'My progress'], 0, 'k-mint')) +
+      grp('smart', L('الدراسة الذكية', 'Smart study'), navItem('assistant', 'sparkle', ['المساعد الذكي', 'AI assistant'], 0, 'k-violet') + soonNav() + navItem('progress', 'chart', ['تقدّمي وتحليلاتي', 'My progress'], 0, 'k-mint')) +
       menuTail();
   }
   function sideTop() {
@@ -355,7 +358,7 @@ window.PH_BOOT = function () {
       '<ol class="mini-steps"><li><b>' + L('اختر كورساً', 'Pick a course') + '</b>' + L('حسب تخصصك ومرحلتك', 'By field and year') + '</li><li><b>' + L('راسل الأستاذ', 'Message the instructor') + '</b>' + L('تيليجرام أو واتساب', 'Telegram or WhatsApp') + '</li><li><b>' + L('أدخل الكود', 'Enter the code') + '</b>' + L('يُفتح فوراً', 'Opens instantly') + '</li></ol>' + codeBox('') + '</div></section>';
 
     /* shortcuts: brand colours; the sixth tile follows the student's state */
-    var tiles = [['my', 'key', 'k-mint', ['تفعيل كود', 'Activate code'], ['افتح كورسك', 'Unlock a course']], ['qbank', 'quiz', 'k-mint', ['بنك الأسئلة', 'Question bank'], ['عامة ووزارية وحالات', 'General, ministerial, cases']], ['assistant', 'sparkle', 'k-mint', ['المساعد الذكي', 'AI assistant'], ['اشرح، لخّص، اختبرني', 'Explain, summarise, quiz']],
+    var tiles = [['my', 'key', 'k-mint', ['تفعيل كود', 'Activate code'], ['افتح كورسك', 'Unlock a course']], ['qbank', 'quiz', 'k-mint', ['بنك الأسئلة', 'Question bank'], ['قريباً', 'Coming soon']], ['assistant', 'sparkle', 'k-mint', ['المساعد الذكي', 'AI assistant'], ['اشرح، لخّص، اختبرني', 'Explain, summarise, quiz']],
       ['progress', 'chart', 'k-mint', ['تقدّمي', 'My progress'], ['تحليلات دراستك', 'Your study analytics']], ['saved', 'bookmark', 'k-gold', ['المحفوظات', 'Saved'], [n(S.saved.length) + ' كورس', S.saved.length + ' courses']],
       mine.length ? ['my', 'book', 'k-gold', ['كورساتي', 'My courses'], [n(mine.length) + ' مفعّل', mine.length + ' active']] : ['explore', 'compass', 'k-gold', ['استكشف', 'Explore'], ['كورسات تخصصك', 'Courses in your field']]];
     var quick = '<section class="tiles fixed" data-key="tiles">' + tiles.map(function (t) { return '<a class="tile glass ' + t[2] + '" href="#' + t[0] + '">' + (t[0] === 'assistant' ? orb('idle', '', 'tile-orb') : '<span class="tile-ic">' + ic(t[1], 'l') + '</span>') + '<b>' + tx(t[3]) + '</b><span class="xs muted">' + tx(t[4]) + '</span></a>'; }).join('') + '</section>';
@@ -480,6 +483,11 @@ window.PH_BOOT = function () {
   var QTYPES = [['general', ['عامة', 'General'], 'quiz'], ['ministerial', ['بأسلوب الوزاري', 'Ministerial-style'], 'review'], ['cases', ['حالات سريرية', 'Clinical cases'], 'stethoscope']];
   var LVL = [null, ['سهل', 'Easy', 'k-green'], ['متوسط', 'Medium', 'k-gold'], ['متقدم', 'Hard', 'k-rose']];
   function qbankPage() {
+    return '<section class="card glass lg soon-page center stack" data-key="soon"><span class="soon-orb">' + ic('quiz', 'xl') + '</span><span class="pill k-gold plain">' + ic('clock', 's') + L('قريباً', 'Coming soon') + '</span><h1>' + L('بنوك الأسئلة', 'Question banks') + '</h1><p class="muted">' + L('نجهّز بنك أسئلة عامة، وكيسات سريرية، وأسئلة وزارية مصنّفة حسب التخصص والمرحلة. سنبلغك عند الإطلاق.', 'We’re preparing a general bank, clinical cases and ministerial questions sorted by field and year. We’ll tell you at launch.') + '</p>' +
+      '<div class="soon-list">' + SOON.map(function (x) { return '<div class="soon-i"><span class="tile-ic k-indigo">' + ic(x[0], 'l') + '</span><b>' + tx(x[1]) + '</b><span class="soon-pill">' + L('قريباً', 'Soon') + '</span></div>'; }).join('') + '</div>' +
+      '<p class="small">' + ic('quiz', 's') + ' ' + L('حتى ذلك الحين، حلّ أسئلة كل محاضرة من تبويب «الأسئلة» تحت الفيديو.', 'Meanwhile, answer each lecture’s questions in the Questions tab under the video.') + '</p><a class="gbtn" href="#my">' + ic('book', 's') + L('كورساتي', 'My courses') + '</a></section>';
+  }
+  function qbankPage0() {
     var sets = LEARN.sets.filter(function (x) { return x.type === S.qtype && (S.qdisc === 'all' || x.disc === S.qdisc || REF.groupOf[x.disc] === REF.groupOf[S.qdisc]) && (!S.qlvl || x.lvl === +S.qlvl); });
     var d = disc(S.qdisc), due = dueList().length, wrongAll = Object.keys(S.qb.wrong || {}).length, marks = (S.qb.marks || []).length;
     var nextDue = !due && wrongAll ? Math.max(1, Math.ceil((Math.min.apply(null, Object.keys(S.qb.wrong).map(function (k) { return S.qb.wrong[k].due; })) - Date.now()) / 864e5)) : 0;
@@ -657,102 +665,198 @@ window.PH_BOOT = function () {
   /* ---------- lesson player (simulated playback in preview) ---------- */
   function secs(d) { var m = String(d).match(/(\d+):(\d+)(?::(\d+))?/); if (!m) return 0; return m[3] ? (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) : (+m[1]) * 60 + (+m[2]); }
   function clock(t) { t = Math.max(0, Math.floor(t)); var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s2 = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s2).padStart(2, '0'); }
-  var PL = { playing: false, t: 0, dur: 0, key: null, speed: 1, timer: null, acc: 0 };
+  var PL = { playing: false, t: 0, dur: 0, key: null, speed: 1, timer: null, acc: 0, vol: 1, muted: false, q: 'auto', cc: 'off', mini: false, ended: false };
   function lessonPage(cid, key) {
     var c = course(cid), html = lessonPage0(cid, key);
     return c && c.srv && c.detail ? '<div class="alert k-gold" data-key="srvnote"><span class="ic">' + ic('video') + '</span><div class="small">' + L('عرض الفيديو والملفات يُفعَّل مع خدمة البث الآمن في مرحلة لاحقة. تقدّمك وعلامة «مكتمل» تُحفظ على الخادم الآن.', 'Video and file delivery switch on with secure streaming in a later stage. Your progress and “done” marks are saved on the server now.') + '</div></div>' + html : html;
   }
-  /* ---------- lesson page (Stage 4.1) ---------- */
-  var TOOL_DEF = { files: true, notes: true, qa: true, quiz: true, download: true, qtypes: ['mcq', 'tf', 'short', 'case'] };
-  function toolsOf(c) { var t = Object.assign({}, TOOL_DEF, (c && c.tools) || {}); if (!t.qtypes || !t.qtypes.length) t.qtypes = TOOL_DEF.qtypes; return t; }
+  /* ---------- lesson page (Stage 5) ---------- */
+  var TOOL_DEF = { files: true, notes: true, qa: true, quiz: true, download: true, qtypes: ['mcq', 'multi', 'sa'] };
+  function toolsOf(c) {
+    var t = Object.assign({}, TOOL_DEF, (c && c.tools) || {});
+    /* earlier settings used tf / short / case: map them to the current types */
+    var mp = { tf: 'mcq', 'case': 'mcq', 'short': 'sa' };
+    t.qtypes = (t.qtypes || []).map(function (k) { return mp[k] || k; }).filter(function (k, i, a) { return ['mcq', 'multi', 'sa'].indexOf(k) >= 0 && a.indexOf(k) === i; });
+    if (!t.qtypes.length) t.qtypes = TOOL_DEF.qtypes.slice();
+    return t;
+  }
+  function T(x) { return Array.isArray(x) ? tx(x) : String(x == null ? '' : x); }
   var YT_ID = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/;
   function ytOf(l) { var u = l && l.src && l.src.kind === 'yt' ? String(l.src.url || '') : ''; var m = u.match(YT_ID); return m ? m[1] : (l && l.yt) || ''; }
-  var SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2], QUALS = [['auto', ['تلقائي', 'Auto']], ['1080', ['1080p عالية جداً', '1080p Full HD']], ['720', ['720p عالية', '720p HD']], ['480', ['480p متوسطة', '480p']], ['360', ['360p موفّرة للبيانات', '360p data saver']]];
-  function qualLabel() { return PL.q === 'auto' || !PL.q ? L('تلقائي', 'Auto') : PL.q + 'p'; }
-  function plMenus(yt) {
-    var m = S.plMenu;
-    return '<div class="pl-menu' + (m ? ' open' : '') + '" data-key="plm">' + (m === 'speed' ? '<div class="pl-mh">' + ic('bolt', 's') + L('سرعة التشغيل', 'Playback speed') + '</div><div class="pl-opts">' + SPEEDS.map(function (x) { return '<button type="button" class="pl-o' + (PL.speed === x ? ' on' : '') + '" data-act="pl-sp" data-v="' + x + '">' + (x === 1 ? L('عادية', 'Normal') : '<bdi dir="ltr">' + x + '×</bdi>') + '</button>'; }).join('') + '</div>'
-      : m === 'qual' ? '<div class="pl-mh">' + ic('settings', 's') + L('جودة الفيديو', 'Video quality') + '</div>' + (yt ? '<p class="xs pl-note">' + L('فيديوهات يوتيوب تختار الجودة تلقائياً حسب سرعة الإنترنت.', 'YouTube picks the quality automatically for your connection.') + '</p>' : '<div class="pl-opts col">' + QUALS.map(function (x) { return '<button type="button" class="pl-o' + ((PL.q || 'auto') === x[0] ? ' on' : '') + '" data-act="pl-q" data-v="' + x[0] + '">' + tx(x[1]) + ((PL.q || 'auto') === x[0] ? ic('check', 's') : '') + '</button>'; }).join('') + '</div>') : '') + '</div>';
+  /* files and short quizzes belong to the lecture before them: the list shows lectures only, files sit under the video */
+  function normCurr(c) {
+    if (!c || c._n) return c; c._n = true;
+    c.curr = c.curr.map(function (u) {
+      var out = [];
+      u.l.forEach(function (x) {
+        var host = out.length ? out[out.length - 1] : null;
+        if (host && host.k === 'video' && (x.k === 'file' || x.k === 'text')) (host.files = host.files || []).push({ t: x.t, d: x.d, src: x.src });
+        else if (host && host.k === 'video' && x.k === 'quiz') host.quiz = true;
+        else out.push(x);
+      });
+      return { t: u.t, l: out };
+    });
+    return c;
   }
-  function plBar(yt) {
-    return '<div class="pl-bar fixed"><button type="button" class="pl-b" data-act="pl-toggle" aria-label="' + L('تشغيل/إيقاف', 'Play/pause') + '">' + ic(PL.playing ? 'hold' : 'play') + '</button><button type="button" class="pl-b" data-act="pl-skip" data-v="-10" aria-label="' + L('رجوع 10 ثوانٍ', 'Back 10 seconds') + '">' + ic('back', 'dir') + '<small>10</small></button>' +
-      '<span class="pl-time num" id="pl-time" dir="ltr">' + clock(PL.t) + ' / ' + clock(PL.dur) + '</span><input type="range" id="pl-seek" min="0" max="' + (PL.dur || 1) + '" step="1" value="' + Math.floor(PL.t) + '" aria-label="' + L('موضع التشغيل', 'Position') + '" dir="ltr">' +
-      '<button type="button" class="pl-b" data-act="pl-skip" data-v="10" aria-label="' + L('تقديم 10 ثوانٍ', 'Forward 10 seconds') + '"><small>10</small>' + ic('arrow', 'dir') + '</button>' +
-      '<button type="button" class="pl-b spd' + (S.plMenu === 'speed' ? ' on' : '') + '" data-act="pl-menu" data-v="speed" aria-expanded="' + (S.plMenu === 'speed') + '" aria-label="' + L('السرعة', 'Speed') + '"><bdi dir="ltr">' + PL.speed + '×</bdi></button>' +
-      '<button type="button" class="pl-b spd' + (S.plMenu === 'qual' ? ' on' : '') + '" data-act="pl-menu" data-v="qual" aria-expanded="' + (S.plMenu === 'qual') + '" aria-label="' + L('الجودة', 'Quality') + '">' + (yt ? 'HD' : qualLabel()) + '</button>' +
-      '<button type="button" class="pl-b" data-act="pl-full" aria-label="' + L('ملء الشاشة', 'Full screen') + '">' + ic('grid') + '</button></div>';
+  function mins(l) { return Math.max(1, Math.round(secs(l.d) / 60)); }
+  function lecNo(c, key) { var n0 = 0, out = 0; c.curr.forEach(function (u, i) { u.l.forEach(function (x, j) { n0++; if (i + '-' + j === key) out = n0; }); }); return out; }
+  /* course content: every topic is a drop-down of numbered lectures (number · title · minutes) */
+  function contentList(c, cid, curKey, opts) {
+    opts = opts || {};
+    var en = isEnrolled(cid), doneList = en ? (S.enroll[cid].done || []) : [], cu = curKey ? +curKey.split('-')[0] : (opts.openFirst ? 0 : -1), no = 0;
+    if (!S.plu || S.pluFor !== cid) { S.plu = {}; S.pluFor = cid; }
+    if (cu >= 0 && S.plu[cu] === undefined) S.plu[cu] = true;
+    return c.curr.map(function (sct, i) {
+      var cnt = sct.l.filter(function (x, j) { return doneList.indexOf(i + '-' + j) >= 0; }).length, open = !!S.plu[i], tm = sct.l.reduce(function (t, x) { return t + (x.k === 'video' ? mins(x) : 0); }, 0), all = cnt === sct.l.length && sct.l.length;
+      var items = sct.l.map(function (x, j) {
+        no++;
+        var k2 = i + '-' + j, cur = k2 === curKey, ok = doneList.indexOf(k2) >= 0, can = en || x.p, yt = x.k === 'video' && ytOf(x);
+        var tag = (yt ? '<span class="pi-tag yt">YouTube</span>' : '') + (x.p && !en ? '<span class="pi-tag free">' + L('مجاني', 'Free') + '</span>' : '');
+        var extra = (x.files && x.files.length ? '<span class="pi-x" title="' + L('ملف المحاضرة', 'Lecture file') + '">' + ic('file', 's') + (x.files.length > 1 ? n(x.files.length) : '') + '</span>' : '') + (x.quiz || (x.qs && x.qs.length) ? '<span class="pi-x" title="' + L('أسئلة', 'Questions') + '">' + ic('quiz', 's') + '</span>' : '') + (S.dl[cid + ':' + k2] ? '<span class="pi-x dl" title="' + L('متاح دون إنترنت', 'Offline') + '">' + ic('download', 's') + '</span>' : '');
+        var inner = '<span class="pi-no' + (ok ? ' ok' : '') + '">' + (ok ? ic('check', 's') : !can ? ic('lock', 's') : '<b class="num">' + n(no) + '</b>') + '</span><span class="grow pi-b"><span class="pi-k xs">' + L('المحاضرة ' + n(no), 'Lecture ' + no) + (x.k !== 'video' ? ' · ' + ({ quiz: L('اختبار', 'Quiz'), file: L('ملف', 'File'), text: L('قراءة', 'Reading') })[x.k] : '') + '</span><span class="pi-t">' + esc(T(x.t)) + '</span><span class="pi-m">' + tag + extra + '</span></span><span class="pi-d num">' + (x.k === 'video' ? L(n(mins(x)) + ' د', mins(x) + ' min') : esc(x.d)) + '</span>' + (cur ? '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>' : '');
+        return can ? '<a class="pi' + (cur ? ' now' : '') + (ok ? ' ok' : '') + '" href="#lesson-' + cid + '-' + k2 + '"' + (cur ? ' aria-current="true"' : '') + '>' + inner + '</a>' : '<span class="pi locked" aria-disabled="true">' + inner + '</span>';
+      }).join('');
+      return '<div class="pu' + (open ? ' open' : '') + (i === cu ? ' cur' : '') + '"><button type="button" class="pu-h" data-act="plu" data-v="' + i + '" aria-expanded="' + open + '"><span class="pu-n num">' + n(i + 1) + '</span><span class="grow"><span class="xs muted">' + L('الموضوع ' + n(i + 1), 'Topic ' + (i + 1)) + '</span><b>' + esc(T(sct.t)) + '</b><span class="xs muted">' + L(n(sct.l.length) + ' محاضرات' + (tm ? ' · ' + n(tm) + ' دقيقة' : ''), sct.l.length + ' lectures' + (tm ? ' · ' + tm + ' min' : '')) + '</span></span>' + (en ? '<span class="pu-c num' + (all ? ' all' : '') + '">' + (all ? ic('check', 's') : n(cnt) + '/' + n(sct.l.length)) + '</span>' : '') + ic('chev', 'pu-chev s') + '</button>' +
+        '<div class="pu-b"' + (open ? '' : ' inert') + '><div class="pu-in">' + items + '</div></div></div>';
+    }).join('');
   }
-  /* double-tap zones: left side rewinds, right side forwards (10 s each tap, adds up) */
-  function tapZones() { return '<div class="pl-zone z-l" data-zone="-1" aria-hidden="true"><span class="pl-ripple" id="rip-l"></span></div><div class="pl-zone z-r" data-zone="1" aria-hidden="true"><span class="pl-ripple" id="rip-r"></span></div>'; }
-  function videoMedia(c, l, lk, yt) {
-    var wm = '<span class="wm" id="wm">' + esc(user.name) + ' · ' + esc(user.contact || '') + '</span>';
-    if (yt) {
-      var on = PL.yt === lk;
-      return '<div class="player yt cover ' + c.cover + (PL.playing ? ' playing' : '') + '" id="player" data-key="pl-' + lk + (on ? '-on' : '') + '">' + wm +
-        (on ? '<iframe id="yt-frame" class="yt-frame" title="' + esc(tx(l.t)) + '" src="https://www.youtube-nocookie.com/embed/' + yt + '?enablejsapi=1&rel=0&modestbranding=1&playsinline=1&controls=0&disablekb=1&iv_load_policy=3&autoplay=1&start=' + (PL.ytStart || 0) + '&origin=' + encodeURIComponent(location.origin) + '" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>' + tapZones()
-          : '<img class="yt-thumb" src="https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><button type="button" class="pl-big" data-act="yt-start" aria-label="' + L('تشغيل', 'Play') + '">' + ic('play', 'xl') + '</button><span class="yt-chip">' + ic('play', 's') + L('من يوتيوب · يُشغَّل داخل فارموسيا', 'YouTube · plays inside Pharmosia') + '</span>') +
-        plMenus(true) + (on ? plBar(true) : '') + '</div>';
-    }
-    return '<div class="player cover ' + c.cover + (PL.playing ? ' playing' : '') + '" id="player" data-key="pl-' + lk + '">' + wm + tapZones() +
-      '<button type="button" class="pl-big" data-act="pl-toggle" aria-label="' + L('تشغيل', 'Play') + '">' + ic(PL.playing ? 'hold' : 'play', 'xl') + '</button>' +
-      (PL.q && PL.q !== 'auto' ? '<span class="q-chip">' + PL.q + 'p</span>' : '') + plMenus(false) + plBar(false) + '</div>';
-  }
-  /* in-app viewer for files: pages, zoom, watermark — no download or sharing */
-  function docMedia(c, l, lk) {
-    var pages = Math.max(1, +(String(l.d).match(/\d+/) || [1])[0]), pg = Math.min(pages, Math.max(1, S.dpage[lk] || 1)), z = S.dzoom || 100, text = l.k === 'text';
-    return '<div class="doc-view glass" data-key="dv-' + lk + '"><div class="dv-bar fixed"><span class="pill k-slate plain xs">' + ic('lock', 's') + L('عرض داخلي فقط · بدون تنزيل أو مشاركة', 'In-app view only · no download or sharing') + '</span><span class="grow"></span>' +
-      (text ? '' : '<button type="button" class="ibtn sm" data-act="dv-z" data-v="-10" aria-label="' + L('تصغير', 'Zoom out') + '"' + (z <= 80 ? ' disabled' : '') + '>' + ic('minusc', 's') + '</button><span class="xs num dv-z" dir="ltr">' + z + '%</span><button type="button" class="ibtn sm" data-act="dv-z" data-v="10" aria-label="' + L('تكبير', 'Zoom in') + '"' + (z >= 150 ? ' disabled' : '') + '>' + ic('plus', 's') + '</button>') + '</div>' +
-      '<div class="dv-stage z' + z + '" data-nocopy><div class="doc-page"><span class="dv-wm" aria-hidden="true">' + esc(user.name) + '</span><b>' + esc(tx(l.t)) + '</b><span class="xs muted">' + (text ? esc(l.d) : L('صفحة ' + n(pg) + ' من ' + n(pages), 'Page ' + pg + ' of ' + pages)) + '</span><i></i><i></i><i class="s"></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i><i></i><i class="s"></i></div></div>' +
-      (text || pages < 2 ? '' : '<div class="dv-nav fixed"><button type="button" class="btn sm" data-act="dv-p" data-v="-1"' + (pg <= 1 ? ' disabled' : '') + '>' + ic(S.lang === 'ar' ? 'chevr' : 'chevl', 's') + L('السابقة', 'Previous') + '</button><span class="small num">' + n(pg) + ' / ' + n(pages) + '</span><button type="button" class="btn sm" data-act="dv-p" data-v="1"' + (pg >= pages ? ' disabled' : '') + '>' + L('التالية', 'Next') + ic(S.lang === 'ar' ? 'chevl' : 'chevr', 's') + '</button></div>') + '</div>';
-  }
-  /* lecture questions: one at a time, instant feedback; types follow the instructor's settings */
-  function lectureQuiz(c, key, lk, types) {
-    var qs = window.PH_LECTURE ? PH_LECTURE.forLesson(c, key, types) : [];
-    if (!qs.length) return '<p class="small muted">' + L('لم يضف الأستاذ أسئلة لهذه المحاضرة بعد.', 'The instructor hasn’t added questions for this lecture yet.') + '</p>';
-    var st = S.lq[lk] || (S.lq[lk] = { i: 0, ans: {}, score: 0, done: false });
-    if (st.done) return '<div class="lq-done center stack"><span class="lq-score num">' + n(st.score) + '/' + n(qs.filter(function (x) { return x.k !== 'short'; }).length) + '</span><b>' + L('أنهيت أسئلة المحاضرة', 'Lecture questions done') + '</b><button type="button" class="btn sm" data-act="lq-reset">' + ic('refresh', 's') + L('أعد المحاولة', 'Try again') + '</button></div>';
-    var q = qs[Math.min(st.i, qs.length - 1)], A = st.ans[st.i], tdef = (PH_LECTURE.TYPES.find(function (t) { return t[0] === q.k; }) || []);
-    var head = '<div class="lq-h fixed"><span class="pill k-indigo plain xs">' + ic(tdef[2] || 'quiz', 's') + tx(tdef[1]) + '</span><span class="xs muted num">' + n(st.i + 1) + ' / ' + n(qs.length) + '</span></div><div class="lq-dots fixed">' + qs.map(function (x, i) { return '<i class="' + (i === st.i ? 'on' : st.ans[i] !== undefined ? 'ok' : '') + '"></i>'; }).join('') + '</div>';
+
+  /* ----- player ----- */
+  var SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2], QUALS = [['auto', ['تلقائي', 'Auto']], ['1080', ['1080p', '1080p']], ['720', ['720p', '720p']], ['480', ['480p', '480p']], ['360', ['360p', '360p']]];
+  function qualLabel() { return !PL.q || PL.q === 'auto' ? L('تلقائي', 'Auto') : PL.q + 'p'; }
+  function spdLabel(x) { return x === 1 ? L('عادية', 'Normal') : '<bdi dir="ltr">' + x + '×</bdi>'; }
+  function plSettings(yt, l) {
+    var m = S.plMenu; if (!m) return '<div class="pl-set" data-key="pset"></div>';
+    var back = function (t) { return '<button type="button" class="ps-back" data-act="pl-menu" data-v="main">' + ic(S.lang === 'ar' ? 'chevr' : 'chevl', 's') + '<b>' + t + '</b></button>'; };
     var body;
-    function opts(list, correct, picked, sub) {
-      return '<div class="lq-opts">' + list.map(function (o, i) { var cls = picked === undefined ? '' : i === correct ? ' right' : i === picked ? ' wrong' : ' dim'; return '<button type="button" class="lq-o' + cls + '" data-act="lq-pick" data-v="' + i + '"' + (sub !== undefined ? ' data-sub="' + sub + '"' : '') + (picked !== undefined ? ' disabled' : '') + '><span class="lq-l">' + 'أبجد'.charAt(i) + '</span><span class="grow">' + tx(o) + '</span>' + (picked !== undefined && i === correct ? ic('checkc', 's') : picked === i ? ic('xc', 's') : '') + '</button>'; }).join('') + '</div>';
+    if (m === 'speed') body = back(L('سرعة التشغيل', 'Playback speed')) + SPEEDS.map(function (x) { return '<button type="button" class="ps-o' + (PL.speed === x ? ' on' : '') + '" data-act="pl-sp" data-v="' + x + '">' + spdLabel(x) + (PL.speed === x ? ic('check', 's') : '') + '</button>'; }).join('');
+    else if (m === 'qual') body = back(L('الجودة', 'Quality')) + (yt ? '<p class="ps-note">' + L('يوتيوب يختار الجودة تلقائياً حسب سرعة الإنترنت.', 'YouTube picks the quality for your connection.') + '</p>' : QUALS.map(function (x) { var on = (PL.q || 'auto') === x[0]; return '<button type="button" class="ps-o' + (on ? ' on' : '') + '" data-act="pl-q" data-v="' + x[0] + '">' + tx(x[1]) + (x[0] === '1080' ? '<span class="hd">HD</span>' : x[0] === 'auto' ? '<span class="xs muted">' + L('حسب الإنترنت', 'by connection') + '</span>' : '') + (on ? ic('check', 's') : '') + '</button>'; }).join(''));
+    else if (m === 'cc') body = back(L('الترجمة', 'Subtitles')) + (l.cc ? [['off', L('إيقاف', 'Off')], ['ar', 'العربية'], ['en', 'English']].map(function (x) { var on = (PL.cc || 'off') === x[0]; return '<button type="button" class="ps-o' + (on ? ' on' : '') + '" data-act="pl-cc" data-v="' + x[0] + '">' + x[1] + (on ? ic('check', 's') : '') + '</button>'; }).join('') : '<p class="ps-note">' + L('لم يضف الأستاذ ترجمة لهذه المحاضرة.', 'The instructor hasn’t added subtitles for this lecture.') + '</p>');
+    else if (m === 'keys') body = back(L('اختصارات لوحة المفاتيح', 'Keyboard shortcuts')) + [['Space / K', L('تشغيل / إيقاف', 'Play / pause')], ['← / J', L('رجوع 10 ثوانٍ', 'Back 10 s')], ['→ / L', L('تقديم 10 ثوانٍ', 'Forward 10 s')], ['M', L('كتم الصوت', 'Mute')], ['F', L('ملء الشاشة', 'Full screen')], ['I', L('المشغّل العائم', 'Mini player')], ['< / >', L('السرعة', 'Speed')]].map(function (k) { return '<div class="ps-k"><kbd dir="ltr">' + k[0] + '</kbd><span>' + k[1] + '</span></div>'; }).join('');
+    else body = '<div class="ps-h">' + ic('settings', 's') + L('الإعدادات', 'Settings') + '</div>' +
+      [['speed', 'bolt', L('السرعة', 'Speed'), spdLabel(PL.speed)], ['qual', 'sliders', L('الجودة', 'Quality'), yt ? L('تلقائي', 'Auto') : qualLabel()], ['cc', 'text', L('الترجمة', 'Subtitles'), l.cc ? ((PL.cc || 'off') === 'off' ? L('إيقاف', 'Off') : PL.cc === 'ar' ? 'العربية' : 'English') : L('غير متوفرة', 'None')]].map(function (r) { return '<button type="button" class="ps-r" data-act="pl-menu" data-v="' + r[0] + '">' + ic(r[1], 's') + '<span class="grow">' + r[2] + '</span><span class="ps-v">' + r[3] + '</span>' + ic(S.lang === 'ar' ? 'chevl' : 'chevr', 's') + '</button>'; }).join('') +
+      '<label class="ps-r sw-in">' + ic('play', 's') + '<span class="grow">' + L('تشغيل المحاضرة التالية تلقائياً', 'Autoplay next lecture') + '</span><span class="sw"><input type="checkbox" id="pl-auto"' + (S.autoNext ? ' checked' : '') + '><span class="tr"></span></span></label>' +
+      '<button type="button" class="ps-r" data-act="pl-menu" data-v="keys">' + ic('grid', 's') + '<span class="grow">' + L('اختصارات لوحة المفاتيح', 'Keyboard shortcuts') + '</span>' + ic(S.lang === 'ar' ? 'chevl' : 'chevr', 's') + '</button>';
+    return '<div class="pl-set open" data-key="pset" role="dialog" aria-label="' + L('إعدادات المشغّل', 'Player settings') + '"><div class="ps-in">' + body + '</div></div>';
+  }
+  function plControls(yt) {
+    var vol = PL.muted ? 0 : PL.vol;
+    return '<div class="pl-ctrl" dir="ltr"><div class="pl-seekrow"><span class="pl-time num" id="pl-time">' + clock(PL.t) + '</span><input type="range" id="pl-seek" min="0" max="' + Math.max(1, Math.floor(PL.dur)) + '" step="1" value="' + Math.floor(PL.t) + '" aria-label="' + L('موضع التشغيل', 'Position') + '"><span class="pl-time num" id="pl-dur">' + clock(PL.dur) + '</span></div>' +
+      '<div class="pl-row"><button type="button" class="pl-b pmain" data-act="pl-toggle" aria-label="' + (PL.playing ? L('إيقاف مؤقت', 'Pause') : L('تشغيل', 'Play')) + '">' + ic(PL.playing ? 'hold' : 'play') + '</button>' +
+      '<button type="button" class="pl-b" data-act="pl-skip" data-v="-10" aria-label="' + L('رجوع 10 ثوانٍ', 'Back 10 seconds') + '"><span class="skp">' + ic('refresh', 's flipx') + '<small>10</small></span></button>' +
+      '<button type="button" class="pl-b" data-act="pl-skip" data-v="10" aria-label="' + L('تقديم 10 ثوانٍ', 'Forward 10 seconds') + '"><span class="skp">' + ic('refresh', 's') + '<small>10</small></span></button>' +
+      '<span class="pl-vol"><button type="button" class="pl-b" data-act="pl-mute" aria-label="' + (PL.muted ? L('إلغاء الكتم', 'Unmute') : L('كتم', 'Mute')) + '" aria-pressed="' + !!PL.muted + '">' + ic(vol === 0 ? 'mute' : 'volume') + '</button><input type="range" id="pl-vol" min="0" max="100" step="5" value="' + Math.round(vol * 100) + '" aria-label="' + L('مستوى الصوت', 'Volume') + '"></span>' +
+      '<span class="grow"></span>' +
+      '<button type="button" class="pl-b chip' + (PL.speed !== 1 ? ' on' : '') + '" data-act="pl-menu" data-v="speed" aria-label="' + L('السرعة', 'Speed') + '"><bdi>' + PL.speed + '×</bdi></button>' +
+      (yt ? '' : '<button type="button" class="pl-b chip hide-s" data-act="pl-menu" data-v="qual" aria-label="' + L('الجودة', 'Quality') + '">' + (PL.q && PL.q !== 'auto' ? PL.q + 'p' : 'HD') + '</button>') +
+      '<button type="button" class="pl-b' + (S.plMenu ? ' on' : '') + '" data-act="pl-menu" data-v="main" aria-expanded="' + !!S.plMenu + '" aria-label="' + L('الإعدادات', 'Settings') + '">' + ic('settings') + '</button>' +
+      '<button type="button" class="pl-b' + (PL.mini ? ' on' : '') + '" data-act="pl-mini" aria-pressed="' + !!PL.mini + '" aria-label="' + L('المشغّل العائم', 'Mini player') + '">' + ic('pip') + '</button>' +
+      '<button type="button" class="pl-b" data-act="pl-full" aria-label="' + L('ملء الشاشة', 'Full screen') + '">' + ic('expand') + '</button></div></div>';
+  }
+  function tapZones() { return '<div class="pl-zone z-l" data-zone="-1" aria-hidden="true"><span class="pl-ripple"></span></div><div class="pl-zone z-r" data-zone="1" aria-hidden="true"><span class="pl-ripple"></span></div>'; }
+  function endCard(cid, key) {
+    if (!PL.ended) return '';
+    var c = course(cid), all = lessonsOf(c), idx = all.findIndex(function (x) { return x.key === key; }), nx = all[idx + 1], ok = nx && (isEnrolled(cid) || nx.l.p);
+    return '<div class="pl-end" data-key="pend"><span class="xs">' + L('انتهت المحاضرة', 'Lecture finished') + '</span>' + (ok ? '<span class="pe-k xs">' + L('المحاضرة التالية', 'Up next') + '</span><b class="pe-t">' + esc(T(nx.l.t)) + '</b>' +
+      '<div class="pe-acts"><a class="gbtn" href="#lesson-' + cid + '-' + nx.key + '">' + ic('play', 's') + L('شاهد الآن', 'Watch now') + (S.autoNext ? ' <span class="num" id="pl-cd">' + n(PL.cd == null ? 6 : PL.cd) + '</span>' : '') + '</a><button type="button" class="btn ghost-w" data-act="pl-replay">' + ic('refresh', 's') + L('إعادة', 'Replay') + '</button>' + (S.autoNext ? '<button type="button" class="btn ghost-w" data-act="pl-cancelnext">' + L('إلغاء', 'Cancel') + '</button>' : '') + '</div>'
+      : '<b class="pe-t">' + (nx ? L('المحاضرة التالية للمشتركين', 'The next lecture is for subscribers') : L('أنهيت آخر محاضرة 🎉', 'That was the last lecture 🎉')) + '</b><div class="pe-acts"><button type="button" class="btn ghost-w" data-act="pl-replay">' + ic('refresh', 's') + L('إعادة', 'Replay') + '</button></div>') + '</div>';
+  }
+  function videoMedia(c, l, lk, yt, cid, key) {
+    var wm = '<span class="wm" id="wm">' + esc(user.name) + ' · ' + esc(user.contact || '') + '</span>';
+    var cls = 'player cover ' + c.cover + (PL.playing ? ' playing' : '') + (PL.mini ? ' mini' : '') + (S.plMenu ? ' menu' : '') + (yt ? ' yt' : '');
+    var cc = PL.cc && PL.cc !== 'off' && l.cc ? '<span class="pl-cc">' + esc(T(l.cc[PL.cc] || '')) + '</span>' : '';
+    if (yt && PL.yt !== lk) return '<div class="' + cls + '" id="player" data-key="pl-' + lk + '">' + wm + '<img class="yt-thumb" src="https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><button type="button" class="pl-big" data-act="yt-start" aria-label="' + L('تشغيل', 'Play') + '">' + ic('play', 'xl') + '</button><span class="yt-chip">' + ic('play', 's') + L('من يوتيوب · يُشغَّل داخل فارموسيا', 'YouTube · plays inside Pharmosia') + '</span></div>';
+    return '<div class="' + cls + '" id="player" data-key="pl-' + lk + (yt ? '-on' : '') + '">' + wm +
+      (yt ? '<iframe id="yt-frame" class="yt-frame" title="' + esc(T(l.t)) + '" src="https://www.youtube-nocookie.com/embed/' + yt + '?enablejsapi=1&rel=0&modestbranding=1&playsinline=1&controls=0&disablekb=1&iv_load_policy=3&autoplay=1&start=' + (PL.ytStart || 0) + '&origin=' + encodeURIComponent(location.origin) + '" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>' : '') +
+      tapZones() + cc + (PL.ended ? '' : '<button type="button" class="pl-big" data-act="pl-toggle" aria-label="' + L('تشغيل', 'Play') + '">' + ic(PL.playing ? 'hold' : 'play', 'xl') + '</button>') +
+      (PL.q && PL.q !== 'auto' && !yt ? '<span class="q-chip">' + PL.q + 'p</span>' : '') + (PL.mini ? '<button type="button" class="pl-minix" data-act="pl-mini" aria-label="' + L('إغلاق المشغّل العائم', 'Close mini player') + '">' + ic('x', 's') + '</button>' : '') +
+      endCard(cid, key) + plSettings(yt, l) + plControls(yt) + '</div>';
+  }
+  /* lecture file(s) sit right under the video and open in an in-app viewer (no download, no sharing) */
+  function filesBlock(l, lk) {
+    var fs = l.files || []; if (!fs.length) return '';
+    var op = S.fopen && S.fopen.k === lk ? S.fopen.i : -1;
+    return '<section class="lec-files" data-key="lf-' + lk + '"><div class="lf-h"><span class="lf-ic">' + ic('file') + '</span><span class="grow"><b>' + (fs.length > 1 ? L('ملفات المحاضرة', 'Lecture files') : L('ملف المحاضرة', 'Lecture file')) + '</b><span class="xs muted">' + L('عرض داخل فارموسيا فقط · بدون تنزيل أو مشاركة', 'View inside Pharmosia only · no download or sharing') + '</span></span></div>' +
+      '<div class="lf-list">' + fs.map(function (f, i) { var on = i === op; return '<button type="button" class="lf' + (on ? ' on' : '') + '" data-act="f-open" data-v="' + i + '" aria-expanded="' + on + '"><span class="ft pdf">PDF</span><span class="grow"><b>' + esc(T(f.t)) + '</b><span class="xs muted">' + esc(f.d) + '</span></span><span class="lf-go">' + (on ? ic('x', 's') + L('إغلاق', 'Close') : ic('eye', 's') + L('عرض', 'View')) + '</span></button>'; }).join('') + '</div>' +
+      (op >= 0 ? docView(fs[op], lk + '#' + op) : '') + '</section>';
+  }
+  function docView(f, dk) {
+    var pages = Math.max(1, +(String(f.d).match(/\d+/) || [1])[0]), pg = Math.min(pages, Math.max(1, S.dpage[dk] || 1)), z = S.dzoom || 100;
+    return '<div class="doc-view" data-key="dv-' + dk + '"><div class="dv-bar fixed"><span class="dv-pg small num">' + L('صفحة ' + n(pg) + ' من ' + n(pages), 'Page ' + pg + ' of ' + pages) + '</span><span class="grow"></span>' +
+      '<button type="button" class="ibtn sm" data-act="dv-z" data-v="-10" aria-label="' + L('تصغير', 'Zoom out') + '"' + (z <= 80 ? ' disabled' : '') + '>' + ic('minusc', 's') + '</button><span class="xs num dv-z" dir="ltr">' + z + '%</span><button type="button" class="ibtn sm" data-act="dv-z" data-v="10" aria-label="' + L('تكبير', 'Zoom in') + '"' + (z >= 150 ? ' disabled' : '') + '>' + ic('plus', 's') + '</button></div>' +
+      '<div class="dv-stage z' + z + '" data-nocopy><div class="doc-page"><span class="dv-wm" aria-hidden="true">' + esc(user.name) + '</span><b>' + esc(T(f.t)) + '</b><span class="xs muted">' + L('صفحة ' + n(pg), 'Page ' + pg) + '</span><i></i><i></i><i class="s"></i><i></i><i class="s"></i><i></i><i></i><i class="s"></i><i></i><i class="s"></i></div></div>' +
+      (pages > 1 ? '<div class="dv-nav fixed"><button type="button" class="btn sm" data-act="dv-p" data-v="-1" data-k="' + dk + '"' + (pg <= 1 ? ' disabled' : '') + '>' + ic(S.lang === 'ar' ? 'chevr' : 'chevl', 's') + L('السابقة', 'Previous') + '</button><span class="pgdots">' + Array.apply(null, Array(Math.min(pages, 7))).map(function (_, i) { return '<i class="' + (i + 1 === pg ? 'on' : '') + '"></i>'; }).join('') + '</span><button type="button" class="btn sm" data-act="dv-p" data-v="1" data-k="' + dk + '"' + (pg >= pages ? ' disabled' : '') + '>' + L('التالية', 'Next') + ic(S.lang === 'ar' ? 'chevl' : 'chevr', 's') + '</button></div>' : '') + '</div>';
+  }
+
+  /* ----- lecture questions (student) ----- */
+  function lqState(lk) { return S.lq[lk] || (S.lq[lk] = { i: 0, sel: {}, ans: {}, ok: {}, done: false }); }
+  function lectureQuiz(c, key, lk, types, l) {
+    var qs = window.PH_LECTURE ? PH_LECTURE.forLesson(c, key, types, l) : [];
+    if (!qs.length) return '<div class="lq-empty">' + ic('quiz', 'l') + '<b>' + L('لا توجد أسئلة لهذه المحاضرة بعد', 'No questions for this lecture yet') + '</b><span class="xs muted">' + L('سيضيفها الأستاذ قريباً.', 'The instructor will add them soon.') + '</span></div>';
+    var st = lqState(lk), answered = Object.keys(st.ans).length;
+    var right = Object.keys(st.ok).filter(function (k) { return st.ok[k] === true; }).length, wrong = Object.keys(st.ok).filter(function (k) { return st.ok[k] === false; }).length;
+    var counters = answered ? '<div class="lq-stats fixed" data-key="lqs"><span class="ls ok">' + ic('checkc', 's') + '<b class="num">' + n(right) + '</b>' + L('صحيحة', 'right') + '</span><span class="ls bad">' + ic('xc', 's') + '<b class="num">' + n(wrong) + '</b>' + L('خاطئة', 'wrong') + '</span><span class="ls">' + ic('trend', 's') + '<b class="num">' + (right + wrong ? n(Math.round(right / (right + wrong) * 100)) + '%' : '—') + '</b>' + L('الدقة', 'accuracy') + '</span></div>' : '';
+    if (st.done) {
+      var tot = right + wrong;
+      return '<div class="lq-done" data-key="lqd-' + lk + '">' + ring(tot ? Math.round(right / tot * 100) : 0, 96) + '<b>' + L('أنهيت أسئلة المحاضرة', 'Lecture questions done') + '</b><span class="small muted">' + L(n(right) + ' صحيحة من ' + n(tot) + (qs.length > tot ? ' · ' + n(qs.length - tot) + ' إجابة قصيرة' : ''), right + ' right of ' + tot + (qs.length > tot ? ' · ' + (qs.length - tot) + ' short answers' : '')) + '</span>' + counters +
+        '<div class="row wrap center-row"><button type="button" class="btn sm" data-act="lq-review">' + ic('eye', 's') + L('راجع الإجابات', 'Review answers') + '</button><button type="button" class="gbtn sm" data-act="lq-reset">' + ic('refresh', 's') + L('أعد المحاولة', 'Try again') + '</button></div></div>';
     }
-    if (q.k === 'mcq') body = '<p class="lq-q">' + tx(q.q) + '</p>' + opts(q.o, q.a, A);
-    else if (q.k === 'tf') body = '<p class="lq-q">' + tx(q.q) + '</p><div class="lq-tf fixed">' + [[true, L('صح', 'True'), 'checkc'], [false, L('خطأ', 'False'), 'xc']].map(function (o) { var cls = A === undefined ? '' : o[0] === q.a ? ' right' : o[0] === A ? ' wrong' : ' dim'; return '<button type="button" class="lq-o' + cls + '" data-act="lq-tf" data-v="' + o[0] + '"' + (A !== undefined ? ' disabled' : '') + '>' + ic(o[2], 's') + o[1] + '</button>'; }).join('') + '</div>';
-    else if (q.k === 'short') body = '<p class="lq-q">' + tx(q.q) + '</p>' + (A === undefined ? '<div class="fld">' + ic('edit') + '<textarea id="lq-short" rows="2" maxlength="300" placeholder="' + L('اكتب إجابتك…', 'Write your answer…') + '"></textarea></div><button type="button" class="gbtn sm" data-act="lq-short">' + L('اعرض الإجابة النموذجية', 'Show model answer') + '</button>'
-      : '<div class="lq-mine small"><span class="xs muted d-block">' + L('إجابتك', 'Your answer') + '</span>' + esc(A || '—') + '</div><div class="lq-model small"><span class="xs d-block">' + L('الإجابة النموذجية', 'Model answer') + '</span>' + tx(q.model) + '</div>');
-    else body = '<div class="lq-case small">' + ic('stethoscope', 's') + '<span>' + tx(q.stem) + '</span></div>' + q.sub.map(function (sq, j) { var pk = A && A[j]; return '<p class="lq-q sm">' + n(j + 1) + '. ' + tx(sq.q) + '</p>' + opts(sq.o, sq.a, pk, j); }).join('');
-    var answered = q.k === 'case' ? A && q.sub.every(function (x, j) { return A[j] !== undefined; }) : A !== undefined;
-    return '<div class="lq" data-key="lq-' + lk + '">' + head + body + (answered && q.why ? '<div class="lq-why small">' + ic('info', 's') + '<span>' + tx(q.why) + '</span></div>' : '') +
-      '<div class="lq-nav fixed">' + (st.i > 0 ? '<button type="button" class="btn sm" data-act="lq-go" data-v="-1">' + L('السابق', 'Previous') + '</button>' : '<span></span>') + (answered ? '<button type="button" class="gbtn sm" data-act="lq-go" data-v="1">' + (st.i < qs.length - 1 ? L('السؤال التالي', 'Next question') : L('إنهاء', 'Finish')) + '</button>' : '') + '</div></div>';
+    var i = Math.min(st.i, qs.length - 1), q = qs[i], ty = PH_LECTURE.type(q.k), A = st.ans[i], has = A !== undefined, sel = st.sel[i] || [];
+    /* the question type arrives like one of the modern alerts: edge glow, icon, tag */
+    var head = '<div class="lq-type tst-like ' + ty[4] + '"><span class="tl-ic">' + ic(ty[2], 's') + '</span><span class="grow"><span class="tl-k">' + ty[3] + '</span><b>' + tx(ty[1]) + '</b></span><span class="tl-n num">' + n(i + 1) + ' / ' + n(qs.length) + '</span></div>' +
+      '<div class="lq-dots fixed">' + qs.map(function (x, j) { var cls = j === i ? 'on' : st.ok[j] === true ? 'ok' : st.ok[j] === false ? 'bad' : st.ans[j] !== undefined ? 'done' : ''; return '<button type="button" class="' + cls + '" data-act="lq-jump" data-v="' + j + '" aria-label="' + L('السؤال ', 'Question ') + (j + 1) + '"></button>'; }).join('') + '</div>';
+    var desc = q.desc ? '<div class="lq-desc"><span class="ld-k">' + ic('info', 's') + L('وصف', 'Description') + '</span><p>' + esc(T(q.desc)) + '</p></div>' : '';
+    var body = '<p class="lq-q">' + esc(T(q.q)) + '</p>';
+    if (q.k === 'sa') {
+      body += has ? '<div class="lq-mine"><span class="xs muted d-block">' + L('إجابتك', 'Your answer') + '</span>' + esc(A || '—') + '</div><div class="lq-model"><span class="xs d-block">' + ic('checkc', 's') + L('الإجابة النموذجية', 'Model answer') + '</span>' + esc(T(q.model)) + '</div>' +
+        (st.ok[i] === undefined ? '<div class="lq-self"><span class="small">' + L('هل كانت إجابتك صحيحة؟', 'Was your answer right?') + '</span><div class="row fixed"><button type="button" class="btn sm good" data-act="lq-self" data-v="1">' + ic('checkc', 's') + L('صحيحة', 'Right') + '</button><button type="button" class="btn sm bad" data-act="lq-self" data-v="0">' + ic('xc', 's') + L('خاطئة', 'Wrong') + '</button></div></div>' : '')
+        : '<div class="fld area">' + ic('edit') + '<textarea id="lq-sa" rows="3" maxlength="400" placeholder="' + L('اكتب إجابتك هنا…', 'Write your answer here…') + '">' + esc(st.draft && st.draft[i] || '') + '</textarea></div>';
+    } else {
+      var multi = q.k === 'multi', stats = q.stats || [], tot2 = stats.reduce(function (t, x) { return t + x; }, 0);
+      if (multi && !has) body += '<p class="xs muted lq-hint">' + ic('info', 's') + L('اختر كل الإجابات الصحيحة ثم اضغط «تأكيد».', 'Select every correct answer, then Confirm.') + '</p>';
+      body += '<div class="lq-opts' + (multi ? ' multi' : '') + '" role="' + (multi ? 'group' : 'radiogroup') + '">' + q.o.map(function (o, j) {
+        var picked = has ? A.indexOf(j) >= 0 : sel.indexOf(j) >= 0, isA = (q.a || []).indexOf(j) >= 0;
+        var cls = has ? (isA ? ' right' : picked ? ' wrong' : ' dim') : picked ? ' sel' : '';
+        var pct = has && tot2 ? Math.round((stats[j] || 0) / tot2 * 100) : null;
+        return '<button type="button" class="lq-o' + cls + '" data-act="lq-sel" data-v="' + j + '" role="' + (multi ? 'checkbox' : 'radio') + '" aria-checked="' + picked + '"' + (has ? ' disabled' : '') + '><span class="lq-l">' + (multi ? (picked ? ic('check', 's') : '') : 'أبجدهوز'.charAt(j)) + '</span><span class="grow">' + esc(T(o)) + '</span>' +
+          (has ? (isA ? ic('checkc', 's') : picked ? ic('xc', 's') : '') : '') + (pct !== null ? '<span class="lq-pct num">' + pct + '%</span><span class="lq-bar" aria-hidden="true"><i class="' + w5(pct) + '"></i></span>' : '') + '</button>';
+      }).join('') + '</div>';
+      if (has) body += '<div class="lq-res ' + (st.ok[i] ? 'ok' : 'bad') + '">' + ic(st.ok[i] ? 'checkc' : 'xc', 's') + '<b>' + (st.ok[i] ? L('إجابة صحيحة', 'Correct') : multi ? L('إجابة غير مكتملة أو خاطئة', 'Incomplete or wrong') : L('إجابة خاطئة', 'Wrong answer')) + '</b>' + (tot2 ? '<span class="xs muted">' + L('أجاب ' + n(tot2) + ' طالباً على هذا السؤال', tot2 + ' students answered this') + '</span>' : '') + '</div>';
+    }
+    var why = has && q.why ? '<div class="lq-why"><span class="ld-k">' + ic('sparkle', 's') + L('توضيح', 'Explanation') + '</span><p>' + esc(T(q.why)) + '</p></div>' : '';
+    var canSubmit = q.k === 'sa' ? true : sel.length > 0;
+    var foot = '<div class="lq-nav fixed">' + (i > 0 ? '<button type="button" class="btn sm" data-act="lq-go" data-v="-1">' + ic(S.lang === 'ar' ? 'chevr' : 'chevl', 's') + L('السابق', 'Previous') + '</button>' : '<span></span>') +
+      (!has ? '<button type="button" class="gbtn" data-act="lq-submit"' + (canSubmit ? '' : ' disabled') + '>' + ic('check', 's') + (q.k === 'sa' ? L('إرسال الإجابة', 'Submit answer') : L('تأكيد الإجابة', 'Confirm answer')) + '</button>'
+        : (q.k === 'sa' && st.ok[i] === undefined) ? '<span></span>' : '<button type="button" class="gbtn" data-act="lq-go" data-v="1">' + (i < qs.length - 1 ? L('السؤال التالي', 'Next question') : L('عرض النتيجة', 'See result')) + ic(S.lang === 'ar' ? 'chevl' : 'chevr', 's') + '</button>') + '</div>';
+    return '<div class="lq" data-key="lq-' + lk + '">' + head + counters + desc + body + why + foot + '</div>';
   }
-  function ytCmd(func, args) { var f = $('#yt-frame'); if (f && f.contentWindow) try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), 'https://www.youtube-nocookie.com'); } catch (e) { /* frame gone */ } }
-  function seekBy(d) {
-    PL.t = Math.max(0, Math.min(PL.dur || 0, PL.t + d)); if (PL.yt) ytCmd('seekTo', [PL.t, true]);
-    if (!PL.yt && PL.key) { S.pos[PL.key] = PL.t; }
-    plUpdate();
-  }
-  /* lecture-question actions */
   function lqAct(a, v, b) {
-    var lk = PL.key, parts = lk.split(':'), c = course(parts[0]), T = toolsOf(c), qs = PH_LECTURE.forLesson(c, parts[1], T.qtypes), st = S.lq[lk]; if (!st) return;
-    var q = qs[st.i];
-    if (a === 'lq-reset') { S.lq[lk] = { i: 0, ans: {}, score: 0, done: false }; haptic(); render(); return; }
-    if (a === 'lq-go') {
-      if (+v < 0) { st.i = Math.max(0, st.i - 1); haptic(); render(); return; }
-      if (st.i < qs.length - 1) { st.i++; haptic(); render(); return; }
-      st.done = true; var tot = qs.filter(function (x) { return x.k !== 'short'; }).length;
-      haptic('ok'); say(st.score === tot ? 'k-green' : 'k-sky', 'quiz', '<b>' + L('نتيجتك: ', 'Your score: ') + '<span dir="ltr">' + n(st.score) + '/' + n(tot) + '</span></b> ' + (st.score === tot ? L('ممتاز! 🎯', 'Excellent! 🎯') : L('راجع التفسيرات وأعد المحاولة متى شئت.', 'Review the explanations and retry any time.')), 5000);
-      var l0 = lessonsOf(c).find(function (x) { return x.key === parts[1]; }); if (l0 && l0.l.k === 'quiz') markDone(parts[0], parts[1], L('تم حل الاختبار.', 'Quiz solved.'));
+    var lk = PL.key, parts = lk.split(':'), c = course(parts[0]), Tl = toolsOf(c), it = lessonsOf(c).find(function (x) { return x.key === parts[1]; }), qs = PH_LECTURE.forLesson(c, parts[1], Tl.qtypes, it && it.l), st = lqState(lk), i = st.i, q = qs[i];
+    if (a === 'lq-reset') { S.lq[lk] = { i: 0, sel: {}, ans: {}, ok: {}, done: false }; haptic(); render(); return; }
+    if (a === 'lq-review') { st.done = false; st.i = 0; haptic(); render(); return; }
+    if (a === 'lq-jump') { st.i = +v; haptic(); render(); return; }
+    if (a === 'lq-sel') {
+      var sel = st.sel[i] || []; if (q.k === 'multi') { var at = sel.indexOf(+v); if (at >= 0) sel.splice(at, 1); else sel.push(+v); } else sel = [+v];
+      st.sel[i] = sel; haptic(); render(); return;
+    }
+    if (a === 'lq-submit') {
+      if (q.k === 'sa') { var ta = $('#lq-sa'), val = ta ? ta.value.trim() : ''; if (!val) { haptic('err'); say('k-gold', 'edit', L('اكتب إجابتك أولاً.', 'Write your answer first.'), 2500); return; } st.ans[i] = val; haptic(); render(); return; }
+      st.ans[i] = (st.sel[i] || []).slice(); var ok = PH_LECTURE.check(q, st.ans[i]); st.ok[i] = ok; haptic(ok ? 'ok' : 'err');
+      say(ok ? 'k-green' : 'k-red', ok ? 'checkc' : 'xc', ok ? '<b>' + L('إجابة صحيحة!', 'Correct!') + '</b> ' + L('اقرأ التوضيح لتثبيت الفكرة.', 'Read the explanation to lock it in.') : '<b>' + L('ليست صحيحة.', 'Not quite.') + '</b> ' + L('الإجابة الصحيحة محددة بالأخضر.', 'The right answer is marked in green.'), 3200, tx(PH_LECTURE.type(q.k)[1]));
       render(); return;
     }
-    if (a === 'lq-short') { var ta = $('#lq-short'); st.ans[st.i] = ta ? ta.value.trim() : ''; haptic(); render(); return; }
-    var ok;
-    if (a === 'lq-tf') { st.ans[st.i] = v === 'true'; ok = st.ans[st.i] === q.a; }
-    else if (q.k === 'case') { var j = +b.dataset.sub; st.ans[st.i] = st.ans[st.i] || {}; st.ans[st.i][j] = +v; ok = +v === q.sub[j].a; if (q.sub.every(function (x, k) { return st.ans[st.i][k] !== undefined; }) && q.sub.every(function (x, k) { return st.ans[st.i][k] === x.a; })) st.score++; ok = ok; render(); haptic(ok ? 'ok' : 'err'); return; }
-    else { st.ans[st.i] = +v; ok = +v === q.a; }
-    if (ok) st.score++;
-    haptic(ok ? 'ok' : 'err'); render();
+    if (a === 'lq-self') { st.ok[i] = v === '1'; haptic(v === '1' ? 'ok' : ''); render(); return; }
+    if (a === 'lq-go') {
+      if (+v < 0) { st.i = Math.max(0, i - 1); haptic(); render(); return; }
+      if (i < qs.length - 1) { st.i = i + 1; haptic(); render(); return; }
+      st.done = true; var r = Object.keys(st.ok).filter(function (k) { return st.ok[k] === true; }).length, tt = Object.keys(st.ok).length;
+      haptic('ok'); say(r === tt ? 'k-green' : 'k-sky', 'quiz', '<b>' + L('نتيجتك: ', 'Your score: ') + '<bdi dir="ltr">' + n(r) + '/' + n(tt) + '</bdi></b> ' + (r === tt ? L('ممتاز! 🎯', 'Excellent! 🎯') : L('راجع التوضيحات وأعد المحاولة متى شئت.', 'Review the explanations and retry any time.')), 5000, L('أسئلة المحاضرة', 'Lecture questions'));
+      if (it && it.l.k === 'quiz') markDone(parts[0], parts[1], L('تم حل الاختبار.', 'Quiz solved.'));
+      render();
+    }
   }
+  function ytCmd(func, args) { var f = $('#yt-frame'); if (f && f.contentWindow) try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), 'https://www.youtube-nocookie.com'); } catch (e) { /* frame gone */ } }
+  function seekBy(d) { PL.t = Math.max(0, Math.min(PL.dur || 0, PL.t + d)); if (PL.ended && PL.t < PL.dur) { PL.ended = false; render(); } if (PL.yt) ytCmd('seekTo', [PL.t, true]); if (PL.key) S.pos[PL.key] = PL.t; plUpdate(); }
   function markDone(cid, key, msg) {
     var e = S.enroll[cid]; if (!e || !isEnrolled(cid)) return; e.done = e.done || []; if (e.done.indexOf(key) >= 0) return;
     e.done.push(key); e.last = Date.now(); logAdd(0, 1, 0); lset('enroll', S.enroll);
@@ -765,84 +869,75 @@ window.PH_BOOT = function () {
   }
   var DLP = null;
   function lessonPage0(cid, key) {
-    var c = course(cid); if (!c) return notFound();
-    if (liveDetail(c)) return '<div class="empty glass card" data-key="lload"><span class="ti">' + ic('clock', 'xl') + '</span><h3>' + L('جارٍ تحميل الدرس…', 'Loading the lesson…') + '</h3></div>';
+    var c = normCurr(course(cid)); if (!c) return notFound();
+    if (liveDetail(c)) return '<div class="empty glass card" data-key="lload"><span class="ti">' + ic('clock', 'xl') + '</span><h3>' + L('جارٍ تحميل المحاضرة…', 'Loading the lecture…') + '</h3></div>';
     var all = lessonsOf(c), idx = all.findIndex(function (x) { return x.key === key; }); if (idx < 0) return notFound();
-    var it = all[idx], l = it.l, en = isEnrolled(cid), lk = cid + ':' + key, T = toolsOf(c);
-    if (!en && !l.p) return '<div class="empty glass card"><span class="ti">' + ic('lock', 'xl') + '</span><h3>' + L('هذا الدرس للمشتركين', 'This lesson is for subscribers') + '</h3><p class="muted small">' + L('فعّل الكورس بالكود أو أرسل طلب اشتراك.', 'Activate the course with a code or send a subscription request.') + '</p><a class="gbtn" href="#course-' + cid + '">' + L('صفحة الكورس', 'Course page') + '</a></div>';
-    var doneList = en ? (S.enroll[cid].done || []) : [], done = doneList.indexOf(key) >= 0, prev = all[idx - 1], next = all[idx + 1], ui = +key.split('-')[0], cp = en ? progOf(cid) : 0;
+    var it = all[idx], l = it.l, en = isEnrolled(cid), lk = cid + ':' + key, TL = toolsOf(c);
+    if (!en && !l.p) return '<div class="empty glass card"><span class="ti">' + ic('lock', 'xl') + '</span><h3>' + L('هذه المحاضرة للمشتركين', 'This lecture is for subscribers') + '</h3><p class="muted small">' + L('فعّل الكورس بالكود أو أرسل طلب اشتراك.', 'Activate the course with a code or send a subscription request.') + '</p><a class="gbtn" href="#course-' + cid + '">' + L('صفحة الكورس', 'Course page') + '</a></div>';
+    var doneList = en ? (S.enroll[cid].done || []) : [], done = doneList.indexOf(key) >= 0, ui = +key.split('-')[0], cp = en ? progOf(cid) : 0, no = lecNo(c, key);
     var video = l.k === 'video', yt = video ? ytOf(l) : '';
-    if (PL.key !== lk) { pause(); PL.key = lk; PL.dur = video ? secs(l.d) || 600 : 0; PL.t = (S.pos[lk] || 0); PL.yt = null; S.plMenu = null; S.open = null; }
-    /* files and reading items count as done after a short view */
-    clearTimeout(S.readT); if (en && !done && (l.k === 'file' || l.k === 'text')) S.readT = setTimeout(function () { if (PL.key === lk && S.route.name === 'lesson') { markDone(cid, key, l.k === 'file' ? L('تمت قراءة الملف.', 'File read.') : L('تمت القراءة.', 'Read.')); render(); } }, 5000);
-    var media = video ? videoMedia(c, l, lk, yt) : l.k === 'quiz' ? '<div class="card glass quiz-media" data-key="qm-' + lk + '"><h2 class="row">' + ic('quiz') + esc(tx(l.t)) + '</h2>' + lectureQuiz(c, key, lk, T.qtypes) + '</div>' : docMedia(c, l, lk);
+    if (PL.key !== lk) { pause(); PL.key = lk; PL.dur = video ? secs(l.d) || 600 : 0; PL.t = (S.pos[lk] || 0); PL.yt = null; PL.ended = false; PL.cd = null; clearInterval(PL.cdT); S.plMenu = null; S.open = null; S.fopen = null; S.ltab = null; }
+    clearTimeout(S.readT); if (en && !done && (l.k === 'file' || l.k === 'text')) S.readT = setTimeout(function () { if (PL.key === lk && S.route.name === 'lesson') { markDone(cid, key, L('تمت القراءة.', 'Read.')); render(); } }, 5000);
+    var media = video ? videoMedia(c, l, lk, yt, cid, key) : l.k === 'quiz' ? '<section class="card glass quiz-media" data-key="qm-' + lk + '">' + lectureQuiz(c, key, lk, TL.qtypes, l) + '</section>' : '<section class="card glass">' + docView({ t: l.t, d: l.d }, lk) + '</section>';
     var stat = done ? '<span class="pill k-green plain xs">' + ic('checkc', 's') + (video ? L('تمت المشاهدة', 'Watched') : l.k === 'quiz' ? L('تم الحل', 'Solved') : L('تمت القراءة', 'Read')) + '</span>'
-      : en ? '<span class="xs muted">' + ic('info', 's') + ' ' + (video ? L('يُحتسب تلقائياً عند مشاهدة 90%', 'Counts automatically at 90% watched') : l.k === 'quiz' ? L('يُحتسب عند إنهاء الأسئلة', 'Counts when you finish') : L('يُحتسب بعد القراءة', 'Counts after reading')) + '</span>' : '<span class="pill k-sky plain xs">' + L('معاينة مجانية', 'Free preview') + '</span>';
-    var head = '<section class="lesson-head" data-key="lh-' + lk + '"><nav class="crumbs xs" aria-label="' + L('المسار', 'Breadcrumb') + '"><a href="#course-' + cid + '">' + esc(tx(c.t)) + '</a>' + ic(S.lang === 'ar' ? 'chevl' : 'chevr', 's') + '<span>' + L('الوحدة ', 'Unit ') + n(ui + 1) + ' · ' + esc(tx(it.s.t)) + '</span></nav><h1>' + esc(tx(l.t)) + '</h1>' +
-      '<div class="row wrap lh-meta"><span class="pill k-slate plain xs">' + ic(yt ? 'play' : ({ video: 'video', file: 'file', quiz: 'quiz', text: 'text' }[l.k] || 'video'), 's') + (yt ? L('يوتيوب · ', 'YouTube · ') : '') + esc(l.d) + '</span><span class="xs muted">' + L('الدرس ' + n(idx + 1) + ' من ' + n(all.length), 'Lesson ' + (idx + 1) + ' of ' + all.length) + '</span>' + stat + '</div></section>';
-    var nxOk = next && (en || next.l.p);
-    var nav = '<div class="lesson-nav3 fixed">' +
-      (prev ? '<a class="ln-btn" href="#lesson-' + cid + '-' + prev.key + '">' + ic(S.lang === 'ar' ? 'chevr' : 'chevl') + '<span class="grow"><span class="xs muted">' + L('الدرس السابق', 'Previous lesson') + '</span><b>' + esc(tx(prev.l.t)) + '</b></span></a>' : '<span class="ln-btn ghost"></span>') +
-      (next ? (nxOk ? '<a class="ln-btn nx" href="#lesson-' + cid + '-' + next.key + '">' : '<a class="ln-btn nx locked" href="#course-' + cid + '">') + '<span class="grow"><span class="xs muted">' + (nxOk ? L('الدرس التالي', 'Next lesson') : L('التالي · للمشتركين', 'Next · subscribers')) + '</span><b>' + esc(tx(next.l.t)) + '</b></span>' + ic(nxOk ? (S.lang === 'ar' ? 'chevl' : 'chevr') : 'lock') + '</a>' : '<span class="ln-btn ghost"></span>') + '</div>';
-    /* offline download (instructor can turn it off): stays encrypted inside the app */
-    var dlOn = S.dl[lk], dlBusy = DLP && DLP.key === lk;
-    var dl = video && !yt && T.download && en ? '<div class="dl-row glass fixed" data-key="dl-' + lk + '"><span class="dl-ic' + (dlOn ? ' ok' : '') + '">' + ic(dlOn ? 'checkc' : 'download') + '</span><span class="grow"><b class="small d-block">' + (dlOn ? L('متاح للمشاهدة دون إنترنت', 'Available offline') : dlBusy ? L('جارٍ التنزيل… ', 'Downloading… ') + '<span class="num">' + n(DLP.p) + '%</span>' : L('شاهده دون إنترنت', 'Watch offline')) + '</b><span class="xs muted">' + (dlOn ? L('محفوظ ومشفّر داخل فارموسيا فقط · ' + (PL.q && PL.q !== 'auto' ? PL.q + 'p' : '720p'), 'Saved encrypted inside Pharmosia only · ' + (PL.q && PL.q !== 'auto' ? PL.q + 'p' : '720p')) : L('يُحفظ مشفّراً داخل التطبيق ولا يمكن نقله أو مشاركته.', 'Saved encrypted in the app; it can’t be moved or shared.')) + '</span>' + (dlBusy ? '<span class="bar dl-bar"><i class="' + w5(DLP.p) + '"></i></span>' : '') + '</span>' +
-      (dlBusy ? '<button type="button" class="btn sm" data-act="dl-cancel">' + L('إلغاء', 'Cancel') + '</button>' : dlOn ? '<button type="button" class="btn sm" data-act="dl-del">' + ic('trash', 's') + L('إزالة', 'Remove') + '</button>' : '<button type="button" class="gbtn sm" data-act="dl-go">' + ic('download', 's') + L('تنزيل', 'Download') + '</button>') + '</div>' : '';
-    /* tools as one tidy list of inline drop-downs; each is shown only if the instructor enabled it */
-    var notes = (S.notes[lk] || []), qa = (S.qa[lk] || []).map(function (x) { return typeof x === 'string' ? { k: 'q', x: x } : x; }), files = all.filter(function (x) { return x.l.k === 'file'; });
-    var tools = [];
-    if (T.files && files.length) tools.push(dd({ id: 'lt-files', icon: 'folder', k: 'k-sky', label: L('ملفات المحاضرة', 'Lecture files'), value: L(n(files.length) + ' ملف · عرض داخلي', files.length + ' files · in-app view'), panel: function () {
-      return '<div class="dd-list">' + files.map(function (x) { var cur = x.key === key, can = en || x.l.p; return (can ? '<a class="upl' + (cur ? ' on' : '') + '" href="#lesson-' + cid + '-' + x.key + '">' : '<span class="upl locked">') + '<span class="ft pdf">PDF</span><span class="grow"><b class="small d-block">' + esc(tx(x.l.t)) + '</b><span class="xs muted">' + esc(x.l.d) + ' · ' + L('عرض فقط', 'View only') + '</span></span>' + ic(can ? 'eye' : 'lock') + (can ? '</a>' : '</span>'); }).join('') + '</div>';
-    } }));
-    if (T.notes) tools.push(dd({ id: 'lt-notes', icon: 'edit', k: 'k-gold', label: L('ملاحظاتي', 'My notes'), value: notes.length ? L(n(notes.length) + ' ملاحظة', notes.length + ' notes') : L('أضف ملاحظة مع الوقت', 'Add a timed note'), panel: function () {
-      return '<div class="stack"><div class="row fixed"><div class="fld grow">' + ic('edit') + '<input id="note-in" placeholder="' + (video ? L('ملاحظة عند ' + clock(PL.t) + '…', 'Note at ' + clock(PL.t) + '…') : L('اكتب ملاحظة…', 'Write a note…')) + '" maxlength="300" enterkeyhint="done"></div><button type="button" class="gbtn" data-act="note-add">' + ic('plus', 's') + L('حفظ', 'Save') + '</button></div>' +
-        (notes.length ? '<div class="list notes">' + notes.map(function (nt, i) { return '<div class="li"><button type="button" class="tstamp num" data-act="pl-seekto" data-v="' + nt.t + '"' + (video ? '' : ' disabled') + '>' + (video ? clock(nt.t) : '•') + '</button><span class="t"><b>' + esc(nt.x) + '</b></span><button type="button" class="ibtn sm" data-act="note-del" data-v="' + i + '" aria-label="' + L('حذف', 'Delete') + '">' + ic('trash', 's') + '</button></div>'; }).join('') + '</div>' : '<p class="small muted">' + L('ملاحظاتك خاصة بك وتُحفظ مع الوقت؛ اضغط الوقت للرجوع للحظة نفسها.', 'Notes are private and saved with the time; tap a time to jump back.') + '</p>') + '</div>';
-    } }));
-    if (T.qa) tools.push(dd({ id: 'lt-qa', icon: 'msg', k: 'k-mint', label: L('التعليقات والأسئلة', 'Comments & questions'), value: qa.length ? L(n(qa.length) + ' مشاركة', qa.length + ' posts') : L('اسأل الأستاذ أو علّق', 'Ask the instructor or comment'), panel: function () {
-      var d0 = doctor(c.doc);
-      return '<div class="stack"><div class="qa-i"><span class="av s32 ' + (d0.g || '') + '">' + esc(d0.initials || '') + '</span><div><b class="small">' + esc(tx(d0.name)) + ' <span class="pill k-mint plain">' + L('الأستاذ', 'Instructor') + '</span></b><p class="small">' + L('اكتبوا أسئلتكم وتعليقاتكم عن هذا الدرس وسأرد خلال ' + tx(d0.response) + '.', 'Post questions and comments about this lesson — I reply ' + tx(d0.response) + '.') + '</p></div></div>' +
-        qa.map(function (q) { return '<div class="qa-i mine">' + avatarImg('s32') + '<div><b class="small">' + esc(user.name) + ' <span class="pill ' + (q.k === 'q' ? 'k-gold' : 'k-slate') + ' plain xs">' + (q.k === 'q' ? L('سؤال', 'Question') : L('تعليق', 'Comment')) + '</span> ' + (q.k === 'q' ? '<span class="xs muted">' + L('بانتظار الرد', 'Awaiting reply') + '</span>' : '') + '</b><p class="small">' + esc(q.x) + '</p></div></div>'; }).join('') +
-        seg('qak', S.qak || 'q', [['q', ic('help', 's') + L('سؤال للأستاذ', 'Question')], ['c', ic('msg', 's') + L('تعليق', 'Comment')]], 'full') +
-        '<div class="row fixed"><div class="fld grow">' + ic('msg') + '<input id="qa-in" placeholder="' + ((S.qak || 'q') === 'q' ? L('اكتب سؤالك عن الدرس…', 'Ask about this lesson…') : L('اكتب تعليقك…', 'Write a comment…')) + '" maxlength="400" enterkeyhint="send"></div><button type="button" class="gbtn" data-act="qa-send" aria-label="' + L('إرسال', 'Send') + '">' + ic('send', 's') + '</button></div></div>';
-    } }));
-    if (T.quiz && l.k !== 'quiz') tools.push(dd({ id: 'lt-quiz', icon: 'quiz', k: 'k-indigo', label: L('أسئلة المحاضرة', 'Lecture questions'), value: T.qtypes.map(function (k) { var t = PH_LECTURE.TYPES.find(function (x) { return x[0] === k; }); return t ? tx(t[1]) : ''; }).join(' · '), panel: function () { return lectureQuiz(c, key, lk, T.qtypes); } }));
-    tools.push(dd({ id: 'lt-ai', icon: 'sparkle', k: 'k-violet', label: L('المساعد الذكي', 'AI assistant'), value: L('اشرح · لخّص · اختبرني', 'Explain · summarise · quiz me'), panel: function () {
-      return '<div class="ai-mini fixed">' + orb('idle', '', 'pl-orb') + '<div class="grow stack"><b>' + L('اسأل المساعد عن هذا الدرس', 'Ask the assistant about this lesson') + '</b><div class="row wrap"><button type="button" class="btn sm" data-act="ai-lesson" data-v="explain">' + ic('book', 's') + L('اشرح الدرس', 'Explain it') + '</button><button type="button" class="btn sm" data-act="ai-lesson" data-v="quiz">' + ic('quiz', 's') + L('اختبرني فيه', 'Quiz me on it') + '</button><button type="button" class="btn sm" data-act="ai-lesson" data-v="sum">' + ic('text', 's') + L('لخّصه', 'Summarise') + '</button></div></div></div>';
-    } }));
-    var toolsHtml = '<section class="lt-tools stack" data-key="lt-' + lk + '">' + tools.join('') + '</section>';
-    /* course content: each unit is a numbered drop-down list */
-    if (!S.plu || S.pluFor !== cid) { S.plu = {}; S.pluFor = cid; }
-    if (S.plu[ui] === undefined) S.plu[ui] = true;
-    var units = c.curr.map(function (sct, i) {
-      var cnt = sct.l.filter(function (x, j) { return doneList.indexOf(i + '-' + j) >= 0; }).length, open = !!S.plu[i], mins = sct.l.reduce(function (t, x) { return t + (x.k === 'video' ? Math.round(secs(x.d) / 60) : 0); }, 0);
-      return '<div class="pu' + (open ? ' open' : '') + (i === ui ? ' cur' : '') + '"><button type="button" class="pu-h" data-act="plu" data-v="' + i + '" aria-expanded="' + open + '"><span class="pu-n num">' + n(i + 1) + '</span><span class="grow"><b>' + esc(tx(sct.t)) + '</b><span class="xs muted">' + L(n(sct.l.length) + ' عناصر' + (mins ? ' · ' + n(mins) + ' دقيقة' : ''), sct.l.length + ' items' + (mins ? ' · ' + mins + ' min' : '')) + '</span></span>' + (en ? '<span class="xs num pu-c' + (cnt === sct.l.length ? ' all' : '') + '">' + n(cnt) + '/' + n(sct.l.length) + '</span>' : '') + ic('chev', 'pu-chev s') + '</button>' +
-        '<div class="pu-b"' + (open ? '' : ' inert') + '><div class="pu-in">' + sct.l.map(function (x, j) {
-          var k2 = i + '-' + j, cur = k2 === key, ok = doneList.indexOf(k2) >= 0, can = en || x.p, ty = x.k === 'video' && ytOf(x) ? 'yt' : x.k;
-          var mm = x.k === 'video' ? L(n(Math.max(1, Math.round(secs(x.d) / 60))) + ' د', Math.max(1, Math.round(secs(x.d) / 60)) + ' min') : esc(x.d);
-          var inner = '<span class="pi-n num">' + (ok ? ic('check', 's') : n(j + 1)) + '</span><span class="pi-ic">' + ic(!can ? 'lock' : ({ video: 'play', yt: 'play', file: 'file', quiz: 'quiz', text: 'text' }[ty] || 'play'), 's') + '</span><span class="grow pi-t">' + esc(tx(x.t)) + (ty === 'yt' ? ' <span class="pill k-red plain xs">YouTube</span>' : '') + (x.p && !en ? ' <span class="pill k-sky plain xs">' + L('مجاني', 'Free') + '</span>' : '') + (S.dl[cid + ':' + k2] ? ' ' + ic('download', 's dl-mark') : '') + '</span><span class="xs muted num pi-d">' + mm + '</span>' + (cur ? '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>' : '');
-          return can ? '<a class="pi' + (cur ? ' now' : '') + (ok ? ' ok' : '') + '" href="#lesson-' + cid + '-' + k2 + '"' + (cur ? ' aria-current="true"' : '') + '>' + inner + '</a>' : '<span class="pi locked">' + inner + '</span>';
-        }).join('') + '</div></div></div>';
-    }).join('');
-    var content = '<section class="pl-list glass" data-key="pll-' + cid + '"><div class="pl-lh"><b>' + L('محتوى الكورس', 'Course content') + '</b>' + (en ? '<span class="xs muted num">' + L(n(doneList.length) + ' من ' + n(all.length) + ' · ' + n(cp) + '%', doneList.length + ' of ' + all.length + ' · ' + cp + '%') + '</span>' : '') + '</div>' + (en ? '<span class="bar"><i class="' + w5(cp) + '"></i></span>' : '') + '<div class="pl-scroll">' + units + '</div></section>';
-    return '<div class="lesson-wrap fixed" data-key="lw-' + cid + '"><div class="lesson-main stack">' + head + media + nav + dl + toolsHtml + '<div class="pl-mobwrap">' + content + '</div></div><aside class="lesson-side">' + content + '</aside></div>';
+      : en ? '<span class="xs muted lh-auto">' + ic('info', 's') + (video ? L('تُحتسب عند مشاهدة 90%', 'Counts at 90% watched') : L('تُحتسب تلقائياً', 'Counts automatically')) + '</span>' : '<span class="pill k-sky plain xs">' + L('معاينة مجانية', 'Free preview') + '</span>';
+    /* offline download sits with the title as a compact action */
+    var dlOn = S.dl[lk], dlBusy = DLP && DLP.key === lk, canDl = video && !yt && TL.download && en;
+    var dlBtn = canDl ? (dlBusy ? '<button type="button" class="act-chip busy" data-act="dl-cancel" aria-label="' + L('إلغاء التنزيل', 'Cancel download') + '"><span class="mring" aria-hidden="true"><i class="' + w5(DLP.p) + '"></i></span><span class="num">' + n(DLP.p) + '%</span></button>'
+      : dlOn ? '<button type="button" class="act-chip ok" data-act="dl-menu" aria-expanded="' + (S.dlm === lk) + '">' + ic('checkc', 's') + L('دون إنترنت', 'Offline') + '</button>' : '<button type="button" class="act-chip" data-act="dl-go">' + ic('download', 's') + L('تنزيل', 'Download') + '</button>') : '';
+    var dlInfo = canDl && dlOn && S.dlm === lk ? '<div class="dl-info reveal"><span class="grow small">' + L('محفوظة مشفّرة داخل فارموسيا فقط · لا يمكن نقلها أو مشاركتها.', 'Saved encrypted inside Pharmosia only · can’t be moved or shared.') + '</span><button type="button" class="btn sm" data-act="dl-del">' + ic('trash', 's') + L('إزالة', 'Remove') + '</button></div>' : '';
+    var head = '<section class="lesson-head" data-key="lh-' + lk + '"><nav class="crumbs xs" aria-label="' + L('المسار', 'Breadcrumb') + '"><a href="#course-' + cid + '">' + esc(T(c.t)) + '</a>' + ic(S.lang === 'ar' ? 'chevl' : 'chevr', 's') + '<span>' + L('الموضوع ', 'Topic ') + n(ui + 1) + ' · ' + esc(T(it.s.t)) + '</span></nav>' +
+      '<div class="lh-row fixed"><div class="grow"><span class="lh-no">' + L('المحاضرة ' + n(no), 'Lecture ' + no) + '</span><h1>' + esc(T(l.t)) + '</h1></div>' + dlBtn + '</div>' +
+      '<div class="row wrap lh-meta"><span class="pill k-slate plain xs">' + ic(yt ? 'play' : ({ video: 'clock', file: 'file', quiz: 'quiz', text: 'text' }[l.k] || 'clock'), 's') + (video ? L(n(mins(l)) + ' دقيقة', mins(l) + ' min') : esc(l.d)) + (yt ? ' · YouTube' : '') + '</span>' + (l.files && l.files.length ? '<span class="pill k-sky plain xs">' + ic('file', 's') + L(n(l.files.length) + ' ملف', l.files.length + ' file' + (l.files.length > 1 ? 's' : '')) + '</span>' : '') + stat + '</div>' + dlInfo + '</section>';
+    /* tools: one tidy tab bar and a single panel (the instructor decides which tabs exist) */
+    var notes = S.notes[lk] || [], qa = (S.qa[lk] || []).map(function (x) { return typeof x === 'string' ? { k: 'q', x: x } : x; });
+    var qN = TL.quiz && video ? PH_LECTURE.forLesson(c, key, TL.qtypes, l).length : 0;
+    var tabs = [];
+    if (TL.quiz && video) tabs.push(['quiz', 'quiz', L('الأسئلة', 'Questions'), qN]);
+    if (TL.notes) tabs.push(['notes', 'edit', L('ملاحظاتي', 'Notes'), notes.length]);
+    if (TL.qa) tabs.push(['qa', 'msg', L('النقاش', 'Discussion'), qa.length]);
+    tabs.push(['ai', 'sparkle', L('المساعد', 'Assistant'), 0]);
+    if (!S.ltab || !tabs.some(function (t) { return t[0] === S.ltab; })) S.ltab = tabs[0][0];
+    var pane;
+    if (S.ltab === 'quiz') pane = lectureQuiz(c, key, lk, TL.qtypes, l);
+    else if (S.ltab === 'notes') pane = '<div class="stack"><div class="note-new fixed"><span class="nn-t num" dir="ltr">' + (video ? clock(PL.t) : '•') + '</span><div class="fld grow">' + '<input id="note-in" placeholder="' + (video ? L('اكتب ملاحظة عند هذه اللحظة…', 'Note at this moment…') : L('اكتب ملاحظة…', 'Write a note…')) + '" maxlength="300" enterkeyhint="done"></div><button type="button" class="gbtn" data-act="note-add" aria-label="' + L('حفظ الملاحظة', 'Save note') + '">' + ic('plus', 's') + '<span class="hide-xs">' + L('حفظ', 'Save') + '</span></button></div>' +
+      (notes.length ? '<div class="notes2">' + notes.map(function (nt, i) { return '<div class="nt"><button type="button" class="tstamp num" dir="ltr" data-act="pl-seekto" data-v="' + nt.t + '"' + (video ? '' : ' disabled') + '>' + ic('play', 's') + (video ? clock(nt.t) : '') + '</button><span class="grow small">' + esc(nt.x) + '</span><button type="button" class="ibtn sm" data-act="note-del" data-v="' + i + '" aria-label="' + L('حذف', 'Delete') + '">' + ic('trash', 's') + '</button></div>'; }).join('') + '</div>' : '<p class="xs muted center">' + L('ملاحظاتك خاصة بك. اضغط الوقت للرجوع إلى اللحظة نفسها في الفيديو.', 'Notes are private. Tap a time to jump back to that moment.') + '</p>') + '</div>';
+    else if (S.ltab === 'qa') { var d0 = doctor(c.doc); pane = '<div class="stack"><div class="qa-i"><span class="av s32 ' + (d0.g || '') + '">' + esc(d0.initials || '') + '</span><div><b class="small">' + esc(tx(d0.name)) + ' <span class="pill k-mint plain xs">' + L('الأستاذ', 'Instructor') + '</span></b><p class="small">' + L('اكتبوا أسئلتكم وتعليقاتكم عن هذه المحاضرة وسأرد خلال ' + tx(d0.response) + '.', 'Post questions and comments about this lecture — I reply ' + tx(d0.response) + '.') + '</p></div></div>' +
+      qa.map(function (q) { return '<div class="qa-i mine">' + avatarImg('s32') + '<div><b class="small">' + esc(user.name) + ' <span class="pill ' + (q.k === 'q' ? 'k-gold' : 'k-slate') + ' plain xs">' + (q.k === 'q' ? L('سؤال', 'Question') : L('تعليق', 'Comment')) + '</span>' + (q.k === 'q' ? ' <span class="xs muted">' + L('بانتظار الرد', 'Awaiting reply') + '</span>' : '') + '</b><p class="small">' + esc(q.x) + '</p></div></div>'; }).join('') +
+      '<div class="qa-new">' + seg('qak', S.qak || 'q', [['q', ic('help', 's') + L('سؤال للأستاذ', 'Question')], ['c', ic('msg', 's') + L('تعليق', 'Comment')]], 'full') + '<div class="row fixed"><div class="fld grow">' + ic('msg') + '<input id="qa-in" placeholder="' + ((S.qak || 'q') === 'q' ? L('اكتب سؤالك عن المحاضرة…', 'Ask about this lecture…') : L('اكتب تعليقك…', 'Write a comment…')) + '" maxlength="400" enterkeyhint="send"></div><button type="button" class="gbtn" data-act="qa-send" aria-label="' + L('إرسال', 'Send') + '">' + ic('send', 's') + '</button></div></div></div>'; }
+    else pane = '<div class="ai-mini fixed">' + orb('idle', '', 'pl-orb') + '<div class="grow stack"><b>' + L('اسأل المساعد عن هذه المحاضرة', 'Ask the assistant about this lecture') + '</b><div class="ai-acts">' + [['explain', 'book', L('اشرح المحاضرة', 'Explain it')], ['quiz', 'quiz', L('اختبرني فيها', 'Quiz me')], ['sum', 'text', L('لخّصها', 'Summarise')]].map(function (x) { return '<button type="button" class="ai-a" data-act="ai-lesson" data-v="' + x[0] + '">' + ic(x[1], 's') + x[2] + '</button>'; }).join('') + '</div></div></div>';
+    var toolsHtml = '<section class="lt-box glass" data-key="lt-' + lk + '"><div class="lt-tabs fixed" role="tablist">' + tabs.map(function (t) { var on = S.ltab === t[0]; return '<button type="button" role="tab" class="lt-t' + (on ? ' on' : '') + '" data-act="ltab" data-v="' + t[0] + '" aria-selected="' + on + '">' + ic(t[1], 's') + '<span>' + t[2] + '</span>' + (t[3] ? '<i class="num">' + n(t[3]) + '</i>' : '') + '</button>'; }).join('') + '</div><div class="lt-pane" data-key="ltp-' + S.ltab + '">' + pane + '</div></section>';
+    var content = '<section class="pl-list glass" data-key="pll-' + cid + '"><div class="pl-lh"><b>' + L('محتوى الكورس', 'Course content') + '</b>' + (en ? '<span class="xs muted num">' + L(n(doneList.length) + ' من ' + n(all.length) + ' · ' + n(cp) + '%', doneList.length + ' of ' + all.length + ' · ' + cp + '%') + '</span>' : '') + '</div>' + (en ? '<span class="bar"><i class="' + w5(cp) + '"></i></span>' : '') + '<div class="pl-scroll">' + contentList(c, cid, key) + '</div></section>';
+    return '<div class="lesson-wrap fixed" data-key="lw-' + cid + '"><div class="lesson-main stack">' + head + media + (video && TL.files ? filesBlock(l, lk) : '') + toolsHtml + '<div class="pl-mobwrap">' + content + '</div></div><aside class="lesson-side">' + content + '</aside></div>';
   }
   function plUpdate() {
     var t = $('#pl-time'), sk = $('#pl-seek');
-    if (t) t.textContent = clock(PL.t) + ' / ' + clock(PL.dur);
+    if (t) t.textContent = clock(PL.t); var du = $('#pl-dur'); if (du) du.textContent = clock(PL.dur);
     if (sk && document.activeElement !== sk) sk.value = Math.floor(PL.t);
+    if (sk) sk.style.setProperty('--p', (PL.dur ? PL.t / PL.dur * 100 : 0).toFixed(2) + '%');
+    var vl = $('#pl-vol'); if (vl) vl.style.setProperty('--p', Math.round((PL.muted ? 0 : PL.vol) * 100) + '%');
   }
   function play() {
-    if (PL.playing || !PL.dur) return; PL.playing = true; render();
+    if (PL.playing || !PL.dur) return; if (PL.ended || PL.t >= PL.dur) { PL.t = 0; PL.ended = false; clearInterval(PL.cdT); PL.cd = null; } PL.playing = true; render();
     PL.timer = setInterval(function () {
       PL.t = Math.min(PL.dur, PL.t + 0.25 * PL.speed); PL.acc += 0.25 * PL.speed;
       if (PL.acc >= 60) { PL.acc -= 60; logAdd(1, 0, 0); }
       var parts = PL.key.split(':'), cid = parts[0], key = parts[1];
       if (Math.floor(PL.t * 4) % 20 === 0) { S.pos[PL.key] = PL.t; lset('pos', S.pos); }
       if (isEnrolled(cid) && PL.t / PL.dur >= 0.9 && (S.enroll[cid].done || []).indexOf(key) < 0) { markDone(cid, key, L('أحسنت! اكتمل الدرس تلقائياً.', 'Nice! Lesson completed automatically.')); render(); }
-      if (PL.t >= PL.dur) { pause(); render(); }
+      if (PL.t >= PL.dur) { pause(); plEnded(); }
       plUpdate();
     }, 250);
     var wmT = 0; PL.wm = setInterval(function () { var w = $('#wm'); if (!w) return; wmT++; w.style.top = (10 + (wmT * 37) % 70) + '%'; w.style.left = (8 + (wmT * 53) % 60) + '%'; }, 6000);
+  }
+  function plEnded() {
+    PL.ended = true; S.plMenu = null; clearInterval(PL.cdT); PL.cd = null;
+    var parts = PL.key.split(':'), c = course(parts[0]), all = lessonsOf(c), idx = all.findIndex(function (x) { return x.key === parts[1]; }), nx = all[idx + 1];
+    if (S.autoNext && nx && (isEnrolled(parts[0]) || nx.l.p)) {
+      PL.cd = 6; var lk = PL.key;
+      PL.cdT = setInterval(function () { if (PL.key !== lk || !PL.ended || S.route.name !== 'lesson') { clearInterval(PL.cdT); return; } PL.cd--; var el = $('#pl-cd'); if (el) el.textContent = n(PL.cd); if (PL.cd <= 0) { clearInterval(PL.cdT); PL.mini = PL.mini; location.hash = '#lesson-' + parts[0] + '-' + nx.key; } }, 1000);
+    }
+    render();
   }
   function pause() { if (PL.timer) clearInterval(PL.timer); if (PL.wm) clearInterval(PL.wm); PL.timer = PL.wm = null; if (PL.playing && PL.key) { S.pos[PL.key] = PL.t; lset('pos', S.pos); } PL.playing = false; }
 
@@ -951,6 +1046,16 @@ window.PH_BOOT = function () {
       }).join('') + '</div><p class="xs muted">' + L('يستطيع تقييم الكورس فقط من فعّله بكود صحيح.', 'Only students who activated the course with a valid code can rate it.') + '</p></div>';
   }
   function liveDetail(c) { if (c.srv && !c.detail && !c.loading && LV) { c.loading = true; LV.detail(c).then(function () { c.loading = false; render(); }, function () { c.loading = false; c.detailError = 'network'; render(); }); } return c.srv && !c.detail; }
+  /* instructor channels & accounts for this course */
+  var CH = { tg: ['tg', 'تيليجرام', 'Telegram', 'https://t.me/'], wa: ['wa', 'واتساب', 'WhatsApp', 'https://wa.me/'], ig: ['ig', 'إنستغرام', 'Instagram', 'https://instagram.com/'], yt: ['yt', 'يوتيوب', 'YouTube', 'https://youtube.com/@'] };
+  function chUrl(k, h) { h = String(h || '').trim(); if (/^https:\/\//.test(h)) return h; h = h.replace(/^@/, ''); if (k === 'wa') h = h.replace(/\D/g, ''); return CH[k][3] + encodeURIComponent(h); }
+  function channelsBlock(c, d) {
+    var links = Object.assign({}, c.links || {});
+    if (d && d.channel && d.channel.type && !links[d.channel.type === 'telegram' ? 'tg' : 'wa']) links[d.channel.type === 'telegram' ? 'tg' : 'wa'] = d.channel.handle || d.channel.h || '';
+    var ks = Object.keys(CH).filter(function (k) { return links[k]; });
+    if (!ks.length) return '';
+    return '<section class="card glass stack"><h2>' + L('القنوات والحسابات', 'Channels & accounts') + '</h2><div class="ch-list">' + ks.map(function (k) { return '<a class="ch-i ch-' + k + '" href="' + esc(chUrl(k, links[k])) + '" target="_blank" rel="noopener noreferrer"><span class="ch-ic">' + ic(CH[k][0]) + '</span><span class="grow"><b>' + L(CH[k][1], CH[k][2]) + '</b><span class="xs muted ltr" dir="ltr">' + esc(String(links[k]).replace(/^https:\/\/(www\.)?/, '')) + '</span></span>' + ic('link', 's') + '</a>'; }).join('') + '</div><p class="xs muted">' + L('تفتح في تطبيقاتها خارج فارموسيا.', 'These open in their own apps, outside Pharmosia.') + '</p></section>';
+  }
   function coursePage(id) {
     var c = course(id); if (!c) return notFound();
     liveDetail(c);
@@ -959,22 +1064,14 @@ window.PH_BOOT = function () {
     var revs = DB.reviews.filter(function (r) { return r.c === id; }); if (!revs.length && !c.studio) revs = DB.reviews.slice(0, 2);
     var all = lessonsOf(c), prev = all.find(function (x) { return x.l.p; }), freeN = all.filter(function (x) { return x.l.p; }).length;
     /* compact hero: tags, title, instructor, rating, and quick actions */
-    var head = '<section class="c-hero cover ' + c.cover + '" data-key="ch-' + id + '"><div class="c-hero-in"><div class="row wrap">' + badge(c) + '<span class="tag on-dark">' + (c.noStage ? esc(tx(c.discName)) + ' · ' + esc(c.academy || '') : tx(disc(c.disc).name) + ' · ' + tx(REF.stages[c.stage])) + '</span>' + (en ? pill('k-green', 'check', L('مشترك', 'Enrolled')) : '') + '</div><h1>' + esc(tx(c.t)) + '</h1>' +
+    var head = '<section class="c-hero cover ' + c.cover + (c.img ? ' has-img' : '') + '" data-key="ch-' + id + '">' + (c.img ? '<img class="c-img" src="' + esc(c.img) + '" alt="">' : '') + '<div class="c-hero-in"><div class="row wrap">' + badge(c) + '<span class="tag on-dark">' + (c.noStage ? esc(tx(c.discName)) + ' · ' + esc(c.academy || '') : tx(disc(c.disc).name) + ' · ' + tx(REF.stages[c.stage])) + '</span>' + (en ? pill('k-green', 'check', L('مشترك', 'Enrolled')) : '') + '</div><h1>' + esc(tx(c.t)) + '</h1>' +
       '<a class="doc on-dark" href="#doctor-' + d.id + '">' + docAv(d, 's40') + '<span><b>' + esc(tx(d.name)) + '</b><span class="xs d-block">' + esc(tx(d.title)) + '</span></span><span class="verified">' + ic('check') + '</span></a>' +
       '<div class="row wrap c-meta">' + stars(c.rating, c.rc) + '<span>' + ic('users', 's') + n(c.students) + ' ' + L('طالب', 'students') + '</span><span>' + ic('clock', 's') + L('آخر تحديث ', 'Updated ') + '<span class="num">' + c.updated + '</span></span></div>' +
       '<div class="row wrap c-acts fixed">' + (prev && !en ? '<a class="hbtn" href="#lesson-' + id + '-' + prev.key + '">' + ic('play', 's') + L('شاهد المعاينة', 'Watch preview') + '</a>' : '') +
       '<button type="button" class="hbtn icon' + (saved ? ' on' : '') + '" data-act="save" data-v="' + id + '" aria-pressed="' + saved + '" aria-label="' + L('حفظ', 'Save') + '">' + ic('bookmark', 's') + '</button><button type="button" class="hbtn icon" data-act="share" aria-label="' + L('مشاركة', 'Share') + '">' + ic('share', 's') + '</button></div></div></section>';
     /* one compact strip instead of four big cards */
     var facts = '<div class="fact-strip glass fixed" data-key="facts">' + [['video', c.lessons, L('درس', 'lessons')], ['clock', c.hours, L('ساعة', 'hours')], ['file', c.files, L('ملف', 'files')], ['quiz', c.quizzes, L('اختبار', 'quizzes')]].map(function (f) { return '<span class="fs-i">' + ic(f[0], 's') + '<b class="num">' + n(f[1]) + '</b><span class="xs muted">' + f[2] + '</span></span>'; }).join('') + '</div>';
-    var curr = '<div class="stack">' + c.curr.map(function (s, i) {
-      var ddId = 'sec-' + i, fr = s.l.filter(function (l) { return l.p; }).length;
-      return dd({ id: ddId, icon: 'layers', label: L('الوحدة ' + n(i + 1), 'Unit ' + (i + 1)) + (fr && !en ? '<span class="dd-sub"> · ' + L(n(fr) + ' معاينة مجانية', fr + ' free preview') + '</span>' : ''), value: esc(tx(s.t)), badge: '<span class="xs muted num nowrap">' + (en ? (S.enroll[id].done || []).filter(function (k) { return k.indexOf(i + '-') === 0; }).length + '/' : '') + s.l.length + ' ' + L('عناصر', 'items') + '</span>', panel: function () {
-        var done = en ? (S.enroll[id].done || []) : [];
-        return s.l.map(function (l, j) { var k = { video: 'video', file: 'file', quiz: 'quiz', text: 'text' }[l.k], key = i + '-' + j, ok = done.indexOf(key) >= 0, open = en || l.p;
-          return '<div class="lesson' + (ok ? ' done' : '') + (open ? '' : ' locked') + '"><span class="ic-s">' + ic(ok ? 'check' : open ? k : 'lock', 's') + '</span><span class="grow"><b>' + esc(tx(l.t)) + '</b><span class="lk xs">' + esc(l.d) + '</span></span>' + (l.p && !en ? '<span class="pill k-sky plain">' + L('معاينة مجانية', 'Free preview') + '</span>' : '') +
-            (open ? '<a class="lbtn' + (ok ? ' on' : '') + '" href="#lesson-' + id + '-' + key + '">' + (ok ? ic('checkc', 's') + L('مكتمل', 'Done') : ic(k === 'video' ? 'play' : 'eye', 's') + (en ? L('ابدأ', 'Start') : L('معاينة', 'Preview'))) + '</a>' : '') + '</div>'; }).join('');
-      } });
-    }).join('') + '</div>';
+    var curr = '<div class="pl-list course-content">' + contentList(c, id, null, { openFirst: true }) + '</div>';
     var buyInner = (en ? '<div class="ticket"><span class="xs muted">' + L('اشتراكك فعّال', 'Your subscription is active') + '</span><div class="code">' + esc(S.enroll[id].code) + '</div><div class="cut"></div><div class="row between"><span>' + L('متبقٍ', 'Remaining') + '</span><b class="num">' + n(daysLeft(id)) + ' ' + L('يوماً', 'days') + '</b></div></div><div class="row fixed">' + ring(progOf(id), 64) + '<span class="grow small"><b class="d-block">' + L('تقدّمك', 'Your progress') + '</b>' + (nextLesson(id) ? L('التالي: ', 'Next: ') + esc(tx(nextLesson(id).l.t)) : L('أنهيت الكورس!', 'Course complete!')) + '</span></div>' + (nextLesson(id) ? '<a class="gbtn lg full" href="#lesson-' + id + '-' + nextLesson(id).key + '">' + ic('play') + L('أكمل الدرس التالي', 'Continue next lesson') + '</a>' : '') + '<a class="btn full" href="#progress">' + ic('chart', 's') + L('تحليلات تقدّمي', 'My progress analytics') + '</a>'
         : '<div class="row between"><span class="price big">' + iqd(c.price) + '</span><span class="pill k-mint plain">' + ic('clock', 's') + L(n(c.access) + ' يوماً', c.access + ' days') + '</span></div>' +
           '<ul class="feats-l"><li>' + ic('clock', 's') + L('وصول لمدة ' + n(c.access) + ' يوماً من التفعيل', c.access + ' days of access from activation') + '</li><li>' + ic('video', 's') + L(n(c.lessons) + ' درساً و' + n(c.files) + ' ملفاً', c.lessons + ' lessons and ' + c.files + ' files') + '</li><li>' + ic('quiz', 's') + L(n(c.quizzes) + ' اختبارات تفاعلية', c.quizzes + ' interactive quizzes') + '</li>' + (c.live ? '<li>' + ic('live', 's') + L('جلسات مباشرة أسبوعية', 'Weekly live sessions') + '</li>' : '') + (c.srv ? '' : '<li>' + ic('tg', 's') + L('قناة نقاش خاصة بالمشتركين', 'Private subscriber channel') + '</li>') + '</ul>' +
@@ -984,10 +1081,10 @@ window.PH_BOOT = function () {
     var shown = S.rvAll ? revs : revs.slice(0, 3);
     var tabs = '<div class="tabs-seg c-tabs" data-key="ctabs">' + seg('ctab', S.ctab, [['about', ic('info', 's') + L('نبذة', 'About')], ['content', ic('layers', 's') + L('المحتوى', 'Content')], ['reviews', ic('star', 's') + L('التقييمات', 'Reviews') + ' <span class="cnt num">' + n(c.rc || 0) + '</span>'], ['join', ic(en ? 'checkc' : 'key', 's') + (en ? L('اشتراكي', 'My access') : L('الاشتراك', 'Subscribe'))]], 'ctabs') + '</div>';
     var pane;
-    if (S.ctab === 'content') pane = '<section class="stack"><div class="sec-h"><h2>' + L('محتوى الكورس', 'Course content') + '</h2><span class="xs muted">' + L(n(c.curr.length) + ' وحدات · ' + n(all.length) + ' عنصر' + (freeN && !en ? ' · ' + n(freeN) + ' مجاني' : ''), c.curr.length + ' units · ' + all.length + ' items' + (freeN && !en ? ' · ' + freeN + ' free' : '')) + '</span></div>' + curr + '</section>';
+    if (S.ctab === 'content') pane = '<section class="stack"><div class="sec-h"><h2>' + L('محتوى الكورس', 'Course content') + '</h2><span class="xs muted">' + L(n(c.curr.length) + ' مواضيع · ' + n(all.length) + ' محاضرة' + (freeN && !en ? ' · ' + n(freeN) + ' مجانية' : ''), c.curr.length + ' topics · ' + all.length + ' lectures' + (freeN && !en ? ' · ' + freeN + ' free' : '')) + '</span></div>' + curr + '</section>';
     else if (S.ctab === 'reviews') pane = '<section class="stack">' + reviewsBlock(shown, c.rc, c.rating) + (revs.length > 3 ? '<button type="button" class="btn" data-act="rv-all">' + (S.rvAll ? L('عرض أقل', 'Show less') : L('عرض كل التقييمات', 'Show all reviews')) + '</button>' : '') + '</section>';
     else if (S.ctab === 'join') pane = '<section class="card glass stack buy join-pane">' + buyInner + '</section>' + (c.price && !c.srv && !en ? '<section class="card glass stack"><h2>' + L('طريقة الاشتراك بالتفصيل', 'How subscribing works') + '</h2>' + howTo(d, c) + '</section>' : '');
-    else pane = (c.desc && tx(c.desc) ? '<section class="card glass stack"><h2>' + L('عن الكورس', 'About this course') + '</h2><p class="prose-p">' + esc(tx(c.desc)) + '</p></section>' : '') +
+    else pane = (c.desc && tx(c.desc) ? '<section class="card glass stack"><h2>' + L('عن الكورس', 'About this course') + '</h2><p class="prose-p">' + esc(tx(c.desc)) + '</p></section>' : '') + channelsBlock(c, d) +
       '<section class="card glass stack"><h2>' + L('ماذا ستتعلّم', 'What you’ll learn') + '</h2><div class="grid g2">' + c.outcomes.map(function (o) { return '<p class="feat">' + ic('checkc') + tx(o) + '</p>'; }).join('') + '</div></section>' +
       '<section class="stack info-list">' + dd({ id: 'c-req', icon: 'info', k: 'k-sky', value: L('المتطلبات', 'Requirements'), panel: function () { return '<ul class="plain-l">' + c.reqs.map(function (r) { return '<li>' + ic('check', 's') + tx(r) + '</li>'; }).join('') + '</ul>'; } }) +
       dd({ id: 'c-terms', icon: 'review', k: 'k-gold', value: L('شروط الأستاذ لهذا الكورس', 'Instructor’s terms for this course'), panel: function () { return '<ul class="plain-l">' + d.terms.map(function (t) { return '<li>' + ic('check', 's') + tx(t) + '</li>'; }).join('') + '</ul><a class="linkbtn small" href="#terms">' + L('شروط فارموسيا العامة', 'Pharmosia general terms') + '</a>'; } }) +
@@ -1286,7 +1383,7 @@ window.PH_BOOT = function () {
   }
 
   /* ---------- player gestures & YouTube bridge (Stage 4.1) ---------- */
-  function plToggle() { S.plMenu = null; if (PL.yt) { ytCmd(PL.playing ? 'pauseVideo' : 'playVideo'); PL.playing = !PL.playing; render(); } else if (PL.playing) { pause(); render(); } else play(); }
+  function plToggle() { S.plMenu = null; if (PL.ended && !PL.yt) { PL.t = 0; PL.ended = false; } if (PL.yt) { ytCmd(PL.playing ? 'pauseVideo' : 'playVideo'); PL.playing = !PL.playing; render(); } else if (PL.playing) { pause(); render(); } else play(); }
   var tapLast = { side: 0, t: 0, n: 0 }, tapTimer;
   document.addEventListener('click', function (e) {
     var z = e.target.closest && e.target.closest('[data-zone]'); if (!z) return;
@@ -1312,7 +1409,7 @@ window.PH_BOOT = function () {
     var inf = d.info;
     if (inf.duration) PL.dur = inf.duration;
     if (typeof inf.currentTime === 'number') PL.t = inf.currentTime;
-    if (inf.playerState !== undefined && (inf.playerState === 1) !== PL.playing) { PL.playing = inf.playerState === 1; render(); }
+    if (inf.playerState === 0 && !PL.ended) { PL.playing = false; plEnded(); } else if (inf.playerState !== undefined && (inf.playerState === 1) !== PL.playing) { PL.playing = inf.playerState === 1; if (PL.playing) PL.ended = false; render(); }
     plUpdate();
     var parts = PL.key.split(':');
     if (PL.dur && PL.t / PL.dur >= 0.9 && isEnrolled(parts[0]) && (S.enroll[parts[0]].done || []).indexOf(parts[1]) < 0) { markDone(parts[0], parts[1], L('أحسنت! اكتمل الدرس تلقائياً.', 'Nice! Lesson completed automatically.')); render(); }
@@ -1407,14 +1504,22 @@ window.PH_BOOT = function () {
       case 'req-cancel': if (S.req[v] && S.req[v].rid && window.PH_INBOX && ['sent', 'awaiting', 'paid'].indexOf(S.req[v].status) >= 0) PH_INBOX.updSub(S.req[v].rid, { status: 'cancelled', note: L('ألغى الطالب الطلب.', 'The student cancelled.') }, 'cancelled'); delete S.req[v]; lset('req', S.req); haptic(); render(); break;
       case 'req-redeem': S.code = S.req[v].code; S.codeFor = v; redeem(v); break;
       case 'dev-out': S.devices = v === 'all' ? [] : S.devices.filter(function (d2) { return d2.id !== v; }); lset('devices', S.devices); haptic('ok'); say('k-green', 'logout', L('تم تسجيل الخروج من الجهاز.', 'Device signed out.')); render(); break;
-      case 'pl-toggle': haptic(); S.plMenu = null; if (PL.yt) { ytCmd(PL.playing ? 'pauseVideo' : 'playVideo'); PL.playing = !PL.playing; render(); } else if (PL.playing) { pause(); render(); } else play(); break;
+      case 'pl-toggle': haptic(); plToggle(); break;
       case 'pl-skip': seekBy(+v); haptic(); break;
       case 'pl-menu': S.plMenu = S.plMenu === v ? null : v; haptic(); render(); break;
+      case 'pl-mute': PL.muted = !PL.muted; if (!PL.muted && !PL.vol) PL.vol = 0.6; if (PL.yt) ytCmd(PL.muted ? 'mute' : 'unMute'); haptic(); render(); break;
+      case 'pl-mini': PL.mini = !PL.mini; haptic(); render(); break;
+      case 'pl-cc': PL.cc = v; S.plMenu = null; haptic(); render(); break;
+      case 'pl-replay': PL.t = 0; PL.ended = false; clearInterval(PL.cdT); PL.cd = null; if (PL.yt) { ytCmd('seekTo', [0, true]); ytCmd('playVideo'); PL.playing = true; render(); } else play(); haptic(); break;
+      case 'pl-cancelnext': clearInterval(PL.cdT); PL.cd = null; S.autoNext = false; lset('autoNext', false); haptic(); say('k-sky', 'play', L('أوقفنا التشغيل التلقائي. يمكنك تفعيله من الإعدادات.', 'Autoplay is off. Turn it on again in Settings.'), 3000); render(); break;
+      case 'ltab': S.ltab = v; haptic(); render(); break;
+      case 'f-open': S.fopen = S.fopen && S.fopen.k === PL.key && S.fopen.i === +v ? null : { k: PL.key, i: +v }; haptic(); render(); if (S.fopen) { var lfv = $('.lec-files .doc-view'); if (lfv) lfv.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); var pk = PL.key.split(':'); if (isEnrolled(pk[0])) setTimeout(function () { if (S.fopen && S.fopen.k === PL.key) { var e0 = S.enroll[pk[0]]; e0.files = e0.files || {}; if (!e0.files[pk[1]]) { e0.files[pk[1]] = Date.now(); lset('enroll', S.enroll); } } }, 4000); } break;
+      case 'dl-menu': S.dlm = S.dlm === PL.key ? null : PL.key; haptic(); render(); break;
       case 'pl-sp': PL.speed = +v; S.plMenu = null; if (PL.yt) ytCmd('setPlaybackRate', [PL.speed]); haptic(); say('k-sky', 'bolt', L('سرعة التشغيل: ', 'Speed: ') + '<b dir="ltr">' + PL.speed + '×</b>', 2200); render(); break;
       case 'pl-q': PL.q = v; S.plMenu = null; haptic(); say('k-sky', 'settings', L('جودة الفيديو: ', 'Quality: ') + '<b>' + qualLabel() + '</b>' + (v === 'auto' ? ' — ' + L('حسب سرعة الإنترنت', 'based on your connection') : ''), 2600); render(); break;
       case 'yt-start': PL.yt = PL.key; PL.ytStart = Math.floor(PL.t); PL.playing = true; haptic(); render(); break;
       case 'dv-z': S.dzoom = Math.max(80, Math.min(150, (S.dzoom || 100) + (+v))); haptic(); render(); break;
-      case 'dv-p': S.dpage[PL.key] = Math.max(1, (S.dpage[PL.key] || 1) + (+v)); haptic(); render(); var dvs = $('.doc-view'); if (dvs) dvs.scrollIntoView({ behavior: 'smooth', block: 'start' }); break;
+      case 'dv-p': var dk = b.dataset.k || PL.key; S.dpage[dk] = Math.max(1, (S.dpage[dk] || 1) + (+v)); haptic(); render(); var dvs = $('.doc-view'); if (dvs) dvs.scrollIntoView({ behavior: 'smooth', block: 'start' }); break;
       case 'plu': S.plu[v] = !S.plu[v]; haptic(); render(); break;
       case 'qak': S.qak = v; haptic(); render('#qa-in'); break;
       case 'dl-go':
@@ -1423,8 +1528,8 @@ window.PH_BOOT = function () {
         break;
       case 'dl-cancel': if (DLP) { clearInterval(DLP.timer); DLP = null; } haptic(); say('k-sky', 'download', L('أُلغي التنزيل.', 'Download cancelled.'), 2500); render(); break;
       case 'dl-del': delete S.dl[PL.key]; lset('dl', S.dl); haptic(); say('k-sky', 'trash', L('أُزيل الفيديو من التنزيلات.', 'Removed from downloads.'), 2500); render(); break;
-      case 'lq-pick': case 'lq-tf': case 'lq-short': case 'lq-go': case 'lq-reset': lqAct(a, v, b); break;
-      case 'pl-seekto': PL.t = +v; haptic(); plUpdate(); var pl = $('#player'); if (pl) pl.scrollIntoView({ behavior: 'smooth', block: 'center' }); break;
+      case 'lq-sel': case 'lq-submit': case 'lq-self': case 'lq-jump': case 'lq-review': case 'lq-go': case 'lq-reset': lqAct(a, v, b); break;
+      case 'pl-seekto': PL.t = +v; PL.ended = false; if (PL.yt) ytCmd('seekTo', [PL.t, true]); haptic(); plUpdate(); var pl = $('#player'); if (pl) pl.scrollIntoView({ behavior: 'smooth', block: 'center' }); break;
       case 'pl-speed': var sp = [0.75, 1, 1.25, 1.5, 2]; PL.speed = sp[(sp.indexOf(PL.speed) + 1) % sp.length]; haptic(); render(); break;
       case 'pl-full': var box = $('#player'); try { if (document.fullscreenElement) document.exitFullscreen(); else if (box && box.requestFullscreen) box.requestFullscreen().catch(function () { /* blocked */ }); } catch (x) { /* blocked */ } break;
       case 'ptab': S.ptab = v; haptic(); render(); break;
@@ -1470,7 +1575,10 @@ window.PH_BOOT = function () {
     var t = e.target;
     if (EXT && EXT.input(t)) return;
     if (t.dataset.rp) { S.rp = S.rp || { reason: null, note: '' }; S.rp.note = t.value; return; }
-    if (t.id === 'pl-seek') { PL.t = +t.value; plUpdate(); return; }
+    if (t.id === 'pl-seek') { PL.t = +t.value; if (PL.yt) ytCmd('seekTo', [PL.t, true]); if (PL.ended && PL.t < PL.dur) { PL.ended = false; render(); } plUpdate(); return; }
+    if (t.id === 'pl-vol') { PL.vol = +t.value / 100; PL.muted = PL.vol === 0; if (PL.yt) ytCmd('setVolume', [+t.value]); var vb = $('[data-act=pl-mute]'); if (vb) vb.innerHTML = ic(PL.vol === 0 ? 'mute' : 'volume'); t.style.setProperty('--p', t.value + '%'); return; }
+    if (t.id === 'pl-auto') { S.autoNext = t.checked; lset('autoNext', S.autoNext); haptic(); return; }
+    if (t.id === 'lq-sa') { var stq = lqState(PL.key); stq.draft = stq.draft || {}; stq.draft[stq.i] = t.value; return; }
     if (t.id === 'q') { S.q = t.value; clearTimeout(t._q); t._q = setTimeout(function () { render(); }, 160); }
     else if (t.id === 'code-in' && user.live) { S.code = t.value.trim(); S.codeFor = t.dataset.for; if (S.codeErr) { S.codeErr = ''; render(); } }
     else if (t.id === 'code-in') { var c = normCode(t.value); if (t.value.length && c !== t.value) { t.value = c; } S.code = c === 'PHC-' && !t.value ? '' : c; S.codeFor = t.dataset.for; if (S.codeErr) { S.codeErr = ''; render(); } }
@@ -1497,7 +1605,18 @@ window.PH_BOOT = function () {
     if (e.key === 'Escape') { if (S.drawer) { S.drawer = false; render('.menu-btn'); } else if (S.open) { S.open = null; render(); } }
     if (e.key === 'Enter' && e.target.id === 'note-in') { e.preventDefault(); $('[data-act=note-add]').click(); }
     if (e.key === 'Enter' && e.target.id === 'qa-in') { e.preventDefault(); $('[data-act=qa-send]').click(); }
-    if (e.key === ' ' && S.route.name === 'lesson' && !/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)) { e.preventDefault(); if (PL.playing) { pause(); render(); } else play(); }
+    if (S.route.name === 'lesson' && PL.dur && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      var kk = e.key.toLowerCase(), done1 = true;
+      if (kk === ' ' || kk === 'k') { if (e.target.tagName === 'BUTTON' && kk === ' ') done1 = false; else plToggle(); }
+      else if (kk === 'arrowleft' || kk === 'j') seekBy(-10);
+      else if (kk === 'arrowright' || kk === 'l') seekBy(10);
+      else if (kk === 'm') { PL.muted = !PL.muted; if (PL.yt) ytCmd(PL.muted ? 'mute' : 'unMute'); render(); }
+      else if (kk === 'f') { var bx = $('#player'); try { if (document.fullscreenElement) document.exitFullscreen(); else if (bx && bx.requestFullscreen) bx.requestFullscreen().catch(function () { /* blocked */ }); } catch (x) { /* blocked */ } }
+      else if (kk === 'i') { PL.mini = !PL.mini; render(); }
+      else if (e.key === '>' || e.key === '<') { var si = SPEEDS.indexOf(PL.speed) + (e.key === '>' ? 1 : -1); if (si >= 0 && si < SPEEDS.length) { PL.speed = SPEEDS[si]; if (PL.yt) ytCmd('setPlaybackRate', [PL.speed]); say('k-sky', 'bolt', L('السرعة: ', 'Speed: ') + '<bdi dir="ltr">' + PL.speed + '×</bdi>', 1500); render(); } }
+      else done1 = false;
+      if (done1) e.preventDefault();
+    }
     if (e.key === 'Enter' && e.target.id === 'code-in') { e.preventDefault(); redeem(e.target.dataset.for); }
     if (e.key === 'Enter' && e.target.id === 'q') { e.preventDefault(); if (S.q.trim()) saveRecent(S.q.trim()); S.sug = false; e.target.blur(); render(); }
   });
