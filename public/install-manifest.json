@@ -1,0 +1,113 @@
+{
+ "name": "Pharmosia",
+ "version": "1.0.0",
+ "hash": "a75e28d032",
+ "total": 650780,
+ "files": [
+  {
+   "url": "/",
+   "size": 90114,
+   "sha256": "8c98db1370a770917467c7539240f33ce4cec5e609a06d4bf295893afec3d610"
+  },
+  {
+   "url": "/policies.html",
+   "size": 71349,
+   "sha256": "468c97de9e27a4d3861db5aae26c5273fcfeaa26869062564f72aa9ee2531c65"
+  },
+  {
+   "url": "/styles.css",
+   "size": 53035,
+   "sha256": "6cb3061f163f11d6da2d093e02b5779c877b20a07ed1c565e4f7c5eaa9594b33"
+  },
+  {
+   "url": "/app.js",
+   "size": 50105,
+   "sha256": "953f7ddfb1100c9489374d76f2586d931470326c5433ef0da3213ddbfaace687"
+  },
+  {
+   "url": "/install.js",
+   "size": 34700,
+   "sha256": "a9fe7e58510c000c9c2ce27c0fd9554a8be1378f477832bfa2e4e96d59889ac4"
+  },
+  {
+   "url": "/manifest.webmanifest",
+   "size": 1269,
+   "sha256": "854e5ff951f05cd21500b21f43f3893e77b9076b579f772acec62b8929c7da75"
+  },
+  {
+   "url": "/icons/icon-192.png",
+   "size": 25941,
+   "sha256": "8873894da38861286c69c27fa296dc17c397b713d9e44282c9be788132d86258"
+  },
+  {
+   "url": "/icons/icon-512.png",
+   "size": 115196,
+   "sha256": "b155d425c15ee8d38cfd42df3331a03fb4bf768a2723ef5f79a7df62dfa755ee"
+  },
+  {
+   "url": "/icons/maskable-512.png",
+   "size": 69903,
+   "sha256": "ff6cb0313272b1da645d9929e73e059693ba51365dc7c04acf67ec2708f39c63"
+  },
+  {
+   "url": "/icons/apple-touch-icon.png",
+   "size": 17957,
+   "sha256": "6914e210f8f5b85be7bfb4699f5d28675bc2a8205170aa3c8c5a73e8284381e1"
+  },
+  {
+   "url": "/icons/favicon-32.png",
+   "size": 2401,
+   "sha256": "938db23ea9175d1ddf67f26de3e2e8c4158d7f5011c00d1a0cbfc925ec466642"
+  },
+  {
+   "url": "/icons/badge-96.png",
+   "size": 11026,
+   "sha256": "098ed67fecc628ccc11201d2f40b8846388e7ae555e5ccf4a5008dfb05185a01"
+  },
+  {
+   "url": "/brand/avatar-telegram.webp",
+   "size": 5668,
+   "sha256": "7ff9187ea0de6edbe3ca09e8d7d2a8569edca98f5256ebe609cd8ff43add5bb3"
+  },
+  {
+   "url": "/brand/avatar-support.webp",
+   "size": 6172,
+   "sha256": "d5244a0e84b827300f097e2ec0915da37bc1765f3f80ebdb3755303b09b44dd0"
+  },
+  {
+   "url": "/brand/avatar-instagram.webp",
+   "size": 5442,
+   "sha256": "643b270e5b55ec2683a979bac3d9b1b25c595dd425e570a87665ee3b1576a634"
+  },
+  {
+   "url": "/brand/avatar-youtube.webp",
+   "size": 5902,
+   "sha256": "c73605375b2b33b4e586d4ec1795843c138073bab525197e14d3c50f3fb33fa6"
+  },
+  {
+   "url": "/fonts/inter.woff2",
+   "size": 48256,
+   "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+  },
+  {
+   "url": "/fonts/tajawal-400.woff2",
+   "size": 8932,
+   "sha256": "6c9081fd00db08800850fa7d214593aa94992be5159e97557aa60197252cb95a"
+  },
+  {
+   "url": "/fonts/tajawal-500.woff2",
+   "size": 8940,
+   "sha256": "4255019c1cd986f7cda7869df69baf72730d61304ae14baba4acfeb13085da54"
+  },
+  {
+   "url": "/fonts/tajawal-700.woff2",
+   "size": 9024,
+   "sha256": "fa5e72326681abee3a4952be582e1c2c2abb27932ef262610c078ce89541f919"
+  },
+  {
+   "url": "/fonts/tajawal-800.woff2",
+   "size": 9448,
+   "sha256": "5fa525682b4805d95c59943bc4405b993dc9e028fd93cb96f4b50911f3b428b7"
+  }
+ ]
+}

@@ -9,8 +9,16 @@ Pre-launch public information website; commercial payments, accounts and protect
 ## Architecture
 Cloudflare Workers static assets + API (planned), D1, private R2, React/TypeScript for future authenticated application, Telegram Bot and Mini App. Initial public site intentionally dependency-free. See docs/MASTER_BLUEPRINT.md.
 
+## Official website (v1.0)
+Approved brand identity (Midnight Navy, Aurora Mint, Emerald, Prestige Gold; Tajawal + Inter). Brand fixed on the
+left of the header; official app icon with direct **Open platform** and **Install** actions; real, measured
+installer (device check, bytes/speed/ETA, pause/resume, SHA-256 verification, home-screen step, system
+notification); phone-frame previews; 30-feature catalogue; v1.0 release notes and roadmap; live system status
+(`/api/status` Pages Function); journeys; guide center; official community hub; searchable FAQ; full policies
+(`policies.html`). Build: `python3 scripts/build.py`. Deploy: docs/DEPLOYMENT.md (Termux script included).
+
 ## Local preview
-Run `python3 -m http.server 8080 --directory public` and open http://localhost:8080.
+Run `python3 scripts/build.py && python3 -m http.server 8080 --directory public` and open http://localhost:8080 (the `/api/status` measurement only works on Cloudflare Pages).
 
 ## Security
 Never commit API keys, merchant credentials, customer records, course videos or bot tokens. Do not activate real payments until merchant and marketplace settlement approvals are verified.
