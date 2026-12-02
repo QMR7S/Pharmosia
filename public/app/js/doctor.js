@@ -78,7 +78,8 @@
     function syncN() {
       if (LS) { DB.notifications = [BASE]; return; }
       var ST = IB.studio(), mineC = function (cid) { return ST.courses.some(function (c) { return c.id === cid; }); }, subs = IB.subs();
-      DB.notifications = [BASE].concat(IB.log().filter(function (e) { return dj.rid && e.rid === dj.rid && EVN[e.k]; }).map(function (e) {
+      var dq = window.PH_DISC && st() === 'active' ? PH_DISC.all().filter(function (t) { return t.k === 'q' && !t.replies.length; }).map(function (t) { var c = H.course(t.cid); return { k: 'k-gold', icon: 'help', t: ['سؤال جديد من طالب', 'New student question'], s: [(t.name || '') + ' · ' + (c ? tx(c.t) : ''), (t.name || '') + ' · ' + (c ? tx(c.t) : '')], when: [ago(t.at, 'ar'), ago(t.at, 'en')], unread: true, link: '#discuss' }; }) : [];
+      DB.notifications = dq.concat([BASE]).concat(IB.log().filter(function (e) { return dj.rid && e.rid === dj.rid && EVN[e.k]; }).map(function (e) {
         var m = EVN[e.k];
         return { k: m[0], icon: m[1], t: m[2], s: m[3], when: [ago(e.at, 'ar'), ago(e.at, 'en')], unread: true, link: ['active', 'restored', 'chidden', 'cshown', 'renewed'].indexOf(e.k) >= 0 ? '#studio' : '#join' };
       })).concat(IB.slog().filter(function (e) { var r = subs.find(function (x) { return x.id === e.rid; }); return SEV[e.k] && r && mineC(r.cid); }).map(function (e) {
@@ -294,7 +295,7 @@
         JOURNEY.map(function (s, i) { var cls = i < k ? 'done' : i === k ? 'now' : ''; return '<div class="step ' + cls + '"><div class="sn">' + (i < k ? ic('check') : '<span class="num">' + n(i + 1) + '</span>') + '</div><div class="sc"><b>' + tx(s) + '</b>' + (i === k ? '<span>' + jNow() + '</span>' : '') + '</div></div>'; }).join('') +
         '</div><div class="stack">' + cta() + '</div></div></section>';
       var asStudent = '<section class="card glass pvcard" data-key="pvcard"><span class="ic k-sky">' + ic('eye') + '</span><span class="grow"><b class="d-block">' + L('شاهد المنصة كطالب', 'See the platform as a student') + '</b><span class="xs muted">' + L('اعرف كيف تظهر صفحات الكورسات والشرح للمشتركين.', 'Check how course pages and lessons look to subscribers.') + '</span></span><button type="button" class="btn sm" data-act="pv-go" data-v="student">' + ic('user', 's') + L('معاينة كطالب', 'Preview as student') + '</button></section>';
-      return hero + journey + asStudent +
+      return hero + (st() === 'active' && INS ? INS.dashCard() : '') + (st() === 'active' ? '' : journey) + asStudent +
         '<section class="stack" data-key="tools-s"><div class="sec-h"><h2>' + L('أدوات الاستوديو', 'Studio tools') + '</h2>' + (st() === 'active' ? '' : '<span class="pill k-slate plain">' + ic('lock', 's') + L('تُفتح بعد التفعيل', 'Unlock after activation') + '</span>') + '</div>' + toolsGrid() + '</section>' +
         '<section class="stack" data-key="pubrow"><div class="sec-h"><h2>' + L('ملفك كما يراه الطلاب', 'Your profile as students see it') + '</h2>' + (st() === 'form' || st() === 'terms' ? '<a class="small" href="#join">' + L('تعديل', 'Edit') + '</a>' : '') + '</div>' + publicCard() + '</section>';
     }
@@ -315,7 +316,7 @@
       return H.sideTop() +
         '<a class="me glass" href="#account">' + H.avatarImg('s40') + '<span class="me-t"><b>' + esc(dj.f.display || user.name) + '</b><span>' + L('أستاذ', 'Instructor') + (dj.f.uni ? ' · ' + esc(uniLabel(dj.f.uni)) : '') + '</span></span><span class="me-go">' + L('حسابي', 'Account') + ic('chev', 'dir-chev s') + '</span></a>' +
         grp('teach', L('التدريس', 'Teaching'), navItem('home', 'home', ['لوحتي', 'Dashboard']) + navItem('join', on ? 'key' : 'send', on ? ['الترخيص السنوي', 'Annual licence'] : ['طلب الانضمام', 'Join request'], s === 'changes' || s === 'approved' || s === 'rejected' ? 1 : 0, 'k-gold') + navItem('studio', on ? 'grid' : 'lock', ['الاستوديو', 'Studio'], 0, 'k-mint') + (on && LS ? navItem('codes', 'key', ['أكواد الطلاب', 'Student codes'], 0, 'k-gold') : on ? navItem('subs', 'users', ['المشتركون', 'Subscribers'], IB.subs().filter(function (r) { return (r.status === 'sent' || r.status === 'paid') && IB.studio().courses.some(function (c) { return c.id === r.cid; }); }).length, 'k-sky') + navItem('codes', 'key', ['أكواد الطلاب', 'Student codes'], 0, 'k-gold') + navItem('channel', 'msg', ['قناة التواصل', 'Contact channel'], 0, 'k-indigo') + navItem('stats', 'chart', ['التحليلات', 'Analytics'], 0, 'k-violet') : '')) +
-        (on && window.PH_DISC ? grp('class', L('الطلاب', 'Students'), navItem('discuss', 'msg', ['أسئلة الطلاب', 'Student questions'], PH_DISC.open(), 'k-gold')) : '') +
+        (on && window.PH_DISC ? grp('class', L('الطلاب', 'Students'), navItem('discuss', 'msg', ['أسئلة الطلاب', 'Student questions'], PH_DISC.open(), 'k-gold') + (INS ? navItem('insights', 'chart', ['تحليلات التعلّم', 'Learning insights'], 0, 'k-indigo') : '')) : '') +
         grp('plat', L('المنصة', 'Platform'), navItem('explore', 'compass', ['تصفّح المنصة', 'Browse the platform']) + navItem('assistant', 'sparkle', ['المساعد الذكي', 'AI assistant'], 0, 'k-violet')) +
         H.menuTail();
     }
@@ -372,7 +373,7 @@
     }
 
     /* ---------- student questions & comments on lectures ---------- */
-    var dfil = 'open', dopen = null;
+    var dfil = 'open', dopen = null, INS = window.PH_INSIGHTS ? window.PH_INSIGHTS(H) : null;
     function discussPage() {
       var D = window.PH_DISC; if (!D) return '';
       var all = D.all().slice().sort(function (a, b) { return b.at - a.at; }), open = all.filter(function (t) { return t.k === 'q' && !t.replies.length; });
@@ -405,6 +406,7 @@
     }
     function click(a, v, b) {
       if (discussClick(a, v)) return true;
+      if (INS && INS.click(a, v)) return true;
       var f = dj.f;
       switch (a) {
         case 'dj-terms': if (!dj.tick) { err.terms = L('ضع علامة الموافقة للمتابعة', 'Tick the box to continue'); H.haptic('err'); H.render(); return true; } dj.terms = true; err = {}; save(); H.haptic('ok'); H.render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true;
@@ -450,14 +452,21 @@
     function nav() { var on = st() === 'active'; return [['home', 'home', ['لوحتي', 'Dashboard']], ['join', on ? 'key' : 'send', on ? ['الترخيص', 'Licence'] : ['طلبي', 'Request']], ['assistant', 'sparkle', ['المساعد', 'Assistant']], ['studio', 'grid', ['الاستوديو', 'Studio']], ['account', 'user', ['حسابي', 'Account']]]; }
 
     var api = {
-      nav: [], titles: {}, subs: { discuss: ['ردّ على أسئلة الطلاب وتعليقاتهم تحت المحاضرات', 'Reply to student questions and comments under lectures'], subs: ['اقبل الطلبات وتحقق من الدفع وأصدر الأكواد', 'Accept requests, check payments, issue codes'], codes: ['أصدر أكواداً وتابع حالتها', 'Issue codes and track them'], channel: ['كيف يصل إليك الطلاب', 'How students reach you'], stats: ['أداء كورساتك واشتراكاتك', 'How your courses and subscriptions perform'], join: ['الشروط، معلوماتك، ثم الإرسال', 'Terms, your details, then send'], studio: ['أنشئ كورساتك ورتّب دروسها وانشرها للطلاب', 'Create courses, arrange lessons and publish to students'], explore: ['شاهد المنصة كما يراها الطلاب', 'See the platform as students do'] },
-      order: { home: 0, join: 1, assistant: 2, studio: 3, subs: 3, codes: 3, channel: 3, stats: 3, discuss: 3, account: 4 },
-      pages: { home: home, join: joinPage, studio: studioPage, discuss: function () { return st() === 'active' ? discussPage() : studioPage(); }, subs: sp('subs'), codes: sp('codes'), channel: sp('channel'), stats: sp('stats'), scourse: function (id) { return st() === 'active' && LUI ? LUI.editor(id) : st() === 'active' && SX ? SX.editor(id) : studioPage(); } }, noHead: ['home', 'scourse'], newestFirst: true,
+      nav: [], titles: {}, subs: { insights: ['المشاهدة، أين يتوقف الطلاب، من يحتاج متابعة، والأسئلة الأصعب', 'Viewing, where students stop, who needs a nudge, and the hardest questions'], discuss: ['ردّ على أسئلة الطلاب وتعليقاتهم تحت المحاضرات', 'Reply to student questions and comments under lectures'], subs: ['اقبل الطلبات وتحقق من الدفع وأصدر الأكواد', 'Accept requests, check payments, issue codes'], codes: ['أصدر أكواداً وتابع حالتها', 'Issue codes and track them'], channel: ['كيف يصل إليك الطلاب', 'How students reach you'], stats: ['أداء كورساتك واشتراكاتك', 'How your courses and subscriptions perform'], join: ['الشروط، معلوماتك، ثم الإرسال', 'Terms, your details, then send'], studio: ['أنشئ كورساتك ورتّب دروسها وانشرها للطلاب', 'Create courses, arrange lessons and publish to students'], explore: ['شاهد المنصة كما يراها الطلاب', 'See the platform as students do'] },
+      order: { home: 0, join: 1, assistant: 2, studio: 3, subs: 3, codes: 3, channel: 3, stats: 3, discuss: 3, insights: 3, account: 4 },
+      pages: { home: home, join: joinPage, studio: studioPage, discuss: function () { return st() === 'active' ? discussPage() : studioPage(); }, insights: function () { return st() === 'active' && INS ? INS.page() : studioPage(); }, subs: sp('subs'), codes: sp('codes'), channel: sp('channel'), stats: sp('stats'), scourse: function (id) { return st() === 'active' && LUI ? LUI.editor(id) : st() === 'active' && SX ? SX.editor(id) : studioPage(); } }, noHead: ['home', 'scourse'], newestFirst: true,
       roleLabel: function () { return L('أستاذ', 'Instructor'); },
       menu: menu, click: function (a, v, b) { return click(a, v, b) || (LUI && st() === 'active' ? LUI.click(a, v, b) : SX && st() === 'active' ? SX.click(a, v, b) : false); }, input: function (t) { return input(t) || (LUI ? LUI.input(t) : SX ? SX.input(t) : false); }, change: function (t) { return change(t) || (LUI ? LUI.change(t) : SX ? SX.change(t) : false); }, keydown: function (e) { return SX ? SX.keydown(e) : false; },
-      refresh: function () { if (SX) SX.onRoute(); syncN(); api.nav = nav(); var on = st() === 'active'; api.titles = { discuss: ['أسئلة الطلاب', 'Student questions'], home: ['لوحتي', 'Dashboard'], join: on ? ['الترخيص السنوي', 'Annual licence'] : ['طلب الانضمام', 'Join request'], studio: ['الاستوديو', 'Studio'], subs: ['المشتركون والطلبات', 'Subscribers & requests'], codes: ['أكواد الطلاب', 'Student codes'], channel: ['قناة التواصل', 'Contact channel'], stats: ['التحليلات', 'Analytics'] }; api.subs.join = on ? ['ترخيصك السنوي وتاريخ التجديد', 'Your annual licence and renewal date'] : st() === 'terms' || st() === 'form' ? ['الشروط، معلوماتك، ثم الإرسال', 'Terms, your details, then send'] : ['حالة طلبك وقرار الإدارة', 'Your request status and the team’s decision']; }
+      refresh: function () { if (SX) SX.onRoute(); syncN(); api.nav = nav(); var on = st() === 'active'; api.titles = { discuss: ['أسئلة الطلاب', 'Student questions'], insights: ['تحليلات التعلّم', 'Learning insights'], home: ['لوحتي', 'Dashboard'], join: on ? ['الترخيص السنوي', 'Annual licence'] : ['طلب الانضمام', 'Join request'], studio: ['الاستوديو', 'Studio'], subs: ['المشتركون والطلبات', 'Subscribers & requests'], codes: ['أكواد الطلاب', 'Student codes'], channel: ['قناة التواصل', 'Contact channel'], stats: ['التحليلات', 'Analytics'] }; api.subs.join = on ? ['ترخيصك السنوي وتاريخ التجديد', 'Your annual licence and renewal date'] : st() === 'terms' || st() === 'form' ? ['الشروط، معلوماتك، ثم الإرسال', 'Terms, your details, then send'] : ['حالة طلبك وقرار الإدارة', 'Your request status and the team’s decision']; }
     };
     api.refresh();
+    /* alert the instructor when new student questions arrived since the last visit */
+    setTimeout(function () {
+      if (!window.PH_DISC || st() !== 'active') return;
+      var ids = PH_DISC.all().filter(function (t) { return t.k === 'q' && !t.replies.length; }).map(function (t) { return t.id; }), seen = H.lget('dqSeen', []), fresh = ids.filter(function (x) { return seen.indexOf(x) < 0; });
+      H.lset('dqSeen', ids);
+      if (fresh.length) H.say('k-gold', 'help', '<b>' + (fresh.length === 1 ? L('سؤال جديد من طالب', 'A new student question') : L(n(fresh.length) + ' أسئلة جديدة من الطلاب', fresh.length + ' new student questions')) + '</b> ' + L('افتح «أسئلة الطلاب» للرد.', 'Open Student questions to reply.'), 7000, L('الطلاب', 'Students'));
+    }, 800);
     return api;
   };
 })();

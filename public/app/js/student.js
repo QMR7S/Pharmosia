@@ -654,8 +654,13 @@ window.PH_BOOT = function () {
       if (unread && !told[t.id + ':' + t.replies.length]) { fresh.push(t); told[t.id + ':' + t.replies.length] = 1; }
       return { disc: true, at: r.at, k: 'k-mint', icon: 'msg', t: ['ردّ الأستاذ على سؤالك', 'The instructor replied'], s: [(c ? tx(c.t) + ' · ' : '') + String(r.x).slice(0, 60), (c ? tx(c.t) + ' · ' : '') + String(r.x).slice(0, 60)], when: [new Date(r.at).toLocaleTimeString('ar-IQ', { hour: 'numeric', minute: '2-digit' }), new Date(r.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })], unread: unread, link: '#lesson-' + t.cid + '-' + t.key };
     });
+    PH_DISC.nudges().filter(function (z) { return z.to === meId(); }).forEach(function (z) {
+      var c = course(z.cid), unread = !seen['n' + z.id];
+      if (unread && !told['n' + z.id]) { told['n' + z.id] = 1; fresh.push({ nudge: z }); }
+      items.push({ disc: true, at: z.at, k: 'k-gold', icon: 'bell', t: ['تذكير من أستاذك', 'A reminder from your instructor'], s: [(c ? tx(c.t) + ' · ' : '') + z.x, (c ? tx(c.t) + ' · ' : '') + z.x], when: [new Date(z.at).toLocaleTimeString('ar-IQ', { hour: 'numeric', minute: '2-digit' }), new Date(z.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })], unread: unread, link: z.link || '#course-' + z.cid });
+    });
     DB.notifications = DB.notifications.filter(function (x) { return !x.disc; }).concat(items);
-    if (fresh.length) { lset('dtold', told); setTimeout(function () { say('k-mint', 'msg', '<b>' + L('ردّ الأستاذ على سؤالك', 'The instructor replied to your question') + '</b> ' + esc(String(fresh[0].replies[fresh[0].replies.length - 1].x).slice(0, 80)), 7000, L('النقاش', 'Discussion')); }, 900); }
+    if (fresh.length) { lset('dtold', told); setTimeout(function () { var f0 = fresh[0]; if (f0.nudge) say('k-gold', 'bell', '<b>' + L('تذكير من أستاذك', 'A reminder from your instructor') + '</b> ' + esc(f0.nudge.x), 7000, L('تذكير', 'Reminder')); else say('k-mint', 'msg', '<b>' + L('ردّ الأستاذ على سؤالك', 'The instructor replied to your question') + '</b> ' + esc(String(f0.replies[f0.replies.length - 1].x).slice(0, 80)), 7000, L('النقاش', 'Discussion')); }, 900); }
   }
   function syncReqs() {
     if (!window.PH_INBOX || user.role !== 'student') return;
@@ -972,7 +977,7 @@ window.PH_BOOT = function () {
       PL.t = Math.min(PL.dur, PL.t + 0.25 * PL.speed); PL.acc += 0.25 * PL.speed;
       if (PL.acc >= 60) { PL.acc -= 60; logAdd(1, 0, 0); }
       var parts = PL.key.split(':'), cid = parts[0], key = parts[1];
-      if (Math.floor(PL.t * 4) % 20 === 0) { S.pos[PL.key] = PL.t; lset('pos', S.pos); }
+      if (Math.floor(PL.t * 4) % 20 === 0) { S.pos[PL.key] = PL.t; lset('pos', S.pos); if (window.PH_DISC && isEnrolled(cid)) PH_DISC.watch(cid, key, meId(), PL.t, PL.dur); }
       if (isEnrolled(cid) && PL.t / PL.dur >= 0.9 && (S.enroll[cid].done || []).indexOf(key) < 0) { markDone(cid, key, L('أحسنت! اكتمل الدرس تلقائياً.', 'Nice! Lesson completed automatically.')); render(); }
       if (PL.t >= PL.dur) { pause(); plEnded(); }
       plUpdate();
@@ -1457,7 +1462,7 @@ window.PH_BOOT = function () {
     if (!d || d.event !== 'infoDelivery' || !d.info) return;
     var inf = d.info;
     if (inf.duration) PL.dur = inf.duration;
-    if (typeof inf.currentTime === 'number') PL.t = inf.currentTime;
+    if (typeof inf.currentTime === 'number') { PL.t = inf.currentTime; var pk2 = PL.key.split(':'); if (window.PH_DISC && PL.dur && isEnrolled(pk2[0]) && Math.floor(PL.t) % 5 === 0 && PL.lastW !== Math.floor(PL.t)) { PL.lastW = Math.floor(PL.t); S.pos[PL.key] = PL.t; lset('pos', S.pos); PH_DISC.watch(pk2[0], pk2[1], meId(), PL.t, PL.dur); } }
     if (inf.playerState === 0 && !PL.ended) { PL.playing = false; plEnded(); } else if (inf.playerState !== undefined && (inf.playerState === 1) !== PL.playing) { PL.playing = inf.playerState === 1; if (PL.playing) PL.ended = false; render(); }
     plUpdate();
     var parts = PL.key.split(':');
