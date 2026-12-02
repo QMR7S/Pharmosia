@@ -1,0 +1,17 @@
+# Read-only HTTP checks of the public addresses (status, type, first bytes). Runs on pushes to ops/smoke.
+name: Public address smoke checks
+on:
+  push:
+    branches: [ops/smoke]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check
+        run: |
+          for u in https://release-site.pharmosia.pages.dev/ https://release-site.pharmosia.pages.dev/app/ https://release-site.pharmosia.pages.dev/app/js/assistant-live.js https://release-site.pharmosia.pages.dev/api/health https://release-site.pharmosia.pages.dev/open https://pharmosia.pages.dev/ https://pharmosia.pages.dev/app/ https://pharmosia-auth-preview.mahmoudqmr7s.workers.dev/api/health; do
+            echo "== $u"; curl -s -o /tmp/b -D /tmp/h -w "status %{http_code} type %{content_type} redirect %{redirect_url}\n" "$u"; head -c 160 /tmp/b | tr '\n' ' '; echo
+          done
+          echo "== platform link in site js"; curl -s https://release-site.pharmosia.pages.dev/app.js | grep -o "const PLATFORM = [^;]*"
