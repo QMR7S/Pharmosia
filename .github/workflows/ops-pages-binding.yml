@@ -1,0 +1,23 @@
+# Connects the Pages project (pharmosia.pages.dev) to the platform Worker with the PLATFORM service binding.
+# Only changes the Pages project's binding settings; takes effect on its next production deployment.
+name: Pages → platform binding
+on:
+  push:
+    branches: [ops/pages-binding]
+permissions:
+  contents: read
+jobs:
+  bind:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set PLATFORM binding (production + preview)
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          body='{"deployment_configs":{"production":{"services":{"PLATFORM":{"service":"pharmosia-auth-preview","environment":"production"}}},"preview":{"services":{"PLATFORM":{"service":"pharmosia-auth-preview","environment":"production"}}}}}'
+          curl -s -X PATCH -H "Authorization: Bearer $T" -H "Content-Type: application/json" --data "$body" "https://api.cloudflare.com/client/v4/accounts/$A/pages/projects/pharmosia" | python3 -c "
+          import json,sys;d=json.load(sys.stdin);print('success',d.get('success'),d.get('errors'))
+          r=d.get('result') or {}
+          for e in ('production','preview'): print(e,((r.get('deployment_configs') or {}).get(e) or {}).get('services'))
+          sys.exit(0 if d.get('success') else 1)"
