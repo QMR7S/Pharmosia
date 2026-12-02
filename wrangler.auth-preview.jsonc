@@ -68,7 +68,7 @@
       "name": "AUTH_RATE_LIMIT",
       "namespace_id": "303031",
       "simple": {
-        "limit": 12,
+        "limit": 60,
         "period": 60
       }
     }
