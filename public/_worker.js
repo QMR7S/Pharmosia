@@ -9,6 +9,7 @@ const PLATFORM = /^\/(app|api|control|account|studio|learn|support)(\/|$)|^\/cod
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname === '/__binding-check') return new Response(JSON.stringify({ platform: !!(env.PLATFORM && typeof env.PLATFORM.fetch === 'function'), names: Object.keys(env).sort() }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
     if (url.pathname === '/open' || url.pathname === '/open/') return Response.redirect(url.origin + '/app/', 302);
     if (url.pathname === '/install' || url.pathname === '/install/') return Response.redirect(url.origin + '/#install', 302);
     if (PLATFORM.test(url.pathname)) {
