@@ -43,9 +43,11 @@ window.DB = (function () {
 
   function sec(t, items) { return { t: t, l: items }; }
   function L(t, k, d, p) { return { t: t, k: k, d: d, p: !!p }; }
+  /* a lesson whose video is a YouTube link (played inside the platform with the same tools) */
+  function YT(t, id, d) { return { t: t, k: 'video', d: d, p: true, src: { kind: 'yt', url: 'https://www.youtube.com/watch?v=' + id } }; }
   var curricula = {
     c1: [
-      sec(['المقدمة ومبادئ علم الأدوية', 'Introduction & principles'], [L(['ما الذي ستتعلمه في هذا الكورس', 'What you will learn'], 'video', '06:20', 1), L(['الحرائك الدوائية: الامتصاص والتوزيع', 'Pharmacokinetics: absorption & distribution'], 'video', '28:40', 1), L(['ملخص قابل للطباعة', 'Printable summary'], 'file', 'PDF · 12 ص'), L(['اختبار قصير ١', 'Quiz 1'], 'quiz', '10 أسئلة')]),
+      sec(['المقدمة ومبادئ علم الأدوية', 'Introduction & principles'], [L(['ما الذي ستتعلمه في هذا الكورس', 'What you will learn'], 'video', '06:20', 1), L(['الحرائك الدوائية: الامتصاص والتوزيع', 'Pharmacokinetics: absorption & distribution'], 'video', '28:40', 1), L(['ملخص قابل للطباعة', 'Printable summary'], 'file', 'PDF · 12 ص'), L(['اختبار قصير ١', 'Quiz 1'], 'quiz', '10 أسئلة'), YT(['عيّنة: فيديو يوتيوب يُشغَّل داخل المنصة', 'Sample: a YouTube video playing in-app'], 'M7lc1UVf-VE', '04:00')]),
       sec(['أدوية الجهاز العصبي الذاتي', 'Autonomic drugs'], [L(['محفزات ومثبطات الكولين', 'Cholinergic agonists & antagonists'], 'video', '34:10'), L(['الأدرينالية وحاصرات بيتا', 'Adrenergics & beta-blockers'], 'video', '31:05'), L(['حالات سريرية محلولة', 'Solved clinical cases'], 'file', 'PDF · 18 ص'), L(['اختبار قصير ٢', 'Quiz 2'], 'quiz', '15 سؤال')]),
       sec(['أدوية القلب والأوعية', 'Cardiovascular drugs'], [L(['خافضات الضغط', 'Antihypertensives'], 'video', '41:22'), L(['مضادات التخثر', 'Anticoagulants'], 'video', '29:48'), L(['جدول مقارنة الأدوية', 'Drug comparison table'], 'file', 'PDF · 4 ص')]),
       sec(['المراجعة النهائية', 'Final review'], [L(['أسئلة سنوات سابقة', 'Past exam questions'], 'quiz', '60 سؤال'), L(['جلسة مراجعة مباشرة', 'Live review session'], 'video', '1:10:00')])
@@ -74,6 +76,8 @@ window.DB = (function () {
   ];
   courses.forEach(function (c) {
     c.curr = curricula[c.id] || genericCurriculum();
+    /* lesson tools the instructor controls (sample: c2 hides comments and allows MCQ + cases only) */
+    c.tools = c.id === 'c2' ? { files: true, notes: true, qa: false, quiz: true, download: false, qtypes: ['mcq', 'case'] } : { files: true, notes: true, qa: true, quiz: true, download: true, qtypes: ['mcq', 'tf', 'short', 'case'] };
     c.outcomes = [['فهم المادة بعمق مع ربطها بالتطبيق العملي', 'Deep understanding linked to practice'], ['حل أسئلة السنوات السابقة بثقة', 'Solve past exam questions confidently'], ['ملخصات جاهزة للمراجعة قبل الامتحان', 'Ready summaries for pre-exam review'], ['متابعة مباشرة مع الأستاذ عبر قناة الكورس', 'Direct follow-up with the instructor via the course channel']];
     c.reqs = [['حساب فارموسيا موثّق', 'A verified Pharmosia account'], ['معرفة أساسية بمواد المرحلة السابقة', 'Basic knowledge of the previous year'], ['اتصال إنترنت لمشاهدة المحاضرات', 'Internet connection for streaming']];
   });

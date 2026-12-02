@@ -84,7 +84,16 @@
         (c.price === 'paid' ? '<div class="field reveal">' + lab('st-amount', L('السعر بالدينار العراقي', 'Price in IQD')) + '<div class="fld">' + ic('card') + '<input id="st-amount" data-sf="amount" class="ltr" dir="ltr" inputmode="numeric" value="' + esc(c.amount) + '" maxlength="7" placeholder="25000"><span class="pre">' + L('د.ع', 'IQD') + '</span></div></div>' : '') +
         '<div class="field"><span class="lab">' + L('مدة الوصول بعد التفعيل', 'Access after activation') + '</span><div class="chips fixed">' + ACCESS.map(function (a) { return '<button type="button" class="chip" data-act="st-access" data-v="' + a + '" aria-pressed="' + (c.access === a) + '">' + n(a) + ' ' + L('يوماً', 'days') + '</button>'; }).join('') + '</div></div>' +
         '<div class="field"><span class="lab">' + L('لون الغلاف', 'Cover colour') + '</span><div class="swatches fixed">' + COVERS.map(function (cv) { return '<button type="button" class="sw ' + cv + '" data-act="st-cover" data-v="' + cv + '" aria-pressed="' + (c.cover === cv) + '" aria-label="' + cv.slice(3) + '">' + (c.cover === cv ? ic('check', 's') : '') + '</button>'; }).join('') + '</div></div>' +
+        toolsBlock(c) +
         '<div class="sendbar fixed"><span class="xs muted grow">' + ic('checkc', 's') + ' ' + L('يُحفظ تلقائياً', 'Saved automatically') + '</span><button type="button" class="gbtn" data-act="st-tab" data-v="content">' + L('التالي: المحتوى', 'Next: content') + ic('arrow', 'dir s') + '</button></div>';
+    }
+    /* lesson tools students see under each lesson — the instructor decides */
+    var TOOL_ROWS = [['files', 'folder', L('ملفات المحاضرة', 'Lecture files'), L('عرض داخلي فقط، بدون تنزيل أو مشاركة', 'In-app view only, no download or sharing')], ['notes', 'edit', L('الملاحظات', 'Notes'), L('ملاحظات خاصة بالطالب مع وقت الفيديو', 'Private student notes with video time')], ['qa', 'msg', L('التعليقات والأسئلة', 'Comments & questions'), L('يسأل الطلاب ويعلّقون وتردّ عليهم', 'Students ask and comment; you reply')], ['quiz', 'quiz', L('أسئلة المحاضرة', 'Lecture questions'), L('أسئلة قصيرة بعد كل درس', 'Short questions after each lesson')], ['download', 'download', L('المشاهدة دون إنترنت', 'Offline viewing'), L('تنزيل مشفّر داخل التطبيق فقط', 'Encrypted download inside the app only')]];
+    function toolsOf(c) { if (!c.tools) c.tools = { files: true, notes: true, qa: true, quiz: true, download: true, qtypes: ['mcq', 'tf', 'short', 'case'] }; return c.tools; }
+    function toolsBlock(c) {
+      var t = toolsOf(c), TY = window.PH_LECTURE ? PH_LECTURE.TYPES : [];
+      return '<div class="field"><span class="lab">' + L('أدوات الدرس للطلاب', 'Lesson tools for students') + '</span><div class="card glass tools-set">' + TOOL_ROWS.map(function (r) { return '<label class="sw-row"><span class="ic k-mint">' + ic(r[1], 's') + '</span><span class="grow"><b>' + r[2] + '</b><span class="xs muted d-block">' + r[3] + '</span></span><span class="sw"><input type="checkbox" data-stool="' + r[0] + '"' + (t[r[0]] ? ' checked' : '') + '><span class="tr"></span></span></label>'; }).join('') +
+        (t.quiz ? '<div class="qtypes reveal"><span class="xs muted">' + L('أنواع الأسئلة المسموحة', 'Allowed question types') + '</span><div class="chips fixed">' + TY.map(function (x) { var on = t.qtypes.indexOf(x[0]) >= 0; return '<button type="button" class="chip sm" data-act="st-qtype" data-v="' + x[0] + '" aria-pressed="' + on + '">' + ic(x[2], 's') + tx(x[1]) + '</button>'; }).join('') + '</div></div>' : '') + '</div></div>';
     }
     function lessonRow(c, ui, li, x) {
       var k = kindOf(x.k), last = li === c.units[ui].l.length - 1;
@@ -296,6 +305,7 @@
         case 'st-level': c.level = +v; break;
         case 'st-price': c.price = v; break;
         case 'st-access': c.access = +v; break;
+        case 'st-qtype': var tq = toolsOf(c), qi = tq.qtypes.indexOf(v); if (qi >= 0) { if (tq.qtypes.length === 1) { H.haptic('err'); H.say('k-gold', 'quiz', L('اترك نوعاً واحداً على الأقل.', 'Keep at least one type.'), 2600); return true; } tq.qtypes.splice(qi, 1); } else tq.qtypes.push(v); break;
         case 'st-cover': c.cover = v; break;
         case 'st-outadd': var o = document.getElementById('st-out'), ov = o && o.value.trim(); if (!ov || c.outcomes.length >= 6) { H.haptic('err'); return true; } c.outcomes.push(ov); touch(c); H.haptic('ok'); H.render('#st-out'); return true;
         case 'st-outdel': c.outcomes.splice(+v, 1); break;
@@ -341,6 +351,7 @@
       return false;
     }
     function change(t) {
+      if (t.dataset.stool) { var c0 = byId(S.route.id); if (!c0) return true; toolsOf(c0)[t.dataset.stool] = t.checked; c0.updated = Date.now(); save(); H.haptic(); H.say(t.checked ? 'k-green' : 'k-sky', 'settings', (t.checked ? L('فُعّلت: ', 'Enabled: ') : L('أُخفيت: ', 'Hidden: ')) + '<b>' + (TOOL_ROWS.find(function (r) { return r[0] === t.dataset.stool; }) || [])[2] + '</b>', 2600); H.render(); return true; }
       if (t.dataset.nlp && nl) { nl.p = t.checked; H.haptic(); return true; }
       if (t.dataset.nlf && nl) { var f = t.files && t.files[0]; if (!f) return true; if (f.size > (nl.k === 'video' ? 500 : 50) * 1048576) { H.haptic('err'); H.say('k-red', 'warn', L('الملف كبير جداً.', 'The file is too large.')); t.value = ''; return true; } nl.file = { name: f.name.slice(0, 70), size: f.size }; delete err.ns; H.haptic('ok'); H.render(); return true; }
       return false;

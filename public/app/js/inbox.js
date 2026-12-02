@@ -69,7 +69,7 @@
           updated: new Date(c.updated).toISOString().slice(0, 7), desc: [c.desc, c.desc],
           curr: c.units.filter(function (u) { return u.l.length; }).map(function (u) { return { t: [u.t, u.t], l: u.l.map(function (x) { return { t: [x.t, x.t], k: x.k, d: dur(x), p: !!x.p, src: x.src }; }) }; }),
           outcomes: c.outcomes.length ? c.outcomes.map(function (o) { return [o, o]; }) : [['محتوى منظّم بوحدات ودروس', 'Structured units and lessons']],
-          reqs: [['حساب فارموسيا موثّق', 'A verified Pharmosia account']] };
+          reqs: [['حساب فارموسيا موثّق', 'A verified Pharmosia account']], tools: c.tools };
       }));
       void self;
     }
