@@ -11,7 +11,8 @@ jobs:
     steps:
       - name: Check
         run: |
-          for u in https://release-site.pharmosia.pages.dev/__binding-check https://release-site.pharmosia.pages.dev/api/status https://release-site.pharmosia.pages.dev/ https://release-site.pharmosia.pages.dev/app/ https://release-site.pharmosia.pages.dev/app/js/assistant-live.js https://release-site.pharmosia.pages.dev/api/health https://release-site.pharmosia.pages.dev/open https://pharmosia.pages.dev/ https://pharmosia.pages.dev/app/ https://pharmosia-auth-preview.mahmoudqmr7s.workers.dev/api/health; do
+          for u in https://pharmosia.pages.dev/ https://pharmosia.pages.dev/app/ https://pharmosia.pages.dev/app/auth.html https://pharmosia.pages.dev/api/status https://pharmosia.pages.dev/api/health https://pharmosia.pages.dev/open https://pharmosia.pages.dev/install https://pharmosia.pages.dev/policies.html https://pharmosia.pages.dev/control/; do
             echo "== $u"; curl -s -o /tmp/b -D /tmp/h -w "status %{http_code} type %{content_type} redirect %{redirect_url}\n" "$u"; head -c 160 /tmp/b | tr '\n' ' '; echo
           done
-          echo "== platform link in site js"; curl -s https://release-site.pharmosia.pages.dev/app.js | grep -o "const PLATFORM = [^;]*"
+          echo "== platform link in site js"; curl -s https://pharmosia.pages.dev/app.js | grep -o "const PLATFORM = [^;]*"
+          echo "== sign-in start (no follow)"; curl -s -o /dev/null -w "status %{http_code}\n" -X POST -H "Origin: https://pharmosia.pages.dev" https://pharmosia.pages.dev/api/auth/google/start
