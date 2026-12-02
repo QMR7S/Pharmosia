@@ -1,8 +1,11 @@
-# Deploys the platform to the isolated PREVIEW Worker (pharmosia-auth-preview) — only when the owner runs it by hand.
+# Deploys the platform to the isolated PREVIEW Worker (pharmosia-auth-preview). Runs only when a tested commit is pushed
+# to the dedicated branch deploy/preview (or by hand from the Actions tab once this file is on the default branch).
 # Needs two repository secrets the owner adds himself: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
 # Database migrations are NOT run here; they are applied separately with a recorded restore point.
 name: Deploy platform preview
 on:
+  push:
+    branches: [deploy/preview]
   workflow_dispatch:
     inputs:
       confirm:
@@ -15,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    if: inputs.confirm == 'DEPLOY' && github.ref == 'refs/heads/Cloud-Farmosia'
+    if: github.ref == 'refs/heads/deploy/preview' || (inputs.confirm == 'DEPLOY' && github.ref == 'refs/heads/Cloud-Farmosia')
     runs-on: ubuntu-latest
     environment: preview
     steps:
@@ -28,6 +31,13 @@ jobs:
           node scripts/sync-control-preview-assets.mjs --check
           for f in src/*.mjs; do node --check "$f"; done
           node --test tests/*.test.mjs
+      - name: Cloudflare credentials present
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          [ -n "$T" ] || { echo "::error::Repository secret CLOUDFLARE_API_TOKEN is missing"; exit 1; }
+          [ -n "$A" ] || { echo "::error::Repository secret CLOUDFLARE_ACCOUNT_ID is missing"; exit 1; }
       - name: Deploy to the preview Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
