@@ -68,7 +68,7 @@ async function llm(req){
  else if(img)out='I can see your image. **It shows a slide.**';
  else out='### Absorption\nThe drug **moves** into the blood.\n\n| Route | Bioavailability |\n|---|---|\n| IV | 100% |\n| Oral | varies |\n\n```\nF = AUC_oral / AUC_iv\n```\n> Key: first-pass lowers oral F.\n\nSee [Explore](#explore).';
  const chunks=out.match(/[\s\S]{1,12}/g),enc=new TextEncoder();
- const stream=new ReadableStream({async start(c){for(const ch of chunks){c.enqueue(enc.encode('data: '+JSON.stringify({choices:[{delta:{content:ch}}]})+'\n\n'));await new Promise(r=>setTimeout(r,15))}c.enqueue(enc.encode('data: [DONE]\n\n'));c.close()}});
+ const stream=new ReadableStream({async start(c){for(const ch of chunks){c.enqueue(enc.encode('data: '+JSON.stringify({choices:[{delta:{content:ch}}]})+'\n\n'));await new Promise(r=>setTimeout(r,45))}c.enqueue(enc.encode('data: [DONE]\n\n'));c.close()}});
  return new Response(stream,{headers:{'Content-Type':'text/event-stream'}});
 }
 async function handle(req){
