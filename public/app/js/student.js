@@ -1553,7 +1553,7 @@ window.PH_BOOT = function () {
       case 'mini': S.mini = !S.mini; rawSet('mini', S.mini ? '1' : '0'); haptic(); render(); break;
       case 'lang': if (v !== S.lang || S.langAuto) { haptic(); S.langAuto = false; rawSet('lang', v); vt('lang', 0, 0, function () { S.lang = v; render(); }); } break;
       case 'theme': if (v !== S.theme || S.themeAuto) { haptic(); S.themeAuto = false; rawSet('theme', v); var r = b.getBoundingClientRect(); vt('theme', r.left + r.width / 2, r.top + r.height / 2, function () { S.theme = v; render(); }); } break;
-      case 'fs': S.fs = v; rawSet('fs', v); haptic(); render(); break;
+      case 'fs': if (v !== S.fs) { rawSet('fs', v); haptic(); vt('fs', 0, 0, function () { S.fs = v; render(); }); } break;
       case 'auto': try { localStorage.removeItem('ph.lang'); localStorage.removeItem('ph.theme'); } catch (x) { /* */ } if (user.live && window.PH_API && PH_API.queuePref) { PH_API.queuePref('lang', null); PH_API.queuePref('theme', null); } S.langAuto = S.themeAuto = true; S.lang = deviceLang(); S.theme = deviceTheme(); haptic('ok'); render(); break;
       case 'dd': S.open = S.open === v ? null : v; haptic(); render(); break;
       case 'pick':
@@ -1831,4 +1831,7 @@ window.PH_BOOT = function () {
   if (welcome) setTimeout(function () { if (window.PH_TOAST) PH_TOAST.say('k-green', 'sparkle', '<b>' + L('حسابك جاهز يا ' + esc(firstName()) + ' 🎉', 'You’re all set, ' + esc(firstName()) + ' 🎉') + '</b> ' + L('أكمل ملفك بثلاث خطوات سريعة.', 'Finish your profile in three quick steps.'), 6500, L('مرحباً بك', 'Welcome')); }, 350);
 };
 /* Live mode (Stage 4.1) checks the server session before starting; the preview starts at once. */
-if (window.PH_API) window.PH_API.ready(window.PH_BOOT); else window.PH_BOOT();
+(function () {   // the splash screen waits for the first real render
+  function go() { window.PH_BOOT(); try { document.dispatchEvent(new CustomEvent('ph:ready')); } catch (e) { /* old browsers */ } }
+  if (window.PH_API) window.PH_API.ready(go); else go();
+})();

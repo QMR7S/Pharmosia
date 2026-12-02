@@ -26,6 +26,7 @@ jobs:
         run: |
           node scripts/sync-control-preview-assets.mjs --check
           for f in src/*.mjs; do node --check "$f"; done
+          node scripts/build-app-sw.mjs --check
           node --test tests/*.test.mjs
       - name: Cloudflare credentials present
         env:

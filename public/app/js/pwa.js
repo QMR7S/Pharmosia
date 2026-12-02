@@ -4,7 +4,15 @@
 (function () {
   var secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
   if ('serviceWorker' in navigator && secure && /\/app\//.test(location.pathname)) {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () { /* the app works without it */ }); });
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js', { scope: './' }).then(function (reg) {
+        // A new version never swaps files under an open screen: it waits, and takes over once the app is put away,
+        // so the next opening is the new version — no reload, no flicker mid-use.
+        function handOver() { if (reg.waiting && document.visibilityState === 'hidden') reg.waiting.postMessage('skip-waiting'); }
+        document.addEventListener('visibilitychange', handOver);
+        setInterval(function () { if (document.visibilityState === 'visible') reg.update().catch(function () {}); }, 30 * 60 * 1000);
+      }).catch(function () { /* the app works without it */ });
+    });
   }
   function ar() { return (document.documentElement.lang || 'ar') !== 'en'; }
   var was = navigator.onLine !== false;

@@ -1,0 +1,115 @@
+/* Pharmosia — stability & feel layer (batch 1). Loaded last; overrides only what makes the app stutter or feel like a web page.
+   Causes found on a real phone recording: blurred cards (backdrop-filter on every card) re-composited on each scroll frame,
+   three 90px-blurred background orbs animating forever under them, the header animating padding/font-size (layout) while
+   scrolling, theme/language transitions running hundreds of CSS transitions inside a view-transition snapshot, and the
+   dropdown options having no styles in the app (they lived in auth.css only) so they fell back to grey system buttons. */
+
+/* ---------- feel like an installed app, not a web page ---------- */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overscroll-behavior-y:none}
+a,button,[role=button],[role=option],[role=tab],.chip,.opt,.sw-row,.dock a,.side a,.nrow{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
+img{-webkit-user-drag:none;user-select:none}
+button,a,.chip,.opt{-webkit-tap-highlight-color:transparent}
+/* instant press feedback (transform only — no layout) */
+.btn:active:not(:disabled),.gbtn:active:not(:disabled),.dbtn:active:not(:disabled),.obtn:active:not(:disabled),.chip:active:not(:disabled),
+.ibtn:active:not(:disabled),.opt:active,.dd-head:active,.dock a:active,.dock button:active,.side .nav a:active,.qa:active,.tile:active{transform:scale(.965);transition-duration:.08s}
+:focus:not(:focus-visible){outline:none}
+
+/* ---------- background: same look, a fraction of the cost ---------- */
+/* soft radial gradients instead of 90px CSS blur filters; only transform animates (composited) */
+.orb{filter:none!important;will-change:transform;contain:strict}
+.orb.o1{background:radial-gradient(closest-side,color-mix(in srgb,var(--o1) 90%,transparent),transparent)}
+.orb.o2{background:radial-gradient(closest-side,color-mix(in srgb,var(--o2) 90%,transparent),transparent)}
+.orb.o3{background:radial-gradient(closest-side,color-mix(in srgb,var(--o3) 90%,transparent),transparent)}
+@media (hover:none),(max-width:900px){.orb{animation-duration:28s}}
+
+/* ---------- glass that does not drop frames ---------- */
+/* phones/tablets: cards keep their translucent glass colour and highlights but stop blurring what is behind them
+   (the background is already soft). Fixed chrome — header, dock, menu, sheets, toasts — keeps a lighter blur. */
+@media (hover:none),(max-width:900px){
+  .glass{-webkit-backdrop-filter:none;backdrop-filter:none}
+  html[data-theme=light] .glass{background-color:rgba(255,255,255,.7)}
+  html[data-theme=dark] .glass{background-color:rgba(22,44,64,.62)}
+  .top.glass,.dock,.dock.glass,.side.glass,.tst,.cta-bar,.sendbar,.ps-in{-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%)}
+  .scrim{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .cc .bm .ibtn,.tag.on-dark,.scover .pill{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+
+/* ---------- header: shrink smoothly with transform only ---------- */
+.top{transition:box-shadow .3s ease,background-color .3s ease!important}
+.top.compact{padding-top:12px!important;padding-bottom:12px!important}
+@media (max-width:900px){.top.compact{padding-top:8px!important;padding-bottom:8px!important}}
+.top .top-brand .logo,.top .top-brand .brand-t{transition:transform .32s cubic-bezier(.2,.8,.2,1);transform-origin:var(--brand-origin,left) center}
+html[dir=rtl] .top .top-brand{--brand-origin:right}
+.top-brand .logo{transition:transform .32s cubic-bezier(.2,.8,.2,1)!important}
+.top.compact .top-brand .logo{width:44px!important;height:50px!important;transform:scale(.8)}
+.top-brand .brand-t b:first-child{transition:none!important}
+.top.compact .top-brand .brand-t b:first-child{font-size:21px!important}
+.top.compact .top-brand .brand-t{transform:scale(.92)}
+
+/* ---------- route changes: one short, GPU-only entrance ---------- */
+.view{animation:none!important}
+.view.slide-f{animation:stIn .32s cubic-bezier(.2,.8,.2,1) both!important}
+.view.slide-b{animation:stInB .32s cubic-bezier(.2,.8,.2,1) both!important}
+@keyframes stIn{from{opacity:.001;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
+@keyframes stInB{from{opacity:.001;transform:translate3d(0,-8px,0)}to{opacity:1;transform:none}}
+
+/* ---------- theme / language / text size: no tearing ---------- */
+/* while the browser swaps snapshots nothing else may animate, or each card would fade on its own (the half-dark frame) */
+html[data-vt] *,html[data-vt] *::before,html[data-vt] *::after{transition:none!important}
+html[data-vt=fs]::view-transition-old(root){animation:vtOut .16s ease-in both}
+html[data-vt=fs]::view-transition-new(root){animation:vtIn .26s ease-out both}
+@media (hover:none),(max-width:900px){
+  html[data-vt=theme]::view-transition-old(root){animation:vtOut .24s ease-in both;z-index:1}
+  html[data-vt=theme]::view-transition-new(root){animation:vtIn .34s ease-out both;z-index:2}
+}
+@keyframes vtOut{to{opacity:0}}
+@keyframes vtIn{from{opacity:0}}
+body{transition:none}
+
+/* ---------- dropdowns: glass panel + real option rows (were unstyled grey buttons) ---------- */
+.dd{-webkit-backdrop-filter:none;backdrop-filter:none}
+.dd.open{background:var(--menu);box-shadow:0 0 0 3px rgba(82,229,197,.16),0 18px 40px rgba(12,25,40,.14)}
+html[data-theme=dark] .dd.open{box-shadow:0 0 0 3px rgba(82,229,197,.14),0 20px 44px rgba(0,0,0,.45)}
+.dd-panel{padding:4px 6px 8px}
+.dd-list{gap:3px}
+.dd-list .opt,.opt{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:1px solid transparent;border-radius:14px;
+  background:transparent;color:var(--ink);text-align:start;font-size:14px;font-weight:600;line-height:1.35;appearance:none;-webkit-appearance:none;
+  transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .08s ease}
+.dd-list .opt b{font-weight:600}
+.dd-list .opt .grow{flex:1}
+@media (hover:hover){.dd-list .opt:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}}
+.dd-list .opt:focus-visible{outline:2px solid var(--ring);outline-offset:1px}
+.dd-list .opt[aria-selected=true]{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 26%,transparent),color-mix(in srgb,var(--accent2) 16%,transparent));
+  border-color:color-mix(in srgb,var(--accent) 45%,transparent);color:var(--ink)}
+.dd-list .opt[aria-selected=true] svg{color:var(--link)}
+.dd-list .opt svg{flex:none;width:18px;height:18px}
+.dd-list .opt+.opt{margin-top:0}
+.dd-list .opt small{display:block}
+.dd-list .opt .uic,.dd-list .opt .di{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;
+  background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--link)}
+.dd-list .opt .uic svg,.dd-list .opt .di svg{width:17px;height:17px}
+.dd-list .opt mark{background:color-mix(in srgb,var(--accent) 40%,transparent);color:inherit;border-radius:4px;padding:0 1px}
+.dd-list .opt-h{padding:8px 12px 4px;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.dd-body{transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+.dd-body .dd-panel{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+
+/* ---------- toasts: compact, glassy, not covering the page ---------- */
+.toasts{width:min(380px,calc(100% - 28px))}
+.tst{padding:10px 12px 12px 12px;gap:10px;border-radius:16px;font-size:13px;line-height:1.45}
+.tst .ic,.tst>.tic{width:30px;height:30px;border-radius:10px}
+.tst .tag,.tst .tk{font-size:10.5px;padding:1px 8px}
+.tst b{font-weight:700}
+@media (max-width:600px){.tst{font-size:12.5px}}
+
+/* ---------- consistent buttons ---------- */
+.btn,.gbtn,.dbtn,.obtn{min-height:42px;border-radius:14px;font-size:14px;font-weight:700;gap:8px;padding-inline:16px}
+.btn.sm,.gbtn.sm,.dbtn.sm,.obtn.sm{min-height:34px;border-radius:12px;font-size:13px;padding-inline:12px}
+.btn.lg,.gbtn.lg{min-height:48px;font-size:15px}
+.btn svg,.gbtn svg,.dbtn svg,.obtn svg{width:17px;height:17px;flex:none}
+.btn.sm svg,.gbtn.sm svg{width:15px;height:15px}
+.row>.btn,.row>.gbtn,.row>.dbtn{flex:0 0 auto}
+.gbtn.block,.btn.block{width:100%;justify-content:center}
+
+@media (prefers-reduced-motion:reduce){.view.slide-f,.view.slide-b{animation:none!important}.top .top-brand .logo,.top .top-brand .brand-t{transition:none}}

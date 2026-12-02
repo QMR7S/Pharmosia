@@ -34,7 +34,7 @@ async def page(browser, w, h, errs, dark=False, locale='ar-IQ', touch=False):
 def seed(data):
     """init script that seeds localStorage once per tab (keys are full 'ph.*' names)."""
     d = {k: (v if isinstance(v, str) else json.dumps(v)) for k, v in data.items()}
-    return "if(!sessionStorage.getItem('seeded')){localStorage.clear();var o=%s;for(var k in o)localStorage.setItem(k,o[k]);sessionStorage.setItem('seeded','1')}" % json.dumps(d)
+    return "if(!sessionStorage.getItem('seeded')){localStorage.clear();var o=%s;for(var k in o)localStorage.setItem(k,o[k]);sessionStorage.setItem('seeded','1')}if(!localStorage.getItem('ph.splashAt'))localStorage.setItem('ph.splashAt',String(Date.now()))" % json.dumps(d)
 
 VIEWS = [('m-ar', 390, 'ar-IQ', False), ('d-en-dark', 1366, 'en-US', True)]
 STUDENT = {"name": "Test Student", "contact": "student@example.test", "via": "email", "role": "student", "disc": "pharm", "uni": "uob", "stage": "2"}
