@@ -115,6 +115,7 @@
           u.name = p.name || u.name; u.disc = p.field || null; u.uni = p.university || null; u.stage = p.study_year === null || p.study_year === undefined ? null : String(p.study_year); u.college = p.college || ''; u.phone = p.phone || '';
           API.synced = { name: u.name, field: p.field, university: p.university, study_year: p.study_year, college: p.college, phone: p.phone };
           API.applyPrefs(a.data.prefs || {});
+          if (a.data.deletion) u.deletion = a.data.deletion; else delete u.deletion;
         }
         if (n.ok && n.data && Array.isArray(n.data.read)) {
           var k = 'notes.read', local = []; try { local = JSON.parse(localStorage.getItem('ph.nread.' + u.id) || '[]'); } catch (e) { /* */ }

@@ -47,7 +47,17 @@
         (dirty ? '<button type="button" class="btn sm" data-act="lp-text"' + (st.busy ? ' disabled' : '') + '>' + ic('check', 's') + L('حفظ النص', 'Save text') + '</button>' : '') +
         sw('notice_on', L('إظهار الشريط للطلاب والأساتذة', 'Show it to students and instructors'), L('يظهر أعلى كل الصفحات حتى تطفئه.', 'Shown at the top of every page until you turn it off.'), s.notice_on) + '</section>' +
         '<section class="card glass stack" data-key="lp-ai"><h2>' + ic('sparkle') + L('المساعد الذكي', 'AI assistant') + '</h2><div class="set-row ac-row"><span class="grow"><b>' + L('الحد اليومي لكل مستخدم', 'Daily limit per user') + '</b><span class="xs muted d-block">' + L('يطبَّق عند تشغيل المساعد على الخادم.', 'Applies when the assistant runs on the server.') + '</span></span><div class="row wrap">' + [10, 20, 30, 50].map(function (v) { return '<button type="button" class="chip sm" data-act="lp-ai" data-v="' + v + '" aria-pressed="' + (s.ai_daily_limit === v) + '"' + (st.busy ? ' disabled' : '') + '><span class="num">' + n(v) + '</span></button>'; }).join('') + '</div></div></section>' +
+        delsCard() +
         '<p class="xs muted">' + ic('shield', 's') + ' ' + L('كل تعديل يُسجَّل مع القيم قبل وبعد ورقم جلسة التحقق الثنائي. آخر تحديث: ', 'Every change is logged with before/after values and the MFA session. Last updated: ') + date(s.updated_at) + ' · v' + n(s.version) + '</p></div>';
+    }
+    /* scheduled account deletions (I5): 14-day grace; due ones run by the scheduled job or from here */
+    function delsCard() {
+      var d = LO.dels; if (!d) return '';
+      var now = Date.now() / 1000, pend = items(d).filter(function (x) { return !x.cancelled_at && !x.completed_at; }), due = pend.filter(function (x) { return x.scheduled_for <= now; }).length;
+      return '<section class="card glass stack" data-key="lp-dels"><div class="sec-h"><h2>' + ic('trash') + L('حذف الحسابات', 'Account deletions') + '</h2><span class="xs muted">' + (d.scheduled_job ? L('المهمة المجدولة مفعّلة', 'Scheduled job on') : L('المهمة المجدولة غير مفعّلة بعد', 'Scheduled job not enabled yet')) + '</span></div>' +
+        (pend.length ? pend.map(function (x) { return '<div class="li"><span class="ic ' + (x.scheduled_for <= now ? 'k-rose' : 'k-gold') + '">' + ic('clock') + '</span><span class="t"><b>' + esc(x.display_name) + '</b><span>' + L('موعد الحذف ', 'Due ') + date(x.scheduled_for) + '</span></span></div>'; }).join('') : '<p class="small muted">' + L('لا طلبات حذف معلّقة.', 'No pending deletions.') + '</p>') +
+        (due ? '<button type="button" class="btn danger sm" data-act="lp-delrun"' + (st.busy ? ' disabled' : '') + '>' + ic('trash', 's') + L('نفّذ الطلبات المستحقة (' + n(due) + ')', 'Run due deletions (' + due + ')') + '</button>' : '') +
+        '<p class="xs muted">' + L('يمكن للمستخدم الإلغاء خلال ١٤ يوماً. بعدها يُغلق الحساب وتُحذف بياناته الشخصية، وتبقى الإحصاءات بدون اسم.', 'Users can cancel within 14 days. Then the account is closed and personal data deleted; statistics stay anonymous.') + '</p></section>';
     }
     function saveSettings(patch, msg) {
       var s = LO.plat && LO.plat.settings; if (!s || st.busy) return;
@@ -113,6 +123,7 @@
     function click(a, v, b) {
       var p;
       switch (a) {
+        case 'lp-delrun': st.busy = true; H.render(); post('/api/control/platform/deletions/run', {}).then(function (r) { after(r, ['dels'], r.ok ? L('نُفّذ ' + n(r.data.completed) + ' طلب حذف.', r.data.completed + ' deletion(s) completed.') : ''); }); return true;
         case 'lp-ai': saveSettings({ ai_daily_limit: +v }, L('الحد اليومي الآن ' + n(+v) + ' رسالة.', 'Daily limit is now ' + v + '.')); return true;
         case 'lp-text': var tt = (st.f.text || '').trim(); saveSettings(tt ? { notice_text: tt } : { notice_text: null, notice_on: false }, L('حُفظ نص التنبيه.', 'Notice text saved.')); return true;
         case 'lp-bset': st.bc[b.dataset.k] = v; st.sure = false; H.haptic(); H.render(); return true;

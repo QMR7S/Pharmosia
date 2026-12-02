@@ -110,7 +110,7 @@ window.PH_ACCOUNT = function (H) {
         var clr = g[0] === 'dl' ? clearBtn('dl', dlN) : '';
         return '<div class="li ac-li"><span class="ic ' + g[2] + '">' + ic(g[1]) + '</span><span class="t"><b>' + H.tx(g[3]) + '</b><span>' + (cnt[g[0]] ? cnt[g[0]] + ' · ' : '') + kb(sz[i]) + '</span></span>' + clr + '</div>' + (g[0] === 'dl' ? clearConfirm('dl', L('ستُزال الفيديوهات المنزّلة من هذا الجهاز فقط، ويبقى وصولك للكورس كما هو.', 'Downloaded videos are removed from this device only; your course access is unchanged.')) : '');
       }).join('') +
-      '<p class="xs muted">' + L('هذه نسخة معاينة: البيانات محفوظة على هذا المتصفح فقط وتنتقل إلى حسابك عند تشغيل النسخة الحية.', 'Preview build: data is kept in this browser only and moves to your account when the live app launches.') + '</p>' +
+      '<p class="xs muted">' + (user().live ? L('حسابك ودراستك محفوظان على خادم فارموسيا. هذه الأحجام لما يحفظه هذا الجهاز فقط (تفضيلات، تنزيلات، نسخ مؤقتة). الملف أدناه يحتوي كل ما نحفظه عنك على الخادم.', 'Your account and study live on the Pharmosia server. These sizes are only what this device keeps (preferences, downloads, caches). The file below has everything we hold about you on the server.') : L('هذه نسخة معاينة: البيانات محفوظة على هذا المتصفح فقط وتنتقل إلى حسابك عند تشغيل النسخة الحية.', 'Preview build: data is kept in this browser only and moves to your account when the live app launches.')) + '</p>' +
       '<button type="button" class="btn" data-act="ac-export">' + ic('download', 's') + L('تنزيل نسخة من بياناتي (JSON)', 'Download a copy of my data (JSON)') + '</button></section>';
   }
   function clearBtn(k, count) { return count ? '<button type="button" class="btn sm" data-act="ac-clr" data-v="' + k + '" aria-expanded="' + (st.clr === k) + '">' + ic('trash', 's') + L('مسح', 'Clear') + '</button>' : ''; }
@@ -119,7 +119,27 @@ window.PH_ACCOUNT = function (H) {
     return '<div class="alert k-red ac-confirm" data-key="clr-' + k + '"><span class="ic">' + ic('warn') + '</span><div class="grow small">' + msg + '</div><div class="row"><button type="button" class="btn sm" data-act="ac-clrno">' + L('إلغاء', 'Cancel') + '</button><button type="button" class="dbtn sm" data-act="ac-clryes" data-v="' + k + '">' + L('نعم، امسح', 'Yes, clear') + '</button></div></div>';
   }
 
+  /* live: the server builds the file from everything it holds about this account (I5) */
+  function exportLive() {
+    if (st.exporting) return; st.exporting = true; H.render();
+    fetch('/api/account/export', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw r; return r.blob();
+    }).then(function (blob) {
+      var url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = 'pharmosia-my-data-' + H.today() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      st.exporting = false; H.say('k-green', 'download', L('نزّلنا نسخة كاملة من بياناتك على الخادم.', 'Downloaded a full copy of your data from the server.'), 3200); H.render();
+    }, function (r) { st.exporting = false; H.haptic('err'); H.say('k-red', 'warn', r && r.status === 429 ? L('طلبات كثيرة. انتظر دقيقة ثم أعد المحاولة.', 'Too many requests. Wait a minute and retry.') : L('تعذّر تجهيز الملف. حاول مرة أخرى.', 'Couldn’t prepare the file. Try again.'), 3500); H.render(); });
+  }
+  function postJson(p, b) { return window.PH_API.call(p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); }
+  function delDate(t) { return new Date(t * 1000).toLocaleDateString(S.lang === 'ar' && S.nums !== 'en' ? 'ar-IQ' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); }
+  /* shown on every page while a deletion is scheduled */
+  function deletionBanner() {
+    var d = user().live && user().deletion; if (!d) return '';
+    return '<div class="alert k-red del-banner fixed" data-key="del-banner" role="status"><span class="ic">' + ic('trash') + '</span><div class="small grow"><b>' + L('سيُحذف حسابك يوم ' + delDate(d.scheduled_for), 'Your account will be deleted on ' + delDate(d.scheduled_for)) + '</b><br>' + L('غيّرت رأيك؟ ألغِ الحذف وتبقى بياناتك كما هي.', 'Changed your mind? Cancel and everything stays as it is.') + '</div><button type="button" class="btn sm" data-act="ac-undelete">' + ic('refresh', 's') + L('إلغاء الحذف', 'Cancel deletion') + '</button></div>';
+  }
   function exportData() {
+    if (user().live && window.PH_API) return exportLive();
     var me = H.meId(), out = { app: 'Pharmosia', build: 'preview', exported: new Date().toISOString(), note: 'Preview data stored in this browser.' };
     ['user', 'prefs', 'enroll', 'pos', 'notes', 'saved', 'recent', 'log', 'qb', 'goal', 'dl', 'aiConvs', 'quiet'].forEach(function (k) { var v = H.lget(k, null); if (v !== null) out[k] = v; });
     if (out.user) { out.user = Object.assign({}, out.user); if (out.user.photo) out.user.photo = '(image)'; }
@@ -137,6 +157,7 @@ window.PH_ACCOUNT = function (H) {
 
   /* ---------- delete account: typed confirmation ---------- */
   function deletePanel() {
+    if (user().live && user().deletion) return '<div class="alert k-red"><span class="ic">' + ic('clock') + '</span><div class="small"><b>' + L('الحذف مجدول يوم ' + delDate(user().deletion.scheduled_for), 'Deletion scheduled for ' + delDate(user().deletion.scheduled_for)) + '</b><br>' + L('حتى ذلك اليوم يمكنك التراجع، وبعده يُغلق الحساب وتُحذف بياناتك الشخصية نهائياً.', 'Until then you can undo; afterwards the account is closed and your personal data is deleted for good.') + '</div></div><button type="button" class="btn full" data-act="ac-undelete">' + ic('refresh', 's') + L('إلغاء الحذف', 'Cancel deletion') + '</button>';
     var ok = st.del.trim() === DEL_WORD();
     return '<div class="alert k-red"><span class="ic">' + ic('warn') + '</span><div class="small"><b>' + L('هذا الإجراء لا يمكن التراجع عنه.', 'This can’t be undone.') + '</b> ' + L('ستفقد اشتراكاتك الفعّالة وتقدّمك وملاحظاتك ومحادثاتك وتقييماتك.', 'You’ll lose active subscriptions, progress, notes, chats and reviews.') + '</div></div>' +
       '<button type="button" class="btn sm full" data-act="ac-export">' + ic('download', 's') + L('نزّل نسخة من بياناتك أولاً', 'Download your data first') + '</button>' +
@@ -175,7 +196,20 @@ window.PH_ACCOUNT = function (H) {
         var f = document.querySelector(v === 'phone' ? '#a-ph' : v === 'college' ? '#a-col' : '.dd[data-dd=a-stage]');
         if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (f.focus) setTimeout(function () { f.focus({ preventScroll: true }); }, 350); }
         H.haptic(); return true;
+      case 'ac-undelete':
+        postJson('/api/account/delete/cancel', {}).then(function (r) { if (!r.ok && r.status !== 404) { H.haptic('err'); H.say('k-red', 'warn', L('تعذّر الإلغاء. حاول مرة أخرى.', 'Couldn’t cancel. Try again.'), 3000); return; } var u = user(); delete u.deletion; H.lset('user', u); H.haptic('ok'); H.say('k-green', 'checkc', L('أُلغي الحذف. حسابك باقٍ كما هو.', 'Deletion cancelled. Your account stays.'), 3500); H.render(); });
+        return true;
       case 'ac-delete':
+        if (user().live && window.PH_API) {
+          if (st.del.trim() !== DEL_WORD() || st.busyDel) return true; st.busyDel = true; H.render();
+          postJson('/api/account/delete', { confirm: st.del.trim() }).then(function (r) {
+            st.busyDel = false;
+            if (!r.ok) { var e = r.data && r.data.error; H.haptic('err'); H.say('k-red', 'warn', e === 'instructor_has_courses' ? L('لديك كورسات في الاستوديو. أرشفها أو راسل الدعم قبل حذف الحساب.', 'You have courses in the studio. Archive them or contact support before deleting.') : e === 'owner_account' ? L('لا يمكن حذف حساب المالك من هنا.', 'The owner account can’t be deleted here.') : e === 'already_scheduled' ? L('الحذف مجدول بالفعل.', 'Deletion is already scheduled.') : L('تعذّر الطلب. حاول مرة أخرى.', 'Couldn’t send the request. Try again.'), 4500); H.render(); return; }
+            var u = user(); u.deletion = { scheduled_for: r.data.scheduled_for }; H.lset('user', u); st.del = ''; H.haptic('ok');
+            H.say('k-gold', 'clock', L('جدولنا حذف حسابك بعد ' + n(r.data.grace_days) + ' يوماً. يمكنك الإلغاء قبل ذلك.', 'Your account is scheduled for deletion in ' + r.data.grace_days + ' days. You can cancel before then.'), 6000); H.render();
+          });
+          return true;
+        }
         if (st.del.trim() !== DEL_WORD()) return true;
         H.haptic('err'); wipe(); location.href = 'auth.html#signup'; return true;
     }
@@ -196,5 +230,5 @@ window.PH_ACCOUNT = function (H) {
   }
   function leaveSettings() { st.clr = null; st.del = ''; }
 
-  return { apply: apply, hero: hero, paint: paint, nav: nav, learn: learn, ai: aiSec, a11y: a11y, data: dataSec, deletePanel: deletePanel, click: click, input: input, change: change, leave: leaveSettings, p: p };
+  return { apply: apply, hero: hero, paint: paint, nav: nav, learn: learn, ai: aiSec, a11y: a11y, data: dataSec, deletePanel: deletePanel, deletionBanner: deletionBanner, click: click, input: input, change: change, leave: leaveSettings, p: p };
 };

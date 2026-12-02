@@ -3,6 +3,7 @@
 //  platformPublic: /api/platform/* — signed-in users read the notice, their announcements and the added
 //  universities, and may suggest a missing university.
 import {allowed,sameOrigin} from './security.mjs';
+import {finalizeDueDeletions} from './account.mjs';
 const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
 const idOk=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const txt=(x,min,max)=>typeof x==='string'&&x.trim().length>=min&&x.trim().length<=max;
@@ -47,8 +48,13 @@ export async function platformAdmin(req,env,p,mfa,json){
   const r=await q(db,"SELECT cr.id,cr.course_id,c.title AS course,c.status AS course_status,a.name AS academy,ui.display_name AS instructor,cr.reason,cr.note,cr.status,cr.reply,cr.created_at,cr.resolved_at,u.display_name AS reporter FROM course_reports cr JOIN courses c ON c.id=cr.course_id JOIN academies a ON a.id=c.academy_id JOIN users ui ON ui.id=a.owner_id JOIN users u ON u.id=cr.user_id ORDER BY CASE cr.status WHEN 'open' THEN 0 ELSE 1 END,cr.created_at DESC LIMIT 100").all();
   return json({items:r.results});
  }
+ if(get&&path==='/api/control/platform/deletions'){
+  const r=await q(db,"SELECT d.id,d.user_id,u.display_name,d.requested_at,d.scheduled_for,d.cancelled_at,d.completed_at,d.completed_by FROM account_deletions d JOIN users u ON u.id=d.user_id ORDER BY CASE WHEN d.cancelled_at IS NULL AND d.completed_at IS NULL THEN 0 ELSE 1 END,d.scheduled_for DESC LIMIT 100").all();
+  return json({items:r.results,scheduled_job:env.ACCOUNT_DELETION_ENABLED==='true'});
+ }
  if(get)return none();
  if(req.method!=='POST')return json({error:'method'},405);
+ if(path==='/api/control/platform/deletions/run'){const r=await finalizeDueDeletions(db,'owner');await audit(db,uid,'account_deletions_run','platform',String(r.completed)).run();return json(r)}
  const b=await body(req);if(!b)return bad('invalid_body');
 
  if(path==='/api/control/platform/settings'){

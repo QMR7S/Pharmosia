@@ -20,4 +20,5 @@ Set `CHROME_PATH` to use an installed Chrome instead of the downloaded Chromium.
 | `test_live_studio` | **live mode** Studio: questions (validation, order, delete), chapters, tools, reply/hide — and the student's lecture page reflecting it; mobile overflow check |
 | `test_live_engage` | **live mode** request → accept → issue code → one-tap activation → grant; notifications; insights + reminders; questions overview; course report |
 | `test_live_owner` | **live mode** owner via real Control + MFA: settings (versioned, logged with the MFA id), announcement targeting + important pop-up, university suggest → add, course report → reply; banner, assistant limit and instructor view |
+| `test_live_rights` | **live mode** server export (no secrets), scheduled deletion banner + undo (also on a fresh device), instructor guard, owner running a due deletion |
 | `test_owner` | attention list, activity chart, user suspension, announcements, platform controls, university requests, audit trail, and their effect on students and sign-up |

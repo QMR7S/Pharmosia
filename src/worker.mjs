@@ -8,7 +8,7 @@ import {adminMfa} from './admin-mfa.mjs';
 import {control} from './control.mjs';
 import {studio} from './studio.mjs';
 import {learn} from './learn.mjs';
-import {account} from './account.mjs';
+import {account,finalizeDueDeletions} from './account.mjs';
 import {lecture} from './lecture.mjs';
 import {engage} from './engage.mjs';
 import {platformPublic,platformSwitch} from './platform.mjs';
@@ -79,7 +79,8 @@ async function callback(req,env,url){
  return redirect(toApp(req)?'/app/index.html#home':'/account/',clearing(req).concat([sessionCookie(token,SESSION)]));
  }catch{return callbackFailure(req,env,stage)}
 }
-export default {async scheduled(controller,env){await scheduledIntegrity(controller,env);},async fetch(req,env){
+export const ACCOUNT_DELETION_CRON='23 2 * * *';
+export default {async scheduled(controller,env){if(controller?.cron===ACCOUNT_DELETION_CRON&&env.ACCOUNT_DELETION_ENABLED==='true'){await finalizeDueDeletions(env.DB,'schedule');return}await scheduledIntegrity(controller,env);},async fetch(req,env){
  const url=new URL(req.url);
  if(url.pathname!=='/api'&&!url.pathname.startsWith('/api/')){if(env.PREVIEW_MODE==='true'){const asset=previewControlAsset(req,{fallback:!env.ASSETS||typeof env.ASSETS.fetch!=='function'});if(asset)return asset;}if(!env.ASSETS||typeof env.ASSETS.fetch!=='function')return json({error:'assets_unavailable'},503);return env.ASSETS.fetch(req);}
  if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.6.14',authentication:authReady(env)?'configured':'disabled'});

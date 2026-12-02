@@ -39,6 +39,58 @@ export function validPrefs(b){
  for(const k of keys)if(!Object.hasOwn(PREFS,k)||!PREFS[k](b[k]))return null;
  return b;
 }
+/* ---------- I5: data export and account deletion ---------- */
+const GRACE_DAYS=14;
+// Every row the user owns or wrote, without secrets (no session/code hashes, no provider subject).
+const EXPORT=[
+ ['account',"SELECT u.id,u.display_name,u.locale,u.status,u.created_at,pr.field,pr.university,pr.study_year,pr.college,pr.phone FROM users u LEFT JOIN user_profiles pr ON pr.user_id=u.id WHERE u.id=?1"],
+ ['roles',"SELECT role_code,created_at FROM user_roles WHERE user_id=?1"],
+ ['sign_in',"SELECT provider,verified_at,created_at FROM identities WHERE user_id=?1"],
+ ['preferences',"SELECT prefs,updated_at FROM user_preferences WHERE user_id=?1"],
+ ['subscriptions',"SELECT g.course_id,c.title AS course,g.source,g.starts_at,g.ends_at,g.revoked_at FROM enrollment_grants g JOIN courses c ON c.id=g.course_id WHERE g.user_id=?1"],
+ ['progress',"SELECT course_id,lesson_id,position_seconds,completed,updated_at FROM progress WHERE user_id=?1"],
+ ['favorites',"SELECT course_id,created_at FROM favorites WHERE user_id=?1"],
+ ['notes',"SELECT lesson_id,at_seconds,body,created_at FROM lesson_notes WHERE user_id=?1"],
+ ['answers',"SELECT q.lesson_id,q.prompt,a.picks,a.text_answer,a.correct,a.answered_at FROM lesson_answers a JOIN lesson_questions q ON q.id=a.question_id WHERE a.user_id=?1"],
+ ['watching',"SELECT lesson_id,position_seconds,max_seconds,duration_seconds,slices,updated_at FROM lesson_watch WHERE user_id=?1"],
+ ['questions_and_comments',"SELECT lesson_id,kind,body,created_at,hidden_at FROM lesson_threads WHERE user_id=?1"],
+ ['replies',"SELECT thread_id,body,created_at,hidden_at FROM lesson_replies WHERE user_id=?1"],
+ ['subscription_requests',"SELECT r.course_id,c.title AS course,r.message,r.status,r.note,r.created_at FROM subscription_requests r JOIN courses c ON c.id=r.course_id WHERE r.student_id=?1"],
+ ['course_reports',"SELECT course_id,reason,note,status,reply,created_at FROM course_reports WHERE user_id=?1"],
+ ['notifications',"SELECT kind,title,body,link,created_at FROM user_notifications WHERE user_id=?1 ORDER BY created_at DESC LIMIT 500"],
+ ['university_suggestions',"SELECT name,governorate,kind,site,status,note,created_at FROM university_requests WHERE user_id=?1"],
+ ['instructor_application',"SELECT specialization,institution,bio,status,submitted_at,reviewed_at FROM instructor_applications WHERE user_id=?1"],
+ ['academies',"SELECT id,name,slug,status FROM academies WHERE owner_id=?1"],
+ ['courses',"SELECT c.id,c.title,c.status,c.price_iqd FROM courses c JOIN academies a ON a.id=c.academy_id WHERE a.owner_id=?1"],
+ ['account_deletion',"SELECT requested_at,scheduled_for,cancelled_at,completed_at FROM account_deletions WHERE user_id=?1"]
+];
+export async function exportAccount(db,uid){
+ const out={app:'Pharmosia',format:1,exported_at:new Date().toISOString(),note:'Your personal data held by Pharmosia. Anonymous learning statistics are not included because they are not linked to you after deletion.'};
+ for(const [k,sql] of EXPORT){try{out[k]=(await q(db,sql,uid).all()).results}catch{out[k]=null}}   // a table missing in an older database is reported as null
+ return out;
+}
+/* Close and anonymise accounts whose grace period has ended. Called by the scheduled job or by the owner. */
+export async function finalizeDueDeletions(db,by='schedule',limit=20){
+ const due=(await q(db,"SELECT d.id,d.user_id FROM account_deletions d WHERE d.cancelled_at IS NULL AND d.completed_at IS NULL AND d.scheduled_for<=unixepoch() AND NOT EXISTS(SELECT 1 FROM user_roles r WHERE r.user_id=d.user_id AND r.role_code IN ('owner','admin')) ORDER BY d.scheduled_for LIMIT ?",limit).all()).results;
+ let done=0;
+ for(const d of due){
+  const u=d.user_id,st=[
+   q(db,"UPDATE users SET display_name='حساب محذوف',status='closed',updated_at=CURRENT_TIMESTAMP WHERE id=?",u),
+   q(db,'DELETE FROM identities WHERE user_id=?',u),
+   q(db,'UPDATE sessions SET revoked_at=unixepoch() WHERE user_id=? AND revoked_at IS NULL',u),
+   q(db,'DELETE FROM user_roles WHERE user_id=?',u),
+   q(db,'UPDATE enrollment_grants SET revoked_at=unixepoch() WHERE user_id=? AND revoked_at IS NULL',u),
+   q(db,'DELETE FROM favorites WHERE user_id=?',u),
+   q(db,'DELETE FROM progress WHERE user_id=?',u)];
+  for(const t of ['user_profiles','user_preferences','notification_reads','lesson_notes','user_notifications'])st.push(q(db,'DELETE FROM '+t+' WHERE user_id=?',u));
+  st.push(q(db,"UPDATE subscription_requests SET status='cancelled',decided_at=unixepoch() WHERE student_id=? AND status IN ('sent','accepted')",u),
+   q(db,"UPDATE account_deletions SET completed_at=unixepoch(),completed_by=? WHERE id=? AND completed_at IS NULL AND cancelled_at IS NULL",by,d.id),
+   q(db,'INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,NULL,?,?,?)',crypto.randomUUID(),'account_deleted','user',u));
+  await db.batch(st);done++;
+ }
+ return {completed:done};
+}
+
 export async function account(req,env,p,json){
  if(!p||p.status!=='active')return json({error:'unauthenticated'},401);
  const url=new URL(req.url),path=url.pathname,db=env.DB,uid=p.id,get=req.method==='GET';
@@ -48,11 +100,35 @@ export async function account(req,env,p,json){
   const ip=req.headers.get('CF-Connecting-IP');if(!ip)return json({error:'client_ip_unavailable'},403);
   if(!(await env.AUTH_RATE_LIMIT.limit({key:'account:'+ip})).success)return json({error:'rate_limited'},429);
  }
+ if(get&&path==='/api/account/export'){
+  const ip=req.headers.get('CF-Connecting-IP');if(!ip)return json({error:'client_ip_unavailable'},403);
+  if(!(await env.AUTH_RATE_LIMIT.limit({key:'export:'+uid})).success)return json({error:'rate_limited'},429);
+  const data=await exportAccount(db,uid);
+  return new Response(JSON.stringify(data,null,2),{headers:{'Content-Type':'application/json; charset=utf-8','Content-Disposition':'attachment; filename="pharmosia-my-data.json"','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+ }
+ if(path==='/api/account/delete'&&!get){
+  const b=await body(req);if(!b||!['DELETE','حذف'].includes(b.confirm))return json({error:'confirmation_required'},400);
+  const roles=(await q(db,'SELECT role_code FROM user_roles WHERE user_id=?',uid).all()).results.map(r=>r.role_code);
+  if(roles.includes('owner')||roles.includes('admin'))return json({error:'owner_account'},409);
+  const live=await q(db,"SELECT count(*) AS n FROM courses c JOIN academies a ON a.id=c.academy_id WHERE a.owner_id=? AND c.status IN ('draft','review','published')",uid).first();
+  if(live.n)return json({error:'instructor_has_courses'},409);
+  const id=crypto.randomUUID(),at=Math.floor(Date.now()/1000)+GRACE_DAYS*86400;
+  try{await db.batch([q(db,'INSERT INTO account_deletions(id,user_id,scheduled_for) VALUES (?,?,?)',id,uid,at),q(db,'INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,?,?,?)',crypto.randomUUID(),uid,'account_deletion_requested','user',uid)])}
+  catch(e){if(/UNIQUE/.test(String(e)))return json({error:'already_scheduled'},409);throw e}
+  return json({scheduled_for:at,grace_days:GRACE_DAYS},201);
+ }
+ if(path==='/api/account/delete/cancel'&&!get){
+  const r=await q(db,'UPDATE account_deletions SET cancelled_at=unixepoch() WHERE user_id=? AND cancelled_at IS NULL AND completed_at IS NULL',uid).run();
+  if(!r.meta?.changes)return json({error:'not_found'},404);
+  await q(db,'INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,?,?,?)',crypto.randomUUID(),uid,'account_deletion_cancelled','user',uid).run();
+  return json({cancelled:true});
+ }
  if(path==='/api/account/profile'&&get){
   const r=await q(db,"SELECT u.display_name AS name,u.locale,pr.field,pr.university,pr.study_year,pr.college,pr.phone,pf.prefs FROM users u LEFT JOIN user_profiles pr ON pr.user_id=u.id LEFT JOIN user_preferences pf ON pf.user_id=u.id WHERE u.id=? AND u.status='active'",uid).first();
   if(!r)return json({error:'unauthenticated'},401);
   let prefs={};try{prefs=r.prefs?JSON.parse(r.prefs):{}}catch{prefs={}}
-  return json({profile:{name:r.name,field:r.field,university:r.university,study_year:r.study_year,college:r.college,phone:r.phone},prefs,locale:r.locale});
+  let deletion=null;try{deletion=await q(db,'SELECT scheduled_for FROM account_deletions WHERE user_id=? AND cancelled_at IS NULL AND completed_at IS NULL',uid).first()}catch{deletion=null}
+  return json({profile:{name:r.name,field:r.field,university:r.university,study_year:r.study_year,college:r.college,phone:r.phone},prefs,locale:r.locale,deletion:deletion?{scheduled_for:deletion.scheduled_for}:null});
  }
  if(path==='/api/account/profile'){
   const b=await body(req);if(!b)return json({error:'invalid_body'},400);

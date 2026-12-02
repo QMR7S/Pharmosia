@@ -1427,7 +1427,7 @@ window.PH_BOOT = function () {
     var noticeText = user.role === 'owner' ? null : user.live ? (LENG && LENG.state.plat && LENG.state.plat.notice) || null : PF && PF.get().maint.on ? (PF.get().maint.msg || L('نجري صيانة قصيرة؛ قد تتأخر بعض الخدمات.', 'Short maintenance underway; some services may be slow.')) : null;
     if (noticeText && S.maintX === noticeText) noticeText = null;   /* closed by the user until the text changes */
     var maint = noticeText ? '<div class="alert k-gold maint fixed" data-key="maint" role="status"><span class="ic">' + ic('megaphone') + '</span><div class="small grow"><b>' + L('تنبيه من إدارة فارموسيا', 'Notice from the Pharmosia team') + '</b><br><span dir="auto">' + esc(noticeText) + '</span></div><button type="button" class="ibtn xs" data-act="maint-x" data-v="' + esc(noticeText) + '" aria-label="' + L('إغلاق التنبيه', 'Close notice') + '">' + ic('x', 's') + '</button></div>' : '';
-    return maint + pageInner();
+    return maint + (ACC ? ACC.deletionBanner() : '') + pageInner();
   }
   function suspendedPage() {
     var u = PH_PLATFORM.users()[String(user.contact || '').trim().toLowerCase()] || {};

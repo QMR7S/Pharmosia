@@ -1280,3 +1280,4 @@ html[data-contrast=high] .chip,html[data-contrast=high] .btn,html[data-contrast=
 .uni-sug .fld{margin:0}
 /* keep focused / scrolled-to controls clear of the fixed top bar and the bottom dock on phones */
 @media (max-width:900px){html{scroll-padding-top:84px;scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom))}}
+.del-banner{margin-bottom:14px;align-items:center;flex-wrap:wrap}

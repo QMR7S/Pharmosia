@@ -113,6 +113,20 @@ The "migration" is therefore: (1) D1 migrations for the new tables, (2) Worker e
   button of a long page could sit under the dock). `tests/live/server.mjs` now runs the real Control with a seeded
   MFA session. Test: `tests/ui/test_live_owner.py`.
 
+- **I5 — done (2026-12-02).** Migration `0022_account_deletion.sql` (`account_deletions`). `GET /api/account/export`
+  returns every row the account owns or wrote (profile, roles, sign-in provider, preferences, subscriptions,
+  progress, favourites, notes, answers, watching, Q&A, requests, reports, notifications, university suggestions,
+  instructor application, academies/courses) as a download — no session/code hashes and no provider subject;
+  rate-limited per user. `POST /api/account/delete` (typed confirmation) schedules deletion 14 days ahead; owner/admin
+  accounts and instructors with draft/review/published courses are refused; `POST /api/account/delete/cancel` undoes it.
+  `finalizeDueDeletions` closes and anonymises due accounts: name replaced, status `closed`, identities removed,
+  sessions revoked, roles removed, grants revoked, personal rows deleted (profile, preferences, read state, notes,
+  notifications, favourites, progress), open requests cancelled; reports and anonymous statistics stay. It runs from
+  the owner's Control page (`/api/control/platform/deletions{,/run}`) and from `scheduled()` on cron
+  `23 2 * * *` **only when `ACCOUNT_DELETION_ENABLED=true` and that cron is provisioned (a deployment decision)**.
+  `/app`: live export from the server, deletion request with a banner on every page and one-tap undo, owner card for
+  due deletions. Tests: `tests/data-rights.test.mjs`, `tests/ui/test_live_rights.py`.
+
 ## Stages (each: migration + endpoints + adapter + Node tests + UI tests, CI green, then commit)
 - **I1 — Account foundation:** profile table and endpoint, preferences wiring, hide non-Google sign-in in live mode, Telegram link, notification read state by id.
 - **I2 — Lecture layer:** questions/answers, Q&A threads, notes, watch map and resume; Studio authoring of questions, chapters and tools.
