@@ -7,3 +7,5 @@ node_modules/
 .dev.vars.*
 *.pem
 *.key
+__pycache__/
+*.pyc
