@@ -57,6 +57,9 @@ Server (I2, `/api/lecture/*`): `ph.disc` → `lesson_threads` + `lesson_replies`
 Server target: `courses`, `lessons`, `lesson_questions`, `lesson_chapters`, `course_tools`.
 
 ## Requests, codes, subscriptions (`PH_INBOX`)
+Server (I3): `ph.subs` + `ph.slog` → `subscription_requests` (status sent/accepted/declined/cancelled/issued/activated,
+`code_id` → `access_codes`); `ph.reports` → `course_reports`; `ph.nudge` → `user_notifications` (kind `nudge`).
+
 `ph.inbox`, `ph.req`, `ph.subs`, `ph.scodes`, `ph.reports`, `ph.groups`, `ph.exams` →
 the existing V06 control tables (see `CODES_V06.md`, `CONTROL_V06.md`).
 

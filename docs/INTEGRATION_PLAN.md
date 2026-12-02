@@ -71,6 +71,17 @@ The "migration" is therefore: (1) D1 migrations for the new tables, (2) Worker e
   licence created through the real code/redemption triggers. Test: `tests/ui/test_live_studio.py` (instructor
   edits → database → what the student sees). Media upload (cover, photo, files) stays for the R2 step.
 
+- **I3a — server done (2026-12-02).** Migration `0020_engagement.sql` (`user_notifications`,
+  `subscription_requests`, `course_reports`); `src/engage.mjs` at `/api/engage/*`:
+  in-app inbox; instructor insights per course (students: watched ≥80 %, answers, correct, last activity;
+  lessons: viewers, average completion, correct rate; five hardest questions); nudges to enrolled students
+  only, once a day per course; subscription requests sent → accepted (with the instructor's payment note,
+  payment stays off-platform) / declined (reason required) / cancelled → **issued** when the instructor links a
+  course code from `/api/codes/issue` that is bound to that student and course → **activated** by the student
+  with one tap, through the same `code_redemptions` triggers as a typed code (session-bound; no plaintext code
+  is stored or sent); course reports (one open report per student and course). Test: `tests/engage.test.mjs`.
+  Owner handling of reports comes with I4 (Control, MFA). Next: **I3b** interface.
+
 ## Stages (each: migration + endpoints + adapter + Node tests + UI tests, CI green, then commit)
 - **I1 — Account foundation:** profile table and endpoint, preferences wiring, hide non-Google sign-in in live mode, Telegram link, notification read state by id.
 - **I2 — Lecture layer:** questions/answers, Q&A threads, notes, watch map and resume; Studio authoring of questions, chapters and tools.
