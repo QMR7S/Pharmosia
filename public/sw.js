@@ -1,5 +1,5 @@
 /* Pharmosia service worker — offline shell + versioned app cache. VERSION/HASH are written by scripts/build.py */
-const VERSION = '4.0.0', HASH = 'db9c57e6f7';
+const VERSION = '4.0.0', HASH = '4b66e6ee89';
 const CACHE = `pharmosia-app-${VERSION}-${HASH}`;
 
 const at = u => new URL(u === '/' ? './' : u.replace(/^\//, ''), self.registration.scope).href; // resolve inside the worker's scope

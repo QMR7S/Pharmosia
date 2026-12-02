@@ -73,12 +73,14 @@
     return Math.min(100, p);
   }
   let raf = 0;
-  function tick() {
+  let lastFrame = 0;
+  function tick(now = performance.now()) {
     S.target = realPercent();
-    const diff = S.target - S.shown;
-    S.shown = Math.abs(diff) < .05 ? S.target : S.shown + diff * (S.state === 'running' ? .18 : .3); // smooth, but never ahead of real progress
+    const diff = S.target - S.shown, dt = Math.min(100, now - (lastFrame || now)); lastFrame = now;
+    const tau = S.state === 'running' ? 140 : 70; // ms; frame-rate independent easing, never ahead of real progress
+    S.shown = Math.abs(diff) < .05 ? S.target : S.shown + diff * (1 - Math.exp(-dt / tau));
     paint();
-    if (S.shown !== S.target || S.state === 'running') raf = requestAnimationFrame(tick); else raf = 0;
+    if (S.shown !== S.target || S.state === 'running') raf = requestAnimationFrame(tick); else { raf = 0; lastFrame = 0; }
   }
   const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
