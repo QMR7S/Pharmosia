@@ -360,7 +360,7 @@
 
   /* ---------- Share ---------- */
   $$('[data-share]').forEach(b => b.addEventListener('click', async () => {
-    const data = { title: 'Pharmosia', text: P.tr('فارموسيا — مساحتك التعليمية', 'Pharmosia — your learning space'), url: location.origin + '/' };
+    const data = { title: 'Pharmosia', text: P.tr('فارموسيا — مساحتك التعليمية', 'Pharmosia — your learning space'), url: new URL('./', location.href).href };
     try {
       if (navigator.share) await navigator.share(data);
       else { await navigator.clipboard.writeText(data.url); toast(P.tr('تم نسخ رابط الموقع.', 'Website link copied.'), 'ok', 'copy'); }

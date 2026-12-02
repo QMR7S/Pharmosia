@@ -1,10 +1,11 @@
 /* Pharmosia service worker — offline shell + versioned app cache. VERSION/HASH are written by scripts/build.py */
-const VERSION = '4.0.0', HASH = 'a51f17ece1';
+const VERSION = '4.0.0', HASH = 'db9c57e6f7';
 const CACHE = `pharmosia-app-${VERSION}-${HASH}`;
 
+const at = u => new URL(u === '/' ? './' : u.replace(/^\//, ''), self.registration.scope).href; // resolve inside the worker's scope
 async function fileList() {
-  try { const r = await fetch('/install-manifest.json', { cache: 'no-store' }); const m = await r.json(); return m.files.map(f => f.url); }
-  catch { return ['/', '/styles.css', '/app.js', '/install.js', '/manifest.webmanifest', '/icons/icon-192.png']; }
+  try { const r = await fetch(at('/install-manifest.json'), { cache: 'no-store' }); const m = await r.json(); return m.files.map(f => at(f.url)); }
+  catch { return ['/', '/styles.css', '/app.js', '/install.js', '/manifest.webmanifest', '/icons/icon-192.png'].map(at); }
 }
 
 self.addEventListener('install', e => {
@@ -13,7 +14,7 @@ self.addEventListener('install', e => {
     const urls = await fileList();
     // the in-page installer may already have stored (and verified) these files — only fetch what is missing
     await Promise.all(urls.map(async u => { if (!(await cache.match(u))) { const r = await fetch(u, { cache: 'no-cache' }); if (r.ok) await cache.put(u, r); } }));
-    if (!(await cache.match('/index.html'))) { const r = await cache.match('/'); if (r) await cache.put('/index.html', r.clone()); }
+    if (!(await cache.match(at('/index.html')))) { const r = await cache.match(at('/')); if (r) await cache.put(at('/index.html'), r.clone()); }
   })());
 });
 
@@ -30,10 +31,10 @@ self.addEventListener('message', e => { if (e.data?.type === 'skip-waiting') sel
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
-  if (url.pathname === '/install-manifest.json' || url.pathname === '/sw.js') return; // always network
+  if (url.pathname.endsWith('/install-manifest.json') || url.pathname.endsWith('/sw.js')) return; // always network
   if (req.mode === 'navigate') {
     // network first so visitors always get the latest page; cached shell when offline
-    e.respondWith(fetch(req).catch(async () => (await caches.match(req, { ignoreSearch: true })) || (await caches.match('/')) || Response.error()));
+    e.respondWith(fetch(req).catch(async () => (await caches.match(req, { ignoreSearch: true })) || (await caches.match(at('/'))) || Response.error()));
     return;
   }
   // static assets: cache first, then network (and keep a copy)

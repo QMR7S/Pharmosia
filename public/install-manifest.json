@@ -1,33 +1,33 @@
 {
  "name": "Pharmosia",
  "version": "4.0.0",
- "hash": "a51f17ece1",
- "total": 752564,
+ "hash": "db9c57e6f7",
+ "total": 753757,
  "files": [
   {
    "url": "/",
-   "size": 66885,
-   "sha256": "9dda913679662a73a0a89b2d49379cef9619a0f955d42aed498f41b0fcf2767c"
+   "size": 66871,
+   "sha256": "bc8a294ac9c91f53b0b807fc6d2347ae7141f0a3c2f79c70288d0fd921dc70b3"
   },
   {
    "url": "/styles.css",
-   "size": 43805,
-   "sha256": "d4bae31510f68c0fcff75378bddd248831856c4900c0d403be13f3b6e968302a"
+   "size": 43800,
+   "sha256": "4a16d84e4ca9fc4d6816dc16597a50fe5027c54a3437f1a979d7cda885e3eaf2"
   },
   {
    "url": "/app.js",
-   "size": 32045,
-   "sha256": "38fc4adbdfe7498cd9b5cd7a9ff583c912112dc92dad77cf0847fe71b6b2e4bc"
+   "size": 32057,
+   "sha256": "db3d5acebcbf47b6b3dd7c716c711b9c7996726c611e8bfa444dedc32cc0766d"
   },
   {
    "url": "/install.js",
-   "size": 23995,
-   "sha256": "1f33eee9c801f164acc4ca65c504d02b453ae2ed15dfc72b7af0dd6e41ec5f65"
+   "size": 25194,
+   "sha256": "777bf7150cf3a5bbcf9604f8b8d5588fcd3491d7b1ad1bae3513a148e4fd3631"
   },
   {
    "url": "/manifest.webmanifest",
-   "size": 999,
-   "sha256": "eaeadb4db646871d18adab08f43726b4a453569d99a638c3ec9cd471316082ed"
+   "size": 1000,
+   "sha256": "4ab5117613fa9985889d7416e46111d8eeda7e914e8a226e9fbe5de0f9a494f9"
   },
   {
    "url": "/brand.svg",

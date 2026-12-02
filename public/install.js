@@ -46,8 +46,8 @@
   async function loadManifest(fresh) {
     if (manifest && !fresh) return manifest;
     let r = null;
-    try { r = await fetch('/install-manifest.json', { cache: 'no-store' }); if (!r.ok) r = null; } catch {}
-    if (!r && 'caches' in window) r = await caches.match('/install-manifest.json'); // offline: use the installed copy
+    try { r = await fetch(abs('/install-manifest.json'), { cache: 'no-store' }); if (!r.ok) r = null; } catch {}
+    if (!r && 'caches' in window) r = await caches.match(abs('/install-manifest.json')); // offline: use the installed copy
     if (!r) throw new Error('manifest unavailable');
     const m = await r.json();
     if (manifest && manifest.hash !== m.hash) bodies.clear(); // a new release invalidates partial downloads
@@ -57,6 +57,13 @@
     $('#metaFiles').textContent = manifest.files.length;
     $('#footVersion').textContent = `v${manifest.version}`;
     return manifest;
+  }
+  const abs = u => new URL(u === '/' ? './' : u.replace(/^\//, ''), document.baseURI).href; // works at the site root and under any sub-path
+  // Cache Storage when available; otherwise an in-memory store (sandboxed frames, some private modes) so
+  // the download and integrity check still run for real and the user is told nothing was kept.
+  async function openStore() {
+    try { const c = await caches.open(cacheName()); c.persistent = true; return c; }
+    catch { const m = new Map(); return { persistent: false, put: async (u, r) => { m.set(u, await r.arrayBuffer()); }, match: async u => m.has(u) ? new Response(m.get(u)) : undefined }; }
   }
   const cacheName = () => `pharmosia-app-${manifest.version}-${manifest.hash}`;
 
@@ -78,6 +85,7 @@
   function paint() {
     const v = S.shown, n = Math.floor(v);
     el.pct.textContent = `${n}%`;
+    if (n !== paint.n) { paint.n = n; if (S.state === 'running') updateStatus(); } // keep page buttons/status in sync
     el.ring.style.strokeDasharray = `${(v * 10).toFixed(1)} 1000`;
     el.bar.style.transform = `scaleX(${(v / 100).toFixed(4)})`;
     el.role.setAttribute('aria-valuenow', String(n));
@@ -115,12 +123,12 @@
     const st = el.status, b = st.querySelector('b');
     let s = 'idle', t = ['جاهز للتثبيت', 'Ready to install'];
     if (standalone()) { s = 'installed'; t = ['يعمل كتطبيق مثبّت', 'Running as installed app']; }
-    else if (S.state === 'running') { s = 'running'; t = [`جارٍ التثبيت ${Math.floor(S.target)}%`, `Installing ${Math.floor(S.target)}%`]; }
+    else if (S.state === 'running') { s = 'running'; t = [`جارٍ التثبيت ${Math.floor(S.shown)}%`, `Installing ${Math.floor(S.shown)}%`]; }
     else if (S.state === 'installed') { s = 'installed'; t = ['مثبّت على جهازك', 'Installed on your device']; }
     else if (S.state === 'ready' || S.cached) { s = 'cached'; t = ['الملفات جاهزة — أضِفه للشاشة', 'Files ready — add to home screen']; }
     else if (S.state === 'error') { s = 'error'; t = ['تعذّر التثبيت — حاول مجدداً', 'Install failed — try again']; }
     st.dataset.state = s; b.textContent = tr(...t);
-    $$('[data-install-label]').forEach(x => x.textContent = S.state === 'running' ? tr(`جارٍ التثبيت ${Math.floor(S.target)}%`, `Installing ${Math.floor(S.target)}%`) : (S.state === 'installed' || standalone()) ? tr('مثبّت ✓', 'Installed ✓') : tr('تثبيت التطبيق', 'Install app'));
+    $$('[data-install-label]').forEach(x => x.textContent = S.state === 'running' ? tr(`جارٍ التثبيت ${Math.floor(S.shown)}%`, `Installing ${Math.floor(S.shown)}%`) : (S.state === 'installed' || standalone()) ? tr('مثبّت ✓', 'Installed ✓') : tr('تثبيت التطبيق', 'Install app'));
   }
 
   function updateButtons() {
@@ -156,7 +164,6 @@
       await loadManifest(true);
       S.total = manifest.total;
       for (const b of bodies.values()) { S.received += b.size; S.doneFiles++; }
-      if (!('caches' in window)) throw new Error('nocache');
       S.stageP.prepare = 1;
       setStage('prepare', 'done', tr(`${manifest.files.length} ملف · ${fmtBytes(manifest.total)}`, `${manifest.files.length} files · ${fmtBytes(manifest.total)}`));
 
@@ -170,7 +177,7 @@
           if (signal.aborted) throw new DOMException('aborted', 'AbortError');
           const f = queue.shift();
           el.file.textContent = f.url;
-          const res = await fetch(f.url, { cache: 'no-cache', signal });
+          const res = await fetch(abs(f.url), { cache: 'no-cache', signal });
           if (!res.ok) throw new Error(`${f.url} ${res.status}`);
           const reader = res.body.getReader(); const chunks = []; let got = 0;
           for (;;) {
@@ -197,31 +204,37 @@
 
       /* 3 — install into Cache Storage + service worker */
       S.stage = 'install'; setState('running'); setStage('install', 'active', '');
-      const cache = await caches.open(cacheName());
+      const cache = await openStore();
       let n = 0;
       for (const [url, b] of bodies) {
         if (signal.aborted) throw new DOMException('aborted', 'AbortError');
         el.file.textContent = url;
         const h = new Headers({ 'content-type': b.headers.get('content-type') || '', 'x-pharmosia-size': String(b.size) });
-        await cache.put(new Request(url), new Response(b.blob, { status: 200, headers: h }));
-        if (url === '/') await cache.put(new Request('/index.html'), new Response(b.blob, { status: 200, headers: h }));
+        await cache.put(abs(url), new Response(b.blob, { status: 200, headers: h }));
+        if (url === '/') await cache.put(abs('/index.html'), new Response(b.blob, { status: 200, headers: h }));
         n++; S.stageP.install = (n / bodies.size) * .85;
         setStage('install', 'active', tr(`${n} / ${bodies.size}`, `${n} / ${bodies.size}`));
       }
-      if ('serviceWorker' in navigator) {
+      let offline = false;
+      if (cache.persistent && 'serviceWorker' in navigator) {
         setStage('install', 'active', tr('تفعيل العمل دون اتصال…', 'Enabling offline mode…'));
-        await navigator.serviceWorker.register('/sw.js');
-        await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 8000))]);
+        try {
+          await navigator.serviceWorker.register('sw.js');
+          await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 8000))]);
+          offline = true;
+        } catch {} // some embedded/private browsers refuse service workers; files are still stored
       }
-      await cache.put('/install-manifest.json', new Response(JSON.stringify(manifest), { headers: { 'content-type': 'application/json' } }));
-      S.stageP.install = 1; setStage('install', 'done', tr('محفوظ على الجهاز', 'Stored on device'));
+      await cache.put(abs('/install-manifest.json'), new Response(JSON.stringify(manifest), { headers: { 'content-type': 'application/json' } }));
+      S.stageP.install = 1;
+      setStage('install', 'done', !cache.persistent ? tr('هذا المتصفح لا يسمح بالتخزين — تم التنزيل فقط', 'This browser blocks storage — downloaded only')
+        : offline ? tr('محفوظ على الجهاز · يعمل دون اتصال', 'Stored on device · works offline') : tr('محفوظ على الجهاز', 'Stored on device'));
 
       /* 4 — verify every file byte-for-byte size */
       S.stage = 'verify'; setState('running'); setStage('verify', 'active', '');
       let ok = 0; const bad = [];
       for (const f of manifest.files) {
         if (signal.aborted) throw new DOMException('aborted', 'AbortError');
-        const r = await cache.match(f.url);
+        const r = await cache.match(abs(f.url));
         const buf = r ? await r.arrayBuffer() : null;
         const good = buf && buf.byteLength === f.size && (!f.sha256 || !crypto.subtle || await sha256(buf) === f.sha256);
         if (good) ok++; else bad.push(f.url);
@@ -233,7 +246,7 @@
       // drop older versions
       try { const keys = await caches.keys(); await Promise.all(keys.filter(k => k.startsWith('pharmosia-app-') && k !== cacheName()).map(k => caches.delete(k))); } catch {}
 
-      S.cached = true; bodies.clear(); el.file.textContent = ' ';
+      S.cached = cache.persistent; bodies.clear(); el.file.textContent = ' ';
       setState(standalone() ? 'installed' : 'ready');
       P.haptic([14, 40, 14]);
       if (el.sheet.hidden) P.toast(tr('اكتمل التنزيل — اضغط لإضافة التطبيق.', 'Download complete — tap to add the app.'), 'ok', 'check', { label: tr('إكمال', 'Finish'), run: open });
@@ -340,7 +353,7 @@
     addEventListener('load', async () => {
       try {
         // the worker is registered only by an actual installation; afterwards keep it updated
-        const reg = await navigator.serviceWorker.getRegistration('/');
+        const reg = await navigator.serviceWorker.getRegistration();
         if (!reg) return;
         reg.update().catch(() => {});
         const prompt = w => P.toast(tr('يتوفر تحديث جديد للموقع.', 'A new version is available.'), 'info', 'refresh', { label: tr('تحديث', 'Update'), run: () => { wantReload = true; w.postMessage({ type: 'skip-waiting' }); } });
@@ -360,7 +373,7 @@
       await loadManifest();
       if ('caches' in window && await caches.has(cacheName())) {
         const c = await caches.open(cacheName());
-        const all = await Promise.all(manifest.files.map(f => c.match(f.url)));
+        const all = await Promise.all(manifest.files.map(f => c.match(abs(f.url))));
         S.cached = all.every(Boolean);
       }
     } catch {}
