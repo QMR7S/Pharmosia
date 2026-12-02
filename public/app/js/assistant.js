@@ -23,6 +23,8 @@ window.PH_ASSIST = function (H) {
   function cur() { var l = convs(); return l.find(function (c) { return c.id === st.cur; }) || null; }
   function upd(fn) { var l = convs(), c = l.find(function (x) { return x.id === st.cur; }); if (!c) return; fn(c); c.up = Date.now(); save(l); }
   function used() { var d = H.lget('aiUse', {}); return d.day === H.today() ? d.n : 0; }
+  window.PH_ASSIST_STATS = function () { return { convs: convs().filter(function (c) { return c.msgs.length; }).length, used: used(), limit: LIMIT }; };
+  window.PH_ASSIST_RESET = function () { st.cur = null; st.hist = false; st.del = null; };
 
   /* ---------- tiny markdown: ### heading, **bold**, - list, 1. list ---------- */
   function md(t) {
@@ -114,6 +116,7 @@ window.PH_ASSIST = function (H) {
     H.haptic('ok'); H.render(); scroll(); orbState(null);
     var o = document.querySelector('.as-head .aio'); if (o && window.PH_REACT) PH_REACT(o, 'hop');
     if (st.voice && st.voice.on && !stopped) speak(s0.full);
+    else if (!stopped && S.prefs && S.prefs.aiVoice && window.speechSynthesis) { orbState('speaking'); speak(s0.full); }
   }
   function scroll(soft) { var lg = document.getElementById('as-log'); if (lg) lg.scrollTo({ top: lg.scrollHeight, behavior: soft ? 'auto' : 'smooth' }); }
   function orbState(s, ms) { st.forced = s; document.querySelectorAll('.as [data-orb]').forEach(function (o) { o.dataset.state = s || stateNow(); }); if (ms) setTimeout(function () { st.forced = null; document.querySelectorAll('.as [data-orb]').forEach(function (o) { o.dataset.state = stateNow(); }); }, ms); }
@@ -123,7 +126,7 @@ window.PH_ASSIST = function (H) {
   function speak(t) {
     if (!window.speechSynthesis) { if (st.voice) { st.voice.phase = 'listening'; listen(); } return; }
     var clean = String(t).replace(/[#*]/g, '').replace(/\n+/g, '. ').slice(0, 600), u = new SpeechSynthesisUtterance(clean), ar = S.lang === 'ar';
-    u.lang = ar ? 'ar-SA' : 'en-US'; u.rate = 1; var vs = speechSynthesis.getVoices().filter(function (v) { return v.lang && v.lang.indexOf(ar ? 'ar' : 'en') === 0; }); if (vs.length) u.voice = vs[0];
+    u.lang = ar ? 'ar-SA' : 'en-US'; u.rate = +(S.prefs && S.prefs.aiRate) || 1; var vs = speechSynthesis.getVoices().filter(function (v) { return v.lang && v.lang.indexOf(ar ? 'ar' : 'en') === 0; }); if (vs.length) u.voice = vs[0];
     if (st.voice) { st.voice.phase = 'speaking'; H.render(); }
     u.onend = function () { if (st.voice && st.voice.on) { st.voice.phase = 'listening'; H.render(); listen(); } else orbState(null); };
     speechSynthesis.cancel(); speechSynthesis.speak(u);

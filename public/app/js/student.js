@@ -54,7 +54,7 @@ window.PH_BOOT = function () {
   function firstName() { var nm = (user.name || '').replace(/^(د\.|م\.)\s*/, ''); return nm.split(/\s+/)[0] || L('صديقنا', 'there'); }
 
   /* ---------- feedback ---------- */
-  function haptic(kind) { if (!navigator.vibrate) return; try { navigator.vibrate(kind === 'err' ? [28, 50, 28] : kind === 'ok' ? [14, 40, 22] : 9); } catch (e) { /* not allowed */ } }
+  function haptic(kind) { if (!navigator.vibrate || S.prefs.haptics === false) return; try { navigator.vibrate(kind === 'err' ? [28, 50, 28] : kind === 'ok' ? [14, 40, 22] : 9); } catch (e) { /* not allowed */ } }
   document.addEventListener('pointerdown', function (e) {
     var b = e.target.closest('button, .chk, a.cc, a.dc, a.nav, .dock a');
     if (!b || b.disabled) return;
@@ -701,7 +701,7 @@ window.PH_BOOT = function () {
   /* ---------- lesson player (simulated playback in preview) ---------- */
   function secs(d) { var m = String(d).match(/(\d+):(\d+)(?::(\d+))?/); if (!m) return 0; return m[3] ? (+m[1]) * 3600 + (+m[2]) * 60 + (+m[3]) : (+m[1]) * 60 + (+m[2]); }
   function clock(t) { t = Math.max(0, Math.floor(t)); var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s2 = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s2).padStart(2, '0'); }
-  var PL = { playing: false, t: 0, dur: 0, key: null, speed: 1, timer: null, acc: 0, vol: 1, muted: false, q: 'auto', cc: 'off', mini: false, ended: false };
+  var PL = { playing: false, t: 0, dur: 0, key: null, speed: +S.prefs.playSpeed || 1, timer: null, acc: 0, vol: 1, muted: false, q: S.prefs.playQual ? String(S.prefs.playQual) : 'auto', cc: 'off', mini: false, ended: false };
   function lessonPage(cid, key) {
     var c = course(cid), html = lessonPage0(cid, key);
     return c && c.srv && c.detail ? '<div class="alert k-gold" data-key="srvnote"><span class="ic">' + ic('video') + '</span><div class="small">' + L('عرض الفيديو والملفات يُفعَّل مع خدمة البث الآمن في مرحلة لاحقة. تقدّمك وعلامة «مكتمل» تُحفظ على الخادم الآن.', 'Video and file delivery switch on with secure streaming in a later stage. Your progress and “done” marks are saved on the server now.') + '</div></div>' + html : html;
@@ -922,7 +922,7 @@ window.PH_BOOT = function () {
     if (!en && !l.p) return '<div class="empty glass card"><span class="ti">' + ic('lock', 'xl') + '</span><h3>' + L('هذه المحاضرة للمشتركين', 'This lecture is for subscribers') + '</h3><p class="muted small">' + L('فعّل الكورس بالكود أو أرسل طلب اشتراك.', 'Activate the course with a code or send a subscription request.') + '</p><a class="gbtn" href="#course-' + cid + '">' + L('صفحة الكورس', 'Course page') + '</a></div>';
     var doneList = en ? (S.enroll[cid].done || []) : [], done = doneList.indexOf(key) >= 0, ui = +key.split('-')[0], cp = en ? progOf(cid) : 0, no = lecNo(c, key);
     var video = l.k === 'video', yt = video ? ytOf(l) : '';
-    if (PL.key !== lk) { pause(); PL.key = lk; PL.dur = video ? secs(l.d) || 600 : 0; PL.t = (S.pos[lk] || 0); PL.yt = null; PL.ended = false; PL.cd = null; clearInterval(PL.cdT); S.plMenu = null; S.open = null; S.fopen = null; S.ltab = null; PL.chs = chOf(l); PL.ask = video && PL.t > 15 && PL.t < PL.dur - 20; }
+    if (PL.key !== lk) { pause(); PL.key = lk; PL.dur = video ? secs(l.d) || 600 : 0; PL.t = S.prefs.resume === false ? 0 : (S.pos[lk] || 0); PL.yt = null; PL.ended = false; PL.cd = null; clearInterval(PL.cdT); S.plMenu = null; S.open = null; S.fopen = null; S.ltab = null; PL.chs = chOf(l); PL.ask = video && PL.t > 15 && PL.t < PL.dur - 20; }
     clearTimeout(S.readT); if (en && !done && (l.k === 'file' || l.k === 'text')) S.readT = setTimeout(function () { if (PL.key === lk && S.route.name === 'lesson') { markDone(cid, key, L('تمت القراءة.', 'Read.')); render(); } }, 5000);
     var media = video ? videoMedia(c, l, lk, yt, cid, key) : l.k === 'quiz' ? '<section class="card glass quiz-media" data-key="qm-' + lk + '">' + lectureQuiz(c, key, lk, TL.qtypes, l) + '</section>' : '<section class="card glass">' + docView({ t: l.t, d: l.d }, lk) + '</section>';
     var stat = done ? '<span class="pill k-green plain xs">' + ic('checkc', 's') + (video ? L('تمت المشاهدة', 'Watched') : l.k === 'quiz' ? L('تم الحل', 'Solved') : L('تمت القراءة', 'Read')) + '</span>'
@@ -1261,7 +1261,7 @@ window.PH_BOOT = function () {
     var dirty = Object.keys(E).length > 0;
     return '<section class="card glass lg prof fixed" data-key="prof"><div class="av-edit-wrap">' + avatarImg('s96') + '<label class="av-edit" aria-label="' + L('تغيير الصورة', 'Change photo') + '">' + ic('edit', 's') + '<input type="file" accept="image/*" id="photo-in" class="sr"></label></div>' +
       '<div class="grow"><h2>' + esc(user.name) + '</h2><p class="muted small ltr-auto">' + esc(user.contact || '') + '</p><div class="row wrap"><span class="tag">' + ic(EXT ? 'teacher' : 'user', 's') + (EXT ? EXT.roleLabel() : L('طالب', 'Student')) + '</span>' + (user.verified ? '<span class="tag">' + ic('checkc', 's') + L('موثّق', 'Verified') + '</span>' : '') + (user.via === 'google' || /gmail/.test(user.contact || '') ? '<span class="tag">' + ic('checkc', 's') + L('مرتبط بـ Google', 'Linked to Google') + '</span>' : '') + '</div>' +
-      '<div class="row wrap"><label class="btn sm">' + ic('upload', 's') + L('رفع صورة', 'Upload photo') + '<input type="file" accept="image/*" class="sr" data-photo></label>' + (user.photo ? '<button type="button" class="btn sm" data-act="photo-reset">' + ic('refresh', 's') + L('الصورة الافتراضية', 'Use default') + '</button>' : '') + '</div><p class="xs muted">' + L('الصورة اختيارية. JPG أو PNG حتى ٢ ميغابايت.', 'Optional. JPG or PNG up to 2 MB.') + '</p></div></section>' +
+      '<div class="row wrap"><label class="btn sm">' + ic('upload', 's') + L('رفع صورة', 'Upload photo') + '<input type="file" accept="image/*" class="sr" data-photo></label>' + (user.photo ? '<button type="button" class="btn sm" data-act="photo-reset">' + ic('refresh', 's') + L('الصورة الافتراضية', 'Use default') + '</button>' : '') + '</div><p class="xs muted">' + L('الصورة اختيارية. JPG أو PNG حتى ٢ ميغابايت.', 'Optional. JPG or PNG up to 2 MB.') + '</p></div></section>' + (ACC ? ACC.hero() : '') +
       '<section class="card glass stack" data-key="pinfo"><h2>' + L('المعلومات الشخصية', 'Personal details') + '</h2><div class="form g2">' +
       '<div class="field"><label class="lab" for="a-name">' + L('الاسم الكامل', 'Full name') + '</label><div class="fld">' + ic('user') + '<input id="a-name" data-edit="name" value="' + esc(val('name', user.name)) + '" maxlength="60" autocomplete="name"></div></div>' +
       '<div class="field"><label class="lab" for="a-ph">' + L('رقم الهاتف', 'Phone') + ' <span class="optl">' + L('(اختياري — لا يظهر للأساتذة)', '(optional — hidden from instructors)') + '</span></label><div class="fld"><span class="pre">+964</span><input id="a-ph" data-edit="phone" value="' + esc(val('phone', user.phone || '')) + '" class="ltr" dir="ltr" inputmode="tel" placeholder="770 123 4567" maxlength="14"></div></div></div></section>' +
@@ -1273,13 +1273,14 @@ window.PH_BOOT = function () {
 
   function settingsPage() {
     function tg(k, t, s) { return '<label class="sw-row"><span class="grow"><b>' + t + '</b>' + (s ? '<span class="xs muted d-block">' + s + '</span>' : '') + '</span><span class="sw"><input type="checkbox" data-pref="' + k + '"' + (S.prefs[k] ? ' checked' : '') + '><span class="tr"></span></span></label>'; }
-    return '<section class="card glass stack" data-key="look"><h2>' + ic('sun') + L('اللغة والمظهر', 'Language & appearance') + '</h2>' +
+    return (ACC ? ACC.nav() : '') + '<section class="card glass stack" data-key="look"><h2>' + ic('sun') + L('اللغة والمظهر', 'Language & appearance') + '</h2>' +
       '<div class="set-row"><span class="grow"><b>' + L('اللغة', 'Language') + '</b><span class="xs muted d-block">' + (S.langAuto ? L('تتبع لغة جهازك الآن', 'Following your device now') : L('اخترتها يدوياً', 'Chosen manually')) + '</span></span>' + prefSw('lang', S.lang, [['ar', 'العربية', 'ar'], ['en', 'English', 'en']], false) + '</div>' +
       '<div class="set-row"><span class="grow"><b>' + L('المظهر', 'Appearance') + '</b><span class="xs muted d-block">' + (S.themeAuto ? L('يتبع جهازك الآن', 'Following your device now') : L('اخترته يدوياً', 'Chosen manually')) + '</span></span>' + prefSw('theme', S.theme, [['light', ic('sun')], ['dark', ic('moon')]], false) + '</div>' +
       (S.lang === 'ar' ? '<div class="set-row"><span class="grow"><b>الأرقام</b><span class="xs muted d-block">في الأسعار والإحصائيات</span></span>' + prefSw('nums', S.nums, [['ar', '١٢٣'], ['en', '123']], false) + '</div>' : '') +
       '<div class="set-row"><span class="grow"><b>' + L('حجم الخط', 'Text size') + '</b><span class="xs muted d-block">' + L('لقراءة أريح', 'For easier reading') + '</span></span>' + prefSw('fs', S.fs, [['m', '<span class="fs-a">' + L('أ', 'A') + '</span>'], ['l', '<span class="fs-a l">' + L('أ', 'A') + '</span>'], ['xl', '<span class="fs-a xl">' + L('أ', 'A') + '</span>']], false) + '</div>' +
       ((!S.langAuto || !S.themeAuto) ? '<button type="button" class="linkbtn small" data-act="auto">' + ic('refresh', 's') + L('العودة لإعدادات الجهاز', 'Follow my device again') + '</button>' : '') + '</section>' +
       '<section class="card glass install fixed" data-key="inst"><img src="assets/icon-192.png" alt="" width="64" height="64"><div class="grow"><b>' + L('ثبّت فارموسيا كتطبيق', 'Install Pharmosia as an app') + '</b><span class="xs muted d-block">' + (standalone() ? L('التطبيق مثبّت على هذا الجهاز ✓', 'Installed on this device ✓') : /iPhone|iPad/.test(navigator.userAgent) ? L('في Safari: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».', 'In Safari: Share, then “Add to Home Screen”.') : L('يفتح بملء الشاشة ومن الشاشة الرئيسية مباشرة.', 'Opens full screen, straight from your home screen.')) + '</span></div>' + (standalone() || /iPhone|iPad/.test(navigator.userAgent) ? '' : '<button type="button" class="gbtn sm" data-act="install">' + ic('download', 's') + L('تثبيت', 'Install') + '</button>') + '</section>' +
+      (ACC ? ACC.learn() + ACC.ai() + ACC.a11y() : '') +
       '<section class="card glass stack" data-key="notif"><h2>' + ic('bell') + L('الإشعارات', 'Notifications') + '</h2>' + tg('newCourses', L('كورسات جديدة في تخصصي', 'New courses in my field')) + tg('live', L('تذكير الدروس المباشرة', 'Live lesson reminders')) + tg('expiry', L('قرب انتهاء الاشتراك', 'Subscription ending soon'), L('قبل ١٤ يوماً و٣ أيام', '14 and 3 days before')) + tg('offers', L('العروض والأخبار', 'Offers & news')) +
       '<label class="sw-row"><span class="grow"><b>' + L('ساعات الهدوء', 'Quiet hours') + '</b><span class="xs muted d-block">' + L('لا إشعارات من ' + n(S.quiet.from) + ':٠٠ إلى ' + n(S.quiet.to) + ':٠٠', 'No notifications from ' + S.quiet.from + ':00 to ' + S.quiet.to + ':00') + '</span></span><span class="sw"><input type="checkbox" data-quiet' + (S.quiet.on ? ' checked' : '') + '><span class="tr"></span></span></label>' +
       (S.quiet.on ? '<div class="row wrap quiet-h"><span class="xs muted">' + L('من', 'From') + '</span>' + [20, 21, 22, 23].map(function (h) { return '<button type="button" class="chip sm" data-act="q-from" data-v="' + h + '" aria-pressed="' + (S.quiet.from === h) + '">' + n(h) + ':٠٠</button>'; }).join('') + '<span class="xs muted">' + L('إلى', 'to') + '</span>' + [6, 7, 8].map(function (h) { return '<button type="button" class="chip sm" data-act="q-to" data-v="' + h + '" aria-pressed="' + (S.quiet.to === h) + '">' + n(h) + ':٠٠</button>'; }).join('') + '</div>' : '') +
@@ -1290,12 +1291,12 @@ window.PH_BOOT = function () {
       S.devices.map(function (dv) { return '<div class="li" data-key="dev-' + dv.id + '"><span class="ic k-slate">' + ic('phone') + '</span><span class="t"><b>' + esc(dv.name) + '</b><span>' + tx(dv.place) + ' · ' + L('آخر نشاط ', 'Last active ') + tx(dv.when) + '</span></span><button type="button" class="btn sm" data-act="dev-out" data-v="' + dv.id + '">' + L('تسجيل خروج', 'Sign out') + '</button></div>'; }).join('') +
       '<p class="xs muted">' + L('حد أقصى جهازان لكل كورس. إن رأيت جهازاً لا تعرفه، سجّل خروجه وغيّر وسيلة الدخول.', 'Up to two devices per course. If you see a device you don’t recognise, sign it out and secure your sign-in.') + '</p>' +
       (S.devices.length ? '<button type="button" class="btn" data-act="dev-out" data-v="all">' + ic('logout', 's') + L('تسجيل الخروج من كل الأجهزة الأخرى', 'Sign out of all other devices') + '</button>' : '') + '</section>' +
+      (ACC ? ACC.data() : '') +
       '<section class="stack" data-key="more">' +
       '<a class="li glass card link-row fixed" href="#terms"><span class="ic k-gold">' + ic('review') + '</span><span class="t"><b>' + L('الشروط والتعليمات', 'Terms & instructions') + '</b></span>' + ic('chev', 'dir-chev') + '</a>' +
       '<a class="li glass card link-row fixed" href="#help"><span class="ic k-sky">' + ic('help') + '</span><span class="t"><b>' + L('المساعدة والأسئلة', 'Help & FAQ') + '</b></span>' + ic('chev', 'dir-chev') + '</a>' +
-      '<button type="button" class="li glass card link-row fixed" data-act="soon"><span class="ic k-indigo">' + ic('download') + '</span><span class="t"><b>' + L('تنزيل نسخة من بياناتي', 'Download my data') + '</b></span>' + ic('chev', 'dir-chev') + '</button>' +
       '<button type="button" class="li glass card link-row fixed" data-act="logout"><span class="ic k-slate">' + ic('logout') + '</span><span class="t"><b>' + L('تسجيل الخروج', 'Sign out') + '</b></span></button>' +
-      dd({ id: 'del', icon: 'trash', k: 'k-red', value: L('حذف الحساب', 'Delete account'), cls: 'danger-dd', panel: function () { return '<div class="alert k-red"><span class="ic">' + ic('warn') + '</span><div class="small"><b>' + L('هذا الإجراء لا يمكن التراجع عنه.', 'This can’t be undone.') + '</b> ' + L('ستفقد اشتراكاتك الفعّالة وتقدّمك وتقييماتك.', 'You’ll lose active subscriptions, progress and reviews.') + '</div></div><button type="button" class="dbtn full" data-act="delete">' + ic('trash', 's') + L('نعم، احذف حسابي', 'Yes, delete my account') + '</button>'; } }) +
+      dd({ id: 'del', icon: 'trash', k: 'k-red', value: L('حذف الحساب', 'Delete account'), cls: 'danger-dd', panel: function () { return ACC ? ACC.deletePanel() : '<div class="alert k-red"><span class="ic">' + ic('warn') + '</span><div class="small"><b>' + L('هذا الإجراء لا يمكن التراجع عنه.', 'This can’t be undone.') + '</b> ' + L('ستفقد اشتراكاتك الفعّالة وتقدّمك وتقييماتك.', 'You’ll lose active subscriptions, progress and reviews.') + '</div></div><button type="button" class="dbtn full" data-act="delete">' + ic('trash', 's') + L('نعم، احذف حسابي', 'Yes, delete my account') + '</button>'; } }) +
       '</section>' +
       '<section class="card glass stack demo-role" data-key="demo-role"><h2>' + ic('eye') + L('وضع المعاينة', 'Preview mode') + '</h2><p class="small muted">' + L('افتح المنصة كطالب أو أستاذ أو مالك لترى كل شيء كما يظهر لهم.', 'Open the platform as a student, instructor or owner to see exactly what they see.') + '</p><div class="pv-opts">' + ROLES.filter(function (r) { return !user.live || window.PH_API.canView(user, r[0]); }).map(function (r) { var on = user.role === r[0]; return '<button type="button" class="pv-opt' + (on ? ' on' : '') + '" data-act="pv-go" data-v="' + r[0] + '" aria-pressed="' + on + '"><span class="ic ' + (on ? 'k-mint' : 'k-slate') + '">' + ic(r[1]) + '</span><span class="t"><b>' + tx(r[2]) + '</b><span>' + tx(r[3]) + '</span></span>' + (on ? ic('checkc', 's') : '') + '</button>'; }).join('') + '</div></section>' +
       '<p class="xs muted center">Pharmosia · ' + L('نسخة معاينة', 'Preview build') + ' 0.3</p>';
@@ -1369,7 +1370,9 @@ window.PH_BOOT = function () {
     S: S, user: user, DB: DB, REF: REF, L: L, tx: tx, esc: esc, ic: ic, n: n, dd: dd, opts: opts, seg: seg, pill: pill, sec: sec, haptic: haptic, say: say,
     render: function (f) { render(f); }, lget: lget, lset: lset, orb: orb, ring: ring, w5: w5, course: course, lessonsOf: lessonsOf, ago: ago, T: T, firstName: firstName, today: today, secs: secs, clock: clock, lecNo: lecNo, isEnrolled: isEnrolled, nextLesson: nextLesson, avatarImg: avatarImg, uniName: uniName, navItem: navItem, grp: grp, prefSw: prefSw, greeting: greeting, sideTop: sideTop, menuTail: menuTail, seg: seg
   };
-  var EXT = EXTF ? EXTF(HAPI) : null;
+  HAPI.streak = streak; HAPI.meId = meId; HAPI.PL = PL;
+  var EXT = EXTF ? EXTF(HAPI) : null; HAPI.EXT = EXT;
+  var ACC = window.PH_ACCOUNT ? window.PH_ACCOUNT(HAPI) : null;
   var ASSIST = window.PH_ASSIST ? window.PH_ASSIST(HAPI) : null; window.PH_REACT = react;
   function extSync() { if (!EXT) return; EXT.refresh(); NAV = EXT.nav; Object.assign(TITLES, EXT.titles); Object.assign(SUBS, EXT.subs); Object.assign(ORDER, EXT.order); }
 
@@ -1393,7 +1396,7 @@ window.PH_BOOT = function () {
     extSync(); syncReqs(); syncDisc();
     if (user.live && window.PH_LNOTES) PH_LNOTES.apply(DB, S, user);   // live: notifications derived from server state
     var h = document.documentElement;
-    h.lang = S.lang; h.dir = S.lang === 'ar' ? 'rtl' : 'ltr'; h.dataset.theme = S.theme; h.dataset.fs = S.fs;
+    h.lang = S.lang; h.dir = S.lang === 'ar' ? 'rtl' : 'ltr'; h.dataset.theme = S.theme; h.dataset.fs = S.fs; if (ACC) ACC.apply();
     var meta = $('meta[name=theme-color]'); if (meta) meta.content = S.theme === 'dark' ? '#0C1928' : '#F4F7FA';
     document.title = tx(TITLES[S.route.name] || ['فارموسيا', 'Pharmosia']) + ' · Pharmosia';
     $('.skip').textContent = L('انتقل إلى المحتوى', 'Skip to content');
@@ -1413,6 +1416,7 @@ window.PH_BOOT = function () {
   function go() {
     var r = parse(), p = S.prevRoute, changed = !p || r.name !== p.name || r.id !== p.id;
     if (changed && p && p.name === 'assistant' && ASSIST) ASSIST.leave();
+    if (changed && p && (p.name === 'settings' || p.name === 'account') && ACC) ACC.leave();
     if (r.name === 'doctor' && changed) S.dtab = 'about';
     if (r.name === 'my' && changed && p && p.name !== 'saved') S.mytab = 'active';
     if ((r.name === 'practice' || r.name === 'exam') && changed) { S.prac = null; if (!EX || EX.done || EX.set !== r.id) EX = null; }
@@ -1486,6 +1490,7 @@ window.PH_BOOT = function () {
     var a = b.dataset.act, v = b.dataset.v;
     if (EXT && EXT.click(a, v, b, e)) return;
     if (ASSIST && /^as-/.test(a) && ASSIST.click(a, v, b)) return;
+    if (ACC && /^ac-/.test(a) && ACC.click(a, v, b)) return;
     switch (a) {
       case 'drawer': S.drawer = !S.drawer; haptic(); render(S.drawer ? '#side .me' : '.menu-btn'); break;
       case 'mini': S.mini = !S.mini; rawSet('mini', S.mini ? '1' : '0'); haptic(); render(); break;
@@ -1639,6 +1644,7 @@ window.PH_BOOT = function () {
     var t = e.target;
     if (EXT && EXT.input(t)) return;
     if (ASSIST && (t.id === 'as-q' || t.id === 'as-search') && ASSIST.input(t)) return;
+    if (ACC && ACC.input(t)) return;
     if (t.dataset.rp) { S.rp = S.rp || { reason: null, note: '' }; S.rp.note = t.value; return; }
     if (t.id === 'pl-seek') { PL.t = +t.value; if (PL.yt) ytCmd('seekTo', [PL.t, true]); if (PL.ended && PL.t < PL.dur) { PL.ended = false; render(); } plUpdate(); return; }
     if (t.id === 'pl-vol') { PL.vol = +t.value / 100; PL.muted = PL.vol === 0; if (PL.yt) ytCmd('setVolume', [+t.value]); var vb = $('[data-act=pl-mute]'); if (vb) vb.innerHTML = ic(PL.vol === 0 ? 'mute' : 'volume'); t.style.setProperty('--p', t.value + '%'); return; }
@@ -1654,6 +1660,7 @@ window.PH_BOOT = function () {
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (EXT && EXT.change(t)) return;
+    if (ACC && ACC.change(t)) return;
     if (t.dataset.receipt && t.files && t.files[0]) { var rid = t.dataset.receipt, fr = new FileReader(); fr.onload = function () { var im = new Image(); im.onload = function () { var cv = document.createElement('canvas'), sc = Math.min(1, 480 / im.width); cv.width = im.width * sc; cv.height = im.height * sc; cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); S.req[rid].receipt = cv.toDataURL('image/jpeg', 0.7); S.req[rid].status = 'paid'; lset('req', S.req); if (S.req[rid].rid && window.PH_INBOX) PH_INBOX.updSub(S.req[rid].rid, { status: 'paid', receipt: S.req[rid].receipt }, 'paid'); haptic('ok'); say('k-green', 'checkc', L('رُفع الوصل وأُرسل للأستاذ.', 'Receipt uploaded and sent to the instructor.')); render(); }; im.src = fr.result; }; fr.readAsDataURL(t.files[0]); return; }
     if (t.hasAttribute('data-quiet')) { S.quiet.on = t.checked; lset('quiet', S.quiet); haptic(); render(); return; }
     if (t.dataset.pref) { S.prefs[t.dataset.pref] = t.checked; lset('prefs', S.prefs); haptic(); }

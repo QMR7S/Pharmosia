@@ -14,6 +14,8 @@ Conventions: `cid` = course id, `key` = lesson key inside a course, `by` = user 
 | `ph.user` | `{ id, name, role, uni, stage, live?, isNew? }` | `users` (live accounts already come from the API) |
 | `ph.lang`, `ph.theme` | `'ar'\|'en'`, `'dark'\|'light'` (missing = follow device) | `user_prefs` |
 | `ph.prefs`, `ph.quiet`, `ph.remind` | flags and options objects | `user_prefs` |
+| `ph.prefs` (Stage 9 fields) | `playSpeed` (1–2), `playQual` ('auto'\|'480'\|'720'\|'1080'), `resume`, `saver`, `aiVoice`, `aiRate`, `motion` ('auto'\|'reduce'), `contrast`, `haptics` | `user_prefs` |
+| `ph.autoNext` | boolean | `user_prefs.autoplay_next` |
 | `ph.goal`, `ph.goalSet` | daily minutes, boolean | `user_prefs.daily_goal` |
 | `ph.nread.<uid>` | `[notificationId]` (last 300) | `notification_reads` |
 
@@ -59,6 +61,9 @@ the existing V06 control tables (see `CODES_V06.md`, `CONTROL_V06.md`).
 Assistant replies in the preview are built locally from the lecture's own data (title,
 chapters, questions, the student's progress). The live model call has to go through a
 Worker. Keys stay in Worker secrets and are never sent to the client.
+
+## Export
+Settings → Data → "Download a copy of my data" writes `pharmosia-my-data-YYYY-MM-DD.json`. It contains only the signed-in user's own records; the photo is replaced by a placeholder. The live app should offer the same export from the server.
 
 ## Migration rules
 1. Import preview data only with the owner's approval. Never import fake or sample records (anything labelled "تجريبي") into production.
