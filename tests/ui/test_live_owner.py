@@ -67,6 +67,7 @@ async def run(b, c):
         c.ok('Maintenance tonight' in await st.locator('.maint').inner_text(), 'notice banner for the student')
         c.ok(await st.locator('.tst:has-text("Exam timetable")').count() == 1, 'important announcement pops up for a pharmacy student')
         c.eq(await st.evaluate("PH_ASSIST_STATS().limit"), 10, 'assistant limit from the server')
+        await st.evaluate("document.querySelectorAll('.tst').forEach(t => t.remove())")   # toasts may sit over the banner on a phone
         await st.click('[data-act=maint-x]'); await st.wait_for_timeout(300); c.eq(await st.locator('.maint').count(), 0, 'student can close the banner')
         c.ok(await st.evaluate("REF.universities.some(u => u.name[0] === 'كلية الحلة الجامعة')"), 'added university in the list')
         await st.goto(base + '/app/index.html#notifications'); await st.wait_for_timeout(800)

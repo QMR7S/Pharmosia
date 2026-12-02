@@ -52,16 +52,16 @@ window.PH_ASSIST = function (H) {
       if (/^\s*\|.*\|\s*$/.test(ln) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
         close(); var hd = cells(ln), rows = []; i += 2;
         while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) { rows.push(cells(lines[i])); i++; }
-        out.push('<div class="as-tbl"><table><thead><tr>' + hd.map(function (c) { return '<th>' + inl(esc(c)) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + inl(esc(c)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'); continue;
+        out.push('<div class="as-tbl"><table dir="' + (/[\u0600-\u06FF]/.test(ln) ? 'rtl' : 'ltr') + '"><thead><tr>' + hd.map(function (c) { return '<th dir="auto">' + inl(esc(c)) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td dir="auto">' + inl(esc(c)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'); continue;
       }
       var x = esc(ln); i++;
-      if ((m = x.match(/^\s*[-•*]\s+(.*)/))) { if (list !== 'ul') { close(); out.push('<ul>'); list = 'ul'; } out.push('<li>' + inl(m[1]) + '</li>'); continue; }
-      if ((m = x.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== 'ol') { close(); out.push('<ol>'); list = 'ol'; } out.push('<li>' + inl(m[1]) + '</li>'); continue; }
+      if ((m = x.match(/^\s*[-•*]\s+(.*)/))) { if (list !== 'ul') { close(); out.push('<ul>'); list = 'ul'; } out.push('<li dir="auto">' + inl(m[1]) + '</li>'); continue; }
+      if ((m = x.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== 'ol') { close(); out.push('<ol>'); list = 'ol'; } out.push('<li dir="auto">' + inl(m[1]) + '</li>'); continue; }
       close();
-      if ((m = x.match(/^#{1,4}\s+(.*)/))) out.push('<h4>' + inl(m[1]) + '</h4>');
-      else if ((m = x.match(/^&gt;\s?(.*)/))) out.push('<blockquote>' + inl(m[1]) + '</blockquote>');
+      if ((m = x.match(/^#{1,4}\s+(.*)/))) out.push('<h4 dir="auto">' + inl(m[1]) + '</h4>');
+      else if ((m = x.match(/^&gt;\s?(.*)/))) out.push('<blockquote dir="auto">' + inl(m[1]) + '</blockquote>');
       else if (/^\s*(-{3,}|\*{3,})\s*$/.test(ln)) out.push('<hr>');
-      else if (x.trim()) out.push('<p>' + inl(x) + '</p>');
+      else if (x.trim()) out.push('<p dir="auto">' + inl(x) + '</p>');
     }
     close(); return out.join('');
   }
