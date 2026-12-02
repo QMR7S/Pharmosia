@@ -16,7 +16,7 @@ installed copies update. Bump `VERSION` in `scripts/build.py` for each release.
 pkg install -y git nodejs-lts python
 git clone https://github.com/QMR7S/Pharmosia && cd Pharmosia
 git checkout claude/pharmosia-platform-website-4jsnp0
-bash scripts/deploy-termux.sh preview      # test first → https://preview.pharmosia.pages.dev
+bash scripts/deploy-termux.sh preview      # test first (installs Ubuntu via proot-distro on first run) → https://preview.pharmosia.pages.dev
 bash scripts/deploy-termux.sh production   # after approval → https://pharmosia.pages.dev
 ```
 The script asks for a Cloudflare API token (permission: *Account › Cloudflare Pages › Edit*) and your Account ID.
