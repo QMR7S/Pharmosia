@@ -1,20 +1,24 @@
 {
+  "id": "/",
   "name": "Pharmosia | فارموسيا",
   "short_name": "Pharmosia",
-  "description": "Multi-discipline academic platform",
-  "start_url": "/",
+  "description": "منصة تعليمية عراقية متعددة التخصصات — Learn. Discover. Grow.",
+  "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#F4F7FA",
-  "theme_color": "#0C1928",
+  "orientation": "any",
+  "background_color": "#06080f",
+  "theme_color": "#06080f",
   "lang": "ar",
   "dir": "rtl",
+  "categories": ["education"],
   "icons": [
-    {
-      "src": "/brand.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "فتح المنصة", "short_name": "المنصة", "url": "/?go=platform", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "الدعم", "short_name": "الدعم", "url": "/#community" }
   ]
 }

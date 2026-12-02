@@ -1,1 +1,47 @@
-const CACHE='pharmosia-public-v01';const ASSETS=['/','/index.html','/styles.css','/app.js','/brand.svg','/manifest.webmanifest'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('pharmosia-public-')&&k!==CACHE).map(k=>caches.delete(k))))));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||!ASSETS.includes(u.pathname))return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request).then(r=>r||Response.error())))})
+/* Pharmosia service worker — offline shell + versioned app cache. VERSION/HASH are written by scripts/build.py */
+const VERSION = '4.0.0', HASH = 'a51f17ece1';
+const CACHE = `pharmosia-app-${VERSION}-${HASH}`;
+
+async function fileList() {
+  try { const r = await fetch('/install-manifest.json', { cache: 'no-store' }); const m = await r.json(); return m.files.map(f => f.url); }
+  catch { return ['/', '/styles.css', '/app.js', '/install.js', '/manifest.webmanifest', '/icons/icon-192.png']; }
+}
+
+self.addEventListener('install', e => {
+  e.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    const urls = await fileList();
+    // the in-page installer may already have stored (and verified) these files — only fetch what is missing
+    await Promise.all(urls.map(async u => { if (!(await cache.match(u))) { const r = await fetch(u, { cache: 'no-cache' }); if (r.ok) await cache.put(u, r); } }));
+    if (!(await cache.match('/index.html'))) { const r = await cache.match('/'); if (r) await cache.put('/index.html', r.clone()); }
+  })());
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => (k.startsWith('pharmosia-app-') || k.startsWith('pharmosia-public-')) && k !== CACHE).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('message', e => { if (e.data?.type === 'skip-waiting') self.skipWaiting(); });
+
+self.addEventListener('fetch', e => {
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (url.pathname === '/install-manifest.json' || url.pathname === '/sw.js') return; // always network
+  if (req.mode === 'navigate') {
+    // network first so visitors always get the latest page; cached shell when offline
+    e.respondWith(fetch(req).catch(async () => (await caches.match(req, { ignoreSearch: true })) || (await caches.match('/')) || Response.error()));
+    return;
+  }
+  // static assets: cache first, then network (and keep a copy)
+  e.respondWith((async () => {
+    const hit = await caches.match(req, { ignoreSearch: true });
+    if (hit) return hit;
+    const res = await fetch(req);
+    if (res.ok && res.type === 'basic') { const c = await caches.open(CACHE); c.put(req, res.clone()); }
+    return res;
+  })());
+});

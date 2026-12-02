@@ -1,0 +1,88 @@
+{
+ "name": "Pharmosia",
+ "version": "4.0.0",
+ "hash": "a51f17ece1",
+ "total": 752564,
+ "files": [
+  {
+   "url": "/",
+   "size": 66885,
+   "sha256": "9dda913679662a73a0a89b2d49379cef9619a0f955d42aed498f41b0fcf2767c"
+  },
+  {
+   "url": "/styles.css",
+   "size": 43805,
+   "sha256": "d4bae31510f68c0fcff75378bddd248831856c4900c0d403be13f3b6e968302a"
+  },
+  {
+   "url": "/app.js",
+   "size": 32045,
+   "sha256": "38fc4adbdfe7498cd9b5cd7a9ff583c912112dc92dad77cf0847fe71b6b2e4bc"
+  },
+  {
+   "url": "/install.js",
+   "size": 23995,
+   "sha256": "1f33eee9c801f164acc4ca65c504d02b453ae2ed15dfc72b7af0dd6e41ec5f65"
+  },
+  {
+   "url": "/manifest.webmanifest",
+   "size": 999,
+   "sha256": "eaeadb4db646871d18adab08f43726b4a453569d99a638c3ec9cd471316082ed"
+  },
+  {
+   "url": "/brand.svg",
+   "size": 2661,
+   "sha256": "9841a3712193209e01b3f21af9f72364509343fdf1cdcfbcb1e0b1944627a690"
+  },
+  {
+   "url": "/icons/icon-192.png",
+   "size": 42111,
+   "sha256": "9c11416bbcaf2c38d2d0ef5d69f38daf61b8ac9bcf810f108cd90fa2c39bd588"
+  },
+  {
+   "url": "/icons/icon-512.png",
+   "size": 167163,
+   "sha256": "8de4e07b04387f6475b24d3a2a789f291a3bef250690d3d088d7091c6d6cb214"
+  },
+  {
+   "url": "/icons/maskable-512.png",
+   "size": 110661,
+   "sha256": "8224ffec5c3c6ac1c7a3202b5d7e6e58e521d3cecae4dfd7a45ef76b1f0bf5c7"
+  },
+  {
+   "url": "/icons/apple-touch-icon.png",
+   "size": 33199,
+   "sha256": "6eb7d296e158abfb368885cf265f8bca0ff93eed962059d821c50ff50f31e7f9"
+  },
+  {
+   "url": "/icons/favicon-32.png",
+   "size": 2672,
+   "sha256": "d63ed7cbb25079bc72f0a41347dbcaabc8b21f15e57c3889db170a21459cb857"
+  },
+  {
+   "url": "/fonts/inter.woff2",
+   "size": 48256,
+   "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+  },
+  {
+   "url": "/fonts/plex-arabic-400.woff2",
+   "size": 42848,
+   "sha256": "6010e7fd0dce5d527583951750728cbe3c895efbd16aa0f809ab8c824878c9d8"
+  },
+  {
+   "url": "/fonts/plex-arabic-500.woff2",
+   "size": 45296,
+   "sha256": "90aef64fea9794f232332e907d45810ab268d1a11721340025eba2a2cdb36d5c"
+  },
+  {
+   "url": "/fonts/plex-arabic-600.woff2",
+   "size": 45688,
+   "sha256": "16734a5adb27b0f363e566cbbeacec480da0dc0baa19c8f0053251c2e2bc0eac"
+  },
+  {
+   "url": "/fonts/plex-arabic-700.woff2",
+   "size": 44280,
+   "sha256": "04c730b4292731ccedadd5bd80756124364ae4923895145d9cd7b1f28e443de1"
+  }
+ ]
+}
