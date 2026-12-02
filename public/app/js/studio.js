@@ -105,21 +105,24 @@
     function readCover(f, done) {
       if (!f || !/^image\/(png|jpeg|webp)$/.test(f.type)) { H.haptic('err'); H.say('k-red', 'image', L('اختر صورة JPG أو PNG.', 'Choose a JPG or PNG image.')); return; }
       if (f.size > 8 * 1048576) { H.haptic('err'); H.say('k-red', 'image', L('الصورة أكبر من 8 MB.', 'The image is over 8 MB.')); return; }
-      var url = URL.createObjectURL(f), img = new Image();
+      /* read as a data: URL (the page's security policy allows data: images, not blob:) */
+      var fr = new FileReader(), img = new Image(), url = '';
+      fr.onload = function () { img.src = fr.result; };
+      fr.onerror = function () { H.say('k-red', 'image', L('تعذّر قراءة الصورة.', 'Couldn’t read the image.')); };
       img.onload = function () {
         var W = 1280, Hh = 720, cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
         var r = Math.max(W / img.width, Hh / img.height), w = img.width * r, h = img.height * r, ctx = cv.getContext('2d');
-        ctx.drawImage(img, (W - w) / 2, (Hh - h) / 2, w, h); URL.revokeObjectURL(url);
+        ctx.drawImage(img, (W - w) / 2, (Hh - h) / 2, w, h);
         done(cv.toDataURL('image/jpeg', 0.8));
       };
-      img.onerror = function () { URL.revokeObjectURL(url); H.say('k-red', 'image', L('تعذّر قراءة الصورة.', 'Couldn’t read the image.')); };
-      img.src = url;
+      img.onerror = function () { H.say('k-red', 'image', L('تعذّر قراءة الصورة.', 'Couldn’t read the image.')); };
+      fr.readAsDataURL(f);
     }
     /* ---------- channels & accounts shown on the course page ---------- */
     var LINKS = [['tg', 'tg', L('تيليجرام', 'Telegram'), '@channel'], ['wa', 'wa', L('واتساب', 'WhatsApp'), '+964 7xx xxx xxxx'], ['ig', 'ig', L('إنستغرام', 'Instagram'), '@account'], ['yt', 'yt', L('يوتيوب', 'YouTube'), '@channel']];
     function linksBlock(c) {
       var lk = c.links || {};
-      return '<div class="field"><span class="lab">' + L('القنوات والحسابات', 'Channels & accounts') + ' <span class="optl">' + L('(تظهر في صفحة الكورس)', '(shown on the course page)') + '</span></span><div class="grid g2 links-g">' + LINKS.map(function (x) { return '<div class="fld">' + ic(x[1]) + '<input data-slink="' + x[0] + '" class="ltr" dir="ltr" value="' + esc(lk[x[0]] || '') + '" placeholder="' + x[2] + ' · ' + x[3] + '" maxlength="80" spellcheck="false" autocapitalize="none" aria-label="' + x[2] + '"></div>'; }).join('') + '</div></div>';
+      return '<div class="field"><span class="lab">' + L('القنوات والحسابات', 'Channels & accounts') + ' <span class="optl">' + L('(تظهر في صفحة الكورس)', '(shown on the course page)') + '</span></span><div class="grid g2 links-g">' + LINKS.map(function (x) { return '<div class="fld">' + ic(x[1]) + '<input data-slink="' + x[0] + '" class="ltr" dir="ltr" value="' + esc(lk[x[0]] || '') + '" placeholder="' + x[3] + '" maxlength="80" spellcheck="false" autocapitalize="none" aria-label="' + x[2] + '"></div>'; }).join('') + '</div></div>';
     }
 
     /* ---------- lecture-question editor ---------- */
