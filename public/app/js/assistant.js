@@ -7,7 +7,7 @@
 'use strict';
 window.PH_ASSIST = function (H) {
   var S = H.S, L = H.L, tx = H.tx, esc = H.esc, ic = H.ic, n = H.n, user = H.user;
-  var MAXC = 500; function LIM() { var P = window.PH_PLATFORM && PH_PLATFORM.get(); return P && P.aiLimit > 0 ? P.aiLimit : 20; }
+  var MAXC = 500; function LIM() { var lv = window.PH_LENG_STATE && PH_LENG_STATE.plat; if (lv && lv.ai_daily_limit > 0) return lv.ai_daily_limit; var P = window.PH_PLATFORM && PH_PLATFORM.get(); return P && P.aiLimit > 0 ? P.aiLimit : 20; }
   var MODES = [
     ['explain', 'book', ['اشرح', 'Explain'], ['شرح مبسّط بخطوات وأمثلة', 'Clear steps and examples']],
     ['summary', 'text', ['لخّص', 'Summarise'], ['أهم النقاط في دقيقة', 'Key points in a minute']],

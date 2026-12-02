@@ -1106,6 +1106,19 @@ window.PH_BOOT = function () {
       '<div class="step"><div class="sn"><span class="num">4</span></div><div class="sc"><b>' + L('أدخل الكود وابدأ', 'Enter the code and start') + '</b><span>' + L('يُفتح الكورس فوراً لمدة ' + n(c ? c.access : 365) + ' يوماً.', 'The course opens instantly' + (c ? ' for ' + c.access + ' days' : '') + '.') + '</span></div></div></div>';
   }
   /* live: access is granted by an account-bound code the instructor issues to your account ID */
+  /* live: suggest a university that isn't listed; the owner adds or declines it (I4) */
+  function uniSuggest() {
+    var my = LENG.state.plat && LENG.state.plat.my_university_request, f = S.uniSug;
+    if (my && my.status === 'open') return '<div class="alert k-sky uni-sug"><span class="ic">' + ic('clock') + '</span><div class="small">' + L('اقتراحك «', 'Your suggestion “') + '<b dir="auto">' + esc(my.name) + '</b>' + L('» قيد المراجعة. سيصلك إشعار بالقرار.', '” is under review. You’ll be notified.') + '</div></div>';
+    var last = my && my.status === 'declined' ? '<p class="xs muted">' + L('لم يُضف اقتراحك السابق «', 'Your earlier suggestion “') + esc(my.name) + L('». يمكنك اقتراح جامعة أخرى.', '” wasn’t added. You can suggest another.') + '</p>' : '';
+    if (!f) return '<div class="uni-sug">' + last + '<button type="button" class="linkbtn small" data-act="us-open">' + ic('plus', 's') + L('جامعتي غير موجودة؟ اقترحها', 'University not listed? Suggest it') + '</button></div>';
+    return '<div class="uni-sug stack">' + last + '<b class="small">' + L('اقتراح جامعة', 'Suggest a university') + '</b>' +
+      '<div class="fld">' + ic('building') + '<input id="us-name" dir="auto" value="' + esc(f.name) + '" maxlength="120" placeholder="' + L('اسم الجامعة أو الكلية', 'University or college name') + '"></div>' +
+      '<div class="fld">' + ic('pin') + '<input id="us-gov" dir="auto" value="' + esc(f.gov) + '" maxlength="60" placeholder="' + L('المحافظة', 'Governorate') + '"></div>' +
+      '<div class="row wrap"><button type="button" class="chip sm" data-act="us-kind" data-v="gov" aria-pressed="' + (f.kind === 'gov') + '">' + L('حكومية', 'Public') + '</button><button type="button" class="chip sm" data-act="us-kind" data-v="priv" aria-pressed="' + (f.kind === 'priv') + '">' + L('أهلية', 'Private') + '</button></div>' +
+      '<div class="fld">' + ic('globe') + '<input id="us-site" class="ltr" dir="ltr" value="' + esc(f.site) + '" maxlength="200" placeholder="' + L('الموقع الرسمي (اختياري)', 'Official site (optional)') + '"></div>' +
+      '<div class="row"><button type="button" class="btn sm" data-act="us-close">' + L('إلغاء', 'Cancel') + '</button><span class="grow"></span><button type="button" class="gbtn sm" data-act="us-send"' + (S.busyUni ? ' disabled' : '') + '>' + ic('send', 's') + L('أرسل الاقتراح', 'Send suggestion') + '</button></div></div>';
+  }
   function liveBuy(c) {
     /* live mode: a tracked subscription request first (one-tap activation); pasting a code stays as the alternative */
     return (LENG ? reqBox(c, {}) + '<div class="or-sep"><span class="xs muted">' + L('أو لديك كود من الأستاذ؟', 'Or have a code from the instructor?') + '</span></div>' : '') +
@@ -1279,7 +1292,8 @@ window.PH_BOOT = function () {
     var E = S.edit, val = function (k, d) { return E[k] !== undefined ? E[k] : d; };
     var uniDd = dd({ id: 'a-uni', icon: 'building', label: L('الجامعة', 'University'), value: esc(uniName(val('uni', user.uni))), panel: function () {
       var g = REF.groupOf[val('disc', user.disc)] || 'any';
-      return '<div class="dd-list scroll">' + REF.universities.filter(function (u) { return g === 'any' || u.groups.indexOf(g) >= 0; }).map(function (u) { var on = val('uni', user.uni) === u.id; return '<button type="button" class="opt" data-act="pick" data-dd="a-uni" data-v="' + u.id + '" aria-selected="' + on + '"><span class="uic">' + ic('building', 's') + '</span><span class="grow"><b>' + tx(u.name) + '</b><span>' + tx(u.city) + '</span></span>' + (on ? ic('check') : '') + '</button>'; }).join('') + '</div>';
+      var uq = String(S.uniQ || '').trim().toLowerCase(), list = REF.universities.filter(function (u) { return (g === 'any' || u.groups.indexOf(g) >= 0) && (!uq || (u.name.join(' ') + ' ' + u.city.join(' ')).toLowerCase().indexOf(uq) >= 0); });
+      return '<div class="fld sm dd-search">' + ic('search') + '<input id="uni-q" type="search" dir="auto" value="' + esc(S.uniQ || '') + '" placeholder="' + L('ابحث باسم الجامعة أو المدينة…', 'Search by university or city…') + '" autocomplete="off"></div>' + (list.length ? '' : '<p class="small muted dd-none">' + L('لا نتائج.', 'No matches.') + '</p>') + '<div class="dd-list scroll">' + list.map(function (u) { var on = val('uni', user.uni) === u.id; return '<button type="button" class="opt" data-act="pick" data-dd="a-uni" data-v="' + u.id + '" aria-selected="' + on + '"><span class="uic">' + ic('building', 's') + '</span><span class="grow"><b>' + tx(u.name) + '</b><span>' + tx(u.city) + '</span></span>' + (on ? ic('check') : '') + '</button>'; }).join('') + '</div>' + (LENG ? uniSuggest() : '');
     } });
     var discDd = dd({ id: 'a-disc', icon: 'cap', label: L('التخصص', 'Field'), value: tx(disc(val('disc', user.disc)) && disc(val('disc', user.disc)).name), panel: function () { return '<div class="dd-list">' + REF.disciplines.map(function (x) { var on = val('disc', user.disc) === x.id; return '<button type="button" class="opt" data-act="pick" data-dd="a-disc" data-v="' + x.id + '" aria-selected="' + on + '"><span class="uic ' + x.k + '">' + ic(x.icon, 's') + '</span><span class="grow"><b>' + tx(x.name) + '</b></span>' + (on ? ic('check') : '') + '</button>'; }).join('') + '</div>'; } });
     var stageDd = dd({ id: 'a-stage', icon: 'book', label: L('المرحلة', 'Year'), value: val('stage', user.stage) != null ? tx(REF.stages[+val('stage', user.stage)]) : '', ph: L('اختر…', 'Choose…'), panel: function () { return opts('a-stage', REF.stages, val('stage', user.stage)); } });
@@ -1396,6 +1410,7 @@ window.PH_BOOT = function () {
     render: function (f) { render(f); }, lget: lget, lset: lset, orb: orb, ring: ring, w5: w5, course: course, lessonsOf: lessonsOf, ago: ago, T: T, firstName: firstName, today: today, secs: secs, clock: clock, lecNo: lecNo, isEnrolled: isEnrolled, nextLesson: nextLesson, avatarImg: avatarImg, uniName: uniName, navItem: navItem, grp: grp, prefSw: prefSw, greeting: greeting, sideTop: sideTop, menuTail: menuTail, seg: seg
   };
   HAPI.streak = streak; HAPI.meId = meId; HAPI.PL = PL;
+  try { S.maintX = sessionStorage.getItem('ph.maintX'); } catch (x) { /* */ }
   var LENG = user.live && window.PH_LENG ? window.PH_LENG(HAPI) : null; HAPI.LENG = LENG; if (LENG) { window.PH_LENG_NOTES = LENG.notes; S.req = {}; }
   var EXT = EXTF ? EXTF(HAPI) : null; HAPI.EXT = EXT;
   var ACC = window.PH_ACCOUNT ? window.PH_ACCOUNT(HAPI) : null;
@@ -1407,9 +1422,11 @@ window.PH_BOOT = function () {
   var CTA = '';
   function page() {
     CTA = '';
-    var PF = window.PH_PLATFORM, blocked = PF && user.role !== 'owner' && PF.status(user.contact) === 'suspended';
+    var PF = window.PH_PLATFORM, blocked = !user.live && PF && user.role !== 'owner' && PF.status(user.contact) === 'suspended';   /* live: the server refuses suspended accounts at sign-in */
     if (blocked && ['help', 'terms', 'settings'].indexOf(S.route.name) < 0) return suspendedPage();
-    var maint = PF && user.role !== 'owner' && PF.get().maint.on ? '<div class="alert k-gold maint fixed" data-key="maint" role="status"><span class="ic">' + ic('megaphone') + '</span><div class="small"><b>' + L('تنبيه من إدارة فارموسيا', 'Notice from the Pharmosia team') + '</b><br>' + esc(PF.get().maint.msg || L('نجري صيانة قصيرة؛ قد تتأخر بعض الخدمات.', 'Short maintenance underway; some services may be slow.')) + '</div></div>' : '';
+    var noticeText = user.role === 'owner' ? null : user.live ? (LENG && LENG.state.plat && LENG.state.plat.notice) || null : PF && PF.get().maint.on ? (PF.get().maint.msg || L('نجري صيانة قصيرة؛ قد تتأخر بعض الخدمات.', 'Short maintenance underway; some services may be slow.')) : null;
+    if (noticeText && S.maintX === noticeText) noticeText = null;   /* closed by the user until the text changes */
+    var maint = noticeText ? '<div class="alert k-gold maint fixed" data-key="maint" role="status"><span class="ic">' + ic('megaphone') + '</span><div class="small grow"><b>' + L('تنبيه من إدارة فارموسيا', 'Notice from the Pharmosia team') + '</b><br><span dir="auto">' + esc(noticeText) + '</span></div><button type="button" class="ibtn xs" data-act="maint-x" data-v="' + esc(noticeText) + '" aria-label="' + L('إغلاق التنبيه', 'Close notice') + '">' + ic('x', 's') + '</button></div>' : '';
     return maint + pageInner();
   }
   function suspendedPage() {
@@ -1614,6 +1631,16 @@ window.PH_BOOT = function () {
       case 'req-activate': if (!LENG || !S.req[v] || S.busyReq) break; S.busyReq = true; render();
         LENG.activate(S.req[v].rid).then(function () { return LV.load(DB).then(function () { S.busyReq = false; S.enroll = LV.state.enroll; S.saved = LV.state.saved; delete S.req[v]; haptic('ok'); say('k-green', 'checkc', '<b>' + L('تم التفعيل!', 'Activated!') + '</b> ' + L('الكورس الآن في «كورساتي».', 'The course is now in My courses.'), 6000); LENG.refresh(); location.hash = '#my'; render(); }); }, function (e) { S.busyReq = false; haptic('err'); say('k-red', 'key', '<b>' + L('تعذّر التفعيل.', 'Couldn’t activate.') + '</b> ' + esc(LENG.errMsg(e)), 4000); render(); });
         break;
+      case 'maint-x': S.maintX = v; try { sessionStorage.setItem('ph.maintX', S.maintX); } catch (x) { /* */ } haptic(); render(); break;
+      case 'us-open': S.uniSug = { name: '', gov: '', kind: 'gov', site: '' }; haptic(); render('#us-name'); break;
+      case 'us-close': S.uniSug = null; render(); break;
+      case 'us-kind': if (S.uniSug) { S.uniSug.kind = v; haptic(); render(); } break;
+      case 'us-send':
+        var us = S.uniSug; if (!us || us.name.trim().length < 3) { haptic('err'); say('k-gold', 'warn', L('اكتب اسم الجامعة.', 'Write the university name.'), 2500); break; }
+        var ub = { name: us.name.trim(), kind: us.kind }; if (us.gov.trim().length >= 2) ub.governorate = us.gov.trim(); if (us.site.trim()) ub.site = us.site.trim();
+        S.busyUni = true; render();
+        LENG.suggestUni(ub).then(function () { S.busyUni = false; S.uniSug = null; haptic('ok'); say('k-green', 'send', L('وصل اقتراحك للإدارة. سيصلك إشعار بالقرار.', 'Suggestion sent. You’ll be notified of the decision.'), 3500); render(); }, function (e) { S.busyUni = false; haptic('err'); say('k-red', 'warn', esc(LENG.errMsg(e)), 3500); render(); });
+        break;
       case 'req-redeem': S.code = S.req[v].code; S.codeFor = v; redeem(v); break;
       case 'dev-out': S.devices = v === 'all' ? [] : S.devices.filter(function (d2) { return d2.id !== v; }); lset('devices', S.devices); haptic('ok'); say('k-green', 'logout', L('تم تسجيل الخروج من الجهاز.', 'Device signed out.')); render(); break;
       case 'pl-toggle': haptic(); plToggle(); break;
@@ -1695,6 +1722,8 @@ window.PH_BOOT = function () {
     if (EXT && EXT.input(t)) return;
     if (ASSIST && (t.id === 'as-q' || t.id === 'as-search') && ASSIST.input(t)) return;
     if (ACC && ACC.input(t)) return;
+    if (t.id === 'uni-q') { S.uniQ = t.value; clearTimeout(t._q); t._q = setTimeout(function () { render('#uni-q'); }, 150); return; }
+    if (S.uniSug && /^us-(name|gov|site)$/.test(t.id)) { S.uniSug[t.id.slice(3)] = t.value; return; }
     if (t.dataset.rp) { S.rp = S.rp || { reason: null, note: '' }; S.rp.note = t.value; return; }
     if (t.id === 'pl-seek') { PL.t = +t.value; if (PL.yt) ytCmd('seekTo', [PL.t, true]); if (PL.ended && PL.t < PL.dur) { PL.ended = false; render(); } plUpdate(); return; }
     if (t.id === 'pl-vol') { PL.vol = +t.value / 100; PL.muted = PL.vol === 0; if (PL.yt) ytCmd('setVolume', [+t.value]); var vb = $('[data-act=pl-mute]'); if (vb) vb.innerHTML = ic(PL.vol === 0 ? 'mute' : 'volume'); t.style.setProperty('--p', t.value + '%'); return; }

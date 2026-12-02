@@ -36,7 +36,8 @@
     /* Control is rate-limited (12 requests/minute per address), so lists load lazily per page and only
        the lists a decision touched are reloaded. */
     PATHS: { ov: '/api/control/overview', apps: '/api/control/applications', ins: '/api/control/instructors', lic: '/api/control/codes/licenses', courses: '/api/control/courses', audit: '/api/control/audit',
-      pol: '/api/control/codes/policy', disc: '/api/control/disciplines', users: '/api/control/users', acad: '/api/control/academies', svc: '/api/control/service-status' },
+      pol: '/api/control/codes/policy', disc: '/api/control/disciplines', users: '/api/control/users', acad: '/api/control/academies', svc: '/api/control/service-status',
+      plat: '/api/control/platform', ann: '/api/control/platform/announcements', unis: '/api/control/platform/universities', reps: '/api/control/platform/reports' },
     busy: {},
     need: function (keys, done) {
       var self = this, todo = keys.filter(function (k) { return !self[k] && !self.busy[k]; });
@@ -84,6 +85,7 @@
   LO.ext = function (H) {
     var S = H.S, user = H.user, L = H.L, esc = H.esc, ic = H.ic, n = H.n, pill = H.pill;
     var tab = 'new', mode = {}, note = {}, busy = false, err = '', otp = '', ctab = 'review', open = {};
+    var LP = window.PH_LPLAT ? window.PH_LPLAT(H, LO) : null;
     function loc() { return S.lang === 'ar' && S.nums !== 'en' ? 'ar-IQ' : 'en-GB'; }
     function date(t) { return t ? new Date(t * 1000).toLocaleDateString(loc(), { year: 'numeric', month: 'short', day: 'numeric' }) : '—'; }
     function ini(s) { return String(s || '؟').replace(/^(د\.|م\.|أ\.|Dr\.?)\s*/i, '').split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join(''); }
@@ -123,7 +125,7 @@
       return '<section class="hello glass fixed ohello" data-key="hero"><div class="grow"><span class="eyebrow">' + H.greeting() + '</span><h1>' + L('لوحة المالك', 'Owner dashboard') + '</h1><div class="chips-l"><span>' + ic('shield', 's') + L('متصل بالخادم الحقيقي', 'Connected to the real server') + '</span></div></div></section>' +
         '<section class="stats fixed ostats" data-key="ostats">' + stats.map(function (s) { return '<a class="stat glass" href="' + s[4] + '"><span class="ic ' + s[1] + '">' + ic(s[0]) + '</span><b class="num">' + n(s[2] || 0) + '</b><span class="xs muted">' + s[3] + '</span></a>'; }).join('') + '</section>' +
         '<section class="stack" data-key="lo-recent"><div class="sec-h"><h2>' + L('أحدث طلبات الانضمام', 'Latest join requests') + '</h2><a class="small" href="#requests">' + L('الكل', 'All') + '</a></div>' + (items(LO.apps).slice(0, 3).map(appCard).join('') || empty(L('لا توجد طلبات بعد', 'No requests yet'))) + '</section>' +
-        svcCard() +
+        (LP ? LP.home() : '') + svcCard() +
         '<p class="xs muted lo-pay">' + ic('info', 's') + L('الدفع الإلكتروني غير مفعّل؛ الاشتراك يتم بالأكواد المرتبطة بالحساب فقط.', 'Online payment is off; access is by account-bound codes only.') + '</p>';
     }
 
@@ -307,8 +309,8 @@
       var navItem = H.navItem, grp = H.grp, pend = items(LO.apps).filter(function (a) { return aState(a) === 'new'; }).length, rev = items(LO.courses).filter(function (c) { return c.status === 'review'; }).length;
       return H.sideTop() +
         '<a class="me glass" href="#account">' + H.avatarImg('s40') + '<span class="me-t"><b>' + esc(user.name) + '</b><span>' + L('المالك', 'Owner') + '</span></span><span class="me-go">' + L('حسابي', 'Account') + ic('chev', 'dir-chev s') + '</span></a>' +
-        grp('admin', L('الإدارة', 'Management'), navItem('home', 'home', ['لوحة المالك', 'Dashboard']) + navItem('requests', 'review', ['طلبات الانضمام', 'Join requests'], pend, 'k-gold') + navItem('instructors', 'teacher', ['الأساتذة والتراخيص', 'Instructors & licences']) + navItem('moderation', 'layers', ['مراجعة الكورسات', 'Course review'], rev, 'k-gold') + navItem('audit', 'archive', ['سجل القرارات', 'Decision log'])) +
-        grp('cfg', L('إعدادات المنصة', 'Platform settings'), navItem('policy', 'key', ['سياسة الأكواد', 'Code policy']) + navItem('catalog', 'grid', ['التخصصات', 'Disciplines']) + navItem('people', 'users', ['المستخدمون والأكاديميات', 'Users & academies'])) +
+        grp('admin', L('الإدارة', 'Management'), navItem('home', 'home', ['لوحة المالك', 'Dashboard']) + navItem('requests', 'review', ['طلبات الانضمام', 'Join requests'], pend, 'k-gold') + navItem('instructors', 'teacher', ['الأساتذة والتراخيص', 'Instructors & licences']) + navItem('moderation', 'layers', ['مراجعة الكورسات', 'Course review'], rev, 'k-gold') + navItem('audit', 'archive', ['سجل القرارات', 'Decision log']) + (LP ? navItem('reports', 'warn', ['بلاغات الكورسات', 'Course reports'], LP.counts().reports || 0, 'k-rose') : '')) +
+        grp('cfg', L('إعدادات المنصة', 'Platform settings'), navItem('policy', 'key', ['سياسة الأكواد', 'Code policy']) + navItem('catalog', 'grid', ['التخصصات', 'Disciplines']) + navItem('people', 'users', ['المستخدمون والأكاديميات', 'Users & academies']) + (LP ? navItem('platform', 'sliders', ['التسجيل والتنبيه', 'Sign-ups & notice']) + navItem('announce', 'megaphone', ['الإعلانات', 'Announcements']) + navItem('unis', 'building', ['الجامعات المقترحة', 'Suggested universities'], LP.counts().universities || 0, 'k-sky') : '')) +
         grp('plat', L('المنصة', 'Platform'), navItem('explore', 'compass', ['تصفّح المنصة', 'Browse the platform'])) + H.menuTail();
     }
 
@@ -401,12 +403,12 @@
 
     return {
       nav: [['home', 'home', ['لوحتي', 'Dashboard']], ['requests', 'review', ['الطلبات', 'Requests']], ['moderation', 'layers', ['الكورسات', 'Courses']], ['explore', 'compass', ['المنصة', 'Platform']], ['account', 'user', ['حسابي', 'Account']]],
-      titles: { home: ['لوحة المالك', 'Owner dashboard'], requests: ['طلبات الانضمام', 'Join requests'], instructors: ['الأساتذة والتراخيص', 'Instructors & licences'], moderation: ['مراجعة الكورسات', 'Course review'], audit: ['سجل القرارات', 'Decision log'], policy: ['سياسة الأكواد', 'Code policy'], catalog: ['التخصصات', 'Disciplines'], people: ['المستخدمون والأكاديميات', 'Users & academies'] },
-      subs: { requests: ['اقبل الأستاذ وسلّمه كود تفعيل سنوي، أو اطلب تعديلاً', 'Approve and hand over an annual code, or ask for changes'], instructors: ['جدّد التراخيص السنوية أو أوقف المخالف', 'Renew annual licences or suspend violations'], moderation: ['راجع الكورسات المرسلة قبل نشرها', 'Review submitted courses before publishing'], audit: ['كل قرار مع سببه ووقته', 'Every decision with its reason and time'], policy: ['حدود الأكواد ومددها وخيار «بلا حدود»', 'Code limits, durations and “unlimited”'], catalog: ['التخصصات التي تظهر للطلاب والأساتذة', 'Fields shown to students and instructors'], people: ['أوقف حساباً أو أنهِ جلساته، وفعّل الأكاديميات', 'Suspend accounts, end sessions, activate academies'] },
-      order: { home: 0, requests: 1, instructors: 1, moderation: 1, audit: 1, policy: 1, catalog: 1, people: 1, explore: 3, account: 4 },
-      pages: { home: gated(home, ['ov', 'apps', 'svc']), requests: gated(requests, ['apps', 'lic']), instructors: gated(instructorsPage, ['ins', 'lic']), moderation: gated(coursesPage, ['courses']), audit: gated(auditPage, ['audit']), policy: gated(policyPage, ['pol']), catalog: gated(catalogPage, ['disc']), people: gated(peoplePage, ['users', 'acad']) }, noHead: ['home'], newestFirst: true, noStudy: true,
+      titles: { platform: ['التسجيل والتنبيه', 'Sign-ups & notice'], announce: ['الإعلانات', 'Announcements'], unis: ['الجامعات المقترحة', 'Suggested universities'], reports: ['بلاغات الكورسات', 'Course reports'], home: ['لوحة المالك', 'Owner dashboard'], requests: ['طلبات الانضمام', 'Join requests'], instructors: ['الأساتذة والتراخيص', 'Instructors & licences'], moderation: ['مراجعة الكورسات', 'Course review'], audit: ['سجل القرارات', 'Decision log'], policy: ['سياسة الأكواد', 'Code policy'], catalog: ['التخصصات', 'Disciplines'], people: ['المستخدمون والأكاديميات', 'Users & academies'] },
+      subs: { platform: ['افتح أو أوقف التسجيل، وأظهر شريط تنبيه للجميع', 'Open or pause sign-ups and show a notice to everyone'], announce: ['أرسل إعلاناً يصل كإشعار للطلاب أو الأساتذة', 'Send an announcement as an in-app notification'], unis: ['أضف الجامعات التي يقترحها المستخدمون', 'Add the universities users suggest'], reports: ['راجع بلاغات الطلاب ورد عليها', 'Review and answer student reports'], requests: ['اقبل الأستاذ وسلّمه كود تفعيل سنوي، أو اطلب تعديلاً', 'Approve and hand over an annual code, or ask for changes'], instructors: ['جدّد التراخيص السنوية أو أوقف المخالف', 'Renew annual licences or suspend violations'], moderation: ['راجع الكورسات المرسلة قبل نشرها', 'Review submitted courses before publishing'], audit: ['كل قرار مع سببه ووقته', 'Every decision with its reason and time'], policy: ['حدود الأكواد ومددها وخيار «بلا حدود»', 'Code limits, durations and “unlimited”'], catalog: ['التخصصات التي تظهر للطلاب والأساتذة', 'Fields shown to students and instructors'], people: ['أوقف حساباً أو أنهِ جلساته، وفعّل الأكاديميات', 'Suspend accounts, end sessions, activate academies'] },
+      order: { platform: 1, announce: 1, unis: 1, reports: 1, home: 0, requests: 1, instructors: 1, moderation: 1, audit: 1, policy: 1, catalog: 1, people: 1, explore: 3, account: 4 },
+      pages: { platform: gated(function () { return LP.platform(); }, ['plat']), announce: gated(function () { return LP.announce(); }, ['ann']), unis: gated(function () { return LP.unis(); }, ['unis']), reports: gated(function () { return LP.reports(); }, ['reps']), home: gated(home, ['ov', 'apps', 'svc', 'plat']), requests: gated(requests, ['apps', 'lic']), instructors: gated(instructorsPage, ['ins', 'lic']), moderation: gated(coursesPage, ['courses']), audit: gated(auditPage, ['audit']), policy: gated(policyPage, ['pol']), catalog: gated(catalogPage, ['disc']), people: gated(peoplePage, ['users', 'acad']) }, noHead: ['home'], newestFirst: true, noStudy: true,
       roleLabel: function () { return L('المالك', 'Owner'); },
-      menu: menu, click: click, input: input, change: function (t) { return t && t.dataset && t.dataset.lopf ? input(t) : false; }, keydown: keydown,
+      menu: menu, click: function (a, v, b) { if (LP && /^lp-/.test(a)) return LP.click(a, v, b); return click(a, v, b); }, input: function (t) { return (LP && LP.input(t)) || input(t); }, change: function (t) { if (LP && LP.change(t)) return true; return t && t.dataset && t.dataset.lopf ? input(t) : false; }, keydown: keydown,
       refresh: function () { H.S.read = H.S.read || []; }
     };
   };

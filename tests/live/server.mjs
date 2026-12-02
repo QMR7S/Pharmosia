@@ -11,6 +11,8 @@ import {lecture} from '../../src/lecture.mjs';
 import {studio} from '../../src/studio.mjs';
 import {codes} from '../../src/codes.mjs';
 import {engage} from '../../src/engage.mjs';
+import {control} from '../../src/control.mjs';
+import {platformPublic} from '../../src/platform.mjs';
 import {hash} from '../../src/security.mjs';
 import {readdirSync} from 'node:fs';
 const root=new URL('../../',import.meta.url),port=+process.argv[2]||8788,origin='http://127.0.0.1:'+port;
@@ -39,11 +41,12 @@ INSERT INTO lesson_answers(user_id,question_id,picks,correct) VALUES ('s2','q1',
 INSERT INTO lesson_chapters(lesson_id,course_id,position,at_seconds,title) VALUES ('l2','c1',0,0,'Absorption'),('l2','c1',1,240,'Distribution');
 INSERT INTO lesson_threads(id,lesson_id,course_id,user_id,kind,body) VALUES ('t1','l2','c1','s1','q','Why is Vd large for lipophilic drugs?'),('t2','l2','c1','s2','q','Another student question');
 INSERT INTO lesson_replies(id,thread_id,user_id,body) VALUES ('r1','t1','teacher','They distribute into fat and tissues.');`);
-const TOKENS={};for(const u of ['s1','s2','s9','teacher']){TOKENS[u]=(u+'_test_session_token_'+'x'.repeat(43)).slice(0,43);sql.prepare('INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,unixepoch()-1,unixepoch()+86400)').run(await hash(TOKENS[u]),u)}
+const TOKENS={};for(const u of ['s1','s2','s9','teacher','rev']){TOKENS[u]=(u+'_test_session_token_'+'x'.repeat(43)).slice(0,43);sql.prepare('INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,unixepoch()-1,unixepoch()+86400)').run(await hash(TOKENS[u]),u)}
+sql.prepare("INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES ('test-mfa',?,unixepoch()-1,unixepoch()+590)").run(await hash(TOKENS.rev));
 const clean=v=>v===undefined?null:typeof v==='boolean'?(v?1:0):v;
 const DB={prepare(q){return{bind(...p){p=p.map(clean);const st=()=>sql.prepare(q);return{q,p,all:async()=>({results:st().all(...p)}),first:async()=>st().get(...p)||null,run:async()=>{const r=st().run(...p);return{meta:{changes:Number(r.changes)}}}}}}},
  async batch(list){sql.exec('BEGIN');try{const out=list.map(s=>sql.prepare(s.q).run(...s.p));sql.exec('COMMIT');return out}catch(e){sql.exec('ROLLBACK');throw e}}};
-const env={DB,PUBLIC_ORIGIN:origin,AUTH_RATE_LIMIT:{limit:async()=>({success:true})},CODES_ENABLED:'true',CODES_ISSUE_ENABLED:'true',CODES_REDEEM_ENABLED:'true',CODES_CANCEL_ENABLED:'true'};
+const env={DB,PUBLIC_ORIGIN:origin,AUTH_RATE_LIMIT:{limit:async()=>({success:true})},CODES_ENABLED:'true',CODES_ISSUE_ENABLED:'true',CODES_REDEEM_ENABLED:'true',CODES_CANCEL_ENABLED:'true',CONTROL_ENABLED:'true'};
 const json=(b,status=200,h={})=>Response.json(b,{status,headers:{'Cache-Control':'no-store',...h}});
 const headers={};for(const l of readFileSync(new URL('public/_headers',root),'utf8').split('\n')){const m=/^\s+([A-Za-z-]+):\s*(.+)$/.exec(l);if(m)headers[m[1]]=m[2].trim()}
 const TYPES={html:'text/html',css:'text/css',js:'text/javascript',png:'image/png',svg:'image/svg+xml',woff2:'font/woff2',webmanifest:'application/manifest+json',jpg:'image/jpeg',webp:'image/webp'};
@@ -61,6 +64,7 @@ async function handle(req){
  if(url.pathname.startsWith('/api/learn/'))return learn(req,env,principal(req),json);
  if(url.pathname.startsWith('/api/lecture/'))return lecture(req,env,principal(req),json);
  if(url.pathname.startsWith('/api/studio/'))return studio(req,env,principal(req),json);
+ if(url.pathname.startsWith('/api/control/')||url.pathname.startsWith('/api/platform/')){const p=principal(req);const h=new Headers(req.headers);if(p&&TOKENS[p.id])h.set('Cookie','__Host-pharmosia_session='+TOKENS[p.id]);const r2=new Request(req,{headers:h});return url.pathname.startsWith('/api/control/')?control(r2,env,p,json):platformPublic(r2,env,p,json)}
  if(url.pathname.startsWith('/api/engage/')){const p=principal(req);const h=new Headers(req.headers);if(p&&TOKENS[p.id])h.set('Cookie','__Host-pharmosia_session='+TOKENS[p.id]);return engage(new Request(req,{headers:h}),env,p,json)}
  if(url.pathname.startsWith('/api/codes/')){const p=principal(req);const h=new Headers(req.headers);if(p&&TOKENS[p.id])h.set('Cookie','__Host-pharmosia_session='+TOKENS[p.id]);return codes(new Request(req,{headers:h}),env,p,json)}
  if(url.pathname.startsWith('/api/'))return json({error:'not_found'},404);

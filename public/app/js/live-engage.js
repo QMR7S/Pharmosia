@@ -17,14 +17,15 @@
 
     /* ---------- load (at sign-in, on focus, every 60 s while visible) ---------- */
     function refresh() {
-      var role = user.role, calls = [get('/api/engage/inbox')];
+      var role = user.role, calls = [get('/api/engage/inbox'), get('/api/platform/state')];
       if (role === 'student') calls.push(get('/api/engage/requests'));
       if (role === 'doctor') calls.push(get('/api/engage/requests?as=instructor'));
       return Promise.all(calls).then(function (rs) {
-        var snap = JSON.stringify([rs[0].data, rs[1] && rs[1].data]);
+        var pl = rs[1], rq = rs[2], snap = JSON.stringify([rs[0].data, pl && pl.data, rq && rq.data]);
         if (rs[0].ok && rs[0].data) st.inbox = rs[0].data.items || [];
-        if (role === 'student' && rs[1] && rs[1].ok) mapReqs(rs[1].data.items || []);
-        if (role === 'doctor' && rs[1] && rs[1].ok) st.ireqs = rs[1].data.items || [];
+        if (pl && pl.ok && pl.data) { st.plat = pl.data; mergeUnis(pl.data.universities || []); importantToast(); }
+        if (role === 'student' && rq && rq.ok) mapReqs(rq.data.items || []);
+        if (role === 'doctor' && rq && rq.ok) st.ireqs = rq.data.items || [];
         st.loaded = true;
         if (snap !== st.snap) { st.snap = snap; H.render(); }   /* re-render only when something changed */
       }, function () { /* offline: keep what we have */ });
@@ -37,6 +38,20 @@
       });
       S.req = out;
     }
+    /* universities the owner added on the server join the built-in list */
+    function mergeUnis(list) {
+      var R = window.REF; if (!R || !R.universities) return;
+      var groups = (R.universities[0] && R.universities[0].groups) || [];
+      list.forEach(function (u) { if (!R.universities.some(function (x) { return x.id === u.id; })) R.universities.push({ id: u.id, name: [u.name_ar, u.name_en], city: [u.governorate || '', u.governorate || ''], type: u.kind, groups: groups, srv: true }); });
+    }
+    /* an important announcement pops up once (until read) */
+    var toasted = {};
+    function importantToast() {
+      var read = []; try { read = JSON.parse(localStorage.getItem('ph.nread.' + user.id) || '[]'); } catch (e) { /* */ }
+      var a = ((st.plat && st.plat.announcements) || []).filter(function (x) { return x.priority === 'important' && read.indexOf('a:' + x.id) < 0 && !toasted[x.id]; })[0];
+      if (a) { toasted[a.id] = 1; setTimeout(function () { H.say('k-gold', 'megaphone', '<b>' + esc(a.title) + '</b> ' + esc(String(a.body).slice(0, 110)), 6500); }, 800); }
+    }
+    function suggestUni(b) { return post('/api/platform/university-request', b).then(function (r) { if (!r.ok) throw r; return refresh(); }); }
     var timer = null;
     function start() {
       if (timer) return; refresh();
@@ -46,13 +61,14 @@
     /* inbox → the notification shape used by live-notes */
     function notes() {
       var K = { nudge: ['k-indigo', 'bell'], request: ['k-mint', 'send'], report: ['k-rose', 'warn'], system: ['k-sky', 'info'] };
-      return st.inbox.map(function (x) { var k = K[x.kind] || K.system; return { id: 'n:' + x.id, k: k[0], icon: k[1], t: two(x.title), s: [x.body || '', x.body || ''], at: ts(x.created_at), link: x.link || '#notifications', actor: x.actor || '' }; });
+      var ann = ((st.plat && st.plat.announcements) || []).map(function (a) { var imp = a.priority === 'important'; return { id: 'a:' + a.id, k: imp ? 'k-gold' : 'k-sky', icon: 'megaphone', t: [a.title, a.title], s: [a.body, a.body], at: ts(a.created_at), link: '#notifications' }; });
+      return ann.concat(st.inbox.map(function (x) { var k = K[x.kind] || K.system; return { id: 'n:' + x.id, k: k[0], icon: k[1], t: two(x.title), s: [x.body || '', x.body || ''], at: ts(x.created_at), link: x.link || '#notifications', actor: x.actor || '' }; }));
     }
 
     /* ---------- student ---------- */
     function errMsg(r) {
       var e = r && r.data && r.data.error;
-      return ({ already_enrolled: L('أنت مشترك في هذا الكورس بالفعل.', 'You’re already subscribed to this course.'), request_open: L('لديك طلب مفتوح لهذا الكورس.', 'You already have an open request for this course.'), daily_limit: L('وصلت للحد اليومي للطلبات.', 'You’ve reached today’s request limit.'), report_open: L('بلاغك السابق على هذا الكورس قيد المراجعة.', 'Your earlier report on this course is still under review.'), code_mismatch: L('الكود لا يطابق هذا الطالب أو الكورس.', 'The code doesn’t match this student or course.'), code_unavailable: L('الكود لم يعد صالحاً. اطلب من الأستاذ إصدار كود جديد.', 'The code is no longer valid. Ask the instructor for a new one.'), codes_disabled: L('التفعيل متوقف مؤقتاً.', 'Activation is paused for now.'), reason_required: L('اكتب سبباً واضحاً.', 'Write a clear reason.') })[e] || L('تعذّر إتمام العملية. حاول مرة أخرى.', 'That didn’t work. Please try again.');
+      return ({ already_enrolled: L('أنت مشترك في هذا الكورس بالفعل.', 'You’re already subscribed to this course.'), request_open: L('لديك طلب مفتوح بالفعل.', 'You already have an open request.'), daily_limit: L('وصلت للحد اليومي للطلبات.', 'You’ve reached today’s request limit.'), report_open: L('بلاغك السابق على هذا الكورس قيد المراجعة.', 'Your earlier report on this course is still under review.'), code_mismatch: L('الكود لا يطابق هذا الطالب أو الكورس.', 'The code doesn’t match this student or course.'), code_unavailable: L('الكود لم يعد صالحاً. اطلب من الأستاذ إصدار كود جديد.', 'The code is no longer valid. Ask the instructor for a new one.'), codes_disabled: L('التفعيل متوقف مؤقتاً.', 'Activation is paused for now.'), reason_required: L('اكتب سبباً واضحاً.', 'Write a clear reason.') })[e] || L('تعذّر إتمام العملية. حاول مرة أخرى.', 'That didn’t work. Please try again.');
     }
     function send(cid, msg) { return post('/api/engage/request', msg ? { course_id: cid, message: msg } : { course_id: cid }).then(function (r) { if (!r.ok) throw r; return refresh(); }); }
     function cancel(rid) { return post('/api/engage/request/cancel', { id: rid }).then(function (r) { if (!r.ok) throw r; return refresh(); }); }
@@ -164,6 +180,7 @@
       if (t.dataset.leSel) { st.sel[t.dataset.leSel] = t.checked; H.render(); return true; }
       return false;
     }
-    return { start: start, refresh: refresh, notes: notes, send: send, cancel: cancel, activate: activate, report: report, errMsg: errMsg, subsPage: subsPage, insightsPage: insightsPage, discussPage: discussPage, openCount: openCount, click: click, input: input, change: change, state: st };
+    window.PH_LENG_STATE = st;
+    return { suggestUni: suggestUni, start: start, refresh: refresh, notes: notes, send: send, cancel: cancel, activate: activate, report: report, errMsg: errMsg, subsPage: subsPage, insightsPage: insightsPage, discussPage: discussPage, openCount: openCount, click: click, input: input, change: change, state: st };
   };
 })();

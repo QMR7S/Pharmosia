@@ -101,6 +101,18 @@ The "migration" is therefore: (1) D1 migrations for the new tables, (2) Worker e
   and new instructor applications. Users/suspension and the decision log already exist in Control
   (`/api/control/users`, `/api/control/manage`, `/api/control/audit`). Test: `tests/platform.test.mjs`.
 
+- **I4b — done (2026-12-02).** Owner (live, `js/live-platform.js` inside `live-owner.js`): Sign-ups & notice,
+  Announcements (audience, field, priority, review-then-send, withdraw), Suggested universities (add with Arabic and
+  English names / decline with a note), Course reports (reply & close) and a dashboard "needs attention" card —
+  all through Control with the verified admin session; lists load lazily per page (Control is rate-limited).
+  Students/instructors (`js/live-engage.js`): `/api/platform/state` gives the notice banner (closable until the text
+  changes), targeted announcements in notifications (+ a one-time pop-up for important ones), owner-added
+  universities in every list, and the assistant's daily limit. Account page: university search and, in live mode,
+  "University not listed? Suggest it" with the status of the last suggestion. Accessibility: `scroll-padding` keeps
+  focused/scrolled-to controls clear of the fixed top bar and bottom dock on phones (found by the tests: the last
+  button of a long page could sit under the dock). `tests/live/server.mjs` now runs the real Control with a seeded
+  MFA session. Test: `tests/ui/test_live_owner.py`.
+
 ## Stages (each: migration + endpoints + adapter + Node tests + UI tests, CI green, then commit)
 - **I1 — Account foundation:** profile table and endpoint, preferences wiring, hide non-Google sign-in in live mode, Telegram link, notification read state by id.
 - **I2 — Lecture layer:** questions/answers, Q&A threads, notes, watch map and resume; Studio authoring of questions, chapters and tools.

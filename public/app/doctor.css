@@ -289,3 +289,6 @@
 .le-bar i{display:block;height:100%;width:var(--w,0%);background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:inherit;transition:width .6s ease}
 .le-n{min-width:38px;text-align:center;flex:none}
 @media (max-width:560px){.le-bar{width:54px}.le-kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.le-kpi b.num{font-size:20px}}
+/* I4b live platform pages */
+.lp .lp-bc b{font-size:15px}.lp .lp-bc p{margin:0;white-space:pre-wrap}
+.lp-gone{opacity:.6}
