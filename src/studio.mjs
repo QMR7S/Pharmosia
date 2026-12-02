@@ -4,7 +4,7 @@ const q=(db,sql,...params)=>db.prepare(sql).bind(...params);
 const idOk=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const str=(x,min,max)=>typeof x==='string'&&x.trim().length>=min&&x.trim().length<=max;
 const priceOk=x=>Number.isSafeInteger(x)&&x>=0&&x<=100000000;
-const ownership="a.owner_id=? AND a.status IN ('draft','active') AND EXISTS(SELECT 1 FROM instructor_profiles ip JOIN users u ON u.id=ip.user_id JOIN user_roles ur ON ur.user_id=u.id AND ur.role_code='instructor' WHERE ip.user_id=a.owner_id AND ip.verification_status='approved' AND u.status='active')";
+export const ownership="a.owner_id=? AND a.status IN ('draft','active') AND EXISTS(SELECT 1 FROM instructor_profiles ip JOIN users u ON u.id=ip.user_id JOIN user_roles ur ON ur.user_id=u.id AND ur.role_code='instructor' WHERE ip.user_id=a.owner_id AND ip.verification_status='approved' AND u.status='active')";
 async function body(req){
  if(!(req.headers.get('Content-Type')||'').toLowerCase().startsWith('application/json'))return null;
  const reader=req.body?.getReader();if(!reader)return null;

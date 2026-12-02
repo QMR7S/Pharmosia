@@ -50,6 +50,16 @@ The "migration" is therefore: (1) D1 migrations for the new tables, (2) Worker e
   Tests: `tests/account.test.mjs` (Node, SQLite) and `tests/ui/test_live_account.py` (browser against the real
   modules via `tests/live/server.mjs`), including a fresh-device restore and account isolation.
 
+- **I2a — server done (2026-12-02).** Migration `0019_lecture_layer.sql` (`lesson_questions`, `lesson_answers`,
+  `lesson_threads`, `lesson_replies`, `lesson_notes`, `lesson_watch`, `lesson_chapters`, `course_tools`);
+  `src/lecture.mjs` at `/api/lecture/*`. Students act only on lessons they can open (published course and a
+  preview lesson or an active grant); posting Q&A needs an active grant. Correct answers, explanations and
+  statistics are returned only after the student answers. Authoring (questions, chapters, tools), replies and
+  moderation need the licensed course owner; questions and chapters are editable on draft **and** published
+  courses (decision: instructors add questions after publishing) and every authoring/moderation write is audited.
+  Course tools (quiz/notes/Q&A off) are enforced on the server. Tests: `tests/lecture.test.mjs`.
+  Next: **I2b** student lecture page in live mode, **I2c** Studio authoring in live mode.
+
 ## Stages (each: migration + endpoints + adapter + Node tests + UI tests, CI green, then commit)
 - **I1 — Account foundation:** profile table and endpoint, preferences wiring, hide non-Google sign-in in live mode, Telegram link, notification read state by id.
 - **I2 — Lecture layer:** questions/answers, Q&A threads, notes, watch map and resume; Studio authoring of questions, chapters and tools.

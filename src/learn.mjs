@@ -1,7 +1,7 @@
 import {epoch,allowed,sameOrigin} from './security.mjs';
 const q=(db,sql,...params)=>db.prepare(sql).bind(...params);
-const visible="c.status='published' AND a.status='active' AND ip.verification_status='approved' AND teacher.status='active' AND EXISTS(SELECT 1 FROM user_roles ur WHERE ur.user_id=teacher.id AND ur.role_code='instructor')";
-const joins="FROM courses c JOIN academies a ON a.id=c.academy_id JOIN instructor_profiles ip ON ip.user_id=a.owner_id JOIN users teacher ON teacher.id=a.owner_id JOIN disciplines d ON d.id=c.discipline_id";
+export const visible="c.status='published' AND a.status='active' AND ip.verification_status='approved' AND teacher.status='active' AND EXISTS(SELECT 1 FROM user_roles ur WHERE ur.user_id=teacher.id AND ur.role_code='instructor')";
+export const joins="FROM courses c JOIN academies a ON a.id=c.academy_id JOIN instructor_profiles ip ON ip.user_id=a.owner_id JOIN users teacher ON teacher.id=a.owner_id JOIN disciplines d ON d.id=c.discipline_id";
 const fields="c.id,c.title,c.description,c.price_iqd,d.id AS discipline_id,d.name_ar,d.name_en,a.name AS academy,teacher.display_name AS instructor";
 const grant="EXISTS(SELECT 1 FROM enrollment_grants g WHERE g.course_id=c.id AND g.user_id=? AND g.revoked_at IS NULL AND g.starts_at<=? AND (g.ends_at IS NULL OR g.ends_at>?))";
 const ratingsAvailable=env=>env.PREVIEW_MODE==='true'&&env.CANDIDATE_ROUTES_ENABLED==='true'&&env.CANDIDATE_RATINGS_ROUTES_ENABLED==='true'&&env.RATINGS_ENABLED==='true'&&!!env.RATINGS_RATE_LIMIT;

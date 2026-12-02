@@ -9,6 +9,7 @@ import {control} from './control.mjs';
 import {studio} from './studio.mjs';
 import {learn} from './learn.mjs';
 import {account} from './account.mjs';
+import {lecture} from './lecture.mjs';
 import {epoch,randomToken,hash,cookie,sessionCookie,stateCookie,nextCookie,tokenFormat,sameOrigin,allowed,verifyGoogleToken,previewAllowed,previewIdentityBound,fetchNoRedirect} from './security.mjs';
 const SESSION=12*3600, ATTEMPT=300;
 const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"};
@@ -103,6 +104,7 @@ export default {async scheduled(controller,env){await scheduledIntegrity(control
   if(url.pathname.startsWith('/api/studio/')&&url.pathname!=='/api/studio/access')return await studio(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/learn/'))return await learn(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/account/'))return await account(req,env,await principal(req,env.DB),json);
+  if(url.pathname.startsWith('/api/lecture/'))return await lecture(req,env,await principal(req,env.DB),json);
   if(['/api/me','/api/studio/access'].includes(url.pathname)&&req.method==='GET'){
    const p=await principal(req,env.DB);if(!p)return json({error:'unauthenticated'},401);
    if(url.pathname==='/api/studio/access'){

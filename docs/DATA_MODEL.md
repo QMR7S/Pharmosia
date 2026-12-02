@@ -36,6 +36,11 @@ college, phone); `/api/account/prefs` ↔ `ph.prefs`, `ph.lang`, `ph.theme`, `ph
 | `ph.qb` | question-bank answers | `qbank_attempts` (question bank is "soon") |
 
 ## Lecture interaction (`js/discuss.js` → `PH_DISC`)
+Server (I2, `/api/lecture/*`): `ph.disc` → `lesson_threads` + `lesson_replies`; `ph.lqlog` → `lesson_answers`
+(picks JSON / text, `correct` computed on the server, self-assessed for short answers); `ph.watch` + `ph.pos` →
+`lesson_watch` (position, max, duration, 20-slice map); `ph.notes` → `lesson_notes`; studio `qs` / `ch` / `tools`
+→ `lesson_questions` / `lesson_chapters` / `course_tools`. Nudges stay for I3.
+
 | Key | Shape | Server target |
 |---|---|---|
 | `ph.disc` | `[{ id, cid, key, by, name, k:'q'\|'c', x, at, replies:[{ by:'doc', name, x, at }] }]` | `lesson_threads` + `lesson_replies` |

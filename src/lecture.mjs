@@ -1,0 +1,186 @@
+// I2 — lecture layer: questions & answers, Q&A threads, notes, watch map, chapters and lesson tools.
+// Students act only on lessons they can open (published course + preview lesson or an active grant);
+// correct answers and statistics are returned only after the student has answered that question.
+// Authoring (questions, chapters, tools), replies and moderation require the licensed course owner.
+import {sameOrigin} from './security.mjs';
+import {visible,joins} from './learn.mjs';
+import {ownership} from './studio.mjs';
+import {licensePredicate} from './codes.mjs';
+const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
+const idOk=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
+const txt=(x,min,max)=>typeof x==='string'&&x.trim().length>=min&&x.trim().length<=max;
+const clean=s=>s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,'').trim();
+const int=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max;
+const grant="EXISTS(SELECT 1 FROM enrollment_grants g WHERE g.course_id=c.id AND g.user_id=? AND g.revoked_at IS NULL AND g.starts_at<=? AND (g.ends_at IS NULL OR g.ends_at>?))";
+export const TOOL_DEFAULTS=Object.freeze({files:true,notes:true,qa:true,quiz:true,download:true,qtypes:['mcq','multi','sa']});
+const TOOL_KEYS=['files','notes','qa','quiz','download'];
+async function body(req,limit){
+ if((req.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase()!=='application/json')return null;
+ const reader=req.body?.getReader();if(!reader)return null;const chunks=[];let size=0;
+ try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>limit){await reader.cancel();return null}chunks.push(value)}const b=new Uint8Array(size);let o=0;for(const c of chunks){b.set(c,o);o+=c.length}const v=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(b));return v&&typeof v==='object'&&!Array.isArray(v)?v:null}catch{return null}
+}
+const parse=(s,d)=>{try{return s==null?d:JSON.parse(s)}catch{return d}};
+const tools=row=>({...TOOL_DEFAULTS,...parse(row?.tools,{})});
+const sameSet=(a,b)=>a.length===b.length&&[...a].sort().join()===[...b].sort().join();
+
+export function validQuestion(x,allowed){
+ if(!x||typeof x!=='object'||Array.isArray(x))return null;
+ if(!['mcq','multi','sa'].includes(x.kind)||!allowed.includes(x.kind))return null;
+ if(!txt(x.prompt,3,1000))return null;
+ if(x.explanation!=null&&!txt(x.explanation,0,2000))return null;
+ if(x.id!=null&&!idOk(x.id))return null;
+ const out={id:x.id||null,kind:x.kind,prompt:clean(x.prompt),explanation:x.explanation?clean(x.explanation)||null:null};
+ if(x.kind==='sa'){if(!txt(x.answer,1,2000))return null;out.options=null;out.answer=clean(x.answer);return out}
+ if(!Array.isArray(x.options)||x.options.length<2||x.options.length>8||!x.options.every(o=>txt(o,1,300)))return null;
+ const n=x.options.length,a=x.answer;
+ if(!Array.isArray(a)||!a.every(i=>int(i,0,n-1))||new Set(a).size!==a.length)return null;
+ if(x.kind==='mcq'&&a.length!==1)return null;
+ if(x.kind==='multi'&&(a.length<1||a.length>n))return null;
+ out.options=x.options.map(clean);out.answer=[...a].sort((p,r)=>p-r);return out;
+}
+
+export async function lecture(req,env,p,json){
+ if(!p||p.status!=='active')return json({error:'unauthenticated'},401);
+ const url=new URL(req.url),path=url.pathname,db=env.DB,uid=p.id,get=req.method==='GET',now=Math.floor(Date.now()/1000);
+ if(!get&&req.method!=='POST')return json({error:'method'},405);
+ if(!get){
+  if(!sameOrigin(req,env.PUBLIC_ORIGIN))return json({error:'request_origin_rejected'},403);
+  const ip=req.headers.get('CF-Connecting-IP');if(!ip)return json({error:'client_ip_unavailable'},403);
+  if(!(await env.AUTH_RATE_LIMIT.limit({key:'lecture:'+ip})).success)return json({error:'rate_limited'},429);
+ }
+ const none=()=>json({error:'not_found'},404),bad=e=>json({error:e||'invalid_input'},400);
+ const own="a.status IN ('draft','active') AND "+ownership+' AND '+licensePredicate;
+ // A lesson the user may open as a student. enrolled=1 only with an active grant.
+ const asStudent=lid=>q(db,"SELECT l.id,l.course_id,l.preview,"+grant+" AS enrolled,ct.tools FROM lessons l "+joins.replace('FROM courses c','JOIN courses c ON c.id=l.course_id')+" LEFT JOIN course_tools ct ON ct.course_id=c.id WHERE l.id=? AND "+visible+" AND (l.preview=1 OR "+grant+")",uid,now,now,lid,uid,now,now).first();
+ // A lesson of a course this user owns and may edit (licensed, course draft or published).
+ const asOwner=lid=>q(db,"SELECT l.id,l.course_id,ct.tools FROM lessons l JOIN courses c ON c.id=l.course_id JOIN academies a ON a.id=c.academy_id LEFT JOIN course_tools ct ON ct.course_id=c.id WHERE l.id=? AND c.status IN ('draft','published') AND "+own,lid,uid).first();
+ const audit=(action,type,id)=>q(db,'INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,?,?,?)',crypto.randomUUID(),uid,action,type,id);
+ async function stats(lid){
+  const s=await q(db,"SELECT la.question_id AS id,count(*) AS n,sum(CASE WHEN la.correct=1 THEN 1 ELSE 0 END) AS ok FROM lesson_answers la JOIN lesson_questions lq ON lq.id=la.question_id WHERE lq.lesson_id=? AND lq.removed_at IS NULL GROUP BY la.question_id",lid).all();
+  const d=await q(db,"SELECT la.question_id AS id,j.value AS pick,count(*) AS n FROM lesson_answers la JOIN lesson_questions lq ON lq.id=la.question_id, json_each(la.picks) j WHERE lq.lesson_id=? AND lq.removed_at IS NULL AND la.picks IS NOT NULL GROUP BY la.question_id,j.value",lid).all();
+  const out={};for(const r of s.results)out[r.id]={answered:r.n,correct:r.ok,picks:{}};for(const r of d.results)if(out[r.id])out[r.id].picks[r.pick]=r.n;return out;
+ }
+
+ if(get&&path==='/api/lecture/lesson'){
+  const lid=url.searchParams.get('id');if(!idOk(lid))return bad();
+  let row=await asStudent(lid),owner=false;
+  if(!row){row=await q(db,"SELECT l.id,l.course_id,ct.tools FROM lessons l JOIN courses c ON c.id=l.course_id JOIN academies a ON a.id=c.academy_id LEFT JOIN course_tools ct ON ct.course_id=c.id WHERE l.id=? AND a.owner_id=?",lid,uid).first();owner=!!row}
+  if(!row)return none();
+  const t=tools(row),out={lesson_id:lid,course_id:row.course_id,tools:t,owner,enrolled:owner||!!row.enrolled};
+  out.chapters=(await q(db,'SELECT at_seconds AS at,title FROM lesson_chapters WHERE lesson_id=? ORDER BY position',lid).all()).results;
+  if(t.quiz||owner){
+   const qs=(await q(db,"SELECT lq.id,lq.kind,lq.prompt,lq.options,lq.answer,lq.explanation,lq.position,la.picks,la.text_answer,la.correct FROM lesson_questions lq LEFT JOIN lesson_answers la ON la.question_id=lq.id AND la.user_id=? WHERE lq.lesson_id=? AND lq.removed_at IS NULL ORDER BY lq.position",uid,lid).all()).results;
+   const st=qs.length?await stats(lid):{};
+   out.questions=qs.map(x=>{const answered=x.picks!=null||x.text_answer!=null,show=answered||owner;
+    return {id:x.id,kind:x.kind,prompt:x.prompt,options:parse(x.options,null),position:x.position,
+     mine:answered?{picks:parse(x.picks,null),text:x.text_answer,correct:x.correct==null?null:!!x.correct}:null,
+     ...(show?{answer:parse(x.answer,null),explanation:x.explanation,stats:st[x.id]||{answered:0,correct:0,picks:{}}}:{})}});
+  }else out.questions=[];
+  out.notes=owner?[]:(await q(db,'SELECT id,at_seconds AS at,body FROM lesson_notes WHERE user_id=? AND lesson_id=? ORDER BY at_seconds,created_at LIMIT 200',uid,lid).all()).results;
+  const w=owner?null:await q(db,'SELECT position_seconds AS position,max_seconds AS max,duration_seconds AS duration,slices FROM lesson_watch WHERE user_id=? AND lesson_id=?',uid,lid).first();out.watch=w||null;
+  if(t.qa||owner){
+   const th=(await q(db,"SELECT t.id,t.kind,t.body,t.created_at,t.hidden_at,(t.user_id=?) AS mine,u.display_name AS author FROM lesson_threads t JOIN users u ON u.id=t.user_id WHERE t.lesson_id=? AND (t.hidden_at IS NULL OR ?=1) ORDER BY t.created_at DESC LIMIT 100",uid,lid,owner?1:0).all()).results;
+   const rp=th.length?(await q(db,"SELECT r.id,r.thread_id,r.body,r.created_at,(r.user_id=?) AS mine,u.display_name AS author,(r.user_id=a.owner_id) AS instructor FROM lesson_replies r JOIN lesson_threads t ON t.id=r.thread_id JOIN users u ON u.id=r.user_id JOIN courses c ON c.id=t.course_id JOIN academies a ON a.id=c.academy_id WHERE t.lesson_id=? AND r.hidden_at IS NULL ORDER BY r.created_at LIMIT 500",uid,lid).all()).results:[];
+   out.threads=th.map(x=>({id:x.id,kind:x.kind,body:x.body,created_at:x.created_at,author:x.author,mine:!!x.mine,hidden:!!x.hidden_at,replies:rp.filter(r=>r.thread_id===x.id).map(r=>({id:r.id,body:r.body,created_at:r.created_at,author:r.author,mine:!!r.mine,instructor:!!r.instructor}))}));
+  }else out.threads=[];
+  return json(out);
+ }
+ if(get)return none();
+ const b=await body(req,path==='/api/lecture/questions'?65536:8192);if(!b)return bad('invalid_body');
+
+ if(path==='/api/lecture/answer'){
+  if(!idOk(b.question_id))return bad();
+  const x=await q(db,"SELECT lq.id,lq.lesson_id,lq.kind,lq.options,lq.answer,lq.explanation FROM lesson_questions lq WHERE lq.id=? AND lq.removed_at IS NULL",b.question_id).first();if(!x)return none();
+  const row=await asStudent(x.lesson_id);if(!row||!tools(row).quiz)return none();
+  const ans=parse(x.answer,null),opts=parse(x.options,[]);let picks=null,text=null,correct=null;
+  if(x.kind==='sa'){
+   if(typeof b.self==='boolean'&&b.text===undefined){
+    const r=await q(db,'UPDATE lesson_answers SET correct=? WHERE user_id=? AND question_id=? AND text_answer IS NOT NULL',b.self?1:0,uid,x.id).run();
+    if(!r.meta?.changes)return bad('answer_first');correct=b.self;
+   }else{if(!txt(b.text,1,2000))return bad();text=clean(b.text);
+    await q(db,"INSERT INTO lesson_answers(user_id,question_id,text_answer,correct) VALUES (?,?,?,NULL) ON CONFLICT(user_id,question_id) DO UPDATE SET picks=NULL,text_answer=excluded.text_answer,correct=NULL,answered_at=CURRENT_TIMESTAMP",uid,x.id,text).run()}
+  }else{
+   const pk=b.picks;if(!Array.isArray(pk)||!pk.length||!pk.every(i=>int(i,0,opts.length-1))||new Set(pk).size!==pk.length||(x.kind==='mcq'&&pk.length!==1))return bad();
+   picks=[...pk].sort((p1,p2)=>p1-p2);correct=sameSet(picks,ans);
+   await q(db,"INSERT INTO lesson_answers(user_id,question_id,picks,correct) VALUES (?,?,?,?) ON CONFLICT(user_id,question_id) DO UPDATE SET picks=excluded.picks,text_answer=NULL,correct=excluded.correct,answered_at=CURRENT_TIMESTAMP",uid,x.id,JSON.stringify(picks),correct?1:0).run();
+  }
+  const st=(await stats(x.lesson_id))[x.id];
+  return json({question_id:x.id,correct,answer:ans,explanation:x.explanation,stats:st||{answered:0,correct:0,picks:{}}});
+ }
+ if(path==='/api/lecture/note'){
+  if(!idOk(b.lesson_id)||!int(b.at,0,86400)||!txt(b.body,1,500))return bad();
+  const row=await asStudent(b.lesson_id);if(!row||!tools(row).notes)return none();
+  const n=await q(db,'SELECT count(*) AS n FROM lesson_notes WHERE user_id=? AND lesson_id=?',uid,b.lesson_id).first();if(n.n>=200)return bad('note_limit');
+  const id=crypto.randomUUID();await q(db,'INSERT INTO lesson_notes(id,user_id,lesson_id,course_id,at_seconds,body) VALUES (?,?,?,?,?,?)',id,uid,b.lesson_id,row.course_id,b.at,clean(b.body)).run();
+  return json({id,at:b.at,body:clean(b.body)});
+ }
+ if(path==='/api/lecture/note/delete'){
+  if(!idOk(b.id))return bad();const r=await q(db,'DELETE FROM lesson_notes WHERE id=? AND user_id=?',b.id,uid).run();return r.meta?.changes?json({deleted:true}):none();
+ }
+ if(path==='/api/lecture/watch'){
+  if(!idOk(b.lesson_id)||!int(b.duration,1,86400)||!int(b.position,0,86400)||b.position>b.duration+5)return bad();
+  const row=await asStudent(b.lesson_id);if(!row)return none();
+  const cur=await q(db,'SELECT max_seconds,slices FROM lesson_watch WHERE user_id=? AND lesson_id=?',uid,b.lesson_id).first();
+  const s=(cur?.slices||'0'.repeat(20)).split(''),i=Math.min(19,Math.floor(Math.min(b.position,b.duration)/b.duration*20));s[i]='1';
+  const pos=Math.min(b.position,b.duration),max=Math.max(cur?.max_seconds||0,pos);
+  await q(db,"INSERT INTO lesson_watch(user_id,lesson_id,course_id,position_seconds,max_seconds,duration_seconds,slices) VALUES (?,?,?,?,?,?,?) ON CONFLICT(user_id,lesson_id) DO UPDATE SET position_seconds=excluded.position_seconds,max_seconds=excluded.max_seconds,duration_seconds=excluded.duration_seconds,slices=excluded.slices,updated_at=CURRENT_TIMESTAMP",uid,b.lesson_id,row.course_id,pos,max,b.duration,s.join('')).run();
+  return json({position:pos,max,slices:s.join('')});
+ }
+ if(path==='/api/lecture/thread'){
+  if(!idOk(b.lesson_id)||!['q','c'].includes(b.kind)||!txt(b.body,2,1000))return bad();
+  const row=await asStudent(b.lesson_id);if(!row||!row.enrolled||!tools(row).qa)return none();
+  const today=await q(db,"SELECT count(*) AS n FROM lesson_threads WHERE user_id=? AND created_at>=datetime('now','-1 day')",uid).first();if(today.n>=20)return json({error:'daily_limit'},429);
+  const id=crypto.randomUUID();await q(db,'INSERT INTO lesson_threads(id,lesson_id,course_id,user_id,kind,body) VALUES (?,?,?,?,?,?)',id,b.lesson_id,row.course_id,uid,b.kind,clean(b.body)).run();
+  return json({id});
+ }
+ if(path==='/api/lecture/reply'){
+  if(!idOk(b.thread_id)||!txt(b.body,1,1000))return bad();
+  const t=await q(db,"SELECT t.id FROM lesson_threads t JOIN courses c ON c.id=t.course_id JOIN academies a ON a.id=c.academy_id WHERE t.id=? AND t.hidden_at IS NULL AND c.status IN ('draft','published') AND "+own,b.thread_id,uid).first();if(!t)return none();
+  const id=crypto.randomUUID();await q(db,'INSERT INTO lesson_replies(id,thread_id,user_id,body) VALUES (?,?,?,?)',id,t.id,uid,clean(b.body)).run();return json({id});
+ }
+ if(path==='/api/lecture/hide'){
+  const isThread=idOk(b.thread_id),isReply=idOk(b.reply_id);if(isThread===isReply)return bad();
+  const tbl=isThread?'lesson_threads':'lesson_replies',tid=isThread?b.thread_id:b.reply_id,join=isThread?'x.course_id':'(SELECT course_id FROM lesson_threads WHERE id=x.thread_id)';
+  // the author may hide their own post; the licensed course owner may hide any post in the course
+  const ok=await q(db,"SELECT x.id FROM "+tbl+" x WHERE x.id=? AND x.hidden_at IS NULL AND (x.user_id=? OR EXISTS(SELECT 1 FROM courses c JOIN academies a ON a.id=c.academy_id WHERE c.id="+join+" AND "+own+"))",tid,uid,uid).first();
+  if(!ok)return none();
+  await db.batch([q(db,'UPDATE '+tbl+' SET hidden_at=?,hidden_by=? WHERE id=?',now,uid,tid),audit(isThread?'lecture_thread_hidden':'lecture_reply_hidden',isThread?'lesson_thread':'lesson_reply',tid)]);
+  return json({hidden:true});
+ }
+ if(path==='/api/lecture/questions'){
+  if(!idOk(b.lesson_id)||!Array.isArray(b.questions)||b.questions.length>50)return bad();
+  const row=await asOwner(b.lesson_id);if(!row)return none();
+  const allowed=tools(row).qtypes||TOOL_DEFAULTS.qtypes,list=b.questions.map(x=>validQuestion(x,allowed));
+  if(list.some(x=>!x))return bad('invalid_question');
+  const existing=new Set((await q(db,'SELECT id FROM lesson_questions WHERE lesson_id=? AND removed_at IS NULL',b.lesson_id).all()).results.map(r=>r.id));
+  if(list.some(x=>x.id&&!existing.has(x.id)))return bad('unknown_question');
+  if(new Set(list.filter(x=>x.id).map(x=>x.id)).size!==list.filter(x=>x.id).length)return bad('duplicate_question');
+  const keep=new Set(list.filter(x=>x.id).map(x=>x.id)),st=[];
+  for(const id of existing)if(!keep.has(id))st.push(q(db,'UPDATE lesson_questions SET removed_at=? WHERE id=?',now,id));
+  // positions are rewritten in two passes to avoid transient clashes
+  const ids=list.map(x=>x.id||crypto.randomUUID());
+  list.forEach((x,i)=>{const opt=x.options?JSON.stringify(x.options):null,ans=JSON.stringify(x.answer);
+   if(x.id)st.push(q(db,"UPDATE lesson_questions SET position=?,kind=?,prompt=?,options=?,answer=?,explanation=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND lesson_id=?",i,x.kind,x.prompt,opt,ans,x.explanation,x.id,b.lesson_id));
+   else st.push(q(db,'INSERT INTO lesson_questions(id,lesson_id,course_id,position,kind,prompt,options,answer,explanation,created_by) VALUES (?,?,?,?,?,?,?,?,?,?)',ids[i],b.lesson_id,row.course_id,i,x.kind,x.prompt,opt,ans,x.explanation,uid));});
+  st.push(audit('lecture_questions_saved','lesson',b.lesson_id));
+  await db.batch(st);return json({saved:list.length,ids});
+ }
+ if(path==='/api/lecture/chapters'){
+  if(!idOk(b.lesson_id)||!Array.isArray(b.chapters)||b.chapters.length>30||!b.chapters.every(c=>c&&int(c.at,0,86400)&&txt(c.title,1,120)))return bad();
+  const row=await asOwner(b.lesson_id);if(!row)return none();
+  const ch=[...b.chapters].sort((x,y)=>x.at-y.at);
+  await db.batch([q(db,'DELETE FROM lesson_chapters WHERE lesson_id=?',b.lesson_id),...ch.map((c,i)=>q(db,'INSERT INTO lesson_chapters(lesson_id,course_id,position,at_seconds,title) VALUES (?,?,?,?,?)',b.lesson_id,row.course_id,i,c.at,clean(c.title))),audit('lecture_chapters_saved','lesson',b.lesson_id)]);
+  return json({saved:ch.length});
+ }
+ if(path==='/api/lecture/tools'){
+  const t=b.tools;if(!idOk(b.course_id)||!t||typeof t!=='object'||Array.isArray(t))return bad();
+  const keys=Object.keys(t);if(!keys.length||keys.some(k=>![...TOOL_KEYS,'qtypes'].includes(k)))return bad();
+  if(TOOL_KEYS.some(k=>k in t&&typeof t[k]!=='boolean'))return bad();
+  if('qtypes' in t&&(!Array.isArray(t.qtypes)||!t.qtypes.length||!t.qtypes.every(x=>['mcq','multi','sa'].includes(x))||new Set(t.qtypes).size!==t.qtypes.length))return bad();
+  const c=await q(db,"SELECT c.id,ct.tools FROM courses c JOIN academies a ON a.id=c.academy_id LEFT JOIN course_tools ct ON ct.course_id=c.id WHERE c.id=? AND c.status IN ('draft','published') AND "+own,b.course_id,uid).first();if(!c)return none();
+  const merged={...tools(c),...t};
+  await db.batch([q(db,"INSERT INTO course_tools(course_id,tools) VALUES (?,?) ON CONFLICT(course_id) DO UPDATE SET tools=excluded.tools,updated_at=CURRENT_TIMESTAMP",c.id,JSON.stringify(merged)),audit('lecture_tools_saved','course',c.id)]);
+  return json({tools:merged});
+ }
+ return none();
+}
