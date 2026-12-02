@@ -1,20 +1,25 @@
 /* Pharmosia — AI study assistant (Stage 8).
    Conversations with history (pin, delete, search), streamed replies, interactive quiz cards,
    sources linked to lectures, voice input and a hands-free voice mode.
-   Replies are produced locally from course data in the preview; the live app swaps reply()
-   for the server model and keeps everything else.
+   Preview: replies are produced locally from course data. Live (I6b): replies stream from the server's model
+   (PH_ALIVE), with images/PDFs/text files attached, rich replies (tables, code, quiz cards the model writes)
+   and the lecture as context; if no model is connected the local replies stay, labelled as local mode.
    Storage: ph.aiConvs = [{ id, title, at, up, pin, ctx:{cid,key}|null, msgs:[{ w:'me'|'ai', t, at, src?, quiz?, fb? }] }] */
 'use strict';
 window.PH_ASSIST = function (H) {
   var S = H.S, L = H.L, tx = H.tx, esc = H.esc, ic = H.ic, n = H.n, user = H.user;
-  var MAXC = 500; function LIM() { var lv = window.PH_LENG_STATE && PH_LENG_STATE.plat; if (lv && lv.ai_daily_limit > 0) return lv.ai_daily_limit; var P = window.PH_PLATFORM && PH_PLATFORM.get(); return P && P.aiLimit > 0 ? P.aiLimit : 20; }
+  var AL = window.PH_ALIVE, LIVE = !!(user && user.live && AL);
+  function srv() { return LIVE ? AL.cached() : null; }
+  function LV() { var s0 = srv(); return !!(s0 && s0.available); }
+  function unlim() { var s0 = srv(); return LV() && !!s0.unlimited; }
+  var MAXC = 4000; function LIM() { if (LV()) return srv().limit || 20; var lv = window.PH_LENG_STATE && PH_LENG_STATE.plat; if (lv && lv.ai_daily_limit > 0) return lv.ai_daily_limit; var P = window.PH_PLATFORM && PH_PLATFORM.get(); return P && P.aiLimit > 0 ? P.aiLimit : 20; }
   var MODES = [
     ['explain', 'book', ['اشرح', 'Explain'], ['شرح مبسّط بخطوات وأمثلة', 'Clear steps and examples']],
     ['summary', 'text', ['لخّص', 'Summarise'], ['أهم النقاط في دقيقة', 'Key points in a minute']],
     ['quiz', 'quiz', ['اختبرني', 'Quiz me'], ['أسئلة تفاعلية من محاضراتك', 'Interactive questions from your lectures']],
     ['plan', 'cal', ['خطة مراجعة', 'Study plan'], ['جدول أيام حسب وقتك وتقدّمك', 'A day-by-day plan for your time']]
   ];
-  var st = { cur: H.lget('aiCur', null), hist: false, q: '', del: null, info: false, stream: null, voice: null, mode: S.aimode || 'explain', ctx: null, idleT: null };
+  var st = { att: [], tray: false, drag: false, asked: false, cur: H.lget('aiCur', null), hist: false, q: '', del: null, info: false, stream: null, voice: null, mode: S.aimode || 'explain', ctx: null, idleT: null };
 
   /* ---------- store ---------- */
   function convs() { return H.lget('aiConvs', null) || migrate(); }
@@ -22,23 +27,52 @@ window.PH_ASSIST = function (H) {
   function migrate() { var old = (S.chat || []).filter(function (m) { return m.t; }), list = []; if (old.length) list.push({ id: 'c' + Date.now().toString(36), title: old[0].t.slice(0, 40), at: Date.now(), up: Date.now(), pin: false, ctx: null, msgs: old.map(function (m) { return { w: m.who === 'mine' ? 'me' : 'ai', t: m.t, at: Date.now() }; }) }); save(list); return list; }
   function cur() { var l = convs(); return l.find(function (c) { return c.id === st.cur; }) || null; }
   function upd(fn) { var l = convs(), c = l.find(function (x) { return x.id === st.cur; }); if (!c) return; fn(c); c.up = Date.now(); save(l); }
-  function used() { var d = H.lget('aiUse', {}); return d.day === H.today() ? d.n : 0; }
+  function used() { if (LV()) return srv().used || 0; var d = H.lget('aiUse', {}); return d.day === H.today() ? d.n : 0; }
   window.PH_ASSIST_STATS = function () { return { convs: convs().filter(function (c) { return c.msgs.length; }).length, used: used(), limit: LIM() }; };
   window.PH_ASSIST_RESET = function () { st.cur = null; st.hist = false; st.del = null; };
 
-  /* ---------- tiny markdown: ### heading, **bold**, - list, 1. list ---------- */
+  /* ---------- markdown subset: headings, **bold**, *italic*, `code`, ```blocks```, tables, lists, > notes, page links ---------- */
+  function inl(x) {   // x is already escaped
+    return x.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,:;!?،]|$)/g, '$1<i>$2</i>')
+      .replace(/\[([^\]]+)\]\((#[a-z][a-z0-9-]*)\)/g, '<a class="as-lk" href="$2">$1</a>');
+  }
+  function cells(r) { return r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(function (c) { return c.trim(); }); }
   function md(t) {
-    var out = [], list = null;
-    String(t).split('\n').forEach(function (ln) {
-      var x = esc(ln).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'), m;
-      if ((m = x.match(/^\s*[-•]\s+(.*)/))) { if (list !== 'ul') { if (list) out.push('</' + list + '>'); out.push('<ul>'); list = 'ul'; } out.push('<li>' + m[1] + '</li>'); return; }
-      if ((m = x.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== 'ol') { if (list) out.push('</' + list + '>'); out.push('<ol>'); list = 'ol'; } out.push('<li>' + m[1] + '</li>'); return; }
-      if (list) { out.push('</' + list + '>'); list = null; }
-      if ((m = x.match(/^###\s+(.*)/))) out.push('<h4>' + m[1] + '</h4>');
-      else if (x.trim()) out.push('<p>' + x + '</p>');
-    });
-    if (list) out.push('</' + list + '>');
-    return out.join('');
+    var lines = String(t).split('\n'), out = [], list = null, i = 0, m;
+    function close() { if (list) { out.push('</' + list + '>'); list = null; } }
+    while (i < lines.length) {
+      var ln = lines[i];
+      if ((m = ln.match(/^\s*```\s*([\w-]*)\s*$/))) {
+        close(); var lang = m[1], buf = []; i++;
+        while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) { buf.push(lines[i]); i++; }
+        var shut = i < lines.length; i++;
+        if (lang === 'quiz') { if (!shut) out.push('<p class="as-qwait">' + ic('quiz', 's') + L('يجهّز لك سؤالاً…', 'Preparing a question…') + '</p>'); continue; }
+        out.push('<pre class="as-code ltr"' + (lang ? ' data-lang="' + esc(lang) + '"' : '') + '><code>' + esc(buf.join('\n')) + '</code></pre>'); continue;
+      }
+      if (/^\s*\|.*\|\s*$/.test(ln) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
+        close(); var hd = cells(ln), rows = []; i += 2;
+        while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) { rows.push(cells(lines[i])); i++; }
+        out.push('<div class="as-tbl"><table><thead><tr>' + hd.map(function (c) { return '<th>' + inl(esc(c)) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + inl(esc(c)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'); continue;
+      }
+      var x = esc(ln); i++;
+      if ((m = x.match(/^\s*[-•*]\s+(.*)/))) { if (list !== 'ul') { close(); out.push('<ul>'); list = 'ul'; } out.push('<li>' + inl(m[1]) + '</li>'); continue; }
+      if ((m = x.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== 'ol') { close(); out.push('<ol>'); list = 'ol'; } out.push('<li>' + inl(m[1]) + '</li>'); continue; }
+      close();
+      if ((m = x.match(/^#{1,4}\s+(.*)/))) out.push('<h4>' + inl(m[1]) + '</h4>');
+      else if ((m = x.match(/^&gt;\s?(.*)/))) out.push('<blockquote>' + inl(m[1]) + '</blockquote>');
+      else if (/^\s*(-{3,}|\*{3,})\s*$/.test(ln)) out.push('<hr>');
+      else if (x.trim()) out.push('<p>' + inl(x) + '</p>');
+    }
+    close(); return out.join('');
+  }
+  /* a quiz card the model wrote as ```quiz {json}``` */
+  function takeQuiz(t) {
+    var m = String(t).match(/```quiz\s*\n([\s\S]*?)\n\s*```/); if (!m) return null;
+    try {
+      var j = JSON.parse(m[1]);
+      if (typeof j.q !== 'string' || !Array.isArray(j.o) || j.o.length < 2 || j.o.length > 8 || !Array.isArray(j.a) || !j.a.length || !j.a.every(function (k) { return Number.isInteger(k) && k >= 0 && k < j.o.length; })) return null;
+      return { quiz: { id: 'g' + Date.now().toString(36), k: j.a.length > 1 ? 'multi' : 'mcq', q: String(j.q).slice(0, 600), o: j.o.map(function (o) { return String(o).slice(0, 300); }), a: j.a, why: String(j.why || '').slice(0, 1500) }, text: String(t).replace(m[0], '').trim() };
+    } catch (e) { return null; }
   }
 
   /* ---------- context: the lecture you came from, or the one you watched last ---------- */
@@ -89,33 +123,89 @@ window.PH_ASSIST = function (H) {
   /* ---------- sending & streaming ---------- */
   function newConv(cx) { var l = convs(), c = { id: 'c' + Date.now().toString(36), title: '', at: Date.now(), up: Date.now(), pin: false, ctx: cx || null, msgs: [] }; l.push(c); save(l); st.cur = c.id; H.lset('aiCur', st.cur); return c; }
   function send(text, mode) {
-    text = String(text || '').trim(); if (!text || st.stream) return;
-    if (used() >= LIM()) { H.haptic('err'); H.say('k-gold', 'info', '<b>' + L('وصلت لحد اليوم (' + n(LIM()) + ' رسالة).', 'You’ve reached today’s limit (' + LIM() + ' messages).') + '</b> ' + L('يتجدد غداً.', 'It resets tomorrow.')); orbState('alert', 900); return; }
-    H.lset('aiUse', { day: H.today(), n: used() + 1 });
+    text = String(text || '').trim(); var atts = st.att.slice();
+    if ((!text && !atts.length) || st.stream || st.thinking) return;
+    if (!text) text = atts.some(function (a) { return a.kind === 'image'; }) ? L('اشرح لي هذه الصورة', 'Explain this image') : L('اشرح لي هذا الملف', 'Explain this file');
+    if (LV() && navigator.onLine === false) { H.haptic('err'); H.say('k-gold', 'wifioff', L('لا يوجد اتصال بالإنترنت. سأكون جاهزاً عندما يعود الاتصال.', 'You’re offline. I’ll be ready when the connection is back.'), 4000); return; }
+    if (!unlim() && used() >= LIM()) { H.haptic('err'); H.say('k-gold', 'info', '<b>' + L('وصلت لحد اليوم (' + n(LIM()) + ' رسالة).', 'You’ve reached today’s limit (' + LIM() + ' messages).') + '</b> ' + L('يتجدد غداً.', 'It resets tomorrow.')); orbState('alert', 900); return; }
+    if (!LV()) H.lset('aiUse', { day: H.today(), n: used() + 1 });
     if (!cur()) newConv(st.ctx);
     var cx = ctxOf(); mode = mode || st.mode;
-    upd(function (c) { if (!c.title) c.title = text.slice(0, 48); if (!c.ctx && cx) c.ctx = cx; c.msgs.push({ w: 'me', t: text, at: Date.now() }); c.msgs.push({ w: 'ai', t: '', at: Date.now(), pending: true }); });
+    upd(function (c) { if (!c.title) c.title = text.slice(0, 48); if (!c.ctx && cx) c.ctx = cx; c.msgs.push({ w: 'me', t: text, at: Date.now(), att: atts.length ? atts.map(function (a) { return { k: a.kind, n: a.name, th: a.thumb || null }; }) : undefined }); c.msgs.push({ w: 'ai', t: '', at: Date.now(), pending: true }); });
+    st.att = []; st.tray = false;
     H.haptic(); st.thinking = true; H.render(); scroll();
-    var r = reply(text, mode, cx);
+    if (LV()) return liveSend(mode, cx, atts);
+    var r = atts.length ? { t: L('### قراءة الملفات والصور\nتعمل عندما يكون المساعد متصلاً بنموذج على الخادم. في هذا الوضع المحلي أستطيع الشرح والتلخيص والاختبار من محاضراتك فقط.', '### Reading files and images\nThis works when the assistant is connected to a model on the server. In local mode I can explain, summarise and quiz from your lectures only.'), src: [] } : reply(text, mode, cx);
     st.stream = { full: r.t, shown: 0, r: r, timer: null };
-    setTimeout(function () {
-      st.thinking = false; if (!st.stream) return;
-      st.stream.timer = setInterval(function () {
-        var s0 = st.stream; if (!s0) return;
-        s0.shown = Math.min(s0.full.length, s0.shown + 3 + Math.floor(Math.random() * 5));
-        var el = document.getElementById('as-live'); if (el) el.innerHTML = md(s0.full.slice(0, s0.shown)) + '<span class="caret"></span>';
-        if (s0.shown % 30 < 7) scroll(true);
-        if (s0.shown >= s0.full.length) finish();
-      }, 22);
-      H.render(); scroll();
-    }, 650 + Math.random() * 500);
+    setTimeout(function () { st.thinking = false; if (!st.stream) return; reveal(); H.render(); scroll(); }, 650 + Math.random() * 500);
+  }
+  /* type the reply out; with a live stream the text keeps growing until the server says done */
+  function reveal() {
+    var s0 = st.stream; if (!s0 || s0.timer) return;
+    s0.timer = setInterval(function () {
+      var s1 = st.stream; if (!s1) return;
+      var left = s1.full.length - s1.shown;
+      if (left > 0) {
+        s1.shown = Math.min(s1.full.length, s1.shown + Math.max(3 + Math.floor(Math.random() * 4), Math.ceil(left / 12)));
+        var el = document.getElementById('as-live'); if (el) el.innerHTML = md(s1.full.slice(0, s1.shown)) + '<span class="caret"></span>';
+        if (s1.shown % 30 < 8) scroll(true);
+      }
+      if (!s1.open && s1.shown >= s1.full.length) finish();
+    }, 22);
+  }
+  function history() {
+    var c = cur(); if (!c) return [];
+    return c.msgs.filter(function (m) { return !m.pending && m.t && !m.err; }).slice(-16).map(function (m) {
+      var t = m.t;
+      if (m.att && m.att.length) t += '\n[' + L('مرفقات سابقة: ', 'Earlier attachments: ') + m.att.map(function (a) { return a.n; }).join(', ') + ']';
+      if (m.quiz) t += '\n[Quiz card: ' + m.quiz.q + ' | options: ' + m.quiz.o.join(' / ') + ' | correct: ' + m.quiz.a.map(function (k) { return m.quiz.o[k]; }).join(', ') + (m.quiz.picked !== undefined ? ' | student picked: ' + m.quiz.o[m.quiz.picked] : ' | not answered yet') + ']';
+      return { role: m.w === 'me' ? 'user' : 'assistant', text: String(t).slice(0, 7000) };
+    });
+  }
+  var ERR = {
+    daily_limit: ['وصلت لحد اليوم من الرسائل. يتجدد غداً — وتبقى محادثاتك محفوظة.', 'You’ve reached today’s message limit. It resets tomorrow — your chats stay saved.'],
+    images_unsupported: ['النماذج المتصلة الآن لا تقرأ الصور. اكتب سؤالك نصاً، أو جرّب لاحقاً.', 'The connected models can’t read images right now. Type your question, or try later.'],
+    pdf_unsupported: ['قراءة ملفات PDF غير متاحة مع النماذج الحالية. أرسل صور الصفحات أو انسخ النص.', 'PDF reading isn’t available with the current models. Send photos of the pages or paste the text.'],
+    assistant_unavailable: ['المساعد مشغول الآن. انتظر لحظات وأعد المحاولة.', 'The assistant is busy right now. Wait a moment and retry.'],
+    assistant_not_configured: ['المساعد غير متصل بنموذج حالياً، فسأعمل بالوضع المحلي.', 'No model is connected right now, so I’ll work in local mode.'],
+    rate_limited: ['رسائل كثيرة متتالية. انتظر دقيقة ثم أكمل.', 'Too many messages in a row. Wait a minute, then continue.'],
+    offline: ['لا يوجد اتصال بالإنترنت. تحقق من الشبكة وأعد المحاولة.', 'You’re offline. Check the connection and retry.'],
+    network: ['انقطع الاتصال بالخادم. أعد المحاولة.', 'The connection to the server dropped. Please retry.'],
+    invalid_input: ['تعذّر إرسال الرسالة — ربما المرفق كبير جداً.', 'Couldn’t send — an attachment may be too large.'],
+    unauthenticated: ['انتهت جلستك. سجّل الدخول من جديد.', 'Your session ended. Please sign in again.']
+  };
+  function liveSend(mode, cx, atts) {
+    var li = lecInfo(cx), ctx = null, src = [];
+    if (li && li.c.srv) { ctx = { course_id: li.c.id }; if (li.it.l.lid) ctx.lesson_id = li.it.l.lid; }
+    if (li) src.push({ t: L('المحاضرة ' + n(li.no) + ' · ', 'Lecture ' + li.no + ' · ') + T(li.it.l.t), h: '#lesson-' + li.c.id + '-' + li.it.key });
+    st.stream = { full: '', shown: 0, r: { src: src }, timer: null, open: true, live: true, via: null };
+    var payload = { messages: history(), mode: { explain: 'explain', summary: 'summary', quiz: 'quiz', plan: 'plan' }[mode] || 'free', lang: S.lang, page: st.from || 'assistant' };
+    if (ctx) payload.context = ctx; if (atts.length) payload.attachments = atts.map(AL.payload);
+    st.req = AL.stream(payload, {
+      meta: function (m0) { if (st.stream) st.stream.via = m0.provider; st.via = m0.provider; AL.bump(m0.used, m0.limit); },
+      delta: function (t) { var s0 = st.stream; if (!s0) return; s0.full += t; if (st.thinking) { st.thinking = false; H.render(); scroll(); } reveal(); },
+      done: function () { st.req = null; var s0 = st.stream; if (!s0) return; s0.open = false; reveal(); },
+      error: function (e) {
+        st.req = null; var s0 = st.stream; if (!s0 || e.code === 'aborted') return;
+        if (e.code === 'assistant_not_configured') { var c0 = srv(); if (c0) c0.available = false; }
+        if (e.code === 'daily_limit') AL.bump(LIM(), e.data && e.data.limit);
+        if (e.code === 'unauthenticated') setTimeout(function () { location.replace('auth.html'); }, 2500);
+        var msg = tx(ERR[e.code] || ['تعذّر الحصول على رد. أعد المحاولة.', 'Couldn’t get a reply. Please retry.']);
+        if (s0.full.trim()) s0.full += '\n\n> ' + L('انقطع الرد قبل اكتماله. ', 'The reply was cut short. ') + msg;
+        else { s0.full = '> ' + msg; s0.err = e.code; }
+        st.thinking = false; s0.open = false; H.haptic('err'); H.render(); reveal();
+      }
+    });
   }
   function finish(stopped) {
-    var s0 = st.stream; if (!s0) return; clearInterval(s0.timer); st.stream = null;
-    upd(function (c) { var m = c.msgs[c.msgs.length - 1]; m.pending = false; m.t = stopped ? s0.full.slice(0, s0.shown) + L(' …(أُوقف)', ' …(stopped)') : s0.full; if (!stopped) { m.src = s0.r.src || []; if (s0.r.quiz) m.quiz = s0.r.quiz; } });
+    var s0 = st.stream; if (!s0) return; clearInterval(s0.timer); st.stream = null; st.thinking = false;
+    if (stopped && st.req) { st.req.abort(); st.req = null; }
+    var qz = !stopped && s0.live && !s0.err ? takeQuiz(s0.full) : null;
+    upd(function (c) { var m = c.msgs[c.msgs.length - 1]; m.pending = false; m.t = stopped ? (s0.full.slice(0, s0.shown) || '') + L(' …(أُوقف)', ' …(stopped)') : qz ? qz.text : s0.full; if (s0.via) m.via = s0.via; if (s0.err) m.err = s0.err; if (!stopped && !s0.err) { m.src = s0.r.src || []; if (s0.r.quiz) m.quiz = s0.r.quiz; if (qz) m.quiz = qz.quiz; } });
     H.haptic('ok'); H.render(); scroll(); orbState(null);
     var o = document.querySelector('.as-head .aio'); if (o && window.PH_REACT) PH_REACT(o, 'hop');
-    if (st.voice && st.voice.on && !stopped) speak(s0.full);
+    if (s0.err) { orbState('alert', 900); return; }
+    if (st.voice && st.voice.on && !stopped) speak(qz ? qz.text + '. ' + qz.quiz.q : s0.full);
     else if (!stopped && S.prefs && S.prefs.aiVoice && window.speechSynthesis) { orbState('speaking'); speak(s0.full); }
   }
   function scroll(soft) { var lg = document.getElementById('as-log'); if (lg) lg.scrollTo({ top: lg.scrollHeight, behavior: soft ? 'auto' : 'smooth' }); }
@@ -178,7 +268,7 @@ window.PH_ASSIST = function (H) {
     if (!st.info) return '';
     return '<section class="as-info reveal" data-key="as-info"><div class="as-steps">' + [[ic('book', 's'), L('اختر الوضع', 'Pick a mode'), L('شرح، تلخيص، اختبار، أو خطة.', 'Explain, summarise, quiz or plan.')], [ic('msg', 's'), L('اسأل', 'Ask'), L('اكتب أو تكلّم بالعربي أو الإنجليزي.', 'Type or speak, Arabic or English.')], [ic('link', 's'), L('راجع المصدر', 'Check the source'), L('كل رد يشير لمحاضرته ودقيقتها.', 'Each reply points to its lecture and minute.')], [ic('quiz', 's'), L('ثبّت المعلومة', 'Lock it in'), L('اختبر نفسك بعد كل شرح.', 'Quiz yourself after each explanation.')]].map(function (x, i) { return '<div class="as-step"><span class="as-sn num">' + n(i + 1) + '</span>' + x[0] + '<b>' + x[1] + '</b><span class="xs muted">' + x[2] + '</span></div>'; }).join('') + '</div>' +
       '<div class="as-rules"><div><b class="small">' + ic('warn', 's') + L('تنبيهات', 'Heads-up') + '</b><ul class="xs"><li>' + L('للتعلّم فقط، وليس استشارة طبية أو علاجية.', 'For learning only — not medical or treatment advice.') + '</li><li>' + L('قد يخطئ؛ راجع أستاذك والمصدر دائماً.', 'It can be wrong; always check the source and your instructor.') + '</li><li>' + L('لا تكتب بيانات شخصية أو معلومات مرضى.', 'Don’t share personal data or patient information.') + '</li></ul></div>' +
-      '<div><b class="small">' + ic('review', 's') + L('الشروط', 'Terms') + '</b><ul class="xs"><li>' + L('حد يومي ' + n(LIM()) + ' رسالة في المعاينة.', 'A daily limit of ' + LIM() + ' messages in the preview.') + '</li><li>' + L('المحادثات تُحفظ على جهازك ويمكنك حذفها متى شئت.', 'Chats are stored on your device; delete them any time.') + '</li><li>' + L('الصوت يُستخدم فقط أثناء ضغطك على المايك.', 'The microphone is used only while you’re talking to it.') + '</li></ul></div></div></section>';
+      '<div><b class="small">' + ic('review', 's') + L('الشروط', 'Terms') + '</b><ul class="xs"><li>' + (unlim() ? L('بلا حد يومي لحسابك.', 'No daily limit on your account.') : L('حد يومي ' + n(LIM()) + ' رسالة' + (LV() ? '' : ' في المعاينة') + '.', 'A daily limit of ' + LIM() + ' messages' + (LV() ? '' : ' in the preview') + '.')) + '</li><li>' + L('الصور والملفات تُرسل للنموذج لقراءتها فقط، ولا تُحفظ على خوادمنا.', 'Images and files go to the model to be read only; they aren’t kept on our servers.') + '</li><li>' + L('المحادثات تُحفظ على جهازك ويمكنك حذفها متى شئت.', 'Chats are stored on your device; delete them any time.') + '</li><li>' + L('الصوت يُستخدم فقط أثناء ضغطك على المايك.', 'The microphone is used only while you’re talking to it.') + '</li></ul></div></div></section>';
   }
   function suggestions(cx) {
     var li = lecInfo(cx), out = [];
@@ -200,13 +290,20 @@ window.PH_ASSIST = function (H) {
       return '<button type="button" class="lq-o' + cls + '" data-act="as-ans" data-v="' + k + '|' + j + '"' + (ans !== undefined ? ' disabled' : '') + '><span class="lq-l">' + L('أبجدهو', 'ABCDE').charAt(j) + '</span><span class="grow">' + esc(o) + '</span>' + (ans !== undefined && isA ? ic('checkc', 's') : ans === j ? ic('xc', 's') : '') + '</button>';
     }).join('') + '</div>' + (ans !== undefined && q.why ? '<div class="lq-why"><span class="ld-k">' + ic('sparkle', 's') + L('توضيح', 'Explanation') + '</span><p>' + esc(q.why) + '</p></div><button type="button" class="btn sm" data-act="as-more">' + ic('quiz', 's') + L('سؤال آخر', 'Another question') + '</button>' : '') + '</div>';
   }
+  function attChip(a, i, pending) {
+    var kind = a.k || a.kind, name = a.n || a.name, th = a.th || a.thumb;
+    return '<span class="as-att' + (pending ? ' pend' : '') + '">' + (th ? '<img src="' + esc(th) + '" alt="">' : '<span class="as-att-ic">' + ic(kind === 'pdf' ? 'file' : kind === 'image' ? 'image' : 'text', 's') + '</span>') + '<span class="as-att-n" dir="auto">' + esc(name) + '</span>' +
+      (pending ? '<button type="button" class="ibtn xs" data-act="as-unatt" data-v="' + i + '" aria-label="' + L('إزالة ', 'Remove ') + esc(name) + '">' + ic('x', 's') + '</button>' : '') + '</span>';
+  }
   function msgHtml(m, k, last) {
-    if (m.w === 'me') return '<div class="as-m mine" data-key="am' + k + '"><div class="as-b">' + esc(m.t).replace(/\n/g, '<br>') + '</div></div>';
+    if (m.w === 'me') return '<div class="as-m mine" data-key="am' + k + '"><div class="as-b">' + (m.att && m.att.length ? '<div class="as-atts">' + m.att.map(attChip).join('') + '</div>' : '') + '<span dir="auto">' + esc(m.t).replace(/\n/g, '<br>') + '</span></div></div>';
     var live = last && (st.stream || st.thinking) && m.pending;
     var body = live ? (st.thinking ? '<div class="as-skel"><i></i><i></i><i class="s"></i></div><span class="xs muted as-think">' + L('يفكّر في سؤالك…', 'Thinking about your question…') + '</span>' : '<div id="as-live">' + md(st.stream.full.slice(0, st.stream.shown)) + '<span class="caret"></span></div>') : md(m.t);
     var src = !live && m.src && m.src.length ? '<div class="as-src">' + m.src.map(function (s0) { return '<a class="as-s" href="' + esc(s0.h) + '">' + ic('link', 's') + esc(s0.t) + '</a>'; }).join('') + '</div>' : '';
     var acts = !live ? '<div class="as-acts fixed"><button type="button" class="ibtn xs" data-act="as-copy" data-v="' + k + '" aria-label="' + L('نسخ', 'Copy') + '">' + ic('copy', 's') + '</button><button type="button" class="ibtn xs" data-act="as-say" data-v="' + k + '" aria-label="' + L('استمع', 'Listen') + '">' + ic('volume', 's') + '</button>' + (last ? '<button type="button" class="ibtn xs" data-act="as-retry" aria-label="' + L('أعد الإجابة', 'Regenerate') + '">' + ic('refresh', 's') + '</button>' : '') + '<span class="grow"></span><button type="button" class="ibtn xs' + (m.fb === 1 ? ' on' : '') + '" data-act="as-fb" data-v="' + k + '|1" aria-label="' + L('مفيد', 'Helpful') + '">👍</button><button type="button" class="ibtn xs' + (m.fb === -1 ? ' on' : '') + '" data-act="as-fb" data-v="' + k + '|-1" aria-label="' + L('غير مفيد', 'Not helpful') + '">👎</button></div>' : '';
-    return '<div class="as-m bot' + (live ? ' live' : '') + '" data-key="am' + k + '">' + H.orb(live ? (st.thinking ? 'thinking' : 'speaking') : 'idle', 'av', 'amo' + k) + '<div class="as-b">' + body + (m.quiz && !live ? quizCard(m, k) : '') + src + acts + '</div></div>';
+    var via = !live && m.via ? '<span class="as-via xs">' + ic('cpu', 's') + esc(m.via) + '</span>' : '';
+    if (!live && m.err) acts = '<div class="as-acts fixed"><button type="button" class="btn sm" data-act="as-retry">' + ic('refresh', 's') + L('أعد المحاولة', 'Retry') + '</button></div>';
+    return '<div class="as-m bot' + (live ? ' live' : '') + (m.err ? ' err' : '') + '" data-key="am' + k + '">' + H.orb(live ? (st.thinking ? 'thinking' : 'speaking') : 'idle', 'av', 'amo' + k) + '<div class="as-b">' + body + (m.quiz && !live ? quizCard(m, k) : '') + src + via + acts + '</div></div>';
   }
   function voicePanel() {
     var v = st.voice, ph = v.phase || 'idle', c0 = cur(), lastAi = c0 ? c0.msgs.filter(function (m) { return m.w === 'ai' && !m.pending; }).slice(-1)[0] : null;
@@ -216,16 +313,42 @@ window.PH_ASSIST = function (H) {
       '<div class="vo-lines"><p class="vo-you"><span class="xs muted">' + L('أنت', 'You') + '</span><span id="vo-you">' + esc(v.you || '…') + '</span></p>' + (lastAi ? '<p class="vo-ai"><span class="xs muted">' + L('المساعد', 'Assistant') + '</span>' + esc(String(lastAi.t).replace(/[#*]/g, '').slice(0, 220)) + (lastAi.t.length > 220 ? '…' : '') + '</p>' : '') + '</div>' +
       '<div class="vo-ctrl fixed"><button type="button" class="vo-b" data-act="as-vmic" aria-label="' + L('المايك', 'Microphone') + '" aria-pressed="' + (ph === 'listening') + '">' + ic(ph === 'listening' ? 'hold' : 'mic', 'l') + '</button><button type="button" class="vo-b end" data-act="as-voff" aria-label="' + L('إنهاء المحادثة الصوتية', 'End voice chat') + '">' + ic('x', 'l') + '</button></div><p class="xs muted center">' + L('الردود تُكتب أيضاً في المحادثة لترجع لها لاحقاً.', 'Replies are also saved in the chat for later.') + '</p></section>';
   }
+  /* attachments: an inline tray (no pop-ups) + chips for what's waiting to be sent */
+  function attTray() {
+    var chips = st.att.length ? '<div class="as-atts pend" data-key="as-pend">' + st.att.map(function (a, i) { return attChip(a, i, true); }).join('') + '</div>' : '';
+    if (!st.tray) return chips;
+    var ok = LV(), s0 = srv() || {};
+    return chips + '<div class="as-tray reveal" data-key="as-tray">' +
+      '<label class="as-tr"><input type="file" class="sr" id="as-f-cam" accept="image/*" capture="environment"><span class="cap-ic">' + ic('camera') + '</span><b>' + L('صوّر', 'Camera') + '</b><span class="xs muted">' + L('سبورة، ورقة، سلايد', 'Board, page, slide') + '</span></label>' +
+      '<label class="as-tr"><input type="file" class="sr" id="as-f-img" accept="image/*" multiple><span class="cap-ic">' + ic('image') + '</span><b>' + L('صورة', 'Image') + '</b><span class="xs muted">' + L('من المعرض', 'From gallery') + '</span></label>' +
+      '<label class="as-tr"><input type="file" class="sr" id="as-f-doc" accept=".pdf,.txt,.md,.csv,.json,text/plain,application/pdf" multiple><span class="cap-ic">' + ic('file') + '</span><b>' + L('ملف', 'File') + '</b><span class="xs muted">PDF · TXT · MD · CSV</span></label>' +
+      '<p class="xs muted as-tr-note">' + ic('info', 's') + ' ' + (ok ? (s0.vision ? '' : L('الصور غير مدعومة مع النماذج الحالية. ', 'Images aren’t supported by the current models. ')) + (s0.files ? '' : L('ملفات PDF غير مدعومة حالياً؛ النصوص مدعومة. ', 'PDFs aren’t supported right now; text files are. ')) + L('حتى ٤ مرفقات · يمكنك اللصق أو السحب والإفلات. لا تُحفظ الملفات على خوادمنا.', 'Up to 4 · paste or drag & drop works too. Files aren’t kept on our servers.') : L('قراءة المرفقات تعمل عند اتصال المساعد بنموذج على الخادم.', 'Attachments work when the assistant is connected to a model on the server.')) + '</p></div>';
+  }
+  function addFiles(list) {
+    list = Array.prototype.slice.call(list || []); if (!list.length || !AL) return;
+    var room = AL.MAX_FILES - st.att.length;
+    if (room <= 0) { H.haptic('err'); H.say('k-gold', 'clip', L('حتى ٤ مرفقات في الرسالة الواحدة.', 'Up to 4 attachments per message.'), 2600); return; }
+    list.slice(0, room).reduce(function (p, f) {
+      return p.then(function () { return AL.intake(f).then(function (a) { st.att.push(a); }, function (why) { H.haptic('err'); H.say('k-gold', 'warn', esc(f.name || '') + ' — ' + (why === 'too_big' ? L('الملف كبير جداً (الصور حتى ١٥ م.ب، PDF حتى ٤ م.ب، النصوص حتى ٤٠٠ ك.ب).', 'too large (images 15 MB, PDF 4 MB, text 400 KB).') : L('نوع غير مدعوم. أرسل صورة أو PDF أو ملفاً نصياً.', 'unsupported type. Send an image, PDF or text file.')), 4200); }); });
+    }, Promise.resolve()).then(function () { st.tray = false; H.haptic('ok'); H.render(); var q0 = document.getElementById('as-q'); if (q0) q0.focus(); });
+  }
+  document.addEventListener('change', function (e) { var t = e.target; if (t && /^as-f-/.test(t.id || '') && t.files) { addFiles(t.files); t.value = ''; } });
+  document.addEventListener('paste', function (e) { if (!e.target || e.target.id !== 'as-q' || !e.clipboardData) return; var fs = Array.prototype.filter.call(e.clipboardData.files || [], function (f) { return /^image\//.test(f.type); }); if (fs.length) { e.preventDefault(); addFiles(fs); } });
+  ['dragenter', 'dragover'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (S.route.name !== 'assistant' || !e.dataTransfer || Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') < 0) return; e.preventDefault(); if (!st.drag) { st.drag = true; H.render(); } }); });
+  document.addEventListener('dragleave', function (e) { if (st.drag && !e.relatedTarget) { st.drag = false; H.render(); } });
+  document.addEventListener('drop', function (e) { if (S.route.name !== 'assistant' || !e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return; e.preventDefault(); st.drag = false; addFiles(e.dataTransfer.files); });
+
   function page() {
+    if (LIVE && !st.asked) { st.asked = true; AL.state().then(function () { if (S.route.name === 'assistant') H.render(); }); }
     var c0 = cur(), msgs = c0 ? c0.msgs : [], cx = ctxOf(), li = lecInfo(cx), u = used(), sNow = stateNow();
-    var head = '<div class="as-head fixed">' + H.orb(sNow, 'hd', 'as-head-orb') + '<div class="grow"><b>' + L('مساعد فارموسيا', 'Pharmosia assistant') + '</b><span class="xs as-st">' + ({ listening: L('يستمع…', 'Listening…'), thinking: L('يفكّر…', 'Thinking…'), speaking: L('يكتب الرد…', 'Replying…'), sleepy: L('نائم… المسني لأستيقظ', 'Napping… tap me'), idle: L('متصل · جاهز لمساعدتك', 'Online · ready to help') }[sNow] || '') + '</span></div>' +
-      '<span class="as-use" title="' + L('رسائل اليوم', 'Messages today') + '"><span class="mring"><i class="' + H.w5(u / LIM() * 100) + '"></i></span><span class="xs num">' + n(u) + '/' + n(LIM()) + '</span></span>' +
+    var head = '<div class="as-head fixed">' + H.orb(sNow, 'hd', 'as-head-orb') + '<div class="grow"><b>' + L('مساعد فارموسيا', 'Pharmosia assistant') + '</b><span class="xs as-st">' + ({ listening: L('يستمع…', 'Listening…'), thinking: L('يفكّر…', 'Thinking…'), speaking: L('يكتب الرد…', 'Replying…'), sleepy: L('نائم… المسني لأستيقظ', 'Napping… tap me'), idle: LV() ? L('متصل', 'Online') + (st.via ? ' · ' + esc(st.via) : L(' · جاهز لمساعدتك', ' · ready to help')) : LIVE && srv() ? L('وضع محلي · لا يوجد نموذج متصل', 'Local mode · no model connected') : L('معاينة · ردود محلية', 'Preview · local replies') }[sNow] || '') + '</span></div>' +
+      (unlim() ? '<span class="as-use" title="' + L('بلا حد يومي', 'No daily limit') + '"><span class="xs num">∞</span></span>' : '<span class="as-use" title="' + L('رسائل اليوم', 'Messages today') + '"><span class="mring"><i class="' + H.w5(Math.min(100, u / LIM() * 100)) + '"></i></span><span class="xs num">' + n(u) + '/' + n(LIM()) + '</span></span>') +
       '<button type="button" class="ibtn sm as-hbtn" data-act="as-hist" aria-expanded="' + st.hist + '" aria-label="' + L('السجل', 'History') + '">' + ic('clock', 's') + '</button><button type="button" class="ibtn sm" data-act="as-new" aria-label="' + L('محادثة جديدة', 'New chat') + '">' + ic('plus', 's') + '</button><button type="button" class="ibtn sm' + (st.voice ? ' on' : '') + '" data-act="as-von" aria-label="' + L('محادثة صوتية', 'Voice chat') + '">' + ic('wave', 's') + '</button><button type="button" class="ibtn sm' + (st.info ? ' on' : '') + '" data-act="as-info" aria-expanded="' + st.info + '" aria-label="' + L('تعليمات وشروط', 'How it works & terms') + '">' + ic('info', 's') + '</button></div>';
     var body;
     if (st.voice) body = voicePanel();
     else body = '<div class="as-log" id="as-log" aria-live="polite">' + (msgs.length ? (li ? '<div class="as-ctxbar"><span class="as-ctx sm">' + ic('play', 's') + L('السياق: المحاضرة ' + n(li.no) + ' · ', 'Context: lecture ' + li.no + ' · ') + esc(T(li.it.l.t)) + '</span></div>' : '') + msgs.map(function (m, k) { return msgHtml(m, k, k === msgs.length - 1); }).join('') : hero(cx)) + '</div>' +
       '<div class="as-compose"><div class="as-modes fixed">' + MODES.map(function (m) { var on = st.mode === m[0]; return '<button type="button" class="chip sm" data-act="as-mode" data-v="' + m[0] + '" aria-pressed="' + on + '">' + ic(m[1], 's') + tx(m[2]) + '</button>'; }).join('') + '</div>' +
-      '<div class="as-box fixed"><button type="button" class="as-mic' + (st.listening ? ' on' : '') + '" data-act="as-mic" aria-pressed="' + !!st.listening + '" aria-label="' + L('إملاء صوتي', 'Dictate') + '">' + ic('mic') + '</button><textarea id="as-q" rows="1" maxlength="' + MAXC + '" placeholder="' + tx({ explain: ['اطلب شرح أي مفهوم من محاضراتك…', 'Ask me to explain anything from your lectures…'], summary: ['ماذا تريد أن ألخّص؟', 'What should I summarise?'], quiz: ['في أي موضوع أختبرك؟', 'What should I quiz you on?'], plan: ['متى امتحانك؟ وكم وقتك يومياً؟', 'When is your exam? How much time daily?'] }[st.mode]) + '" enterkeyhint="send"></textarea><span class="as-cnt xs num" id="as-cnt">0/' + MAXC + '</span>' +
+      attTray() + '<div class="as-box fixed' + (st.drag ? ' drag' : '') + '"><button type="button" class="as-clip' + (st.tray ? ' on' : '') + '" data-act="as-tray" aria-expanded="' + st.tray + '" aria-label="' + L('إرفاق صورة أو ملف', 'Attach an image or file') + '">' + ic('clip') + '</button><button type="button" class="as-mic' + (st.listening ? ' on' : '') + '" data-act="as-mic" aria-pressed="' + !!st.listening + '" aria-label="' + L('إملاء صوتي', 'Dictate') + '">' + ic('mic') + '</button><textarea id="as-q" rows="1" maxlength="' + MAXC + '" placeholder="' + tx({ explain: ['اطلب شرح أي مفهوم من محاضراتك…', 'Ask me to explain anything from your lectures…'], summary: ['ماذا تريد أن ألخّص؟', 'What should I summarise?'], quiz: ['في أي موضوع أختبرك؟', 'What should I quiz you on?'], plan: ['متى امتحانك؟ وكم وقتك يومياً؟', 'When is your exam? How much time daily?'] }[st.mode]) + '" enterkeyhint="send"></textarea><span class="as-cnt xs num" id="as-cnt">0/' + MAXC + '</span>' +
       (st.stream || st.thinking ? '<button type="button" class="as-send stop" data-act="as-stop" aria-label="' + L('إيقاف', 'Stop') + '">' + ic('hold') + '</button>' : '<button type="button" class="as-send" data-act="as-send" aria-label="' + L('إرسال', 'Send') + '">' + ic('send') + '</button>') + '</div>' +
       '<p class="as-foot xs muted">' + ic('info', 's') + ' ' + L('للتعلّم فقط، وليس استشارة طبية. قد يخطئ — راجع المصدر وأستاذك.', 'For learning only, not medical advice. It can be wrong — check the source and your instructor.') + '</p></div>';
     return '<div class="as fixed' + (st.hist ? ' hist' : '') + '" data-key="as">' + histPanel() + '<section class="as-main glass" data-key="as-main">' + head + infoPanel() + body + '</section></div>';
@@ -238,9 +361,11 @@ window.PH_ASSIST = function (H) {
 
   function click(a, v, b) {
     switch (a) {
+      case 'as-tray': st.tray = !st.tray; H.haptic(); H.render(); return true;
+      case 'as-unatt': st.att.splice(+v, 1); H.haptic(); H.render(); return true;
       case 'as-mode': st.mode = v; S.aimode = v; H.haptic(); H.render(); var qq = document.getElementById('as-q'); if (qq && !st.voice) qq.focus(); return true;
       case 'as-sug': var sg = suggestions(ctxOf())[+v]; if (sg) { st.mode = sg[0]; send(sg[1], sg[0]); } return true;
-      case 'as-send': var inp = document.getElementById('as-q'); if (inp && inp.value.trim()) { var tv = inp.value; inp.value = ''; count(inp); send(tv); } else { H.haptic('err'); orbState('surprised', 700); } return true;
+      case 'as-send': var inp = document.getElementById('as-q'); if (inp && (inp.value.trim() || st.att.length)) { var tv = inp.value; inp.value = ''; count(inp); send(tv); } else { H.haptic('err'); orbState('surprised', 700); } return true;
       case 'as-stop': if (st.thinking) { st.thinking = false; st.stream && clearInterval(st.stream.timer); } finish(true); return true;
       case 'as-new': stopMic(); st.voice = null; if (st.stream) finish(true); var c1 = cur(); if (c1 && !c1.msgs.length) { H.haptic(); return true; } newConv(null); st.ctx = null; st.hist = false; H.haptic('ok'); H.render(); var o1 = document.querySelector('[data-key=as-big]'); if (o1 && window.PH_REACT) PH_REACT(o1, 'cheer'); return true;
       case 'as-open': if (st.stream) finish(true); st.cur = v; H.lset('aiCur', v); st.hist = false; st.del = null; st.ctx = null; H.haptic(); H.render(); scroll(); return true;
@@ -266,7 +391,7 @@ window.PH_ASSIST = function (H) {
   function input(t) { if (t.id === 'as-q') { count(t); return true; } if (t.id === 'as-search') { st.q = t.value; var pos = t.selectionStart; H.render(); var s2 = document.getElementById('as-search'); if (s2) { s2.focus(); try { s2.setSelectionRange(pos, pos); } catch (e) { /* ignore */ } } return true; } return false; }
   function keydown(e) { if (e.target && e.target.id === 'as-q' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); click('as-send'); return true; } return false; }
   /* open from a lecture: set the context and ask straight away */
-  function fromLesson(cid, key, mode) { stopMic(); st.voice = null; newConv({ cid: cid, key: key }); st.ctx = { cid: cid, key: key }; st.mode = mode === 'sum' ? 'summary' : mode === 'quiz' ? 'quiz' : 'explain'; var li = lecInfo(st.ctx); setTimeout(function () { send(st.mode === 'summary' ? L('لخّص المحاضرة ' + n(li.no) + ': ' + T(li.it.l.t), 'Summarise lecture ' + li.no + ': ' + T(li.it.l.t)) : st.mode === 'quiz' ? L('اختبرني في المحاضرة ' + n(li.no), 'Quiz me on lecture ' + li.no) : L('اشرح لي المحاضرة ' + n(li.no) + ': ' + T(li.it.l.t), 'Explain lecture ' + li.no + ': ' + T(li.it.l.t)), st.mode); }, 250); }
-  function leave() { stopMic(); if (st.voice) st.voice = null; }
+  function fromLesson(cid, key, mode) { stopMic(); st.voice = null; st.from = 'lesson'; newConv({ cid: cid, key: key }); st.ctx = { cid: cid, key: key }; st.mode = mode === 'sum' ? 'summary' : mode === 'quiz' ? 'quiz' : 'explain'; var li = lecInfo(st.ctx); setTimeout(function () { send(st.mode === 'summary' ? L('لخّص المحاضرة ' + n(li.no) + ': ' + T(li.it.l.t), 'Summarise lecture ' + li.no + ': ' + T(li.it.l.t)) : st.mode === 'quiz' ? L('اختبرني في المحاضرة ' + n(li.no), 'Quiz me on lecture ' + li.no) : L('اشرح لي المحاضرة ' + n(li.no) + ': ' + T(li.it.l.t), 'Explain lecture ' + li.no + ': ' + T(li.it.l.t)), st.mode); }, 250); }
+  function leave() { stopMic(); if (st.voice) st.voice = null; st.from = null; st.tray = false; st.drag = false; }
   return { page: page, click: click, input: input, keydown: keydown, fromLesson: fromLesson, leave: leave, state: stateNow };
 };
