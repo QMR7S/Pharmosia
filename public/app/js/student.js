@@ -1760,6 +1760,8 @@ window.PH_BOOT = function () {
   if (mqDark && mqDark.addEventListener) mqDark.addEventListener('change', function () { if (S.themeAuto) { S.theme = deviceTheme(); render(); } });
   window.addEventListener('languagechange', function () { if (S.langAuto) { S.lang = deviceLang(); render(); } });
   window.addEventListener('hashchange', go);
+  /* skip link: move focus to the content instead of changing the route */
+  var skipA = $('.skip'); if (skipA) skipA.addEventListener('click', function (e) { e.preventDefault(); var v = $('#view'); if (v) { if (!v.hasAttribute('tabindex')) v.setAttribute('tabindex', '-1'); v.focus(); } });
   if (!location.hash) history.replaceState(null, '', '#home');
   go();
   /* keep live badges and countdowns fresh without disturbing typing or open menus */

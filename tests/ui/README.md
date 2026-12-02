@@ -1,0 +1,18 @@
+# Interface tests (`/app`, preview mode)
+
+Playwright tests that load `public/app` from disk under the real headers in `public/_headers`
+(so the Content-Security-Policy is exercised too). There is no backend: `/api/*` returns 404 and the
+app runs in preview mode with synthetic test records in an isolated browser profile.
+
+    python3 -m pip install playwright==1.63.0 && python3 -m playwright install chromium
+    python3 tests/ui/run_all.py                 # everything
+    python3 tests/ui/run_all.py test_owner      # one module
+
+Set `CHROME_PATH` to use an installed Chrome instead of the downloaded Chromium.
+
+| Module | Covers |
+|---|---|
+| `test_navigation` | every menu page for student / instructor / owner, Arabic mobile + English dark desktop: renders, no script/CSP errors, no horizontal overflow, skip link |
+| `test_assistant` | quiz and plan replies, history pin/delete/reopen, voice panel, opening from a lecture |
+| `test_account` | profile completeness, playback defaults, reduced motion, clearing chats, JSON export, typed delete |
+| `test_owner` | attention list, activity chart, user suspension, announcements, platform controls, university requests, audit trail, and their effect on students and sign-up |
