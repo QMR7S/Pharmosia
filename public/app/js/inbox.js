@@ -67,7 +67,7 @@
         return { id: c.id, studio: true, t: [c.title, c.title], doc: 'dS', disc: c.disc, stage: c.stage || 0, price: c.price === 'free' ? 0 : +String(c.amount).replace(/\D/g, '') || 0, access: c.access, lessons: all.length, hours: Math.max(1, Math.round(mins / 60)),
           files: all.filter(function (x) { return x.k === 'file'; }).length, quizzes: all.filter(function (x) { return x.k === 'quiz'; }).length, rating: 0, rc: 0, students: self.codes().filter(function (x) { return x.cid === c.id && x.used && !x.revoked; }).length, level: LV[c.level] || LV[1], cover: c.cover, badge: c.price === 'free' ? 'free' : 'new',
           updated: new Date(c.updated).toISOString().slice(0, 7), desc: [c.desc, c.desc],
-          curr: c.units.filter(function (u) { return u.l.length; }).map(function (u) { return { t: [u.t, u.t], l: u.l.map(function (x) { return { t: [x.t, x.t], k: x.k, d: dur(x), p: !!x.p, src: x.src, qs: x.qs && x.qs.length ? x.qs : undefined }; }) }; }),
+          curr: c.units.filter(function (u) { return u.l.length; }).map(function (u) { return { t: [u.t, u.t], l: u.l.map(function (x) { return { t: [x.t, x.t], k: x.k, d: dur(x), p: !!x.p, src: x.src, qs: x.qs && x.qs.length ? x.qs : undefined, ch: x.ch && x.ch.length ? x.ch : undefined }; }) }; }),
           outcomes: c.outcomes.length ? c.outcomes.map(function (o) { return [o, o]; }) : [['محتوى منظّم بوحدات ودروس', 'Structured units and lessons']],
           reqs: [['حساب فارموسيا موثّق', 'A verified Pharmosia account']], tools: c.tools, img: c.img || null, links: c.links || null };
       }));

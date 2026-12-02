@@ -12,7 +12,7 @@
     var KINDS = [['video', 'video', ['فيديو', 'Video'], ['المدة بالدقائق', 'Length in minutes']], ['file', 'file', ['ملف', 'File'], ['عدد الصفحات', 'Number of pages']], ['quiz', 'quiz', ['اختبار', 'Quiz'], ['عدد الأسئلة', 'Number of questions']], ['text', 'text', ['ملاحظة مكتوبة', 'Written note'], ['دقائق القراءة', 'Reading minutes']]];
     var YT_RX = /^(https?:\/\/)?(www\.|m\.)?(youtube\.com\/(watch\?v=|shorts\/|live\/|embed\/)|youtu\.be\/)[\w-]{6,}/i;
 
-    var ST = IB.studio(), tab = 'info', addU = null, nl = null, confirmDel = false, err = {}, qed = null, qd = null, qerr = {}, qprev = false;
+    var ST = IB.studio(), tab = 'info', addU = null, nl = null, confirmDel = false, err = {}, qed = null, qd = null, qerr = {}, qprev = false, qtab = 'qs', chd = null, cherr = '';
     function save() { IB.saveStudio(ST); }
     function byId(id) { return ST.courses.find(function (c) { return c.id === id; }); }
     function kindOf(k) { return KINDS.find(function (x) { return x[0] === k; }) || KINDS[0]; }
@@ -134,6 +134,9 @@
       var l = qLesson(c), qs = l.qs || [], ty = qtOf(qd.k), editing = qd.idx !== undefined;
       var lecNo = 0; c.units.forEach(function (u, i) { u.l.forEach(function (x, j) { if (i < qed.ui || (i === qed.ui && j <= qed.li)) lecNo++; }); });
       var head = '<section class="qe-head glass" data-key="qe-h"><button type="button" class="ibtn" data-act="st-qback" aria-label="' + L('رجوع إلى المحتوى', 'Back to content') + '">' + ic(H.S.lang === 'ar' ? 'arrow' : 'back', 'dir') + '</button><div class="grow"><span class="xs muted">' + L('أسئلة المحاضرة ' + n(lecNo), 'Lecture ' + lecNo + ' questions') + ' · ' + esc(c.units[qed.ui].t) + '</span><h1>' + esc(l.t) + '</h1></div><span class="pill k-indigo plain">' + ic('quiz', 's') + n(qs.length) + ' ' + L('سؤال', 'questions') + '</span></section>';
+      var tabsQ = '<div class="lt-tabs qe-tabs fixed" role="tablist">' + [['qs', 'quiz', L('الأسئلة', 'Questions'), qs.length], ['ch', 'list', L('الفصول', 'Chapters'), (l.ch || []).length], ['rep', 'chart', L('التقرير', 'Report'), 0]].map(function (t) { var on = qtab === t[0]; return '<button type="button" role="tab" class="lt-t' + (on ? ' on' : '') + '" data-act="st-qtab" data-v="' + t[0] + '" aria-selected="' + on + '">' + ic(t[1], 's') + '<span>' + t[2] + '</span>' + (t[3] ? '<i class="num">' + n(t[3]) + '</i>' : '') + '</button>'; }).join('') + '</div>';
+      if (qtab === 'ch') return head + tabsQ + chEditor(l);
+      if (qtab === 'rep') return head + tabsQ + qReport(c, l);
       var list = qs.length ? '<section class="qe-list stack" data-key="qe-l">' + qs.map(function (q, i) { var t = qtOf(q.k); return '<article class="qe-card glass' + (qd.idx === i ? ' editing' : '') + '"><div class="qe-ct"><span class="tl-chip ' + t[4] + '">' + ic(t[1], 's') + t[3] + '</span><span class="xs muted num">' + L('سؤال ' + n(i + 1), 'Q' + (i + 1)) + '</span><span class="grow"></span>' +
           '<button type="button" class="ibtn xs" data-act="st-qmove" data-v="' + i + '|-1"' + (i === 0 ? ' disabled' : '') + ' aria-label="' + L('للأعلى', 'Up') + '">' + ic('chev', 'up s') + '</button><button type="button" class="ibtn xs" data-act="st-qmove" data-v="' + i + '|1"' + (i === qs.length - 1 ? ' disabled' : '') + ' aria-label="' + L('للأسفل', 'Down') + '">' + ic('chev', 's') + '</button><button type="button" class="ibtn xs" data-act="st-qedit" data-v="' + i + '" aria-label="' + L('تعديل', 'Edit') + '">' + ic('edit', 's') + '</button><button type="button" class="ibtn xs" data-act="st-qdel" data-v="' + i + '" aria-label="' + L('حذف', 'Delete') + '">' + ic('trash', 's') + '</button></div>' +
           (q.desc ? '<p class="xs muted qe-desc">' + esc(q.desc) + '</p>' : '') + '<b class="qe-q">' + esc(q.q) + '</b>' + (q.k === 'sa' ? '<p class="xs qe-ans">' + ic('checkc', 's') + esc(q.model) + '</p>' : '<ul class="qe-opts">' + q.o.map(function (o, j) { return '<li class="' + (q.a.indexOf(j) >= 0 ? 'ok' : '') + '">' + (q.a.indexOf(j) >= 0 ? ic('checkc', 's') : '<i></i>') + esc(o) + '</li>'; }).join('') + '</ul>') + '</article>'; }).join('') + '</section>'
@@ -148,7 +151,38 @@
           '<div class="field">' + lab('qd-q', L('نص السؤال', 'Question')) + '<div class="fld">' + ic('help') + '<textarea id="qd-q" data-qd="q" rows="2" maxlength="400" placeholder="' + L('اكتب السؤال بوضوح…', 'Write the question clearly…') + '">' + esc(qd.q) + '</textarea></div>' + qErr('q') + '</div>' + opts +
           '<div class="field">' + lab('qd-why', L('التوضيح', 'Explanation')) + ' <span class="optl">' + L('(يظهر للطالب بعد الإجابة فقط)', '(shown to students only after they answer)') + '</span><div class="fld">' + ic('sparkle') + '<textarea id="qd-why" data-qd="why" rows="3" maxlength="700" placeholder="' + L('لماذا هذه الإجابة صحيحة؟', 'Why is this the right answer?') + '">' + esc(qd.why) + '</textarea></div></div>') +
         '<div class="sendbar fixed">' + (editing ? '<button type="button" class="btn" data-act="st-qcancel">' + L('إلغاء', 'Cancel') + '</button>' : '<span class="xs muted grow">' + ic('lock', 's') + ' ' + L('الإجابة والتوضيح والنسب لا تظهر للطالب إلا بعد أن يجيب.', 'Answers, explanations and percentages appear only after the student answers.') + '</span>') + '<button type="button" class="gbtn" data-act="st-qsave">' + ic('checkc', 's') + (editing ? L('حفظ التعديل', 'Save changes') : L('إضافة السؤال', 'Add question')) + '</button></div></section>';
-      return head + list + form;
+      return head + tabsQ + list + form;
+    }
+    /* ---------- chapters editor ---------- */
+    function mmss(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+    function parseT(v) { var m = String(v).trim().match(/^(\d{1,3})(?::(\d{1,2}))?$/); if (!m) return null; var a = +m[1], b = m[2] === undefined ? 0 : +m[2]; if (b > 59) return null; return a * 60 + b; }
+    function chEditor(l) {
+      if (!chd) chd = (l.ch || []).map(function (x) { return { s: mmss(x.s), t: typeof x.t === 'string' ? x.t : tx(x.t) }; });
+      var lenMin = +String(l.d || '').replace(/\D/g, '') || 0;
+      return '<section class="card glass lg stack qe-ch" data-key="qe-ch"><div class="row between"><h2>' + ic('list') + L('فصول المحاضرة', 'Lecture chapters') + '</h2><span class="xs muted">' + (lenMin ? L('مدة المحاضرة ' + n(lenMin) + ' دقيقة', 'Lecture length ' + lenMin + ' min') : '') + '</span></div>' +
+        '<p class="small muted">' + L('تظهر الفصول كعلامات على شريط الفيديو وكقائمة تحته، فيقفز الطالب للجزء الذي يريده.', 'Chapters appear as marks on the video timeline and as a list under it, so students can jump straight to a part.') + '</p>' +
+        (chd.length ? '<div class="ch-rows">' + chd.map(function (x, i) { return '<div class="ch-row"><span class="ch-no num">' + n(i + 1) + '</span><div class="fld ch-time">' + ic('clock', 's') + '<input data-chs="' + i + '" class="ltr" dir="ltr" inputmode="numeric" value="' + esc(x.s) + '" placeholder="0:00" maxlength="6" aria-label="' + L('وقت البداية', 'Start time') + '"></div><div class="fld grow"><input data-cht="' + i + '" value="' + esc(x.t) + '" maxlength="70" placeholder="' + L('عنوان الفصل', 'Chapter title') + '"></div><button type="button" class="ibtn sm" data-act="st-chdel" data-v="' + i + '" aria-label="' + L('حذف', 'Delete') + '">' + ic('trash', 's') + '</button></div>'; }).join('') + '</div>'
+          : '<div class="qe-empty">' + ic('list', 'l') + '<b>' + L('لا فصول بعد', 'No chapters yet') + '</b><span class="xs muted">' + L('ابدأ بفصل «مقدمة» عند 0:00.', 'Start with an “Introduction” at 0:00.') + '</span></div>') +
+        (cherr ? '<p class="err" role="alert">' + ic('warn', 's') + cherr + '</p>' : '') +
+        '<div class="sendbar fixed"><button type="button" class="btn" data-act="st-chadd">' + ic('plus', 's') + L('إضافة فصل', 'Add chapter') + '</button><span class="grow"></span><button type="button" class="gbtn" data-act="st-chsave">' + ic('checkc', 's') + L('حفظ الفصول', 'Save chapters') + '</button></div></section>';
+    }
+    /* ---------- question report for the instructor ---------- */
+    function qReport(c, l) {
+      var qs = l.qs || [], logs = window.PH_DISC ? PH_DISC.answers().filter(function (x) { return x.cid === c.id; }) : [];
+      if (!qs.length) return '<div class="qe-empty">' + ic('chart', 'l') + '<b>' + L('لا أسئلة لهذه المحاضرة', 'No questions for this lecture') + '</b><span class="xs muted">' + L('أضف أسئلة أولاً، ثم يظهر هنا أداء الطلاب.', 'Add questions first; student results appear here.') + '</span></div>';
+      var rows = qs.map(function (q, i) {
+        var lg = logs.filter(function (x) { return x.qid === q.id; }), right = lg.filter(function (x) { return x.ok === true; }).length, tot = lg.length, pc = tot ? Math.round(right / tot * 100) : null, t = qtOf(q.k);
+        var body;
+        if (q.k === 'sa') body = '<div class="rp-sa"><span class="ls ok">' + ic('checkc', 's') + '<b class="num">' + n(right) + '</b>' + L('صحيحة', 'right') + '</span><span class="ls bad">' + ic('xc', 's') + '<b class="num">' + n(tot - right) + '</b>' + L('خاطئة', 'wrong') + '</span></div><p class="xs muted">' + L('الإجابة القصيرة يقيّمها الطالب بنفسه بعد رؤية إجابتك النموذجية.', 'Short answers are self-checked against your model answer.') + '</p>';
+        else {
+          var st = PH_DISC.stats(q, c.id, null), sum = st.reduce(function (a, b) { return a + b; }, 0), wrongs = st.map(function (v, j) { return [v, j]; }).filter(function (x) { return q.a.indexOf(x[1]) < 0; }).sort(function (a, b) { return b[0] - a[0]; }), top = wrongs[0] && wrongs[0][0] ? wrongs[0][1] : -1;
+          body = '<div class="rp-opts">' + q.o.map(function (o, j) { var p2 = sum ? Math.round(st[j] / sum * 100) : 0, ok = q.a.indexOf(j) >= 0; return '<div class="rp-o' + (ok ? ' ok' : '') + (j === top ? ' trap' : '') + '"><span class="qe-l">' + L('أبجدهو', 'ABCDEF').charAt(j) + '</span><span class="grow"><span class="rp-t">' + esc(o) + (ok ? ' ' + ic('checkc', 's') : '') + (j === top ? ' <span class="pill k-rose plain xs">' + L('الخطأ الأشيع', 'Most common mistake') + '</span>' : '') + '</span><span class="bar"><i class="' + H.w5(p2) + '"></i></span></span><span class="num rp-p">' + p2 + '%</span></div>'; }).join('') + '</div>';
+        }
+        return '<article class="qe-card glass rp"><div class="qe-ct"><span class="tl-chip ' + t[4] + '">' + ic(t[1], 's') + t[3] + '</span><span class="xs muted">' + L('سؤال ' + n(i + 1), 'Q' + (i + 1)) + '</span><span class="grow"></span>' + (pc === null ? '<span class="xs muted">' + L('لا إجابات بعد', 'No answers yet') + '</span>' : '<span class="pill ' + (pc >= 70 ? 'k-green' : pc >= 40 ? 'k-gold' : 'k-rose') + ' plain xs num">' + pc + '% ' + L('صحيحة', 'right') + ' · ' + n(tot) + '</span>') + '</div><b class="qe-q">' + esc(q.q) + '</b>' + body + '</article>';
+      }).join('');
+      var all = logs.filter(function (x) { return qs.some(function (q) { return q.id === x.qid; }); }), r2 = all.filter(function (x) { return x.ok === true; }).length;
+      var hard = qs.map(function (q, i) { var lg = all.filter(function (x) { return x.qid === q.id; }); return [lg.length ? lg.filter(function (x) { return x.ok === true; }).length / lg.length : 2, i]; }).sort(function (a, b) { return a[0] - b[0]; })[0];
+      return '<div class="fact-strip glass fixed rp-sum"><span class="fs-i">' + ic('users', 's') + '<b class="num">' + n(all.length) + '</b><span class="xs muted">' + L('إجابة', 'answers') + '</span></span><span class="fs-i">' + ic('trend', 's') + '<b class="num">' + (all.length ? n(Math.round(r2 / all.length * 100)) + '%' : '—') + '</b><span class="xs muted">' + L('متوسط الصحة', 'avg correct') + '</span></span><span class="fs-i">' + ic('warn', 's') + '<b class="num">' + (hard && hard[0] <= 1 ? L('س', 'Q') + n(hard[1] + 1) : '—') + '</b><span class="xs muted">' + L('الأصعب', 'hardest') + '</span></span></div><section class="stack" data-key="rp">' + rows + '</section>';
     }
     function qErr(k) { return qerr[k] ? '<p class="err" role="alert">' + ic('warn', 's') + qerr[k] + '</p>' : ''; }
     function qPreview() {
@@ -393,8 +427,17 @@
         case 'st-qtype': var tq = toolsOf(c), qi = tq.qtypes.indexOf(v); if (qi >= 0) { if (tq.qtypes.length === 1) { H.haptic('err'); H.say('k-gold', 'quiz', L('اترك نوعاً واحداً على الأقل.', 'Keep at least one type.'), 2600); return true; } tq.qtypes.splice(qi, 1); } else tq.qtypes.push(v); break;
         case 'st-cover': c.cover = v; break;
         case 'st-imgdel': delete c.img; touch(c); H.haptic(); H.say('k-sky', 'image', L('أُزيلت صورة الغلاف، وعاد لون الغلاف.', 'Cover image removed; the colour is back.'), 2600); H.render(); return true;
-        case 'st-qopen': p = v.split('|').map(Number); qed = { ui: p[0], li: p[1] }; qd = blankQ(); qerr = {}; qprev = false; H.haptic(); H.render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true;
-        case 'st-qback': qed = null; qd = null; qerr = {}; H.haptic(); H.render(); return true;
+        case 'st-qopen': p = v.split('|').map(Number); qed = { ui: p[0], li: p[1] }; qd = blankQ(); qerr = {}; qprev = false; qtab = 'qs'; chd = null; cherr = ''; H.haptic(); H.render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true;
+        case 'st-qback': qed = null; qd = null; qerr = {}; qtab = 'qs'; chd = null; cherr = ''; H.haptic(); H.render(); return true;
+        case 'st-qtab': qtab = v; chd = null; cherr = ''; H.haptic(); H.render(); return true;
+        case 'st-chadd': if (!chd) return true; var lastS = chd.length ? parseT(chd[chd.length - 1].s) : null; chd.push({ s: chd.length ? mmss((lastS || 0) + 120) : '0:00', t: chd.length ? '' : L('مقدمة', 'Introduction') }); cherr = ''; H.haptic(); H.render(); var ti = document.querySelectorAll('[data-cht]'); if (ti.length) ti[ti.length - 1].focus(); return true;
+        case 'st-chdel': chd.splice(+v, 1); cherr = ''; H.haptic(); H.render(); return true;
+        case 'st-chsave':
+          var lc = qLesson(c), lenS = (+String(lc.d || '').replace(/\D/g, '') || 0) * 60, out = [], bad = '';
+          chd.forEach(function (x, i) { var sec = parseT(x.s); if (sec === null) bad = bad || L('وقت الفصل ' + n(i + 1) + ' غير صحيح (اكتبه مثل 4:30).', 'Chapter ' + (i + 1) + ' time isn’t valid (write it like 4:30).'); else if (lenS && sec >= lenS) bad = bad || L('الفصل ' + n(i + 1) + ' بعد نهاية المحاضرة.', 'Chapter ' + (i + 1) + ' is after the lecture ends.'); if (!x.t.trim()) bad = bad || L('اكتب عنوان الفصل ' + n(i + 1) + '.', 'Write a title for chapter ' + (i + 1) + '.'); out.push({ s: sec, t: x.t.trim() }); });
+          if (!bad) { out.sort(function (a, b) { return a.s - b.s; }); for (var k = 1; k < out.length; k++) if (out[k].s === out[k - 1].s) bad = L('يوجد فصلان بنفس الوقت.', 'Two chapters share the same time.'); }
+          if (bad) { cherr = bad; H.haptic('err'); H.say('k-red', 'list', bad, 4000); H.render(); return true; }
+          lc.ch = out; chd = null; cherr = ''; touch(c); H.haptic('ok'); H.say('k-green', 'list', '<b>' + L('حُفظت ' + n(out.length) + ' فصول.', out.length + ' chapters saved.') + '</b> ' + L('تظهر للطلاب بعد نشر التحديث.', 'Students see them after you publish the update.'), 3500); H.render(); return true;
         case 'st-qk': if (qd.k === v) return true; qd.k = v; if (v === 'mcq' && qd.a.length > 1) qd.a = qd.a.slice(0, 1); qerr = {}; H.haptic(); H.render(); return true;
         case 'st-qprev': qprev = v === 'p'; H.haptic(); H.render(); return true;
         case 'st-qcorrect': var j = +v; if (qd.k === 'mcq') qd.a = [j]; else { var at = qd.a.indexOf(j); if (at >= 0) qd.a.splice(at, 1); else qd.a.push(j); } delete qerr.a; H.haptic(); H.render(); return true;
@@ -449,6 +492,8 @@
       var c = cur(); if (!c) return false;
       if (t.dataset.sf) { var k = t.dataset.sf; if (k === 'amount') { var dg = digits(t.value).slice(0, 7); if (dg !== t.value) t.value = dg; } c[k] = t.value; if (k === 'title') { var h1 = document.querySelector('.sed-head h1'); if (h1) h1.textContent = t.value || L('كورس بدون عنوان', 'Untitled course'); } touch(c); return true; }
       if (t.dataset.su) { c.units[+t.dataset.su].t = t.value; touch(c); return true; }
+      if (t.dataset.chs !== undefined && chd) { chd[+t.dataset.chs].s = t.value; return true; }
+      if (t.dataset.cht !== undefined && chd) { chd[+t.dataset.cht].t = t.value; return true; }
       if (t.dataset.qd && qd) { qd[t.dataset.qd] = t.value; if (qerr[t.dataset.qd]) { delete qerr[t.dataset.qd]; } return true; }
       if (t.dataset.qo !== undefined && qd) { qd.o[+t.dataset.qo] = t.value; return true; }
       if (t.dataset.slink) { c.links = c.links || {}; var lv = t.value.trim(); if (lv) c.links[t.dataset.slink] = lv; else delete c.links[t.dataset.slink]; touch(c); return true; }

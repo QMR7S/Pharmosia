@@ -315,6 +315,7 @@
       return H.sideTop() +
         '<a class="me glass" href="#account">' + H.avatarImg('s40') + '<span class="me-t"><b>' + esc(dj.f.display || user.name) + '</b><span>' + L('أستاذ', 'Instructor') + (dj.f.uni ? ' · ' + esc(uniLabel(dj.f.uni)) : '') + '</span></span><span class="me-go">' + L('حسابي', 'Account') + ic('chev', 'dir-chev s') + '</span></a>' +
         grp('teach', L('التدريس', 'Teaching'), navItem('home', 'home', ['لوحتي', 'Dashboard']) + navItem('join', on ? 'key' : 'send', on ? ['الترخيص السنوي', 'Annual licence'] : ['طلب الانضمام', 'Join request'], s === 'changes' || s === 'approved' || s === 'rejected' ? 1 : 0, 'k-gold') + navItem('studio', on ? 'grid' : 'lock', ['الاستوديو', 'Studio'], 0, 'k-mint') + (on && LS ? navItem('codes', 'key', ['أكواد الطلاب', 'Student codes'], 0, 'k-gold') : on ? navItem('subs', 'users', ['المشتركون', 'Subscribers'], IB.subs().filter(function (r) { return (r.status === 'sent' || r.status === 'paid') && IB.studio().courses.some(function (c) { return c.id === r.cid; }); }).length, 'k-sky') + navItem('codes', 'key', ['أكواد الطلاب', 'Student codes'], 0, 'k-gold') + navItem('channel', 'msg', ['قناة التواصل', 'Contact channel'], 0, 'k-indigo') + navItem('stats', 'chart', ['التحليلات', 'Analytics'], 0, 'k-violet') : '')) +
+        (on && window.PH_DISC ? grp('class', L('الطلاب', 'Students'), navItem('discuss', 'msg', ['أسئلة الطلاب', 'Student questions'], PH_DISC.open(), 'k-gold')) : '') +
         grp('plat', L('المنصة', 'Platform'), navItem('explore', 'compass', ['تصفّح المنصة', 'Browse the platform']) + navItem('assistant', 'sparkle', ['المساعد الذكي', 'AI assistant'], 0, 'k-violet')) +
         H.menuTail();
     }
@@ -370,7 +371,40 @@
       save(); H.haptic('ok'); H.render();
     }
 
+    /* ---------- student questions & comments on lectures ---------- */
+    var dfil = 'open', dopen = null;
+    function discussPage() {
+      var D = window.PH_DISC; if (!D) return '';
+      var all = D.all().slice().sort(function (a, b) { return b.at - a.at; }), open = all.filter(function (t) { return t.k === 'q' && !t.replies.length; });
+      var list = dfil === 'open' ? open : dfil === 'done' ? all.filter(function (t) { return t.replies.length; }) : all;
+      var head = '<div class="fact-strip glass fixed"><span class="fs-i' + (open.length ? ' warn' : '') + '">' + ic('help', 's') + '<b class="num">' + n(open.length) + '</b><span class="xs muted">' + L('بانتظار ردك', 'awaiting reply') + '</span></span><span class="fs-i">' + ic('checkc', 's') + '<b class="num">' + n(all.filter(function (t) { return t.replies.length; }).length) + '</b><span class="xs muted">' + L('تم الرد', 'answered') + '</span></span><span class="fs-i">' + ic('msg', 's') + '<b class="num">' + n(all.filter(function (t) { return t.k === 'c'; }).length) + '</b><span class="xs muted">' + L('تعليقات', 'comments') + '</span></span></div>' +
+        H.seg('dq-fil', dfil, [['open', ic('help', 's') + L('بانتظار الرد', 'Awaiting')], ['done', ic('checkc', 's') + L('تم الرد', 'Answered')], ['all', ic('msg', 's') + L('الكل', 'All')]], 'full');
+      var body = list.length ? '<section class="stack dq-list">' + list.map(function (t) {
+        var c = H.course(t.cid), lx = c ? H.lessonsOf(c).find(function (x) { return x.key === t.key; }) : null, isOpen = dopen === t.id, ini = String(t.name || '؟').trim().split(/\s+/).map(function (w) { return w.charAt(0); }).slice(0, 2).join('');
+        return '<article class="dq glass' + (t.k === 'q' && !t.replies.length ? ' wait' : '') + '" data-key="dq-' + t.id + '"><div class="dq-h"><span class="av s40 g2">' + esc(ini) + '</span><div class="grow"><b>' + esc(t.name || L('طالب', 'Student')) + '</b><span class="xs muted d-block">' + (c ? esc(tx(c.t)) : '') + (lx ? ' · ' + esc(H.T(lx.l.t)) : '') + ' · ' + H.ago(t.at) + '</span></div><span class="pill ' + (t.k === 'q' ? (t.replies.length ? 'k-green' : 'k-gold') : 'k-slate') + ' plain xs">' + (t.k === 'q' ? (t.replies.length ? L('تم الرد', 'Answered') : L('سؤال', 'Question')) : L('تعليق', 'Comment')) + '</span></div>' +
+          '<p class="dq-x">' + esc(t.x) + '</p>' + t.replies.map(function (r) { return '<div class="dq-r">' + ic('checkc', 's') + '<div class="grow"><span class="xs muted">' + L('ردّك', 'Your reply') + ' · ' + H.ago(r.at) + '</span><p class="small">' + esc(r.x) + '</p></div></div>'; }).join('') +
+          (isOpen ? '<div class="dq-form stack reveal"><div class="chips fixed">' + [L('سؤال ممتاز! ', 'Great question! '), L('راجع الدقيقة ', 'Check minute '), L('سأشرحها في المحاضرة القادمة.', 'I’ll cover it next lecture.')].map(function (q) { return '<button type="button" class="chip sm" data-act="dq-quick" data-v="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div><div class="fld area">' + ic('msg') + '<textarea id="dq-in" rows="3" maxlength="800" placeholder="' + L('اكتب ردك على الطالب…', 'Write your reply…') + '"></textarea></div><div class="row fixed"><button type="button" class="btn" data-act="dq-close">' + L('إلغاء', 'Cancel') + '</button><span class="grow"></span><button type="button" class="gbtn" data-act="dq-send" data-v="' + t.id + '">' + ic('send', 's') + L('إرسال الرد', 'Send reply') + '</button></div></div>'
+            : '<div class="row fixed dq-acts">' + (c && lx ? '<a class="btn sm" href="#lesson-' + t.cid + '-' + t.key + '">' + ic('play', 's') + L('افتح المحاضرة', 'Open lecture') + '</a>' : '') + '<span class="grow"></span><button type="button" class="' + (t.replies.length ? 'btn' : 'gbtn') + ' sm" data-act="dq-open" data-v="' + t.id + '">' + ic('msg', 's') + (t.replies.length ? L('رد إضافي', 'Reply again') : L('رد', 'Reply')) + '</button></div>') + '</article>';
+      }).join('') + '</section>' : '<div class="empty glass card"><span class="ti">' + ic(dfil === 'open' ? 'checkc' : 'msg', 'xl') + '</span><h3>' + (dfil === 'open' ? L('لا أسئلة بانتظار ردك 🎉', 'Nothing waiting for you 🎉') : L('لا مشاركات بعد', 'Nothing here yet')) + '</h3><p class="muted small">' + L('تصلك هنا أسئلة الطلاب وتعليقاتهم من تبويب «النقاش» تحت كل محاضرة.', 'Student questions and comments from each lecture’s Discussion tab arrive here.') + '</p></div>';
+      return head + body;
+    }
+    function discussClick(a, v) {
+      var D = window.PH_DISC; if (!D) return false;
+      switch (a) {
+        case 'dq-fil': dfil = v; dopen = null; H.haptic(); H.render(); return true;
+        case 'dq-open': dopen = v; H.haptic(); H.render(); var ta = document.getElementById('dq-in'); if (ta) ta.focus(); return true;
+        case 'dq-close': dopen = null; H.haptic(); H.render(); return true;
+        case 'dq-quick': var t2 = document.getElementById('dq-in'); if (t2) { t2.value = (t2.value ? t2.value + ' ' : '') + v; t2.focus(); } H.haptic(); return true;
+        case 'dq-send':
+          var ti = document.getElementById('dq-in'), x = ti && ti.value.trim();
+          if (!x) { H.haptic('err'); H.say('k-gold', 'msg', L('اكتب ردك أولاً.', 'Write your reply first.'), 2500); return true; }
+          D.reply(v, x, dj.f.display || user.name); dopen = null; H.haptic('ok');
+          H.say('k-green', 'send', '<b>' + L('أُرسل ردك.', 'Reply sent.') + '</b> ' + L('سيصل الطالب إشعار بالرد.', 'The student gets a notification.'), 3500); syncN(); api.nav = nav(); H.render(); return true;
+      }
+      return false;
+    }
     function click(a, v, b) {
+      if (discussClick(a, v)) return true;
       var f = dj.f;
       switch (a) {
         case 'dj-terms': if (!dj.tick) { err.terms = L('ضع علامة الموافقة للمتابعة', 'Tick the box to continue'); H.haptic('err'); H.render(); return true; } dj.terms = true; err = {}; save(); H.haptic('ok'); H.render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true;
@@ -416,12 +450,12 @@
     function nav() { var on = st() === 'active'; return [['home', 'home', ['لوحتي', 'Dashboard']], ['join', on ? 'key' : 'send', on ? ['الترخيص', 'Licence'] : ['طلبي', 'Request']], ['assistant', 'sparkle', ['المساعد', 'Assistant']], ['studio', 'grid', ['الاستوديو', 'Studio']], ['account', 'user', ['حسابي', 'Account']]]; }
 
     var api = {
-      nav: [], titles: {}, subs: { subs: ['اقبل الطلبات وتحقق من الدفع وأصدر الأكواد', 'Accept requests, check payments, issue codes'], codes: ['أصدر أكواداً وتابع حالتها', 'Issue codes and track them'], channel: ['كيف يصل إليك الطلاب', 'How students reach you'], stats: ['أداء كورساتك واشتراكاتك', 'How your courses and subscriptions perform'], join: ['الشروط، معلوماتك، ثم الإرسال', 'Terms, your details, then send'], studio: ['أنشئ كورساتك ورتّب دروسها وانشرها للطلاب', 'Create courses, arrange lessons and publish to students'], explore: ['شاهد المنصة كما يراها الطلاب', 'See the platform as students do'] },
-      order: { home: 0, join: 1, assistant: 2, studio: 3, subs: 3, codes: 3, channel: 3, stats: 3, account: 4 },
-      pages: { home: home, join: joinPage, studio: studioPage, subs: sp('subs'), codes: sp('codes'), channel: sp('channel'), stats: sp('stats'), scourse: function (id) { return st() === 'active' && LUI ? LUI.editor(id) : st() === 'active' && SX ? SX.editor(id) : studioPage(); } }, noHead: ['home', 'scourse'], newestFirst: true,
+      nav: [], titles: {}, subs: { discuss: ['ردّ على أسئلة الطلاب وتعليقاتهم تحت المحاضرات', 'Reply to student questions and comments under lectures'], subs: ['اقبل الطلبات وتحقق من الدفع وأصدر الأكواد', 'Accept requests, check payments, issue codes'], codes: ['أصدر أكواداً وتابع حالتها', 'Issue codes and track them'], channel: ['كيف يصل إليك الطلاب', 'How students reach you'], stats: ['أداء كورساتك واشتراكاتك', 'How your courses and subscriptions perform'], join: ['الشروط، معلوماتك، ثم الإرسال', 'Terms, your details, then send'], studio: ['أنشئ كورساتك ورتّب دروسها وانشرها للطلاب', 'Create courses, arrange lessons and publish to students'], explore: ['شاهد المنصة كما يراها الطلاب', 'See the platform as students do'] },
+      order: { home: 0, join: 1, assistant: 2, studio: 3, subs: 3, codes: 3, channel: 3, stats: 3, discuss: 3, account: 4 },
+      pages: { home: home, join: joinPage, studio: studioPage, discuss: function () { return st() === 'active' ? discussPage() : studioPage(); }, subs: sp('subs'), codes: sp('codes'), channel: sp('channel'), stats: sp('stats'), scourse: function (id) { return st() === 'active' && LUI ? LUI.editor(id) : st() === 'active' && SX ? SX.editor(id) : studioPage(); } }, noHead: ['home', 'scourse'], newestFirst: true,
       roleLabel: function () { return L('أستاذ', 'Instructor'); },
       menu: menu, click: function (a, v, b) { return click(a, v, b) || (LUI && st() === 'active' ? LUI.click(a, v, b) : SX && st() === 'active' ? SX.click(a, v, b) : false); }, input: function (t) { return input(t) || (LUI ? LUI.input(t) : SX ? SX.input(t) : false); }, change: function (t) { return change(t) || (LUI ? LUI.change(t) : SX ? SX.change(t) : false); }, keydown: function (e) { return SX ? SX.keydown(e) : false; },
-      refresh: function () { if (SX) SX.onRoute(); syncN(); api.nav = nav(); var on = st() === 'active'; api.titles = { home: ['لوحتي', 'Dashboard'], join: on ? ['الترخيص السنوي', 'Annual licence'] : ['طلب الانضمام', 'Join request'], studio: ['الاستوديو', 'Studio'], subs: ['المشتركون والطلبات', 'Subscribers & requests'], codes: ['أكواد الطلاب', 'Student codes'], channel: ['قناة التواصل', 'Contact channel'], stats: ['التحليلات', 'Analytics'] }; api.subs.join = on ? ['ترخيصك السنوي وتاريخ التجديد', 'Your annual licence and renewal date'] : st() === 'terms' || st() === 'form' ? ['الشروط، معلوماتك، ثم الإرسال', 'Terms, your details, then send'] : ['حالة طلبك وقرار الإدارة', 'Your request status and the team’s decision']; }
+      refresh: function () { if (SX) SX.onRoute(); syncN(); api.nav = nav(); var on = st() === 'active'; api.titles = { discuss: ['أسئلة الطلاب', 'Student questions'], home: ['لوحتي', 'Dashboard'], join: on ? ['الترخيص السنوي', 'Annual licence'] : ['طلب الانضمام', 'Join request'], studio: ['الاستوديو', 'Studio'], subs: ['المشتركون والطلبات', 'Subscribers & requests'], codes: ['أكواد الطلاب', 'Student codes'], channel: ['قناة التواصل', 'Contact channel'], stats: ['التحليلات', 'Analytics'] }; api.subs.join = on ? ['ترخيصك السنوي وتاريخ التجديد', 'Your annual licence and renewal date'] : st() === 'terms' || st() === 'form' ? ['الشروط، معلوماتك، ثم الإرسال', 'Terms, your details, then send'] : ['حالة طلبك وقرار الإدارة', 'Your request status and the team’s decision']; }
     };
     api.refresh();
     return api;
