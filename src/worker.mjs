@@ -12,6 +12,7 @@ import {account,finalizeDueDeletions} from './account.mjs';
 import {lecture} from './lecture.mjs';
 import {engage} from './engage.mjs';
 import {platformPublic,platformSwitch} from './platform.mjs';
+import {assistant} from './assistant.mjs';
 import {epoch,randomToken,hash,cookie,sessionCookie,stateCookie,nextCookie,tokenFormat,sameOrigin,allowed,verifyGoogleToken,previewAllowed,previewIdentityBound,fetchNoRedirect} from './security.mjs';
 const SESSION=12*3600, ATTEMPT=300;
 const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"};
@@ -110,6 +111,7 @@ export default {async scheduled(controller,env){if(controller?.cron===ACCOUNT_DE
   if(url.pathname.startsWith('/api/account/'))return await account(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/lecture/'))return await lecture(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/engage/'))return await engage(req,env,await principal(req,env.DB),json);
+  if(url.pathname.startsWith('/api/assistant/'))return await assistant(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/platform/'))return await platformPublic(req,env,await principal(req,env.DB),json);
   if(['/api/me','/api/studio/access'].includes(url.pathname)&&req.method==='GET'){
    const p=await principal(req,env.DB);if(!p)return json({error:'unauthenticated'},401);

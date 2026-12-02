@@ -62,6 +62,7 @@ const EXPORT=[
  ['instructor_application',"SELECT specialization,institution,bio,status,submitted_at,reviewed_at FROM instructor_applications WHERE user_id=?1"],
  ['academies',"SELECT id,name,slug,status FROM academies WHERE owner_id=?1"],
  ['courses',"SELECT c.id,c.title,c.status,c.price_iqd FROM courses c JOIN academies a ON a.id=c.academy_id WHERE a.owner_id=?1"],
+ ['assistant_usage',"SELECT day,count FROM ai_usage WHERE user_id=?1 ORDER BY day DESC LIMIT 400"],
  ['account_deletion',"SELECT requested_at,scheduled_for,cancelled_at,completed_at FROM account_deletions WHERE user_id=?1"]
 ];
 export async function exportAccount(db,uid){
@@ -82,8 +83,9 @@ export async function finalizeDueDeletions(db,by='schedule',limit=20){
    q(db,'UPDATE enrollment_grants SET revoked_at=unixepoch() WHERE user_id=? AND revoked_at IS NULL',u),
    q(db,'DELETE FROM favorites WHERE user_id=?',u),
    q(db,'DELETE FROM progress WHERE user_id=?',u)];
-  for(const t of ['user_profiles','user_preferences','notification_reads','lesson_notes','user_notifications'])st.push(q(db,'DELETE FROM '+t+' WHERE user_id=?',u));
+  for(const t of ['user_profiles','user_preferences','notification_reads','lesson_notes','user_notifications','ai_usage'])st.push(q(db,'DELETE FROM '+t+' WHERE user_id=?',u));
   st.push(q(db,"UPDATE subscription_requests SET status='cancelled',decided_at=unixepoch() WHERE student_id=? AND status IN ('sent','accepted')",u),
+   q(db,'UPDATE ai_events SET user_id=NULL WHERE user_id=?',u),
    q(db,"UPDATE account_deletions SET completed_at=unixepoch(),completed_by=? WHERE id=? AND completed_at IS NULL AND cancelled_at IS NULL",by,d.id),
    q(db,'INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,NULL,?,?,?)',crypto.randomUUID(),'account_deleted','user',u));
   await db.batch(st);done++;
