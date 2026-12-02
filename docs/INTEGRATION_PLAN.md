@@ -90,6 +90,17 @@ The "migration" is therefore: (1) D1 migrations for the new tables, (2) Worker e
   links into the Studio lesson panels — the preview's local discussion/insights are no longer shown in live mode.
   Inbox refresh every 60 s while visible, re-rendering only on change. Test: `tests/ui/test_live_engage.py`.
 
+- **I4a — server done (2026-12-02).** Migration `0021_platform_controls.sql` (`platform_settings` singleton with a
+  version, `platform_setting_changes` with the MFA id, `announcements`, `universities`, `university_requests`).
+  `src/platform.mjs`: `platformAdmin` inside `control()` — so every owner call has passed the session + admin-MFA
+  check — at `/api/control/platform{,/settings,/announce,/withdraw,/universities,/university,/reports,/report}`;
+  settings use optimistic versioning (409 on a stale version); announcements target students/instructors and a
+  field; university suggestions add to the list or are declined with a note; course reports are resolved with a
+  reply that reaches the reporter. `platformPublic` at `/api/platform/{state,university-request}` for signed-in
+  users. Owner switches are enforced on the server: new Google accounts (in addition to `REGISTRATION_ENABLED`)
+  and new instructor applications. Users/suspension and the decision log already exist in Control
+  (`/api/control/users`, `/api/control/manage`, `/api/control/audit`). Test: `tests/platform.test.mjs`.
+
 ## Stages (each: migration + endpoints + adapter + Node tests + UI tests, CI green, then commit)
 - **I1 — Account foundation:** profile table and endpoint, preferences wiring, hide non-Google sign-in in live mode, Telegram link, notification read state by id.
 - **I2 — Lecture layer:** questions/answers, Q&A threads, notes, watch map and resume; Studio authoring of questions, chapters and tools.

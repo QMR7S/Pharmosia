@@ -11,6 +11,7 @@ import {learn} from './learn.mjs';
 import {account} from './account.mjs';
 import {lecture} from './lecture.mjs';
 import {engage} from './engage.mjs';
+import {platformPublic,platformSwitch} from './platform.mjs';
 import {epoch,randomToken,hash,cookie,sessionCookie,stateCookie,nextCookie,tokenFormat,sameOrigin,allowed,verifyGoogleToken,previewAllowed,previewIdentityBound,fetchNoRedirect} from './security.mjs';
 const SESSION=12*3600, ATTEMPT=300;
 const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"};
@@ -64,6 +65,7 @@ async function callback(req,env,url){
  if(env.PREVIEW_MODE==='true'&&!previewIdentityBound(identity,env.PREVIEW_TEST_EMAIL,user?.id??null,env.OWNER_BOOTSTRAP_USER_ID))return callbackFailure(req,env,'account_not_allowed');
  if(!user){
   if(env.REGISTRATION_ENABLED!=='true'&&env.PREVIEW_MODE!=='true')return redirect(landing(req)+'?error=closed',clearing(req));
+  if(!(await platformSwitch(env.DB,'student_signup')))return redirect(landing(req)+'?error=closed',clearing(req));   // owner switch in Control
   const id=crypto.randomUUID();
   await env.DB.batch([query(env.DB,"INSERT INTO users(id,display_name,status) VALUES (?,?,'active')",id,identity.name||'Student'),query(env.DB,"INSERT INTO identities(id,user_id,provider,provider_subject,verified_at) VALUES (?,?,'google',?,CURRENT_TIMESTAMP)",crypto.randomUUID(),id,identity.subject),query(env.DB,"INSERT INTO user_roles(user_id,role_code) VALUES (?,'student')",id),query(env.DB,"INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,'register','user',?)",crypto.randomUUID(),id,id)]);
   user={id,status:'active'};
@@ -107,6 +109,7 @@ export default {async scheduled(controller,env){await scheduledIntegrity(control
   if(url.pathname.startsWith('/api/account/'))return await account(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/lecture/'))return await lecture(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/engage/'))return await engage(req,env,await principal(req,env.DB),json);
+  if(url.pathname.startsWith('/api/platform/'))return await platformPublic(req,env,await principal(req,env.DB),json);
   if(['/api/me','/api/studio/access'].includes(url.pathname)&&req.method==='GET'){
    const p=await principal(req,env.DB);if(!p)return json({error:'unauthenticated'},401);
    if(url.pathname==='/api/studio/access'){

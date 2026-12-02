@@ -86,6 +86,10 @@ Worker. Keys stay in Worker secrets and are never sent to the client.
 | `ph.ausers` | `{ [contact]: { status:'suspended', note, at } }` | `users.status` + `user_suspensions` |
 | `ph.audit` | `[{ at, k, x }]` (last 500, append-only) | `audit_log` (server-written, includes session/MFA identity) |
 
+Server (I4): `ph.platform` → `platform_settings` (+ `platform_setting_changes`); `ph.bcast` → `announcements`
+(read state via `notification_reads` id `a:<id>`); `ph.unireq` → `university_requests`; `ph.unis` → `universities`;
+`ph.ausers` → existing Control user status; `ph.audit` → `audit_events` / `control_decisions`.
+
 The users list in the owner panel is derived from requests, subscriptions, discussion,
 answers and reports, so the preview never invents accounts.
 

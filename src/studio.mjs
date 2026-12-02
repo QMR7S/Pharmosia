@@ -1,3 +1,4 @@
+import {platformSwitch} from './platform.mjs';
 import {activeLicense,licensePredicate} from './codes.mjs';
 import {allowed,sameOrigin,cookie,tokenFormat,hash} from './security.mjs';
 const q=(db,sql,...params)=>db.prepare(sql).bind(...params);
@@ -34,6 +35,7 @@ export async function studio(req,env,p,json){
    catch(e){if(/application_workflow_denied/.test(String(e)))return json({error:'application_revision_denied'},409);throw e}
    return json({status:'pending',revision:b.expected_revision+1,reference:(await q(db,'SELECT reference FROM instructor_application_state WHERE user_id=?',uid).first())?.reference},201);
   }
+  if(!(await platformSwitch(db,'instructor_applications')))return json({error:'applications_closed'},403);   // owner switch in Control
   const r=await q(db,"INSERT OR IGNORE INTO instructor_applications(user_id,specialization,institution,bio) SELECT id,?,?,? FROM users WHERE id=? AND status='active' AND NOT EXISTS(SELECT 1 FROM instructor_profiles WHERE user_id=? AND verification_status IN ('approved','suspended'))",b.specialization.trim(),b.institution.trim(),b.bio.trim(),uid,uid).run();
   if(!r.meta?.changes)return json({error:'application_exists_or_ineligible'},409);
   const meta=await q(db,'SELECT reference,revision FROM instructor_application_state WHERE user_id=?',uid).first();return json({status:'pending',...meta},201);

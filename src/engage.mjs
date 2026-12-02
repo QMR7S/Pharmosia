@@ -32,7 +32,7 @@ export async function engage(req,env,p,json){
 
  /* ---------- notifications inbox (own) ---------- */
  if(get&&path==='/api/engage/inbox'){
-  const r=await q(db,"SELECT n.id,n.kind,n.title,n.body,n.link,n.created_at,u.display_name AS actor FROM user_notifications n LEFT JOIN users u ON u.id=n.actor_id WHERE n.user_id=? ORDER BY n.created_at DESC LIMIT 50",uid).all();
+  const r=await q(db,"SELECT n.id,n.kind,n.title,n.body,n.link,n.created_at,u.display_name AS actor FROM user_notifications n LEFT JOIN users u ON u.id=n.actor_id WHERE n.user_id=? ORDER BY n.created_at DESC,n.rowid DESC LIMIT 50",uid).all();
   return json({items:r.results});
  }
 
