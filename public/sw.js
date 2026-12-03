@@ -1,10 +1,10 @@
-/* Pharmosia service worker v1.1.0 — VERSION/HASH are stamped by scripts/build.py
+/* Pharmosia service worker v1.1.1 — VERSION/HASH are stamped by scripts/build.py
  * - Ordinary visitors: nothing is stored; requests go to the network.
  * - After an installation: the installed files are served offline; navigations are network-first.
  * - New release: installed copies download the new files in the background, then the page offers "Update"
  *   (and a system notification is shown if the user allowed notifications).
  */
-const VERSION = '1.1.0', HASH = 'f5ee3ba9ce';
+const VERSION = '1.1.1', HASH = 'cfbf90e4f1';
 const CACHE = `pharmosia-app-${VERSION}-${HASH}`;
 const at = u => new URL(u === '/' ? './' : u.replace(/^\//, ''), self.registration.scope).href;
 const T = (lang, ar, en) => (lang === 'en' ? en : ar);
