@@ -19,6 +19,13 @@ echo "pid=$PID"
 adb forward tcp:9222 localabstract:webview_devtools_remote_$PID
 timeout 60 node mobile/scripts/bridge-check.mjs > "$OUT/bridge.json"; echo "bridge exit=$?"
 cat "$OUT/bridge.json"
+# The CI emulator draws with a software GPU at ~90% CPU; heavy animation there starves input (false ANRs).
+# The interaction checks run with system animations off (the page then follows prefers-reduced-motion).
+adb shell settings put global animator_duration_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell am force-stop $PKG; sleep 1
+adb shell am start -n $PKG/.MainActivity; sleep 14
+adb exec-out screencap -p > "$OUT/reduced_motion.png"
 # the sign-in hand-back link reaches the app
 adb shell am start -a android.intent.action.VIEW -d "pharmosia://auth?error=login" $PKG
 sleep 4; adb exec-out screencap -p > "$OUT/deeplink.png"
