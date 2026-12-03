@@ -14,8 +14,9 @@ import {engage} from './engage.mjs';
 import {platformPublic,platformSwitch} from './platform.mjs';
 import {assistant} from './assistant.mjs';
 import {telegram,telegramAuth} from './telegram.mjs';
+import {openSession,SESSION_TTL} from './sessions.mjs';
 import {epoch,randomToken,hash,cookie,sessionCookie,stateCookie,nextCookie,tokenFormat,sameOrigin,allowed,verifyGoogleToken,previewAllowed,previewIdentityBound,fetchNoRedirect} from './security.mjs';
-const SESSION=12*3600, ATTEMPT=300;
+const ATTEMPT=300;
 const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"};
 const json=(value,status=200,extra={})=>new Response(JSON.stringify(value),{status,headers:{...headers,...extra}});
 function redirect(location,cookies=[]){const h=new Headers({...headers,Location:location});for(const c of cookies)h.append('Set-Cookie',c);return new Response(null,{status:303,headers:h})}
@@ -74,18 +75,16 @@ async function callback(req,env,url){
  }
  if(user.status!=='active')return redirect(landing(req)+'?error=login',clearing(req));
  stage='database_session';
- const token=randomToken(),now=epoch();const old=cookie(req,'__Host-pharmosia_session');
- const statements=[query(env.DB,'INSERT INTO sessions(token_hash,user_id,created_at,expires_at,auth_at) VALUES (?,?,?,?,?)',await hash(token),user.id,now,now+SESSION,now)];
- if(tokenFormat(old))statements.push(query(env.DB,'UPDATE sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL',now,await hash(old)));
+ const {token,statements}=await openSession(env.DB,user.id,req);
  await env.DB.batch(statements);
- return redirect(toApp(req)?'/app/index.html#home':'/account/',clearing(req).concat([sessionCookie(token,SESSION)]));
+ return redirect(toApp(req)?'/app/index.html#home':'/account/',clearing(req).concat([sessionCookie(token,SESSION_TTL)]));
  }catch{return callbackFailure(req,env,stage)}
 }
 export const ACCOUNT_DELETION_CRON='23 2 * * *';
 export default {async scheduled(controller,env){if(controller?.cron===ACCOUNT_DELETION_CRON&&env.ACCOUNT_DELETION_ENABLED==='true'){await finalizeDueDeletions(env.DB,'schedule');return}await scheduledIntegrity(controller,env);},async fetch(req,env,ctx){
  const url=new URL(req.url);
  if(url.pathname!=='/api'&&!url.pathname.startsWith('/api/')){if(env.PREVIEW_MODE==='true'){const asset=previewControlAsset(req,{fallback:!env.ASSETS||typeof env.ASSETS.fetch!=='function'});if(asset)return asset;}if(!env.ASSETS||typeof env.ASSETS.fetch!=='function')return json({error:'assets_unavailable'},503);return env.ASSETS.fetch(req);}
- if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.7.3',authentication:authReady(env)?'configured':'disabled',registration:env.REGISTRATION_ENABLED==='true'&&!!env.DB&&await platformSwitch(env.DB,'student_signup')?'open':'closed',telegram:!!env.TELEGRAM_BOT_TOKEN});
+ if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.8.0',authentication:authReady(env)?'configured':'disabled',registration:env.REGISTRATION_ENABLED==='true'&&!!env.DB&&await platformSwitch(env.DB,'student_signup')?'open':'closed',telegram:!!env.TELEGRAM_BOT_TOKEN});
  if(!authReady(env))return json({error:'authentication_unavailable'},503);
  if(url.origin!==env.PUBLIC_ORIGIN)return json({error:'host_origin_rejected'},403);
  try{
@@ -124,6 +123,7 @@ export default {async scheduled(controller,env){if(controller?.cron===ACCOUNT_DE
     if(!profile)return json({error:'instructor_not_approved'},403);
     if(!await activeLicense(env.DB,p.id))return json({error:'instructor_license_required'},403);
    }
+   if(url.pathname==='/api/me'){const th=await hash(cookie(req,'__Host-pharmosia_session'));const touch=query(env.DB,'UPDATE sessions SET last_seen=unixepoch() WHERE token_hash=? AND (last_seen IS NULL OR last_seen<unixepoch()-3600)',th).run().catch(()=>{});if(ctx&&ctx.waitUntil)ctx.waitUntil(touch);else await touch;}
    return json({user:p});
   }
   return json({error:'not_found'},404);

@@ -39,6 +39,8 @@
     },
     licence: function () { var l = this.codes && this.codes.license; return l ? { start: l.starts_at * 1000, end: l.ends_at ? l.ends_at * 1000 : null } : null; },
     submit: function (fields) {
+      var me = window.PH_API && PH_API.user, roles = (me && me.roles) || [];
+      if (roles.indexOf('owner') >= 0 || roles.indexOf('admin') >= 0) return Promise.resolve({ ok: false, status: 409, data: { error: 'owner_preview' } });   // the owner only looks at this screen
       var self = this, a = this.app, path = a ? '/api/studio/application/respond' : '/api/studio/application';
       var body = { specialization: fields.specialization, institution: fields.institution, bio: fields.bio };
       if (a) body.expected_revision = a.revision;
@@ -59,6 +61,7 @@
       var ar = lang !== 'en', e = r && r.data && r.data.error;
       var M = {
         rate_limited: ['محاولات كثيرة. انتظر دقيقة.', 'Too many attempts. Wait a minute.'],
+        owner_preview: ['هذه معاينة لواجهة الأستاذ من حساب المالك؛ لا يُرسل منها طلب انضمام.', 'This is the owner previewing the instructor screen; no application is sent from here.'],
         application_exists_or_ineligible: ['لديك طلب سابق أو أن حسابك غير مؤهل لطلب جديد.', 'You already have an application or your account isn’t eligible.'],
         application_revision_denied: ['تغيّرت حالة طلبك. حدّث الصفحة ثم أعد المحاولة.', 'Your application changed. Refresh and try again.'],
         invalid_input: ['تحقق من الحقول: بعضها قصير أو طويل جداً.', 'Check the fields: some are too short or too long.'],

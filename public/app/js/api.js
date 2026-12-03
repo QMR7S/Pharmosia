@@ -127,7 +127,8 @@
           var p = a.data.profile;
           u.name = p.name || u.name; u.disc = p.field || null; u.uni = p.university || null; u.stage = p.study_year === null || p.study_year === undefined ? null : String(p.study_year); u.college = p.college || ''; u.phone = p.phone || ''; if (p.photo) u.photo = p.photo;
           API.synced = { name: u.name, field: p.field, university: p.university, study_year: p.study_year, college: p.college, phone: p.phone, photo: p.photo || null };
-          API.applyPrefs(a.data.prefs || {});
+          var pf = a.data.prefs || {}; if (pf.intent) { lset('intent.' + u.id, pf.intent); delete pf.intent; } API.applyPrefs(pf);
+          u.signIn = a.data.sign_in || null;
           if (a.data.deletion) u.deletion = a.data.deletion; else delete u.deletion;
         }
         if (n.ok && n.data && Array.isArray(n.data.read)) {
@@ -139,7 +140,7 @@
     },
     /* server → local keys the app already reads at start-up */
     applyPrefs: function (p) {
-      var raw = { lang: 'lang', theme: 'theme', fs: 'fs', nums: 'nums' }, json = { goal: 'goal', autoNext: 'autoNext', quiet: 'quiet' }, local = lget('prefs') || {};
+      var raw = { lang: 'lang', theme: 'theme', fs: 'fs', nums: 'nums' }, json = { goal: 'goal', autoNext: 'autoNext', quiet: 'quiet', exams: 'exams' }, local = lget('prefs') || {};
       Object.keys(p).forEach(function (k) {
         try {
           if (raw[k]) { if (p[k] === null) localStorage.removeItem('ph.' + k); else localStorage.setItem('ph.' + k, p[k]); }
@@ -158,7 +159,7 @@
     pending: {},
     flushPrefs: function () {
       var b = API.pending; API.pending = {};
-      var allow = ['lang', 'theme', 'fs', 'nums', 'goal', 'autoNext', 'playSpeed', 'playQual', 'resume', 'saver', 'aiVoice', 'aiRate', 'motion', 'contrast', 'haptics', 'newCourses', 'live', 'expiry', 'offers', 'showName', 'visible', 'quiet'];
+      var allow = ['lang', 'theme', 'fs', 'nums', 'goal', 'autoNext', 'exams', 'intent', 'playSpeed', 'playQual', 'resume', 'saver', 'aiVoice', 'aiRate', 'motion', 'contrast', 'haptics', 'newCourses', 'live', 'expiry', 'offers', 'showName', 'visible', 'quiet'];
       Object.keys(b).forEach(function (k) { if (allow.indexOf(k) < 0) delete b[k]; });
       if (b.playSpeed !== undefined) b.playSpeed = +b.playSpeed; if (b.aiRate !== undefined) b.aiRate = +b.aiRate; if (b.playQual !== undefined) b.playQual = String(b.playQual);
       if (!Object.keys(b).length) return;

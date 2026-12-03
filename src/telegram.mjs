@@ -11,6 +11,7 @@
 import {hash,randomToken,sameOrigin,allowed,cookie,sessionCookie,tokenFormat} from './security.mjs';
 import {platformSwitch} from './platform.mjs';
 import {verifyMiniAppInitData} from './connect-telegram.mjs';
+import {openSession,SESSION_TTL,deviceLabel} from './sessions.mjs';
 const enc=new TextEncoder();
 const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
 const TOKEN_RX=/^[0-9]{1,20}:[A-Za-z0-9_-]{20,128}$/;
@@ -228,15 +229,9 @@ export async function telegram(req,env,p,json,{fetcher=fetch,wait}={}){
 export {ERR_STATUS};
 
 /* ================= Stage T2: passwordless sign-in / sign-up with Telegram ================= */
-const LOGIN_TTL=600, SESSION=12*3600, LOGIN_COOKIE='__Host-pharmosia_tglogin';
+const LOGIN_TTL=600, SESSION=SESSION_TTL, LOGIN_COOKIE='__Host-pharmosia_tglogin';
 const loginCookie=(v,age)=>LOGIN_COOKIE+'='+v+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+age;
-export function deviceLabel(req){
- const ua=req.headers.get('User-Agent')||'';
- const os=/iPhone|iPad/.test(ua)?'iPhone':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac OS X/.test(ua)?'Mac':/Linux/.test(ua)?'Linux':'';
- const br=/Edg\//.test(ua)?'Edge':/SamsungBrowser/.test(ua)?'Samsung Internet':/Firefox\//.test(ua)?'Firefox':/Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'';
- const cf=req.cf||{},place=[typeof cf.city==='string'?cf.city:'',typeof cf.country==='string'?cf.country:''].filter(Boolean).join('، ');
- return ([br,os].filter(Boolean).join(' · ')||'متصفح')+(place?' — '+place:'').slice(0,40);
-}
+export {deviceLabel};
 function iqPhone(raw){
  const d=String(raw||'').replace(/[^0-9]/g,'');
  const local=d.startsWith('964')?d.slice(3):d.startsWith('0')?d.slice(1):null;
@@ -331,9 +326,8 @@ export async function telegramAuth(req,env,{fetcher=fetch}={}){
   if(!acct)return withCookies({status:'not_linked'},200,[]);
   try{await q(db,"INSERT INTO telegram_logins(id,token_hash,browser_hash,status,telegram_user_id,user_id,device,expires_at) VALUES (?,?,?,'consumed',?,?,?,unixepoch()+300)",crypto.randomUUID(),'webapp:'+proof.replayKey,'webapp:'+randomToken(),proof.telegramUserId,acct.id,'Telegram Mini App').run();}
   catch{return withCookies({error:'replayed'},409,[]);}
-  const token=randomToken(),now=Math.floor(Date.now()/1000),old=cookie(req,'__Host-pharmosia_session');
-  const st=[q(db,'INSERT INTO sessions(token_hash,user_id,created_at,expires_at,auth_at) VALUES (?,?,?,?,?)',await hash(token),acct.id,now,now+SESSION,now),q(db,"INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,'login_telegram_webapp','user',?)",crypto.randomUUID(),acct.id,acct.id)];
-  if(tokenFormat(old))st.push(q(db,'UPDATE sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL',now,await hash(old)));
+  const {token,statements:st}=await openSession(db,acct.id,req,{device:'Telegram Mini App'});
+  st.push(q(db,"INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,'login_telegram_webapp','user',?)",crypto.randomUUID(),acct.id,acct.id));
   await db.batch(st);
   return withCookies({status:'signed_in',next:'/app/index.html#home'},200,[sessionCookie(token,SESSION)]);
  }
@@ -348,9 +342,7 @@ export async function telegramAuth(req,env,{fetcher=fetch}={}){
   if(!won)return withCookies({status:'expired'},410,[loginCookie('',0)]);
   const u=await q(db,"SELECT id FROM users WHERE id=? AND status='active'",won.user_id).first();
   if(!u)return withCookies({status:'denied'},200,[loginCookie('',0)]);
-  const token=randomToken(),now=Math.floor(Date.now()/1000),old=cookie(req,'__Host-pharmosia_session');
-  const st=[q(db,'INSERT INTO sessions(token_hash,user_id,created_at,expires_at,auth_at) VALUES (?,?,?,?,?)',await hash(token),u.id,now,now+SESSION,now)];
-  if(tokenFormat(old))st.push(q(db,'UPDATE sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL',now,await hash(old)));
+  const {token,statements:st}=await openSession(db,u.id,req);
   await db.batch(st);
   return withCookies({status:'signed_in',new_account:a.created_user===1,next:'/app/index.html#home'},200,[sessionCookie(token,SESSION),loginCookie('',0)]);
  }

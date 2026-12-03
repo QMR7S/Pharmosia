@@ -156,3 +156,10 @@ Preview code deployed 2026-12-02 by workflow run 46949285884 (commit a633ed5 via
 - Profile photo: read through createImageBitmap/FileReader (the page's security policy blocks blob: images, so uploads silently failed), any size up to 25 MB, centre-cropped 256×256 JPEG; HEIC explained.
   Migration 0027_profile_photo applied (restore point 2026-12-03T17:11:27Z): the photo is kept on the account and follows it to every device.
 - Sign-in page: illustrative course card has no invented numbers or rating; FAQ covers Telegram, teaching and phone privacy.
+
+## 2026-12-03 — Phase 1, batch 1: no sample data in the account (platform 0.8.0)
+- Migration 0028_session_devices applied (restore point 2026-12-03T18:28:19Z; users 6, live sessions 5 before and after).
+- Sessions last 30 days; at most 3 devices per account (a new sign-in signs the oldest out). "Security & devices" lists the real sessions (device · city, last used) and signs any or all others out.
+- Linked accounts show the real sign-in methods; students get "Are you an instructor? Start the join application"; the chosen path (student/instructor) and exam dates sync to the account.
+- Device-notification button hidden until real notifications exist; the owner preview of the instructor screen cannot send an application.
+- Terms/privacy (app and website) updated: Telegram phone, profile photo, device list, 3-device limit.

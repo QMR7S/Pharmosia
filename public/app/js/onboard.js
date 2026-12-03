@@ -96,15 +96,16 @@ window.PH_ONB = function (H) {
     if (a === 'back') { st.step = Math.max(0, st.step - 1); paint('#onb-t'); return; }
     if (a === 'logout') { if (window.PH_API) window.PH_API.logout(); return; }
     if (a === 'finish-s') {
-      save(); close(); H.haptic('ok'); location.hash = '#home'; H.render();
+      save(); if (window.PH_API && PH_API.queuePref) { PH_API.queuePref('intent', 'student'); if (PH_API.flushPrefs) PH_API.flushPrefs(); } close(); H.haptic('ok'); location.hash = '#home'; H.render();
       H.say('k-green', 'sparkle', '<b>' + L('حسابك جاهز 🎉', 'You’re all set 🎉') + '</b> ' + L('هذه كورسات تخصصك. فعّل أي كورس بكود من الأستاذ.', 'Here are your field’s courses. Activate any course with the instructor’s code.'), 6000);
       return;
     }
     if (a === 'finish-d') {
       save(); lset('intent.' + user.id, 'instructor');
+      if (window.PH_API && PH_API.queuePref) { PH_API.queuePref('intent', 'instructor'); if (PH_API.flushPrefs) PH_API.flushPrefs(); }
       user.view = 'doctor'; user.role = 'doctor'; lset('user', user);
       try { sessionStorage.setItem('ph.welcome', ''); } catch (x) { /* */ }
-      location.hash = '#home'; location.reload();
+      location.hash = '#home'; setTimeout(function () { location.reload(); }, 450);   // let the saved choice reach the server first
     }
   }
   function mount() {

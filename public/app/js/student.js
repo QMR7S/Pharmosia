@@ -13,7 +13,7 @@ window.PH_BOOT = function () {
 
   /* ---------- storage ---------- */
   function lget(k, d) { try { var v = localStorage.getItem('ph.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
-  function lset(k, v) { try { localStorage.setItem('ph.' + k, JSON.stringify(v)); } catch (e) { /* unavailable */ } if (k === 'user' && v && v.live && window.PH_API) window.PH_API.saveProfile(v); if (user && user.live && window.PH_API && PH_API.queuePref && ['prefs', 'goal', 'autoNext', 'quiet'].indexOf(k) >= 0) PH_API.queuePref(k, v); }
+  function lset(k, v) { try { localStorage.setItem('ph.' + k, JSON.stringify(v)); } catch (e) { /* unavailable */ } if (k === 'user' && v && v.live && window.PH_API) window.PH_API.saveProfile(v); if (user && user.live && window.PH_API && PH_API.queuePref && ['prefs', 'goal', 'autoNext', 'quiet', 'exams'].indexOf(k) >= 0) PH_API.queuePref(k, v); }
   function rawGet(k) { try { return localStorage.getItem('ph.' + k); } catch (e) { return null; } }
   function rawSet(k, v) { try { localStorage.setItem('ph.' + k, v); } catch (e) { /* unavailable */ } if (user.live && window.PH_API && PH_API.queuePref && ['lang', 'theme', 'fs', 'nums'].indexOf(k) >= 0) PH_API.queuePref(k, v); }
   var mqDark = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
@@ -1223,7 +1223,7 @@ window.PH_BOOT = function () {
       '<div class="fld">' + ic('text') + '<textarea data-rp="1" rows="2" maxlength="400" placeholder="' + L('تفاصيل تساعدنا (اختياري)', 'Details that help us (optional)') + '">' + esc(rp.note) + '</textarea></div><button type="button" class="' + (rp.reason !== null ? 'gbtn' : 'btn') + '" data-act="rp-send" data-v="' + cid + '"' + (rp.reason !== null ? '' : ' aria-disabled="true"') + '>' + ic('send', 's') + L('إرسال البلاغ', 'Send report') + '</button></div>';
   }
   var FAQ_COURSE = [
-    [['هل يمكنني مشاهدة الكورس على أكثر من جهاز؟', 'Can I watch on more than one device?'], ['نعم على أجهزتك الشخصية، مع حد أقصى يحدده الأستاذ. لا يجوز مشاركة الحساب.', 'Yes, on your own devices up to the instructor’s limit. Accounts can’t be shared.']],
+    [['هل يمكنني مشاهدة الكورس على أكثر من جهاز؟', 'Can I watch on more than one device?'], ['نعم على أجهزتك الشخصية: يبقى حسابك مفتوحاً على ٣ أجهزة كحد أقصى، والدخول من جهاز جديد يُخرج أقدمها. لا يجوز مشاركة الحساب.', 'Yes, on your own devices: your account stays signed in on up to 3 devices, and a new sign-in signs the oldest out. Accounts can’t be shared.']],
     [['متى يبدأ احتساب مدة الوصول؟', 'When does the access period start?'], ['من لحظة إدخال الكود وتفعيل الكورس، وليس من تاريخ الدفع.', 'From the moment you enter the code, not from the payment date.']],
     [['ماذا لو لم يصلني الكود؟', 'What if I don’t get my code?'], ['راسل الأستاذ على قناته الظاهرة. إن تأخر أكثر من ٤٨ ساعة بعد الدفع، أبلغ الدعم من «المساعدة».', 'Message the instructor on their listed channel. If it takes more than 48 h after payment, report it from Help.']],
     [['هل يمكن استرداد المبلغ؟', 'Can I get a refund?'], ['الاسترداد يخضع لشروط الأستاذ المعروضة أعلاه، ويُتفق عليه معه مباشرة.', 'Refunds follow the instructor’s terms above and are agreed with them directly.']]
@@ -1328,9 +1328,18 @@ window.PH_BOOT = function () {
       (EXT && EXT.noStudy ? '' : '<section class="card glass stack" data-key="sinfo"><h2>' + (EXT ? L('العمل الأكاديمي', 'Academic work') : L('الدراسة', 'Study')) + '</h2>' + discDd + uniDd + (EXT ? '<a class="li link-row" href="#join"><span class="ic k-gold">' + ic('teacher') + '</span><span class="t"><b>' + L('الملف المهني والوثائق', 'Professional profile & documents') + '</b><span>' + L('اللقب والنبذة والمواد وقناة التواصل', 'Title, bio, subjects and contact channel') + '</span></span>' + ic('chev', 'dir-chev') + '</a>' : stageDd) +
       '<div class="field"><label class="lab" for="a-col">' + L('الكلية', 'College') + ' <span class="optl">' + L('(اختياري)', '(optional)') + '</span></label><div class="fld">' + ic('book') + '<input id="a-col" data-edit="college" value="' + esc(val('college', user.college || '')) + '" maxlength="80"></div></div></section>') +
       '<div class="savebar glass fixed' + (dirty ? ' on' : '') + '"' + (dirty ? '' : ' inert') + '><span class="grow small">' + L('لديك تغييرات غير محفوظة', 'You have unsaved changes') + '</span><button type="button" class="btn sm" data-act="edit-cancel">' + L('تجاهل', 'Discard') + '</button><button type="button" class="gbtn sm" data-act="edit-save">' + ic('check', 's') + L('حفظ', 'Save') + '</button></div>' +
-      '<section class="card glass stack" data-key="links"><h2>' + L('الحسابات المرتبطة', 'Linked accounts') + '</h2><div class="li"><span class="ic k-sky">' + ic('globe') + '</span><span class="t"><b>Google</b><span>' + esc(user.contact || '') + '</span></span>' + pill('k-green', 'check', L('مرتبط', 'Linked')) + '</div>' + (TG ? TG.row() : '<div class="li"><span class="ic tg">' + ic('tg') + '</span><span class="t"><b>' + L('تيليجرام', 'Telegram') + '</b><span>' + L('لاستلام التنبيهات وروابط القنوات', 'For alerts and channel links') + '</span></span><button type="button" class="btn sm" data-act="soon">' + L('ربط', 'Connect') + '</button></div>') + '</section>';
+      '<section class="card glass stack" data-key="links"><h2>' + L('الحسابات المرتبطة', 'Linked accounts') + '</h2>' + googleRow() + '' + (TG ? TG.row() : '<div class="li"><span class="ic tg">' + ic('tg') + '</span><span class="t"><b>' + L('تيليجرام', 'Telegram') + '</b><span>' + L('لاستلام التنبيهات وروابط القنوات', 'For alerts and channel links') + '</span></span><button type="button" class="btn sm" data-act="soon">' + L('ربط', 'Connect') + '</button></div>') + '</section>' + applyCard();
   }
 
+  function googleRow() {
+    var on = !(user.live && user.signIn) || user.signIn.google;
+    return '<div class="li"><span class="ic k-sky">' + ic('globe') + '</span><span class="t"><b>Google</b><span>' + (on ? esc(user.contact || L('تسجيل الدخول بحساب Google', 'Sign in with your Google account')) : L('لم تُنشئ حسابك عبر Google', 'You didn’t sign up with Google')) + '</span></span>' + (on ? pill('k-green', 'check', L('مرتبط', 'Linked')) : '<span class="pill k-slate plain">' + L('غير مستخدم', 'Not used') + '</span>') + '</div>';
+  }
+  /* a student account that may still apply to teach (Batch 1): one tap switches to the join application */
+  function applyCard() {
+    if (!user.live || EXT || (user.roles || []).some(function (r) { return r === 'instructor' || r === 'owner' || r === 'admin'; })) return '';
+    return '<section class="card glass stack apply-card" data-key="apply"><div class="row top-al"><span class="ic k-gold">' + ic('teacher') + '</span><div class="grow"><b>' + L('هل أنت أستاذ؟', 'Are you an instructor?') + '</b><span class="small muted d-block">' + L('قدّم طلب الانضمام وانشر كورساتك على فارموسيا. يبقى حسابك طالباً حتى قبول الطلب.', 'Apply to join and publish your courses on Pharmosia. Your account stays a student account until approval.') + '</span></div></div><button type="button" class="btn" data-act="apply-teach">' + ic('send', 's') + L('ابدأ طلب الانضمام', 'Start the join application') + '</button></section>';
+  }
   function settingsPage() {
     function tg(k, t, s) { return '<label class="sw-row"><span class="grow"><b>' + t + '</b>' + (s ? '<span class="xs muted d-block">' + s + '</span>' : '') + '</span><span class="sw"><input type="checkbox" data-pref="' + k + '"' + (S.prefs[k] ? ' checked' : '') + '><span class="tr"></span></span></label>'; }
     return (ACC ? ACC.nav() : '') + '<section class="card glass stack" data-key="look"><h2>' + ic('sun') + L('اللغة والمظهر', 'Language & appearance') + '</h2>' +
@@ -1344,13 +1353,13 @@ window.PH_BOOT = function () {
       '<section class="card glass stack" data-key="notif"><h2>' + ic('bell') + L('الإشعارات', 'Notifications') + '</h2>' + tg('newCourses', L('كورسات جديدة في تخصصي', 'New courses in my field')) + tg('live', L('تذكير الدروس المباشرة', 'Live lesson reminders')) + tg('expiry', L('قرب انتهاء الاشتراك', 'Subscription ending soon'), L('قبل ١٤ يوماً و٣ أيام', '14 and 3 days before')) + tg('offers', L('العروض والأخبار', 'Offers & news')) +
       '<label class="sw-row"><span class="grow"><b>' + L('ساعات الهدوء', 'Quiet hours') + '</b><span class="xs muted d-block">' + L('لا إشعارات من ' + n(S.quiet.from) + ':٠٠ إلى ' + n(S.quiet.to) + ':٠٠', 'No notifications from ' + S.quiet.from + ':00 to ' + S.quiet.to + ':00') + '</span></span><span class="sw"><input type="checkbox" data-quiet' + (S.quiet.on ? ' checked' : '') + '><span class="tr"></span></span></label>' +
       (S.quiet.on ? '<div class="row wrap quiet-h"><span class="xs muted">' + L('من', 'From') + '</span>' + [20, 21, 22, 23].map(function (h) { return '<button type="button" class="chip sm" data-act="q-from" data-v="' + h + '" aria-pressed="' + (S.quiet.from === h) + '">' + n(h) + ':٠٠</button>'; }).join('') + '<span class="xs muted">' + L('إلى', 'to') + '</span>' + [6, 7, 8].map(function (h) { return '<button type="button" class="chip sm" data-act="q-to" data-v="' + h + '" aria-pressed="' + (S.quiet.to === h) + '">' + n(h) + ':٠٠</button>'; }).join('') + '</div>' : '') +
-      '<button type="button" class="btn" data-act="push">' + ic('bell', 's') + L('تفعيل إشعارات الجهاز', 'Turn on device notifications') + '</button></section>' +
+      (user.live ? '<p class="xs muted row top-al">' + ic('info', 's') + L('تصلك التنبيهات داخل التطبيق الآن، وإشعارات الهاتف تأتي مع تطبيق أندرويد.', 'Alerts arrive inside the app for now; phone notifications come with the Android app.') + '</p></section>' : '<button type="button" class="btn" data-act="push">' + ic('bell', 's') + L('تفعيل إشعارات الجهاز', 'Turn on device notifications') + '</button></section>') +
       '<section class="card glass stack" data-key="priv"><h2>' + ic('shield') + L('الخصوصية', 'Privacy') + '</h2>' + tg('showName', L('إظهار اسمي في التقييمات', 'Show my name on reviews'), L('عند الإيقاف يظهر «طالب فارموسيا»', 'Otherwise shown as “Pharmosia student”')) + tg('visible', L('السماح للأساتذة برؤية تقدّمي', 'Let instructors see my progress'), L('للكورسات المشترك بها فقط', 'Only for courses you’re enrolled in')) + '</section>' +
-      '<section class="card glass stack" data-key="sec"><h2>' + ic('lock') + L('الأمان والأجهزة', 'Security & devices') + '</h2>' +
+      ((DEV && user.live && DEV.section()) || ('<section class="card glass stack" data-key="sec"><h2>' + ic('lock') + L('الأمان والأجهزة', 'Security & devices') + '</h2>' +
       '<div class="li"><span class="ic k-mint">' + ic('devices') + '</span><span class="t"><b>' + L('هذا الجهاز', 'This device') + '</b><span>' + esc(deviceName()) + ' · ' + L('نشط الآن', 'Active now') + '</span></span>' + pill('k-green', 'check', L('الحالي', 'Current')) + '</div>' +
       S.devices.map(function (dv) { return '<div class="li" data-key="dev-' + dv.id + '"><span class="ic k-slate">' + ic('phone') + '</span><span class="t"><b>' + esc(dv.name) + '</b><span>' + tx(dv.place) + ' · ' + L('آخر نشاط ', 'Last active ') + tx(dv.when) + '</span></span><button type="button" class="btn sm" data-act="dev-out" data-v="' + dv.id + '">' + L('تسجيل خروج', 'Sign out') + '</button></div>'; }).join('') +
-      '<p class="xs muted">' + L('حد أقصى جهازان لكل كورس. إن رأيت جهازاً لا تعرفه، سجّل خروجه وغيّر وسيلة الدخول.', 'Up to two devices per course. If you see a device you don’t recognise, sign it out and secure your sign-in.') + '</p>' +
-      (S.devices.length ? '<button type="button" class="btn" data-act="dev-out" data-v="all">' + ic('logout', 's') + L('تسجيل الخروج من كل الأجهزة الأخرى', 'Sign out of all other devices') + '</button>' : '') + '</section>' +
+      '<p class="xs muted">' + L('يبقى حسابك مفتوحاً على ٣ أجهزة كحد أقصى. إن رأيت جهازاً لا تعرفه، سجّل خروجه.', 'Your account stays signed in on up to 3 devices. If you see a device you don’t recognise, sign it out.') + '</p>' +
+      (S.devices.length ? '<button type="button" class="btn" data-act="dev-out" data-v="all">' + ic('logout', 's') + L('تسجيل الخروج من كل الأجهزة الأخرى', 'Sign out of all other devices') + '</button>' : '') + '</section>')) +
       (ACC ? ACC.data() : '') +
       '<section class="stack" data-key="more">' +
       '<a class="li glass card link-row fixed" href="#terms"><span class="ic k-gold">' + ic('review') + '</span><span class="t"><b>' + L('الشروط والتعليمات', 'Terms & instructions') + '</b></span>' + ic('chev', 'dir-chev') + '</a>' +
@@ -1437,6 +1446,7 @@ window.PH_BOOT = function () {
   var ACC = window.PH_ACCOUNT ? window.PH_ACCOUNT(HAPI) : null;
   var TG = window.PH_TG ? window.PH_TG(HAPI) : null;
   var ONB = window.PH_ONB ? window.PH_ONB(HAPI) : null;
+  var DEV = window.PH_DEV ? window.PH_DEV(HAPI) : null;
   var ASSIST = window.PH_ASSIST ? window.PH_ASSIST(HAPI) : null; window.PH_REACT = react;
   function extSync() { if (!EXT) return; EXT.refresh(); NAV = EXT.nav; Object.assign(TITLES, EXT.titles); Object.assign(SUBS, EXT.subs); Object.assign(ORDER, EXT.order); }
 
@@ -1572,6 +1582,7 @@ window.PH_BOOT = function () {
     if (ASSIST && /^as-/.test(a) && ASSIST.click(a, v, b)) return;
     if (ACC && /^ac-/.test(a) && ACC.click(a, v, b)) return;
     if (TG && /^tg-/.test(a) && TG.click(a, v, b)) return;
+    if (DEV && /^dv-/.test(a) && DEV.click(a, v, b)) return;
     switch (a) {
       case 'drawer': S.drawer = !S.drawer; haptic(); render(S.drawer ? '#side .me' : '.menu-btn'); break;
       case 'mini': S.mini = !S.mini; rawSet('mini', S.mini ? '1' : '0'); haptic(); render(); break;
@@ -1735,6 +1746,7 @@ window.PH_BOOT = function () {
       case 'delete': haptic('err'); ['user', 'enroll', 'saved', 'read', 'prefs', 'log', 'qb', 'chat', 'recent', 'goal', 'dj'].forEach(function (k) { try { localStorage.removeItem('ph.' + k); } catch (x) { /* */ } }); location.href = 'auth.html#signup'; break;
       case 'pv': S.pv = !S.pv; haptic(); render(); break;
       case 'pv-go': switchRole(v, b.dataset.h); break;
+      case 'apply-teach': haptic('ok'); try { localStorage.setItem('ph.intent.' + user.id, JSON.stringify('instructor')); } catch (x) { /* */ } if (window.PH_API && PH_API.queuePref) { PH_API.queuePref('intent', 'instructor'); PH_API.flushPrefs(); } user.view = 'doctor'; user.role = 'doctor'; lset('user', user); location.hash = '#home'; setTimeout(function () { location.reload(); }, 450); break;
       case 'unnotice': S.notice = null; break;
       case 'back': haptic(); if (history.length > 1 && S.prevRoute) history.back(); else location.hash = '#home'; break;
     }

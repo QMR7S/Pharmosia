@@ -28,7 +28,7 @@ function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'tg-')),file=join(dir,'db.sqlite');
  const exec=o=>{const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,...o}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)};
  const run=(kind,sql,params=[])=>exec({kind,sql,params});
- for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0018_account_profile.sql','0025_telegram.sql','0026_telegram_login.sql','0027_profile_photo.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0018_account_profile.sql','0025_telegram.sql','0026_telegram_login.sql','0027_profile_photo.sql','0028_session_devices.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
  run('script',"INSERT INTO users(id,display_name,status) VALUES ('s1','Student <One>','active'),('s2','Student Two','active');INSERT INTO user_roles(user_id,role_code) VALUES ('s1','student'),('s2','student');");
  const st=(sql,params)=>({sql,params,bind(...p){return st(sql,p)},first:async()=>run('query',sql,params||[]).results[0]||null,all:async()=>run('query',sql,params||[]),run:async()=>run('query',sql,params||[])});
  const DB={prepare:sql=>st(sql,[]),async batch(list){const r=exec({kind:'batch',stmts:list.map(s=>({sql:s.sql,params:s.params||[]}))});if(!r.ok)throw Error(r.error);return []}};
@@ -183,4 +183,29 @@ test('Inside Telegram: signed launch data signs a linked account in once; unlink
  assert.equal((await call({init_data:d.replace('hash=','hash=0')})).status,403);
  assert.equal((await call({init_data:initData({id:777},Math.floor(Date.now()/1000)-900)})).status,403,'old launch data');
  assert.equal((await call({init_data:initData({id:777})},'https://evil.test')).status,403);
+}finally{f.close();}});
+
+import {account} from '../src/account.mjs';
+test('Real devices: at most 3 signed in, listed with names, signed out from the account',async()=>{_resetInfoCache();const f=fixture();await f.init();try{
+ // link s1 to Telegram 777, then sign in from four browsers inside Telegram
+ const l=await f.call('/api/telegram/link',{p:s1,method:'POST',body:{}});await f.hook(msg(50,'/start '+/start=(\S+)$/.exec(l.data.url)[1]));
+ const cookies=[],t0=Math.floor(Date.now()/1000);
+ for(let i=0;i<4;i++){
+  const r=await telegramAuth(new Request(origin+'/api/auth/telegram/webapp',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({init_data:initData({id:777,first_name:'A'},t0-i)})}),f.env,{fetcher:async()=>{throw Error('no network')}});
+  assert.equal(r.status,200,'iteration '+i);cookies.push(r.headers.getSetCookie().find(c=>c.startsWith('__Host-pharmosia_session=')).split(';')[0]);
+ }
+ assert.equal(f.run('query',"SELECT count(*) n FROM sessions WHERE user_id='s1' AND revoked_at IS NULL").results[0].n,3,'the oldest of four is signed out');
+ f.env.AUTH_RATE_LIMIT={limit:async()=>({success:true})};
+ const json=(v,s=200)=>new Response(JSON.stringify(v),{status:s,headers:{'Content-Type':'application/json'}});
+ const acc=async(path,cookie,body)=>{const r=await account(new Request(origin+path,{method:body?'POST':'GET',headers:{Cookie:cookie,Origin:origin,'CF-Connecting-IP':'1.2.3.4','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}),f.env,s1,json);return {status:r.status,data:await r.json()};};
+ const list=await acc('/api/account/sessions',cookies[3]);
+ assert.equal(list.data.sessions.length,3);assert.equal(list.data.max,3);
+ assert.equal(list.data.sessions.filter(x=>x.current).length,1);assert.equal(list.data.sessions[0].device,'Telegram Mini App');
+ assert.ok(list.data.sessions.every(x=>/^[A-Za-z0-9_-]{16}$/.test(x.id)));
+ const other=list.data.sessions.find(x=>!x.current);
+ assert.equal((await acc('/api/account/sessions/revoke',cookies[3],{id:other.id})).data.revoked,1);
+ assert.equal((await acc('/api/account/sessions/revoke',cookies[3],{id:list.data.sessions.find(x=>x.current).id})).data.revoked,0,'the current device is not signed out this way');
+ assert.equal((await acc('/api/account/sessions/revoke',cookies[3],{id:'others'})).data.revoked,1);
+ assert.equal(f.run('query',"SELECT count(*) n FROM sessions WHERE user_id='s1' AND revoked_at IS NULL").results[0].n,1);
+ assert.equal((await acc('/api/account/sessions/revoke',cookies[3],{id:'x'})).status,400);
 }finally{f.close();}});

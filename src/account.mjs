@@ -1,6 +1,7 @@
 // I1 — the signed-in user's own account: profile, synced interface preferences, notification read state.
 // Every route acts only on the session's user id; nothing here reads or writes another account.
-import {sameOrigin} from './security.mjs';
+import {sameOrigin,cookie,hash,tokenFormat} from './security.mjs';
+import {sessionId,MAX_DEVICES} from './sessions.mjs';
 const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
 const idOk=(x,max)=>typeof x==='string'&&x.length>=1&&x.length<=max&&/^[A-Za-z0-9_-]+$/.test(x);
 const clean=s=>String(s).replace(/[\u0000-\u001f\u007f]/g,'').replace(/\s+/g,' ').trim();
@@ -16,6 +17,8 @@ const hour=v=>Number.isInteger(v)&&v>=0&&v<=23;
 export const PREFS=Object.freeze({
  lang:one(['ar','en',null]),theme:one(['light','dark',null]),fs:one(['m','l','xl']),nums:one(['ar','en']),
  goal:v=>Number.isInteger(v)&&v>=60&&v<=900,autoNext:bool,
+ intent:one(['student','instructor']),
+ exams:v=>Array.isArray(v)&&v.length<=8&&v.every(e=>e&&typeof e==='object'&&!Array.isArray(e)&&Object.keys(e).every(k=>k==='s'||k==='d')&&typeof e.s==='string'&&e.s.length>=1&&e.s.length<=40&&!/[\u0000-\u001f]/.test(e.s)&&typeof e.d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.d)),
  playSpeed:one([1,1.25,1.5,2]),playQual:one(['auto','480','720','1080']),resume:bool,saver:bool,
  aiVoice:bool,aiRate:one([0.85,1,1.2]),motion:one(['auto','reduce']),contrast:bool,haptics:bool,
  newCourses:bool,live:bool,expiry:bool,offers:bool,showName:bool,visible:bool,
@@ -109,6 +112,21 @@ export async function account(req,env,p,json){
   const data=await exportAccount(db,uid);
   return new Response(JSON.stringify(data,null,2),{headers:{'Content-Type':'application/json; charset=utf-8','Content-Disposition':'attachment; filename="pharmosia-my-data.json"','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
  }
+ // Batch 1: the account's real signed-in devices (no sample data), and signing them out
+ if(path==='/api/account/sessions'&&get){
+  const t=cookie(req,'__Host-pharmosia_session'),cur=tokenFormat(t)?await hash(t):'';
+  const r=await q(db,'SELECT token_hash,device,created_at,last_seen FROM sessions WHERE user_id=? AND revoked_at IS NULL AND expires_at>unixepoch() ORDER BY created_at DESC LIMIT 20',uid).all();
+  return json({max:MAX_DEVICES,sessions:r.results.map(x=>({id:sessionId(x.token_hash),device:x.device||null,created_at:x.created_at,last_seen:x.last_seen||x.created_at,current:x.token_hash===cur}))});
+ }
+ if(path==='/api/account/sessions/revoke'&&!get){
+  const b=await body(req),t=cookie(req,'__Host-pharmosia_session'),cur=tokenFormat(t)?await hash(t):'';
+  if(!b||!(b.id==='others'||(typeof b.id==='string'&&/^[A-Za-z0-9_-]{16}$/.test(b.id))))return json({error:'invalid_input'},400);
+  const r=b.id==='others'
+   ?await q(db,'UPDATE sessions SET revoked_at=unixepoch() WHERE user_id=? AND revoked_at IS NULL AND token_hash<>?',uid,cur).run()
+   :await q(db,'UPDATE sessions SET revoked_at=unixepoch() WHERE user_id=? AND revoked_at IS NULL AND substr(token_hash,1,16)=? AND token_hash<>?',uid,b.id,cur).run();
+  await q(db,'INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,?,?,?)',crypto.randomUUID(),uid,b.id==='others'?'sessions_revoked_others':'session_revoked','user',uid).run();
+  return json({revoked:r.meta?.changes||0});
+ }
  if(path==='/api/account/delete'&&!get){
   const b=await body(req);if(!b||!['DELETE','حذف'].includes(b.confirm))return json({error:'confirmation_required'},400);
   const roles=(await q(db,'SELECT role_code FROM user_roles WHERE user_id=?',uid).all()).results.map(r=>r.role_code);
@@ -131,7 +149,10 @@ export async function account(req,env,p,json){
   if(!r)return json({error:'unauthenticated'},401);
   let prefs={};try{prefs=r.prefs?JSON.parse(r.prefs):{}}catch{prefs={}}
   let deletion=null;try{deletion=await q(db,'SELECT scheduled_for FROM account_deletions WHERE user_id=? AND cancelled_at IS NULL AND completed_at IS NULL',uid).first()}catch{deletion=null}
-  return json({profile:{name:r.name,field:r.field,university:r.university,study_year:r.study_year,college:r.college,phone:r.phone,photo:r.photo||null},prefs,locale:r.locale,deletion:deletion?{scheduled_for:deletion.scheduled_for}:null});
+  const ids=(await q(db,'SELECT provider FROM identities WHERE user_id=? AND verified_at IS NOT NULL',uid).all()).results.map(x=>x.provider);
+  let tg=null;try{tg=await q(db,'SELECT username FROM telegram_links WHERE user_id=?',uid).first()}catch{tg=null}
+  const sign_in={google:ids.includes('google'),telegram:ids.includes('telegram')||!!tg,telegram_username:tg?.username||null};
+  return json({profile:{name:r.name,field:r.field,university:r.university,study_year:r.study_year,college:r.college,phone:r.phone,photo:r.photo||null},sign_in,prefs,locale:r.locale,deletion:deletion?{scheduled_for:deletion.scheduled_for}:null});
  }
  if(path==='/api/account/profile'){
   const b=await body(req,65536);if(!b)return json({error:'invalid_body'},400);
