@@ -1,0 +1,44 @@
+# Hourly uptime check of the public addresses. If anything is down, an issue titled "Pharmosia is down" is opened
+# (GitHub emails the owner); when everything is back, the issue is closed with a note. No secrets are needed.
+name: Uptime
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the website, the app and the server
+        id: check
+        run: |
+          fail=""
+          code() { curl -s -o /tmp/body -w '%{http_code}' --max-time 20 "$1"; }
+          for u in https://pharmosia.pages.dev/ https://pharmosia.pages.dev/app/ https://pharmosia.pages.dev/app/auth.html; do
+            c=$(code "$u"); echo "$u → $c"; [ "$c" = 200 ] || fail="$fail\n- $u answered $c"
+          done
+          c=$(code https://pharmosia.pages.dev/api/health); echo "health → $c $(head -c 200 /tmp/body)"
+          grep -q '"authentication":"configured"' /tmp/body || fail="$fail\n- /api/health answered $c: $(head -c 120 /tmp/body)"
+          c=$(code https://pharmosia.pages.dev/api/telegram/info); echo "telegram → $c"
+          grep -q '"webhook":{"ok":true' /tmp/body || fail="$fail\n- Telegram bot or webhook not ready ($c)"
+          printf '%b' "$fail" > /tmp/fail.txt
+          if [ -s /tmp/fail.txt ]; then echo "down=1" >> "$GITHUB_OUTPUT"; else echo "down=0" >> "$GITHUB_OUTPUT"; fi
+      - name: Open or update the outage issue
+        if: steps.check.outputs.down == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "Pharmosia is down in:title" --json number --jq '.[0].number')
+          body="Checked $(date -u '+%Y-%m-%d %H:%M UTC'):$(cat /tmp/fail.txt)"
+          if [ -n "$n" ]; then gh issue comment "$n" -R "$GITHUB_REPOSITORY" --body "$body"; else gh issue create -R "$GITHUB_REPOSITORY" --title "Pharmosia is down" --body "$body"; fi
+      - name: Close the outage issue when everything is back
+        if: steps.check.outputs.down == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "Pharmosia is down in:title" --json number --jq '.[].number'); do
+            gh issue close "$n" -R "$GITHUB_REPOSITORY" --comment "Everything answers again ($(date -u '+%Y-%m-%d %H:%M UTC'))."
+          done
