@@ -165,3 +165,10 @@ html[dir=rtl] .fld input.ltr{text-align:right}
 .toast{left:12px;right:12px;margin:0 auto;width:fit-content;transform:none}
 
 .role.shut{opacity:.6;border-style:dashed;cursor:not-allowed}.role.shut .ti{filter:grayscale(.6)}
+
+/* layout: content sits at the top, never spread across the screen height (no empty gaps between the card and the intro) */
+.auth-body{align-content:center}
+@media (max-width:1040px){.auth{min-height:0}.auth-body{align-content:start;flex:none}}
+.foot-doc:not(.open){display:none}
+.au-refused{animation:pop .35s both}
+.au-refused b{display:block;margin-bottom:2px}

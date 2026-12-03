@@ -163,8 +163,9 @@
 
   function liveView() {
     return '<div><h1 id="title">' + L('أهلاً بك في فارموسيا', 'Welcome to Pharmosia') + '</h1><p class="lead">' + L('ادخل أو أنشئ حسابك بضغطة واحدة عبر Google. اسمك يأتي من Google ويمكنك إكمال معلوماتك الدراسية بعد الدخول.', 'Sign in or create your account in one tap with Google. Your name comes from Google; add your study details after.') + '</p></div>' +
+      (S.refused ? '<div class="alert k-gold au-refused" role="status"><span class="ic">' + ic('lock') + '</span><div class="small"><b>' + L('هذا الحساب غير مسجّل لدينا بعد.', 'This account isn’t registered with us yet.') + '</b> ' + L('التسجيل الجديد مغلق مؤقتاً خلال الإطلاق التجريبي، لذلك لم يُنشأ حساب. إن كان لديك حساب آخر مسجّل فاختره الآن، أو راسل الدعم لطلب الانضمام.', 'New sign-ups are paused during the trial launch, so no account was created. If you have another registered account, pick it now, or contact support to ask to join.') + '</div></div>' : '') +
       googleBtn('login') +
-      '<div class="alert k-sky"><span class="ic">' + ic('shield') + '</span><div class="small">' + L('المنصة في مرحلة معاينة مغلقة: الدخول متاح لحسابات Google المعتمدة فقط. الدخول بالبريد وكلمة المرور يُفتح لاحقاً.', 'The platform is in a closed preview: only approved Google accounts can sign in. Email and password sign-in opens later.') + '</div></div>' +
+      (S.refused ? '<a class="btn block" href="https://t.me/Farmosia" target="_blank" rel="noopener noreferrer">' + ic('tg', 's') + L('راسل الدعم', 'Contact support') + '</a>' : '<div class="alert k-sky"><span class="ic">' + ic('shield') + '</span><div class="small">' + L('الإطلاق التجريبي: الدخول متاح الآن للحسابات المسجّلة عبر Google، والتسجيل الجديد يُفتح قريباً.', 'Trial launch: sign-in is open to registered Google accounts; new sign-ups open soon.') + '</div></div>') +
       '<p class="xs muted center">' + L('بالمتابعة توافق على الشروط وسياسة الخصوصية.', 'By continuing you accept the terms and privacy policy.') + '</p>';
   }
   function loginView() {
@@ -644,7 +645,9 @@
       S.live = true;
       return window.PH_API.me().then(function (u) {
         if (u) { location.replace('index.html#home'); return; }
-        if (err0) say('k-red', 'warn', window.PH_API.errorText(err0, S.lang));
+        if (err0 === 'closed') S.refused = true;   // shown inside the card, not as an error toast
+        else if (err0) say('k-red', 'warn', window.PH_API.errorText(err0, S.lang));
+        if (err0) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* old browsers */ }
         render();
       });
     }).catch(function () { /* stay on the preview screen */ });

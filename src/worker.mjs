@@ -32,7 +32,7 @@ async function start(req,env){
  await query(env.DB,'DELETE FROM oauth_attempts WHERE state_hash IN (SELECT state_hash FROM oauth_attempts WHERE expires_at<=? LIMIT 100)',now).run();
  await query(env.DB,'INSERT INTO oauth_attempts(state_hash,verifier,nonce,expires_at) VALUES (?,?,?,?)',await hash(state),verifier,nonce,now+ATTEMPT).run();
  const p=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:env.PUBLIC_ORIGIN+'/api/auth/google/callback',response_type:'code',scope:env.PREVIEW_MODE==='true'?'openid profile email':'openid profile',state,nonce,code_challenge:await hash(verifier),code_challenge_method:'S256',access_type:'online'});
- if(env.PREVIEW_MODE==='true')p.set('prompt','select_account');
+ p.set('prompt','select_account');   // always let people pick which Google account (e.g. after a refused one)
  const authorizationUrl='https://accounts.google.com/o/oauth2/v2/auth?'+p;
  const toApp=req.headers.get('X-Pharmosia-Next')==='app';
  if(req.headers.get('X-Pharmosia-Auth')==='start'){const h=new Headers({...headers});h.append('Set-Cookie',stateCookie(state,ATTEMPT));if(toApp)h.append('Set-Cookie',nextCookie('app',ATTEMPT));return new Response(JSON.stringify({authorizationUrl}),{status:200,headers:h})}

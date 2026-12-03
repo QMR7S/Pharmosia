@@ -15,4 +15,7 @@ jobs:
             echo "== $u"; curl -s -o /tmp/b -D /tmp/h -w "status %{http_code} type %{content_type} redirect %{redirect_url}\n" "$u"; head -c 160 /tmp/b | tr '\n' ' '; echo
           done
           echo "== platform link in site js"; curl -s https://pharmosia.pages.dev/app.js | grep -o "const PLATFORM = [^;]*"
+          echo "== website service worker"; curl -s https://pharmosia.pages.dev/sw.js | head -c 60; echo
+          echo "== platform service worker cache"; curl -s https://pharmosia.pages.dev/app/sw.js | grep -o "phx-platform-[^']*'" | head -2
+          echo "== app manifest"; curl -s https://pharmosia.pages.dev/app/manifest.webmanifest | grep -o '"background_color": "[^"]*"\|splash-512'
           echo "== sign-in start (no follow)"; curl -s -o /dev/null -w "status %{http_code}\n" -X POST -H "Origin: https://pharmosia.pages.dev" https://pharmosia.pages.dev/api/auth/google/start
