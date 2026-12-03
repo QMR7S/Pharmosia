@@ -180,7 +180,7 @@ html[dir=rtl] .fld input.ltr{text-align:right}
 .ft-tab svg{width:15px;height:15px}
 .ft-tab:hover{color:var(--ink)}
 .ft-tab[aria-expanded=true]{color:var(--link);border-color:color-mix(in srgb,#52E5C5 55%,transparent);background:color-mix(in srgb,#52E5C5 12%,var(--field));box-shadow:0 0 16px -6px rgba(82,229,197,.6)}
-.foot-doc .dd-panel{display:flex;flex-direction:column;gap:12px;max-height:min(62vh,520px);overflow-y:auto;overscroll-behavior:contain;padding-inline-end:4px}
+.foot-doc .dd-panel{display:flex;flex-direction:column;gap:12px;max-height:min(62vh,520px);overflow-y:auto;padding-inline-end:4px}
 .auth-sec{display:flex;align-items:center;justify-content:center;gap:6px;margin:0}
 .auth-sec svg{width:13px;height:13px}
 .doc-sum{margin:0}

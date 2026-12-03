@@ -30,7 +30,7 @@ svg.i.dir{transform:scaleX(-1)}
 .dd-panel{padding:4px 12px 12px;display:flex;flex-direction:column;gap:10px;animation:ddin .32s cubic-bezier(.2,.8,.2,1) both;transform-origin:top}
 @keyframes ddin{from{opacity:0;transform:translateY(-8px) scaleY(.96)}to{opacity:1;transform:none}}
 .dd-list{display:flex;flex-direction:column;gap:2px}
-.dd-list.scroll{max-height:300px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;margin:0 -4px;padding:0 4px}
+.dd-list.scroll{max-height:300px;overflow-y:auto;scrollbar-width:thin;margin:0 -4px;padding:0 4px}
 .dd-grp{font-size:11px;font-weight:700;color:var(--muted);padding:8px 10px 4px;position:sticky;top:0;background:var(--menu);z-index:1}
 .dd-empty{padding:14px 10px;text-align:center;font-size:13px;color:var(--muted)}
 .dd-add{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border:1px dashed color-mix(in srgb,var(--accent) 70%,var(--bd));border-radius:16px;background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--link);font-weight:700;width:100%;text-align:start}

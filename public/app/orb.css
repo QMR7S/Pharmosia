@@ -347,8 +347,10 @@ html[dir=rtl] .as-m.mine .as-b,html[lang=ar] .as-m.mine .as-b{border-end-end-rad
   .as-side{display:none;position:static;max-height:none}
   .as-side.open{display:flex;animation:pane-in .3s ease both}
   .as-hbtn{display:inline-flex}
-  .as-main{min-height:calc(100vh - 210px);max-height:none}
-  .as-log{max-height:none;min-height:50vh}
+  /* phones: the chat is one screen tall and scrolls inside (like a messaging app); an inner box that cannot scroll
+     plus overscroll containment used to swallow every swipe, so the page looked frozen */
+  .as-main{height:calc(100vh - 200px);height:calc(100dvh - 200px);min-height:420px;max-height:none}
+  .as-log{max-height:none;min-height:0}
 }
 @media (max-width:640px){
   .aio.big{--s:118px}.aio.xl{--s:150px}
