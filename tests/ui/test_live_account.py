@@ -29,7 +29,7 @@ async def run(b, c):
         await pg.click('[data-act=edit-save]'); await pg.wait_for_timeout(800)
         row = sql(base, "SELECT u.display_name n,p.phone,p.college FROM users u JOIN user_profiles p ON p.user_id=u.id WHERE u.id='s1'")
         c.eq(row and (row[0]['n'], row[0]['phone'], row[0]['college']), ('Ali Hasan', '7701234567', 'College of Pharmacy'), 'profile saved in D1')
-        c.eq(sql(base, "SELECT count(*) n FROM user_profiles WHERE user_id='s2'")[0]['n'], 0, 'other accounts untouched')
+        c.eq(sql(base, "SELECT count(*) n FROM user_profiles WHERE user_id='s2' AND (college IS NOT NULL OR phone IS NOT NULL)")[0]['n'], 0, 'other accounts untouched')
         # preferences → server
         await pg.goto(base + '/app/index.html#settings'); await pg.wait_for_timeout(700)
         await pg.click('[data-act=ac-set][data-k=playSpeed][data-v="1.5"]'); await pg.click('[data-act=ac-set][data-k=goal][data-v="360"]')

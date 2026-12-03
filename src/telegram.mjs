@@ -10,6 +10,7 @@
 //   POST /api/telegram/webhook  Telegram only (X-Telegram-Bot-Api-Secret-Token)
 import {hash,randomToken,sameOrigin,allowed,cookie,sessionCookie,tokenFormat} from './security.mjs';
 import {platformSwitch} from './platform.mjs';
+import {verifyMiniAppInitData} from './connect-telegram.mjs';
 const enc=new TextEncoder();
 const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
 const TOKEN_RX=/^[0-9]{1,20}:[A-Za-z0-9_-]{20,128}$/;
@@ -68,10 +69,10 @@ async function ensureSecondBot(env,fetcher){
 async function linkStatus(db,userId){
  return q(db,'SELECT username,first_name,linked_at,blocked_at FROM telegram_links WHERE user_id=?',userId).first();
 }
-async function makeLink(env,userId){
+async function makeLink(env,userId,fetcher=fetch){
  const db=env.DB,recent=await q(db,'SELECT count(*) AS n FROM telegram_link_tokens WHERE user_id=? AND created_at>unixepoch()-600',userId).first();
  if((recent?.n||0)>=5)return {error:'rate_limited',status:429};
- const info=await botInfo(env);if(!info.ok)return {error:'bot_unavailable',status:503};
+ const info=await botInfo(env,fetcher);if(!info.ok)return {error:'bot_unavailable',status:503};
  const token=randomToken();
  await q(db,'INSERT INTO telegram_link_tokens(token_hash,user_id,expires_at) VALUES (?,?,unixepoch()+?)',await hash(token),userId,LINK_TTL).run();
  return {url:'https://t.me/'+info.bot.username+'?start=link_'+token,bot:info.bot.username,expires_in:LINK_TTL};
@@ -208,7 +209,7 @@ export async function telegram(req,env,p,json,{fetcher=fetch,wait}={}){
  }
  if(req.method!=='POST')return json({error:'method'},405);
  if(!sameOrigin(req,env.PUBLIC_ORIGIN))return json({error:'request_origin_rejected'},403);
- if(path==='/api/telegram/link'){const r=await makeLink(env,p.id);return r.error?json({error:r.error},r.status):json(r,201);}
+ if(path==='/api/telegram/link'){const r=await makeLink(env,p.id,fetcher);return r.error?json({error:r.error},r.status):json(r,201);}
  if(path==='/api/telegram/unlink'){
   const l=await q(env.DB,'SELECT chat_id FROM telegram_links WHERE user_id=?',p.id).first();
   if(!l)return json({status:'not_linked'});
@@ -320,6 +321,21 @@ export async function telegramAuth(req,env,{fetcher=fetch}={}){
   const token=randomToken(),secret=randomToken(),id=crypto.randomUUID();
   await q(db,'INSERT INTO telegram_logins(id,token_hash,browser_hash,device,expires_at) VALUES (?,?,?,?,unixepoch()+?)',id,await hash(token),await hash(secret),deviceLabel(req),LOGIN_TTL).run();
   return withCookies({url:'https://t.me/'+info.bot.username+'?start=login_'+token,bot:info.bot.username,expires_in:LOGIN_TTL},201,[loginCookie(secret,LOGIN_TTL)]);
+ }
+ // Inside Telegram (Mini App): the signed launch data proves the Telegram account; a linked account signs in at once.
+ if(path==='/api/auth/telegram/webapp'){
+  const t=await req.text().catch(()=>'');let b=null;try{b=t.length<=12288?JSON.parse(t):null;}catch{b=null;}
+  const proof=await verifyMiniAppInitData(b&&b.init_data,env.TELEGRAM_BOT_TOKEN,{maxAge:300});
+  if(!proof)return withCookies({error:'invalid_proof'},403,[]);
+  const acct=await accountFor(db,proof.telegramUserId);
+  if(!acct)return withCookies({status:'not_linked'},200,[]);
+  try{await q(db,"INSERT INTO telegram_logins(id,token_hash,browser_hash,status,telegram_user_id,user_id,device,expires_at) VALUES (?,?,?,'consumed',?,?,?,unixepoch()+300)",crypto.randomUUID(),'webapp:'+proof.replayKey,'webapp:'+randomToken(),proof.telegramUserId,acct.id,'Telegram Mini App').run();}
+  catch{return withCookies({error:'replayed'},409,[]);}
+  const token=randomToken(),now=Math.floor(Date.now()/1000),old=cookie(req,'__Host-pharmosia_session');
+  const st=[q(db,'INSERT INTO sessions(token_hash,user_id,created_at,expires_at,auth_at) VALUES (?,?,?,?,?)',await hash(token),acct.id,now,now+SESSION,now),q(db,"INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,'login_telegram_webapp','user',?)",crypto.randomUUID(),acct.id,acct.id)];
+  if(tokenFormat(old))st.push(q(db,'UPDATE sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL',now,await hash(old)));
+  await db.batch(st);
+  return withCookies({status:'signed_in',next:'/app/index.html#home'},200,[sessionCookie(token,SESSION)]);
  }
  if(path==='/api/auth/telegram/poll'){
   const secret=cookie(req,LOGIN_COOKIE);if(!tokenFormat(secret))return withCookies({status:'expired'},410,[]);

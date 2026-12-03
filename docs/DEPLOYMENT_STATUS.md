@@ -144,3 +144,9 @@ Preview code deployed 2026-12-02 by workflow run 46949285884 (commit a633ed5 via
 - Sign-in page: "Sign up with your phone via Telegram" / "Continue with Telegram". New person shares their own number in @Pharmoapp → student account + phone saved + Telegram linked. Linked account must press "Yes, sign me in" (device shown). Only the browser holding the HttpOnly attempt cookie gets the session, once.
 - Respects REGISTRATION_ENABLED and the owner's student sign-up switch. /api/health now reports registration open/closed.
 - The app no longer falls into the offline demo on pharmosia.pages.dev when the first server answer is slow (that demo's sign-up form cannot create accounts).
+
+## 2026-12-03 — First-run setup and Telegram Mini App (platform 0.7.2)
+- New accounts (Google or Telegram) choose Student or Instructor first, full screen, then that path's steps:
+  student → field → university → year (saved to the server profile); instructor → field → workplace → how review works → join application.
+- No "preview as" for ordinary accounts: the instructor view needs the instructor role, owner/admin, or the instructor path chosen at setup; the settings preview card is owner/admin only; the side switch reads "Using your account as".
+- Inside Telegram (Mini App / "Open Pharmosia" button): launch data removed from the address, swipe-to-close disabled, full height; a linked account signs in automatically from Telegram's signed launch data (5 minutes, once).

@@ -21,6 +21,7 @@ const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');
 for(const n of readdirSync(new URL('database/migrations/',root)).filter(n=>/^\d{4}_.*\.sql$/.test(n)).sort())sql.exec(readFileSync(new URL('database/migrations/'+n,root),'utf8'));
 const now=Math.floor(Date.now()/1000);
 sql.exec(`INSERT INTO users(id,display_name,status) VALUES ('s1','Student One','active'),('s2','Student Two','active'),('s9','Student Nine','active'),('teacher','Teacher','active'),('rev','Reviewer','active');
+INSERT INTO user_profiles(user_id,field,university,study_year) VALUES ('s1','pharm','uob',1),('s2','pharm','uob',2),('s9','pharm','uob',3);
 INSERT INTO user_roles(user_id,role_code) VALUES ('s1','student'),('s2','student'),('s9','student'),('teacher','instructor'),('teacher','student'),('rev','owner');
 INSERT INTO instructor_profiles(user_id,verification_status,reviewed_by,reviewed_at) VALUES ('teacher','approved','rev',CURRENT_TIMESTAMP);
 INSERT INTO instructor_applications(user_id,specialization,institution,bio,status,reviewed_by,reviewed_at) VALUES ('teacher','Pharmacology','University of Baghdad','Synthetic test instructor profile.','approved','rev',CURRENT_TIMESTAMP);

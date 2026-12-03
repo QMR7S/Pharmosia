@@ -1288,3 +1288,59 @@ html[data-contrast=high] .chip,html[data-contrast=high] .btn,html[data-contrast=
 .tg-steps>li:not(:last-child)::before{content:"";position:absolute;inset-inline-start:13px;top:30px;bottom:0;width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(55,174,226,.6),rgba(55,174,226,.08))}
 .tg-steps .ds-n{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 12.5px/1 Inter,sans-serif;color:#fff;background:linear-gradient(135deg,#5BC2F0,#37AEE2 55%,#1E96C8);box-shadow:0 0 0 4px rgba(55,174,226,.14),0 0 14px -2px rgba(55,174,226,.6)}
 .tg-otp .fld input{letter-spacing:.45em;font-size:18px;text-align:center}
+/* First-run setup: choose student or instructor, then that path's steps (Stage T2b) */
+.onb-open,.onb-open body{overflow:hidden}
+.onb{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom));
+  background:radial-gradient(120% 80% at 50% -10%,color-mix(in srgb,#52E5C5 16%,transparent),transparent 60%),color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:onbIn .35s ease both}
+@keyframes onbIn{from{opacity:0}to{opacity:1}}
+.onb-card{width:min(620px,100%);margin:auto 0;border-radius:28px;padding:20px 18px 18px;display:flex;flex-direction:column;gap:16px}
+.onb-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand-mini{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--k-mint)}
+.brand-mini .i{width:16px;height:16px}
+.onb-h h1{font-size:clamp(21px,5vw,26px);line-height:1.35;margin:0 0 6px;outline:none}
+.onb-h p{margin:0;font-size:14.5px;line-height:1.7}
+.onb-b{display:flex;flex-direction:column;gap:16px;animation:onbStep .3s ease both}
+@keyframes onbStep{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.onb-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.onb-steps li{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--muted);position:relative;text-align:center}
+.onb-steps li:not(:last-child)::after{content:"";position:absolute;top:14px;inset-inline-start:calc(50% + 18px);inset-inline-end:calc(-50% + 18px);height:2px;border-radius:2px;background:var(--bd)}
+.onb-steps li.done:not(:last-child)::after{background:linear-gradient(90deg,#52E5C5,#159D89)}
+.onb-steps .ds-n{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 12.5px/1 Inter,sans-serif;background:var(--field);border:1.5px solid var(--bd);color:var(--muted)}
+.onb-steps .ds-n .i{width:14px;height:14px;stroke-width:3}
+.onb-steps li.on .ds-n,.onb-steps li.done .ds-n{border-color:transparent;color:#062821;background:linear-gradient(135deg,#7CF2DA,#52E5C5 55%,#1FB59B);box-shadow:0 0 0 4px color-mix(in srgb,#52E5C5 14%,transparent),0 0 14px -2px rgba(82,229,197,.6)}
+.onb-steps li.on .lb{color:var(--ink);font-weight:700}
+.onb-roles{display:grid;gap:12px}
+@media (min-width:560px){.onb-roles{grid-template-columns:1fr 1fr}}
+.onb-role{position:relative;display:flex;gap:14px;align-items:flex-start;text-align:start;padding:16px;border-radius:22px;border:1.5px solid var(--bd);background:var(--field);color:var(--ink);transition:border-color .2s,box-shadow .2s,transform .2s}
+.onb-role:active{transform:scale(.985)}
+.onb-role.on{border-color:#52E5C5;box-shadow:0 0 0 4px color-mix(in srgb,#52E5C5 16%,transparent),0 14px 30px -16px rgba(82,229,197,.7)}
+.onb-role .ic{width:48px;height:48px;border-radius:16px;flex:none}
+.onb-role .t{display:flex;flex-direction:column;gap:4px;min-width:0}
+.onb-role b{font-size:17px}
+.onb-role .t>span{font-size:13.5px;color:var(--muted)}
+.onb-role ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13px}
+.onb-role li{display:flex;gap:6px;align-items:center}
+.onb-role li .i{width:14px;height:14px;color:var(--k-mint);flex:none}
+.onb-role .tick{position:absolute;top:12px;inset-inline-end:12px;color:var(--k-mint)}
+.onb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.onb-grid.sm{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.onb-opt{position:relative;display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 12px;border-radius:18px;border:1.5px solid var(--bd);background:var(--field);color:var(--ink);text-align:start;font-size:14px}
+.onb-opt.on{border-color:#52E5C5;box-shadow:0 0 0 3px color-mix(in srgb,#52E5C5 16%,transparent)}
+.onb-opt .uic{flex:none}
+.onb-opt .tick{margin-inline-start:auto;color:var(--k-mint)}
+.onb-q{min-height:50px}
+.onb-list{display:flex;flex-direction:column;gap:8px;max-height:min(46vh,380px);overflow-y:auto;padding:2px}
+.onb-li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;border:1.5px solid var(--bd);background:var(--field);color:var(--ink);text-align:start}
+.onb-li.on{border-color:#52E5C5}
+.onb-li .t{display:flex;flex-direction:column;flex:1;min-width:0}
+.onb-li .t span{font-size:12.5px;color:var(--muted)}
+.onb-li>.i{color:var(--k-mint)}
+.onb-doc{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.onb-doc>li{position:relative;display:flex;gap:12px;padding-bottom:14px}
+.onb-doc>li:not(:last-child)::before{content:"";position:absolute;inset-inline-start:13px;top:30px;bottom:2px;width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(82,229,197,.55),rgba(82,229,197,.08))}
+.onb-doc .ds-n{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 12.5px/1 Inter,sans-serif;color:#062821;background:linear-gradient(135deg,#7CF2DA,#52E5C5 55%,#1FB59B)}
+.onb-doc b{display:block;font-size:14.5px;margin:3px 0 4px}
+.onb-doc ul{margin:0;padding-inline-start:16px;color:var(--muted);font-size:13px;line-height:1.75}
+.onb-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;bottom:-18px;padding:12px 0 2px;background:linear-gradient(transparent,var(--menu) 40%)}
+.onb-nav .gbtn{min-width:150px}
+[data-motion=reduce] .onb,[data-motion=reduce] .onb-b{animation:none}

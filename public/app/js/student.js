@@ -263,6 +263,7 @@ window.PH_BOOT = function () {
     if (!b || !PV_ALLOW[b]) { b = user.role; lset('base', b); }
     return b;
   }
+  function isAdmin() { var r = user.roles || []; return r.indexOf('owner') >= 0 || r.indexOf('admin') >= 0; }
   function pvRoles() {
     if (user.live) return ROLES.filter(function (r) { return window.PH_API.canView(user, r[0]); });
     var allow = PV_ALLOW[baseRole()] || [];
@@ -270,10 +271,11 @@ window.PH_BOOT = function () {
   }
   function sidePv() {
     var list = pvRoles(); if (list.length < 2) return '';
-    var open = !!S.pv, cur = roleOf(user.role);
-    return '<div class="side-pv' + (open ? ' open' : '') + '"><button type="button" class="side-pv-h" data-act="pv" aria-expanded="' + open + '" aria-controls="side-pv-list"><span class="nav-ic k-gold">' + ic('eye') + '</span><span class="grow"><span class="xs muted d-block">' + L('معاينة كـ', 'View as') + '</span><b>' + tx(cur[2]) + '</b></span>' + ic('chev', 'pv-chev s') + '</button>' +
-      '<div class="side-pv-b" id="side-pv-list"' + (open ? '' : ' inert') + '><div class="side-pv-in">' + list.map(function (r) { var on = user.role === r[0]; return '<button type="button" class="pv-opt' + (on ? ' on' : '') + '" data-act="pv-go" data-v="' + r[0] + '" aria-pressed="' + on + '"><span class="ic ' + (on ? 'k-mint' : 'k-slate') + '">' + ic(r[1]) + '</span><span class="t"><b>' + tx(r[2]) + '</b><span>' + tx(r[3]) + '</span></span>' + (on ? ic('checkc', 's') : '') + '</button>'; }).join('') +
-      '<p class="xs muted">' + (user.live ? L('الصلاحيات حقيقية من الخادم.', 'Roles come from the server.') : L('بيانات توضيحية — كل حساب يحتفظ ببياناته.', 'Sample data — each view keeps its own data.')) + '</p></div></div></div>';
+    var open = !!S.pv, cur = roleOf(user.role), sw = user.live && !isAdmin();
+    var SWD = { student: ['التعلّم: كورساتك وأسئلتك', 'Learning: your courses and questions'], doctor: [(user.roles || []).indexOf('instructor') >= 0 ? 'الاستوديو وكورساتك وطلابك' : 'طلب الانضمام كأستاذ ومتابعته', (user.roles || []).indexOf('instructor') >= 0 ? 'Your studio, courses and students' : 'Your instructor application'] };
+    return '<div class="side-pv' + (open ? ' open' : '') + '"><button type="button" class="side-pv-h" data-act="pv" aria-expanded="' + open + '" aria-controls="side-pv-list"><span class="nav-ic k-gold">' + ic(sw ? 'refresh' : 'eye') + '</span><span class="grow"><span class="xs muted d-block">' + (sw ? L('تستخدم الحساب كـ', 'Using your account as') : L('معاينة كـ', 'View as')) + '</span><b>' + tx(cur[2]) + '</b></span>' + ic('chev', 'pv-chev s') + '</button>' +
+      '<div class="side-pv-b" id="side-pv-list"' + (open ? '' : ' inert') + '><div class="side-pv-in">' + list.map(function (r) { var on = user.role === r[0]; return '<button type="button" class="pv-opt' + (on ? ' on' : '') + '" data-act="pv-go" data-v="' + r[0] + '" aria-pressed="' + on + '"><span class="ic ' + (on ? 'k-mint' : 'k-slate') + '">' + ic(r[1]) + '</span><span class="t"><b>' + tx(r[2]) + '</b><span>' + tx(sw && SWD[r[0]] ? SWD[r[0]] : r[3]) + '</span></span>' + (on ? ic('checkc', 's') : '') + '</button>'; }).join('') +
+      '<p class="xs muted">' + (sw ? L('بياناتك واحدة في الوضعين.', 'Your data is the same in both.') : user.live ? L('الصلاحيات حقيقية من الخادم.', 'Roles come from the server.') : L('بيانات توضيحية — كل حساب يحتفظ ببياناته.', 'Sample data — each view keeps its own data.')) + '</p></div></div></div>';
   }
   var DEMO = {
     student: { name: 'حسين علي', contact: 'student.demo@pharmosia.app', via: 'google', role: 'student', disc: 'pharm', uni: 'uob', stage: '2', photo: null },
@@ -1356,8 +1358,8 @@ window.PH_BOOT = function () {
       '<button type="button" class="li glass card link-row fixed" data-act="logout"><span class="ic k-slate">' + ic('logout') + '</span><span class="t"><b>' + L('تسجيل الخروج', 'Sign out') + '</b></span></button>' +
       dd({ id: 'del', icon: 'trash', k: 'k-red', value: L('حذف الحساب', 'Delete account'), cls: 'danger-dd', panel: function () { return ACC ? ACC.deletePanel() : '<div class="alert k-red"><span class="ic">' + ic('warn') + '</span><div class="small"><b>' + L('هذا الإجراء لا يمكن التراجع عنه.', 'This can’t be undone.') + '</b> ' + L('ستفقد اشتراكاتك الفعّالة وتقدّمك وتقييماتك.', 'You’ll lose active subscriptions, progress and reviews.') + '</div></div><button type="button" class="dbtn full" data-act="delete">' + ic('trash', 's') + L('نعم، احذف حسابي', 'Yes, delete my account') + '</button>'; } }) +
       '</section>' +
-      '<section class="card glass stack demo-role" data-key="demo-role"><h2>' + ic('eye') + L('وضع المعاينة', 'Preview mode') + '</h2><p class="small muted">' + L('افتح المنصة كطالب أو أستاذ أو مالك لترى كل شيء كما يظهر لهم.', 'Open the platform as a student, instructor or owner to see exactly what they see.') + '</p><div class="pv-opts">' + ROLES.filter(function (r) { return !user.live || window.PH_API.canView(user, r[0]); }).map(function (r) { var on = user.role === r[0]; return '<button type="button" class="pv-opt' + (on ? ' on' : '') + '" data-act="pv-go" data-v="' + r[0] + '" aria-pressed="' + on + '"><span class="ic ' + (on ? 'k-mint' : 'k-slate') + '">' + ic(r[1]) + '</span><span class="t"><b>' + tx(r[2]) + '</b><span>' + tx(r[3]) + '</span></span>' + (on ? ic('checkc', 's') : '') + '</button>'; }).join('') + '</div></section>' +
-      '<p class="xs muted center">Pharmosia · ' + L('نسخة معاينة', 'Preview build') + ' 0.3</p>';
+      (user.live && !isAdmin() ? '' : '<section class="card glass stack demo-role" data-key="demo-role"><h2>' + ic('eye') + L('وضع المعاينة', 'Preview mode') + '</h2><p class="small muted">' + L('افتح المنصة كطالب أو أستاذ أو مالك لترى كل شيء كما يظهر لهم.', 'Open the platform as a student, instructor or owner to see exactly what they see.') + '</p><div class="pv-opts">' + ROLES.filter(function (r) { return !user.live || window.PH_API.canView(user, r[0]); }).map(function (r) { var on = user.role === r[0]; return '<button type="button" class="pv-opt' + (on ? ' on' : '') + '" data-act="pv-go" data-v="' + r[0] + '" aria-pressed="' + on + '"><span class="ic ' + (on ? 'k-mint' : 'k-slate') + '">' + ic(r[1]) + '</span><span class="t"><b>' + tx(r[2]) + '</b><span>' + tx(r[3]) + '</span></span>' + (on ? ic('checkc', 's') : '') + '</button>'; }).join('') + '</div></section>') +
+      '<p class="xs muted center">Pharmosia · ' + (user.live ? L('الإصدار', 'Version') + ' 0.7' : L('نسخة معاينة', 'Preview build') + ' 0.3') + '</p>';
   }
   function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
   var installEvt = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; });
@@ -1434,6 +1436,7 @@ window.PH_BOOT = function () {
   var EXT = EXTF ? EXTF(HAPI) : null; HAPI.EXT = EXT;
   var ACC = window.PH_ACCOUNT ? window.PH_ACCOUNT(HAPI) : null;
   var TG = window.PH_TG ? window.PH_TG(HAPI) : null;
+  var ONB = window.PH_ONB ? window.PH_ONB(HAPI) : null;
   var ASSIST = window.PH_ASSIST ? window.PH_ASSIST(HAPI) : null; window.PH_REACT = react;
   function extSync() { if (!EXT) return; EXT.refresh(); NAV = EXT.nav; Object.assign(TITLES, EXT.titles); Object.assign(SUBS, EXT.subs); Object.assign(ORDER, EXT.order); }
 
@@ -1850,7 +1853,8 @@ window.PH_BOOT = function () {
   setInterval(function () { var ae = document.activeElement; if (S.route.name === 'home' && !document.hidden && !S.open && !(ae && /INPUT|TEXTAREA/.test(ae.tagName))) render(); }, 60000);
   /* once a day: warn about subscriptions ending within a week */
   (function () { var soon = Object.keys(S.enroll).filter(function (i) { return course(i) && isEnrolled(i) && daysLeft(i) <= 7; }); if (!soon.length || user.role !== 'student' || lget('expWarn', '') === today()) return; lset('expWarn', today()); setTimeout(function () { var c0 = course(soon[0]); say('k-gold', 'clock', '<b>' + L('اشتراك ينتهي قريباً', 'Subscription ending soon') + '</b> ' + esc(tx(c0.t)) + ' — ' + L('متبقٍ ' + n(daysLeft(soon[0])) + ' أيام. جدّده مع الأستاذ.', daysLeft(soon[0]) + ' days left. Renew with the instructor.'), 8000); }, welcome ? 1500 : 600); })();
-  if (welcome) setTimeout(function () { if (window.PH_TOAST) PH_TOAST.say('k-green', 'sparkle', '<b>' + L('حسابك جاهز يا ' + esc(firstName()) + ' 🎉', 'You’re all set, ' + esc(firstName()) + ' 🎉') + '</b> ' + L('أكمل ملفك بثلاث خطوات سريعة.', 'Finish your profile in three quick steps.'), 6500, L('مرحباً بك', 'Welcome')); }, 350);
+  var onbShown = ONB ? ONB.mount() : false;   // new account: choose student or instructor first
+  if (welcome && !onbShown) setTimeout(function () { if (window.PH_TOAST) PH_TOAST.say('k-green', 'sparkle', '<b>' + L('حسابك جاهز يا ' + esc(firstName()) + ' 🎉', 'You’re all set, ' + esc(firstName()) + ' 🎉') + '</b> ' + L('أكمل ملفك بثلاث خطوات سريعة.', 'Finish your profile in three quick steps.'), 6500, L('مرحباً بك', 'Welcome')); }, 350);
 };
 /* Live mode (Stage 4.1) checks the server session before starting; the preview starts at once. */
 (function () {   // the splash screen waits for the first real render

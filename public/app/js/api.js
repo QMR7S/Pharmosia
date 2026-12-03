@@ -79,7 +79,14 @@
         });
       }).catch(function () { API.offline(boot); });
     },
-    canView: function (u, view) { var r = u.roles || []; return view === 'student' || view === 'doctor' || (view === 'owner' && (r.indexOf('owner') >= 0 || r.indexOf('admin') >= 0)); },
+    /* student: everyone · instructor view: instructors, owners/admins, or an account that chose the instructor path
+       (its join application lives there) · owner: owners/admins. Ordinary accounts never get a "preview". */
+    canView: function (u, view) {
+      var r = u.roles || [], boss = r.indexOf('owner') >= 0 || r.indexOf('admin') >= 0;
+      if (view === 'student') return true;
+      if (view === 'doctor') return boss || r.indexOf('instructor') >= 0 || lget('intent.' + u.id) === 'instructor';
+      return view === 'owner' && boss;
+    },
     offline: function (boot) {
       var u = lget('user');
       if (u && u.live) { u.offline = true; lset('user', u); boot(); return; }   // keep working read-only from the last session

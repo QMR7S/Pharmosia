@@ -719,6 +719,17 @@
       S.live = true;
       return window.PH_API.me().then(function (u) {
         if (u) { location.replace('index.html#home'); return; }
+        // opened inside Telegram: the signed launch data signs a linked account in without any step
+        var init = null; try { init = new URLSearchParams(sessionStorage.getItem('ph.tginit') || '').get('tgWebAppData'); sessionStorage.removeItem('ph.tginit'); } catch (x) { /* */ }
+        if (init && window.PH_TGAPP) {
+          S.busy = 'tg'; render();
+          return window.PH_API.call('/api/auth/telegram/webapp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ init_data: init }) }).then(function (r) {
+            S.busy = false;
+            if (r.ok && r.data && r.data.status === 'signed_in') { location.replace('index.html#home'); return; }
+            if (r.data && r.data.status === 'not_linked') say('k-sky', 'tg', L('أهلاً بك! أنشئ حسابك برقم هاتفك عبر تيليجرام بضغطة.', 'Welcome! Create your account with your phone via Telegram in one tap.'), 5000);
+            render();
+          });
+        }
         if (err0 === 'closed') S.refused = true;   // shown inside the card, not as an error toast
         else if (err0) say('k-red', 'warn', window.PH_API.errorText(err0, S.lang));
         if (err0) try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* old browsers */ }

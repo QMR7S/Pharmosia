@@ -24,8 +24,8 @@
         var pl = rs[1], rq = rs[2], snap = JSON.stringify([rs[0].data, pl && pl.data, rq && rq.data]);
         if (rs[0].ok && rs[0].data) st.inbox = rs[0].data.items || [];
         if (pl && pl.ok && pl.data) { st.plat = pl.data; mergeUnis(pl.data.universities || []); importantToast(); }
-        if (role === 'student' && rq && rq.ok) mapReqs(rq.data.items || []);
-        if (role === 'doctor' && rq && rq.ok) st.ireqs = rq.data.items || [];
+        if (role === 'student' && rq && rq.ok) mapReqs((rq.data && rq.data.items) || []);
+        if (role === 'doctor' && rq && rq.ok) st.ireqs = (rq.data && rq.data.items) || [];
         st.loaded = true;
         if (snap !== st.snap) { st.snap = snap; H.render(); }   /* re-render only when something changed */
       }, function () { /* offline: keep what we have */ });

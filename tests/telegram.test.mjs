@@ -165,3 +165,22 @@ test('Second bot answers through its own webhook secret and points to the main b
  f.env.TELEGRAM_VERIFY_BOT_TOKEN='654321:'+'B'.repeat(35);
  assert.equal((await f.call('/api/telegram/webhook2',{method:'POST',body:msg(1,'/start'),headers:{'X-Telegram-Bot-Api-Secret-Token':f.headers.secret}})).status,403);
 }finally{f.close();}});
+
+import {createHmac} from 'node:crypto';
+function initData(user,authDate=Math.floor(Date.now()/1000)){
+ const f={auth_date:String(authDate),query_id:'AAA',user:JSON.stringify(user)};
+ const dcs=Object.keys(f).sort().map(k=>k+'='+f[k]).join('\n');
+ const secret=createHmac('sha256','WebAppData').update(BOT).digest(),h=createHmac('sha256',secret).update(dcs).digest('hex');
+ return Object.entries({...f,hash:h}).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+}
+test('Inside Telegram: signed launch data signs a linked account in once; unlinked or forged data does not',async()=>{_resetInfoCache();const f=fixture();await f.init();try{
+ const call=async(body,o=origin)=>{const r=await telegramAuth(new Request(origin+'/api/auth/telegram/webapp',{method:'POST',headers:{Origin:o,'Content-Type':'application/json'},body:JSON.stringify(body)}),f.env,{fetcher:async()=>{throw Error('no network')}});return {status:r.status,data:await r.json(),cookies:r.headers.getSetCookie()};};
+ assert.equal((await call({init_data:initData({id:777,first_name:'A'})})).data.status,'not_linked');
+ const l=await f.call('/api/telegram/link',{p:s1,method:'POST',body:{}});assert.ok(l.data.url,JSON.stringify(l));await f.hook(msg(40,'/start '+/start=(\S+)$/.exec(l.data.url)[1]));
+ const d=initData({id:777,first_name:'A'});
+ const ok=await call({init_data:d});assert.equal(ok.data.status,'signed_in');assert.ok(ok.cookies.some(c=>c.startsWith('__Host-pharmosia_session=')));
+ assert.equal((await call({init_data:d})).status,409,'the same launch data works once');
+ assert.equal((await call({init_data:d.replace('hash=','hash=0')})).status,403);
+ assert.equal((await call({init_data:initData({id:777},Math.floor(Date.now()/1000)-900)})).status,403,'old launch data');
+ assert.equal((await call({init_data:initData({id:777})},'https://evil.test')).status,403);
+}finally{f.close();}});
