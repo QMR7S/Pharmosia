@@ -157,17 +157,22 @@
     return '<button type="button" class="gbtn-google" data-act="google" data-intent="' + intent + '"' + (busy ? ' aria-busy="true" disabled' : '') + '>' +
       '<span class="rec">' + L('موصى به', 'Recommended') + '</span>' + GMARK +
       '<span>' + (busy ? L('جارٍ الاتصال بـ Google…', 'Connecting to Google…') : (intent === 'login' ? L('المتابعة باستخدام Google', 'Continue with Google') : L('إنشاء حساب باستخدام Google', 'Sign up with Google'))) + '</span></button>' +
-      '<div class="why-google"><span>' + ic('shield') + L('بدون كلمة مرور جديدة', 'No new password') + '</span><span>' + ic('checkc') + L('بريد موثّق تلقائياً', 'Email verified automatically') + '</span><span>' + ic('clock') + L('أسرع بخطوة كاملة', 'One step faster') + '</span></div>';
+      '<div class="why-google"><span>' + ic('shield') + L('بدون كلمة مرور جديدة', 'No new password') + '</span><span>' + ic('checkc') + L('دخول آمن من Google', 'Secure Google sign-in') + '</span><span>' + ic('clock') + L('أسرع بخطوة كاملة', 'One step faster') + '</span></div>';
   }
   function eyeBtn() { return '<button type="button" class="eye" data-act="eye" aria-label="' + (S.showPw ? L('إخفاء كلمة المرور', 'Hide password') : L('إظهار كلمة المرور', 'Show password')) + '">' + ic(S.showPw ? 'eyeoff' : 'eye') + '</button>'; }
 
   function liveView() {
-    return '<div><h1 id="title">' + L('أهلاً بك في فارموسيا', 'Welcome to Pharmosia') + '</h1><p class="lead">' + L('ادخل أو أنشئ حسابك بضغطة واحدة عبر Google. اسمك يأتي من Google ويمكنك إكمال معلوماتك الدراسية بعد الدخول.', 'Sign in or create your account in one tap with Google. Your name comes from Google; add your study details after.') + '</p></div>' +
-      (S.refused ? '<div class="alert k-gold au-refused" role="status"><span class="ic">' + ic('lock') + '</span><div class="small"><b>' + L('هذا الحساب غير مسجّل لدينا بعد.', 'This account isn’t registered with us yet.') + '</b> ' + L('التسجيل الجديد مغلق مؤقتاً خلال الإطلاق التجريبي، لذلك لم يُنشأ حساب. إن كان لديك حساب آخر مسجّل فاختره الآن، أو راسل الدعم لطلب الانضمام.', 'New sign-ups are paused during the trial launch, so no account was created. If you have another registered account, pick it now, or contact support to ask to join.') + '</div></div>' : '') +
-      googleBtn('login') +
-      (S.refused ? '<a class="btn block" href="https://t.me/Farmosia" target="_blank" rel="noopener noreferrer">' + ic('tg', 's') + L('راسل الدعم', 'Contact support') + '</a>' : '<div class="alert k-sky"><div class="small">' + L('حساب جديد؟ نفس الزر ينشئه لك. نأخذ من Google اسمك وصورتك فقط — لا بريدك ولا ملفاتك.', 'New here? The same button creates your account. We only take your name and photo from Google — not your email or files.') + '</div></div>') +
-      '<p class="xs muted center">' + L('بالمتابعة توافق على الشروط وسياسة الخصوصية.', 'By continuing you accept the terms and privacy policy.') + '</p>';
+    var up = S.mode === 'signup';
+    return '<div><h1 id="title">' + (up ? L('أنشئ حسابك في فارموسيا', 'Create your Pharmosia account') : L('أهلاً بعودتك', 'Welcome back')) + '</h1><p class="lead">' +
+      (up ? L('بضغطة واحدة عبر Google، ثم تكمل تخصصك وجامعتك ومرحلتك داخل التطبيق.', 'One tap with Google, then add your field, university and year inside the app.') : L('سجّل دخولك بحسابك على Google لتكمل من حيث توقفت.', 'Sign in with your Google account to pick up where you left off.')) + '</p></div>' +
+      (S.refused ? '<div class="alert k-gold au-refused" role="status"><span class="ic">' + ic('lock') + '</span><div class="small"><b>' + L('التسجيل الجديد متوقف مؤقتاً.', 'New sign-ups are paused for now.') + '</b> ' + L('لم يُنشأ حساب. إن كان لديك حساب مسجّل فاختره الآن، أو راسل الدعم.', 'No account was created. If you have a registered account, pick it now, or contact support.') + '</div></div>' : '') +
+      googleBtn(up ? 'signup' : 'login') +
+      (up && !S.refused ? '<ol class="up-steps"><li><span class="num">1</span>' + L('اختر حساب Google', 'Pick your Google account') + '</li><li><span class="num">2</span>' + L('اختر صفتك: طالب أو أستاذ', 'Choose: student or instructor') + '</li><li><span class="num">3</span>' + L('أكمل تخصصك وابدأ', 'Add your field and start') + '</li></ol>' : '') +
+      (S.refused ? '<a class="btn block" href="https://t.me/Farmosia" target="_blank" rel="noopener noreferrer">' + ic('tg', 's') + L('راسل الدعم', 'Contact support') + '</a>' : '') +
+      '<p class="xs muted center au-switch">' + (up ? L('لديك حساب؟ ', 'Have an account? ') + '<button type="button" class="linkbtn" data-act="mode" data-v="login">' + L('سجّل الدخول', 'Sign in') + '</button>' : L('جديد هنا؟ ', 'New here? ') + '<button type="button" class="linkbtn" data-act="mode" data-v="signup">' + L('أنشئ حساباً', 'Create an account') + '</button>') + '</p>' +
+      '<p class="xs muted center">' + L('بالمتابعة توافق على الشروط وسياسة الخصوصية. نأخذ من Google اسمك وصورتك فقط.', 'By continuing you accept the terms and privacy policy. We take only your name and photo from Google.') + '</p>';
   }
+
   function loginView() {
     var id = S.loginBy === 'email'
       ? field({ k: 'id', label: L('البريد الإلكتروني', 'Email'), icon: 'mail', type: 'email', ph: 'name@example.com', ac: 'username', im: 'email', ltr: true })
@@ -417,7 +422,7 @@
       ['k-sky', ['هل يلزمني كود؟', 'Do I need a code?'], ['لا لإنشاء الحساب. الكود يفعّل كورساً معيّناً، وتحصل عليه من أستاذ الكورس.', 'Not to sign up. A code unlocks a specific course; you get it from that course’s instructor.']],
       ['k-gold', ['لم أستطع الدخول', 'I can’t sign in'], ['تأكد من الاتصال واختر حساب Google الصحيح. إن استمرت المشكلة راسل الدعم على تيليجرام.', 'Check your connection and pick the right Google account. If it persists, message support on Telegram.']]
     ];
-    return '<div class="hp-faq">' + faq.map(function (f) { return '<div class="alert ' + f[0] + '"><div class="small"><b>' + tx(f[1]) + '</b> ' + tx(f[2]) + '</div></div>'; }).join('') + '</div>' +
+    return '<p class="hp-h">' + L('أسئلة شائعة', 'Common questions') + '</p><div class="hp-faq">' + faq.map(function (f, i) { var on = S.faq === i; return '<div class="hp-q' + (on ? ' on' : '') + '"><button type="button" data-act="faq" data-v="' + i + '" aria-expanded="' + on + '"><span class="grow">' + tx(f[1]) + '</span>' + ic('chev', 's') + '</button>' + (on ? '<div class="alert ' + f[0] + '"><div class="small">' + tx(f[2]) + '</div></div>' : '') + '</div>'; }).join('') + '</div>' +
       '<p class="hp-h">' + L('حساباتنا الرسمية — احذر الحسابات المنتحلة', 'Our official accounts — beware of impostors') + '</p>' +
       '<div class="hp-acc">' + ACCOUNTS.map(function (a) { return '<a class="hp-a" href="' + a[3] + '" target="_blank" rel="noopener noreferrer"><img src="assets/brand/' + a[0] + '.webp" alt="" width="40" height="40" loading="lazy"><span class="grow"><b>' + tx(a[1]) + '</b><span class="xs muted ltr">' + a[2] + '</span></span>' + ic('share', 's') + '</a>'; }).join('') + '</div>';
   }
@@ -481,7 +486,7 @@
     $('.skip').textContent = L('انتقل إلى نموذج التسجيل', 'Skip to the form');
     var inner = S.live ? liveView() : S.done ? doneView() : (S.mode === 'login' ? loginView() : signupView());
     var key = S.live ? 'live' : S.done ? 'done-' + S.done.kind : S.mode;
-    morph($('#app'), '<div class="auth">' + topBar() + '<main class="auth-body fixed"><section id="card" class="auth-card glass" aria-labelledby="title">' + (S.done || S.live ? '' : tabs()) + '<div class="view" data-key="' + key + '">' + inner + '</div>' + footer() + '</section>' + hero() + '</main></div>');
+    morph($('#app'), '<div class="auth">' + topBar() + '<main class="auth-body fixed"><section id="card" class="auth-card glass" aria-labelledby="title">' + (S.done ? '' : tabs()) + '<div class="view" data-key="' + key + '">' + inner + '</div>' + footer() + '</section>' + hero() + '</main></div>');
     S.dirAnim = '';
     placeIndicators();
     if (focusSel) { var el = $(focusSel); if (el) el.focus({ preventScroll: true }); }
@@ -561,7 +566,7 @@
       case 'theme':
         if (v !== S.theme || S.themeAuto) { haptic(); S.themeAuto = false; save('theme', v); var r = b.getBoundingClientRect(); transition('theme', r.left + r.width / 2, r.top + r.height / 2, function () { S.theme = v; render(); }); }
         break;
-      case 'mode': if (S.mode !== v) { S.mode = v; S.err = {}; S.done = null; S.open = null; history.replaceState(null, '', v === 'signup' ? '#signup' : '#'); haptic(); render('#title'); } break;
+      case 'mode': if (S.mode !== v) { S.mode = v; S.err = {}; S.done = null; S.open = null; try { history.pushState(null, '', v === 'signup' ? '#signup' : '#login'); } catch (x) { /* */ } haptic(); render('#title'); } break;
       case 'eye': S.showPw = !S.showPw; render('[data-act=eye]'); break;
       case 'remember': S.remember = b.checked; haptic(); break;
       case 'dd': toggle(v); break;
@@ -595,6 +600,7 @@
       case 'goto': if (+v < S.step) { S.dirAnim = 'in-back'; S.step = +v; S.err = {}; S.open = null; haptic(); render('#title'); } break;
       case 'back': back(); break;
       case 'help': S.open = 'foot-help'; haptic(); render(); break;
+      case 'faq': S.faq = S.faq === +v ? null : +v; haptic(); render('[data-act=faq][data-v="' + v + '"]'); break;
       case 'help-old': haptic(); say('k-sky', 'help', L('الدعم الرسمي يُعلن عند الإطلاق. تابعنا على يوتيوب @Pharmosia.', 'Official support will be announced at launch. Follow us on YouTube @Pharmosia.')); break;
       case 'restart': S.done = null; S.mode = 'login'; S.google = null; render('#title'); break;
       case 'next-stage': haptic('ok'); if (S.done) openApp({ isNew: true, name: S.done.name, contact: S.done.contact, via: S.done.via, role: S.role || 'doctor', title: S.title, disc: S.disc, uni: S.uni, uniPending: S.uniPending, stage: S.role === 'student' ? S.stage : null, college: S.f.college.trim(), photo: null, news: S.agree.news }); break;
@@ -660,7 +666,7 @@
   window.addEventListener('pageshow', function (e) { if (S.busy) { S.busy = false; render(); } if (e.persisted && S.live) { try { history.replaceState(null, '', location.pathname); } catch (x) { /* */ } } });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && S.busy === 'google') setTimeout(function () { if (S.busy === 'google') { S.busy = false; render(); } }, 1500); });
   window.addEventListener('languagechange', function () { if (S.langAuto) { S.lang = deviceLang(); render(); } });
-  window.addEventListener('hashchange', function () { var m = location.hash === '#signup' ? 'signup' : 'login'; if (m !== S.mode && !S.done) { S.mode = m; S.err = {}; render(); } });
+  window.addEventListener('hashchange', function () { var m = location.hash === '#signup' ? 'signup' : 'login'; if (m !== S.mode && !S.done) { S.mode = m; S.err = {}; S.open = null; render('#title'); } });
 
   /* Live backend (Stage 4.1): Google-only sign-in; a valid session goes straight into the app. */
   if (window.PH_API) {
