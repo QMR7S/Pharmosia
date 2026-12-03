@@ -11,7 +11,7 @@
   if (!sp) return;
   var root = document.documentElement, KEY = 'ph.splashAt', now = Date.now(), quick = false, en = false;
   try {
-    var last = +localStorage.getItem(KEY) || 0; quick = now - last < 30 * 60 * 1000; localStorage.setItem(KEY, String(now));
+    var last = +localStorage.getItem(KEY) || 0; quick = now - last < 20 * 3600 * 1000;   // the full opening once a day; a short one the rest of the day localStorage.setItem(KEY, String(now));
     var lg = localStorage.getItem('ph.lang'); en = lg ? lg === 'en' : !/^ar/i.test(navigator.language || 'ar');
   } catch (e) { /* private mode */ }
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;

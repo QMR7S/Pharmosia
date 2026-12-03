@@ -1110,7 +1110,8 @@ window.PH_BOOT = function () {
       if (S.price !== null) fixes.push(['price', L('إزالة فلتر السعر', 'Remove price filter')]);
       if (S.disc !== 'all') fixes.push(['disc', L('كل التخصصات', 'All fields')]);
       if (S.q.trim()) fixes.push(['q', L('مسح البحث', 'Clear search')]);
-      empty = '<div class="empty glass card"><span class="ti">' + ic('search', 'xl') + '</span><h3>' + L('لا توجد كورسات بهذه الفلاتر', 'No courses match these filters') + '</h3><p class="muted small">' + L('جرّب توسيع البحث:', 'Try widening your search:') + '</p><div class="row wrap center-row">' + fixes.map(function (f) { return '<button type="button" class="btn sm" data-act="unf" data-v="' + f[0] + '">' + ic('x', 's') + f[1] + '</button>'; }).join('') + '</div></div>';
+      if (!DB.courses.filter(function (c) { return c.srv || !user.live; }).length) empty = '<div class="empty glass card soon-cat"><span class="ti">' + ic('book', 'xl') + '</span><h3>' + L('الكورسات الأولى قيد الإعداد', 'The first courses are being prepared') + '</h3><p class="muted small">' + L('الأساتذة يجهّزون كورساتهم الآن بعد مراجعتها. سنرسل لك تنبيهاً فور نشر أول كورس في تخصصك.', 'Instructors are preparing their courses now, after review. We’ll alert you as soon as the first course in your field is published.') + '</p><div class="row wrap center-row"><a class="btn sm" href="https://t.me/Pharmosia" target="_blank" rel="noopener">' + ic('btg', 's') + L('تابع القناة الرسمية', 'Follow the official channel') + '</a>' + (EXT ? '' : '<button type="button" class="btn sm" data-act="apply-teach">' + ic('teacher', 's') + L('أنت أستاذ؟ انشر كورسك', 'Teaching? Publish your course') + '</button>') + '</div></div>';
+      else empty = '<div class="empty glass card"><span class="ti">' + ic('search', 'xl') + '</span><h3>' + L('لا توجد كورسات بهذه الفلاتر', 'No courses match these filters') + '</h3><p class="muted small">' + L('جرّب توسيع البحث:', 'Try widening your search:') + '</p><div class="row wrap center-row">' + fixes.map(function (f) { return '<button type="button" class="btn sm" data-act="unf" data-v="' + f[0] + '">' + ic('x', 's') + f[1] + '</button>'; }).join('') + '</div></div>';
     }
     var body = S.etab === 'docs'
       ? (docs.length ? '<div class="grid g3 dgrid" data-key="dres">' + docs.map(doctorCard).join('') + '</div>' : '<div class="empty glass card"><span class="ti">' + ic('teacher', 'xl') + '</span><h3>' + L('لا أساتذة بهذا البحث', 'No instructors found') + '</h3><p class="muted small">' + L('جرّب تخصصاً آخر أو امسح البحث.', 'Try another field or clear the search.') + '</p><button type="button" class="btn sm" data-act="clear">' + L('مسح الفلاتر', 'Clear filters') + '</button></div>')
@@ -1345,7 +1346,7 @@ window.PH_BOOT = function () {
     return (ACC ? ACC.nav() : '') + '<section class="card glass stack" data-key="look"><h2>' + ic('sun') + L('اللغة والمظهر', 'Language & appearance') + '</h2>' +
       '<div class="set-row"><span class="grow"><b>' + L('اللغة', 'Language') + '</b><span class="xs muted d-block">' + (S.langAuto ? L('تتبع لغة جهازك الآن', 'Following your device now') : L('اخترتها يدوياً', 'Chosen manually')) + '</span></span>' + prefSw('lang', S.lang, [['ar', 'العربية', 'ar'], ['en', 'English', 'en']], false) + '</div>' +
       '<div class="set-row"><span class="grow"><b>' + L('المظهر', 'Appearance') + '</b><span class="xs muted d-block">' + (S.themeAuto ? L('يتبع جهازك الآن', 'Following your device now') : L('اخترته يدوياً', 'Chosen manually')) + '</span></span>' + prefSw('theme', S.theme, [['light', ic('sun')], ['dark', ic('moon')]], false) + '</div>' +
-      (S.lang === 'ar' ? '<div class="set-row"><span class="grow"><b>الأرقام</b><span class="xs muted d-block">في الأسعار والإحصائيات</span></span>' + prefSw('nums', S.nums, [['ar', '١٢٣'], ['en', '123']], false) + '</div>' : '') +
+      (S.lang === 'ar' ? '<div class="set-row"><span class="grow"><b>الأرقام</b><span class="xs muted d-block">في الأسعار والإحصائيات</span></span>' + prefSw('nums', S.nums, [['ar', '۱۲۳'], ['en', '123']], false) + '</div>' : '') +
       '<div class="set-row"><span class="grow"><b>' + L('حجم الخط', 'Text size') + '</b><span class="xs muted d-block">' + L('لقراءة أريح', 'For easier reading') + '</span></span>' + prefSw('fs', S.fs, [['m', '<span class="fs-a">' + L('أ', 'A') + '</span>'], ['l', '<span class="fs-a l">' + L('أ', 'A') + '</span>'], ['xl', '<span class="fs-a xl">' + L('أ', 'A') + '</span>']], false) + '</div>' +
       ((!S.langAuto || !S.themeAuto) ? '<button type="button" class="linkbtn small" data-act="auto">' + ic('refresh', 's') + L('العودة لإعدادات الجهاز', 'Follow my device again') + '</button>' : '') + '</section>' +
       '<section class="card glass install fixed" data-key="inst"><img src="assets/app-icon-192.png" alt="" width="64" height="64"><div class="grow"><b>' + L('ثبّت فارموسيا كتطبيق', 'Install Pharmosia as an app') + '</b><span class="xs muted d-block">' + (standalone() ? L('التطبيق مثبّت على هذا الجهاز ✓', 'Installed on this device ✓') : /iPhone|iPad/.test(navigator.userAgent) ? L('في Safari: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».', 'In Safari: Share, then “Add to Home Screen”.') : L('يفتح بملء الشاشة ومن الشاشة الرئيسية مباشرة.', 'Opens full screen, straight from your home screen.')) + '</span></div>' + (standalone() || /iPhone|iPad/.test(navigator.userAgent) ? '' : '<button type="button" class="gbtn sm" data-act="install">' + ic('download', 's') + L('تثبيت', 'Install') + '</button>') + '</section>' +
@@ -1870,6 +1871,25 @@ window.PH_BOOT = function () {
 
   if (mqDark && mqDark.addEventListener) mqDark.addEventListener('change', function () { if (S.themeAuto) { S.theme = deviceTheme(); render(); } });
   window.addEventListener('languagechange', function () { if (S.langAuto) { S.lang = deviceLang(); render(); } });
+  /* Batch 2 — Android back button: an open menu, list or player panel closes first, then the page goes back.
+     Opening one adds a history step; closing it from the screen removes that step again. */
+  var ovPushed = false, ovBusy = false;
+  function ovOpen() { return !!(S.drawer || S.open || S.pv || S.plMenu); }
+  function ovSync() {
+    if (ovBusy) return;
+    var st = history.state, mine = !!(st && st.phOv);
+    if (ovOpen() && !mine) { try { history.pushState({ phOv: 1 }, ''); ovPushed = true; } catch (x) { /* */ } }
+    else if (!ovOpen() && mine) {
+      if (ovPushed) { ovPushed = false; ovBusy = true; history.back(); setTimeout(function () { ovBusy = false; }, 350); }
+      else try { history.replaceState(null, ''); } catch (x) { /* */ }
+    }
+  }
+  var render0 = render; render = function (f) { render0(f); ovSync(); };
+  window.addEventListener('popstate', function (e) {
+    if (ovBusy) return;
+    if (ovOpen() && !(e.state && e.state.phOv)) { ovPushed = false; S.drawer = false; S.open = null; S.pv = false; S.plMenu = null; ovBusy = true; render(); ovBusy = false; }
+  });
+  window.addEventListener('hashchange', function () { ovPushed = false; }, true);
   window.addEventListener('hashchange', go);
   if (LENG) LENG.start();
   /* skip link: move focus to the content instead of changing the route */

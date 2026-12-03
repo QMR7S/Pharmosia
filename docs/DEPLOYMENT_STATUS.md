@@ -163,3 +163,10 @@ Preview code deployed 2026-12-02 by workflow run 46949285884 (commit a633ed5 via
 - Linked accounts show the real sign-in methods; students get "Are you an instructor? Start the join application"; the chosen path (student/instructor) and exam dates sync to the account.
 - Device-notification button hidden until real notifications exist; the owner preview of the instructor screen cannot send an application.
 - Terms/privacy (app and website) updated: Telegram phone, profile photo, device list, 3-device limit.
+
+## 2026-12-03 — Phase 1, batch 2: touch, back button, speed (platform 0.8.1)
+- Touch screens: chips, tabs, switches, links and small buttons are at least 40–44 px (small icon buttons get a larger invisible hit area).
+- Android back closes an open menu, list or panel before leaving the page.
+- Full opening screen once a day; the short one (about 2 s) the rest of the day.
+- Explore with no published courses explains that the first courses are being prepared, with the official channel and "publish your course".
+- New UI test test_touch: finger swipes scroll six main pages, no sideways movement, touch target sizes, back closes the menu.
