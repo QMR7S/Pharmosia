@@ -18,7 +18,7 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="/app/manifest.webmanifest">
 <link rel="preload" href="fonts/tajawal-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
@@ -199,9 +199,9 @@
   </article>
 
   <ul class="trust">
-    <li><span class="pill pill-mint"><svg class="i"><use href="#i-shield"/></svg><span data-en="Approved accounts">حسابات معتمدة</span></span></li>
-    <li><span class="pill pill-cyan"><svg class="i"><use href="#i-zap"/></svg><span data-en="Lightweight">خفيف وسريع</span></span></li>
-    <li><span class="pill pill-gold"><svg class="i"><use href="#i-globe"/></svg><span>عربي · English</span></span></li>
+    <li><span class="pill pill-mint"><span data-en="Open sign-up">التسجيل مفتوح</span></span></li>
+    <li><span class="pill pill-cyan"><span data-en="Smart assistant">مساعد ذكي</span></span></li>
+    <li><span class="pill pill-gold"><span>عربي · English</span></span></li>
   </ul>
 </section>
 
@@ -372,20 +372,35 @@
 <section class="section" id="updates" aria-labelledby="updatesTitle">
   <header class="sectionhead">
     <p class="eyebrow" data-en="What's new">الجديد</p>
-    <h2 id="updatesTitle" data-en="Version 1.0 — the first release">الإصدار 1.0 — الإطلاق الأول</h2>
+    <h2 id="updatesTitle" data-en="Version 1.1 — the smart assistant and a faster app">الإصدار 1.1 — المساعد الذكي وتطبيق أسرع</h2>
     <p data-en="What ships today, and what comes next.">ما يتوفر اليوم، وما الذي يأتي بعده.</p>
   </header>
   <div class="release glass">
     <div class="release-head">
+      <span class="ver" dir="ltr">v1.1.0</span>
+      <div><b data-en="Smart assistant, open sign-up, a faster app">المساعد الذكي، التسجيل المفتوح، وتطبيق أسرع</b><small data-en="December 2026">ديسمبر 2026</small></div>
+      <span class="pill pill-mint sm" data-en="Current">الحالي</span>
+    </div>
+    <ul class="relnotes">
+      <li><span class="tag t-mint" data-en="New">جديد</span><span data-en="The smart assistant explains, summarises and quizzes you from your lectures — by text or voice, with photos and PDF files.">المساعد الذكي يشرح ويلخّص ويختبرك من محاضراتك — كتابةً أو صوتاً، مع الصور وملفات PDF.</span></li>
+      <li><span class="tag t-mint" data-en="New">جديد</span><span data-en="Sign-up is open: create your account in one tap with Google.">التسجيل مفتوح: أنشئ حسابك بضغطة واحدة عبر Google.</span></li>
+      <li><span class="tag t-mint" data-en="New">جديد</span><span data-en="Installing from the website now installs the app itself.">التثبيت من الموقع يثبّت التطبيق نفسه مباشرة.</span></li>
+      <li><span class="tag t-cyan" data-en="Experience">التجربة</span><span data-en="A new animated opening, instant start even offline, and what you type is kept if you leave.">افتتاحية متحركة جديدة، فتح فوري حتى دون اتصال، وما تكتبه يبقى محفوظاً إذا خرجت.</span></li>
+      <li><span class="tag t-cyan" data-en="Design">التصميم</span><span data-en="New buttons and alerts, lighter screens and smoother motion.">أزرار وتنبيهات بالتصميم الجديد، وواجهات أخف وحركة أنعم.</span></li>
+      <li><span class="tag t-gold" data-en="Fix">إصلاح</span><span data-en="The website no longer appears unformatted after installing or signing in.">لم يعد الموقع يظهر دون تنسيق بعد التثبيت أو تسجيل الدخول.</span></li>
+    </ul>
+  </div>
+  <div class="release glass">
+    <div class="release-head">
       <span class="ver" dir="ltr">v1.0.0</span>
       <div><b data-en="Official first release">الإصدار الرسمي الأول</b><small data-en="December 2026">ديسمبر 2026</small></div>
-      <span class="pill pill-mint sm" data-en="Current">الحالي</span>
+      <span class="pill pill-cyan sm" data-en="Previous">سابق</span>
     </div>
     <ul class="relnotes">
       <li><span class="tag t-mint" data-en="New">جديد</span><span data-en="Official website with the approved brand identity.">الموقع الرسمي بالهوية المعتمدة.</span></li>
       <li><span class="tag t-mint" data-en="New">جديد</span><span data-en="Direct app installation with real download, storage and integrity measurements.">تثبيت مباشر للتطبيق مع قياس حقيقي للتنزيل والتخزين والسلامة.</span></li>
       <li><span class="tag t-mint" data-en="New">جديد</span><span data-en="Install and update notifications on your device.">إشعارات التثبيت والتحديث على جهازك.</span></li>
-      <li><span class="tag t-cyan" data-en="Access">الوصول</span><span data-en="Approved accounts and course activation by code.">الحسابات المعتمدة وتفعيل الكورسات بالكود.</span></li>
+      <li><span class="tag t-cyan" data-en="Access">الوصول</span><span data-en="Accounts and course activation by code.">الحسابات وتفعيل الكورسات بالكود.</span></li>
       <li><span class="tag t-cyan" data-en="Experience">التجربة</span><span data-en="Arabic &amp; English, dark &amp; light themes, offline support.">عربي وإنجليزي، مظهر داكن وفاتح، وعمل دون اتصال.</span></li>
       <li><span class="tag t-gold" data-en="Trust">الثقة</span><span data-en="Published terms, privacy and content policies.">نشر الشروط وسياسات الخصوصية والمحتوى.</span></li>
     </ul>
@@ -396,8 +411,8 @@
       <div class="note-top"><b data-en="Course management &amp; instructor tools">إدارة الكورسات وأدوات الأستاذ</b><span class="pill pill-cyan sm" data-en="In progress">قيد العمل</span></div>
       <p data-en="Course creation and review, academies, and analytics for instructors.">إنشاء الكورسات ومراجعتها، الأكاديميات، وتحليلات للأستاذ.</p></div></li>
     <li class="tl tl-violet"><span class="tl-dot"></span><div class="note">
-      <div class="note-top"><b data-en="Exams, notes &amp; protected video">الاختبارات والملاحظات والفيديو المحمي</b><span class="pill pill-violet sm" data-en="Coming soon">قريباً</span></div>
-      <p data-en="Quizzes, personal notes, and protected lecture streaming with a deterrent watermark.">اختبارات، ملاحظات شخصية، وبث محمي للمحاضرات مع علامة مائية رادعة.</p></div></li>
+      <div class="note-top"><b data-en="Video upload &amp; protected video">رفع الفيديو والفيديو المحمي</b><span class="pill pill-violet sm" data-en="Coming soon">قريباً</span></div>
+      <p data-en="Direct video upload by instructors, in-app YouTube playback, and protected streaming with a deterrent watermark.">رفع الفيديو مباشرة من الأستاذ، وتشغيل يوتيوب داخل التطبيق، وبث محمي مع علامة مائية رادعة.</p></div></li>
     <li class="tl tl-violet"><span class="tl-dot"></span><div class="note">
       <div class="note-top"><b data-en="Telegram bot &amp; Mini App">بوت وتطبيق مصغّر في تيليجرام</b><span class="pill pill-violet sm" data-en="Coming soon">قريباً</span></div>
       <p data-en="Notifications, quick support and course access from Telegram.">إشعارات ودعم سريع ووصول للكورسات من تيليجرام.</p></div></li>
@@ -625,7 +640,7 @@
       <a class="iconbtn" href="https://www.youtube.com/@Pharmosia" target="_blank" rel="noopener" aria-label="YouTube"><svg class="i"><use href="#b-youtube"/></svg></a>
       <a class="iconbtn" href="https://t.me/Farmosia" target="_blank" rel="noopener" aria-label="Support"><svg class="i"><use href="#i-support"/></svg></a>
     </div>
-    <p class="fine" dir="ltr">© 2026 Pharmosia · <span id="footVersion">v1.0.0</span></p>
+    <p class="fine" dir="ltr">© 2026 Pharmosia · <span id="footVersion">v1.1.0</span></p>
   </div>
 </footer>
 
