@@ -24,3 +24,6 @@ jobs:
           echo "== app manifest scope"; curl -s https://pharmosia.pages.dev/app/manifest.webmanifest | grep -o '"scope": "[^"]*"'
           echo "== app manifest"; curl -s https://pharmosia.pages.dev/app/manifest.webmanifest | grep -o '"background_color": "[^"]*"\|splash-512'
           echo "== sign-in start (no follow)"; curl -s -o /dev/null -w "status %{http_code}\n" -X POST -H "Origin: https://pharmosia.pages.dev" https://pharmosia.pages.dev/api/auth/google/start
+          echo "== telegram bot (identity + webhook)"; curl -s https://pharmosia.pages.dev/api/telegram/info; echo
+          echo "== telegram webhook refuses without secret"; curl -s -o /dev/null -w "status %{http_code}\n" -X POST -H "Content-Type: application/json" -d '{}' https://pharmosia.pages.dev/api/telegram/webhook
+          echo "== telegram status needs sign-in"; curl -s -o /dev/null -w "status %{http_code}\n" https://pharmosia.pages.dev/api/telegram/status

@@ -409,12 +409,12 @@
       '<div class="preview fixed" aria-hidden="true"><div class="pcard glass"><div class="pv cover cv-mint"><span class="pl">' + ic('play') + '</span></div><span class="pill k-mint plain">' + L('معاينة كورس', 'Course preview') + '</span><b>' + L('علم الأدوية — المرحلة الثالثة', 'Pharmacology — 3rd year') + '</b><div class="meta"><span>' + L('٤٢ درساً · ٢٦ ساعة', '42 lessons · 26 h') + '</span><span class="stars">' + ic('star') + '<span class="num">4.9</span></span></div></div>' +
       '<div class="ministack"><div class="mini glass"><span class="tgdot">' + ic('tg') + '</span>' + L('قناة تيليجرام لكل كورس', 'Telegram channel per course') + '</div><div class="mini glass"><span class="verified">' + ic('check') + '</span>' + L('مراجعة قبل النشر', 'Reviewed before publishing') + '</div></div></div></section>';
   }
-  // official Pharmosia accounts (their own profile images on each platform)
+  // official Pharmosia accounts, shown with each platform's mark in a tinted glass tile
   var ACCOUNTS = [
-    ['avatar-support', ['الدعم والتواصل', 'Support'], 'Telegram · @Farmosia', 'https://t.me/Farmosia'],
-    ['avatar-telegram', ['القناة الرئيسية', 'Main channel'], 'Telegram · @Pharmosia', 'https://t.me/Pharmosia'],
-    ['avatar-instagram', ['إنستغرام', 'Instagram'], '@Pharmosia.iq', 'https://www.instagram.com/Pharmosia.iq/'],
-    ['avatar-youtube', ['يوتيوب', 'YouTube'], '@Pharmosia', 'https://www.youtube.com/@Pharmosia']
+    ['t-sup btg', ['الدعم والتواصل', 'Support'], 'Telegram · @Farmosia', 'https://t.me/Farmosia'],
+    ['t-tg btg', ['القناة الرئيسية', 'Main channel'], 'Telegram · @Pharmosia', 'https://t.me/Pharmosia'],
+    ['t-ig big', ['إنستغرام', 'Instagram'], '@Pharmosia.iq', 'https://www.instagram.com/Pharmosia.iq/'],
+    ['t-yt byt', ['يوتيوب', 'YouTube'], '@Pharmosia', 'https://www.youtube.com/@Pharmosia']
   ];
   function helpBody() {
     var faq = [
@@ -424,7 +424,7 @@
     ];
     return '<p class="hp-h">' + L('أسئلة شائعة', 'Common questions') + '</p><div class="hp-faq">' + faq.map(function (f, i) { var on = S.faq === i; return '<div class="hp-q' + (on ? ' on' : '') + '"><button type="button" data-act="faq" data-v="' + i + '" aria-expanded="' + on + '"><span class="grow">' + tx(f[1]) + '</span>' + ic('chev', 's') + '</button>' + (on ? '<div class="alert ' + f[0] + '"><div class="small">' + tx(f[2]) + '</div></div>' : '') + '</div>'; }).join('') + '</div>' +
       '<p class="hp-h">' + L('حساباتنا الرسمية — احذر الحسابات المنتحلة', 'Our official accounts — beware of impostors') + '</p>' +
-      '<div class="hp-acc">' + ACCOUNTS.map(function (a) { return '<a class="hp-a" href="' + a[3] + '" target="_blank" rel="noopener noreferrer"><img src="assets/brand/' + a[0] + '.webp" alt="" width="40" height="40" loading="lazy"><span class="grow"><b>' + tx(a[1]) + '</b><span class="xs muted ltr">' + a[2] + '</span></span>' + ic('share', 's') + '</a>'; }).join('') + '</div>';
+      '<div class="hp-acc">' + ACCOUNTS.map(function (a) { return '<a class="hp-a" href="' + a[3] + '" target="_blank" rel="noopener noreferrer"><span class="soc-tile ' + a[0].split(' ')[0] + '" aria-hidden="true">' + ic(a[0].split(' ')[1]) + '</span><span class="grow"><b>' + tx(a[1]) + '</b><span class="xs muted ltr">' + a[2] + '</span></span>' + ic('share', 's') + '</a>'; }).join('') + '</div>';
   }
   function footer() {
     var open = S.open && S.open.indexOf('foot-') === 0 ? S.open.slice(5) : null;

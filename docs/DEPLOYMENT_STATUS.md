@@ -131,3 +131,10 @@ Preview code deployed 2026-12-02 by workflow run 46949285884 (commit a633ed5 via
 - Website (PR #5 → main 0c498ca, Cloudflare Pages success): service worker reads only its own cache. Cause of the unformatted pages: it matched across every cache on the address and served the retired first site's styles.css/app.js (`pharmosia-public-v01`). It now removes those, takes over at once and reloads open site pages one time. Reproduced and verified in Chromium. (The `Workers Builds: pharmosia` check fails on main as before; that assets-only Worker is unused.)
 - Platform (run 47115155815): caches renamed `phx-platform-*`, own-cache lookups only; opening screen v2 (pre-split transparent logo layers, transform/opacity-only animation, agreed meter); manifest `any` icons transparent + background #081522 (maskable icons unchanged); sign-in refused-account state in the card; Google account chooser always shown.
 - Smoke (ops/smoke): site sw v1.0.1, platform cache phx-platform-, manifest #081522, all routes as expected.
+
+## 2026-12-03 — Telegram stage T1 (platform 0.7.0)
+- Migration 0025_telegram applied to production D1 (restore point 2026-12-03T15:13:52Z; users 3 before and after).
+- Bot @Pharmoapp on the Worker (secret TELEGRAM_BOT_TOKEN): linking via one-use 10-minute deep link, in-app card under My account → Linked accounts, /status /unlink /help, 6-digit codes (verify) with 5 tries / 10 minutes.
+- Webhook secret is derived from the token (no second secret); /api/telegram/info keeps the webhook set.
+- Account deletion also removes Telegram links, tokens and codes.
+- Social accounts shown with platform marks in tinted glass tiles (app sign-in help; website v1.1.2).

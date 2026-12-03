@@ -13,6 +13,7 @@ import {lecture} from './lecture.mjs';
 import {engage} from './engage.mjs';
 import {platformPublic,platformSwitch} from './platform.mjs';
 import {assistant} from './assistant.mjs';
+import {telegram} from './telegram.mjs';
 import {epoch,randomToken,hash,cookie,sessionCookie,stateCookie,nextCookie,tokenFormat,sameOrigin,allowed,verifyGoogleToken,previewAllowed,previewIdentityBound,fetchNoRedirect} from './security.mjs';
 const SESSION=12*3600, ATTEMPT=300;
 const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"};
@@ -81,10 +82,10 @@ async function callback(req,env,url){
  }catch{return callbackFailure(req,env,stage)}
 }
 export const ACCOUNT_DELETION_CRON='23 2 * * *';
-export default {async scheduled(controller,env){if(controller?.cron===ACCOUNT_DELETION_CRON&&env.ACCOUNT_DELETION_ENABLED==='true'){await finalizeDueDeletions(env.DB,'schedule');return}await scheduledIntegrity(controller,env);},async fetch(req,env){
+export default {async scheduled(controller,env){if(controller?.cron===ACCOUNT_DELETION_CRON&&env.ACCOUNT_DELETION_ENABLED==='true'){await finalizeDueDeletions(env.DB,'schedule');return}await scheduledIntegrity(controller,env);},async fetch(req,env,ctx){
  const url=new URL(req.url);
  if(url.pathname!=='/api'&&!url.pathname.startsWith('/api/')){if(env.PREVIEW_MODE==='true'){const asset=previewControlAsset(req,{fallback:!env.ASSETS||typeof env.ASSETS.fetch!=='function'});if(asset)return asset;}if(!env.ASSETS||typeof env.ASSETS.fetch!=='function')return json({error:'assets_unavailable'},503);return env.ASSETS.fetch(req);}
- if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.6.14',authentication:authReady(env)?'configured':'disabled'});
+ if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.7.0',authentication:authReady(env)?'configured':'disabled'});
  if(!authReady(env))return json({error:'authentication_unavailable'},503);
  if(url.origin!==env.PUBLIC_ORIGIN)return json({error:'host_origin_rejected'},403);
  try{
@@ -112,6 +113,7 @@ export default {async scheduled(controller,env){if(controller?.cron===ACCOUNT_DE
   if(url.pathname.startsWith('/api/lecture/'))return await lecture(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/engage/'))return await engage(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/assistant/'))return await assistant(req,env,await principal(req,env.DB),json);
+  if(url.pathname.startsWith('/api/telegram/'))return await telegram(req,env,url.pathname==='/api/telegram/webhook'||url.pathname==='/api/telegram/info'?null:await principal(req,env.DB),json,{wait:ctx&&ctx.waitUntil?x=>ctx.waitUntil(x):undefined});
   if(url.pathname.startsWith('/api/platform/'))return await platformPublic(req,env,await principal(req,env.DB),json);
   if(['/api/me','/api/studio/access'].includes(url.pathname)&&req.method==='GET'){
    const p=await principal(req,env.DB);if(!p)return json({error:'unauthenticated'},401);

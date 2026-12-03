@@ -1326,7 +1326,7 @@ window.PH_BOOT = function () {
       (EXT && EXT.noStudy ? '' : '<section class="card glass stack" data-key="sinfo"><h2>' + (EXT ? L('العمل الأكاديمي', 'Academic work') : L('الدراسة', 'Study')) + '</h2>' + discDd + uniDd + (EXT ? '<a class="li link-row" href="#join"><span class="ic k-gold">' + ic('teacher') + '</span><span class="t"><b>' + L('الملف المهني والوثائق', 'Professional profile & documents') + '</b><span>' + L('اللقب والنبذة والمواد وقناة التواصل', 'Title, bio, subjects and contact channel') + '</span></span>' + ic('chev', 'dir-chev') + '</a>' : stageDd) +
       '<div class="field"><label class="lab" for="a-col">' + L('الكلية', 'College') + ' <span class="optl">' + L('(اختياري)', '(optional)') + '</span></label><div class="fld">' + ic('book') + '<input id="a-col" data-edit="college" value="' + esc(val('college', user.college || '')) + '" maxlength="80"></div></div></section>') +
       '<div class="savebar glass fixed' + (dirty ? ' on' : '') + '"' + (dirty ? '' : ' inert') + '><span class="grow small">' + L('لديك تغييرات غير محفوظة', 'You have unsaved changes') + '</span><button type="button" class="btn sm" data-act="edit-cancel">' + L('تجاهل', 'Discard') + '</button><button type="button" class="gbtn sm" data-act="edit-save">' + ic('check', 's') + L('حفظ', 'Save') + '</button></div>' +
-      '<section class="card glass stack" data-key="links"><h2>' + L('الحسابات المرتبطة', 'Linked accounts') + '</h2><div class="li"><span class="ic k-sky">' + ic('globe') + '</span><span class="t"><b>Google</b><span>' + esc(user.contact || '') + '</span></span>' + pill('k-green', 'check', L('مرتبط', 'Linked')) + '</div><div class="li"><span class="ic tg">' + ic('tg') + '</span><span class="t"><b>' + L('تيليجرام', 'Telegram') + '</b><span>' + L('لاستلام التنبيهات وروابط القنوات', 'For alerts and channel links') + '</span></span><button type="button" class="btn sm" data-act="soon">' + L('ربط', 'Connect') + '</button></div></section>';
+      '<section class="card glass stack" data-key="links"><h2>' + L('الحسابات المرتبطة', 'Linked accounts') + '</h2><div class="li"><span class="ic k-sky">' + ic('globe') + '</span><span class="t"><b>Google</b><span>' + esc(user.contact || '') + '</span></span>' + pill('k-green', 'check', L('مرتبط', 'Linked')) + '</div>' + (TG ? TG.row() : '<div class="li"><span class="ic tg">' + ic('tg') + '</span><span class="t"><b>' + L('تيليجرام', 'Telegram') + '</b><span>' + L('لاستلام التنبيهات وروابط القنوات', 'For alerts and channel links') + '</span></span><button type="button" class="btn sm" data-act="soon">' + L('ربط', 'Connect') + '</button></div>') + '</section>';
   }
 
   function settingsPage() {
@@ -1433,6 +1433,7 @@ window.PH_BOOT = function () {
   var LENG = user.live && window.PH_LENG ? window.PH_LENG(HAPI) : null; HAPI.LENG = LENG; if (LENG) { window.PH_LENG_NOTES = LENG.notes; S.req = {}; }
   var EXT = EXTF ? EXTF(HAPI) : null; HAPI.EXT = EXT;
   var ACC = window.PH_ACCOUNT ? window.PH_ACCOUNT(HAPI) : null;
+  var TG = window.PH_TG ? window.PH_TG(HAPI) : null;
   var ASSIST = window.PH_ASSIST ? window.PH_ASSIST(HAPI) : null; window.PH_REACT = react;
   function extSync() { if (!EXT) return; EXT.refresh(); NAV = EXT.nav; Object.assign(TITLES, EXT.titles); Object.assign(SUBS, EXT.subs); Object.assign(ORDER, EXT.order); }
 
@@ -1567,6 +1568,7 @@ window.PH_BOOT = function () {
     if (EXT && EXT.click(a, v, b, e)) return;
     if (ASSIST && /^as-/.test(a) && ASSIST.click(a, v, b)) return;
     if (ACC && /^ac-/.test(a) && ACC.click(a, v, b)) return;
+    if (TG && /^tg-/.test(a) && TG.click(a, v, b)) return;
     switch (a) {
       case 'drawer': S.drawer = !S.drawer; haptic(); render(S.drawer ? '#side .me' : '.menu-btn'); break;
       case 'mini': S.mini = !S.mini; rawSet('mini', S.mini ? '1' : '0'); haptic(); render(); break;
@@ -1742,6 +1744,7 @@ window.PH_BOOT = function () {
     if (EXT && EXT.input(t)) return;
     if (ASSIST && (t.id === 'as-q' || t.id === 'as-search') && ASSIST.input(t)) return;
     if (ACC && ACC.input(t)) return;
+    if (TG && TG.input(t)) return;
     if (t.id === 'uni-q') { S.uniQ = t.value; clearTimeout(t._q); t._q = setTimeout(function () { render('#uni-q'); }, 150); return; }
     if (S.uniSug && /^us-(name|gov|site)$/.test(t.id)) { S.uniSug[t.id.slice(3)] = t.value; return; }
     if (t.dataset.rp) { S.rp = S.rp || { reason: null, note: '' }; S.rp.note = t.value; return; }

@@ -83,7 +83,7 @@ export async function finalizeDueDeletions(db,by='schedule',limit=20){
    q(db,'UPDATE enrollment_grants SET revoked_at=unixepoch() WHERE user_id=? AND revoked_at IS NULL',u),
    q(db,'DELETE FROM favorites WHERE user_id=?',u),
    q(db,'DELETE FROM progress WHERE user_id=?',u)];
-  for(const t of ['user_profiles','user_preferences','notification_reads','lesson_notes','user_notifications','ai_usage'])st.push(q(db,'DELETE FROM '+t+' WHERE user_id=?',u));
+  for(const t of ['user_profiles','user_preferences','notification_reads','lesson_notes','user_notifications','ai_usage','telegram_links','telegram_codes','telegram_link_tokens'])st.push(q(db,'DELETE FROM '+t+' WHERE user_id=?',u));
   st.push(q(db,"UPDATE subscription_requests SET status='cancelled',decided_at=unixepoch() WHERE student_id=? AND status IN ('sent','accepted')",u),
    q(db,'UPDATE ai_events SET user_id=NULL WHERE user_id=?',u),
    q(db,"UPDATE account_deletions SET completed_at=unixepoch(),completed_by=? WHERE id=? AND completed_at IS NULL AND cancelled_at IS NULL",by,d.id),

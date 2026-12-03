@@ -1281,3 +1281,10 @@ html[data-contrast=high] .chip,html[data-contrast=high] .btn,html[data-contrast=
 /* keep focused / scrolled-to controls clear of the fixed top bar and the bottom dock on phones */
 @media (max-width:900px){html{scroll-padding-top:84px;scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom))}}
 .del-banner{margin-bottom:14px;align-items:center;flex-wrap:wrap}
+/* Telegram link card (Stage T1) */
+.tg-card{gap:12px}
+.tg-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tg-steps>li{position:relative;display:flex;align-items:center;gap:12px;padding-bottom:12px;font-size:14px}
+.tg-steps>li:not(:last-child)::before{content:"";position:absolute;inset-inline-start:13px;top:30px;bottom:0;width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(55,174,226,.6),rgba(55,174,226,.08))}
+.tg-steps .ds-n{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 12.5px/1 Inter,sans-serif;color:#fff;background:linear-gradient(135deg,#5BC2F0,#37AEE2 55%,#1E96C8);box-shadow:0 0 0 4px rgba(55,174,226,.14),0 0 14px -2px rgba(55,174,226,.6)}
+.tg-otp .fld input{letter-spacing:.45em;font-size:18px;text-align:center}

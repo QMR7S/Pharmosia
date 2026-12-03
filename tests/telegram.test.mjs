@@ -1,0 +1,119 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {telegram,webhookSecret,_resetInfoCache} from '../src/telegram.mjs';
+const origin='https://example.test',BOT='123456:'+'A'.repeat(35);
+const py=`import sys,json,sqlite3
+p=json.load(sys.stdin)
+con=sqlite3.connect(p['file'])
+con.row_factory=sqlite3.Row
+con.execute('PRAGMA foreign_keys=ON')
+if p['kind']=='script':
+ con.executescript(p['sql']); print('{}')
+elif p['kind']=='batch':
+ try:
+  for s in p['stmts']: con.execute(s['sql'],s['params'])
+  con.commit(); print(json.dumps({'ok':True}))
+ except Exception as e:
+  con.rollback(); print(json.dumps({'ok':False,'error':str(e)}))
+else:
+ cur=con.execute(p['sql'],p['params'])
+ rows=[dict(x) for x in cur.fetchall()] if cur.description else []
+ print(json.dumps({'results':rows,'meta':{'changes':max(0,cur.rowcount)}}))
+con.commit()`;
+function fixture(){
+ const dir=mkdtempSync(join(tmpdir(),'tg-')),file=join(dir,'db.sqlite');
+ const exec=o=>{const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,...o}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)};
+ const run=(kind,sql,params=[])=>exec({kind,sql,params});
+ for(const n of ['0001_core.sql','0002_auth.sql','0025_telegram.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ run('script',"INSERT INTO users(id,display_name,status) VALUES ('s1','Student <One>','active'),('s2','Student Two','active');INSERT INTO user_roles(user_id,role_code) VALUES ('s1','student'),('s2','student');");
+ const st=(sql,params)=>({sql,params,bind(...p){return st(sql,p)},first:async()=>run('query',sql,params||[]).results[0]||null,all:async()=>run('query',sql,params||[]),run:async()=>run('query',sql,params||[])});
+ const DB={prepare:sql=>st(sql,[]),async batch(list){const r=exec({kind:'batch',stmts:list.map(s=>({sql:s.sql,params:s.params||[]}))});if(!r.ok)throw Error(r.error);return []}};
+ const sent=[];let webhookUrl='';
+ const fetcher=async(url,init)=>{
+  const m=/\/bot([^/]+)\/(\w+)$/.exec(url),b=JSON.parse(init.body);assert.equal(m[1],BOT);
+  const ok=result=>new Response(JSON.stringify({ok:true,result}),{headers:{'Content-Type':'application/json'}});
+  if(m[2]==='getMe')return ok({id:1,is_bot:true,first_name:'Pharmosia',username:'Pharmoapp',has_main_web_app:true});
+  if(m[2]==='getWebhookInfo')return ok({url:webhookUrl,pending_update_count:0});
+  if(m[2]==='setWebhook'){webhookUrl=b.url;assert.equal(b.secret_token,await webhookSecret(BOT));return ok(true);}
+  if(m[2]==='setMyCommands')return ok(true);
+  if(m[2]==='sendMessage'){sent.push(b);return ok({message_id:sent.length});}
+  throw Error('unexpected '+m[2]);
+ };
+ const env={DB,TELEGRAM_BOT_TOKEN:BOT,PUBLIC_ORIGIN:origin};
+ const json=(v,s=200)=>new Response(JSON.stringify(v),{status:s,headers:{'Content-Type':'application/json'}});
+ const call=async(path,{p=null,method='GET',body,headers={}}={})=>{
+  const h={...headers};if(method==='POST'){h.Origin=h.Origin||origin;h['Content-Type']='application/json';}
+  const r=await telegram(new Request(origin+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body)}),env,p,json,{fetcher});
+  return {status:r.status,data:await r.json()};
+ };
+ const hook=async(update)=>call('/api/telegram/webhook',{method:'POST',body:update,headers:{'X-Telegram-Bot-Api-Secret-Token':headers.secret}});
+ const headers={secret:''};
+ return {run,call,hook,sent,env,headers,init:async()=>{headers.secret=await webhookSecret(BOT);},close:()=>rmSync(dir,{recursive:true,force:true}),get webhookUrl(){return webhookUrl}};
+}
+const s1={id:'s1',status:'active',roles:['student']},s2={id:'s2',status:'active',roles:['student']};
+const msg=(id,text,from=777)=>({update_id:id,message:{message_id:id,chat:{id:from,type:'private'},from:{id:from,is_bot:false,first_name:'Ali',username:'ali_tg'},text}});
+
+test('Telegram linking: info sets the webhook, deep link links once, codes verify, unlink',async()=>{_resetInfoCache();const f=fixture();await f.init();try{
+ assert.equal((await f.call('/api/telegram/status')).status,401);
+ const info=await f.call('/api/telegram/info');
+ assert.equal(info.status,200);assert.equal(info.data.bot.username,'Pharmoapp');assert.equal(info.data.bot.has_main_web_app,true);
+ assert.equal(f.webhookUrl,origin+'/api/telegram/webhook');assert.ok(!JSON.stringify(info.data).includes(BOT));
+ // the webhook refuses anything without the derived secret
+ assert.equal((await f.call('/api/telegram/webhook',{method:'POST',body:msg(1,'/start')})).status,403);
+ assert.equal((await f.call('/api/telegram/webhook',{method:'POST',body:msg(1,'/start'),headers:{'X-Telegram-Bot-Api-Secret-Token':'x'.repeat(64)}})).status,403);
+ // cross-site POST is refused
+ assert.equal((await f.call('/api/telegram/link',{p:s1,method:'POST',body:{},headers:{Origin:'https://evil.test'}})).status,403);
+ const l=await f.call('/api/telegram/link',{p:s1,method:'POST',body:{}});
+ assert.equal(l.status,201);const m=/^https:\/\/t\.me\/Pharmoapp\?start=(link_[A-Za-z0-9_-]{43})$/.exec(l.data.url);assert.ok(m);
+ assert.equal(f.run('query','SELECT count(*) n FROM telegram_link_tokens WHERE token_hash=?',[m[1].slice(5)]).results[0].n,0,'only the hash is stored');
+ assert.equal((await f.hook(msg(10,'/start '+m[1]))).status,200);
+ assert.match(f.sent.at(-1).text,/تم ربط حسابك/);assert.match(f.sent.at(-1).text,/Student &lt;One&gt;/);
+ assert.equal(f.sent.at(-1).reply_markup.inline_keyboard[0][0].web_app.url,origin+'/app/');
+ let st=await f.call('/api/telegram/status',{p:s1});assert.equal(st.data.linked,true);assert.equal(st.data.username,'ali_tg');
+ // the same update again is ignored, the same token cannot link twice
+ const n=f.sent.length;await f.hook(msg(10,'/start '+m[1]));assert.equal(f.sent.length,n);
+ await f.hook(msg(11,'/start '+m[1],888));assert.match(f.sent.at(-1).text,/انتهت صلاحية/);
+ // a Telegram account linked to s1 cannot be taken by s2
+ const l2=await f.call('/api/telegram/link',{p:s2,method:'POST',body:{}});await f.hook(msg(12,'/start '+/start=(\S+)$/.exec(l2.data.url)[1]));
+ assert.match(f.sent.at(-1).text,/مرتبط بحساب آخر/);assert.equal((await f.call('/api/telegram/status',{p:s2})).data.linked,false);
+ // codes
+ assert.equal((await f.call('/api/telegram/code',{p:s2,method:'POST',body:{}})).data.error,'not_linked');
+ assert.equal((await f.call('/api/telegram/code',{p:s1,method:'POST',body:{}})).status,201);
+ const code=/<code>(\d{6})<\/code>/.exec(f.sent.at(-1).text)[1];assert.equal(f.sent.at(-1).protect_content,true);
+ const wrong=code==='000000'?'111111':'000000';
+ const w=await f.call('/api/telegram/verify',{p:s1,method:'POST',body:{code:wrong}});assert.equal(w.data.error,'wrong_code');assert.equal(w.data.left,4);
+ assert.equal((await f.call('/api/telegram/verify',{p:s1,method:'POST',body:{code}})).data.status,'verified');
+ assert.equal((await f.call('/api/telegram/verify',{p:s1,method:'POST',body:{code}})).data.error,'code_expired','one use');
+ // five wrong tries burn the code
+ await f.call('/api/telegram/code',{p:s1,method:'POST',body:{}});const c2=/<code>(\d{6})<\/code>/.exec(f.sent.at(-1).text)[1],bad=c2==='000000'?'111111':'000000';
+ for(let i=0;i<5;i++)await f.call('/api/telegram/verify',{p:s1,method:'POST',body:{code:bad}});
+ assert.equal((await f.call('/api/telegram/verify',{p:s1,method:'POST',body:{code:c2}})).status,410);
+ // the third code within ten minutes is refused
+ await f.call('/api/telegram/code',{p:s1,method:'POST',body:{}});
+ assert.equal((await f.call('/api/telegram/code',{p:s1,method:'POST',body:{}})).status,429);
+ // blocking the bot is noticed
+ await f.hook({update_id:20,my_chat_member:{chat:{id:777,type:'private'},from:{id:777},new_chat_member:{status:'kicked'}}});
+ assert.equal((await f.call('/api/telegram/status',{p:s1})).data.blocked,true);
+ await f.hook({update_id:21,my_chat_member:{chat:{id:777,type:'private'},from:{id:777},new_chat_member:{status:'member'}}});
+ // /status and unlink from the app
+ await f.hook(msg(22,'/status'));assert.match(f.sent.at(-1).text,/مرتبط بـ/);
+ assert.equal((await f.call('/api/telegram/unlink',{p:s1,method:'POST',body:{}})).data.status,'unlinked');
+ assert.match(f.sent.at(-1).text,/تم فصل حسابك/);
+ assert.equal((await f.call('/api/telegram/status',{p:s1})).data.linked,false);
+ // now s2 can link the same Telegram account; then /unlink from the bot
+ const l3=await f.call('/api/telegram/link',{p:s2,method:'POST',body:{}});await f.hook(msg(23,'/start '+/start=(\S+)$/.exec(l3.data.url)[1]));
+ assert.equal((await f.call('/api/telegram/status',{p:s2})).data.linked,true);
+ await f.hook(msg(24,'/unlink'));assert.equal((await f.call('/api/telegram/status',{p:s2})).data.linked,false);
+ const acts=f.run('query',"SELECT action FROM audit_events WHERE action LIKE 'telegram_%' ORDER BY rowid").results.map(x=>x.action);
+ assert.deepEqual(acts,['telegram_linked','telegram_unlinked','telegram_linked','telegram_unlinked']);
+ // groups are ignored
+ const k=f.sent.length;await f.hook({update_id:30,message:{message_id:1,chat:{id:-5,type:'group'},from:{id:9,is_bot:false},text:'/start'}});assert.equal(f.sent.length,k);
+}finally{f.close();}});
+
+test('Telegram is off without a valid token',async()=>{_resetInfoCache();const f=fixture();try{
+ f.env.TELEGRAM_BOT_TOKEN='';assert.equal((await f.call('/api/telegram/info')).status,503);
+}finally{f.close();}});

@@ -1,0 +1,202 @@
+// Stage T1 — Telegram account linking and one-time codes through the platform bot (@Pharmoapp).
+// The bot token is the Worker secret TELEGRAM_BOT_TOKEN and is never returned, logged or sent to the browser.
+// The webhook secret is derived from the token (HMAC), so no second secret is needed and rotating the token rotates it.
+//   GET  /api/telegram/info     public: bot identity (username, Main Mini App) and webhook health; keeps the webhook set
+//   GET  /api/telegram/status   signed in: is this account linked, to which Telegram username
+//   POST /api/telegram/link     signed in: a one-use 10-minute deep link https://t.me/<bot>?start=link_<token>
+//   POST /api/telegram/unlink   signed in: remove the link (the bot says goodbye)
+//   POST /api/telegram/code     signed in: send a 6-digit code to the linked chat (purpose "verify")
+//   POST /api/telegram/verify   signed in: check that code (5 tries, 10 minutes, one use)
+//   POST /api/telegram/webhook  Telegram only (X-Telegram-Bot-Api-Secret-Token)
+import {hash,randomToken,sameOrigin,allowed} from './security.mjs';
+const enc=new TextEncoder();
+const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
+const TOKEN_RX=/^[0-9]{1,20}:[A-Za-z0-9_-]{20,128}$/;
+const LINK_TTL=600, CODE_TTL=600;
+export const tgReady=env=>typeof env.TELEGRAM_BOT_TOKEN==='string'&&TOKEN_RX.test(env.TELEGRAM_BOT_TOKEN)&&!!env.DB&&env.TELEGRAM_ENABLED!=='false';
+const hex=a=>Array.from(new Uint8Array(a),b=>b.toString(16).padStart(2,'0')).join('');
+export async function webhookSecret(token){
+ const k=await crypto.subtle.importKey('raw',enc.encode(token),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ return hex(await crypto.subtle.sign('HMAC',k,enc.encode('pharmosia-telegram-webhook-v1')));
+}
+function same(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let m=0;for(let i=0;i<a.length;i++)m|=a.charCodeAt(i)^b.charCodeAt(i);return m===0;}
+const escHtml=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Bot API ---------- */
+export async function botCall(env,method,body,fetcher=fetch){
+ try{
+  const r=await fetcher('https://api.telegram.org/bot'+env.TELEGRAM_BOT_TOKEN+'/'+method,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+  const d=await r.json().catch(()=>null);
+  return d&&d.ok?{ok:true,result:d.result}:{ok:false,code:d?.error_code||r.status,description:typeof d?.description==='string'?d.description.slice(0,120):''};
+ }catch{return {ok:false,code:0,description:'network'};}
+}
+const appUrl=env=>env.PUBLIC_ORIGIN+'/app/';
+const openKb=env=>({inline_keyboard:[[{text:'افتح فارموسيا',web_app:{url:appUrl(env)}}]]});
+async function send(env,chatId,text,extra={},fetcher){return botCall(env,'sendMessage',{chat_id:chatId,text,parse_mode:'HTML',disable_web_page_preview:true,...extra},fetcher);}
+
+/* ---------- identity cache + webhook upkeep (per isolate) ---------- */
+let INFO={at:0,data:null};
+export function _resetInfoCache(){INFO={at:0,data:null};}
+const COMMANDS=[{command:'start',description:'البداية وفتح فارموسيا'},{command:'status',description:'حالة ربط حسابك'},{command:'unlink',description:'فصل حسابك عن تيليجرام'},{command:'help',description:'المساعدة'}];
+export async function botInfo(env,fetcher=fetch){
+ if(INFO.data&&Date.now()-INFO.at<600000)return INFO.data;
+ const me=await botCall(env,'getMe',{},fetcher);
+ if(!me.ok)return {ok:false,error:me.code===401||me.code===404?'token_rejected':'unreachable'};
+ const url=env.PUBLIC_ORIGIN+'/api/telegram/webhook',secret=await webhookSecret(env.TELEGRAM_BOT_TOKEN);
+ let wh=await botCall(env,'getWebhookInfo',{},fetcher),set=false;
+ if(wh.ok&&wh.result.url!==url){
+  const s=await botCall(env,'setWebhook',{url,secret_token:secret,allowed_updates:['message','my_chat_member'],max_connections:20},fetcher);
+  set=s.ok;if(s.ok){await botCall(env,'setMyCommands',{commands:COMMANDS},fetcher);wh=await botCall(env,'getWebhookInfo',{},fetcher);}
+ }
+ const r=me.result,w=wh.ok?wh.result:{};
+ const data={ok:true,bot:{username:r.username,name:r.first_name,has_main_web_app:r.has_main_web_app===true,inline:r.supports_inline_queries===true,groups:r.can_join_groups===true},
+  webhook:{ok:w.url===url,pending:Number(w.pending_update_count)||0,last_error:w.last_error_date?{at:w.last_error_date,message:String(w.last_error_message||'').slice(0,120)}:null,just_set:set}};
+ INFO={at:Date.now(),data};return data;
+}
+
+/* ---------- linking ---------- */
+async function linkStatus(db,userId){
+ return q(db,'SELECT username,first_name,linked_at,blocked_at FROM telegram_links WHERE user_id=?',userId).first();
+}
+async function makeLink(env,userId){
+ const db=env.DB,recent=await q(db,'SELECT count(*) AS n FROM telegram_link_tokens WHERE user_id=? AND created_at>unixepoch()-600',userId).first();
+ if((recent?.n||0)>=5)return {error:'rate_limited',status:429};
+ const info=await botInfo(env);if(!info.ok)return {error:'bot_unavailable',status:503};
+ const token=randomToken();
+ await q(db,'INSERT INTO telegram_link_tokens(token_hash,user_id,expires_at) VALUES (?,?,unixepoch()+?)',await hash(token),userId,LINK_TTL).run();
+ return {url:'https://t.me/'+info.bot.username+'?start=link_'+token,bot:info.bot.username,expires_in:LINK_TTL};
+}
+async function audit(db,actor,action){await q(db,'INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,?,?,?)',crypto.randomUUID(),actor,action,'user',actor).run();}
+
+/* ---------- one-time codes ---------- */
+function sixDigits(){const a=new Uint32Array(1);for(;;){crypto.getRandomValues(a);if(a[0]<4294000000)return String(a[0]%1000000).padStart(6,'0');}}
+const codeHash=(userId,purpose,code)=>hash('tgcode:'+userId+':'+purpose+':'+code);
+const PURPOSE_TEXT={verify:'تأكيد ربط حسابك',reset:'استعادة الدخول إلى حسابك',login:'تسجيل الدخول',sensitive:'تأكيد إجراء حساس'};
+export async function issueTelegramCode(env,userId,purpose,fetcher=fetch){
+ if(!PURPOSE_TEXT[purpose])return {error:'invalid_input',status:400};
+ const db=env.DB,link=await q(db,'SELECT chat_id,blocked_at FROM telegram_links WHERE user_id=?',userId).first();
+ if(!link)return {error:'not_linked',status:409};
+ if(link.blocked_at)return {error:'bot_blocked',status:409};
+ const recent=await q(db,'SELECT count(*) AS n FROM telegram_codes WHERE user_id=? AND created_at>unixepoch()-600',userId).first();
+ if((recent?.n||0)>=3)return {error:'rate_limited',status:429};
+ const code=sixDigits(),id=crypto.randomUUID();
+ // A new code replaces older unused ones for the same purpose.
+ await db.batch([q(db,'UPDATE telegram_codes SET used_at=unixepoch() WHERE user_id=? AND purpose=? AND used_at IS NULL',userId,purpose),
+  q(db,'INSERT INTO telegram_codes(id,user_id,purpose,code_hash,expires_at) VALUES (?,?,?,?,unixepoch()+?)',id,userId,purpose,await codeHash(userId,purpose,code),CODE_TTL)]);
+ const s=await send(env,link.chat_id,'🔐 <b>رمز فارموسيا</b>\n\n<code>'+code+'</code>\n\nلـ'+PURPOSE_TEXT[purpose]+'. صالح ١٠ دقائق ولمرة واحدة.\nلا تشاركه مع أي أحد، ولن نطلبه منك أبداً في رسالة.',{protect_content:true},fetcher);
+ if(!s.ok){await q(db,'UPDATE telegram_codes SET used_at=unixepoch() WHERE id=?',id).run();if(s.code===403)await q(db,'UPDATE telegram_links SET blocked_at=unixepoch() WHERE user_id=?',userId).run();return {error:s.code===403?'bot_blocked':'send_failed',status:s.code===403?409:502};}
+ return {status:'sent',expires_in:CODE_TTL};
+}
+export async function verifyTelegramCode(env,userId,purpose,code){
+ if(typeof code!=='string'||!/^[0-9]{6}$/.test(code))return {error:'invalid_code',status:400};
+ const db=env.DB,row=await q(db,'SELECT id,code_hash,attempts FROM telegram_codes WHERE user_id=? AND purpose=? AND used_at IS NULL AND expires_at>unixepoch() ORDER BY created_at DESC LIMIT 1',userId,purpose).first();
+ if(!row)return {error:'code_expired',status:410};
+ if(row.attempts>=5)return {error:'too_many_attempts',status:429};
+ if(!same(row.code_hash,await codeHash(userId,purpose,code))){
+  await q(db,'UPDATE telegram_codes SET attempts=attempts+1,used_at=CASE WHEN attempts+1>=5 THEN unixepoch() ELSE used_at END WHERE id=?',row.id).run();
+  return {error:'wrong_code',status:400,left:Math.max(0,4-row.attempts)};
+ }
+ const u=await q(db,'UPDATE telegram_codes SET used_at=unixepoch() WHERE id=? AND used_at IS NULL',row.id).run();
+ if(!u.meta||u.meta.changes!==1)return {error:'code_expired',status:410};
+ return {status:'verified'};
+}
+
+/* ---------- webhook ---------- */
+const HELP='<b>بوت فارموسيا الرسمي</b>\n\nأربط حسابك من داخل التطبيق: <b>حسابي ← الحسابات المرتبطة ← تيليجرام</b>.\nبعد الربط تصلك هنا رموز التحقق وتنبيهات حسابك.\n\n/status حالة الربط\n/unlink فصل الحساب\n\nالدعم: @Farmosia';
+async function onStart(env,msg,payload,fetcher){
+ const db=env.DB,from=msg.from,chat=String(msg.chat.id),tgid=String(from.id);
+ const m=/^link_([A-Za-z0-9_-]{43})$/.exec(payload||'');
+ if(!m){
+  const l=await q(db,'SELECT u.display_name FROM telegram_links l JOIN users u ON u.id=l.user_id WHERE l.telegram_user_id=?',tgid).first();
+  return send(env,chat,'أهلاً بك في <b>فارموسيا</b> 👋\n'+(l?'حسابك مرتبط بـ <b>'+escHtml(l.display_name)+'</b>.':'')+'\n\n'+HELP,{reply_markup:openKb(env)},fetcher);
+ }
+ const th=await hash(m[1]);
+ const t=await q(db,"SELECT t.user_id,u.display_name FROM telegram_link_tokens t JOIN users u ON u.id=t.user_id WHERE t.token_hash=? AND t.used_at IS NULL AND t.expires_at>unixepoch() AND u.status='active'",th).first();
+ if(!t)return send(env,chat,'⏳ انتهت صلاحية رابط الربط أو استُخدم من قبل.\nارجع إلى التطبيق واضغط «ربط تيليجرام» مرة أخرى.',{reply_markup:openKb(env)},fetcher);
+ const other=await q(db,'SELECT user_id FROM telegram_links WHERE telegram_user_id=?',tgid).first();
+ if(other&&other.user_id!==t.user_id)return send(env,chat,'⚠️ حسابك في تيليجرام مرتبط بحساب آخر في فارموسيا.\nأرسل /unlink لفصله أولاً، ثم أعد المحاولة من التطبيق.',{},fetcher);
+ const used=await q(db,'UPDATE telegram_link_tokens SET used_at=unixepoch() WHERE token_hash=? AND used_at IS NULL',th).run();
+ if(!used.meta||used.meta.changes!==1)return send(env,chat,'⏳ هذا الرابط استُخدم للتو. ارجع إلى التطبيق.',{},fetcher);
+ const uname=typeof from.username==='string'&&/^[A-Za-z0-9_]{1,64}$/.test(from.username)?from.username:null,first=typeof from.first_name==='string'?from.first_name.slice(0,128):null;
+ await db.batch([q(db,'INSERT INTO telegram_links(user_id,telegram_user_id,chat_id,username,first_name) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET telegram_user_id=excluded.telegram_user_id,chat_id=excluded.chat_id,username=excluded.username,first_name=excluded.first_name,linked_at=unixepoch(),blocked_at=NULL',t.user_id,tgid,chat,uname,first),
+  q(db,'INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,?,?,?)',crypto.randomUUID(),t.user_id,'telegram_linked','user',t.user_id)]);
+ return send(env,chat,'✅ <b>تم ربط حسابك</b>\n\n'+escHtml(t.display_name)+'\nستصلك هنا رموز التحقق وتنبيهات حسابك فقط.\nيمكنك فصل الربط في أي وقت من التطبيق أو بـ /unlink.',{reply_markup:openKb(env)},fetcher);
+}
+export async function handleUpdate(env,u,fetcher=fetch){
+ const db=env.DB;
+ if(!u||!Number.isSafeInteger(u.update_id))return;
+ const fresh=await q(db,'INSERT OR IGNORE INTO telegram_updates(update_id) VALUES (?)',u.update_id).run();
+ if(!fresh.meta||fresh.meta.changes!==1)return;
+ if(u.update_id%50===0)await q(db,'DELETE FROM telegram_updates WHERE received_at<unixepoch()-259200').run();
+ const cm=u.my_chat_member;
+ if(cm&&cm.chat&&cm.chat.type==='private'&&cm.new_chat_member){
+  const st=cm.new_chat_member.status;
+  await q(db,'UPDATE telegram_links SET blocked_at='+(st==='kicked'?'unixepoch()':'NULL')+' WHERE telegram_user_id=?',String(cm.from.id)).run();
+  return;
+ }
+ const msg=u.message;
+ if(!msg||!msg.chat||msg.chat.type!=='private'||!msg.from||msg.from.is_bot||typeof msg.text!=='string')return;
+ const [cmd,arg]=msg.text.trim().split(/\s+/,2),c=cmd.replace(/@\w+$/,'').toLowerCase(),chat=String(msg.chat.id),tgid=String(msg.from.id);
+ if(c==='/start')return onStart(env,msg,arg,fetcher);
+ if(c==='/status'){
+  const l=await q(db,'SELECT u.display_name,l.linked_at FROM telegram_links l JOIN users u ON u.id=l.user_id WHERE l.telegram_user_id=?',tgid).first();
+  return send(env,chat,l?'🔗 مرتبط بـ <b>'+escHtml(l.display_name)+'</b> منذ '+new Date(l.linked_at*1000).toISOString().slice(0,10)+'.':'غير مرتبط بعد. اربطه من التطبيق: حسابي ← الحسابات المرتبطة.',{reply_markup:openKb(env)},fetcher);
+ }
+ if(c==='/unlink'){
+  const l=await q(db,'SELECT user_id FROM telegram_links WHERE telegram_user_id=?',tgid).first();
+  if(!l)return send(env,chat,'لا يوجد حساب مرتبط.',{},fetcher);
+  await db.batch([q(db,'DELETE FROM telegram_links WHERE user_id=?',l.user_id),q(db,'UPDATE telegram_codes SET used_at=unixepoch() WHERE user_id=? AND used_at IS NULL',l.user_id),
+   q(db,'INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,?,?,?)',crypto.randomUUID(),l.user_id,'telegram_unlinked','user',l.user_id)]);
+  return send(env,chat,'تم فصل حسابك عن تيليجرام. لن تصلك رموز أو تنبيهات هنا بعد الآن.',{},fetcher);
+ }
+ return send(env,chat,HELP,{reply_markup:openKb(env)},fetcher);
+}
+
+/* ---------- HTTP ---------- */
+async function readJson(req,max=4096){
+ if((req.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase()!=='application/json')return null;
+ const t=await req.text().catch(()=>null);if(t===null||t.length>max)return null;
+ try{const o=JSON.parse(t);return o&&typeof o==='object'&&!Array.isArray(o)?o:null;}catch{return null;}
+}
+const ERR_STATUS={rate_limited:429,bot_unavailable:503};
+export async function telegram(req,env,p,json,{fetcher=fetch,wait}={}){
+ const path=new URL(req.url).pathname;
+ if(!tgReady(env))return json({error:'telegram_disabled'},503);
+ if(path==='/api/telegram/webhook'){
+  if(req.method!=='POST')return json({error:'method'},405);
+  if(!same(req.headers.get('X-Telegram-Bot-Api-Secret-Token')||'',await webhookSecret(env.TELEGRAM_BOT_TOKEN)))return json({error:'forbidden'},403);
+  const u=await readJson(req,65536);if(!u)return json({ok:true});
+  const work=handleUpdate(env,u,fetcher).catch(()=>{});
+  if(wait)wait(work);else await work;
+  return json({ok:true});
+ }
+ if(path==='/api/telegram/info'){
+  if(req.method!=='GET')return json({error:'method'},405);
+  const i=await botInfo(env,fetcher);return json(i.ok?{enabled:true,bot:i.bot,webhook:{ok:i.webhook.ok,pending:i.webhook.pending,has_error:!!i.webhook.last_error}}:{enabled:false,error:i.error},i.ok?200:503,{'Cache-Control':'no-store'});
+ }
+ if(!p)return json({error:'unauthenticated'},401);
+ if(!allowed(p,['student','instructor','owner','admin','support']))return json({error:'forbidden'},403);
+ if(path==='/api/telegram/status'){
+  if(req.method!=='GET')return json({error:'method'},405);
+  const l=await linkStatus(env.DB,p.id),i=await botInfo(env,fetcher);
+  return json({linked:!!l,username:l?.username||null,name:l?.first_name||null,linked_at:l?.linked_at||null,blocked:!!l?.blocked_at,bot:i.ok?i.bot.username:null});
+ }
+ if(req.method!=='POST')return json({error:'method'},405);
+ if(!sameOrigin(req,env.PUBLIC_ORIGIN))return json({error:'request_origin_rejected'},403);
+ if(path==='/api/telegram/link'){const r=await makeLink(env,p.id);return r.error?json({error:r.error},r.status):json(r,201);}
+ if(path==='/api/telegram/unlink'){
+  const l=await q(env.DB,'SELECT chat_id FROM telegram_links WHERE user_id=?',p.id).first();
+  if(!l)return json({status:'not_linked'});
+  await env.DB.batch([q(env.DB,'DELETE FROM telegram_links WHERE user_id=?',p.id),q(env.DB,'UPDATE telegram_codes SET used_at=unixepoch() WHERE user_id=? AND used_at IS NULL',p.id)]);
+  await audit(env.DB,p.id,'telegram_unlinked');
+  const bye=send(env,l.chat_id,'تم فصل حسابك في فارموسيا عن تيليجرام من داخل التطبيق.',{},fetcher).catch(()=>{});if(wait)wait(bye);else await bye;
+  return json({status:'unlinked'});
+ }
+ if(path==='/api/telegram/code'){const r=await issueTelegramCode(env,p.id,'verify',fetcher);return r.error?json({error:r.error},r.status):json(r,201);}
+ if(path==='/api/telegram/verify'){
+  const b=await readJson(req);const r=await verifyTelegramCode(env,p.id,'verify',b&&b.code);
+  return r.error?json({error:r.error,left:r.left},r.status):json(r);
+ }
+ return json({error:'not_found'},404);
+}
+export {ERR_STATUS};
