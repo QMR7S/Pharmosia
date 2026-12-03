@@ -655,3 +655,27 @@ html[lang=ar] [data-l=en],html[lang=en] [data-l=ar]{display:none!important}
 .soc-tile.t-yt{--a:#FF5A4F;--b:#E1140A}
 .feature-soc:hover .soc-tile,.soc-row:hover .soc-tile{transform:translateY(-1px)}
 .soc-tile{transition:transform .25s var(--spring,ease)}
+/* teach on Pharmosia (v1.1.3) */
+.teach{display:grid;gap:16px}
+@media (min-width:900px){.teach{grid-template-columns:1.2fr 1fr;align-items:start}}
+.teach-perks{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.tp{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:20px}
+.tp b{font-size:15px}
+.tp small{color:var(--muted);line-height:1.7}
+.tp-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;margin-bottom:4px;background:color-mix(in srgb,currentColor 14%,transparent)}
+.tp-ic.t-mint{color:var(--mint,#52E5C5)}.tp-ic.t-cyan{color:#37AEE2}.tp-ic.t-gold{color:#D8B477}.tp-ic.t-violet{color:#9b8cff}
+.teach-steps{list-style:none;margin:0;padding:18px;border-radius:24px;display:flex;flex-direction:column}
+.teach-steps>li{position:relative;display:flex;gap:12px;padding-bottom:16px}
+.teach-steps>li:not(.teach-cta):not(:nth-last-child(2))::before{content:"";position:absolute;inset-inline-start:14px;top:32px;bottom:2px;width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(82,229,197,.55),rgba(82,229,197,.08))}
+.ts-n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 Inter,sans-serif;color:#062821;background:linear-gradient(135deg,#7CF2DA,#52E5C5 55%,#1FB59B);box-shadow:0 0 0 4px rgba(82,229,197,.14)}
+.teach-steps b{display:block;font-size:15px;margin:3px 0 2px}
+.teach-steps small{color:var(--muted);line-height:1.7}
+.teach-cta{padding:6px 0 0!important}
+.teach-cta .btn{width:100%}
+/* 404 */
+.nf{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px}
+.nf img{border-radius:24px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.nf h1{margin:0;font-size:clamp(24px,6vw,34px)}
+.nf p{margin:0;color:var(--muted)}
+.nf .nf-en{font-size:14px}
+.nf-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
