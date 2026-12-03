@@ -1,6 +1,6 @@
 // PRODUCTION settings for the platform Worker, served to users at https://pharmosia.pages.dev/app/ through the Pages
 // project's PLATFORM service binding. Same Worker, database and secrets as the former preview (the owner's real accounts).
-// Registration stays closed (REGISTRATION_ENABLED=false) until the owner opens it; payments are not part of this build.
+// Registration opened by the owner on 2026-12-03 (Google sign-up; the Control switches still apply). No payments in this build.
 {
   "name": "pharmosia-auth-preview",
   "main": "src/worker.mjs",
@@ -26,7 +26,7 @@
   },
   "vars": {
     "AUTH_ENABLED": "true",
-    "REGISTRATION_ENABLED": "false",
+    "REGISTRATION_ENABLED": "true",
     "PREVIEW_MODE": "false",
     "PUBLIC_ORIGIN": "https://pharmosia.pages.dev",
     "PREVIEW_TEST_EMAIL": "supportpharmosia@gmail.com",

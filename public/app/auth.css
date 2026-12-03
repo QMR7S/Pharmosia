@@ -172,3 +172,39 @@ html[dir=rtl] .fld input.ltr{text-align:right}
 .foot-doc:not(.open){display:none}
 .au-refused{animation:pop .35s both}
 .au-refused b{display:block;margin-bottom:2px}
+
+/* ---------- information: agreed design (glass pill tabs, edge-bar summary, numbered vertical steps, official accounts) ---------- */
+.ft-tabs{display:flex;justify-content:center;gap:5px;flex-wrap:nowrap}
+.ft-tab{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 11px;white-space:nowrap;border-radius:999px;border:1px solid var(--bd);background:var(--field);color:var(--muted);
+  font:600 13px inherit;transition:color .2s,border-color .2s,background-color .2s,box-shadow .2s}
+.ft-tab svg{width:15px;height:15px}
+.ft-tab:hover{color:var(--ink)}
+.ft-tab[aria-expanded=true]{color:var(--link);border-color:color-mix(in srgb,#52E5C5 55%,transparent);background:color-mix(in srgb,#52E5C5 12%,var(--field));box-shadow:0 0 16px -6px rgba(82,229,197,.6)}
+.foot-doc .dd-panel{display:flex;flex-direction:column;gap:12px;max-height:min(62vh,520px);overflow-y:auto;overscroll-behavior:contain;padding-inline-end:4px}
+.auth-sec{display:flex;align-items:center;justify-content:center;gap:6px;margin:0}
+.auth-sec svg{width:13px;height:13px}
+.doc-sum{margin:0}
+.doc-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
+.doc-steps>li{position:relative;display:flex;gap:12px;padding-bottom:14px}
+.doc-steps>li:not(:last-child)::before{content:"";position:absolute;inset-inline-start:13px;top:30px;bottom:2px;width:2px;border-radius:2px;background:linear-gradient(180deg,rgba(82,229,197,.55),rgba(82,229,197,.08))}
+.ds-n{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 12.5px/1 Inter,sans-serif;color:#062821;
+  background:linear-gradient(135deg,#7CF2DA,#52E5C5 55%,#1FB59B);box-shadow:0 0 0 4px color-mix(in srgb,#52E5C5 14%,transparent),0 0 14px -2px rgba(82,229,197,.6)}
+.doc-steps b{display:block;font-size:14.5px;margin:3px 0 4px}
+.doc-steps ul{margin:0;padding-inline-start:16px;color:var(--muted);font-size:13.5px;line-height:1.75}
+.doc-upd{margin:0;display:flex;justify-content:center}
+.hp-faq{display:flex;flex-direction:column;gap:8px}
+.hp-faq .alert{margin:0}
+.hp-h{margin:4px 0 0;font-size:12.5px;font-weight:700;color:var(--muted)}
+.hp-acc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hp-a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;border:1px solid var(--bd);background:var(--field);color:var(--ink);text-decoration:none;min-width:0;
+  transition:border-color .2s,transform .18s cubic-bezier(.3,1.5,.5,1)}
+.hp-a:hover{border-color:color-mix(in srgb,#52E5C5 50%,transparent);text-decoration:none}
+.hp-a:active{transform:scale(.97)}
+.hp-a img{width:40px;height:40px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.08)}
+.hp-a .grow{display:flex;flex-direction:column;min-width:0}
+.hp-a b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp-a .xs{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp-a>svg{color:var(--muted);flex:none;width:15px;height:15px}
+@media (max-width:420px){.hp-acc{grid-template-columns:1fr}}
+/* lighter: decorative ticks under the Google button only on larger screens */
+@media (max-width:600px){.why-google span:nth-child(3){display:none}}

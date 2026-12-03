@@ -19,8 +19,8 @@
   /* ---------- storage & device preferences ---------- */
   function load(k) { try { return localStorage.getItem('ph.' + k); } catch (e) { return null; } }
   function save(k, v) { try { localStorage.setItem('ph.' + k, v); } catch (e) { /* unavailable */ } }
-  function sLoad(k) { try { return JSON.parse(sessionStorage.getItem('ph.' + k) || 'null'); } catch (e) { return null; } }
-  function sSave(k, v) { try { sessionStorage.setItem('ph.' + k, JSON.stringify(v)); } catch (e) { /* unavailable */ } }
+  function sLoad(k) { try { return JSON.parse(localStorage.getItem('ph.' + k) || sessionStorage.getItem('ph.' + k) || 'null'); } catch (e) { return null; } }
+  function sSave(k, v) { try { if (v === null) localStorage.removeItem('ph.' + k); else localStorage.setItem('ph.' + k, JSON.stringify(v)); sessionStorage.removeItem('ph.' + k); } catch (e) { /* unavailable */ } }
   var mqDark = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
   function deviceLang() { var l = (navigator.languages && navigator.languages[0]) || navigator.language || 'ar'; return /^(ar|ku|ckb|fa)/i.test(l) ? 'ar' : (/^en/i.test(l) ? 'en' : 'ar'); }
   function deviceTheme() { return mqDark && mqDark.matches ? 'dark' : 'light'; }
@@ -165,7 +165,7 @@
     return '<div><h1 id="title">' + L('أهلاً بك في فارموسيا', 'Welcome to Pharmosia') + '</h1><p class="lead">' + L('ادخل أو أنشئ حسابك بضغطة واحدة عبر Google. اسمك يأتي من Google ويمكنك إكمال معلوماتك الدراسية بعد الدخول.', 'Sign in or create your account in one tap with Google. Your name comes from Google; add your study details after.') + '</p></div>' +
       (S.refused ? '<div class="alert k-gold au-refused" role="status"><span class="ic">' + ic('lock') + '</span><div class="small"><b>' + L('هذا الحساب غير مسجّل لدينا بعد.', 'This account isn’t registered with us yet.') + '</b> ' + L('التسجيل الجديد مغلق مؤقتاً خلال الإطلاق التجريبي، لذلك لم يُنشأ حساب. إن كان لديك حساب آخر مسجّل فاختره الآن، أو راسل الدعم لطلب الانضمام.', 'New sign-ups are paused during the trial launch, so no account was created. If you have another registered account, pick it now, or contact support to ask to join.') + '</div></div>' : '') +
       googleBtn('login') +
-      (S.refused ? '<a class="btn block" href="https://t.me/Farmosia" target="_blank" rel="noopener noreferrer">' + ic('tg', 's') + L('راسل الدعم', 'Contact support') + '</a>' : '<div class="alert k-sky"><span class="ic">' + ic('shield') + '</span><div class="small">' + L('الإطلاق التجريبي: الدخول متاح الآن للحسابات المسجّلة عبر Google، والتسجيل الجديد يُفتح قريباً.', 'Trial launch: sign-in is open to registered Google accounts; new sign-ups open soon.') + '</div></div>') +
+      (S.refused ? '<a class="btn block" href="https://t.me/Farmosia" target="_blank" rel="noopener noreferrer">' + ic('tg', 's') + L('راسل الدعم', 'Contact support') + '</a>' : '<div class="alert k-sky"><div class="small">' + L('حساب جديد؟ نفس الزر ينشئه لك. نأخذ من Google اسمك وصورتك فقط — لا بريدك ولا ملفاتك.', 'New here? The same button creates your account. We only take your name and photo from Google — not your email or files.') + '</div></div>') +
       '<p class="xs muted center">' + L('بالمتابعة توافق على الشروط وسياسة الخصوصية.', 'By continuing you accept the terms and privacy policy.') + '</p>';
   }
   function loginView() {
@@ -332,7 +332,7 @@
     privacy: { icon: 'shield', t: ['سياسة الخصوصية', 'Privacy policy'],
       sum: ['نجمع ما يلزم لتشغيل حسابك فقط: الاسم، وسيلة الدخول، التخصص والجامعة والمرحلة. الصورة الشخصية اختيارية. لا نبيع بياناتك، ولا نظهر هاتفك لأحد دون إذنك.', 'We collect only what runs your account: name, sign-in method, field, university and year. A profile photo is optional. We never sell your data or show your phone without permission.'],
       body: [
-        [['ما نجمعه', 'What we collect'], [['من Google: الاسم والبريد والصورة فقط، دون الوصول لملفاتك أو بريدك.', 'From Google: name, email and photo only — no access to your files or mail.'], ['بيانات الدراسة التي تدخلها لتخصيص الكورسات.', 'Study details you enter, to tailor courses.'], ['سجلات تقنية لازمة للأمان (الأجهزة والجلسات).', 'Technical logs needed for security (devices and sessions).']]],
+        [['ما نجمعه', 'What we collect'], [['من Google: الاسم والصورة فقط، دون بريدك أو ملفاتك.', 'From Google: name and photo only — not your email or files.'], ['بيانات الدراسة التي تدخلها لتخصيص الكورسات.', 'Study details you enter, to tailor courses.'], ['سجلات تقنية لازمة للأمان (الأجهزة والجلسات).', 'Technical logs needed for security (devices and sessions).']]],
         [['كيف نستخدمها', 'How we use it'], [['تشغيل الحساب وربط أكواد التفعيل.', 'Running your account and linking activation codes.'], ['عرض اسمك وصورتك (أو الصورة الافتراضية) في التقييمات التي تكتبها.', 'Showing your name and photo (or the default) on reviews you write.'], ['الإشعارات التي توافق عليها فقط.', 'Only the notifications you opt into.']]],
         [['حقوقك', 'Your rights'], [['تعديل بياناتك أو صورتك أو تنزيل نسخة منها من الإعدادات.', 'Edit your details or photo, or download a copy, from settings.'], ['حذف الحساب نهائياً من الإعدادات.', 'Delete your account permanently from settings.']]]
       ] },
@@ -346,9 +346,9 @@
   };
   function docBody(key, agreeable) {
     var d = DOCS[key];
-    return '<div class="sumbox"><b>' + L('باختصار', 'In short') + '</b>' + tx(d.sum) + '</div><div class="prose">' +
-      d.body.map(function (s, i) { return '<h3><span class="n num">' + (i + 1) + '</span>' + tx(s[0]) + '</h3><ul>' + s[1].map(function (li) { return '<li>' + tx(li) + '</li>'; }).join('') + '</ul>'; }).join('') +
-      '</div><p class="xs muted">' + L('مسودة ما قبل الإطلاق · آخر تحديث كانون الأول ٢٠٢٦', 'Pre-launch draft · updated December 2026') + '</p>' +
+    return '<div class="alert k-mint doc-sum"><div class="small"><b>' + L('باختصار', 'In short') + '</b> ' + tx(d.sum) + '</div></div><ol class="doc-steps">' +
+      d.body.map(function (s, i) { return '<li><span class="ds-n num">' + (i + 1) + '</span><div class="grow"><b>' + tx(s[0]) + '</b><ul>' + s[1].map(function (li) { return '<li>' + tx(li) + '</li>'; }).join('') + '</ul></div></li>'; }).join('') +
+      '</ol><p class="doc-upd"><span class="pill k-slate plain xs">' + ic('clock', 's') + L('آخر تحديث: كانون الأول ٢٠٢٦', 'Updated: December 2026') + '</span></p>' +
       (agreeable ? '<button type="button" class="gbtn full" data-act="agree-doc" data-v="' + key + '">' + ic('check', 's') + (S.agree[key] ? L('تمت الموافقة', 'Agreed') : L('قرأت وأوافق', 'I’ve read and agree')) + '</button>' : '');
   }
   function agreeRow(k, label, req) {
@@ -404,12 +404,33 @@
       '<div class="preview fixed" aria-hidden="true"><div class="pcard glass"><div class="pv cover cv-mint"><span class="pl">' + ic('play') + '</span></div><span class="pill k-mint plain">' + L('معاينة كورس', 'Course preview') + '</span><b>' + L('علم الأدوية — المرحلة الثالثة', 'Pharmacology — 3rd year') + '</b><div class="meta"><span>' + L('٤٢ درساً · ٢٦ ساعة', '42 lessons · 26 h') + '</span><span class="stars">' + ic('star') + '<span class="num">4.9</span></span></div></div>' +
       '<div class="ministack"><div class="mini glass"><span class="tgdot">' + ic('tg') + '</span>' + L('قناة تيليجرام لكل كورس', 'Telegram channel per course') + '</div><div class="mini glass"><span class="verified">' + ic('check') + '</span>' + L('مراجعة قبل النشر', 'Reviewed before publishing') + '</div></div></div></section>';
   }
+  // official Pharmosia accounts (their own profile images on each platform)
+  var ACCOUNTS = [
+    ['avatar-support', ['الدعم والتواصل', 'Support'], 'Telegram · @Farmosia', 'https://t.me/Farmosia'],
+    ['avatar-telegram', ['القناة الرئيسية', 'Main channel'], 'Telegram · @Pharmosia', 'https://t.me/Pharmosia'],
+    ['avatar-instagram', ['إنستغرام', 'Instagram'], '@Pharmosia.iq', 'https://www.instagram.com/Pharmosia.iq/'],
+    ['avatar-youtube', ['يوتيوب', 'YouTube'], '@Pharmosia', 'https://www.youtube.com/@Pharmosia']
+  ];
+  function helpBody() {
+    var faq = [
+      ['k-mint', ['كيف أنشئ حساباً؟', 'How do I create an account?'], ['اضغط «المتابعة باستخدام Google» واختر حسابك. اسمك يأتي من Google، وتكمل تخصصك وجامعتك ومرحلتك داخل التطبيق.', 'Tap “Continue with Google” and pick your account. Your name comes from Google; add your field, university and year inside the app.']],
+      ['k-sky', ['هل يلزمني كود؟', 'Do I need a code?'], ['لا لإنشاء الحساب. الكود يفعّل كورساً معيّناً، وتحصل عليه من أستاذ الكورس.', 'Not to sign up. A code unlocks a specific course; you get it from that course’s instructor.']],
+      ['k-gold', ['لم أستطع الدخول', 'I can’t sign in'], ['تأكد من الاتصال واختر حساب Google الصحيح. إن استمرت المشكلة راسل الدعم على تيليجرام.', 'Check your connection and pick the right Google account. If it persists, message support on Telegram.']]
+    ];
+    return '<div class="hp-faq">' + faq.map(function (f) { return '<div class="alert ' + f[0] + '"><div class="small"><b>' + tx(f[1]) + '</b> ' + tx(f[2]) + '</div></div>'; }).join('') + '</div>' +
+      '<p class="hp-h">' + L('حساباتنا الرسمية — احذر الحسابات المنتحلة', 'Our official accounts — beware of impostors') + '</p>' +
+      '<div class="hp-acc">' + ACCOUNTS.map(function (a) { return '<a class="hp-a" href="' + a[3] + '" target="_blank" rel="noopener noreferrer"><img src="assets/brand/' + a[0] + '.webp" alt="" width="40" height="40" loading="lazy"><span class="grow"><b>' + tx(a[1]) + '</b><span class="xs muted ltr">' + a[2] + '</span></span>' + ic('share', 's') + '</a>'; }).join('') + '</div>';
+  }
   function footer() {
     var open = S.open && S.open.indexOf('foot-') === 0 ? S.open.slice(5) : null;
     if (open) S.lastFoot = open; var fd = open || S.lastFoot || 'terms';
-    return '<div class="dd foot-doc' + (open ? ' open' : '') + '"><div class="dd-body"' + (open ? '' : ' inert') + '><div class="dd-in"><div class="dd-head static"><span class="dd-ic">' + ic(DOCS[fd].icon) + '</span><span class="dd-t"><span class="dd-v">' + tx(DOCS[fd].t) + '</span></span><button type="button" class="ibtn xs" data-act="dd" data-v="foot-' + fd + '" aria-label="' + L('إغلاق', 'Close') + '">' + ic('x', 's') + '</button></div><div class="dd-panel">' + docBody(fd, false) + '</div></div></div></div>' +
-      '<div class="auth-foot"><button type="button" data-act="dd" data-v="foot-terms" aria-expanded="' + (open === 'terms') + '">' + L('الشروط', 'Terms') + '</button><button type="button" data-act="dd" data-v="foot-privacy" aria-expanded="' + (open === 'privacy') + '">' + L('الخصوصية', 'Privacy') + '</button><button type="button" data-act="help">' + L('المساعدة', 'Help') + '</button><span class="sec">' + ic('lock') + L('اتصال مشفّر', 'Encrypted connection') + '</span></div>';
+    var T = { terms: [DOCS.terms.icon, DOCS.terms.t], privacy: [DOCS.privacy.icon, DOCS.privacy.t], help: ['help', ['المساعدة والتواصل', 'Help & contact']] };
+    var tab = function (k, lab) { return '<button type="button" class="ft-tab" data-act="dd" data-v="foot-' + k + '" aria-expanded="' + (open === k) + '">' + ic(T[k][0], 's') + lab + '</button>'; };
+    return '<div class="ft-tabs" role="group" aria-label="' + L('معلومات', 'Information') + '">' + tab('terms', L('الشروط', 'Terms')) + tab('privacy', L('الخصوصية', 'Privacy')) + tab('help', L('المساعدة', 'Help')) + '</div>' +
+      '<div class="dd foot-doc' + (open ? ' open' : '') + '"><div class="dd-body"' + (open ? '' : ' inert') + '><div class="dd-in"><div class="dd-head static"><span class="dd-ic">' + ic(T[fd][0]) + '</span><span class="dd-t"><span class="dd-v">' + tx(T[fd][1]) + '</span></span><button type="button" class="ibtn xs" data-act="dd" data-v="foot-' + fd + '" aria-label="' + L('إغلاق', 'Close') + '">' + ic('x', 's') + '</button></div><div class="dd-panel">' + (fd === 'help' ? helpBody() : docBody(fd, false)) + '</div></div></div></div>' +
+      '<p class="auth-sec xs muted">' + ic('lock', 's') + L('اتصال مشفّر · بياناتك لا تُباع', 'Encrypted connection · your data is never sold') + '</p>';
   }
+
 
   /* ---------- DOM morphing: keeps elements alive so CSS transitions animate ---------- */
   function keyOf(n) { return n.nodeType === 1 ? (n.getAttribute('data-key') || n.id || '') : ''; }
@@ -573,7 +594,8 @@
       case 'agree-doc': S.agree[v] = true; delete S.err.agree; S.open = null; haptic('ok'); saveDraft(); render('[data-agree=' + v + ']'); break;
       case 'goto': if (+v < S.step) { S.dirAnim = 'in-back'; S.step = +v; S.err = {}; S.open = null; haptic(); render('#title'); } break;
       case 'back': back(); break;
-      case 'help': haptic(); say('k-sky', 'help', L('الدعم الرسمي يُعلن عند الإطلاق. تابعنا على يوتيوب @Pharmosia.', 'Official support will be announced at launch. Follow us on YouTube @Pharmosia.')); break;
+      case 'help': S.open = 'foot-help'; haptic(); render(); break;
+      case 'help-old': haptic(); say('k-sky', 'help', L('الدعم الرسمي يُعلن عند الإطلاق. تابعنا على يوتيوب @Pharmosia.', 'Official support will be announced at launch. Follow us on YouTube @Pharmosia.')); break;
       case 'restart': S.done = null; S.mode = 'login'; S.google = null; render('#title'); break;
       case 'next-stage': haptic('ok'); if (S.done) openApp({ isNew: true, name: S.done.name, contact: S.done.contact, via: S.done.via, role: S.role || 'doctor', title: S.title, disc: S.disc, uni: S.uni, uniPending: S.uniPending, stage: S.role === 'student' ? S.stage : null, college: S.f.college.trim(), photo: null, news: S.agree.news }); break;
     }
@@ -634,6 +656,9 @@
 
   /* follow the device until the user chooses */
   if (mqDark && mqDark.addEventListener) mqDark.addEventListener('change', function () { if (S.themeAuto) { S.theme = deviceTheme(); render(); } });
+  // coming back from the Google page (back button / closing the Google tab): never leave the button stuck in "loading"
+  window.addEventListener('pageshow', function (e) { if (S.busy) { S.busy = false; render(); } if (e.persisted && S.live) { try { history.replaceState(null, '', location.pathname); } catch (x) { /* */ } } });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && S.busy === 'google') setTimeout(function () { if (S.busy === 'google') { S.busy = false; render(); } }, 1500); });
   window.addEventListener('languagechange', function () { if (S.langAuto) { S.lang = deviceLang(); render(); } });
   window.addEventListener('hashchange', function () { var m = location.hash === '#signup' ? 'signup' : 'login'; if (m !== S.mode && !S.done) { S.mode = m; S.err = {}; render(); } });
 
