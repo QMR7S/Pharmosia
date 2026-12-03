@@ -184,3 +184,9 @@ Preview code deployed 2026-12-02 by workflow run 46949285884 (commit a633ed5 via
 - Course publishing: owner/admin (MFA, not the course owner) can "Approve & publish" a course in review against its latest submission, only if a lesson has a YouTube video or a file (0031 triggers).
 - D1: 0030 applied 19:49:11Z restore point; 0031 applied, restore point 2026-12-03T20:12:36Z (courses=2, decisions=1 before/after).
 - Tests: 94 server, 14 UI modules pass.
+
+## 0.10.0 — 2026-12-03 (Phase 3, batch 7: Android app foundation)
+- Android app shell in `mobile/` (Capacitor 8.6.3, appId `com.pharmosia.app`, targetSdk 36): opens the live app, native plugin `PharmoNative` (speech recognition + text-to-speech, FLAG_SECURE on lessons/files, save to Downloads, version info), official icons (adaptive + monochrome), no-icon Android 12 start screen in the opening colours, HTTPS-only network config, no cloud backup of cookies.
+- Google sign-in in the app: Custom Tab + one-time code + app-held verifier (`src/appauth.mjs`, routes `/api/auth/google/app`, `/api/auth/app/claim`), migration 0032 applied (restore point 2026-12-03T20:42:14Z; users=7, sessions=38).
+- `public/app/js/native.js`: back button, status-bar style, voice, screen protection, downloads, update notice (`/app/android.json`).
+- CI: `.github/workflows/android.yml` builds release + debug APKs, runs them on an Android 14 emulator (screenshots, DevTools bridge check, deep link), publishes a signed release on manual dispatch once `ANDROID_KEYSTORE_B64` / `ANDROID_KEYSTORE_PASSWORD` secrets exist.

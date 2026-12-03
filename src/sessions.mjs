@@ -6,7 +6,7 @@ const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
 export function deviceLabel(req){
  const ua=req.headers.get('User-Agent')||'';
  const os=/iPhone|iPad/.test(ua)?'iPhone':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac OS X/.test(ua)?'Mac':/CrOS/.test(ua)?'ChromeOS':/Linux/.test(ua)?'Linux':'';
- const br=/Telegram/i.test(ua)?'Telegram':/Edg\//.test(ua)?'Edge':/SamsungBrowser/.test(ua)?'Samsung Internet':/Firefox\//.test(ua)?'Firefox':/Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'';
+ const br=/PharmosiaApp/.test(ua)?'تطبيق فارموسيا':/Telegram/i.test(ua)?'Telegram':/Edg\//.test(ua)?'Edge':/SamsungBrowser/.test(ua)?'Samsung Internet':/Firefox\//.test(ua)?'Firefox':/Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'';
  const cf=req.cf||{},place=[typeof cf.city==='string'?cf.city:'',typeof cf.country==='string'?cf.country:''].filter(Boolean).join('، ').slice(0,36);
  return (([br,os].filter(Boolean).join(' · ')||'متصفح')+(place?' — '+place:'')).slice(0,80);
 }

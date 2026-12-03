@@ -126,7 +126,7 @@ window.PH_ACCOUNT = function (H) {
       if (!r.ok) throw r; return r.blob();
     }).then(function (blob) {
       var url = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = url; a.download = 'pharmosia-my-data-' + H.today() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+      if (window.PH_NATIVE && window.PH_NATIVE.app && window.PH_NATIVE.has('PharmoNative')) window.PH_NATIVE.save(blob, 'pharmosia-my-data-' + H.today() + '.json').catch(function () { H.say('k-red', 'warn', L('تعذّر حفظ الملف على الهاتف.', 'Couldn’t save the file on the phone.'), 3500); }); else { a.href = url; a.download = 'pharmosia-my-data-' + H.today() + '.json'; document.body.appendChild(a); a.click(); a.remove(); }
       setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
       st.exporting = false; H.say('k-green', 'download', L('نزّلنا نسخة كاملة من بياناتك على الخادم.', 'Downloaded a full copy of your data from the server.'), 3200); H.render();
     }, function (r) { st.exporting = false; H.haptic('err'); H.say('k-red', 'warn', r && r.status === 429 ? L('طلبات كثيرة. انتظر دقيقة ثم أعد المحاولة.', 'Too many requests. Wait a minute and retry.') : L('تعذّر تجهيز الملف. حاول مرة أخرى.', 'Couldn’t prepare the file. Try again.'), 3500); H.render(); });
@@ -150,7 +150,7 @@ window.PH_ACCOUNT = function (H) {
       var w = D.watches(); out.watch = Object.keys(w).filter(function (k) { return w[k].by === me; }).map(function (k) { return w[k]; });
     }
     var blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = url; a.download = 'pharmosia-my-data-' + H.today() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+    if (window.PH_NATIVE && window.PH_NATIVE.app && window.PH_NATIVE.has('PharmoNative')) window.PH_NATIVE.save(blob, 'pharmosia-my-data-' + H.today() + '.json').catch(function () { H.say('k-red', 'warn', L('تعذّر حفظ الملف على الهاتف.', 'Couldn’t save the file on the phone.'), 3500); }); else { a.href = url; a.download = 'pharmosia-my-data-' + H.today() + '.json'; document.body.appendChild(a); a.click(); a.remove(); }
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
     H.say('k-green', 'download', L('جهّزنا ملف بياناتك وبدأ التنزيل.', 'Your data file is ready and downloading.'), 3000);
   }

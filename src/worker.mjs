@@ -17,6 +17,7 @@ import {telegram,telegramAuth} from './telegram.mjs';
 import {openSession,SESSION_TTL} from './sessions.mjs';
 import {notePre,noteAfter,noteSignup} from './notify.mjs';
 import {clientError,dailyDigest} from './monitor.mjs';
+import {appHandoff,appReturn,appClaim} from './appauth.mjs';
 import {epoch,randomToken,hash,cookie,sessionCookie,stateCookie,nextCookie,tokenFormat,sameOrigin,allowed,verifyGoogleToken,previewAllowed,previewIdentityBound,fetchNoRedirect} from './security.mjs';
 const ATTEMPT=300;
 const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"};
@@ -29,15 +30,17 @@ async function principal(req,db){
  const rows=await query(db,'SELECT u.id,u.display_name,u.locale,u.status,r.role_code FROM sessions s JOIN users u ON u.id=s.user_id LEFT JOIN user_roles r ON r.user_id=u.id WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? AND u.status=\'active\'',await hash(token),epoch()).all();
  if(!rows.results.length)return null;const p=rows.results[0];return {id:p.id,display_name:p.display_name,locale:p.locale,status:p.status,roles:rows.results.map(r=>r.role_code).filter(Boolean)};
 }
-async function start(req,env){
- if(!sameOrigin(req,env.PUBLIC_ORIGIN))return json({error:'request_origin_rejected'},403);
+async function start(req,env,appChallenge=null){
+ // The Android app opens this as a plain GET in the phone's browser (?c=challenge); the web app POSTs it from its own page.
+ if(!appChallenge&&!sameOrigin(req,env.PUBLIC_ORIGIN))return json({error:'request_origin_rejected'},403);
  const state=randomToken(),verifier=randomToken(),nonce=randomToken(),now=epoch();
  // Cap cleanup work and require edge rate limiting before production.
  await query(env.DB,'DELETE FROM oauth_attempts WHERE state_hash IN (SELECT state_hash FROM oauth_attempts WHERE expires_at<=? LIMIT 100)',now).run();
- await query(env.DB,'INSERT INTO oauth_attempts(state_hash,verifier,nonce,expires_at) VALUES (?,?,?,?)',await hash(state),verifier,nonce,now+ATTEMPT).run();
+ await query(env.DB,'INSERT INTO oauth_attempts(state_hash,verifier,nonce,expires_at,app_challenge) VALUES (?,?,?,?,?)',await hash(state),verifier,nonce,now+ATTEMPT,appChallenge).run();
  const p=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:env.PUBLIC_ORIGIN+'/api/auth/google/callback',response_type:'code',scope:env.PREVIEW_MODE==='true'?'openid profile email':'openid profile',state,nonce,code_challenge:await hash(verifier),code_challenge_method:'S256',access_type:'online'});
  p.set('prompt','select_account');   // always let people pick which Google account (e.g. after a refused one)
  const authorizationUrl='https://accounts.google.com/o/oauth2/v2/auth?'+p;
+ if(appChallenge)return redirect(authorizationUrl,[stateCookie(state,ATTEMPT)]);
  const toApp=req.headers.get('X-Pharmosia-Next')==='app';
  if(req.headers.get('X-Pharmosia-Auth')==='start'){const h=new Headers({...headers});h.append('Set-Cookie',stateCookie(state,ATTEMPT));if(toApp)h.append('Set-Cookie',nextCookie('app',ATTEMPT));return new Response(JSON.stringify({authorizationUrl}),{status:200,headers:h})}
  return redirect(authorizationUrl,toApp?[stateCookie(state,ATTEMPT),nextCookie('app',ATTEMPT)]:[stateCookie(state,ATTEMPT)]);
@@ -56,32 +59,36 @@ async function callback(req,env,url,ctxRef){
  if(!storedState)return callbackFailure(req,env,'state_cookie_missing');
  if(state!==storedState)return callbackFailure(req,env,'state_mismatch');
  if(!code||code.length>4096)return callbackFailure(req,env,'code_missing');
- const attempt=await query(env.DB,'DELETE FROM oauth_attempts WHERE state_hash=? AND expires_at>? RETURNING verifier,nonce',await hash(state),epoch()).first();
+ const attempt=await query(env.DB,'DELETE FROM oauth_attempts WHERE state_hash=? AND expires_at>? RETURNING verifier,nonce,app_challenge',await hash(state),epoch()).first();
  if(!attempt)return callbackFailure(req,env,'state_expired_or_used');
+ // From here on, an attempt the Android app started is answered with a hand-back page instead of a session in this browser.
+ const fromApp=tokenFormat(attempt.app_challenge);
+ const fail=reason=>fromApp?appReturn(env,{error:reason==='closed'?'closed':'login'}):callbackFailure(req,env,reason);
  let stage='google_exchange';
  try{
  const tokenRes=await fetchNoRedirect('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:AbortSignal.timeout(12000),body:new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,code,code_verifier:attempt.verifier,redirect_uri:env.PUBLIC_ORIGIN+'/api/auth/google/callback',grant_type:'authorization_code'})});
- if(!tokenRes.ok){const error=await tokenRes.json().catch(()=>({}));const known=['invalid_client','invalid_grant','redirect_uri_mismatch','unauthorized_client','invalid_request'];return callbackFailure(req,env,known.includes(error.error)?'google_'+error.error:'google_exchange_failed')}const data=await tokenRes.json();
+ if(!tokenRes.ok){const error=await tokenRes.json().catch(()=>({}));const known=['invalid_client','invalid_grant','redirect_uri_mismatch','unauthorized_client','invalid_request'];return fail(known.includes(error.error)?'google_'+error.error:'google_exchange_failed')}const data=await tokenRes.json();
  stage='identity_verification';
  const identity=await verifyGoogleToken(data.id_token,{clientId:env.GOOGLE_CLIENT_ID,nonce:attempt.nonce});
- if(env.PREVIEW_MODE==='true'&&!previewAllowed(identity,env.PREVIEW_TEST_EMAIL,env.PREVIEW_ADDITIONAL_TEST_EMAILS))return callbackFailure(req,env,'account_not_allowed');
+ if(env.PREVIEW_MODE==='true'&&!previewAllowed(identity,env.PREVIEW_TEST_EMAIL,env.PREVIEW_ADDITIONAL_TEST_EMAILS))return fail('account_not_allowed');
  stage='database_user';
  let user=await query(env.DB,"SELECT u.id,u.status FROM identities i JOIN users u ON u.id=i.user_id WHERE i.provider='google' AND i.provider_subject=? AND i.verified_at IS NOT NULL",identity.subject).first();
- if(env.PREVIEW_MODE==='true'&&!previewIdentityBound(identity,env.PREVIEW_TEST_EMAIL,user?.id??null,env.OWNER_BOOTSTRAP_USER_ID))return callbackFailure(req,env,'account_not_allowed');
+ if(env.PREVIEW_MODE==='true'&&!previewIdentityBound(identity,env.PREVIEW_TEST_EMAIL,user?.id??null,env.OWNER_BOOTSTRAP_USER_ID))return fail('account_not_allowed');
  if(!user){
-  if(env.REGISTRATION_ENABLED!=='true'&&env.PREVIEW_MODE!=='true')return redirect(landing(req)+'?error=closed',clearing(req));
-  if(!(await platformSwitch(env.DB,'student_signup')))return redirect(landing(req)+'?error=closed',clearing(req));   // owner switch in Control
+  if(env.REGISTRATION_ENABLED!=='true'&&env.PREVIEW_MODE!=='true')return fail('closed');
+  if(!(await platformSwitch(env.DB,'student_signup')))return fail('closed');   // owner switch in Control
   const id=crypto.randomUUID();
   await env.DB.batch([query(env.DB,"INSERT INTO users(id,display_name,status) VALUES (?,?,'active')",id,identity.name||'Student'),query(env.DB,"INSERT INTO identities(id,user_id,provider,provider_subject,verified_at) VALUES (?,?,'google',?,CURRENT_TIMESTAMP)",crypto.randomUUID(),id,identity.subject),query(env.DB,"INSERT INTO user_roles(user_id,role_code) VALUES (?,'student')",id),query(env.DB,"INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,'register','user',?)",crypto.randomUUID(),id,id)]);
   user={id,status:'active'};
   if(ctxRef&&ctxRef.waitUntil)ctxRef.waitUntil(noteSignup(env,id,'google').catch(()=>{}));
  }
- if(user.status!=='active')return redirect(landing(req)+'?error=login',clearing(req));
+ if(user.status!=='active')return fail('login');
+ if(fromApp)return appReturn(env,{code:await appHandoff(env.DB,user.id,attempt.app_challenge)});
  stage='database_session';
  const {token,statements}=await openSession(env.DB,user.id,req);
  await env.DB.batch(statements);
  return redirect(toApp(req)?'/app/index.html#home':'/account/',clearing(req).concat([sessionCookie(token,SESSION_TTL)]));
- }catch{return callbackFailure(req,env,stage)}
+ }catch{return fail(stage)}
 }
 export const ACCOUNT_DELETION_CRON='23 2 * * *';
 export default {async scheduled(controller,env){if(controller?.cron===ACCOUNT_DELETION_CRON){if(env.ACCOUNT_DELETION_ENABLED==='true')await finalizeDueDeletions(env.DB,'schedule').catch(()=>{});await dailyDigest(env).catch(()=>{});return}await scheduledIntegrity(controller,env);},async fetch(req,env,ctx){
@@ -94,7 +101,7 @@ export default {async scheduled(controller,env){if(controller?.cron===ACCOUNT_DE
 async function route(req,env,ctx){
  const url=new URL(req.url);
  if(url.pathname!=='/api'&&!url.pathname.startsWith('/api/')){if(env.PREVIEW_MODE==='true'){const asset=previewControlAsset(req,{fallback:!env.ASSETS||typeof env.ASSETS.fetch!=='function'});if(asset)return asset;}if(!env.ASSETS||typeof env.ASSETS.fetch!=='function')return json({error:'assets_unavailable'},503);return env.ASSETS.fetch(req);}
- if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.9.1',authentication:authReady(env)?'configured':'disabled',registration:env.REGISTRATION_ENABLED==='true'&&!!env.DB&&await platformSwitch(env.DB,'student_signup')?'open':'closed',telegram:!!env.TELEGRAM_BOT_TOKEN});
+ if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.10.0',authentication:authReady(env)?'configured':'disabled',registration:env.REGISTRATION_ENABLED==='true'&&!!env.DB&&await platformSwitch(env.DB,'student_signup')?'open':'closed',telegram:!!env.TELEGRAM_BOT_TOKEN});
  if(!authReady(env))return json({error:'authentication_unavailable'},503);
  if(url.origin!==env.PUBLIC_ORIGIN)return json({error:'host_origin_rejected'},403);
  try{
@@ -103,6 +110,8 @@ async function route(req,env,ctx){
   if(url.pathname.startsWith('/api/auth/telegram/'))return await telegramAuth(req,env);
   if(url.pathname==='/api/auth/google/start'&&req.method==='POST')return await start(req,env);
   if(url.pathname==='/api/auth/google/callback'&&req.method==='GET')return await callback(req,env,url,ctx);
+  if(url.pathname==='/api/auth/google/app'&&req.method==='GET'){const c=url.searchParams.get('c');if(!tokenFormat(c))return json({error:'invalid_request'},400);return await start(req,env,c);}
+  if(url.pathname==='/api/auth/app/claim'&&req.method==='POST')return await appClaim(req,env,json);
   if(url.pathname==='/api/auth/logout'&&req.method==='POST'){
    if(!sameOrigin(req,env.PUBLIC_ORIGIN))return json({error:'request_origin_rejected'},403);
    const token=cookie(req,'__Host-pharmosia_session');if(tokenFormat(token))await query(env.DB,'UPDATE sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL',epoch(),await hash(token)).run();

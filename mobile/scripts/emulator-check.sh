@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Installs the debug APK on the CI emulator, films the opening, and checks the native bridge from inside the live page.
+APK="$1"; OUT="$2"; mkdir -p "$OUT"
+PKG=com.pharmosia.app
+adb wait-for-device
+adb shell settings put global window_animation_scale 1
+adb install -r -g "$APK" || exit 1
+adb logcat -c
+adb shell am start -n $PKG/.MainActivity
+i=0
+for t in 0.3 0.4 0.5 0.8 1 1.5 2 3 4 5 7; do
+  sleep $t; i=$((i+1)); adb exec-out screencap -p > "$OUT/open_$(printf %02d $i).png"
+done
+sleep 6; adb exec-out screencap -p > "$OUT/open_99_settled.png"
+PID=$(adb shell pidof $PKG | tr -d '\r')
+echo "pid=$PID"
+adb forward tcp:9222 localabstract:webview_devtools_remote_$PID
+node mobile/scripts/bridge-check.mjs > "$OUT/bridge.json"; echo "bridge exit=$?"
+cat "$OUT/bridge.json"
+# the sign-in hand-back link reaches the app
+adb shell am start -a android.intent.action.VIEW -d "pharmosia://auth?error=login" $PKG
+sleep 4; adb exec-out screencap -p > "$OUT/deeplink.png"
+# back button behaviour on the home/auth screen
+adb shell input keyevent KEYCODE_BACK; sleep 1.5; adb exec-out screencap -p > "$OUT/back1.png"
+adb logcat -d > "$OUT/logcat.txt"
+grep -E "Capacitor|PharmoNative|chromium|AndroidRuntime|FATAL" "$OUT/logcat.txt" | tail -120
+adb shell dumpsys package $PKG | grep -E "versionName|versionCode|permission" | head -30
+grep -q '"ok": *true' "$OUT/bridge.json"

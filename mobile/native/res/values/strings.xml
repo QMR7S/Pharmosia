@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">فارموسيا</string>
+    <string name="title_activity_main">فارموسيا</string>
+    <string name="package_name">com.pharmosia.app</string>
+    <string name="custom_url_scheme">pharmosia</string>
+    <string name="saved_to_downloads">حُفظ الملف في التنزيلات: %1$s</string>
+    <string name="save_failed">تعذّر حفظ الملف</string>
+</resources>

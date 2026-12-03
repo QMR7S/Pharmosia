@@ -93,6 +93,7 @@
       location.replace('auth.html');
     },
     googleStart: function () {
+      if (window.PH_NATIVE && window.PH_NATIVE.app && window.PH_NATIVE.has && window.PH_NATIVE.has('Browser')) return window.PH_NATIVE.googleStart();   // Android app: Google signs in through the phone's browser
       return call('/api/auth/google/start', { method: 'POST', headers: { 'X-Pharmosia-Auth': 'start', 'X-Pharmosia-Next': 'app' } }).then(function (r) {
         if (!r.ok || !r.data || !r.data.authorizationUrl) throw new Error(r.data && r.data.error || 'start_failed');
         var url = new URL(r.data.authorizationUrl);

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>فارموسيا</title>
+<style>
+  html,body{margin:0;height:100%;background:radial-gradient(120% 80% at 50% 42%,#0E2235 0%,#081522 50%,#050C14 100%);color:#F4F7FA;
+    font-family:Tajawal,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  main{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+    padding:max(24px,env(safe-area-inset-top)) 28px max(24px,env(safe-area-inset-bottom));text-align:center}
+  .ic{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;background:rgba(43,212,180,.12);border:1px solid rgba(43,212,180,.35)}
+  .ic svg{width:38px;height:38px;stroke:#2BD4B4;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  h1{margin:6px 0 0;font-size:21px}
+  p{margin:0;color:#A9BCCB;font-size:15px;line-height:1.7;max-width:320px}
+  button{margin-top:10px;min-height:48px;padding:0 30px;border:0;border-radius:999px;background:#2BD4B4;color:#06202A;font:700 16px Tajawal,system-ui,sans-serif}
+  button:active{transform:scale(.97)}
+  .wait{opacity:.6;pointer-events:none}
+</style>
+</head>
+<body>
+<main>
+  <div class="ic"><svg viewBox="0 0 24 24"><path d="M2 8.8a15 15 0 0 1 20 0M5.5 12.4a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><path d="M3 3l18 18"/></svg></div>
+  <h1>لا يوجد اتصال بالإنترنت</h1>
+  <p>تحتاج فارموسيا إلى الإنترنت عند أول فتح. تأكد من الاتصال وسنكمل تلقائياً.</p>
+  <button id="retry" type="button">إعادة المحاولة</button>
+</main>
+<script>
+  (function () {
+    var APP = 'https://pharmosia.pages.dev/app/index.html', b = document.getElementById('retry');
+    function go() { b.classList.add('wait'); b.textContent = 'جارٍ الاتصال…'; location.replace(APP); }
+    b.addEventListener('click', go);
+    window.addEventListener('online', go);
+  })();
+</script>
+</body>
+</html>

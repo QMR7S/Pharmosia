@@ -1,0 +1,48 @@
+package com.pharmosia.app;
+
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.View;
+import android.webkit.CookieManager;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import com.getcapacitor.BridgeActivity;
+
+/**
+ * Pharmosia for Android. The interface is the live Pharmosia app (https://pharmosia.pages.dev/app/), opened inside
+ * this shell with the phone's own abilities added by {@link PharmoNativePlugin}. Same sign-in cookies, same security
+ * headers and the same server checks as the website: nothing about the account lives in the APK.
+ */
+public class MainActivity extends BridgeActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(PharmoNativePlugin.class);
+        super.onCreate(savedInstanceState);
+        if (getBridge() == null) return;
+        WebView web = getBridge().getWebView();
+        WebSettings s = web.getSettings();
+        s.setAllowFileAccess(false);            // the app never reads local files through the web view
+        s.setGeolocationEnabled(false);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);   // no browser-style edge glow: it should feel like an app
+        CookieManager.getInstance().setAcceptCookie(true);
+        // A file link that isn't Pharmosia's own (rare: links inside messages) opens in the right app instead of nowhere.
+        web.setDownloadListener((url, userAgent, contentDisposition, mimeType, length) -> {
+            if (url == null || !(url.startsWith("https://"))) return;
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (ActivityNotFoundException ignored) {
+                // nothing on the phone can open it
+            }
+        });
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        // Write the sign-in cookie to disk now, so a phone that kills the app in the background keeps the person signed in.
+        CookieManager.getInstance().flush();
+    }
+}

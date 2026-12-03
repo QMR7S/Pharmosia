@@ -250,6 +250,7 @@ window.PH_ASSIST = function (H) {
   }
   /* microphone level drives the orb (where the browser allows it) */
   function meter() {
+    if (window.PH_NATIVE && window.PH_NATIVE.voice) return;   // in the Android app the level comes from the recogniser itself (native.js)
     if (st.mic || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !(window.AudioContext || window.webkitAudioContext)) return;
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (sm) {
       var AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), an = ac.createAnalyser(); an.fftSize = 256; ac.createMediaStreamSource(sm).connect(an);

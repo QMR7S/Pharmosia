@@ -1,0 +1,30 @@
+{
+  "appId": "com.pharmosia.app",
+  "appName": "فارموسيا",
+  "webDir": "www",
+  "server": {
+    "url": "https://pharmosia.pages.dev/app/index.html",
+    "errorPath": "offline.html",
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "backgroundColor": "#081522",
+    "allowMixedContent": false,
+    "captureInput": false,
+    "resolveServiceWorkerRequests": false,
+    "appendUserAgent": "PharmosiaApp/1.0.0"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "insetsHandling": "css"
+    },
+    "CapacitorHttp": {
+      "enabled": false
+    },
+    "CapacitorCookies": {
+      "enabled": false
+    }
+  }
+}

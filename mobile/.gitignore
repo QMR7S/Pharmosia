@@ -1,0 +1,6 @@
+node_modules/
+android/
+*.p12
+*.jks
+*.keystore
+package-lock.json
