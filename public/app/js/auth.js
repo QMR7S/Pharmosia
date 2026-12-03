@@ -29,6 +29,7 @@
     lang: load('lang') || deviceLang(), langAuto: !load('lang'),
     theme: load('theme') || deviceTheme(), themeAuto: !load('theme'),
     mode: location.hash === '#signup' ? 'signup' : 'login', step: 1, dirAnim: '',
+    live: /(^|\.)pharmosia\.pages\.dev$/.test(location.hostname),   // the real address never shows the preview (email/password) screens, even for a moment
     loginBy: 'email', signBy: 'email',
     f: { id: '', pw: '', name: '', email: '', phone: '', spw: '', spw2: '', college: '', fg: '', uN: '', uW: '' },
     remember: true, showPw: false, google: null, role: null, disc: null, uni: null, uniPending: null, uGov: 'Baghdad', uType: 'gov',
