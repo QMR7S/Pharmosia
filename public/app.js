@@ -197,6 +197,7 @@
   const CATS = [
     ['all', 'layers', 'emerald', ['كل المميزات', 'All features'], ['عرض كل شيء', 'Show everything']],
     ['learn', 'book', 'mint', ['التعلّم', 'Learning'], ['المحاضرات والمصادر والتقدّم', 'Lectures, resources, progress']],
+    ['ai', 'sparkles', 'violet', ['المساعد الذكي', 'AI assistant'], ['شرح واختبار وقراءة ملفات', 'Explain, quiz, read files']],
     ['access', 'key', 'gold', ['الحساب والتفعيل', 'Account & activation'], ['الحسابات والأكواد والوصول', 'Accounts, codes, access']],
     ['teach', 'teach', 'violet', ['للأساتذة', 'For instructors'], ['النشر والإدارة والتحليلات', 'Publishing, management, analytics']],
     ['app', 'phone', 'cyan', ['التطبيق والتجربة', 'App & experience'], ['التثبيت واللغة والمظهر', 'Install, language, theme']],
@@ -210,17 +211,24 @@
     ['learn', 'folder', 'live', ['الملفات والمصادر', 'Files & resources'], ['ملازم وملفات PDF ومصادر مرفقة بكل محاضرة.', 'Notes, PDFs and resources attached to each lecture.']],
     ['learn', 'analytics', 'live', ['متابعة التقدّم', 'Progress tracking'], ['نسب إنجاز لكل كورس ولكل وحدة.', 'Completion rates for every course and unit.']],
     ['learn', 'search', 'live', ['البحث', 'Search'], ['ابحث عن الكورسات والمحاضرات بسرعة.', 'Find courses and lectures quickly.']],
-    ['learn', 'exam', 'soon', ['الاختبارات والتقييم', 'Quizzes & assessment'], ['اختبارات قصيرة لقياس الفهم بعد كل وحدة.', 'Short quizzes to check understanding after each unit.']],
-    ['learn', 'notes', 'soon', ['الملاحظات الشخصية', 'Personal notes'], ['دوّن ملاحظاتك مرتبطة بالمحاضرة.', 'Take notes linked to each lecture.']],
-    ['access', 'shield', 'live', ['حسابات معتمدة', 'Approved accounts'], ['الدخول للحسابات المعتمدة فقط لحماية المحتوى والطلاب.', 'Access for approved accounts only, protecting content and students.']],
+    ['learn', 'exam', 'live', ['أسئلة المحاضرة', 'Lecture questions'], ['أسئلة اختيار وإجابة قصيرة وحالات، والنتيجة والتوضيح بعد الإجابة.', 'Multiple choice, short answer and cases, with results and explanations after you answer.']],
+    ['learn', 'notes', 'live', ['الملاحظات الشخصية', 'Personal notes'], ['دوّن ملاحظاتك مرتبطة بالمحاضرة.', 'Take notes linked to each lecture.']],
+    ['ai', 'sparkles', 'live', ['مساعد دراسي ذكي', 'Smart study assistant'], ['يشرح ويلخّص ويختبرك من محاضراتك نفسها، بالعربية أو الإنجليزية.', 'Explains, summarises and quizzes you from your own lectures, in Arabic or English.']],
+    ['ai', 'msg', 'live', ['محادثة صوتية', 'Voice chat'], ['تكلّم مع المساعد واسمع رده.', 'Talk to the assistant and hear its reply.']],
+    ['ai', 'file', 'live', ['قراءة الصور والملفات', 'Reads images & files'], ['صوّر السبورة أو أرسل ملف PDF ليشرحه لك.', 'Snap the board or send a PDF to have it explained.']],
+    ['ai', 'exam', 'live', ['بطاقات اختبار تفاعلية', 'Interactive quiz cards'], ['أسئلة يجيب عنها داخل المحادثة مع التوضيح بعد الإجابة.', 'Questions you answer right in the chat, explained afterwards.']],
+    ['ai', 'cpu', 'live', ['نماذج احتياطية تلقائية', 'Automatic backup models'], ['إذا تعطّل نموذج ينتقل المساعد إلى نموذج آخر دون أن تلاحظ.', 'If a model is down, the assistant moves to another one without you noticing.']],
+    ['access', 'login', 'live', ['إنشاء حساب بـ Google', 'Sign up with Google'], ['حساب بضغطة واحدة دون كلمة مرور جديدة؛ نأخذ الاسم والصورة فقط.', 'An account in one tap with no new password; we take only your name and photo.']],
     ['access', 'key', 'live', ['التفعيل بالكود', 'Code activation'], ['فعّل الكورس بكود من مصدره المعتمد خلال ثوانٍ.', 'Activate a course in seconds with a code from its approved source.']],
     ['access', 'check', 'live', ['حالة الوصول', 'Access status'], ['اعرف الكورسات المفعّلة ومدة الوصول لكل منها.', 'See your activated courses and each access period.']],
     ['access', 'monitor', 'live', ['أجهزة متعددة', 'Multiple devices'], ['تعلّم من الهاتف أو الحاسوب بالحساب نفسه.', 'Learn on phone or computer with the same account.']],
     ['teach', 'teach', 'live', ['انضمام الأساتذة بالمراجعة', 'Reviewed instructor onboarding'], ['يُعتمد الأستاذ بعد مراجعة الطلب والمؤهلات.', 'Instructors are approved after reviewing the application and qualifications.']],
-    ['teach', 'layers', 'soon', ['إدارة الكورسات والمحتوى', 'Course & content management'], ['إنشاء الكورسات وتنظيم الفصول ورفع المحتوى للمراجعة.', 'Create courses, organise chapters and submit content for review.']],
+    ['teach', 'layers', 'live', ['إدارة الكورسات والمحتوى', 'Course & content management'], ['إنشاء الكورسات وتنظيم الفصول ورفع المحتوى للمراجعة.', 'Create courses, organise chapters and submit content for review.']],
     ['teach', 'academy', 'soon', ['الأكاديميات الرقمية', 'Digital academies'], ['صفحة موحّدة تجمع كورسات الأستاذ أو الأكاديمية.', 'One page that gathers an instructor’s or academy’s courses.']],
     ['teach', 'analytics', 'soon', ['تحليلات للأستاذ', 'Instructor analytics'], ['إحصاءات التسجيل والتقدّم لكورساتك.', 'Enrolment and progress statistics for your courses.']],
     ['app', 'download', 'live', ['تثبيت مباشر', 'Direct install'], ['ثبّت التطبيق الرسمي مع قياس حقيقي للتنزيل والسلامة.', 'Install the official app with real download and integrity measurement.']],
+    ['app', 'zap', 'live', ['افتتاحية وفتح فوري', 'Instant start'], ['افتتاحية متحركة، والتطبيق يفتح فوراً بعد أول مرة حتى دون اتصال.', 'An animated opening; after the first time the app opens instantly, even offline.']],
+    ['app', 'notes', 'live', ['حفظ ما تكتبه', 'Keeps what you type'], ['ما تكتبه في الحقول يبقى محفوظاً إذا خرجت ثم رجعت.', 'What you type stays saved if you leave and come back.']],
     ['app', 'wifi', 'live', ['يعمل دون اتصال', 'Works offline'], ['الموقع والتعليمات متاحة بعد التثبيت حتى دون إنترنت.', 'The website and guides stay available offline after install.']],
     ['app', 'bell', 'live', ['إشعارات التحديث', 'Update notifications'], ['إشعار على جهازك عند التثبيت وعند صدور إصدار جديد.', 'A notification on your device on install and when a new version ships.']],
     ['app', 'globe', 'live', ['عربي وإنجليزي', 'Arabic & English'], ['واجهة كاملة باللغتين مع دعم الكتابة من اليمين لليسار.', 'A full interface in both languages with right-to-left support.']],
@@ -254,7 +262,7 @@
     cats.forEach(c => {
       const fs = list.filter(f => f[0] === c[0]); if (!fs.length) return;
       if (featCat === 'all') html += `<p class="fcat">${icon(c[1])}${esc(P.tr(...c[3]))}</p>`;
-      html += fs.map(f => `<article class="fcard"><span class="opt-ico t-${catColor[f[0]]}">${icon(f[1])}</span><div><div class="fhead"><b>${esc(P.tr(...f[3]))}</b><span class="pill pill-${ST[f[2]][0]} sm"><i class="dot"></i>${esc(P.tr(...ST[f[2]][1]))}</span></div><p>${esc(P.tr(...f[4]))}</p></div></article>`).join('');
+      html += fs.map(f => `<article class="fcard plain"><div><div class="fhead"><b>${esc(P.tr(...f[3]))}</b><span class="pill pill-${ST[f[2]][0]} sm"><i class="dot"></i>${esc(P.tr(...ST[f[2]][1]))}</span></div><p>${esc(P.tr(...f[4]))}</p></div></article>`).join('');
     });
     g.innerHTML = html;
     $('#featCount').textContent = list.length;

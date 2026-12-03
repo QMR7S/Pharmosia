@@ -636,3 +636,8 @@ html[lang=ar] [data-l=en],html[lang=en] [data-l=ar]{display:none!important}
 .fcard{padding:14px}
 .fcard .opt-ico{width:44px;height:44px}
 @media (max-width:639px){.guide-bar>.dd{flex:1 1 100%}}
+
+/* v1.0.2 — lighter feature list: no icon tile per card (the category heading keeps its icon), tighter spacing */
+.fcard.plain{padding:12px 14px;gap:0;border-radius:16px}
+.fcard.plain b{font-size:15px}
+.fcard.plain p{margin-top:2px}
