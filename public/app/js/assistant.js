@@ -141,18 +141,30 @@ window.PH_ASSIST = function (H) {
   }
   /* type the reply out; with a live stream the text keeps growing until the server says done */
   function reveal() {
+    // frame-paced reveal: advances on word boundaries, speeds up when text is waiting, follows the bottom only
+    // while the reader is already there (scrolling up to read is never interrupted)
     var s0 = st.stream; if (!s0 || s0.timer) return;
-    s0.timer = setInterval(function () {
+    var last = 0;
+    function step(t) {
       var s1 = st.stream; if (!s1) return;
+      s1.timer = requestAnimationFrame(step);
+      if (t - last < 30) return; last = t;
       var left = s1.full.length - s1.shown;
       if (left > 0) {
-        s1.shown = Math.min(s1.full.length, s1.shown + Math.max(3 + Math.floor(Math.random() * 4), Math.ceil(left / 12)));
-        var el = document.getElementById('as-live'); if (el) el.innerHTML = md(s1.full.slice(0, s1.shown)) + '<span class="caret"></span>';
-        if (s1.shown % 30 < 8) scroll(true);
+        var to = Math.min(s1.full.length, s1.shown + Math.max(4, Math.ceil(left / 10)));
+        var sp = s1.full.slice(to).search(/[\s\n]/); if (sp > -1 && sp < 14) to += sp;
+        s1.shown = Math.min(s1.full.length, to);
+        var el = document.getElementById('as-live'), stick = atBottom();
+        if (el) el.innerHTML = md(s1.full.slice(0, s1.shown)) + '<span class="caret"></span>';
+        if (stick) scroll(true); else downBtn(true);
       }
-      if (!s1.open && s1.shown >= s1.full.length) finish();
-    }, 22);
+      if (!s1.open && s1.shown >= s1.full.length) { cancelAnimationFrame(s1.timer); finish(); }
+    }
+    s0.timer = requestAnimationFrame(step);
   }
+  function atBottom() { var lg = document.getElementById('as-log'); return !lg || lg.scrollHeight - lg.scrollTop - lg.clientHeight < 90; }
+  function downBtn(on) { var b = document.getElementById('as-down'); if (b) b.classList.toggle('show', !!on); }
+  document.addEventListener('scroll', function (e) { if (e.target && e.target.id === 'as-log') downBtn(!atBottom()); }, true);
   function history() {
     var c = cur(); if (!c) return [];
     return c.msgs.filter(function (m) { return !m.pending && m.t && !m.err; }).slice(-16).map(function (m) {
@@ -198,7 +210,7 @@ window.PH_ASSIST = function (H) {
     });
   }
   function finish(stopped) {
-    var s0 = st.stream; if (!s0) return; clearInterval(s0.timer); st.stream = null; st.thinking = false;
+    var s0 = st.stream; if (!s0) return; cancelAnimationFrame(s0.timer); st.stream = null; st.thinking = false;
     if (stopped && st.req) { st.req.abort(); st.req = null; }
     var qz = !stopped && s0.live && !s0.err ? takeQuiz(s0.full) : null;
     upd(function (c) { var m = c.msgs[c.msgs.length - 1]; m.pending = false; m.t = stopped ? (s0.full.slice(0, s0.shown) || '') + L(' …(أُوقف)', ' …(stopped)') : qz ? qz.text : s0.full; if (s0.via) m.via = s0.via; if (s0.err) m.err = s0.err; if (!stopped && !s0.err) { m.src = s0.r.src || []; if (s0.r.quiz) m.quiz = s0.r.quiz; if (qz) m.quiz = qz.quiz; } });
@@ -298,10 +310,16 @@ window.PH_ASSIST = function (H) {
   function msgHtml(m, k, last) {
     if (m.w === 'me') return '<div class="as-m mine" data-key="am' + k + '"><div class="as-b">' + (m.att && m.att.length ? '<div class="as-atts">' + m.att.map(attChip).join('') + '</div>' : '') + '<span dir="auto">' + esc(m.t).replace(/\n/g, '<br>') + '</span></div></div>';
     var live = last && (st.stream || st.thinking) && m.pending;
-    var body = live ? (st.thinking ? '<div class="as-skel"><i></i><i></i><i class="s"></i></div><span class="xs muted as-think">' + L('يفكّر في سؤالك…', 'Thinking about your question…') + '</span>' : '<div id="as-live">' + md(st.stream.full.slice(0, st.stream.shown)) + '<span class="caret"></span></div>') : md(m.t);
+    var body = live ? (st.thinking ? '<div class="as-thinking"><span class="as-tdots"><i></i><i></i><i></i></span><span class="as-tw">' + L('يقرأ سؤالك ويجهّز الرد…', 'Reading your question and preparing a reply…') + '</span></div>' : '<div id="as-live" class="as-live">' + md(st.stream.full.slice(0, st.stream.shown)) + '<span class="caret"></span></div>') : md(m.t);
     var src = !live && m.src && m.src.length ? '<div class="as-src">' + m.src.map(function (s0) { return '<a class="as-s" href="' + esc(s0.h) + '">' + ic('link', 's') + esc(s0.t) + '</a>'; }).join('') + '</div>' : '';
-    var acts = !live ? '<div class="as-acts fixed"><button type="button" class="ibtn xs" data-act="as-copy" data-v="' + k + '" aria-label="' + L('نسخ', 'Copy') + '">' + ic('copy', 's') + '</button><button type="button" class="ibtn xs" data-act="as-say" data-v="' + k + '" aria-label="' + L('استمع', 'Listen') + '">' + ic('volume', 's') + '</button>' + (last ? '<button type="button" class="ibtn xs" data-act="as-retry" aria-label="' + L('أعد الإجابة', 'Regenerate') + '">' + ic('refresh', 's') + '</button>' : '') + '<span class="grow"></span><button type="button" class="ibtn xs' + (m.fb === 1 ? ' on' : '') + '" data-act="as-fb" data-v="' + k + '|1" aria-label="' + L('مفيد', 'Helpful') + '">👍</button><button type="button" class="ibtn xs' + (m.fb === -1 ? ' on' : '') + '" data-act="as-fb" data-v="' + k + '|-1" aria-label="' + L('غير مفيد', 'Not helpful') + '">👎</button></div>' : '';
-    var via = !live && m.via ? '<span class="as-via xs">' + ic('cpu', 's') + esc(m.via) + '</span>' : '';
+    var acts = !live ? '<div class="as-acts fixed">' +
+      '<button type="button" class="as-ab' + (st.copied === k ? ' done' : '') + '" data-act="as-copy" data-v="' + k + '" aria-label="' + L('نسخ', 'Copy') + '">' + ic(st.copied === k ? 'check' : 'copy', 's') + '<span>' + (st.copied === k ? L('نُسخ', 'Copied') : L('نسخ', 'Copy')) + '</span></button>' +
+      '<button type="button" class="as-ab" data-act="as-say" data-v="' + k + '" aria-label="' + L('استمع', 'Listen') + '">' + ic('volume', 's') + '</button>' +
+      (last ? '<button type="button" class="as-ab" data-act="as-retry" aria-label="' + L('أعد الإجابة', 'Regenerate') + '">' + ic('refresh', 's') + '</button>' : '') +
+      '<span class="grow"></span><span class="as-fb" role="group" aria-label="' + L('قيّم الرد', 'Rate this reply') + '">' +
+      '<button type="button" class="as-ab fb up' + (m.fb === 1 ? ' on' : '') + '" data-act="as-fb" data-v="' + k + '|1" aria-pressed="' + (m.fb === 1) + '" aria-label="' + L('مفيد', 'Helpful') + '">' + ic('thumbup', 's') + '</button>' +
+      '<button type="button" class="as-ab fb down' + (m.fb === -1 ? ' on' : '') + '" data-act="as-fb" data-v="' + k + '|-1" aria-pressed="' + (m.fb === -1) + '" aria-label="' + L('غير مفيد', 'Not helpful') + '">' + ic('thumbdown', 's') + '</button></span></div>' : '';
+    var via = '';   // the model's name is not shown to users
     if (!live && m.err) acts = '<div class="as-acts fixed"><button type="button" class="btn sm" data-act="as-retry">' + ic('refresh', 's') + L('أعد المحاولة', 'Retry') + '</button></div>';
     return '<div class="as-m bot' + (live ? ' live' : '') + (m.err ? ' err' : '') + '" data-key="am' + k + '">' + H.orb(live ? (st.thinking ? 'thinking' : 'speaking') : 'idle', 'av', 'amo' + k) + '<div class="as-b">' + body + (m.quiz && !live ? quizCard(m, k) : '') + src + via + acts + '</div></div>';
   }
@@ -341,12 +359,13 @@ window.PH_ASSIST = function (H) {
   function page() {
     if (LIVE && !st.asked) { st.asked = true; AL.state().then(function () { if (S.route.name === 'assistant') H.render(); }); }
     var c0 = cur(), msgs = c0 ? c0.msgs : [], cx = ctxOf(), li = lecInfo(cx), u = used(), sNow = stateNow();
-    var head = '<div class="as-head fixed">' + H.orb(sNow, 'hd', 'as-head-orb') + '<div class="grow"><b>' + L('مساعد فارموسيا', 'Pharmosia assistant') + '</b><span class="xs as-st">' + ({ listening: L('يستمع…', 'Listening…'), thinking: L('يفكّر…', 'Thinking…'), speaking: L('يكتب الرد…', 'Replying…'), sleepy: L('نائم… المسني لأستيقظ', 'Napping… tap me'), idle: LV() ? L('متصل', 'Online') + (st.via ? ' · ' + esc(st.via) : L(' · جاهز لمساعدتك', ' · ready to help')) : LIVE && srv() ? L('وضع محلي · لا يوجد نموذج متصل', 'Local mode · no model connected') : L('معاينة · ردود محلية', 'Preview · local replies') }[sNow] || '') + '</span></div>' +
+    var head = '<div class="as-head fixed">' + H.orb(sNow, 'hd', 'as-head-orb') + '<div class="grow"><b>' + L('مساعد فارموسيا', 'Pharmosia assistant') + '</b><span class="xs as-st">' + ({ listening: L('يستمع…', 'Listening…'), thinking: L('يفكّر…', 'Thinking…'), speaking: L('يكتب الرد…', 'Replying…'), sleepy: L('نائم… المسني لأستيقظ', 'Napping… tap me'), idle: LV() ? L('متصل · جاهز لمساعدتك', 'Online · ready to help') : LIVE && srv() ? L('وضع محلي · لا يوجد نموذج متصل', 'Local mode · no model connected') : L('معاينة · ردود محلية', 'Preview · local replies') }[sNow] || '') + '</span></div>' +
       (unlim() ? '<span class="as-use" title="' + L('بلا حد يومي', 'No daily limit') + '"><span class="xs num">∞</span></span>' : '<span class="as-use" title="' + L('رسائل اليوم', 'Messages today') + '"><span class="mring"><i class="' + H.w5(Math.min(100, u / LIM() * 100)) + '"></i></span><span class="xs num">' + n(u) + '/' + n(LIM()) + '</span></span>') +
       '<button type="button" class="ibtn sm as-hbtn" data-act="as-hist" aria-expanded="' + st.hist + '" aria-label="' + L('السجل', 'History') + '">' + ic('clock', 's') + '</button><button type="button" class="ibtn sm" data-act="as-new" aria-label="' + L('محادثة جديدة', 'New chat') + '">' + ic('plus', 's') + '</button><button type="button" class="ibtn sm' + (st.voice ? ' on' : '') + '" data-act="as-von" aria-label="' + L('محادثة صوتية', 'Voice chat') + '">' + ic('wave', 's') + '</button><button type="button" class="ibtn sm' + (st.info ? ' on' : '') + '" data-act="as-info" aria-expanded="' + st.info + '" aria-label="' + L('تعليمات وشروط', 'How it works & terms') + '">' + ic('info', 's') + '</button></div>';
     var body;
     if (st.voice) body = voicePanel();
     else body = '<div class="as-log" id="as-log" aria-live="polite">' + (msgs.length ? (li ? '<div class="as-ctxbar"><span class="as-ctx sm">' + ic('play', 's') + L('السياق: المحاضرة ' + n(li.no) + ' · ', 'Context: lecture ' + li.no + ' · ') + esc(T(li.it.l.t)) + '</span></div>' : '') + msgs.map(function (m, k) { return msgHtml(m, k, k === msgs.length - 1); }).join('') : hero(cx)) + '</div>' +
+      (msgs.length ? '<button type="button" id="as-down" class="as-down" data-act="as-down" aria-label="' + L('إلى آخر المحادثة', 'Jump to the latest') + '">' + ic('down', 's') + '</button>' : '') +
       '<div class="as-compose"><div class="as-modes fixed">' + MODES.map(function (m) { var on = st.mode === m[0]; return '<button type="button" class="chip sm" data-act="as-mode" data-v="' + m[0] + '" aria-pressed="' + on + '">' + ic(m[1], 's') + tx(m[2]) + '</button>'; }).join('') + '</div>' +
       attTray() + '<div class="as-box fixed' + (st.drag ? ' drag' : '') + '"><button type="button" class="as-clip' + (st.tray ? ' on' : '') + '" data-act="as-tray" aria-expanded="' + st.tray + '" aria-label="' + L('إرفاق صورة أو ملف', 'Attach an image or file') + '">' + ic('clip') + '</button><button type="button" class="as-mic' + (st.listening ? ' on' : '') + '" data-act="as-mic" aria-pressed="' + !!st.listening + '" aria-label="' + L('إملاء صوتي', 'Dictate') + '">' + ic('mic') + '</button><textarea id="as-q" rows="1" maxlength="' + MAXC + '" placeholder="' + tx({ explain: ['اطلب شرح أي مفهوم من محاضراتك…', 'Ask me to explain anything from your lectures…'], summary: ['ماذا تريد أن ألخّص؟', 'What should I summarise?'], quiz: ['في أي موضوع أختبرك؟', 'What should I quiz you on?'], plan: ['متى امتحانك؟ وكم وقتك يومياً؟', 'When is your exam? How much time daily?'] }[st.mode]) + '" enterkeyhint="send"></textarea><span class="as-cnt xs num" id="as-cnt">0/' + MAXC + '</span>' +
       (st.stream || st.thinking ? '<button type="button" class="as-send stop" data-act="as-stop" aria-label="' + L('إيقاف', 'Stop') + '">' + ic('hold') + '</button>' : '<button type="button" class="as-send" data-act="as-send" aria-label="' + L('إرسال', 'Send') + '">' + ic('send') + '</button>') + '</div>' +
@@ -366,7 +385,7 @@ window.PH_ASSIST = function (H) {
       case 'as-mode': st.mode = v; S.aimode = v; H.haptic(); H.render(); var qq = document.getElementById('as-q'); if (qq && !st.voice) qq.focus(); return true;
       case 'as-sug': var sg = suggestions(ctxOf())[+v]; if (sg) { st.mode = sg[0]; send(sg[1], sg[0]); } return true;
       case 'as-send': var inp = document.getElementById('as-q'); if (inp && (inp.value.trim() || st.att.length)) { var tv = inp.value; inp.value = ''; count(inp); send(tv); } else { H.haptic('err'); orbState('surprised', 700); } return true;
-      case 'as-stop': if (st.thinking) { st.thinking = false; st.stream && clearInterval(st.stream.timer); } finish(true); return true;
+      case 'as-stop': if (st.thinking) { st.thinking = false; st.stream && cancelAnimationFrame(st.stream.timer); } finish(true); return true;
       case 'as-new': stopMic(); st.voice = null; if (st.stream) finish(true); var c1 = cur(); if (c1 && !c1.msgs.length) { H.haptic(); return true; } newConv(null); st.ctx = null; st.hist = false; H.haptic('ok'); H.render(); var o1 = document.querySelector('[data-key=as-big]'); if (o1 && window.PH_REACT) PH_REACT(o1, 'cheer'); return true;
       case 'as-open': if (st.stream) finish(true); st.cur = v; H.lset('aiCur', v); st.hist = false; st.del = null; st.ctx = null; H.haptic(); H.render(); scroll(); return true;
       case 'as-pin': var l1 = convs(), c2 = l1.find(function (x) { return x.id === v; }); if (c2) { c2.pin = !c2.pin; save(l1); H.say(c2.pin ? 'k-gold' : 'k-sky', 'bookmark', c2.pin ? L('ثُبّتت المحادثة في أعلى السجل.', 'Chat pinned to the top.') : L('أُلغي التثبيت.', 'Unpinned.'), 2400); } H.haptic(); H.render(); return true;
@@ -379,11 +398,12 @@ window.PH_ASSIST = function (H) {
       case 'as-von': if (st.voice) { stopMic(); st.voice = null; H.render(); return true; } st.voice = { on: true, phase: 'idle' }; st.info = false; H.haptic('ok'); H.render(); setTimeout(function () { if (st.voice) listen(false); }, 400); return true;
       case 'as-voff': stopMic(); st.voice = null; H.haptic(); H.render(); scroll(); return true;
       case 'as-vmic': if (!st.voice) return true; if (st.voice.phase === 'speaking' && window.speechSynthesis) { speechSynthesis.cancel(); st.voice.phase = 'idle'; } if (st.listening) { stopMic(); st.voice.phase = 'idle'; H.render(); } else listen(false); return true;
-      case 'as-copy': var m1 = cur().msgs[+v]; try { navigator.clipboard.writeText(String(m1.t).replace(/[#*]/g, '')); H.say('k-green', 'copy', L('نُسخ الرد.', 'Reply copied.'), 2000); } catch (e) { /* clipboard unavailable */ } H.haptic(); return true;
+      case 'as-down': scroll(); downBtn(false); H.haptic(); return true;
+      case 'as-copy': var m1 = cur().msgs[+v]; try { navigator.clipboard.writeText(String(m1.t).replace(/```quiz[\s\S]*?```/g, '').replace(/[#*`]/g, '').trim()); st.copied = +v; H.render(); clearTimeout(st.copyT); st.copyT = setTimeout(function () { st.copied = null; H.render(); }, 1600); } catch (e) { /* clipboard unavailable */ } H.haptic('ok'); return true;
       case 'as-say': if (window.speechSynthesis && speechSynthesis.speaking) { speechSynthesis.cancel(); orbState(null); return true; } orbState('speaking'); speak(cur().msgs[+v].t); return true;
       case 'as-retry': var c3 = cur(); if (!c3) return true; var lastMe = c3.msgs.filter(function (m) { return m.w === 'me'; }).slice(-1)[0]; upd(function (c) { c.msgs.pop(); c.msgs.pop(); }); H.lset('aiUse', { day: H.today(), n: Math.max(0, used() - 1) }); if (lastMe) send(lastMe.t); return true;
-      case 'as-fb': var p = v.split('|'); upd(function (c) { var m = c.msgs[+p[0]]; m.fb = m.fb === +p[1] ? 0 : +p[1]; }); H.haptic(); H.say(+p[1] > 0 ? 'k-green' : 'k-sky', 'sparkle', +p[1] > 0 ? L('شكراً! سأستمر بهذا الأسلوب.', 'Thanks! I’ll keep this style.') : L('شكراً لملاحظتك؛ تساعدنا على تحسين الردود.', 'Thanks — this helps improve replies.'), 2400); if (+p[1] > 0) { var o2 = document.querySelector('.as-head .aio'); if (o2 && window.PH_REACT) PH_REACT(o2, 'love'); } H.render(); return true;
-      case 'as-ans': var pr = v.split('|').map(Number), ok = null; upd(function (c) { var q = c.msgs[pr[0]].quiz; if (q.picked !== undefined) return; q.picked = pr[1]; ok = q.a.indexOf(pr[1]) >= 0 && q.a.length === 1; }); H.haptic(ok ? 'ok' : 'err'); H.render(); var o3 = document.querySelector('.as-head .aio'); if (o3 && window.PH_REACT) PH_REACT(o3, ok ? 'cheer' : 'shy'); H.say(ok ? 'k-green' : 'k-red', ok ? 'checkc' : 'xc', ok ? '<b>' + L('صحيح! 🎯', 'Correct! 🎯') + '</b>' : '<b>' + L('ليست صحيحة.', 'Not quite.') + '</b> ' + L('اقرأ التوضيح.', 'Read the explanation.'), 2600); return true;
+      case 'as-fb': var p = v.split('|'); upd(function (c) { var m = c.msgs[+p[0]]; m.fb = m.fb === +p[1] ? 0 : +p[1]; }); H.haptic(); var o2 = document.querySelector('.as-head .aio'); if (o2 && window.PH_REACT) PH_REACT(o2, +p[1] > 0 ? 'love' : 'sorry'); H.render(); return true;
+      case 'as-ans': var pr = v.split('|').map(Number), ok = null; upd(function (c) { var q = c.msgs[pr[0]].quiz; if (q.picked !== undefined) return; q.picked = pr[1]; ok = q.a.indexOf(pr[1]) >= 0 && q.a.length === 1; }); H.haptic(ok ? 'ok' : 'err'); H.render(); var o3 = document.querySelector('.as-head .aio'); if (o3 && window.PH_REACT) { st.miss = ok ? 0 : (st.miss || 0) + 1; PH_REACT(o3, ok ? 'correct' : st.miss >= 2 ? 'sorry' : 'wrong'); } H.say(ok ? 'k-green' : 'k-red', ok ? 'checkc' : 'xc', ok ? '<b>' + L('صحيح! 🎯', 'Correct! 🎯') + '</b>' : '<b>' + L('ليست صحيحة.', 'Not quite.') + '</b> ' + L('اقرأ التوضيح.', 'Read the explanation.'), 2600); return true;
       case 'as-more': st.mode = 'quiz'; send(L('سؤال آخر من نفس المحاضرة', 'Another question from the same lecture'), 'quiz'); return true;
     }
     return false;

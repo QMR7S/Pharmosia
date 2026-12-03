@@ -95,21 +95,48 @@ html[data-theme=dark] .dd.open{box-shadow:0 0 0 3px rgba(82,229,197,.14),0 20px 
 .dd-body{transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
 .dd-body .dd-panel{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 
-/* ---------- toasts: compact, glassy, not covering the page ---------- */
-.toasts{width:min(380px,calc(100% - 28px))}
-.tst{padding:10px 12px 12px 12px;gap:10px;border-radius:16px;font-size:13px;line-height:1.45}
-.tst .ic,.tst>.tic{width:30px;height:30px;border-radius:10px}
-.tst .tag,.tst .tk{font-size:10.5px;padding:1px 8px}
+/* ---------- agreed design v2: toasts — dark glass, glowing edge bar, tint fading from the bar ---------- */
+.toasts{width:min(380px,calc(100% - 28px));gap:8px}
+.tst{padding:10px 12px 12px 18px;gap:10px;border-radius:16px;font-size:13px;line-height:1.45;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--kc) 14%,var(--menu)),color-mix(in srgb,var(--kc) 3%,var(--menu)) 70%);
+  border:1px solid color-mix(in srgb,var(--kc) 42%,transparent);box-shadow:0 14px 34px rgba(12,25,40,.2),0 0 22px -6px color-mix(in srgb,var(--kc) 45%,transparent)}
+html[dir=rtl] .tst{background:linear-gradient(270deg,color-mix(in srgb,var(--kc) 14%,var(--menu)),color-mix(in srgb,var(--kc) 3%,var(--menu)) 70%)}
+.tst::before{inset-block:11px;inset-inline-start:8px;width:3px;border-radius:3px;box-shadow:0 0 10px var(--kc)}
+.tst-ic{width:30px;height:30px;border-radius:10px}
+.tst-k{font-size:10.5px;padding:0 8px}
+.tst-m{font-size:13px}
 .tst b{font-weight:700}
-@media (max-width:600px){.tst{font-size:12.5px}}
+@media (max-width:600px){.tst{font-size:12.5px}.tst-m{font-size:12.5px}}
+/* inline alerts follow the same language */
+.alert{border-radius:16px;padding:12px 16px 12px 14px;gap:12px;font-size:13.5px;line-height:1.6;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--kc) 12%,var(--glass)),color-mix(in srgb,var(--kc) 2%,var(--glass)) 72%);
+  border:1px solid color-mix(in srgb,var(--kc) 38%,transparent);box-shadow:0 0 20px -8px color-mix(in srgb,var(--kc) 40%,transparent)}
+html[dir=rtl] .alert{background:linear-gradient(270deg,color-mix(in srgb,var(--kc) 12%,var(--glass)),color-mix(in srgb,var(--kc) 2%,var(--glass)) 72%)}
+.alert::before{width:3px;border-radius:3px;box-shadow:0 0 10px var(--kc)}
 
-/* ---------- consistent buttons ---------- */
-.btn,.gbtn,.dbtn,.obtn{min-height:42px;border-radius:14px;font-size:14px;font-weight:700;gap:8px;padding-inline:16px}
-.btn.sm,.gbtn.sm,.dbtn.sm,.obtn.sm{min-height:34px;border-radius:12px;font-size:13px;padding-inline:12px}
-.btn.lg,.gbtn.lg{min-height:48px;font-size:15px}
+/* ---------- agreed design v2: buttons — pill shapes, one glowing primary, glass secondaries ---------- */
+.btn,.gbtn,.dbtn,.obtn{min-height:44px;border-radius:999px;font-size:14px;font-weight:700;gap:8px;padding-inline:18px;transition:transform .18s cubic-bezier(.3,1.5,.5,1),box-shadow .2s,filter .2s,background-color .2s,border-color .2s}
+.btn.sm,.gbtn.sm,.dbtn.sm,.obtn.sm{min-height:36px;border-radius:999px;font-size:13px;padding-inline:14px}
+.btn.lg,.gbtn.lg,.obtn.lg{min-height:50px;font-size:15px;padding-inline:24px}
 .btn svg,.gbtn svg,.dbtn svg,.obtn svg{width:17px;height:17px;flex:none}
-.btn.sm svg,.gbtn.sm svg{width:15px;height:15px}
+.btn.sm svg,.gbtn.sm svg,.dbtn.sm svg{width:15px;height:15px}
+.gbtn{color:#062821;background:linear-gradient(100deg,#7CF2DA 0%,#52E5C5 42%,#1FB59B 100%);box-shadow:0 8px 22px rgba(82,229,197,.32),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(4,60,50,.18)}
+html[data-theme=dark] .gbtn{box-shadow:0 0 0 1px rgba(124,242,218,.35),0 8px 26px rgba(82,229,197,.42),0 0 34px -6px rgba(82,229,197,.55),inset 0 1px 0 rgba(255,255,255,.55)}
+.gbtn:hover{filter:brightness(1.05)}
+.gbtn:disabled,.gbtn[aria-disabled=true]{filter:saturate(.4);opacity:.55;box-shadow:none}
+.btn{background:var(--field);border:1px solid var(--bd);box-shadow:0 1px 2px rgba(12,25,40,.05)}
+html[data-theme=dark] .btn{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border-color:rgba(82,229,197,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 18px -8px rgba(82,229,197,.45)}
+html[data-theme=dark] .btn:hover{border-color:rgba(82,229,197,.5)}
+.dbtn,.btn.danger{color:var(--err);background:linear-gradient(90deg,color-mix(in srgb,var(--err) 14%,transparent),color-mix(in srgb,var(--err) 5%,transparent));border:1px solid color-mix(in srgb,var(--err) 50%,transparent)}
+html[data-theme=dark] .dbtn,html[data-theme=dark] .btn.danger{box-shadow:0 0 18px -6px color-mix(in srgb,var(--err) 60%,transparent)}
+html[data-theme=dark] .obtn{box-shadow:0 0 22px -8px rgba(82,229,197,.5)}
+.btn:focus-visible,.gbtn:focus-visible,.dbtn:focus-visible,.obtn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--bg),0 0 0 5px #52E5C5}
 .row>.btn,.row>.gbtn,.row>.dbtn{flex:0 0 auto}
 .gbtn.block,.btn.block{width:100%;justify-content:center}
 
 @media (prefers-reduced-motion:reduce){.view.slide-f,.view.slide-b{animation:none!important}.top .top-brand .logo,.top .top-brand .brand-t{transition:none}}
+
+/* owner · AI models: discovered model list (inline, scrollable) */
+.la-disc{align-items:center;gap:10px}
+.la-models{display:flex;flex-wrap:wrap;gap:6px;max-height:190px;overflow-y:auto;padding:8px;border-radius:16px;border:1px solid var(--bd);background:var(--field);overscroll-behavior:contain}
+.la-models .chip.sug{border-color:#52E5C5;box-shadow:0 0 0 2px color-mix(in srgb,#52E5C5 25%,transparent)}

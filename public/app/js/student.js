@@ -577,9 +577,15 @@ window.PH_BOOT = function () {
 
   /* ---------- AI assistant (interface preview) with animated orb ---------- */
   /* Pharmosia orb: a 3D glass character (tilts toward the pointer, floats, blinks, reacts) */
-  function orb(state, cls, key) { var big = / big/.test(' ' + (cls || '')); return '<span class="aio ' + (cls || '') + '" data-state="' + (state || 'idle') + '"' + (key ? ' data-key="' + key + '"' : '') + ' data-orb role="img" aria-label="' + L('المساعد الذكي', 'AI assistant') + '">' + (big ? '<span class="shade"></span><span class="orbit"><i></i><i></i><i></i></span>' : '') + '<span class="glow"></span><span class="body"><span class="ball"></span><span class="core"></span><span class="rim"></span><span class="spec"></span><span class="eyes"><span class="eye"></span><span class="eye"></span></span><span class="dots"><i></i><i></i><i></i></span><span class="bang"><b>!</b></span><span class="zz">z</span></span><span class="ping"></span>' + (big ? '<span class="burst"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="hearts"><i>♥</i><i>♥</i><i>♥</i></span>' : '') + '</span>'; }
-  var REACTS = ['wink', 'hop', 'spin', 'love', 'shy', 'cheer'];
-  function react(o, name) { if (!o) return; name = name || REACTS[Math.floor(Math.random() * REACTS.length)]; o.dataset.react = ''; void o.offsetWidth; o.dataset.react = name; clearTimeout(o._rt); o._rt = setTimeout(function () { o.dataset.react = ''; }, 1400); }
+  function orb(state, cls, key) {
+    var big = / (big|xl)/.test(' ' + (cls || '')), small = / av/.test(' ' + (cls || ''));
+    return '<span class="aio ' + (cls || '') + '" data-state="' + (state || 'idle') + '"' + (key ? ' data-key="' + key + '"' : '') + ' data-orb role="img" aria-label="' + L('المساعد الذكي', 'AI assistant') + '">' +
+      (big ? '<span class="shade"></span><span class="rings"><i></i><i></i></span><span class="motes">' + '<i></i>'.repeat(6) + '</span>' : '') +
+      '<span class="glow"></span><span class="body"><span class="ball">' + (small ? '' : '<span class="swirl"></span>') + '<span class="tint"></span></span><span class="frost"></span><span class="eyes"><span class="eye"><i></i></span><span class="eye"><i></i></span></span><span class="mouth"></span>' + (small ? '' : '<span class="tdots"><i></i><i></i><i></i></span>') + '</span>' +
+      '<span class="ripple"></span><span class="ping"></span>' + (small ? '' : '<span class="fx">' + '<i></i>'.repeat(10) + '</span>') + '</span>';
+  }
+  var REACTS = ['laugh', 'wink', 'cheer', 'excited', 'confused', 'bigwin'];
+  function react(o, name) { if (!o) return; name = name || REACTS[Math.floor(Math.random() * REACTS.length)]; o.dataset.react = ''; void o.offsetWidth; o.dataset.react = name; clearTimeout(o._rt); o._rt = setTimeout(function () { o.dataset.react = ''; }, name === 'tap' ? 520 : 1400); }
 
   function md(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); }
   var AI_LIMIT = 20;
@@ -640,7 +646,20 @@ window.PH_BOOT = function () {
   function lookAll(x, y) { document.querySelectorAll('[data-orb]').forEach(function (o) { var r = o.getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2), d = Math.max(1, Math.hypot(dx, dy)); o.style.setProperty('--ex', (dx / d * Math.min(1, d / 220)).toFixed(2)); o.style.setProperty('--ey', (dy / d * Math.min(1, d / 220)).toFixed(2)); }); }
   document.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; px = [e.clientX, e.clientY]; clearTimeout(lookT); lookAll(e.clientX, e.clientY); lookT = setTimeout(function () { px = null; }, 2500); }, { passive: true });
   setInterval(function () { if (px || document.hidden) return; document.querySelectorAll('[data-orb]').forEach(function (o) { o.style.setProperty('--ex', (Math.random() * 1.6 - 0.8).toFixed(2)); o.style.setProperty('--ey', (Math.random() * 1.2 - 0.5).toFixed(2)); }); }, 2600);
-  function poke(o) { react(o); haptic('ok'); }
+  // tap: squash + ripple from the touch point; every few taps a playful surprise; holding sends ripple after ripple
+  var taps = 0;
+  function poke(o, e) {
+    if (e && e.clientX != null) { var r = o.getBoundingClientRect(); o.style.setProperty('--rx', Math.round((e.clientX - r.left) / r.width * 100) + '%'); o.style.setProperty('--ry', Math.round((e.clientY - r.top) / r.height * 100) + '%'); }
+    taps++; react(o, taps % 5 === 0 ? null : 'tap'); haptic('ok');
+  }
+  document.addEventListener('pointerdown', function (e) {
+    var o = e.target.closest && e.target.closest('[data-orb]'); if (!o) return;
+    clearTimeout(o._hold); o._hold = setTimeout(function () { o.classList.add('hold'); }, 450);
+    var up = function () { clearTimeout(o._hold); o.classList.remove('hold'); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); };
+    document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+  }, { passive: true });
+  // late at night the orb is calmer (40 % softer glow, slower motion)
+  (function night() { var h = new Date().getHours(); document.documentElement.classList.toggle('night', h >= 23 || h < 5); setTimeout(night, 10 * 60 * 1000); })();
 
   /* ---------- in-app subscription request (tracks the external Telegram/WhatsApp flow) ---------- */
   var RSTEPS = [['sent', ['أُرسل الطلب', 'Request sent'], ['بانتظار قبول الأستاذ', 'Waiting for the instructor']], ['awaiting', ['بانتظار الدفع', 'Awaiting payment'], ['ادفع حسب تعليمات الأستاذ وارفع الوصل', 'Pay as instructed and upload the receipt']], ['paid', ['تم الدفع', 'Paid'], ['الأستاذ يتحقق من الوصل', 'The instructor is checking the receipt']], ['issued', ['صدر الكود', 'Code issued'], ['فعّله بضغطة', 'Activate it in one tap']]];
@@ -1539,7 +1558,7 @@ window.PH_BOOT = function () {
 
   /* ---------- events ---------- */
   document.addEventListener('click', function (e) {
-    var ob = e.target.closest('[data-orb]'); if (ob && !e.target.closest('a')) { poke(ob); return; }
+    var ob = e.target.closest('[data-orb]'); if (ob && !e.target.closest('a')) { poke(ob, e); return; }
     var b = e.target.closest('[data-act]');
     var a0 = e.target.closest('a[href^="#"]');
     if (a0 && !b) { haptic(); if (S.drawer) S.drawer = false; if (a0.closest('.sug') && S.q.trim()) saveRecent(S.q.trim()); return; }

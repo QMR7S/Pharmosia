@@ -10,6 +10,8 @@ import {exportAccount,finalizeDueDeletions} from '../src/account.mjs';
 import {createServer} from 'node:http';
 import {epoch,hash} from '../src/security.mjs';
 const origin='https://example.test';
+// which connection answered (recorded on the server; the name is no longer sent to users)
+const answeredBy=f=>f.run('query',"SELECT p.label FROM ai_events e JOIN ai_providers p ON p.id=e.provider_id WHERE e.ok=1 AND e.purpose='chat' ORDER BY e.rowid DESC LIMIT 1").results[0]?.label;
 const py=`import sys,json,sqlite3
 p=json.load(sys.stdin)
 con=sqlite3.connect(p['file'])
@@ -149,7 +151,7 @@ test('real SQLite assistant: owner model connections behind MFA, sealed keys, te
 
  // chat: Busy (priority 1) fails → Groq (2) streams; the failure is logged; usage counts once
  r=await chat(f,'s1',ask('اشرح الامتصاص',{context:{course_id:'c1',lesson_id:'l2'},page:'lesson'}));
- assert.equal(r.status,200);assert.equal(r.sse.meta.provider,'Groq (test)');assert.equal(r.sse.text,'### الامتصاص\nهو **انتقال** الدواء');assert.ok(r.sse.done.chars>10);assert.equal(r.sse.meta.used,1);assert.equal(r.sse.meta.limit,20);
+ assert.equal(r.status,200);assert.equal(r.sse.meta.provider,undefined,'the model name is not sent to users');assert.equal(r.sse.text,'### الامتصاص\nهو **انتقال** الدواء');assert.ok(r.sse.done.chars>10);assert.equal(r.sse.meta.used,1);assert.equal(r.sse.meta.limit,20);
  let sent=up.seen['/oa/chat/completions'].body;assert.equal(sent.stream,true);assert.equal(sent.messages[0].role,'system');
  const sys=sent.messages[0].content;assert.match(sys,/مساعد فارموسيا/);assert.match(sys,/Current lecture: Private/);assert.match(sys,/Clinical medicine/);assert.match(sys,/Currently on page: #lesson/);assert.match(sys,/#explore/);
  assert.equal(f.run('query',"SELECT count FROM ai_usage WHERE user_id='s1'").results[0].count,1);
@@ -161,11 +163,11 @@ test('real SQLite assistant: owner model connections behind MFA, sealed keys, te
  r=await chat(f,'s9',ask('hi',{context:{course_id:'c1',lesson_id:'l1'}}));sent=up.seen['/oa/chat/completions'].body;assert.match(sent.messages[0].content,/Current lecture: Preview/);
  // images go only to vision models: Gemini (priority 3) gets inline_data
  r=await chat(f,'s1',ask('ما هذا؟',{attachments:[{kind:'image',mime:'image/png',name:'slide.png',data:'iVBORw0KGgo='}]}));
- assert.equal(r.status,200);assert.equal(r.sse.meta.provider,'Gemini (test)');assert.equal(r.sse.text,'تمام OK');
+ assert.equal(r.status,200);assert.equal(answeredBy(f),'Gemini (test)');assert.equal(r.sse.text,'تمام OK');
  const g=up.seen['/gm/models/gemini-test:streamGenerateContent'].body;assert.equal(g.contents.at(-1).parts[0].inline_data.mime_type,'image/png');assert.match(g.systemInstruction.parts[0].text,/Pharmosia/);
  // PDFs reach the Anthropic adapter as a document when Gemini is off
  r=await A(f,'/toggle','boss','POST',{id:gemId,enabled:false});assert.equal(r.status,200);
- r=await chat(f,'s1',ask('لخّص الملف',{attachments:[{kind:'pdf',mime:'application/pdf',name:'lec.pdf',data:'JVBERi0xLjQ='}]}));assert.equal(r.sse.meta.provider,'Claude');
+ r=await chat(f,'s1',ask('لخّص الملف',{attachments:[{kind:'pdf',mime:'application/pdf',name:'lec.pdf',data:'JVBERi0xLjQ='}]}));assert.equal(answeredBy(f),'Claude');
  assert.equal(up.seen['/an/messages'].body.messages.at(-1).content[0].type,'document');
  // no vision model on → a clear refusal that does not use the limit
  r=await A(f,'/toggle','boss','POST',{id:claudeId,enabled:false});
@@ -176,7 +178,10 @@ test('real SQLite assistant: owner model connections behind MFA, sealed keys, te
  const empty={label:'Empty',kind:'openai',base_url:up.base+'/empty',model:'m',key_mode:'stored',key:'sk-empty-0000',priority:1};
  r=await A(f,'/delete','boss','POST',{id:busyId});assert.equal(r.status,200);
  r=await A(f,'/save','boss','POST',empty);const emptyId=r.data.provider.id;
- r=await chat(f,'s1',ask('x'));assert.equal(r.sse.error.error,'empty_reply');assert.equal(f.run('query',"SELECT count FROM ai_usage WHERE user_id='s1'").results[0].count,before);
+ // a connection that answers with nothing is skipped before the reply starts: the next one answers instead
+ r=await chat(f,'s1',ask('x'));assert.equal(r.status,200);assert.equal(r.sse.error,null);assert.equal(answeredBy(f),'Groq (test)');
+ assert.equal(f.run('query',"SELECT error FROM ai_events WHERE provider_id=? ORDER BY rowid DESC LIMIT 1",[emptyId]).results[0].error,'empty_reply');
+ assert.equal(f.run('query',"SELECT count FROM ai_usage WHERE user_id='s1'").results[0].count,before+1);
  // ordering: move Empty down below Groq, so Groq answers first
  r=await A(f,'/move','boss','POST',{id:emptyId,dir:'down'});assert.equal(r.status,200);
  r=await A(f,'','boss');assert.equal(r.data.providers[0].label,'Groq (test)');assert.ok(r.data.stats.some(s=>s.provider_id===groqId&&s.ok>=1));assert.ok(r.data.today.calls>=1);
@@ -189,7 +194,7 @@ test('real SQLite assistant: owner model connections behind MFA, sealed keys, te
  // Workers AI through the binding (no key)
  r=await A(f,'/save','boss','POST',{label:'Workers AI',kind:'workers_ai',model:'@cf/meta/llama-test',priority:1});assert.equal(r.status,201);assert.equal(r.data.provider.key_ready,false,'binding missing');const wId=r.data.provider.id;
  for(let i=0;i<4;i++)await A(f,'/move','boss','POST',{id:wId,dir:'up'});
- f.env.AI=workersAi;r=await chat(f,'s2',ask('hello'));assert.equal(r.sse.meta.provider,'Workers AI');assert.equal(r.sse.text,'من Workers AI');assert.equal(workersAi.last.opts.messages[0].role,'system');
+ f.env.AI=workersAi;r=await chat(f,'s2',ask('hello'));assert.equal(answeredBy(f),'Workers AI');assert.equal(r.sse.text,'من Workers AI');assert.equal(workersAi.last.opts.messages[0].role,'system');
  // origin and body checks
  r=await f.call('chat','s1','POST',ask('x'),'https://evil.test');assert.equal(r.status,403);
  r=await chat(f,'s1',{messages:'x'});assert.equal(r.status,400);
@@ -202,4 +207,14 @@ test('real SQLite assistant: owner model connections behind MFA, sealed keys, te
  assert.equal(f.run('query',"SELECT count(*) AS n FROM ai_usage WHERE user_id='s1'").results[0].n,0);
  assert.equal(f.run('query',"SELECT count(*) AS n FROM ai_events WHERE user_id='s1'").results[0].n,0);
  }finally{f.close();await up.close()}
+});
+
+test('adaptive models: a retired model is replaced by the closest current one of the same family',async()=>{
+ const {closestModel}=await import('../src/assistant.mjs');
+ const g=['gemini-3.5-flash','gemini-3.5-pro','gemini-3.1-flash-lite','gemini-3.6-flash-preview','gemini-3.6-flash','text-embedding-004'];
+ assert.equal(closestModel('gemini-2.5-flash',g),'gemini-3.6-flash');
+ assert.equal(closestModel('gemini-2.5-flash-lite',g),'gemini-3.1-flash-lite');
+ assert.equal(closestModel('gemini-2.5-pro',g),'gemini-3.5-pro');
+ assert.equal(closestModel('llama-3.3-70b-versatile',['llama-3.4-70b-versatile','mixtral-8x7b']),'llama-3.4-70b-versatile');
+ assert.equal(closestModel('some-model',['totally-different']),null);
 });

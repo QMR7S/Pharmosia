@@ -121,3 +121,8 @@ Preview code deployed 2026-12-02 by workflow run 46949285884 (commit a633ed5 via
 - Checks on https://pharmosia.pages.dev: `/` 200 (site), `/app/` 200 (platform), `/control/` 200, `/api/health` 200, `/api/status` platform ok, `/open` → `/app/`, `/install` → `/#install`, protected APIs 401 for anonymous, Google sign-in start 303.
 - Owner action needed: add `https://pharmosia.pages.dev/api/auth/google/callback` to the Google OAuth client's redirect URIs.
 - Note: the old workers.dev address no longer signs in (origin is now pharmosia.pages.dev). The assets-only Worker `pharmosia` (Workers Builds from main) is not used by the site.
+
+## Batch 1 + Batch 2 — 2026-12-03 (owner: «موافق على النشر دائماً»)
+- Batch 1 (deployed, run 46996665512): opening sequence, full offline cache (generated list + hash, CI check), stability layer.
+- Batch 2: assistant orb v2 (states/reactions per the owner's spec, reduced motion, night calm), chat v2 (no model name shown, modern like/dislike, copy confirmation, frame-paced streaming that never pulls the reader down, jump-to-latest), agreed design v2 for buttons/toasts/alerts, adaptive models (first-words check before committing, 5-minute health ordering, retired model → closest current model of the same family with audit `ai_model_auto_switched`, owner "discover models" endpoint `/api/control/ai/models`).
+- D1 migration **0024_admin_session_30min** applied to `pharmosia-auth-test` (3a850e48-…). Restore point (Time Travel): **2026-12-02T23:56:08Z**. Pre: 3 users, 12 admin_mfa_sessions rows, ledger 23. Post: quick_check ok, foreign_key_check empty, 3 users, 12 rows, ledger 24, table CHECK and step-up trigger at 1800 s. Older Worker code stays valid (it issues ≤600 s).

@@ -72,5 +72,5 @@ export async function adminMfa(req,env,p,json){
  const counter=await matchingCounter(await unseal(credential,env.ADMIN_MFA_ENCRYPTION_KEY,uid+':'+credential.enrollment_id),b.code,now,credential.last_counter);if(counter===null)return json(bad(),403);
  const newToken=randomToken(),id=crypto.randomUUID();
  try{await q(db,"INSERT INTO admin_stepup_commands(id,user_id,old_hash,new_hash,counter) VALUES(?,?,?,?,?)",id,uid,sh,await hash(newToken),counter).run();}catch(e){if(/stepup_denied/.test(String(e)))return json(bad(),403);throw e}
- return json({status:'verified',expires_in:Math.min(600,session.expires_at-now)},200,{'Set-Cookie':sessionCookie(newToken,Math.max(1,session.expires_at-epoch()))});
+ return json({status:'verified',expires_in:Math.min(1800,session.expires_at-now)},200,{'Set-Cookie':sessionCookie(newToken,Math.max(1,session.expires_at-epoch()))});
 }

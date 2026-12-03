@@ -123,6 +123,55 @@ export async function open(env,row,input,signal){
  return {ok:true,stream:deltas(row.kind,res.body)};
 }
 
+/* ---------- adaptive models: list what a provider offers now, and pick the closest replacement ---------- */
+const SKIP_MODEL=/(embed|tts|audio|image|live|transcri|whisper|moderation|guard|realtime|search|computer|robotics|veo|imagen|aqa|learnlm|gemma|nano|banana)/i;
+export async function listModels(env,row,signal){
+ if(row.kind==='workers_ai')return {ok:true,models:[row.model]};
+ const key=await openKey(env,row);if(!key)return {ok:false,error:'key_missing'};
+ const base=row.base_url;let url,h={};
+ if(row.kind==='gemini'){url=base+'/models?pageSize=200';h['x-goog-api-key']=key}
+ else if(row.kind==='anthropic'){url=base+'/models?limit=100';h['x-api-key']=key;h['anthropic-version']='2023-06-01'}
+ else {url=base+'/models';h.Authorization='Bearer '+key}
+ let res;try{res=await fetchNoRedirect(url,{headers:h,signal})}catch{return {ok:false,error:'network'}}
+ if(!res.ok)return {ok:false,error:reason(res.status)};
+ let j;try{j=await res.json()}catch{return {ok:false,error:'bad_reply'}}
+ let ids=[];
+ if(row.kind==='gemini')ids=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>String(m.name||'').replace(/^models\//,''));
+ else ids=(j.data||[]).map(m=>String(m.id||''));
+ ids=[...new Set(ids.filter(x=>x&&x.length<=120&&!SKIP_MODEL.test(x)))].sort();
+ return {ok:true,models:ids.slice(0,150)};
+}
+const ver=id=>{const m=String(id).match(/(\d+(?:\.\d+)?)/);return m?parseFloat(m[1]):0};
+const FAMS=['flash-lite','flash','pro','mini','haiku','sonnet','opus','small','medium','large','versatile','instant','chat'];
+const family=id=>{const x=String(id).toLowerCase();return FAMS.filter(f=>new RegExp('(^|[-_/.])'+f+'([-_/.]|$)').test(x)).filter((f,_,a)=>!(f==='flash'&&a.includes('flash-lite')))};
+export function closestModel(want,ids){
+ // same family (flash / flash-lite / pro / mini …), stable before preview/experimental, newest version first
+ const fam=family(want),stable=x=>!/(preview|exp|beta|alpha)/i.test(x),pre=String(want).split(/[-_/]/)[0];
+ const scored=ids.filter(x=>x!==want).map(x=>{const f=family(x);let sc=0;
+  for(const k of fam)if(f.includes(k))sc+=10;for(const k of f)if(!fam.includes(k))sc-=6;
+  if(stable(x))sc+=3;sc+=Math.min(9,ver(x));if(String(x).startsWith(pre))sc+=5;
+  return [sc,x]}).sort((a,b)=>b[0]-a[0]||(a[1]<b[1]?1:-1));
+ return scored.length&&scored[0][0]>=12?scored[0][1]:null;
+}
+// providers that failed 3+ times in the last 5 minutes with no success go to the back of the queue
+async function healthOrder(db,list){
+ if(list.length<2)return list;
+ const r=await q(db,"SELECT provider_id AS id,sum(ok) AS good,count(*)-sum(ok) AS bad FROM ai_events WHERE purpose='chat' AND created_at>unixepoch()-300 GROUP BY provider_id").all().catch(()=>({results:[]}));
+ const sick=new Set((r.results||[]).filter(x=>x.bad>=3&&!x.good).map(x=>x.id));
+ return list.filter(x=>!sick.has(x.id)).concat(list.filter(x=>sick.has(x.id)));
+}
+// open a reply and make sure the first words actually arrive before committing to this provider
+async function openChecked(env,row,input,signal){
+ const r=await open(env,row,input,signal);if(!r.ok)return r;
+ const it=r.stream[Symbol.asyncIterator]();let tm;
+ try{
+  const first=await Promise.race([it.next(),new Promise((_,no)=>{tm=setTimeout(()=>no(Error('first_token_timeout')),30000)})]);
+  if(first.done||!first.value)return {ok:false,error:'empty_reply'};
+  return {ok:true,first:first.value,it};
+ }catch(e){try{it.return?.()}catch{}return {ok:false,error:e?.message==='first_token_timeout'?'timeout':'interrupted'}}
+ finally{clearTimeout(tm)}
+}
+
 /* ---------- what the model is told ---------- */
 const MODE={
  explain:'The student wants an explanation. Teach step by step: the core idea first, then the mechanism, then a short worked example or clinical/real-life link, then a one-line takeaway.',
@@ -249,18 +298,26 @@ export async function assistant(req,env,p,json){
  const input={system:systemPrompt({lang:chat.lang,mode:chat.mode,user:await userContext(db,p,chat.page),lecture:chat.course?await lectureContext(db,uid,chat.course,chat.lesson).catch(()=>null):null,notice:notice?.notice_on?notice.notice_text:null}),messages:chat.messages};
  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),90000);
  let got=null,used=null,t0=0;
- for(const row of able.slice(0,3)){
-  t0=Date.now();const r=await open(env,row,{...input,temperature:row.temperature,max_tokens:row.max_tokens},ctl.signal);
+ for(const row of (await healthOrder(db,able)).slice(0,4)){
+  if(ctl.signal.aborted)break;
+  t0=Date.now();const inp={...input,temperature:row.temperature,max_tokens:row.max_tokens};
+  let r=await openChecked(env,row,inp,ctl.signal);
+  if(!r.ok&&r.error==='model_not_found'){
+   // the model was retired or renamed: find the provider's closest current model, use it and remember it
+   const lm=await listModels(env,row,ctl.signal).catch(()=>null),next=lm?.ok?closestModel(row.model,lm.models):null;
+   if(next){const was=row.model;row.model=next;r=await openChecked(env,row,inp,ctl.signal);
+    if(r.ok)await db.batch([q(db,"UPDATE ai_providers SET model=?,last_test_note=?,updated_at=unixepoch() WHERE id=?",next,('auto: '+was+' -> '+next).slice(0,200),row.id),audit(db,null,'ai_model_auto_switched',row.id)]).catch(()=>{});}
+  }
   if(r.ok){got=r;used=row;break}
   await event(db,uid,row.id,'chat',false,Date.now()-t0,0,chat.attachments,r.error);
  }
  if(!got){clearTimeout(timer);await refund();return json({error:'assistant_unavailable'},503)}
  const count=limit===null?null:await usedToday(db,uid),enc=new TextEncoder();let chars=0,started=false;
- const it=got.stream[Symbol.asyncIterator]();
+ const it=got.it;let pending=got.first;
  const stream=new ReadableStream({
-  async start(c){c.enqueue(enc.encode(frame('meta',{provider:used.label,model:used.model,used:count,limit})))},
+  async start(c){c.enqueue(enc.encode(frame('meta',{used:count,limit})))},
   async pull(c){
-   try{const {done,value}=await it.next();
+   try{const {done,value}=pending?{done:false,value:pending}:await it.next();pending=null;
     if(!done){started=true;chars+=value.length;c.enqueue(enc.encode(frame(null,{t:value})));return}
     clearTimeout(timer);if(!chars){await refund();await event(db,uid,used.id,'chat',false,Date.now()-t0,0,chat.attachments,'empty_reply');c.enqueue(enc.encode(frame('error',{error:'empty_reply'})));c.close();return}
     await event(db,uid,used.id,'chat',true,Date.now()-t0,chars,chat.attachments,null);c.enqueue(enc.encode(frame('done',{chars})));c.close();
@@ -331,6 +388,11 @@ export async function aiAdmin(req,env,p,mfa,json){
   return json({ok:true});
  }
  if(path==='/api/control/ai/delete'){await db.batch([q(db,'DELETE FROM ai_providers WHERE id=?',b.id),audit(db,uid,'ai_provider_removed',b.id)]);return json({ok:true})}
+ if(path==='/api/control/ai/models'){
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),15000);
+  try{const r=await listModels(env,row,ctl.signal);return json(r.ok?{ok:true,models:r.models,current:row.model,suggest:r.models.includes(row.model)?null:closestModel(row.model,r.models)}:{ok:false,error:r.error})}
+  finally{clearTimeout(timer)}
+ }
  if(path==='/api/control/ai/test'){
   const t0=Date.now(),ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),25000);let out='',r;
   try{r=await open(env,row,TEST_INPUT,ctl.signal);if(r.ok){for await(const d of r.stream){out+=d;if(out.length>300)break}}}catch{r={ok:false,error:'interrupted'}}finally{clearTimeout(timer)}
