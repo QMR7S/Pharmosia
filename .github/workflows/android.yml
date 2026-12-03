@@ -79,6 +79,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write   # screenshots go to the ops/android-shots branch for review
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -97,12 +99,19 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          ram-size: 4096M
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
           script: bash mobile/scripts/emulator-check.sh out/pharmosia-debug.apk shots
-      - uses: actions/upload-artifact@v4
+      - name: Publish the screenshots (branch ops/android-shots)
         if: always()
-        with: { name: emulator-shots, path: shots/, retention-days: 14 }
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          [ -d shots ] || exit 0
+          cd shots && git init -q && git checkout -q -b ops/android-shots && git add -A
+          git -c user.name=pharmosia-ci -c user.email=ci@pharmosia.invalid commit -qm "Emulator run for $GITHUB_SHA"
+          git push -q -f "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" ops/android-shots
 
   release:
     needs: [build, emulator]
