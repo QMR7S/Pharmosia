@@ -641,3 +641,17 @@ html[lang=ar] [data-l=en],html[lang=en] [data-l=ar]{display:none!important}
 .fcard.plain{padding:12px 14px;gap:0;border-radius:16px}
 .fcard.plain b{font-size:15px}
 .fcard.plain p{margin-top:2px}
+/* official social accounts — platform-tinted glass tiles (v1.1.2) */
+.soc-tile{--a:#37AEE2;--b:#1E96C8;position:relative;flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff;overflow:hidden;isolation:isolate;
+  background:linear-gradient(140deg,var(--a),var(--b));border:1px solid rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -10px 18px rgba(0,0,0,.14),0 12px 26px -12px var(--b)}
+.soc-tile::before{content:"";position:absolute;inset:0 0 48% 0;z-index:-1;background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0));border-radius:inherit}
+.soc-tile::after{content:"";position:absolute;inset:-40% -60%;z-index:-1;background:radial-gradient(closest-side,rgba(255,255,255,.18),transparent);transform:translate(-30%,-30%)}
+.soc-tile .i{width:26px;height:26px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.18))}
+.soc-tile.lg{width:88px;height:88px;border-radius:26px}
+.soc-tile.lg .i{width:44px;height:44px}
+.soc-tile.t-sup{--a:#5CEBCB;--b:#159D89}
+.soc-tile.t-ig{--b:#C1358A;background:radial-gradient(circle at 30% 107%,#FDF497 0%,#FDF497 5%,#FD5949 45%,#D6249F 60%,#285AEB 90%)}
+.soc-tile.t-yt{--a:#FF5A4F;--b:#E1140A}
+.feature-soc:hover .soc-tile,.soc-row:hover .soc-tile{transform:translateY(-1px)}
+.soc-tile{transition:transform .25s var(--spring,ease)}
