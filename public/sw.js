@@ -1,4 +1,4 @@
-/* Pharmosia service worker v1.0 — VERSION/HASH are stamped by scripts/build.py
+/* Pharmosia service worker v1.0.1 — VERSION/HASH are stamped by scripts/build.py
  * - Ordinary visitors: nothing is stored; requests go to the network.
  * - After an installation: the installed files are served offline; navigations are network-first.
  * - New release: installed copies download the new files in the background, then the page offers "Update"
@@ -9,12 +9,18 @@ const CACHE = `pharmosia-app-${VERSION}-${HASH}`;
 const at = u => new URL(u === '/' ? './' : u.replace(/^\//, ''), self.registration.scope).href;
 const T = (lang, ar, en) => (lang === 'en' ? en : ar);
 
+// Website caches are named pharmosia-app-<version>-<hash> (version starts with a digit). Other names on this origin
+// belong to the platform (/app) or to the retired first website (pharmosia-public-*) and are never read here.
+const SITE = /^pharmosia-app-\d/;
 async function installedBefore() {
   const keys = await caches.keys();
-  return keys.some(k => k.startsWith('pharmosia-app-') && k !== CACHE);
+  return keys.some(k => SITE.test(k) && k !== CACHE);
 }
+// look up this release's files only — never another cache on the same origin (that served an old stylesheet)
+async function mine(req) { if (!(await caches.has(CACHE))) return undefined; const c = await caches.open(CACHE); return c.match(req, { ignoreSearch: true }); }
 
 self.addEventListener('install', e => {
+  self.skipWaiting();   // v1.0.1: take over at once so pages left broken by the old worker repair themselves
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     const had = (await cache.keys()).length > 0;            // the in-page installer already stored this release
@@ -40,13 +46,21 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    const cache = await caches.open(CACHE);
-    if ((await cache.keys()).length) { // only drop old releases once this one is complete
-      const keys = await caches.keys();
-      await Promise.all(keys.filter(k => (k.startsWith('pharmosia-app-') || k.startsWith('pharmosia-public-')) && k !== CACHE).map(k => caches.delete(k)));
+    const cache = await caches.open(CACHE), keys = await caches.keys();
+    // the retired first website's copies are always removed: they are what made pages load an old stylesheet
+    await Promise.all(keys.filter(k => k.startsWith('pharmosia-public-')).map(k => caches.delete(k)));
+    if ((await cache.keys()).length) { // only drop old website releases once this one is complete
+      await Promise.all(keys.filter(k => SITE.test(k) && k !== CACHE).map(k => caches.delete(k)));
     } else await caches.delete(CACHE);
     await self.clients.claim();
-  })());
+  })().then(() => {
+    // once active (not inside waitUntil: a page's reload must be able to reach this worker), reload open website
+    // pages once so they pick up matching files — platform pages are left alone
+    setTimeout(async () => {
+      const wins = await self.clients.matchAll({ type: 'window' });
+      wins.filter(w => !PLATFORM_PATH.test(new URL(w.url).pathname)).forEach(w => w.navigate(w.url).catch(() => {}));
+    }, 50);
+  }));
 });
 
 self.addEventListener('message', e => { if (e.data?.type === 'skip-waiting') self.skipWaiting(); });
@@ -57,10 +71,10 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   if (url.pathname.endsWith('/install-manifest.json') || url.pathname.endsWith('/sw.js') || url.pathname.includes('/api/') || PLATFORM_PATH.test(url.pathname)) return;   // the platform has its own service worker and data
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).catch(async () => (await caches.match(req, { ignoreSearch: true })) || (await caches.match(at('/'))) || Response.error()));
+    e.respondWith(fetch(req).catch(async () => (await mine(req)) || (await mine(at('/'))) || Response.error()));
     return;
   }
-  e.respondWith((async () => (await caches.match(req, { ignoreSearch: true })) || fetch(req))());
+  e.respondWith((async () => (await mine(req)) || fetch(req))());
 });
 
 self.addEventListener('notificationclick', e => {
