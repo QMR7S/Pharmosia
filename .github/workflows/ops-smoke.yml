@@ -29,3 +29,7 @@ jobs:
           echo "== telegram status needs sign-in"; curl -s -o /dev/null -w "status %{http_code}\n" https://pharmosia.pages.dev/api/telegram/status
           echo "== telegram sign-in start (creates a 10-minute attempt)"; curl -s -o /dev/null -D - -X POST -H "Origin: https://pharmosia.pages.dev" -H "Content-Type: application/json" -d '{}' https://pharmosia.pages.dev/api/auth/telegram/start | grep -i "^HTTP\|set-cookie" | sed 's/tglogin=[^;]*/tglogin=<hidden>/'
           echo "== telegram poll without cookie"; curl -s -X POST -H "Origin: https://pharmosia.pages.dev" -H "Content-Type: application/json" -d '{}' https://pharmosia.pages.dev/api/auth/telegram/poll; echo
+          echo "== website search basics"; for f in robots.txt sitemap.xml brand/og-image.png; do curl -s -o /dev/null -w "$f %{http_code} " https://pharmosia.pages.dev/$f; done; echo
+          echo "== 404 page"; curl -s -o /dev/null -w "status %{http_code}\n" https://pharmosia.pages.dev/no-such-page
+          echo "== open-platform links"; curl -s https://pharmosia.pages.dev/ | grep -o 'href="[^"]*" data-platform' | sort -u
+          echo "== sessions endpoint needs sign-in"; curl -s -o /dev/null -w "status %{http_code}\n" https://pharmosia.pages.dev/api/account/sessions
