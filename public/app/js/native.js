@@ -52,7 +52,7 @@
   on('App', 'backButton', function (d) {
     // Open sheets, viewers and pages all live in the history, so going back closes them in order.
     if (d.canGoBack) { history.back(); return; }
-    var home = /auth\.html/.test(location.pathname) || !location.hash || /^#(home)?$/.test(location.hash);
+    var home = /\/auth(\.html)?$/.test(location.pathname) || !location.hash || /^#(home)?$/.test(location.hash);
     if (!home) { location.replace('#home'); return; }
     var now = Date.now();
     if (now - lastBack < 2000) { lastBack = 0; call('App', 'minimizeApp').catch(function () { call('App', 'exitApp'); }); return; }
@@ -95,7 +95,7 @@
   on('App', 'appUrlOpen', function (d) { if (d.url) opened(d.url); });
   // Closed the browser without finishing: give the sign-in screen back (unless a hand-back is already on its way).
   on('Browser', 'browserFinished', function () {
-    setTimeout(function () { if (!claiming && /auth\.html/.test(location.pathname)) location.reload(); }, 1500);
+    setTimeout(function () { if (!claiming && /\/auth(\.html)?$/.test(location.pathname)) location.reload(); }, 1500);
   });
   call('App', 'getLaunchUrl').then(function (r) { if (r && r.url) opened(r.url); }).catch(function () {});
 
