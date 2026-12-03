@@ -20,6 +20,7 @@ jobs:
           echo "== website links the app manifest"; curl -s https://pharmosia.pages.dev/ | grep -o 'rel="manifest" href="[^"]*"'
           echo "== website release"; curl -s https://pharmosia.pages.dev/install-manifest.json | grep -o '"version": "[^"]*"'
           echo "== opening screen layers"; for f in cap p book particle arc; do curl -s -o /dev/null -w "$f %{http_code} " https://pharmosia.pages.dev/app/assets/sp/$f.png; done; echo
+          echo "== app icons"; for f in app-icon-192 app-icon-512 icon-512; do curl -s -o /dev/null -w "$f %{http_code} " https://pharmosia.pages.dev/app/assets/$f.png; done; echo
           echo "== app manifest scope"; curl -s https://pharmosia.pages.dev/app/manifest.webmanifest | grep -o '"scope": "[^"]*"'
           echo "== app manifest"; curl -s https://pharmosia.pages.dev/app/manifest.webmanifest | grep -o '"background_color": "[^"]*"\|splash-512'
           echo "== sign-in start (no follow)"; curl -s -o /dev/null -w "status %{http_code}\n" -X POST -H "Origin: https://pharmosia.pages.dev" https://pharmosia.pages.dev/api/auth/google/start
