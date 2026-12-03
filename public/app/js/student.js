@@ -1321,7 +1321,7 @@ window.PH_BOOT = function () {
     var dirty = Object.keys(E).length > 0;
     return '<section class="card glass lg prof fixed" data-key="prof"><div class="av-edit-wrap">' + avatarImg('s96') + '<label class="av-edit" aria-label="' + L('تغيير الصورة', 'Change photo') + '">' + ic('edit', 's') + '<input type="file" accept="image/*" id="photo-in" class="sr"></label></div>' +
       '<div class="grow"><h2>' + esc(user.name) + '</h2><p class="muted small ltr-auto">' + esc(user.contact || '') + '</p><div class="row wrap"><span class="tag">' + ic(EXT ? 'teacher' : 'user', 's') + (EXT ? EXT.roleLabel() : L('طالب', 'Student')) + '</span>' + (user.verified ? '<span class="tag">' + ic('checkc', 's') + L('موثّق', 'Verified') + '</span>' : '') + (user.via === 'google' || /gmail/.test(user.contact || '') ? '<span class="tag">' + ic('checkc', 's') + L('مرتبط بـ Google', 'Linked to Google') + '</span>' : '') + '</div>' +
-      '<div class="row wrap"><label class="btn sm">' + ic('upload', 's') + L('رفع صورة', 'Upload photo') + '<input type="file" accept="image/*" class="sr" data-photo></label>' + (user.photo ? '<button type="button" class="btn sm" data-act="photo-reset">' + ic('refresh', 's') + L('الصورة الافتراضية', 'Use default') + '</button>' : '') + '</div><p class="xs muted">' + L('الصورة اختيارية. JPG أو PNG حتى ٢ ميغابايت.', 'Optional. JPG or PNG up to 2 MB.') + '</p></div></section>' + (ACC ? ACC.hero() : '') +
+      '<div class="row wrap"><label class="btn sm">' + ic('upload', 's') + L('رفع صورة', 'Upload photo') + '<input type="file" accept="image/*" class="sr" data-photo></label>' + (user.photo ? '<button type="button" class="btn sm" data-act="photo-reset">' + ic('refresh', 's') + L('الصورة الافتراضية', 'Use default') + '</button>' : '') + '</div><p class="xs muted">' + (S.photoBusy ? '<span class="spin"></span> ' + L('جارٍ تجهيز الصورة…', 'Preparing your photo…') : L('اختيارية. JPG أو PNG أو WebP، وتُقص تلقائياً بشكل مربع.', 'Optional. JPG, PNG or WebP, cropped to a square automatically.')) + '</p></div></section>' + (ACC ? ACC.hero() : '') +
       '<section class="card glass stack" data-key="pinfo"><h2>' + L('المعلومات الشخصية', 'Personal details') + '</h2><div class="form g2">' +
       '<div class="field"><label class="lab" for="a-name">' + L('الاسم الكامل', 'Full name') + '</label><div class="fld">' + ic('user') + '<input id="a-name" data-edit="name" value="' + esc(val('name', user.name)) + '" maxlength="60" autocomplete="name"></div></div>' +
       '<div class="field"><label class="lab" for="a-ph">' + L('رقم الهاتف', 'Phone') + ' <span class="optl">' + L('(اختياري — لا يظهر للأساتذة)', '(optional — hidden from instructors)') + '</span></label><div class="fld"><span class="pre">+964</span><input id="a-ph" data-edit="phone" value="' + esc(val('phone', user.phone || '')) + '" class="ltr" dir="ltr" inputmode="tel" placeholder="770 123 4567" maxlength="14"></div></div></div></section>' +
@@ -1770,11 +1770,26 @@ window.PH_BOOT = function () {
     if (t.hasAttribute('data-quiet')) { S.quiet.on = t.checked; lset('quiet', S.quiet); haptic(); render(); return; }
     if (t.dataset.pref) { S.prefs[t.dataset.pref] = t.checked; lset('prefs', S.prefs); haptic(); }
     if ((t.id === 'photo-in' || t.hasAttribute('data-photo')) && t.files && t.files[0]) {
-      var f = t.files[0];
-      if (!/^image\//.test(f.type) || f.size > 2 * 1024 * 1024) { haptic('err'); say('k-red', 'warn', L('اختر صورة JPG أو PNG أقل من ٢ ميغابايت.', 'Choose a JPG or PNG under 2 MB.')); return; }
-      var img = new Image(), url = URL.createObjectURL(f);
-      img.onload = function () { var cv = document.createElement('canvas'), s = 256, m = Math.min(img.width, img.height); cv.width = cv.height = s; cv.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s); user.photo = cv.toDataURL('image/jpeg', 0.85); URL.revokeObjectURL(url); lset('user', user); haptic('ok'); say('k-green', 'checkc', L('تم تحديث صورتك.', 'Photo updated.')); render(); };
-      img.src = url;
+      var f = t.files[0]; t.value = '';
+      var bad = function (heic) { haptic('err'); say('k-red', 'warn', heic ? L('صور HEIC من الآيفون غير مدعومة في المتصفح. من الكاميرا: الإعدادات ← الكاميرا ← التنسيقات ← «الأكثر توافقاً»، أو اختر لقطة شاشة.', 'iPhone HEIC photos can’t be read by the browser. Use Settings → Camera → Formats → “Most Compatible”, or pick a screenshot.') : L('تعذّرت قراءة الصورة. اختر صورة JPG أو PNG أو WebP.', 'Couldn’t read that image. Choose a JPG, PNG or WebP.')); };
+      if (f.size > 25 * 1024 * 1024) { haptic('err'); say('k-red', 'warn', L('الصورة كبيرة جداً (أكثر من ٢٥ ميغابايت).', 'That image is too large (over 25 MB).')); return; }
+      var heic = /hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name || '');
+      if (f.type && !/^image\//.test(f.type)) { bad(false); return; }
+      S.photoBusy = true; render();
+      var draw = function (src, w, h) {   // centre square crop → 256×256 JPEG (about 15–30 KB), saved to the account
+        var cv = document.createElement('canvas'), sz = 256, m = Math.min(w, h); cv.width = cv.height = sz;
+        var cx = cv.getContext('2d'); cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, sz, sz); cx.imageSmoothingQuality = 'high';
+        cx.drawImage(src, (w - m) / 2, (h - m) / 2, m, m, 0, 0, sz, sz);
+        var q = 0.86, out = cv.toDataURL('image/jpeg', q); while (out.length > 55000 && q > 0.5) { q -= 0.08; out = cv.toDataURL('image/jpeg', q); }
+        S.photoBusy = false; user.photo = out; lset('user', user); haptic('ok'); say('k-green', 'checkc', L('تم تحديث صورتك على حسابك.', 'Your photo was updated on your account.')); render();
+      };
+      var viaReader = function () {   // data: URLs are allowed by the page's security policy (blob: is not)
+        var fr = new FileReader();
+        fr.onerror = function () { S.photoBusy = false; render(); bad(heic); };
+        fr.onload = function () { var im = new Image(); im.onload = function () { draw(im, im.naturalWidth, im.naturalHeight); }; im.onerror = function () { S.photoBusy = false; render(); bad(heic); }; im.src = fr.result; };
+        fr.readAsDataURL(f);
+      };
+      if (window.createImageBitmap) createImageBitmap(f, { imageOrientation: 'from-image' }).then(function (bm) { draw(bm, bm.width, bm.height); if (bm.close) bm.close(); }, viaReader); else viaReader();
     }
   });
   document.addEventListener('keydown', function (e) {

@@ -150,3 +150,9 @@ Preview code deployed 2026-12-02 by workflow run 46949285884 (commit a633ed5 via
   student → field → university → year (saved to the server profile); instructor → field → workplace → how review works → join application.
 - No "preview as" for ordinary accounts: the instructor view needs the instructor role, owner/admin, or the instructor path chosen at setup; the settings preview card is owner/admin only; the side switch reads "Using your account as".
 - Inside Telegram (Mini App / "Open Pharmosia" button): launch data removed from the address, swipe-to-close disabled, full height; a linked account signs in automatically from Telegram's signed launch data (5 minutes, once).
+
+## 2026-12-03 — Touch scrolling, photo upload, sign-in page (platform 0.7.3)
+- Touch scrolling fixed on Android Chrome (overflow-x clip on html/body); the assistant chat scrolls inside on phones.
+- Profile photo: read through createImageBitmap/FileReader (the page's security policy blocks blob: images, so uploads silently failed), any size up to 25 MB, centre-cropped 256×256 JPEG; HEIC explained.
+  Migration 0027_profile_photo applied (restore point 2026-12-03T17:11:27Z): the photo is kept on the account and follows it to every device.
+- Sign-in page: illustrative course card has no invented numbers or rating; FAQ covers Telegram, teaching and phone privacy.

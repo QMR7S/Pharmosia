@@ -31,7 +31,7 @@ function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'account-')),file=join(dir,'db.sqlite');
  function exec(o){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,...o}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
  const run=(kind,sql,params=[])=>exec({kind,sql,params});
- for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0018_account_profile.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0018_account_profile.sql','0027_profile_photo.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
  run('script',"INSERT INTO users(id,display_name,status) VALUES ('s1','Student One','active'),('s2','Student Two','active'),('gone','Old','suspended');");
  const db={prepare(sql){return{bind(...params){return{sql,params,all:async()=>run('query',sql,params),first:async()=>run('query',sql,params).results[0]||null,run:async()=>run('query',sql,params)}}}},
   async batch(st){const r=exec({kind:'batch',stmts:st.map(s=>({sql:s.sql,params:s.params}))});if(!r.ok)throw Error(r.error);return []}};
@@ -69,7 +69,13 @@ test('real SQLite account integration: own profile only, prefs merge, locale syn
  r=await f.call('profile','s1','POST',{field:'pharm',user_id:'s2'});assert.equal(r.status,400);
  r=await f.call('profile','s1','POST',{name:'Ali Hasan',field:'pharm',university:'uob',study_year:2,college:'College of Pharmacy',phone:'0770 123 4567'});assert.equal(r.status,200);
  r=await f.call('profile','s1','POST',{college:null});assert.equal(r.status,200);
- r=await f.call('profile');assert.deepEqual(r.data.profile,{name:'Ali Hasan',field:'pharm',university:'uob',study_year:2,college:null,phone:'7701234567'});
+ r=await f.call('profile');assert.deepEqual(r.data.profile,{name:'Ali Hasan',field:'pharm',university:'uob',study_year:2,college:null,phone:'7701234567',photo:null});
+ // photo: a small JPEG data URL is kept on the account; anything else is refused
+ const jpg='data:image/jpeg;base64,'+'A'.repeat(400);
+ assert.deepEqual(validProfile({photo:jpg}).out,{photo:jpg});
+ assert.deepEqual(validProfile({photo:'data:image/svg+xml;base64,'+'A'.repeat(400)}).err,['photo']);
+ assert.deepEqual(validProfile({photo:'data:image/jpeg;base64,'+'A'.repeat(70000)}).err,['photo']);
+ assert.deepEqual(validProfile({photo:null}).out,{photo:null});
  r=await f.call('profile','s2');assert.equal(r.data.profile.field,null);assert.equal(r.data.profile.phone,null);assert.equal(r.data.profile.name,'Student Two');
  r=await f.call('prefs','s1','POST',{playSpeed:1.5,motion:'reduce'});assert.equal(r.status,200);
  r=await f.call('prefs','s1','POST',{lang:'en',goal:360});assert.deepEqual(r.data.prefs,{playSpeed:1.5,motion:'reduce',lang:'en',goal:360});

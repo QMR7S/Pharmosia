@@ -29,7 +29,8 @@ export function validProfile(b){
  if('study_year' in b){if(b.study_year===null)out.study_year=null;else if(Number.isInteger(b.study_year)&&b.study_year>=0&&b.study_year<=7)out.study_year=b.study_year;else err.push('study_year')}
  if('college' in b){const c=b.college===null?'':typeof b.college==='string'?clean(b.college):null;if(c===null||c.length>80)err.push('college');else out.college=c||null}
  if('phone' in b){const d=b.phone===null?'':typeof b.phone==='string'?b.phone.replace(/[\s-]/g,'').replace(/^(\+?964|0)/,''):null;if(d===null||(d&&!/^7\d{8,9}$/.test(d)))err.push('phone');else out.phone=d||null}
- const extra=Object.keys(b).filter(k=>!['name','field','university','study_year','college','phone'].includes(k));
+ if('photo' in b){if(b.photo===null)out.photo=null;else if(typeof b.photo==='string'&&b.photo.length>=100&&b.photo.length<=60000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(b.photo))out.photo=b.photo;else err.push('photo')}
+ const extra=Object.keys(b).filter(k=>!['name','field','university','study_year','college','phone','photo'].includes(k));
  if(extra.length)err.push('unknown:'+extra[0].slice(0,32));
  return {out,err};
 }
@@ -43,7 +44,7 @@ export function validPrefs(b){
 const GRACE_DAYS=14;
 // Every row the user owns or wrote, without secrets (no session/code hashes, no provider subject).
 const EXPORT=[
- ['account',"SELECT u.id,u.display_name,u.locale,u.status,u.created_at,pr.field,pr.university,pr.study_year,pr.college,pr.phone FROM users u LEFT JOIN user_profiles pr ON pr.user_id=u.id WHERE u.id=?1"],
+ ['account',"SELECT u.id,u.display_name,u.locale,u.status,u.created_at,pr.field,pr.university,pr.study_year,pr.college,pr.phone,pr.photo FROM users u LEFT JOIN user_profiles pr ON pr.user_id=u.id WHERE u.id=?1"],
  ['roles',"SELECT role_code,created_at FROM user_roles WHERE user_id=?1"],
  ['sign_in',"SELECT provider,verified_at,created_at FROM identities WHERE user_id=?1"],
  ['preferences',"SELECT prefs,updated_at FROM user_preferences WHERE user_id=?1"],
@@ -126,16 +127,16 @@ export async function account(req,env,p,json){
   return json({cancelled:true});
  }
  if(path==='/api/account/profile'&&get){
-  const r=await q(db,"SELECT u.display_name AS name,u.locale,pr.field,pr.university,pr.study_year,pr.college,pr.phone,pf.prefs FROM users u LEFT JOIN user_profiles pr ON pr.user_id=u.id LEFT JOIN user_preferences pf ON pf.user_id=u.id WHERE u.id=? AND u.status='active'",uid).first();
+  const r=await q(db,"SELECT u.display_name AS name,u.locale,pr.field,pr.university,pr.study_year,pr.college,pr.phone,pr.photo,pf.prefs FROM users u LEFT JOIN user_profiles pr ON pr.user_id=u.id LEFT JOIN user_preferences pf ON pf.user_id=u.id WHERE u.id=? AND u.status='active'",uid).first();
   if(!r)return json({error:'unauthenticated'},401);
   let prefs={};try{prefs=r.prefs?JSON.parse(r.prefs):{}}catch{prefs={}}
   let deletion=null;try{deletion=await q(db,'SELECT scheduled_for FROM account_deletions WHERE user_id=? AND cancelled_at IS NULL AND completed_at IS NULL',uid).first()}catch{deletion=null}
-  return json({profile:{name:r.name,field:r.field,university:r.university,study_year:r.study_year,college:r.college,phone:r.phone},prefs,locale:r.locale,deletion:deletion?{scheduled_for:deletion.scheduled_for}:null});
+  return json({profile:{name:r.name,field:r.field,university:r.university,study_year:r.study_year,college:r.college,phone:r.phone,photo:r.photo||null},prefs,locale:r.locale,deletion:deletion?{scheduled_for:deletion.scheduled_for}:null});
  }
  if(path==='/api/account/profile'){
-  const b=await body(req);if(!b)return json({error:'invalid_body'},400);
+  const b=await body(req,65536);if(!b)return json({error:'invalid_body'},400);
   const {out,err}=validProfile(b);if(err.length)return json({error:'invalid_profile',fields:err},400);
-  const cols=['field','university','study_year','college','phone'].filter(k=>k in out);
+  const cols=['field','university','study_year','college','phone','photo'].filter(k=>k in out);
   const st=[];
   if('name' in out)st.push(q(db,"UPDATE users SET display_name=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='active'",out.name,uid));
   if(cols.length)st.push(q(db,"INSERT INTO user_profiles(user_id,"+cols.join(',')+") VALUES (?"+",?".repeat(cols.length)+") ON CONFLICT(user_id) DO UPDATE SET "+cols.map(c=>c+'=excluded.'+c).join(',')+",updated_at=CURRENT_TIMESTAMP",uid,...cols.map(c=>out[c])));

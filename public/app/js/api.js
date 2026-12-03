@@ -111,7 +111,7 @@
     saveProfile: function (u) {
       if (!u || !u.id) return;
       lset('profile.' + u.id, { photo: u.photo, contact: u.contact });
-      var now = { name: u.name, field: u.disc || null, university: u.uni && u.uni !== 'pending' ? u.uni : null, study_year: u.stage === null || u.stage === undefined || u.stage === '' ? null : +u.stage, college: u.college || null, phone: u.phone ? String(u.phone).replace(/\D/g, '') || null : null };
+      var now = { name: u.name, field: u.disc || null, university: u.uni && u.uni !== 'pending' ? u.uni : null, study_year: u.stage === null || u.stage === undefined || u.stage === '' ? null : +u.stage, college: u.college || null, phone: u.phone ? String(u.phone).replace(/\D/g, '') || null : null, photo: typeof u.photo === 'string' && /^data:image\/jpeg;base64,/.test(u.photo) && u.photo.length <= 60000 ? u.photo : null };
       var last = API.synced || {}, diff = {};
       Object.keys(now).forEach(function (k) { if (now[k] !== last[k] && !(k === 'name' && (!now.name || now.name.length < 2))) diff[k] = now[k]; });
       if (!Object.keys(diff).length) return;
@@ -125,8 +125,8 @@
         var a = rs[0], n = rs[1];
         if (a.ok && a.data && a.data.profile) {
           var p = a.data.profile;
-          u.name = p.name || u.name; u.disc = p.field || null; u.uni = p.university || null; u.stage = p.study_year === null || p.study_year === undefined ? null : String(p.study_year); u.college = p.college || ''; u.phone = p.phone || '';
-          API.synced = { name: u.name, field: p.field, university: p.university, study_year: p.study_year, college: p.college, phone: p.phone };
+          u.name = p.name || u.name; u.disc = p.field || null; u.uni = p.university || null; u.stage = p.study_year === null || p.study_year === undefined ? null : String(p.study_year); u.college = p.college || ''; u.phone = p.phone || ''; if (p.photo) u.photo = p.photo;
+          API.synced = { name: u.name, field: p.field, university: p.university, study_year: p.study_year, college: p.college, phone: p.phone, photo: p.photo || null };
           API.applyPrefs(a.data.prefs || {});
           if (a.data.deletion) u.deletion = a.data.deletion; else delete u.deletion;
         }
