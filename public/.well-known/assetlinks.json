@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.pharmosia.app",
+      "sha256_cert_fingerprints": ["0A:98:37:54:A5:90:E3:BF:29:6E:55:36:9B:DA:9C:6F:DF:64:E0:C9:08:88:98:25:6A:71:07:7E:86:EC:24:1E"]
+    }
+  }
+]
