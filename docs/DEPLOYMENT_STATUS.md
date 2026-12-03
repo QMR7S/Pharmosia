@@ -177,3 +177,10 @@ Preview code deployed 2026-12-02 by workflow run 46949285884 (commit a633ed5 via
 - Studio lesson panel opens on "Video & files": paste a YouTube link (checked, thumbnail), upload files with progress, view or delete them.
 - Students open files in an in-app viewer (pdf.js, vendored under /app/vendor/pdfjs, loaded only when a PDF opens) with a repeating name watermark and no download button; Back closes it. File type is checked from its bytes; downloads go through the Worker's access check.
 - New UI test test_live_media; server test for media/files access.
+
+## 0.9.1 — 2026-12-03 (Phase 2: batches 5 & 6 + course publishing)
+- Batch 5 — Telegram alerts to the owner (linked Telegram required): new sign-ups, instructor applications, course review submissions, reports, support messages (`src/notify.mjs`, fire-and-forget after 2xx).
+- Batch 6 — monitoring: client error log `/api/log/error` (page name only, no ids, rate-limited) → `client_errors` (0030); daily digest via cron `23 2 * * *` (05:23 Baghdad); scheduled account deletion finalisation enabled (`ACCOUNT_DELETION_ENABLED=true`); hourly uptime workflow on the website repo opens/closes an issue "Pharmosia is down".
+- Course publishing: owner/admin (MFA, not the course owner) can "Approve & publish" a course in review against its latest submission, only if a lesson has a YouTube video or a file (0031 triggers).
+- D1: 0030 applied 19:49:11Z restore point; 0031 applied, restore point 2026-12-03T20:12:36Z (courses=2, decisions=1 before/after).
+- Tests: 94 server, 14 UI modules pass.

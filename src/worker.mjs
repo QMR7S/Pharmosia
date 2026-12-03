@@ -15,6 +15,8 @@ import {platformPublic,platformSwitch} from './platform.mjs';
 import {assistant} from './assistant.mjs';
 import {telegram,telegramAuth} from './telegram.mjs';
 import {openSession,SESSION_TTL} from './sessions.mjs';
+import {notePre,noteAfter,noteSignup} from './notify.mjs';
+import {clientError,dailyDigest} from './monitor.mjs';
 import {epoch,randomToken,hash,cookie,sessionCookie,stateCookie,nextCookie,tokenFormat,sameOrigin,allowed,verifyGoogleToken,previewAllowed,previewIdentityBound,fetchNoRedirect} from './security.mjs';
 const ATTEMPT=300;
 const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"};
@@ -45,7 +47,7 @@ const toApp=req=>cookie(req,'__Host-pharmosia_next')==='app';
 const landing=req=>toApp(req)?'/app/auth.html':'/account/';
 const clearing=req=>toApp(req)?[stateCookie('',0),nextCookie('',0)]:[stateCookie('',0)];
 function callbackFailure(req,env,reason){return redirect(landing(req)+'?error='+(env.PREVIEW_MODE==='true'?reason:'login'),clearing(req))}
-async function callback(req,env,url){
+async function callback(req,env,url,ctxRef){
  const state=url.searchParams.get('state'),code=url.searchParams.get('code');
  const providerError=url.searchParams.get('error');
  if(providerError)return callbackFailure(req,env,providerError==='access_denied'?'google_access_denied': 'google_authorization_error');
@@ -72,6 +74,7 @@ async function callback(req,env,url){
   const id=crypto.randomUUID();
   await env.DB.batch([query(env.DB,"INSERT INTO users(id,display_name,status) VALUES (?,?,'active')",id,identity.name||'Student'),query(env.DB,"INSERT INTO identities(id,user_id,provider,provider_subject,verified_at) VALUES (?,?,'google',?,CURRENT_TIMESTAMP)",crypto.randomUUID(),id,identity.subject),query(env.DB,"INSERT INTO user_roles(user_id,role_code) VALUES (?,'student')",id),query(env.DB,"INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,'register','user',?)",crypto.randomUUID(),id,id)]);
   user={id,status:'active'};
+  if(ctxRef&&ctxRef.waitUntil)ctxRef.waitUntil(noteSignup(env,id,'google').catch(()=>{}));
  }
  if(user.status!=='active')return redirect(landing(req)+'?error=login',clearing(req));
  stage='database_session';
@@ -81,10 +84,17 @@ async function callback(req,env,url){
  }catch{return callbackFailure(req,env,stage)}
 }
 export const ACCOUNT_DELETION_CRON='23 2 * * *';
-export default {async scheduled(controller,env){if(controller?.cron===ACCOUNT_DELETION_CRON&&env.ACCOUNT_DELETION_ENABLED==='true'){await finalizeDueDeletions(env.DB,'schedule');return}await scheduledIntegrity(controller,env);},async fetch(req,env,ctx){
+export default {async scheduled(controller,env){if(controller?.cron===ACCOUNT_DELETION_CRON){if(env.ACCOUNT_DELETION_ENABLED==='true')await finalizeDueDeletions(env.DB,'schedule').catch(()=>{});await dailyDigest(env).catch(()=>{});return}await scheduledIntegrity(controller,env);},async fetch(req,env,ctx){
+ // Phase 2, batch 5: after a successful action, the people it concerns are told through the bot (never blocks the answer)
+ let pre=null;try{pre=env.DB&&env.TELEGRAM_BOT_TOKEN?await notePre(req,()=>principal(req,env.DB)):null}catch{pre=null}
+ const res=await route(req,env,ctx);
+ if(pre&&res&&res.status>=200&&res.status<300){const w=noteAfter(env,pre).catch(()=>{});if(ctx&&ctx.waitUntil)ctx.waitUntil(w);}
+ return res;
+}};
+async function route(req,env,ctx){
  const url=new URL(req.url);
  if(url.pathname!=='/api'&&!url.pathname.startsWith('/api/')){if(env.PREVIEW_MODE==='true'){const asset=previewControlAsset(req,{fallback:!env.ASSETS||typeof env.ASSETS.fetch!=='function'});if(asset)return asset;}if(!env.ASSETS||typeof env.ASSETS.fetch!=='function')return json({error:'assets_unavailable'},503);return env.ASSETS.fetch(req);}
- if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.9.0',authentication:authReady(env)?'configured':'disabled',registration:env.REGISTRATION_ENABLED==='true'&&!!env.DB&&await platformSwitch(env.DB,'student_signup')?'open':'closed',telegram:!!env.TELEGRAM_BOT_TOKEN});
+ if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.9.1',authentication:authReady(env)?'configured':'disabled',registration:env.REGISTRATION_ENABLED==='true'&&!!env.DB&&await platformSwitch(env.DB,'student_signup')?'open':'closed',telegram:!!env.TELEGRAM_BOT_TOKEN});
  if(!authReady(env))return json({error:'authentication_unavailable'},503);
  if(url.origin!==env.PUBLIC_ORIGIN)return json({error:'host_origin_rejected'},403);
  try{
@@ -92,7 +102,7 @@ export default {async scheduled(controller,env){if(controller?.cron===ACCOUNT_DE
   if(env.PREVIEW_MODE==='true'&&(url.pathname==='/api/studio/access'||(url.pathname.startsWith('/api/control/')&&env.CONTROL_ENABLED!=='true')))return json({error:'forbidden'},403);
   if(url.pathname.startsWith('/api/auth/telegram/'))return await telegramAuth(req,env);
   if(url.pathname==='/api/auth/google/start'&&req.method==='POST')return await start(req,env);
-  if(url.pathname==='/api/auth/google/callback'&&req.method==='GET')return await callback(req,env,url);
+  if(url.pathname==='/api/auth/google/callback'&&req.method==='GET')return await callback(req,env,url,ctx);
   if(url.pathname==='/api/auth/logout'&&req.method==='POST'){
    if(!sameOrigin(req,env.PUBLIC_ORIGIN))return json({error:'request_origin_rejected'},403);
    const token=cookie(req,'__Host-pharmosia_session');if(tokenFormat(token))await query(env.DB,'UPDATE sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL',epoch(),await hash(token)).run();
@@ -113,6 +123,7 @@ export default {async scheduled(controller,env){if(controller?.cron===ACCOUNT_DE
   if(url.pathname.startsWith('/api/lecture/'))return await lecture(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/engage/'))return await engage(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/assistant/'))return await assistant(req,env,await principal(req,env.DB),json);
+  if(url.pathname==='/api/log/error')return await clientError(req,env,json);
   if(url.pathname.startsWith('/api/telegram/'))return await telegram(req,env,url.pathname==='/api/telegram/webhook'||url.pathname==='/api/telegram/info'?null:await principal(req,env.DB),json,{wait:ctx&&ctx.waitUntil?x=>ctx.waitUntil(x):undefined});
   if(url.pathname.startsWith('/api/platform/'))return await platformPublic(req,env,await principal(req,env.DB),json);
   if(['/api/me','/api/studio/access'].includes(url.pathname)&&req.method==='GET'){
@@ -128,4 +139,4 @@ export default {async scheduled(controller,env){if(controller?.cron===ACCOUNT_DE
   }
   return json({error:'not_found'},404);
  }catch{return json({error:'temporarily_unavailable'},503)}
-}};
+}

@@ -151,3 +151,4 @@ html[data-theme=dark] .obtn{box-shadow:0 0 22px -8px rgba(82,229,197,.5)}
   html .ibtn.xs::before,html .ibtn.sm::before{content:"";position:absolute;inset:-7px}
   html .btn.sm,html .gbtn.sm,html .tgbtn.sm,.wabtn.sm,.dbtn.sm{min-height:42px}
 }
+.btn.ok-t{border-color:color-mix(in srgb,#52E5C5 60%,transparent);color:var(--k-mint);background:color-mix(in srgb,#52E5C5 12%,var(--glass))}

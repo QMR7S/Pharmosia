@@ -26,7 +26,7 @@ con.commit()`;
 async function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'control-')),file=join(dir,'db.sqlite');
  function run(kind,sql,params=[]){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,kind,sql,params}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
- for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql','0013_access_codes.sql','0014_code_renewals.sql','0015_application_workflow.sql','0016_code_policy_control.sql','0017_course_review_audit.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql','0013_access_codes.sql','0014_code_renewals.sql','0015_application_workflow.sql','0016_code_policy_control.sql','0017_course_review_audit.sql','0029_lesson_media.sql','0031_course_publish.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
  run('script',`INSERT INTO users(id,display_name,status) VALUES ('admin','Admin','active'),('student','Student','active'),('other','Other','active'),('support','Support','active');
  INSERT INTO user_roles(user_id,role_code) VALUES ('admin','admin'),('student','student'),('other','student'),('support','support');
  INSERT INTO instructor_applications(user_id,specialization,institution,bio) VALUES ('student','Medicine','University','Synthetic test biography'),('other','Science','University','Synthetic test biography');
@@ -91,6 +91,18 @@ test('Course moderation and transaction rollback are guarded by SQL',async()=>{c
  assert.equal((await f.call('decision',f.admin,'POST',{...course,action:'reject',expected_submission_id:'review-two'})).status,201);
  const decisions=(await f.call('audit')).data.items.filter(x=>x.target_type==='course');assert.deepEqual(decisions.map(x=>x.review_submission_id).sort(),['review-one','review-two']);
  assert.equal(f.run('query',"SELECT status FROM courses WHERE id='course'").results[0].status,'rejected');
+ // Phase 2: publishing — only a reviewed course with real content, against its latest submission, never by its own instructor
+ f.run('script',`INSERT INTO courses(id,academy_id,discipline_id,slug,title,description) VALUES ('course2','academy','medicine','course2','Second course','Synthetic description');
+ INSERT INTO sections(id,course_id,title,position) VALUES ('sec2','course2','Section',0);
+ INSERT INTO lessons(id,course_id,section_id,title,position,kind) VALUES ('lesson2','course2','sec2','Lecture',0,'video');
+ INSERT INTO course_review_submissions(id,course_id,instructor_id,policy_version) VALUES ('review-c2','course2','student','rights-v1');`);
+ const pub={target_type:'course',target_id:'course2',action:'approve',reason:'Reviewed content and rights',expected_submission_id:'review-c2'};
+ assert.equal((await f.call('decision',f.admin,'POST',pub)).status,409,'no video or file yet: cannot publish');
+ f.run('query',"INSERT INTO lesson_media(lesson_id,youtube_id,updated_by) VALUES ('lesson2','dQw4w9WgXcQ','student')");
+ assert.equal((await f.call('decision',f.admin,'POST',{...pub,expected_submission_id:'review-one'})).status,409,'a stale submission is refused');
+ res=await f.call('decision',f.admin,'POST',pub);assert.equal(res.status,201);assert.equal(res.data.status,'published');
+ assert.equal(f.run('query',"SELECT status FROM courses WHERE id='course2'").results[0].status,'published');
+ assert.equal((await f.call('decision',f.admin,'POST',pub)).status,409,'only once');
  // Fail the core audit insert and verify the entire approval is rolled back.
  f.run('script',"CREATE TRIGGER test_fail_audit BEFORE INSERT ON audit_events WHEN NEW.target_id='other' BEGIN SELECT RAISE(ABORT,'test audit failure'); END;");
  await assert.rejects(f.call('decision',f.admin,'POST',{...app,target_id:'other'}),/test audit failure/);
@@ -98,7 +110,7 @@ test('Course moderation and transaction rollback are guarded by SQL',async()=>{c
  assert.equal(f.run('query',"SELECT count(*) n FROM user_roles WHERE user_id='other' AND role_code='instructor'").results[0].n,0);
  assert.equal(f.run('query',"SELECT count(*) n FROM control_decisions WHERE target_id='other'").results[0].n,0);
  f.run('query',"DELETE FROM admin_mfa_sessions WHERE id='mfa'");
- assert.equal(f.run('query','SELECT count(*) n FROM control_decisions').results[0].n,3);
+ assert.equal(f.run('query','SELECT count(*) n FROM control_decisions').results[0].n,4);   // + the course published above
  assert.equal((await f.call('overview')).status,403);
  }finally{f.close()}});
 
@@ -396,7 +408,7 @@ test('Full Worker request path isolates owner, instructor, student, support and 
  for(const [u,t] of [['student',tt],['other',st],['support',su]])f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)',[await hash(t),u,now-1,now+3600]);
  f.run('query',"INSERT INTO user_roles(user_id,role_code) VALUES ('admin','owner')");
  async function call(path,session,b,opts={}){const headers={'CF-Connecting-IP':'192.0.2.1',Origin:opts.origin??origin,...(session?{Cookie:'__Host-pharmosia_session='+session}:{}),...(b===undefined?{}:{'Content-Type':'application/json'}),...opts.headers};const r=await worker.fetch(new Request((opts.host??origin)+path,{method:opts.method??(b===undefined?'GET':'POST'),headers,body:b===undefined?undefined:JSON.stringify(b)}),f.env);const data=await r.json().catch(()=>null);assert.equal(r.headers.get('Cache-Control'),'no-store',path);return {status:r.status,data,headers:r.headers};}
- assert.equal((await call('/api/health')).data.version,'0.9.0');
+ assert.equal((await call('/api/health')).data.version,'0.9.1');
  for(const path of ['/api/me','/api/control/access','/api/control/codes/policy','/api/studio/application','/api/codes/status','/api/learn/catalog'])assert.equal((await call(path)).status,401,path);
  assert.equal((await call('/api/me',token,undefined,{headers:{Cookie:'__Host-pharmosia_session='+token+'; __Host-pharmosia_session='+tt}})).status,401);
  assert.equal((await call('/api/me',token,undefined,{host:'https://other.test'})).status,403);

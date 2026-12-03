@@ -280,6 +280,7 @@ async function onContact(env,msg,fetcher){
    q(db,'INSERT INTO telegram_links(user_id,telegram_user_id,chat_id,username,first_name) VALUES (?,?,?,?,?)',id,tgid,chat,uname,typeof from.first_name==='string'?from.first_name.slice(0,128):null),
    q(db,"INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,'register_telegram','user',?)",crypto.randomUUID(),id,id),
    q(db,"UPDATE telegram_logins SET status='approved',user_id=?,created_user=1 WHERE id=? AND status='contact'",id,a.id)]);
+  try{const {noteSignup}=await import('./notify.mjs');await noteSignup(env,id,'telegram');}catch{}
  }catch{return send(env,chat,'تعذّر إنشاء الحساب الآن. حاول مرة أخرى من التطبيق، أو راسل @Farmosia.',{reply_markup:removeKb},fetcher);}
  await send(env,chat,'✅ <b>تم إنشاء حسابك في فارموسيا</b>\n'+escHtml(name)+(phone?'\nالرقم: +964 '+phone:''),{reply_markup:removeKb},fetcher);
  return send(env,chat,'ارجع الآن إلى المتصفح أو التطبيق، سيُكمل الدخول تلقائياً.\nستصلك هنا رموز التحقق وتنبيهات حسابك.',{reply_markup:openKb(env)},fetcher);

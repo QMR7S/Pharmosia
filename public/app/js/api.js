@@ -173,4 +173,16 @@
     call: call
   };
   window.PH_API = API;
+  /* Phase 2, batch 6: errors on this device reach the team (message and page only; never names, ids or typed text).
+     At most 5 per page load, only when the real server is in use. */
+  var sent = 0, seen = {};
+  function report(msg, src) {
+    if (!API.live || sent >= 5 || !msg) return;
+    msg = String(msg).slice(0, 300); if (seen[msg]) return; seen[msg] = 1; sent++;
+    var body = JSON.stringify({ message: msg, source: src ? String(src).split('/').pop().slice(0, 120) : null, page: (location.hash || '').split('-')[0], app: (window.matchMedia && matchMedia('(display-mode: standalone)').matches ? 'installed' : 'browser') + (window.PH_TGAPP ? '-telegram' : '') });
+    try { if (navigator.sendBeacon && navigator.sendBeacon('/api/log/error', body)) return; } catch (e) { /* */ }
+    try { fetch('/api/log/error', { method: 'POST', body: body, keepalive: true, credentials: 'same-origin' }); } catch (e) { /* */ }
+  }
+  window.addEventListener('error', function (e) { if (e && e.message) report(e.message, e.filename + ':' + e.lineno); });
+  window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason; report(r && (r.message || String(r)), r && r.stack && String(r.stack).split('\n')[1]); });
 })();

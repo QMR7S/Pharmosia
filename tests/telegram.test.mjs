@@ -28,7 +28,7 @@ function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'tg-')),file=join(dir,'db.sqlite');
  const exec=o=>{const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,...o}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)};
  const run=(kind,sql,params=[])=>exec({kind,sql,params});
- for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0018_account_profile.sql','0025_telegram.sql','0026_telegram_login.sql','0027_profile_photo.sql','0028_session_devices.sql','0029_lesson_media.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0018_account_profile.sql','0025_telegram.sql','0026_telegram_login.sql','0027_profile_photo.sql','0028_session_devices.sql','0029_lesson_media.sql','0030_client_errors.sql','0031_course_publish.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
  run('script',"INSERT INTO users(id,display_name,status) VALUES ('s1','Student <One>','active'),('s2','Student Two','active');INSERT INTO user_roles(user_id,role_code) VALUES ('s1','student'),('s2','student');");
  const st=(sql,params)=>({sql,params,bind(...p){return st(sql,p)},first:async()=>run('query',sql,params||[]).results[0]||null,all:async()=>run('query',sql,params||[]),run:async()=>run('query',sql,params||[])});
  const DB={prepare:sql=>st(sql,[]),async batch(list){const r=exec({kind:'batch',stmts:list.map(s=>({sql:s.sql,params:s.params||[]}))});if(!r.ok)throw Error(r.error);return []}};
@@ -208,4 +208,39 @@ test('Real devices: at most 3 signed in, listed with names, signed out from the 
  assert.equal((await acc('/api/account/sessions/revoke',cookies[3],{id:'others'})).data.revoked,1);
  assert.equal(f.run('query',"SELECT count(*) n FROM sessions WHERE user_id='s1' AND revoked_at IS NULL").results[0].n,1);
  assert.equal((await acc('/api/account/sessions/revoke',cookies[3],{id:'x'})).status,400);
+}finally{f.close();}});
+
+import {noteAfter,noteSignup} from '../src/notify.mjs';
+test('Alerts go through the bot only to linked people who concern the action',async()=>{_resetInfoCache();const f=fixture();await f.init();try{
+ f.run('script',"INSERT INTO users(id,display_name,status) VALUES ('boss','Owner','active');INSERT INTO user_roles(user_id,role_code) VALUES ('boss','owner');");
+ // the owner links Telegram (chat 900); s1 does not
+ const own={id:'boss',status:'active',roles:['owner']};
+ const l=await f.call('/api/telegram/link',{p:own,method:'POST',body:{}});await f.hook(msg(60,'/start '+/start=(\S+)$/.exec(l.data.url)[1],900));
+ const before=f.sent.length;
+ // botCall uses the global fetch in notify; route it through the fixture's fake Telegram
+ const realFetch=globalThis.fetch;globalThis.fetch=async(u,i)=>{const m=/\/bot([^/]+)\/(\w+)$/.exec(u);const b=JSON.parse(i.body);if(m[2]==='sendMessage'){f.sent.push(b);return new Response(JSON.stringify({ok:true,result:{}}))}return new Response(JSON.stringify({ok:true,result:true}))};
+ try{
+  assert.equal(await noteAfter(f.env,{path:'/api/studio/application',body:{specialization:'Pharmacology'},actor:{display_name:'Dr <A>'}}),1);
+  assert.match(f.sent.at(-1).text,/طلب انضمام أستاذ جديد/);assert.match(f.sent.at(-1).text,/Dr &lt;A&gt;/);assert.equal(String(f.sent.at(-1).chat_id),'900');
+  assert.equal(await noteAfter(f.env,{path:'/api/control/decision',body:{target_type:'instructor',action:'approve',target_id:'s1'}}),0,'s1 is not linked: nothing sent');
+  assert.equal(await noteSignup(f.env,'s1','telegram'),1);assert.match(f.sent.at(-1).text,/حساب جديد/);
+ }finally{globalThis.fetch=realFetch}
+ assert.equal(f.sent.length-before,2);
+}finally{f.close();}});
+
+import {clientError,dailyDigest} from '../src/monitor.mjs';
+test('Monitoring: device errors are kept without personal data, owners get a daily summary',async()=>{_resetInfoCache();const f=fixture();await f.init();try{
+ const json=(v,s=200)=>new Response(JSON.stringify(v),{status:s,headers:{'Content-Type':'application/json'}});
+ f.env.AUTH_RATE_LIMIT={limit:async()=>({success:true})};
+ const post=async b=>{const r=await clientError(new Request(origin+'/api/log/error',{method:'POST',headers:{'User-Agent':'Mozilla/5.0 (Linux; Android 14) Chrome/130.0'},body:typeof b==='string'?b:JSON.stringify(b)}),f.env,json);return r.status};
+ assert.equal(await post({message:'TypeError: x is null at https://pharmosia.pages.dev/app/js/student.js?v=1',source:'https://pharmosia.pages.dev/app/js/student.js:12',page:'#lesson-c1-0-1',app:'installed'}),202);
+ assert.equal(await post({}),400);assert.equal(await post('not json'),400);
+ const row=f.run('query','SELECT page,message,source,device FROM client_errors').results[0];
+ assert.equal(row.page,'lesson','only the page name, never the id after it');assert.ok(!row.message.includes('https://'),'addresses are shortened');assert.equal(row.device,'Chrome · Android');
+ f.run('script',"INSERT INTO users(id,display_name,status) VALUES ('boss','Owner','active');INSERT INTO user_roles(user_id,role_code) VALUES ('boss','owner');");
+ const own={id:'boss',status:'active',roles:['owner']};
+ const l=await f.call('/api/telegram/link',{p:own,method:'POST',body:{}});await f.hook(msg(70,'/start '+/start=(\S+)$/.exec(l.data.url)[1],901));
+ const realFetch=globalThis.fetch;globalThis.fetch=async(u,i)=>{const b=JSON.parse(i.body);if(/sendMessage$/.test(u)){f.sent.push(b);return new Response(JSON.stringify({ok:true,result:{}}))}return new Response(JSON.stringify({ok:true,result:true}))};
+ try{assert.equal(await dailyDigest(f.env),1);}finally{globalThis.fetch=realFetch}
+ assert.match(f.sent.at(-1).text,/ملخص فارموسيا اليومي/);assert.match(f.sent.at(-1).text,/أخطاء عند المستخدمين: 1/);
 }finally{f.close();}});

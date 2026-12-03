@@ -10,7 +10,7 @@ const q=(db,sql,...params)=>db.prepare(sql).bind(...params);
 const idOk=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const transitions=Object.freeze({
  instructor:Object.freeze({approve:['pending','approved'],reject:['pending','rejected'],suspend:['approved','suspended'],reactivate:['suspended','approved']}),
- course:Object.freeze({return:['review','draft'],reject:['review','rejected'],archive:['published','archived']})
+ course:Object.freeze({approve:['review','published'],return:['review','draft'],reject:['review','rejected'],archive:['published','archived']})
 });
 export function transition(type,action){
  if(!Object.hasOwn(transitions,type)||!Object.hasOwn(transitions[type],action))return null;
@@ -93,7 +93,7 @@ export async function control(req,env,p,json){
   return json({reference:id,status:b.action==='request_info'?'needs_info':'reapply_allowed'},201);
  }
  const next=transition(b.target_type,b.action);if(!next)return json({error:'transition_unavailable'},409);
- const courseReview=b.target_type==='course'&&['return','reject'].includes(b.action);
+ const courseReview=b.target_type==='course'&&['approve','return','reject'].includes(b.action);
  if(courseReview&&!idOk(b.expected_submission_id))return json({error:'invalid_review_reference'},400);
  try{
  const fields="INSERT INTO control_decisions(id,actor_id,mfa_id,target_type,target_id,action,previous_status,next_status,reason,application_revision,applicant_message,review_submission_id)";
