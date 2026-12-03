@@ -22,9 +22,13 @@ cat "$OUT/bridge.json"
 # the sign-in hand-back link reaches the app
 adb shell am start -a android.intent.action.VIEW -d "pharmosia://auth?error=login" $PKG
 sleep 4; adb exec-out screencap -p > "$OUT/deeplink.png"
-# back button behaviour on the home/auth screen
-adb shell input keyevent KEYCODE_BACK; sleep 1.5; adb exec-out screencap -p > "$OUT/back1.png"
+# back button: on the sign-in screen the first press shows «press again to leave», the second puts the app away
+adb shell input keyevent KEYCODE_BACK; sleep 1; adb exec-out screencap -p > "$OUT/back1.png"
+sleep 3; adb exec-out screencap -p > "$OUT/back1_later.png"
+adb shell dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity" | head -3
+adb shell input keyevent KEYCODE_BACK; sleep 0.4; adb shell input keyevent KEYCODE_BACK; sleep 3; adb exec-out screencap -p > "$OUT/back2.png"
+adb shell dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity" | head -3
 adb logcat -d | tail -4000 > "$OUT/logcat.txt"
-grep -E "Capacitor|PharmoNative|chromium|AndroidRuntime|FATAL" "$OUT/logcat.txt" | tail -120
+grep -E "backButton|appUrlOpen|AndroidRuntime|FATAL|Capacitor/Console" "$OUT/logcat.txt" | tail -60
 adb shell dumpsys package $PKG | grep -E "versionName|versionCode|permission" | head -30
 grep -q '"ok": *true' "$OUT/bridge.json"
