@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /control/
+Disallow: /app/
+Sitemap: https://pharmosia.pages.dev/sitemap.xml

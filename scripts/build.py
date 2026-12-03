@@ -7,7 +7,7 @@ Run: python3 scripts/build.py
 """
 import hashlib, json, pathlib, re
 
-VERSION = "1.1.2"
+VERSION = "1.1.3"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUB = ROOT / "public"
 FILES = ["/", "/policies.html", "/styles.css", "/app.js", "/install.js", "/manifest.webmanifest",
