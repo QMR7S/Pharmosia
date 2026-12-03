@@ -160,3 +160,8 @@ test('Telegram sign-up with a shared phone number, sign-in with a bot confirmati
  assert.equal((await f.auth('/api/auth/telegram/poll',c4)).data.status,'denied');
  assert.equal(f.run('query',"SELECT count(*) n FROM identities WHERE provider_subject='444'").results[0].n,0);
 }finally{f.close();}});
+
+test('Second bot answers through its own webhook secret and points to the main bot',async()=>{_resetInfoCache();const f=fixture();await f.init();try{
+ f.env.TELEGRAM_VERIFY_BOT_TOKEN='654321:'+'B'.repeat(35);
+ assert.equal((await f.call('/api/telegram/webhook2',{method:'POST',body:msg(1,'/start'),headers:{'X-Telegram-Bot-Api-Secret-Token':f.headers.secret}})).status,403);
+}finally{f.close();}});

@@ -52,7 +52,16 @@ export async function botInfo(env,fetcher=fetch){
  const r=me.result,w=wh.ok?wh.result:{};
  const data={ok:true,bot:{username:r.username,name:r.first_name,has_main_web_app:r.has_main_web_app===true,inline:r.supports_inline_queries===true,groups:r.can_join_groups===true},
   webhook:{ok:w.url===url,pending:Number(w.pending_update_count)||0,last_error:w.last_error_date?{at:w.last_error_date,message:String(w.last_error_message||'').slice(0,120)}:null,just_set:set}};
+ await ensureSecondBot(env,fetcher).catch(()=>{});
  INFO={at:Date.now(),data};return data;
+}
+/* @Pharmosiabot (secret TELEGRAM_VERIFY_BOT_TOKEN): reserved second bot. Telegram lets a bot write only to people who
+   started it, so account codes stay on @Pharmoapp; this bot answers and points people to the official app. */
+const second=env=>typeof env.TELEGRAM_VERIFY_BOT_TOKEN==='string'&&TOKEN_RX.test(env.TELEGRAM_VERIFY_BOT_TOKEN)?{...env,TELEGRAM_BOT_TOKEN:env.TELEGRAM_VERIFY_BOT_TOKEN}:null;
+async function ensureSecondBot(env,fetcher){
+ const e2=second(env);if(!e2)return;
+ const url=env.PUBLIC_ORIGIN+'/api/telegram/webhook2',wh=await botCall(e2,'getWebhookInfo',{},fetcher);
+ if(wh.ok&&wh.result.url!==url)await botCall(e2,'setWebhook',{url,secret_token:await webhookSecret(e2.TELEGRAM_BOT_TOKEN),allowed_updates:['message'],max_connections:5},fetcher);
 }
 
 /* ---------- linking ---------- */
@@ -173,6 +182,17 @@ export async function telegram(req,env,p,json,{fetcher=fetch,wait}={}){
   const u=await readJson(req,65536);if(!u)return json({ok:true});
   const work=handleUpdate(env,u,fetcher).catch(()=>{});
   if(wait)wait(work);else await work;
+  return json({ok:true});
+ }
+ if(path==='/api/telegram/webhook2'){
+  const e2=second(env);if(!e2||req.method!=='POST')return json({error:'not_found'},404);
+  if(!same(req.headers.get('X-Telegram-Bot-Api-Secret-Token')||'',await webhookSecret(e2.TELEGRAM_BOT_TOKEN)))return json({error:'forbidden'},403);
+  const u=await readJson(req,65536),m=u&&u.message;
+  if(m&&m.chat&&m.chat.type==='private'&&m.from&&!m.from.is_bot){
+   const info=await botInfo(env,fetcher),main=info.ok?info.bot.username:'Pharmoapp';
+   const w=send(e2,String(m.chat.id),'👋 أهلاً بك في <b>فارموسيا</b>.\n\nالحساب والدخول ورموز التحقق عبر البوت الرسمي @'+main+'.\nاضغط الزر لفتحه، أو افتح التطبيق مباشرة.',{reply_markup:{inline_keyboard:[[{text:'البوت الرسمي @'+main,url:'https://t.me/'+main}],[{text:'افتح فارموسيا',web_app:{url:appUrl(env)}}]]}},fetcher).catch(()=>{});
+   if(wait)wait(w);else await w;
+  }
   return json({ok:true});
  }
  if(path==='/api/telegram/info'){
