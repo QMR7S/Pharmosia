@@ -1,23 +1,23 @@
 {
  "name": "Pharmosia",
- "version": "1.1.0",
- "hash": "f5ee3ba9ce",
- "total": 655111,
+ "version": "1.1.1",
+ "hash": "cfbf90e4f1",
+ "total": 733996,
  "files": [
   {
    "url": "/",
    "size": 92226,
-   "sha256": "60eeb7b425ec15d3ff027df694060dfabf18788f3748144d8a67ddcf6fede3eb"
+   "sha256": "bf82a14363243cf9bd577a672e0e7da4a8592d72a3962db6bc1b9e1139825b29"
   },
   {
    "url": "/policies.html",
    "size": 71354,
-   "sha256": "31a640ec382abd9e9533894df6489e0beb11ec8d075971b1d5a8db3ad4f7c4ad"
+   "sha256": "909374a55a821dc9ef1383d064b5030004ad0955efa4b64f54235ae114ffc2e5"
   },
   {
    "url": "/styles.css",
-   "size": 53271,
-   "sha256": "47b35601599cd2bbc10788a0ed8bee46da7e9e1a828c55a99803d9e114a6861b"
+   "size": 53274,
+   "sha256": "a58316b0c6aa39539e7fc3867613f7bf61da7b42da0c8c537d4da4e63383ce8e"
   },
   {
    "url": "/app.js",
@@ -36,28 +36,28 @@
   },
   {
    "url": "/icons/icon-192.png",
-   "size": 25941,
-   "sha256": "8873894da38861286c69c27fa296dc17c397b713d9e44282c9be788132d86258"
+   "size": 32254,
+   "sha256": "29b5608799fee9db70144f23e1365f58cda656487ea80fe25082f628caf95fa1"
   },
   {
    "url": "/icons/icon-512.png",
-   "size": 115196,
-   "sha256": "b155d425c15ee8d38cfd42df3331a03fb4bf768a2723ef5f79a7df62dfa755ee"
+   "size": 143982,
+   "sha256": "116d59209f40aa52a973b0b473de3b99a442466d481339248fc02a992948e88b"
   },
   {
    "url": "/icons/maskable-512.png",
-   "size": 69903,
-   "sha256": "ff6cb0313272b1da645d9929e73e059693ba51365dc7c04acf67ec2708f39c63"
+   "size": 105678,
+   "sha256": "0ee925b157989043d3e3cc691259a1b2c1f1d442f9162d032f9e21082884428e"
   },
   {
    "url": "/icons/apple-touch-icon.png",
-   "size": 17957,
-   "sha256": "6914e210f8f5b85be7bfb4699f5d28675bc2a8205170aa3c8c5a73e8284381e1"
+   "size": 26151,
+   "sha256": "122a04bff58e8ac62fa5f9d9da0da72e2c595cf4cf1c070a1538626d2815d038"
   },
   {
    "url": "/icons/favicon-32.png",
-   "size": 2401,
-   "sha256": "938db23ea9175d1ddf67f26de3e2e8c4158d7f5011c00d1a0cbfc925ec466642"
+   "size": 2215,
+   "sha256": "276332e9876ffbf45d06efdc761396193cf7a9cb60c8d13fb53109bb979c98df"
   },
   {
    "url": "/icons/badge-96.png",
