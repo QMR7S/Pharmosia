@@ -4,7 +4,7 @@ import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
-import {telegram,webhookSecret,_resetInfoCache} from '../src/telegram.mjs';
+import {telegram,telegramAuth,webhookSecret,_resetInfoCache} from '../src/telegram.mjs';
 const origin='https://example.test',BOT='123456:'+'A'.repeat(35);
 const py=`import sys,json,sqlite3
 p=json.load(sys.stdin)
@@ -28,7 +28,7 @@ function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'tg-')),file=join(dir,'db.sqlite');
  const exec=o=>{const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,...o}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)};
  const run=(kind,sql,params=[])=>exec({kind,sql,params});
- for(const n of ['0001_core.sql','0002_auth.sql','0025_telegram.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0018_account_profile.sql','0025_telegram.sql','0026_telegram_login.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
  run('script',"INSERT INTO users(id,display_name,status) VALUES ('s1','Student <One>','active'),('s2','Student Two','active');INSERT INTO user_roles(user_id,role_code) VALUES ('s1','student'),('s2','student');");
  const st=(sql,params)=>({sql,params,bind(...p){return st(sql,p)},first:async()=>run('query',sql,params||[]).results[0]||null,all:async()=>run('query',sql,params||[]),run:async()=>run('query',sql,params||[])});
  const DB={prepare:sql=>st(sql,[]),async batch(list){const r=exec({kind:'batch',stmts:list.map(s=>({sql:s.sql,params:s.params||[]}))});if(!r.ok)throw Error(r.error);return []}};
@@ -41,9 +41,10 @@ function fixture(){
   if(m[2]==='setWebhook'){webhookUrl=b.url;assert.equal(b.secret_token,await webhookSecret(BOT));return ok(true);}
   if(m[2]==='setMyCommands')return ok(true);
   if(m[2]==='sendMessage'){sent.push(b);return ok({message_id:sent.length});}
+  if(m[2]==='answerCallbackQuery'||m[2]==='editMessageText'){sent.push({method:m[2],...b});return ok(true);}
   throw Error('unexpected '+m[2]);
  };
- const env={DB,TELEGRAM_BOT_TOKEN:BOT,PUBLIC_ORIGIN:origin};
+ const env={DB,TELEGRAM_BOT_TOKEN:BOT,PUBLIC_ORIGIN:origin,REGISTRATION_ENABLED:'true'};
  const json=(v,s=200)=>new Response(JSON.stringify(v),{status:s,headers:{'Content-Type':'application/json'}});
  const call=async(path,{p=null,method='GET',body,headers={}}={})=>{
   const h={...headers};if(method==='POST'){h.Origin=h.Origin||origin;h['Content-Type']='application/json';}
@@ -52,7 +53,8 @@ function fixture(){
  };
  const hook=async(update)=>call('/api/telegram/webhook',{method:'POST',body:update,headers:{'X-Telegram-Bot-Api-Secret-Token':headers.secret}});
  const headers={secret:''};
- return {run,call,hook,sent,env,headers,init:async()=>{headers.secret=await webhookSecret(BOT);},close:()=>rmSync(dir,{recursive:true,force:true}),get webhookUrl(){return webhookUrl}};
+ const auth=async(path,cookies='',o=origin)=>{const r=await telegramAuth(new Request(origin+path,{method:'POST',headers:{Origin:o,Cookie:cookies,'User-Agent':'Mozilla/5.0 (Linux; Android 14) Chrome/130.0 Mobile'}}),env,{fetcher});return {status:r.status,data:await r.json(),cookies:r.headers.getSetCookie()};};
+ return {auth,run,call,hook,sent,env,headers,init:async()=>{headers.secret=await webhookSecret(BOT);},close:()=>rmSync(dir,{recursive:true,force:true}),get webhookUrl(){return webhookUrl}};
 }
 const s1={id:'s1',status:'active',roles:['student']},s2={id:'s2',status:'active',roles:['student']};
 const msg=(id,text,from=777)=>({update_id:id,message:{message_id:id,chat:{id:from,type:'private'},from:{id:from,is_bot:false,first_name:'Ali',username:'ali_tg'},text}});
@@ -116,4 +118,45 @@ test('Telegram linking: info sets the webhook, deep link links once, codes verif
 
 test('Telegram is off without a valid token',async()=>{_resetInfoCache();const f=fixture();try{
  f.env.TELEGRAM_BOT_TOKEN='';assert.equal((await f.call('/api/telegram/info')).status,503);
+}finally{f.close();}});
+
+const ck=(res,name)=>{const c=res.cookies.find(x=>x.startsWith(name+'='));return c?c.split(';')[0]:'';};
+test('Telegram sign-up with a shared phone number, sign-in with a bot confirmation',async()=>{_resetInfoCache();const f=fixture();await f.init();try{
+ assert.equal((await f.auth('/api/auth/telegram/start','', 'https://evil.test')).status,403);
+ // new person: start → bot asks for the phone → contact → account + session
+ const s=await f.auth('/api/auth/telegram/start');assert.equal(s.status,201);
+ const tok=/start=(login_\S+)$/.exec(s.data.url)[1],c=ck(s,'__Host-pharmosia_tglogin');assert.ok(c);
+ assert.equal((await f.auth('/api/auth/telegram/poll',c)).data.status,'waiting');
+ await f.hook(msg(100,'/start '+tok,555));
+ assert.equal(f.sent.at(-1).reply_markup.keyboard[0][0].request_contact,true);
+ assert.equal((await f.auth('/api/auth/telegram/poll',c)).data.status,'contact');
+ // someone else's contact is refused
+ await f.hook({update_id:101,message:{message_id:2,chat:{id:555,type:'private'},from:{id:555,is_bot:false,first_name:'Sara'},contact:{user_id:999,phone_number:'9647711111111',first_name:'X'}}});
+ assert.match(f.sent.at(-1).text,/رقمك أنت/);
+ await f.hook({update_id:102,message:{message_id:3,chat:{id:555,type:'private'},from:{id:555,is_bot:false,first_name:'Sara',username:'sara_k'},contact:{user_id:555,phone_number:'+964 770 123 4567',first_name:'Sara',last_name:'Kareem'}}});
+ assert.match(f.sent.at(-2).text,/تم إنشاء حسابك/);
+ const p=await f.auth('/api/auth/telegram/poll',c);assert.equal(p.data.status,'signed_in');assert.equal(p.data.new_account,true);assert.ok(ck(p,'__Host-pharmosia_session').length>30);
+ const u=f.run('query',"SELECT u.display_name,pr.phone,i.provider,r.role_code FROM users u JOIN user_profiles pr ON pr.user_id=u.id JOIN identities i ON i.user_id=u.id JOIN user_roles r ON r.user_id=u.id WHERE i.provider_subject='555'").results[0];
+ assert.deepEqual(u,{display_name:'Sara Kareem',phone:'7701234567',provider:'telegram',role_code:'student'});
+ assert.equal((await f.auth('/api/auth/telegram/poll',c)).status,410,'one session per attempt');
+ // returning person: needs the Yes button; another browser cannot use it
+ const s2=await f.auth('/api/auth/telegram/start'),c2=ck(s2,'__Host-pharmosia_tglogin'),t2=/start=(login_\S+)$/.exec(s2.data.url)[1];
+ await f.hook(msg(103,'/start '+t2,555));
+ const kb=f.sent.at(-1).reply_markup.inline_keyboard;assert.match(f.sent.at(-1).text,/Android/);
+ assert.equal((await f.auth('/api/auth/telegram/poll',c2)).data.status,'waiting');
+ // a different Telegram user pressing the button does nothing
+ await f.hook({update_id:104,callback_query:{id:'q0',from:{id:777},data:kb[0][0].callback_data,message:{message_id:9,chat:{id:777}}}});
+ assert.equal((await f.auth('/api/auth/telegram/poll',c2)).data.status,'waiting');
+ await f.hook({update_id:105,callback_query:{id:'q1',from:{id:555},data:kb[0][0].callback_data,message:{message_id:9,chat:{id:555}}}});
+ assert.equal((await f.auth('/api/auth/telegram/poll','__Host-pharmosia_tglogin='+'z'.repeat(43))).status,410);
+ const p2=await f.auth('/api/auth/telegram/poll',c2);assert.equal(p2.data.status,'signed_in');assert.equal(p2.data.new_account,false);
+ // "not me" denies
+ const s3=await f.auth('/api/auth/telegram/start'),c3=ck(s3,'__Host-pharmosia_tglogin');await f.hook(msg(106,'/start '+/start=(\S+)$/.exec(s3.data.url)[1],555));
+ await f.hook({update_id:107,callback_query:{id:'q2',from:{id:555},data:f.sent.at(-1).reply_markup.inline_keyboard[1][0].callback_data,message:{message_id:10,chat:{id:555}}}});
+ assert.equal((await f.auth('/api/auth/telegram/poll',c3)).data.status,'denied');
+ // sign-ups closed: an unknown Telegram user is refused, no account
+ f.env.REGISTRATION_ENABLED='false';
+ const s4=await f.auth('/api/auth/telegram/start'),c4=ck(s4,'__Host-pharmosia_tglogin');await f.hook(msg(108,'/start '+/start=(\S+)$/.exec(s4.data.url)[1],444));
+ assert.equal((await f.auth('/api/auth/telegram/poll',c4)).data.status,'denied');
+ assert.equal(f.run('query',"SELECT count(*) n FROM identities WHERE provider_subject='444'").results[0].n,0);
 }finally{f.close();}});

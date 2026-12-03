@@ -27,3 +27,5 @@ jobs:
           echo "== telegram bot (identity + webhook)"; curl -s https://pharmosia.pages.dev/api/telegram/info; echo
           echo "== telegram webhook refuses without secret"; curl -s -o /dev/null -w "status %{http_code}\n" -X POST -H "Content-Type: application/json" -d '{}' https://pharmosia.pages.dev/api/telegram/webhook
           echo "== telegram status needs sign-in"; curl -s -o /dev/null -w "status %{http_code}\n" https://pharmosia.pages.dev/api/telegram/status
+          echo "== telegram sign-in start (creates a 10-minute attempt)"; curl -s -o /dev/null -D - -X POST -H "Origin: https://pharmosia.pages.dev" -H "Content-Type: application/json" -d '{}' https://pharmosia.pages.dev/api/auth/telegram/start | grep -i "^HTTP\|set-cookie" | sed 's/tglogin=[^;]*/tglogin=<hidden>/'
+          echo "== telegram poll without cookie"; curl -s -X POST -H "Origin: https://pharmosia.pages.dev" -H "Content-Type: application/json" -d '{}' https://pharmosia.pages.dev/api/auth/telegram/poll; echo

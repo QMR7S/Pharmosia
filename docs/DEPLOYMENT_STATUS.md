@@ -138,3 +138,9 @@ Preview code deployed 2026-12-02 by workflow run 46949285884 (commit a633ed5 via
 - Webhook secret is derived from the token (no second secret); /api/telegram/info keeps the webhook set.
 - Account deletion also removes Telegram links, tokens and codes.
 - Social accounts shown with platform marks in tinted glass tiles (app sign-in help; website v1.1.2).
+
+## 2026-12-03 — Telegram stage T2 (platform 0.7.1): passwordless sign-up / sign-in
+- Migration 0026_telegram_login applied (restore point 2026-12-03T15:52:04Z; users 4 before and after).
+- Sign-in page: "Sign up with your phone via Telegram" / "Continue with Telegram". New person shares their own number in @Pharmoapp → student account + phone saved + Telegram linked. Linked account must press "Yes, sign me in" (device shown). Only the browser holding the HttpOnly attempt cookie gets the session, once.
+- Respects REGISTRATION_ENABLED and the owner's student sign-up switch. /api/health now reports registration open/closed.
+- The app no longer falls into the offline demo on pharmosia.pages.dev when the first server answer is slow (that demo's sign-up form cannot create accounts).

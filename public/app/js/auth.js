@@ -159,18 +159,59 @@
       '<span>' + (busy ? L('جارٍ الاتصال بـ Google…', 'Connecting to Google…') : (intent === 'login' ? L('المتابعة باستخدام Google', 'Continue with Google') : L('إنشاء حساب باستخدام Google', 'Sign up with Google'))) + '</span></button>' +
       '<div class="why-google"><span>' + ic('shield') + L('بدون كلمة مرور جديدة', 'No new password') + '</span><span>' + ic('checkc') + L('دخول آمن من Google', 'Secure Google sign-in') + '</span><span>' + ic('clock') + L('أسرع بخطوة كاملة', 'One step faster') + '</span></div>';
   }
+  /* Stage T2: passwordless sign-in / sign-up through the official bot (phone number shared in Telegram) */
+  function tgBtn(up) {
+    return '<button type="button" class="tgbtn lg full au-tg" data-act="tg-login"' + (S.busy === 'tg' ? ' disabled aria-busy="true"' : '') + '>' + (S.busy === 'tg' ? '<span class="spin"></span>' + L('جارٍ التحضير…', 'Preparing…') : ic('btg') + (up ? L('إنشاء حساب برقم الهاتف عبر تيليجرام', 'Sign up with your phone via Telegram') : L('الدخول عبر تيليجرام', 'Continue with Telegram'))) + '</button>';
+  }
+  function tgPanel(up) {
+    var t = S.tg, st = t.status, left = Math.max(1, Math.ceil((t.until - Date.now()) / 60000));
+    var pillTxt = st === 'contact' ? L('بانتظار مشاركة الرقم', 'Waiting for your number') : st === 'ok' ? L('جارٍ الدخول…', 'Signing in…') : L('بانتظار البوت', 'Waiting for the bot');
+    return '<div class="au-tgp glass" role="status" aria-live="polite"><div class="row"><span class="soc-tile t-tg" aria-hidden="true">' + ic('btg') + '</span><div class="grow"><b>' + L('أكمل في تيليجرام', 'Finish in Telegram') + '</b><span class="xs muted d-block">' + L('صالح ' + left + ' دقائق · بوت فارموسيا الرسمي @', 'Valid ' + left + ' min · official bot @') + esc(t.bot || 'Pharmoapp') + '</span></div></div><span class="pill k-sky"><i>' + ic(st === 'ok' ? 'check' : 'clock') + '</i>' + pillTxt + '</span>' +
+      '<ol class="doc-steps"><li><span class="ds-n">1</span><div><b>' + L('افتح البوت واضغط «Start»', 'Open the bot and tap Start') + '</b></div></li>' +
+      '<li><span class="ds-n">2</span><div><b>' + L('جديد؟ شارك رقم هاتفك بالزر', 'New? Share your number with the button') + '</b><ul><li>' + L('لديك حساب مرتبط؟ اضغط «نعم، سجّل دخولي».', 'Already linked? Tap “Yes, sign me in”.') + '</li></ul></div></li>' +
+      '<li><span class="ds-n">3</span><div><b>' + L('ارجع هنا، تدخل تلقائياً', 'Come back here — you’re in automatically') + '</b></div></li></ol>' +
+      '<a class="tgbtn lg full" href="' + esc(t.url) + '" target="_blank" rel="noopener">' + ic('btg') + L('افتح بوت فارموسيا', 'Open the Pharmosia bot') + '</a>' +
+      '<button type="button" class="linkbtn small center-b" data-act="tg-cancel">' + L('إلغاء والرجوع', 'Cancel and go back') + '</button></div>';
+  }
+  var tgTimer = 0;
+  function tgStop() { if (tgTimer) clearInterval(tgTimer); tgTimer = 0; }
+  function tgPoll() {
+    if (!S.tg || S.tg.polling) return;
+    if (Date.now() > S.tg.until) { tgStop(); S.tg = null; say('k-gold', 'clock', L('انتهت مهلة الدخول عبر تيليجرام. ابدأ من جديد.', 'The Telegram sign-in timed out. Start again.')); render(); return; }
+    S.tg.polling = true;
+    window.PH_API.call('/api/auth/telegram/poll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) {
+      if (!S.tg) return; S.tg.polling = false;
+      var d = r.data || {};
+      if (d.status === 'signed_in') { tgStop(); S.tg.status = 'ok'; haptic('ok'); render(); try { sessionStorage.setItem('ph.welcome', d.new_account ? '1' : ''); } catch (x) { /* */ } location.replace((d.next || '/app/index.html#home').replace(/^\/app\//, '')); return; }
+      if (d.status === 'denied') { tgStop(); S.tg = null; haptic('err'); say('k-red', 'warn', L('لم يكتمل الدخول: رُفض الطلب في البوت أو التسجيل الجديد متوقف.', 'Sign-in didn’t finish: it was declined in the bot, or new sign-ups are paused.')); render(); return; }
+      if (d.status === 'expired') { tgStop(); S.tg = null; say('k-gold', 'clock', L('انتهت صلاحية الطلب. ابدأ من جديد.', 'That request expired. Start again.')); render(); return; }
+      if (d.status && d.status !== S.tg.status) { S.tg.status = d.status; render(); }
+    });
+  }
+  function tgStart() {
+    S.busy = 'tg'; haptic(); render();
+    window.PH_API.call('/api/auth/telegram/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) {
+      S.busy = false;
+      if (!r.ok || !r.data || !r.data.url) { haptic('err'); say('k-red', 'warn', r.status === 429 ? L('محاولات كثيرة. انتظر دقيقة.', 'Too many tries. Wait a minute.') : L('بوت فارموسيا غير متاح الآن. جرّب Google أو حاول بعد قليل.', 'The Pharmosia bot isn’t available right now. Try Google or try again shortly.')); render(); return; }
+      S.tg = { url: r.data.url, bot: r.data.bot, until: Date.now() + (r.data.expires_in || 600) * 1000, status: 'waiting' };
+      tgStop(); tgTimer = setInterval(function () { if (!document.hidden) tgPoll(); }, 2500);
+      render();
+    });
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && S.tg) tgPoll(); });
+
   function eyeBtn() { return '<button type="button" class="eye" data-act="eye" aria-label="' + (S.showPw ? L('إخفاء كلمة المرور', 'Hide password') : L('إظهار كلمة المرور', 'Show password')) + '">' + ic(S.showPw ? 'eyeoff' : 'eye') + '</button>'; }
 
   function liveView() {
     var up = S.mode === 'signup';
     return '<div><h1 id="title">' + (up ? L('أنشئ حسابك في فارموسيا', 'Create your Pharmosia account') : L('أهلاً بعودتك', 'Welcome back')) + '</h1><p class="lead">' +
-      (up ? L('بضغطة واحدة عبر Google، ثم تكمل تخصصك وجامعتك ومرحلتك داخل التطبيق.', 'One tap with Google, then add your field, university and year inside the app.') : L('سجّل دخولك بحسابك على Google لتكمل من حيث توقفت.', 'Sign in with your Google account to pick up where you left off.')) + '</p></div>' +
+      (up ? L('بضغطة واحدة عبر Google أو برقم هاتفك عبر تيليجرام، ثم تكمل تخصصك وجامعتك ومرحلتك داخل التطبيق.', 'One tap with Google, or your phone number through Telegram, then add your field, university and year inside the app.') : L('سجّل دخولك بحساب Google أو عبر تيليجرام لتكمل من حيث توقفت. بدون كلمة مرور.', 'Sign in with Google or through Telegram to pick up where you left off. No password.')) + '</p></div>' +
       (S.refused ? '<div class="alert k-gold au-refused" role="status"><span class="ic">' + ic('lock') + '</span><div class="small"><b>' + L('التسجيل الجديد متوقف مؤقتاً.', 'New sign-ups are paused for now.') + '</b> ' + L('لم يُنشأ حساب. إن كان لديك حساب مسجّل فاختره الآن، أو راسل الدعم.', 'No account was created. If you have a registered account, pick it now, or contact support.') + '</div></div>' : '') +
-      googleBtn(up ? 'signup' : 'login') +
-      (up && !S.refused ? '<ol class="up-steps"><li><span class="num">1</span>' + L('اختر حساب Google', 'Pick your Google account') + '</li><li><span class="num">2</span>' + L('اختر صفتك: طالب أو أستاذ', 'Choose: student or instructor') + '</li><li><span class="num">3</span>' + L('أكمل تخصصك وابدأ', 'Add your field and start') + '</li></ol>' : '') +
+      (S.tg ? tgPanel(up) : googleBtn(up ? 'signup' : 'login') + '<div class="or">' + L('أو', 'or') + '</div>' + tgBtn(up)) +
+      (up && !S.refused && !S.tg ? '<ol class="up-steps"><li><span class="num">1</span>' + L('ادخل بـ Google أو برقمك عبر تيليجرام', 'Use Google, or your number via Telegram') + '</li><li><span class="num">2</span>' + L('اختر صفتك: طالب أو أستاذ', 'Choose: student or instructor') + '</li><li><span class="num">3</span>' + L('أكمل تخصصك وابدأ', 'Add your field and start') + '</li></ol>' : '') +
       (S.refused ? '<a class="btn block" href="https://t.me/Farmosia" target="_blank" rel="noopener noreferrer">' + ic('tg', 's') + L('راسل الدعم', 'Contact support') + '</a>' : '') +
       '<p class="xs muted center au-switch">' + (up ? L('لديك حساب؟ ', 'Have an account? ') + '<button type="button" class="linkbtn" data-act="mode" data-v="login">' + L('سجّل الدخول', 'Sign in') + '</button>' : L('جديد هنا؟ ', 'New here? ') + '<button type="button" class="linkbtn" data-act="mode" data-v="signup">' + L('أنشئ حساباً', 'Create an account') + '</button>') + '</p>' +
-      '<p class="xs muted center">' + L('بالمتابعة توافق على الشروط وسياسة الخصوصية. نأخذ من Google اسمك وصورتك فقط.', 'By continuing you accept the terms and privacy policy. We take only your name and photo from Google.') + '</p>';
+      '<p class="xs muted center">' + L('بالمتابعة توافق على الشروط وسياسة الخصوصية. نأخذ من Google اسمك وصورتك فقط، ومن تيليجرام اسمك ورقم هاتفك فقط.', 'By continuing you accept the terms and privacy policy. We take only your name and photo from Google, and only your name and phone number from Telegram.') + '</p>';
   }
 
   function loginView() {
@@ -337,7 +378,7 @@
     privacy: { icon: 'shield', t: ['سياسة الخصوصية', 'Privacy policy'],
       sum: ['نجمع ما يلزم لتشغيل حسابك فقط: الاسم، وسيلة الدخول، التخصص والجامعة والمرحلة. الصورة الشخصية اختيارية. لا نبيع بياناتك، ولا نظهر هاتفك لأحد دون إذنك.', 'We collect only what runs your account: name, sign-in method, field, university and year. A profile photo is optional. We never sell your data or show your phone without permission.'],
       body: [
-        [['ما نجمعه', 'What we collect'], [['من Google: الاسم والصورة فقط، دون بريدك أو ملفاتك.', 'From Google: name and photo only — not your email or files.'], ['بيانات الدراسة التي تدخلها لتخصيص الكورسات.', 'Study details you enter, to tailor courses.'], ['سجلات تقنية لازمة للأمان (الأجهزة والجلسات).', 'Technical logs needed for security (devices and sessions).']]],
+        [['ما نجمعه', 'What we collect'], [['من Google: الاسم والصورة فقط، دون بريدك أو ملفاتك.', 'From Google: name and photo only — not your email or files.'], ['من تيليجرام (إن اخترته): الاسم ورقم الهاتف الذي تشاركه بنفسك، ولا يظهر الرقم للأساتذة أو الطلاب.', 'From Telegram (if you choose it): your name and the phone number you share yourself; the number is never shown to instructors or students.'], ['بيانات الدراسة التي تدخلها لتخصيص الكورسات.', 'Study details you enter, to tailor courses.'], ['سجلات تقنية لازمة للأمان (الأجهزة والجلسات).', 'Technical logs needed for security (devices and sessions).']]],
         [['كيف نستخدمها', 'How we use it'], [['تشغيل الحساب وربط أكواد التفعيل.', 'Running your account and linking activation codes.'], ['عرض اسمك وصورتك (أو الصورة الافتراضية) في التقييمات التي تكتبها.', 'Showing your name and photo (or the default) on reviews you write.'], ['الإشعارات التي توافق عليها فقط.', 'Only the notifications you opt into.']]],
         [['حقوقك', 'Your rights'], [['تعديل بياناتك أو صورتك أو تنزيل نسخة منها من الإعدادات.', 'Edit your details or photo, or download a copy, from settings.'], ['حذف الحساب نهائياً من الإعدادات.', 'Delete your account permanently from settings.']]]
       ] },
@@ -587,6 +628,8 @@
         delete S.err.fg; S.fgSent = true; haptic('ok'); render(); break;
       case 'google': fakeGoogle(b.dataset.intent); break;
       case 'ungoogle': S.google = null; saveDraft(); render(); break;
+      case 'tg-login': if (S.live) tgStart(); else { haptic(); say('k-sky', 'tg', L('الدخول عبر تيليجرام يعمل في النسخة الحية.', 'Telegram sign-in works in the live app.')); } break;
+      case 'tg-cancel': tgStop(); S.tg = null; haptic(); render(); break;
       case 'telegram': haptic(); say('k-sky', 'tg', L('الدخول عبر تيليجرام يُفعَّل بعد ربط البوت الرسمي. استخدم Google الآن.', 'Telegram sign-in arrives once the official bot is connected. Use Google for now.')); break;
       case 'role': if (closed(v)) { haptic('err'); say('k-gold', 'lock', L('التسجيل بهذه الصفة متوقف مؤقتاً. حاول لاحقاً أو راسل الدعم.', 'Sign-ups with this role are paused. Try later or contact support.')); break; } S.role = v; delete S.err.role; if (v === 'student') S.agree.instr = false; haptic(); saveDraft(); render('[data-act=role][data-v=' + v + ']'); break;
       case 'disc':

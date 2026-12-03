@@ -38,13 +38,19 @@
   var API = {
     live: false, checked: false, user: null,
     /* Detect the backend once per tab; cached so the preview never waits twice. */
+    /* On the real address the platform always has a server: a slow first answer (cold start, weak mobile
+       network) must never drop the tab into the offline preview, where sign-up is only a demo form. */
     detect: function () {
-      var c = sget(KEY);
-      if (c === '0') { API.checked = true; return Promise.resolve(false); }
-      return call('/api/health', { timeout: 2500 }).then(function (r) {
-        API.live = !!(r.ok && r.data && r.data.service === 'pharmosia' && r.data.authentication === 'configured');
-        API.checked = true; sset(KEY, API.live ? '1' : '0'); return API.live;
-      });
+      var c = sget(KEY), prod = /(^|\.)pharmosia\.pages\.dev$/.test(location.hostname);
+      if (c === '1' || (c === '0' && !prod)) { API.live = c === '1'; API.checked = true; return Promise.resolve(API.live); }
+      function once(n) {
+        return call('/api/health', { timeout: prod ? 7000 : 2500 }).then(function (r) {
+          var ok = !!(r.ok && r.data && r.data.service === 'pharmosia' && r.data.authentication === 'configured');
+          if (!ok && prod && r.status === 0 && n < 2) return new Promise(function (res) { setTimeout(res, 1200); }).then(function () { return once(n + 1); });
+          return ok || (prod && r.status === 0);   // production but unreachable: stay live; requests retry when the network returns
+        });
+      }
+      return once(0).then(function (live) { API.live = live; API.checked = true; if (live || !prod) sset(KEY, live ? '1' : '0'); return live; });
     },
     me: function () {
       return call('/api/me').then(function (r) {

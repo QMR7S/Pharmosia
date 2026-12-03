@@ -8,7 +8,8 @@
 //   POST /api/telegram/code     signed in: send a 6-digit code to the linked chat (purpose "verify")
 //   POST /api/telegram/verify   signed in: check that code (5 tries, 10 minutes, one use)
 //   POST /api/telegram/webhook  Telegram only (X-Telegram-Bot-Api-Secret-Token)
-import {hash,randomToken,sameOrigin,allowed} from './security.mjs';
+import {hash,randomToken,sameOrigin,allowed,cookie,sessionCookie,tokenFormat} from './security.mjs';
+import {platformSwitch} from './platform.mjs';
 const enc=new TextEncoder();
 const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
 const TOKEN_RX=/^[0-9]{1,20}:[A-Za-z0-9_-]{20,128}$/;
@@ -19,7 +20,7 @@ export async function webhookSecret(token){
  const k=await crypto.subtle.importKey('raw',enc.encode(token),{name:'HMAC',hash:'SHA-256'},false,['sign']);
  return hex(await crypto.subtle.sign('HMAC',k,enc.encode('pharmosia-telegram-webhook-v1')));
 }
-function same(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let m=0;for(let i=0;i<a.length;i++)m|=a.charCodeAt(i)^b.charCodeAt(i);return m===0;}
+export function same(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let m=0;for(let i=0;i<a.length;i++)m|=a.charCodeAt(i)^b.charCodeAt(i);return m===0;}
 const escHtml=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- Bot API ---------- */
@@ -44,8 +45,8 @@ export async function botInfo(env,fetcher=fetch){
  if(!me.ok)return {ok:false,error:me.code===401||me.code===404?'token_rejected':'unreachable'};
  const url=env.PUBLIC_ORIGIN+'/api/telegram/webhook',secret=await webhookSecret(env.TELEGRAM_BOT_TOKEN);
  let wh=await botCall(env,'getWebhookInfo',{},fetcher),set=false;
- if(wh.ok&&wh.result.url!==url){
-  const s=await botCall(env,'setWebhook',{url,secret_token:secret,allowed_updates:['message','my_chat_member'],max_connections:20},fetcher);
+ if(wh.ok&&(wh.result.url!==url||!(wh.result.allowed_updates||[]).includes('callback_query'))){
+  const s=await botCall(env,'setWebhook',{url,secret_token:secret,allowed_updates:['message','my_chat_member','callback_query'],max_connections:20},fetcher);
   set=s.ok;if(s.ok){await botCall(env,'setMyCommands',{commands:COMMANDS},fetcher);wh=await botCall(env,'getWebhookInfo',{},fetcher);}
  }
  const r=me.result,w=wh.ok?wh.result:{};
@@ -105,6 +106,8 @@ export async function verifyTelegramCode(env,userId,purpose,code){
 const HELP='<b>بوت فارموسيا الرسمي</b>\n\nأربط حسابك من داخل التطبيق: <b>حسابي ← الحسابات المرتبطة ← تيليجرام</b>.\nبعد الربط تصلك هنا رموز التحقق وتنبيهات حسابك.\n\n/status حالة الربط\n/unlink فصل الحساب\n\nالدعم: @Farmosia';
 async function onStart(env,msg,payload,fetcher){
  const db=env.DB,from=msg.from,chat=String(msg.chat.id),tgid=String(from.id);
+ const lg=/^login_([A-Za-z0-9_-]{43})$/.exec(payload||'');
+ if(lg)return onLoginStart(env,msg,lg[1],fetcher);
  const m=/^link_([A-Za-z0-9_-]{43})$/.exec(payload||'');
  if(!m){
   const l=await q(db,'SELECT u.display_name FROM telegram_links l JOIN users u ON u.id=l.user_id WHERE l.telegram_user_id=?',tgid).first();
@@ -134,7 +137,9 @@ export async function handleUpdate(env,u,fetcher=fetch){
   await q(db,'UPDATE telegram_links SET blocked_at='+(st==='kicked'?'unixepoch()':'NULL')+' WHERE telegram_user_id=?',String(cm.from.id)).run();
   return;
  }
+ if(u.callback_query)return onCallback(env,u.callback_query,fetcher);
  const msg=u.message;
+ if(msg&&msg.chat&&msg.chat.type==='private'&&msg.from&&!msg.from.is_bot&&msg.contact)return onContact(env,msg,fetcher);
  if(!msg||!msg.chat||msg.chat.type!=='private'||!msg.from||msg.from.is_bot||typeof msg.text!=='string')return;
  const [cmd,arg]=msg.text.trim().split(/\s+/,2),c=cmd.replace(/@\w+$/,'').toLowerCase(),chat=String(msg.chat.id),tgid=String(msg.from.id);
  if(c==='/start')return onStart(env,msg,arg,fetcher);
@@ -200,3 +205,118 @@ export async function telegram(req,env,p,json,{fetcher=fetch,wait}={}){
  return json({error:'not_found'},404);
 }
 export {ERR_STATUS};
+
+/* ================= Stage T2: passwordless sign-in / sign-up with Telegram ================= */
+const LOGIN_TTL=600, SESSION=12*3600, LOGIN_COOKIE='__Host-pharmosia_tglogin';
+const loginCookie=(v,age)=>LOGIN_COOKIE+'='+v+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+age;
+export function deviceLabel(req){
+ const ua=req.headers.get('User-Agent')||'';
+ const os=/iPhone|iPad/.test(ua)?'iPhone':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac OS X/.test(ua)?'Mac':/Linux/.test(ua)?'Linux':'';
+ const br=/Edg\//.test(ua)?'Edge':/SamsungBrowser/.test(ua)?'Samsung Internet':/Firefox\//.test(ua)?'Firefox':/Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'';
+ const cf=req.cf||{},place=[typeof cf.city==='string'?cf.city:'',typeof cf.country==='string'?cf.country:''].filter(Boolean).join('، ');
+ return ([br,os].filter(Boolean).join(' · ')||'متصفح')+(place?' — '+place:'').slice(0,40);
+}
+function iqPhone(raw){
+ const d=String(raw||'').replace(/[^0-9]/g,'');
+ const local=d.startsWith('964')?d.slice(3):d.startsWith('0')?d.slice(1):null;
+ return local&&/^7\d{8,9}$/.test(local)?local:null;
+}
+const removeKb={remove_keyboard:true};
+async function accountFor(db,tgid){
+ return q(db,"SELECT u.id,u.display_name FROM telegram_links l JOIN users u ON u.id=l.user_id WHERE l.telegram_user_id=? AND u.status='active'",tgid).first();
+}
+async function signupOpen(env){return env.REGISTRATION_ENABLED==='true'&&await platformSwitch(env.DB,'student_signup');}
+async function onLoginStart(env,msg,token,fetcher){
+ const db=env.DB,chat=String(msg.chat.id),tgid=String(msg.from.id);
+ const a=await q(db,"SELECT id,device FROM telegram_logins WHERE token_hash=? AND status IN ('pending','contact') AND expires_at>unixepoch() AND (telegram_user_id IS NULL OR telegram_user_id=?)",await hash(token),tgid).first();
+ if(!a)return send(env,chat,'⏳ انتهت صلاحية طلب الدخول أو استُخدم.\nارجع إلى فارموسيا واضغط «المتابعة عبر تيليجرام» من جديد.',{reply_markup:removeKb},fetcher);
+ const acct=await accountFor(db,tgid);
+ if(acct){
+  await q(db,"UPDATE telegram_logins SET telegram_user_id=?,status='pending' WHERE id=?",tgid,a.id).run();
+  return send(env,chat,'🔐 <b>طلب تسجيل دخول إلى فارموسيا</b>\n\nالحساب: <b>'+escHtml(acct.display_name)+'</b>\nالجهاز: '+escHtml(a.device||'متصفح')+'\n\nاضغط «نعم» فقط إذا كنت أنت من يحاول الدخول الآن.',{reply_markup:{inline_keyboard:[[{text:'✅ نعم، سجّل دخولي',callback_data:'lok:'+a.id}],[{text:'✖️ ليس أنا',callback_data:'lno:'+a.id}]]}},fetcher);
+ }
+ if(!(await signupOpen(env))){
+  await q(db,"UPDATE telegram_logins SET telegram_user_id=?,status='denied' WHERE id=?",tgid,a.id).run();
+  return send(env,chat,'التسجيل الجديد متوقف مؤقتاً، ولا يوجد حساب مرتبط بتيليجرام هذا.\nإن كان لديك حساب عبر Google فادخل به ثم اربط تيليجرام من «حسابي». الدعم: @Farmosia',{reply_markup:removeKb},fetcher);
+ }
+ await q(db,"UPDATE telegram_logins SET telegram_user_id=?,status='contact' WHERE id=?",tgid,a.id).run();
+ return send(env,chat,'👋 <b>أهلاً بك في فارموسيا</b>\n\nلإنشاء حسابك برقم هاتفك اضغط الزر في الأسفل «📱 مشاركة رقم هاتفي».\nنستخدم الرقم لحسابك فقط، ولا يظهر للأساتذة أو الطلاب.',{reply_markup:{keyboard:[[{text:'📱 مشاركة رقم هاتفي',request_contact:true}]],resize_keyboard:true,one_time_keyboard:true,is_persistent:false,input_field_placeholder:'اضغط مشاركة رقم هاتفي'}},fetcher);
+}
+async function onContact(env,msg,fetcher){
+ const db=env.DB,chat=String(msg.chat.id),tgid=String(msg.from.id),c=msg.contact;
+ if(String(c.user_id||'')!==tgid)return send(env,chat,'شارك رقمك أنت عبر زر «📱 مشاركة رقم هاتفي» فقط.',{},fetcher);
+ const a=await q(db,"SELECT id FROM telegram_logins WHERE telegram_user_id=? AND status='contact' AND expires_at>unixepoch() ORDER BY created_at DESC LIMIT 1",tgid).first();
+ if(!a)return send(env,chat,'⏳ انتهت مهلة إنشاء الحساب. ارجع إلى فارموسيا وابدأ من جديد.',{reply_markup:removeKb},fetcher);
+ const existing=await accountFor(db,tgid);
+ if(existing){
+  await q(db,"UPDATE telegram_logins SET status='approved',user_id=? WHERE id=? AND status='contact'",existing.id,a.id).run();
+  return send(env,chat,'✅ لديك حساب مسبقاً: <b>'+escHtml(existing.display_name)+'</b>. ارجع إلى المتصفح، سيُكمل الدخول تلقائياً.',{reply_markup:removeKb},fetcher);
+ }
+ if(!(await signupOpen(env))){await q(db,"UPDATE telegram_logins SET status='denied' WHERE id=?",a.id).run();return send(env,chat,'التسجيل الجديد متوقف مؤقتاً. الدعم: @Farmosia',{reply_markup:removeKb},fetcher);}
+ const name=[c.first_name,c.last_name].filter(x=>typeof x==='string'&&x.trim()).join(' ').replace(/[\u0000-\u001f]/g,'').trim().slice(0,60)||'طالب فارموسيا';
+ const id=crypto.randomUUID(),phone=iqPhone(c.phone_number),from=msg.from;
+ const uname=typeof from.username==='string'&&/^[A-Za-z0-9_]{1,64}$/.test(from.username)?from.username:null;
+ try{
+  await db.batch([q(db,"INSERT INTO users(id,display_name,status) VALUES (?,?,'active')",id,name),
+   q(db,"INSERT INTO identities(id,user_id,provider,provider_subject,verified_at) VALUES (?,?,'telegram',?,CURRENT_TIMESTAMP)",crypto.randomUUID(),id,tgid),
+   q(db,"INSERT INTO user_roles(user_id,role_code) VALUES (?,'student')",id),
+   q(db,'INSERT INTO user_profiles(user_id,phone) VALUES (?,?)',id,phone),
+   q(db,'INSERT INTO telegram_links(user_id,telegram_user_id,chat_id,username,first_name) VALUES (?,?,?,?,?)',id,tgid,chat,uname,typeof from.first_name==='string'?from.first_name.slice(0,128):null),
+   q(db,"INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,'register_telegram','user',?)",crypto.randomUUID(),id,id),
+   q(db,"UPDATE telegram_logins SET status='approved',user_id=?,created_user=1 WHERE id=? AND status='contact'",id,a.id)]);
+ }catch{return send(env,chat,'تعذّر إنشاء الحساب الآن. حاول مرة أخرى من التطبيق، أو راسل @Farmosia.',{reply_markup:removeKb},fetcher);}
+ await send(env,chat,'✅ <b>تم إنشاء حسابك في فارموسيا</b>\n'+escHtml(name)+(phone?'\nالرقم: +964 '+phone:''),{reply_markup:removeKb},fetcher);
+ return send(env,chat,'ارجع الآن إلى المتصفح أو التطبيق، سيُكمل الدخول تلقائياً.\nستصلك هنا رموز التحقق وتنبيهات حسابك.',{reply_markup:openKb(env)},fetcher);
+}
+async function onCallback(env,cb,fetcher){
+ const db=env.DB,m=/^(lok|lno):([0-9a-f-]{36})$/.exec(typeof cb.data==='string'?cb.data:''),tgid=String(cb.from&&cb.from.id);
+ const answer=t=>botCall(env,'answerCallbackQuery',{callback_query_id:cb.id,text:t},fetcher);
+ const edit=t=>cb.message?botCall(env,'editMessageText',{chat_id:cb.message.chat.id,message_id:cb.message.message_id,text:t,parse_mode:'HTML'},fetcher):null;
+ if(!m)return answer('');
+ if(m[1]==='lno'){
+  await q(db,"UPDATE telegram_logins SET status='denied' WHERE id=? AND telegram_user_id=? AND status='pending'",m[2],tgid).run();
+  await answer('تم الرفض');return edit('✖️ رفضت طلب الدخول. لم يُسجَّل دخول أي جهاز.\nإن تكرر هذا ولم تكن أنت، راسل @Farmosia.');
+ }
+ const acct=await accountFor(db,tgid);
+ const r=acct?await q(db,"UPDATE telegram_logins SET status='approved',user_id=? WHERE id=? AND telegram_user_id=? AND status='pending' AND expires_at>unixepoch()",acct.id,m[2],tgid).run():null;
+ if(!r||!r.meta||r.meta.changes!==1){await answer('انتهت صلاحية الطلب');return edit('⏳ انتهت صلاحية هذا الطلب. ابدأ من جديد من فارموسيا.');}
+ await q(db,"INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,'login_telegram_approved','user',?)",crypto.randomUUID(),acct.id,acct.id).run();
+ await answer('تم التأكيد');return edit('✅ <b>تم تأكيد الدخول</b>\nارجع إلى المتصفح، سيُكمل الدخول تلقائياً.');
+}
+function withCookies(body,status,cookies){
+ const h=new Headers({'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});
+ for(const c of cookies)h.append('Set-Cookie',c);return new Response(JSON.stringify(body),{status,headers:h});
+}
+// /api/auth/telegram/start  POST  → {url, expires_in} + cookie
+// /api/auth/telegram/poll   POST  → {status:'waiting'|'contact'|'denied'|'expired'|'signed_in', next}
+export async function telegramAuth(req,env,{fetcher=fetch}={}){
+ const path=new URL(req.url).pathname;
+ if(req.method!=='POST')return withCookies({error:'method'},405,[]);
+ if(!sameOrigin(req,env.PUBLIC_ORIGIN))return withCookies({error:'request_origin_rejected'},403,[]);
+ if(!tgReady(env))return withCookies({error:'telegram_disabled'},503,[]);
+ const db=env.DB;
+ if(path==='/api/auth/telegram/start'){
+  const info=await botInfo(env,fetcher);if(!info.ok)return withCookies({error:'bot_unavailable'},503,[]);
+  const token=randomToken(),secret=randomToken(),id=crypto.randomUUID();
+  await q(db,'INSERT INTO telegram_logins(id,token_hash,browser_hash,device,expires_at) VALUES (?,?,?,?,unixepoch()+?)',id,await hash(token),await hash(secret),deviceLabel(req),LOGIN_TTL).run();
+  return withCookies({url:'https://t.me/'+info.bot.username+'?start=login_'+token,bot:info.bot.username,expires_in:LOGIN_TTL},201,[loginCookie(secret,LOGIN_TTL)]);
+ }
+ if(path==='/api/auth/telegram/poll'){
+  const secret=cookie(req,LOGIN_COOKIE);if(!tokenFormat(secret))return withCookies({status:'expired'},410,[]);
+  const bh=await hash(secret);
+  const a=await q(db,'SELECT id,status,expires_at>unixepoch() AS live,created_user FROM telegram_logins WHERE browser_hash=?',bh).first();
+  if(!a||!a.live||a.status==='consumed')return withCookies({status:'expired'},410,[loginCookie('',0)]);
+  if(a.status==='denied')return withCookies({status:'denied'},200,[loginCookie('',0)]);
+  if(a.status!=='approved')return withCookies({status:a.status==='contact'?'contact':'waiting'},200,[]);
+  const won=await q(db,"UPDATE telegram_logins SET status='consumed' WHERE id=? AND status='approved' AND expires_at>unixepoch() RETURNING user_id",a.id).first();
+  if(!won)return withCookies({status:'expired'},410,[loginCookie('',0)]);
+  const u=await q(db,"SELECT id FROM users WHERE id=? AND status='active'",won.user_id).first();
+  if(!u)return withCookies({status:'denied'},200,[loginCookie('',0)]);
+  const token=randomToken(),now=Math.floor(Date.now()/1000),old=cookie(req,'__Host-pharmosia_session');
+  const st=[q(db,'INSERT INTO sessions(token_hash,user_id,created_at,expires_at,auth_at) VALUES (?,?,?,?,?)',await hash(token),u.id,now,now+SESSION,now)];
+  if(tokenFormat(old))st.push(q(db,'UPDATE sessions SET revoked_at=? WHERE token_hash=? AND revoked_at IS NULL',now,await hash(old)));
+  await db.batch(st);
+  return withCookies({status:'signed_in',new_account:a.created_user===1,next:'/app/index.html#home'},200,[sessionCookie(token,SESSION),loginCookie('',0)]);
+ }
+ return withCookies({error:'not_found'},404,[]);
+}

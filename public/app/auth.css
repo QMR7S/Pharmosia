@@ -224,3 +224,19 @@ html[dir=rtl] .fld input.ltr{text-align:right}
 .hp-q.on>button svg{transform:rotate(180deg)}
 .hp-q .alert{margin-top:6px;animation:pop .3s both}
 .hp-h{margin:2px 0 0}
+/* Telegram sign-in (Stage T2) */
+.au-tg{margin-top:2px}
+.au-tg .i{width:22px;height:22px}
+.au-tgp{display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:22px;border:1px solid color-mix(in srgb,#37AEE2 40%,transparent);background:linear-gradient(140deg,rgba(55,174,226,.14),rgba(55,174,226,.03) 60%),var(--field)}
+.au-tgp>.row{display:flex;align-items:center;gap:12px}
+.au-tgp .grow{min-width:0}
+.au-tgp .doc-steps .ds-n{background:linear-gradient(135deg,#5BC2F0,#37AEE2 55%,#1E96C8);color:#fff;box-shadow:0 0 0 4px rgba(55,174,226,.14),0 0 14px -2px rgba(55,174,226,.6)}
+.au-tgp .doc-steps>li:not(:last-child)::before{background:linear-gradient(180deg,rgba(55,174,226,.6),rgba(55,174,226,.08))}
+.au-tgp .doc-steps b{font-size:14px;margin:4px 0 2px}
+.au-tgp .doc-steps ul{font-size:12.5px}
+.au-tgp .tgbtn .i{width:20px;height:20px}
+.center-b{align-self:center}
+
+.au-tgp>.row .grow{flex:1;display:flex;flex-direction:column;gap:2px}
+.au-tgp>.row .grow b{font-size:16px}
+.au-tgp>.pill{align-self:flex-start}

@@ -40,11 +40,21 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 deploy --config wrangler.production.jsonc
+      - name: Secret names present (values are never printed)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TGC: ${{ secrets.TGCLOUD_TOKEN }}
+        run: |
+          npx --yes wrangler@4 secret list --config wrangler.production.jsonc --format json | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>console.log('worker secrets:',JSON.parse(d).map(x=>x.name).join(', ')))"
+          [ -n "$TGC" ] && echo "github secret TGCLOUD_TOKEN: present" || echo "github secret TGCLOUD_TOKEN: missing"
       - name: Smoke test
         run: |
           B=https://pharmosia.pages.dev
           sleep 5
           curl -fsS "$B/api/health"; echo
+          curl -s "$B/api/health" | grep -q '"registration":"open"' && echo "registration: open" || echo "::warning::registration is closed"
+          curl -s "$B/api/telegram/info"; echo
           for p in /api/account/profile /api/assistant/state /api/control/ai; do
             s=$(curl -s -o /dev/null -w '%{http_code}' -H "Origin: $B" "$B$p"); echo "$p → $s"
             [ "$s" = 401 ] || [ "$s" = 403 ] || exit 1

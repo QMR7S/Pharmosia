@@ -13,7 +13,7 @@ import {lecture} from './lecture.mjs';
 import {engage} from './engage.mjs';
 import {platformPublic,platformSwitch} from './platform.mjs';
 import {assistant} from './assistant.mjs';
-import {telegram} from './telegram.mjs';
+import {telegram,telegramAuth} from './telegram.mjs';
 import {epoch,randomToken,hash,cookie,sessionCookie,stateCookie,nextCookie,tokenFormat,sameOrigin,allowed,verifyGoogleToken,previewAllowed,previewIdentityBound,fetchNoRedirect} from './security.mjs';
 const SESSION=12*3600, ATTEMPT=300;
 const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"};
@@ -85,12 +85,13 @@ export const ACCOUNT_DELETION_CRON='23 2 * * *';
 export default {async scheduled(controller,env){if(controller?.cron===ACCOUNT_DELETION_CRON&&env.ACCOUNT_DELETION_ENABLED==='true'){await finalizeDueDeletions(env.DB,'schedule');return}await scheduledIntegrity(controller,env);},async fetch(req,env,ctx){
  const url=new URL(req.url);
  if(url.pathname!=='/api'&&!url.pathname.startsWith('/api/')){if(env.PREVIEW_MODE==='true'){const asset=previewControlAsset(req,{fallback:!env.ASSETS||typeof env.ASSETS.fetch!=='function'});if(asset)return asset;}if(!env.ASSETS||typeof env.ASSETS.fetch!=='function')return json({error:'assets_unavailable'},503);return env.ASSETS.fetch(req);}
- if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.7.0',authentication:authReady(env)?'configured':'disabled'});
+ if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.7.1',authentication:authReady(env)?'configured':'disabled',registration:env.REGISTRATION_ENABLED==='true'&&!!env.DB&&await platformSwitch(env.DB,'student_signup')?'open':'closed',telegram:!!env.TELEGRAM_BOT_TOKEN});
  if(!authReady(env))return json({error:'authentication_unavailable'},503);
  if(url.origin!==env.PUBLIC_ORIGIN)return json({error:'host_origin_rejected'},403);
  try{
   if(url.pathname.startsWith('/api/auth/')){const ip=req.headers.get('CF-Connecting-IP');if(!ip)return json({error:'client_ip_unavailable'},403);const limit=await env.AUTH_RATE_LIMIT.limit({key:ip});if(!limit.success)return json({error:'rate_limited'},429,{'Retry-After':'60'});}
   if(env.PREVIEW_MODE==='true'&&(url.pathname==='/api/studio/access'||(url.pathname.startsWith('/api/control/')&&env.CONTROL_ENABLED!=='true')))return json({error:'forbidden'},403);
+  if(url.pathname.startsWith('/api/auth/telegram/'))return await telegramAuth(req,env);
   if(url.pathname==='/api/auth/google/start'&&req.method==='POST')return await start(req,env);
   if(url.pathname==='/api/auth/google/callback'&&req.method==='GET')return await callback(req,env,url);
   if(url.pathname==='/api/auth/logout'&&req.method==='POST'){
