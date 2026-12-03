@@ -190,3 +190,8 @@ Preview code deployed 2026-12-02 by workflow run 46949285884 (commit a633ed5 via
 - Google sign-in in the app: Custom Tab + one-time code + app-held verifier (`src/appauth.mjs`, routes `/api/auth/google/app`, `/api/auth/app/claim`), migration 0032 applied (restore point 2026-12-03T20:42:14Z; users=7, sessions=38).
 - `public/app/js/native.js`: back button, status-bar style, voice, screen protection, downloads, update notice (`/app/android.json`).
 - CI: `.github/workflows/android.yml` builds release + debug APKs, runs them on an Android 14 emulator (screenshots, DevTools bridge check, deep link), publishes a signed release on manual dispatch once `ANDROID_KEYSTORE_B64` / `ANDROID_KEYSTORE_PASSWORD` secrets exist.
+
+## Android 1.0.0 — 2026-12-04 (Phase 3, batch 8)
+- Signed release `android-v1.0.0` published (GitHub release, asset `pharmosia.apk`, release key SHA-256 0A:98:…:24:1E); website card «فارموسيا لأندرويد» links to releases/latest; assetlinks.json live.
+- Stability: the app rebuilds its screen if the page renderer dies (instead of closing); the opening paints dark from the first frame (no light flash).
+- Emulator check (Android 14): dark start → opening → sign-in, bridge OK, hand-back link OK, back = «press again» then minimise, no crash/ANR.
