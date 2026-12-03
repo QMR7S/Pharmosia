@@ -16,6 +16,10 @@ alive
 sleep 6; adb exec-out screencap -p > "$OUT/open_99_settled.png"; alive
 PID=$(adb shell pidof $PKG | tr -d '\r')
 echo "pid=$PID"
+adb logcat -d | tail -6000 > "$OUT/logcat_opening.txt"
+adb logcat -b crash -d > "$OUT/crash.txt" 2>&1
+adb shell dumpsys activity exit-info $PKG | head -60 > "$OUT/exit_info.txt"
+if [ -z "$PID" ]; then echo "APP NOT RUNNING after the opening"; cat "$OUT/exit_info.txt" | head -40; cat "$OUT/crash.txt" | tail -40; DIED=1; adb shell am start -n $PKG/.MainActivity; sleep 15; PID=$(adb shell pidof $PKG | tr -d '\r'); fi
 adb forward tcp:9222 localabstract:webview_devtools_remote_$PID
 timeout 60 node mobile/scripts/bridge-check.mjs > "$OUT/bridge.json"; echo "bridge exit=$?"
 cat "$OUT/bridge.json"
@@ -38,4 +42,4 @@ adb shell dumpsys activity activities | grep -E "topResumedActivity|mResumedActi
 adb logcat -d | tail -4000 > "$OUT/logcat.txt"
 grep -E "backButton|appUrlOpen|AndroidRuntime|FATAL|Capacitor/Console" "$OUT/logcat.txt" | tail -60
 adb shell dumpsys package $PKG | grep -E "versionName|versionCode|permission" | head -30
-grep -q '"ok": *true' "$OUT/bridge.json"
+grep -q '"ok": *true' "$OUT/bridge.json" && [ -z "$DIED" ]

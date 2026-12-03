@@ -5,10 +5,13 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.os.SystemClock;
 import android.webkit.CookieManager;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.WebViewListener;
 
 /**
  * Pharmosia for Android. The interface is the live Pharmosia app (https://pharmosia.pages.dev/app/), opened inside
@@ -16,6 +19,9 @@ import com.getcapacitor.BridgeActivity;
  * headers and the same server checks as the website: nothing about the account lives in the APK.
  */
 public class MainActivity extends BridgeActivity {
+
+    private static long lastRecovery = 0;
+    private static int recoveries = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,6 +34,19 @@ public class MainActivity extends BridgeActivity {
         s.setGeolocationEnabled(false);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);   // no browser-style edge glow: it should feel like an app
         CookieManager.getInstance().setAcceptCookie(true);
+        // If the page's renderer is killed (low memory, a graphics driver fault), Android would close the whole app.
+        // Instead the screen is rebuilt and the person lands back in Pharmosia, still signed in.
+        getBridge().addWebViewListener(new WebViewListener() {
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                long now = SystemClock.elapsedRealtime();
+                recoveries = now - lastRecovery < 60_000 ? recoveries + 1 : 1;
+                lastRecovery = now;
+                if (recoveries > 3) { finishAndRemoveTask(); return true; }   // keeps failing: close cleanly, never loop
+                runOnUiThread(MainActivity.this::recreate);
+                return true;
+            }
+        });
         // A file link that isn't Pharmosia's own (rare: links inside messages) opens in the right app instead of nowhere.
         web.setDownloadListener((url, userAgent, contentDisposition, mimeType, length) -> {
             if (url == null || !(url.startsWith("https://"))) return;
