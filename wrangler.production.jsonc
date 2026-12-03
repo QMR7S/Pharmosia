@@ -66,6 +66,13 @@
       "migrations_dir": "database/migrations"
     }
   ],
+  // Lecture files (PDF and images up to 20 MB each), Workers KV: free, no payment card. Read only through /api/lecture/file.
+  "kv_namespaces": [
+    {
+      "binding": "FILES",
+      "id": "7070c841476b4fe59a1e1c5481839c6e"
+    }
+  ],
   "ratelimits": [
     {
       "name": "AUTH_RATE_LIMIT",

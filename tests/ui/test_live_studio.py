@@ -26,11 +26,11 @@ async def run(b, c):
             c.eq(await pg.locator('.la-tools').count(), 1, f'{tag}: lesson tools panel')
             c.ok(await pg.locator('[data-act=la-open][data-v=l2] .la-b').count() == 1, f'{tag}: lesson badges')
             if tag == 'mobile':
-                await pg.click('[data-act=la-open][data-v=l2]'); await pg.wait_for_timeout(900)
+                await pg.click('[data-act=la-open][data-v=l2]'); await pg.wait_for_timeout(900); await pg.click('[data-act=la-tab][data-v=qs]'); await pg.wait_for_timeout(300)
                 c.eq(await pg.locator('.la-q').count(), 3 if not c.fails else await pg.locator('.la-q').count(), f'{tag}: questions listed')
                 over = await pg.evaluate('document.documentElement.scrollWidth - innerWidth'); c.ok(over <= 1, f'{tag}: no horizontal overflow ({over}px)')
                 await pg.context.close(); c.ok(not errs, f'{tag}: console errors {errs[:3]}'); continue
-            await pg.click('[data-act=la-open][data-v=l2]'); await pg.wait_for_timeout(900)
+            await pg.click('[data-act=la-open][data-v=l2]'); await pg.wait_for_timeout(900); await pg.click('[data-act=la-tab][data-v=qs]'); await pg.wait_for_timeout(300)
             c.eq(await pg.locator('.la-q').count(), 3, 'existing questions with answers for the owner')
             # add a new MCQ: validation first, then a valid one
             await pg.click('[data-act=la-qadd]'); await pg.click('[data-act=la-qsave]'); await pg.wait_for_timeout(300)

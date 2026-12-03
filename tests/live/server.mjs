@@ -48,10 +48,12 @@ sql.prepare("INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_
 const clean=v=>v===undefined?null:typeof v==='boolean'?(v?1:0):v;
 const DB={prepare(q){return{bind(...p){p=p.map(clean);const st=()=>sql.prepare(q);return{q,p,all:async()=>({results:st().all(...p)}),first:async()=>st().get(...p)||null,run:async()=>{const r=st().run(...p);return{meta:{changes:Number(r.changes)}}}}}}},
  async batch(list){sql.exec('BEGIN');try{const out=list.map(s=>sql.prepare(s.q).run(...s.p));sql.exec('COMMIT');return out}catch(e){sql.exec('ROLLBACK');throw e}}};
-const env={AI_ALLOW_HTTP:'true',TEST_LLM_KEY:'test-llm-key-1234',DB,PUBLIC_ORIGIN:origin,AUTH_RATE_LIMIT:{limit:async()=>({success:true})},CODES_ENABLED:'true',CODES_ISSUE_ENABLED:'true',CODES_REDEEM_ENABLED:'true',CODES_CANCEL_ENABLED:'true',CONTROL_ENABLED:'true'};
+const KV=new Map();
+const FILES={async put(k,v){KV.set(k,new Uint8Array(v instanceof Uint8Array?v:await new Response(v).arrayBuffer()))},async get(k){const v=KV.get(k);return v?new Blob([v]).stream():null},async delete(k){KV.delete(k)}};
+const env={FILES,AI_ALLOW_HTTP:'true',TEST_LLM_KEY:'test-llm-key-1234',DB,PUBLIC_ORIGIN:origin,AUTH_RATE_LIMIT:{limit:async()=>({success:true})},CODES_ENABLED:'true',CODES_ISSUE_ENABLED:'true',CODES_REDEEM_ENABLED:'true',CODES_CANCEL_ENABLED:'true',CONTROL_ENABLED:'true'};
 const json=(b,status=200,h={})=>Response.json(b,{status,headers:{'Cache-Control':'no-store',...h}});
 const headers={};for(const l of readFileSync(new URL('public/_headers',root),'utf8').split('\n')){const m=/^\s+([A-Za-z-]+):\s*(.+)$/.exec(l);if(m)headers[m[1]]=m[2].trim()}
-const TYPES={html:'text/html',css:'text/css',js:'text/javascript',png:'image/png',svg:'image/svg+xml',woff2:'font/woff2',webmanifest:'application/manifest+json',jpg:'image/jpeg',webp:'image/webp'};
+const TYPES={html:'text/html',css:'text/css',js:'text/javascript',mjs:'text/javascript',pdf:'application/pdf',png:'image/png',svg:'image/svg+xml',woff2:'font/woff2',webmanifest:'application/manifest+json',jpg:'image/jpeg',webp:'image/webp'};
 function principal(req){const m=/(?:^|;\s*)test_uid=([A-Za-z0-9_-]+)/.exec(req.headers.get('Cookie')||'');if(!m)return null;
  const rows=sql.prepare("SELECT u.id,u.display_name,u.locale,u.status,r.role_code FROM users u LEFT JOIN user_roles r ON r.user_id=u.id WHERE u.id=? AND u.status='active'").all(m[1]);
  return rows.length?{id:rows[0].id,display_name:rows[0].display_name,locale:rows[0].locale,status:'active',roles:rows.map(r=>r.role_code).filter(Boolean)}:null}

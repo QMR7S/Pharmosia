@@ -28,7 +28,7 @@ else:
  print(json.dumps({'results':rows,'meta':{'changes':max(0,cur.rowcount)}}))
 con.commit()
 `;
-const MIGRATIONS=['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql','0013_access_codes.sql','0014_code_renewals.sql','0015_application_workflow.sql','0016_code_policy_control.sql','0017_course_review_audit.sql','0018_account_profile.sql','0027_profile_photo.sql','0028_session_devices.sql','0019_lecture_layer.sql'];
+const MIGRATIONS=['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql','0013_access_codes.sql','0014_code_renewals.sql','0015_application_workflow.sql','0016_code_policy_control.sql','0017_course_review_audit.sql','0018_account_profile.sql','0027_profile_photo.sql','0028_session_devices.sql','0029_lesson_media.sql','0019_lecture_layer.sql'];
 function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'lecture-')),file=join(dir,'db.sqlite');
  function exec(o){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,...o}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
@@ -60,7 +60,7 @@ function fixture(){
   const p=id===null?null:{id,status:'active',roles:['teacher','teacher2'].includes(id)?['instructor','student']:['student']};
   const r=await lecture(req,env,p,json);return {status:r.status,data:await r.json()};
  }
- return {call,run,close:()=>rmSync(dir,{recursive:true,force:true})};
+ return {call,run,env,lecture,close:()=>rmSync(dir,{recursive:true,force:true})};
 }
 const Q=[{kind:'mcq',prompt:'Which route has 100% bioavailability?',options:['Oral','IV','IM'],answer:[1],explanation:'IV skips absorption.'},
  {kind:'multi',prompt:'Which are CYP3A4 inhibitors?',options:['Ketoconazole','Rifampicin','Clarithromycin'],answer:[2,0]},
@@ -155,3 +155,29 @@ test('real SQLite lecture layer: authoring, hidden answers, scoring, notes, watc
  assert.throws(()=>f.run('query',"INSERT INTO lesson_questions(id,lesson_id,course_id,position,kind,prompt,options,answer,created_by) VALUES ('x','l2','c1',5,'sa','Prompt here','[\"a\",\"b\"]','\"x\"','teacher')"));
  assert.throws(()=>f.run('query',"INSERT INTO lesson_notes(id,user_id,lesson_id,course_id,at_seconds,body) VALUES ('n','s1','l2','c2',1,'x')"));
 }finally{f.close()}});
+
+test('lecture video (unlisted YouTube) and files (KV): owner sets them, only people who may open the lesson get them',async()=>{const f=fixture();try{
+ const kv=new Map();f.env.FILES={async put(k,v){kv.set(k,v)},async get(k){const v=kv.get(k);return v?new Blob([v]).stream():null},async delete(k){kv.delete(k)}};
+ // video: owner only, link or id, anything else refused
+ assert.equal((await f.call('media','s1','POST',{lesson_id:'l2',youtube:'https://youtu.be/dQw4w9WgXcQ'})).status,403);
+ assert.equal((await f.call('media','teacher2','POST',{lesson_id:'l2',youtube:'https://youtu.be/dQw4w9WgXcQ'})).status,403);
+ assert.equal((await f.call('media','teacher','POST',{lesson_id:'l2',youtube:'https://evil.test/watch?v=dQw4w9WgXcQ'})).data.error,'invalid_youtube');
+ assert.equal((await f.call('media','teacher','POST',{lesson_id:'l2',youtube:'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=9'})).data.youtube,'dQw4w9WgXcQ');
+ assert.equal((await f.call('lesson?id=l2','s1')).data.media.youtube,'dQw4w9WgXcQ','enrolled student gets the video');
+ assert.equal((await f.call('lesson?id=l2','s2')).status,404,'expired grant gets nothing');
+ // files: bytes decide the type; size limit; owner only
+ const pdf=new TextEncoder().encode('%PDF-1.7\n'+'x'.repeat(200));
+ const up=async(who,lid,name,bytes,type='application/pdf')=>{const r=await f.lecture(new Request(origin+'/api/lecture/file/upload?lesson_id='+lid+'&name='+encodeURIComponent(name),{method:'POST',headers:{Origin:origin,'CF-Connecting-IP':'192.0.2.1','Content-Type':type},body:bytes}),f.env,{id:who,status:'active',roles:['instructor','student']},(b,s=200)=>Response.json(b,{status:s}));return {status:r.status,data:await r.json()}};
+ assert.equal((await up('teacher2','l2','x.pdf',pdf)).status,403);
+ assert.equal((await up('teacher','l2','evil.pdf',new TextEncoder().encode('<script>alert(1)</script>'))).status,415,'not really a PDF');
+ const ok=await up('teacher','l2','ملخص الفصل الأول',pdf);assert.equal(ok.status,201);assert.equal(ok.data.name,'ملخص الفصل الأول.pdf');assert.equal(ok.data.mime,'application/pdf');
+ const les=(await f.call('lesson?id=l2','s1')).data;assert.equal(les.files.length,1);assert.ok(!JSON.stringify(les).includes('lf/'),'the storage key never leaves the server');
+ const get=async(who)=>{const r=await f.lecture(new Request(origin+'/api/lecture/file?id='+ok.data.id,{headers:{Origin:origin}}),f.env,{id:who,status:'active',roles:['student']},(b,s=200)=>Response.json(b,{status:s}));return r};
+ const r1=await get('s1');assert.equal(r1.status,200);assert.equal(r1.headers.get('Content-Type'),'application/pdf');assert.match(r1.headers.get('Content-Security-Policy'),/sandbox/);assert.equal((await r1.text()).slice(0,5),'%PDF-');
+ assert.equal((await get('s2')).status,404,'no file without access');
+ assert.equal((await get('teacher')).status,200,'the owner can open it');
+ assert.equal((await f.call('file/delete','teacher2','POST',{file_id:ok.data.id})).status,403);
+ assert.equal((await f.call('file/delete','teacher','POST',{file_id:ok.data.id})).data.deleted,true);
+ assert.equal(kv.size,0,'the stored bytes are removed');
+ assert.equal((await get('s1')).status,404);
+}finally{f.close();}});

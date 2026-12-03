@@ -9,7 +9,7 @@
     function A() { return window.PH_API; }
     function get(p) { return A().call(p); }
     function post(p, b) { return A().call(p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); }
-    var st = { course: {}, lesson: {}, open: null, tab: 'qs', qs: null, ch: null, reply: {}, busy: false, err: '', editing: null };
+    var st = { yt: {}, up: null, course: {}, lesson: {}, open: null, tab: 'md', qs: null, ch: null, reply: {}, busy: false, err: '', editing: null };
     var TYPES = [['mcq', 'quiz', ['اختيار من متعدد', 'Multiple choice']], ['multi', 'checkc', ['إجابات متعددة', 'Multiple answers']], ['sa', 'edit', ['إجابة قصيرة', 'Short answer']]];
     var TOOLS = [['quiz', 'quiz', ['أسئلة المحاضرة', 'Lecture questions']], ['notes', 'edit', ['ملاحظات الطالب', 'Student notes']], ['qa', 'msg', ['النقاش والأسئلة', 'Discussion']], ['files', 'file', ['الملفات', 'Files']], ['download', 'download', ['التنزيل للمشاهدة دون إنترنت', 'Offline download']]];
     function clock(s) { s = Math.max(0, s | 0); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
@@ -45,11 +45,48 @@
       if (!d || d === 'loading') { if (!d) loadLesson(l.id); return '<div class="la-panel reveal" data-key="la-p-' + l.id + '"><p class="small muted">' + L('جارٍ التحميل…', 'Loading…') + '</p></div>'; }
       if (d.error) return '<div class="la-panel" data-key="la-p-' + l.id + '"><p class="err">' + ic('warn') + L('تعذّر تحميل الدرس.', 'Couldn’t load the lesson.') + '</p></div>';
       var c = st.course[cid] || {}, ed = c.editable !== false, waiting = (d.threads || []).filter(function (t) { return t.kind === 'q' && !t.hidden && !(t.replies || []).some(function (r) { return r.instructor; }); }).length;
-      var tabs = [['qs', 'quiz', L('الأسئلة', 'Questions'), (d.questions || []).length], ['ch', 'list', L('الفصول', 'Chapters'), (d.chapters || []).length], ['qa', 'msg', L('النقاش', 'Discussion'), waiting]];
-      var body = st.tab === 'ch' ? chapters(d, ed) : st.tab === 'qa' ? discussion(d) : questions(d, ed, c.tools || {});
+      var tabs = [['md', 'video', L('الفيديو والملفات', 'Video & files'), (d.files || []).length + (d.media && d.media.youtube ? 1 : 0)], ['qs', 'quiz', L('الأسئلة', 'Questions'), (d.questions || []).length], ['ch', 'list', L('الفصول', 'Chapters'), (d.chapters || []).length], ['qa', 'msg', L('النقاش', 'Discussion'), waiting]];
+      var body = st.tab === 'md' ? media(d, l.id) : st.tab === 'ch' ? chapters(d, ed) : st.tab === 'qa' ? discussion(d) : questions(d, ed, c.tools || {});
       return '<div class="la-panel reveal" data-key="la-p-' + l.id + '"><div class="lt-tabs fixed" role="tablist">' + tabs.map(function (t) { var on = st.tab === t[0]; return '<button type="button" role="tab" class="lt-t' + (on ? ' on' : '') + '" data-act="la-tab" data-v="' + t[0] + '" aria-selected="' + on + '">' + ic(t[1], 's') + '<span>' + t[2] + '</span>' + (t[3] ? '<i class="num">' + n(t[3]) + '</i>' : '') + '</button>'; }).join('') + '</div>' +
         (ed ? '' : '<div class="alert k-indigo"><span class="ic">' + ic('lock') + '</span><div class="small">' + L('الكورس قيد المراجعة؛ الأسئلة والفصول للقراءة فقط الآن.', 'The course is under review; questions and chapters are read-only for now.') + '</div></div>') +
         body + (st.err ? '<p class="err" role="alert">' + ic('warn') + esc(st.err) + '</p>' : '') + '</div>';
+    }
+    /* ---- Phase 2: the lecture video (unlisted YouTube) and files (PDF / images in free storage) ---- */
+    function ytId(v) { var s = String(v || '').trim(); if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s; var m = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/.exec(s); return m ? m[1] : ''; }
+    function size(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+    function media(d, lid) {
+      var cur = d.media && d.media.youtube || '', val = st.yt[lid] !== undefined ? st.yt[lid] : (cur ? 'https://youtu.be/' + cur : ''), id = ytId(val), dirty = (id || '') !== cur;
+      var fs = d.files || [], up = st.up && st.up.lid === lid ? st.up : null;
+      return '<div class="la-media stack">' +
+        '<div class="la-sec"><b class="small">' + ic('video', 's') + ' ' + L('فيديو المحاضرة', 'Lecture video') + '</b>' +
+        '<p class="xs muted">' + L('ارفع الفيديو على يوتيوب بخصوصية «غير مدرج» (Unlisted)، ثم الصق رابطه هنا. لا يصل الرابط إلا لمن يحق له فتح الدرس، ويظهر عليه اسم الطالب كعلامة مائية.', 'Upload the video to YouTube as “Unlisted”, then paste its link here. Only people who may open the lesson receive it, with their name shown over the video.') + '</p>' +
+        '<div class="row"><div class="fld grow">' + ic('link') + '<input id="la-yt" data-la-yt="' + lid + '" class="ltr" dir="ltr" inputmode="url" placeholder="https://youtu.be/…" value="' + esc(val) + '"></div></div>' +
+        (val && !id ? '<p class="err xs" role="alert">' + ic('warn') + L('هذا ليس رابط فيديو يوتيوب.', 'That isn’t a YouTube video link.') + '</p>' : '') +
+        (id ? '<div class="la-yt-prev"><img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="" loading="lazy"><span class="xs muted ltr">' + id + '</span></div>' : '') +
+        '<div class="row wrap">' + (dirty && (id || !val) ? '<button type="button" class="gbtn sm" data-act="la-ytsave" data-v="' + lid + '"' + (st.busy ? ' disabled' : '') + '>' + ic('check', 's') + (id ? L('حفظ الفيديو', 'Save video') : L('إزالة الفيديو', 'Remove video')) + '</button>' : '') +
+        (cur && !dirty ? H.pill('k-green', 'check', L('الفيديو محفوظ', 'Video saved')) : '') + '</div></div>' +
+        '<div class="la-sec"><b class="small">' + ic('file', 's') + ' ' + L('ملفات المحاضرة', 'Lecture files') + ' <span class="xs muted">(' + n(fs.length) + '/10)</span></b>' +
+        '<p class="xs muted">' + L('PDF أو صور (PNG وJPG وWebP) حتى ٢٠ ميغابايت للملف. يفتحها الطالب داخل التطبيق فقط مع علامة مائية باسمه.', 'PDF or images (PNG, JPG, WebP) up to 20 MB each. Students open them inside the app only, with their name as a watermark.') + '</p>' +
+        (fs.length ? '<div class="la-files">' + fs.map(function (f) { return '<div class="li"><span class="ft ' + (/^image/.test(f.mime) ? 'img">' + L('صورة', 'IMG') : 'pdf">PDF') + '</span><span class="t"><b dir="auto">' + esc(f.name) + '</b><span>' + size(f.size) + '</span></span><button type="button" class="ibtn sm" data-act="la-fview" data-v="' + f.id + '" aria-label="' + L('عرض', 'View') + '">' + ic('eye', 's') + '</button><button type="button" class="ibtn sm" data-act="la-fdel" data-v="' + f.id + '" aria-label="' + L('حذف', 'Delete') + '">' + ic('trash', 's') + '</button></div>'; }).join('') + '</div>' : '') +
+        (up ? '<div class="la-up"><span class="xs">' + esc(up.name) + '</span><div class="bar"><i class="pct-' + Math.round(up.pct / 5) * 5 + '"></i></div><span class="xs num">' + up.pct + '%</span></div>' : '') +
+        (fs.length < 10 && !up ? '<label class="btn sm la-upbtn">' + ic('upload', 's') + L('إضافة ملف', 'Add a file') + '<input type="file" class="sr" data-la-file="' + lid + '" accept="application/pdf,image/png,image/jpeg,image/webp" multiple></label>' : '') + '</div></div>';
+    }
+    function uploadNext(lid, list) {
+      var f = list.shift(); if (!f) { st.up = null; loadLesson(lid); var cid = st.lesson[lid] && st.lesson[lid].course_id; if (cid) loadCourse(cid); return; }
+      if (f.size > 20 * 1048576) { H.say('k-red', 'warn', esc(f.name) + ' — ' + L('أكبر من ٢٠ ميغابايت.', 'is over 20 MB.')); return uploadNext(lid, list); }
+      st.up = { lid: lid, name: f.name, pct: 0 }; H.render();
+      var x = new XMLHttpRequest();
+      x.open('POST', '/api/lecture/file/upload?lesson_id=' + encodeURIComponent(lid) + '&name=' + encodeURIComponent(f.name.replace(/\.[a-z0-9]{2,5}$/i, '')));
+      x.withCredentials = true; x.setRequestHeader('Content-Type', f.type || 'application/octet-stream');
+      x.upload.onprogress = function (e) { if (e.lengthComputable && st.up) { var p = Math.round(e.loaded / e.total * 100); if (p !== st.up.pct) { st.up.pct = p; H.render(); } } };
+      x.onload = function () {
+        var ok = x.status === 201, e = ''; try { e = JSON.parse(x.responseText).error || ''; } catch (y) { /* */ }
+        if (!ok) H.say('k-red', 'warn', esc(f.name) + ' — ' + ({ unsupported_type: L('النوع غير مدعوم (PDF أو PNG أو JPG أو WebP فقط).', 'unsupported type (PDF, PNG, JPG or WebP only).'), too_large: L('أكبر من ٢٠ ميغابايت.', 'over 20 MB.'), too_many_files: L('وصل الدرس إلى ١٠ ملفات.', 'the lesson already has 10 files.'), storage_unavailable: L('التخزين غير متاح الآن.', 'storage is unavailable right now.') }[e] || L('تعذّر الرفع.', 'upload failed.')), 5000);
+        else H.haptic('ok');
+        uploadNext(lid, list);
+      };
+      x.onerror = function () { H.say('k-red', 'warn', esc(f.name) + ' — ' + L('انقطع الاتصال أثناء الرفع.', 'the connection dropped during upload.')); uploadNext(lid, list); };
+      x.send(f);
     }
     function questions(d, ed, tools) {
       if (!st.qs) st.qs = draftQs(d);
@@ -102,8 +139,19 @@
     function click(a, v, b) {
       var p, q, cid;
       switch (a) {
-        case 'la-open': st.open = st.open === v ? null : v; st.tab = 'qs'; st.qs = null; st.ch = null; st.err = ''; st.editing = null; if (st.open) loadLesson(v); H.haptic(); H.render(); return true;
+        case 'la-open': st.open = st.open === v ? null : v; st.tab = 'md'; st.qs = null; st.ch = null; st.err = ''; st.editing = null; if (st.open) loadLesson(v); H.haptic(); H.render(); return true;
         case 'la-tab': st.tab = v; st.err = ''; H.haptic(); H.render(); return true;
+        case 'la-ytsave':
+          var yv = st.yt[v] !== undefined ? st.yt[v] : ''; st.busy = true; H.render();
+          post('/api/lecture/media', { lesson_id: v, youtube: ytId(yv) || null }).then(function (r) { if (!r.ok) return fail(r); delete st.yt[v]; var dd = st.lesson[v]; if (dd && dd.media) dd.media.youtube = r.data.youtube; done(r.data.youtube ? L('حُفظ فيديو المحاضرة.', 'Lecture video saved.') : L('أُزيل الفيديو.', 'Video removed.')); });
+          return true;
+        case 'la-fdel':
+          if (st.busy) return true; st.busy = true; H.render();
+          post('/api/lecture/file/delete', { file_id: v }).then(function (r) { if (!r.ok) return fail(r); loadLesson(st.open); done(L('حُذف الملف.', 'File deleted.')); });
+          return true;
+        case 'la-fview':
+          var dl = st.lesson[st.open], fv = dl && (dl.files || []).find(function (x) { return x.id === v; }); if (fv && window.PH_FILEVIEW) PH_FILEVIEW.open(fv, L('معاينة الأستاذ', 'Instructor preview'));
+          return true;
         case 'la-qadd': st.qs.push({ id: null, kind: 'mcq', prompt: '', options: ['', ''], answer: [], explanation: '' }); st.editing = st.qs.length - 1; H.haptic(); H.render('[data-la-q=prompt][data-i="' + st.editing + '"]'); return true;
         case 'la-qedit': st.editing = st.editing === +v ? null : +v; H.haptic(); H.render(); return true;
         case 'la-qdel': st.qs.splice(+v, 1); st.editing = null; H.haptic(); H.render(); return true;
@@ -149,9 +197,11 @@
       if (t.dataset.laO && st.qs) { var p = t.dataset.laO.split(':'); st.qs[+p[0]].options[+p[1]] = t.value; return true; }
       if (t.dataset.laCh && st.ch && st.ch[i]) { st.ch[i][t.dataset.laCh] = t.value; return true; }
       if (t.dataset.laReply) { st.reply[t.dataset.laReply] = t.value; return true; }
+      if (t.dataset.laYt) { var o0 = st.yt[t.dataset.laYt] || '', k0 = ytId(o0) + '|' + !!o0; st.yt[t.dataset.laYt] = t.value; if (ytId(t.value) + '|' + !!t.value !== k0 || (t.value && !ytId(t.value)) !== (o0 && !ytId(o0))) H.render('#la-yt'); return true; }
       return false;
     }
     function change(t) {
+      if (t.dataset.laFile && t.files && t.files.length) { var lid = t.dataset.laFile, list = Array.prototype.slice.call(t.files, 0, 10); t.value = ''; uploadNext(lid, list); return true; }
       if (!t.dataset.laTool) return false;
       var cid = t.closest('[data-la-cid]') && t.closest('[data-la-cid]').dataset.laCid; if (!cid) return true;
       var o = {}; o[t.dataset.laTool] = t.checked; saveTools(cid, o); return true;

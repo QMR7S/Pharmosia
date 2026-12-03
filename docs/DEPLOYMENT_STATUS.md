@@ -170,3 +170,10 @@ Preview code deployed 2026-12-02 by workflow run 46949285884 (commit a633ed5 via
 - Full opening screen once a day; the short one (about 2 s) the rest of the day.
 - Explore with no published courses explains that the first courses are being prepared, with the official channel and "publish your course".
 - New UI test test_touch: finger swipes scroll six main pages, no sideways movement, touch target sizes, back closes the menu.
+
+## 2026-12-03 — Phase 2, batch 4: lecture video and files with no paid storage (platform 0.9.0)
+- R2 needs a payment card, so: video = an unlisted YouTube video (only its id is stored, sent only to people who may open the lesson, played in the app's player under the name watermark); files = PDF/PNG/JPEG/WebP up to 20 MB in Workers KV (namespace pharmosia-lesson-files, binding FILES; free: 1 GB, no card).
+- Migration 0029_lesson_media applied (restore point 2026-12-03T19:25:32Z).
+- Studio lesson panel opens on "Video & files": paste a YouTube link (checked, thumbnail), upload files with progress, view or delete them.
+- Students open files in an in-app viewer (pdf.js, vendored under /app/vendor/pdfjs, loaded only when a PDF opens) with a repeating name watermark and no download button; Back closes it. File type is checked from its bytes; downloads go through the Worker's access check.
+- New UI test test_live_media; server test for media/files access.

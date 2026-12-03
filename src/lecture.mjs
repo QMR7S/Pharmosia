@@ -39,6 +39,27 @@ export function validQuestion(x,allowed){
  out.options=x.options.map(clean);out.answer=[...a].sort((p,r)=>p-r);return out;
 }
 
+export const FILE_MAX=20*1024*1024, FILES_PER_LESSON=10;
+const MIMES={'application/pdf':'pdf','image/png':'png','image/jpeg':'jpg','image/webp':'webp'};
+// The 11-character id of a YouTube video, from a link or the id itself.
+export function youtubeId(v){
+ if(typeof v!=='string')return null;const s=v.trim();if(/^[A-Za-z0-9_-]{11}$/.test(s))return s;
+ const m=/^(?:https?:\/\/)?(?:www\.|m\.|music\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/|youtube-nocookie\.com\/embed\/)([A-Za-z0-9_-]{11})(?:[?&#/].*)?$/i.exec(s);
+ return m?m[1]:null;
+}
+// The file's real type from its first bytes (the name and the browser's label are not trusted).
+function sniff(b){
+ if(b.length>=5&&b[0]===0x25&&b[1]===0x50&&b[2]===0x44&&b[3]===0x46&&b[4]===0x2d)return 'application/pdf';
+ if(b.length>=8&&b[0]===0x89&&b[1]===0x50&&b[2]===0x4e&&b[3]===0x47)return 'image/png';
+ if(b.length>=3&&b[0]===0xff&&b[1]===0xd8&&b[2]===0xff)return 'image/jpeg';
+ if(b.length>=12&&b[0]===0x52&&b[1]===0x49&&b[2]===0x46&&b[3]===0x46&&b[8]===0x57&&b[9]===0x45&&b[10]===0x42&&b[11]===0x50)return 'image/webp';
+ return null;
+}
+async function rawBody(req,limit){
+ const reader=req.body?.getReader();if(!reader)return null;const chunks=[];let size=0;
+ while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>limit){await reader.cancel();return 'too_large'}chunks.push(value)}
+ const b=new Uint8Array(size);let o=0;for(const c of chunks){b.set(c,o);o+=c.length}return b;
+}
 export async function lecture(req,env,p,json){
  if(!p||p.status!=='active')return json({error:'unauthenticated'},401);
  const url=new URL(req.url),path=url.pathname,db=env.DB,uid=p.id,get=req.method==='GET',now=Math.floor(Date.now()/1000);
@@ -83,7 +104,58 @@ export async function lecture(req,env,p,json){
    const rp=th.length?(await q(db,"SELECT r.id,r.thread_id,r.body,r.created_at,(r.user_id=?) AS mine,u.display_name AS author,(r.user_id=a.owner_id) AS instructor FROM lesson_replies r JOIN lesson_threads t ON t.id=r.thread_id JOIN users u ON u.id=r.user_id JOIN courses c ON c.id=t.course_id JOIN academies a ON a.id=c.academy_id WHERE t.lesson_id=? AND r.hidden_at IS NULL ORDER BY r.created_at LIMIT 500",uid,lid).all()).results:[];
    out.threads=th.map(x=>({id:x.id,kind:x.kind,body:x.body,created_at:x.created_at,author:x.author,mine:!!x.mine,hidden:!!x.hidden_at,replies:rp.filter(r=>r.thread_id===x.id).map(r=>({id:r.id,body:r.body,created_at:r.created_at,author:r.author,mine:!!r.mine,instructor:!!r.instructor}))}));
   }else out.threads=[];
+  try{
+   const m=await q(db,'SELECT youtube_id FROM lesson_media WHERE lesson_id=?',lid).first();
+   out.media={youtube:m?.youtube_id||null};
+   out.files=t.files||owner?(await q(db,'SELECT id,name,mime,size FROM lesson_files WHERE lesson_id=? ORDER BY position,created_at',lid).all()).results:[];
+  }catch{out.media={youtube:null};out.files=[];}
   return json(out);
+ }
+ // a lecture file, streamed from KV only to someone who may open its lesson
+ if(get&&path==='/api/lecture/file'){
+  const fid=url.searchParams.get('id');if(!idOk(fid))return bad();
+  const f=await q(db,'SELECT id,lesson_id,name,mime,kv_key FROM lesson_files WHERE id=?',fid).first();if(!f||!env.FILES)return none();
+  let ok=await asStudent(f.lesson_id);
+  if(ok&&!ok.preview&&!ok.enrolled)ok=null;
+  if(ok&&!tools(ok).files)ok=null;
+  if(!ok)ok=await q(db,"SELECT l.id FROM lessons l JOIN courses c ON c.id=l.course_id JOIN academies a ON a.id=c.academy_id WHERE l.id=? AND a.owner_id=?",f.lesson_id,uid).first();
+  if(!ok)return none();
+  const obj=await env.FILES.get(f.kv_key,{type:'stream'});if(!obj)return none();
+  return new Response(obj,{headers:{'Content-Type':f.mime,'Content-Disposition':"inline; filename*=UTF-8''"+encodeURIComponent(f.name),'Cache-Control':'private, max-age=600','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox",'Cross-Origin-Resource-Policy':'same-origin'}});
+ }
+ // the lesson's video (an unlisted YouTube video) — set or cleared by the course owner
+ if(!get&&path==='/api/lecture/media'){
+  const b=await body(req,2048);if(!b||!idOk(b.lesson_id))return bad();
+  const row=await asOwner(b.lesson_id);if(!row)return json({error:'forbidden'},403);
+  const yt=b.youtube===null||b.youtube===''?null:youtubeId(b.youtube);
+  if(b.youtube&&!yt)return bad('invalid_youtube');
+  await db.batch([q(db,'INSERT INTO lesson_media(lesson_id,youtube_id,updated_by) VALUES (?,?,?) ON CONFLICT(lesson_id) DO UPDATE SET youtube_id=excluded.youtube_id,updated_by=excluded.updated_by,updated_at=unixepoch()',b.lesson_id,yt,uid),audit(yt?'lesson_video_set':'lesson_video_cleared','lesson',b.lesson_id)]);
+  return json({youtube:yt});
+ }
+ // attach a file to a lesson: raw body, ?lesson_id=&name= ; PDF/PNG/JPEG/WebP checked by its bytes, ≤ 20 MB
+ if(!get&&path==='/api/lecture/file/upload'){
+  const lid=url.searchParams.get('lesson_id'),name=clean(String(url.searchParams.get('name')||'')).replace(/[\\/:*?"<>|]/g,'_').slice(0,120);
+  if(!idOk(lid)||!name)return bad();
+  if(!env.FILES)return json({error:'storage_unavailable'},503);
+  const row=await asOwner(lid);if(!row)return json({error:'forbidden'},403);
+  const n0=await q(db,'SELECT count(*) AS n FROM lesson_files WHERE lesson_id=?',lid).first();if((n0?.n||0)>=FILES_PER_LESSON)return json({error:'too_many_files'},409);
+  const len=+(req.headers.get('Content-Length')||0);if(len>FILE_MAX)return json({error:'too_large'},413);
+  const data=await rawBody(req,FILE_MAX);if(data==='too_large')return json({error:'too_large'},413);if(!data||!data.length)return bad('empty_file');
+  const mime=sniff(data);if(!mime)return json({error:'unsupported_type'},415);
+  const id=crypto.randomUUID(),key='lf/'+row.course_id+'/'+id;
+  const fname=name.toLowerCase().endsWith('.'+MIMES[mime])?name:name+'.'+MIMES[mime];
+  await env.FILES.put(key,data,{metadata:{lesson:lid,mime}});
+  try{await db.batch([q(db,"INSERT INTO lesson_files(id,lesson_id,name,mime,size,kv_key,position,created_by) VALUES (?,?,?,?,?,?,COALESCE((SELECT max(position)+1 FROM lesson_files WHERE lesson_id=?),0),?)",id,lid,fname,mime,data.length,key,lid,uid),audit('lesson_file_added','lesson',lid)]);}
+  catch(e){await env.FILES.delete(key);throw e}
+  return json({id,name:fname,mime,size:data.length},201);
+ }
+ if(!get&&path==='/api/lecture/file/delete'){
+  const b=await body(req,1024);if(!b||!idOk(b.file_id))return bad();
+  const f=await q(db,'SELECT id,lesson_id,kv_key FROM lesson_files WHERE id=?',b.file_id).first();if(!f)return none();
+  const row=await asOwner(f.lesson_id);if(!row)return json({error:'forbidden'},403);
+  await db.batch([q(db,'DELETE FROM lesson_files WHERE id=?',f.id),audit('lesson_file_removed','lesson',f.lesson_id)]);
+  if(env.FILES)await env.FILES.delete(f.kv_key);
+  return json({deleted:true});
  }
  // the owner's overview of a course: tools + per-lesson counts (questions, chapters, unanswered Q&A)
  if(get&&path==='/api/lecture/course'){
