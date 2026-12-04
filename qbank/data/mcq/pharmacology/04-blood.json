@@ -3,138 +3,737 @@
  "title": "Drugs Acting on Blood: Anticoagulants, Antiplatelets & Haematinics",
  "title_ar": "أدوية الدم: مضادات التخثر والصفائح وأدوية فقر الدم",
  "stage": 3,
- "refs": ["KAT|Ch 33–34", "LIP|Ch 22", "BNF|Ch 2 & 9"],
+ "refs": [
+  "KAT|Ch 33–34",
+  "LIP|Ch 22",
+  "BNF|Ch 2 & 9"
+ ],
  "topics": [
-  {"id": "heparins", "title": "Heparins"},
-  {"id": "warfarin", "title": "Warfarin"},
-  {"id": "doac", "title": "Direct oral anticoagulants"},
-  {"id": "antiplatelets", "title": "Antiplatelets & thrombolytics"},
-  {"id": "haematinics", "title": "Iron, B12, folate & erythropoietin"}
+  {
+   "id": "heparins",
+   "title": "Heparins"
+  },
+  {
+   "id": "warfarin",
+   "title": "Warfarin"
+  },
+  {
+   "id": "doac",
+   "title": "Direct oral anticoagulants"
+  },
+  {
+   "id": "antiplatelets",
+   "title": "Antiplatelets & thrombolytics"
+  },
+  {
+   "id": "haematinics",
+   "title": "Iron, B12, folate & erythropoietin"
+  }
  ],
  "questions": [
-  {"id": "BL-01", "topic": "heparins", "level": 1,
+  {
+   "id": "BL-01",
+   "topic": "heparins",
+   "level": 1,
    "q": "Unfractionated heparin produces its anticoagulant effect by:",
-   "options": ["Inhibiting vitamin K epoxide reductase", "Binding antithrombin and accelerating inactivation of thrombin (IIa) and factor Xa", "Directly binding the active site of thrombin without a cofactor", "Irreversibly inhibiting platelet COX-1"],
+   "options": [
+    "Inhibiting vitamin K epoxide reductase",
+    "Binding antithrombin and accelerating inactivation of thrombin (IIa) and factor Xa",
+    "Directly binding the active site of thrombin without a cofactor",
+    "Irreversibly inhibiting platelet COX-1"
+   ],
    "answer": 1,
-   "rationale": ["VKORC1 inhibition is warfarin's mechanism.", "Correct. Heparin binds antithrombin through a pentasaccharide, accelerating its action about 1000-fold; long chains (≥18 saccharides) are required to bridge thrombin.", "Direct, cofactor-independent thrombin inhibitors are dabigatran, bivalirudin and argatroban.", "COX-1 inhibition is aspirin's mechanism."],
-   "ref": "KAT|Ch 34"},
-  {"id": "BL-02", "topic": "heparins", "level": 1,
+   "rationale": [
+    "VKORC1 inhibition is warfarin's mechanism.",
+    "Correct. Heparin binds antithrombin through a pentasaccharide, accelerating its action about 1000-fold; long chains (≥18 saccharides) are required to bridge thrombin.",
+    "Direct, cofactor-independent thrombin inhibitors are dabigatran, bivalirudin and argatroban.",
+    "COX-1 inhibition is aspirin's mechanism."
+   ],
+   "ref": "KAT|Ch 34"
+  },
+  {
+   "id": "BL-02",
+   "topic": "heparins",
+   "level": 1,
    "q": "Which test is used to monitor an IV unfractionated heparin infusion?",
-   "options": ["INR", "Activated partial thromboplastin time (aPTT) or anti-Xa level", "Bleeding time", "Platelet aggregation test"],
+   "options": [
+    "INR",
+    "Activated partial thromboplastin time (aPTT) or anti-Xa level",
+    "Bleeding time",
+    "Platelet aggregation test"
+   ],
    "answer": 1,
-   "rationale": ["INR monitors warfarin.", "Correct. aPTT (target usually 1.5–2.5 × control, per local protocol) or anti-Xa activity.", "Bleeding time assesses platelet function and is not used for heparin.", "Platelet aggregation tests are used for antiplatelet resistance research, not heparin monitoring."],
-   "ref": "BNF|Heparin"},
-  {"id": "BL-03", "topic": "heparins", "level": 2,
+   "rationale": [
+    "INR monitors warfarin.",
+    "Correct. aPTT (target usually 1.5–2.5 × control, per local protocol) or anti-Xa activity.",
+    "Bleeding time assesses platelet function and is not used for heparin.",
+    "Platelet aggregation tests are used for antiplatelet resistance research, not heparin monitoring."
+   ],
+   "ref": "BNF|Heparin"
+  },
+  {
+   "id": "BL-03",
+   "topic": "heparins",
+   "level": 2,
    "q": "Seven days after starting enoxaparin following hip surgery, a patient's platelet count falls from 260 to 95 × 10^{9}/L and a new DVT develops. What is the most appropriate action?",
-   "options": ["Continue enoxaparin and transfuse platelets", "Stop all heparin and start a non-heparin anticoagulant (e.g. argatroban or fondaparinux)", "Switch to unfractionated heparin", "Start warfarin immediately as monotherapy"],
+   "options": [
+    "Continue enoxaparin and transfuse platelets",
+    "Stop all heparin and start a non-heparin anticoagulant (e.g. argatroban or fondaparinux)",
+    "Switch to unfractionated heparin",
+    "Start warfarin immediately as monotherapy"
+   ],
    "answer": 1,
-   "rationale": ["Platelet transfusion may worsen thrombosis in HIT; continuing heparin is dangerous.", "Correct. This is likely heparin-induced thrombocytopenia (immune, anti-PF4/heparin antibodies; onset 5–10 days, >50% fall, thrombosis). Stop all heparin and give a non-heparin anticoagulant.", "UFH cross-reacts — it is the more common cause of HIT.", "Starting warfarin during acute HIT can cause venous limb gangrene (protein C depletion); start it only after platelet recovery, overlapping with a non-heparin anticoagulant."],
-   "ref": "KAT|Ch 34"},
-  {"id": "BL-04", "topic": "heparins", "level": 2,
+   "rationale": [
+    "Platelet transfusion may worsen thrombosis in HIT; continuing heparin is dangerous.",
+    "Correct. This is likely heparin-induced thrombocytopenia (immune, anti-PF4/heparin antibodies; onset 5–10 days, >50% fall, thrombosis). Stop all heparin and give a non-heparin anticoagulant.",
+    "UFH cross-reacts — it is the more common cause of HIT.",
+    "Starting warfarin during acute HIT can cause venous limb gangrene (protein C depletion); start it only after platelet recovery, overlapping with a non-heparin anticoagulant."
+   ],
+   "ref": "KAT|Ch 34"
+  },
+  {
+   "id": "BL-04",
+   "topic": "heparins",
+   "level": 2,
    "q": "Which statement about low-molecular-weight heparin (LMWH) compared with unfractionated heparin is correct?",
-   "options": ["LMWH requires routine aPTT monitoring", "LMWH has more predictable dose response, mainly anti-Xa activity, and is renally cleared (dose adjustment in severe renal impairment)", "Protamine completely reverses LMWH", "LMWH has a higher risk of HIT than UFH"],
+   "options": [
+    "LMWH requires routine aPTT monitoring",
+    "LMWH has more predictable dose response, mainly anti-Xa activity, and is renally cleared (dose adjustment in severe renal impairment)",
+    "Protamine completely reverses LMWH",
+    "LMWH has a higher risk of HIT than UFH"
+   ],
    "answer": 1,
-   "rationale": ["LMWH barely prolongs aPTT; anti-Xa levels are measured only in special situations (renal impairment, obesity, pregnancy, children).", "Correct. Weight-based SC dosing without routine monitoring; reduce dose or use UFH when CrCl <30 mL/min.", "Protamine only partially (about 60%) neutralizes the anti-Xa activity of LMWH.", "HIT is less common with LMWH."],
-   "ref": "KAT|Ch 34"},
-  {"id": "BL-05", "topic": "warfarin", "level": 1,
+   "rationale": [
+    "LMWH barely prolongs aPTT; anti-Xa levels are measured only in special situations (renal impairment, obesity, pregnancy, children).",
+    "Correct. Weight-based SC dosing without routine monitoring; reduce dose or use UFH when CrCl <30 mL/min.",
+    "Protamine only partially (about 60%) neutralizes the anti-Xa activity of LMWH.",
+    "HIT is less common with LMWH."
+   ],
+   "ref": "KAT|Ch 34"
+  },
+  {
+   "id": "BL-05",
+   "topic": "warfarin",
+   "level": 1,
    "q": "Warfarin inhibits the synthesis of which clotting factors?",
-   "options": ["II, VII, IX, X (and proteins C and S)", "V, VIII, XI, XII", "I, V, VIII, XIII", "Only factor Xa"],
+   "options": [
+    "II, VII, IX, X (and proteins C and S)",
+    "V, VIII, XI, XII",
+    "I, V, VIII, XIII",
+    "Only factor Xa"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Warfarin inhibits vitamin K epoxide reductase (VKORC1), preventing γ-carboxylation of factors II, VII, IX, X and anticoagulant proteins C and S.", "These factors are not vitamin K–dependent.", "These factors are not vitamin K–dependent.", "Selective Xa inhibitors are rivaroxaban, apixaban and edoxaban."],
+   "rationale": [
+    "Correct. Warfarin inhibits vitamin K epoxide reductase (VKORC1), preventing γ-carboxylation of factors II, VII, IX, X and anticoagulant proteins C and S.",
+    "These factors are not vitamin K–dependent.",
+    "These factors are not vitamin K–dependent.",
+    "Selective Xa inhibitors are rivaroxaban, apixaban and edoxaban."
+   ],
    "pearl": "Factor VII (shortest half-life ≈ 6 h) falls first, so INR rises early, but full antithrombotic effect takes days (factor II half-life ≈ 60–72 h). Hence heparin overlap for ≥5 days and until INR ≥2 for 24 h.",
-   "ref": "KAT|Ch 34"},
-  {"id": "BL-06", "topic": "warfarin", "level": 2,
+   "ref": "KAT|Ch 34"
+  },
+  {
+   "id": "BL-06",
+   "topic": "warfarin",
+   "level": 2,
    "q": "Why is warfarin started with heparin bridging in acute VTE, rather than alone?",
-   "options": ["Warfarin is not absorbed orally in the acute phase", "Early fall in protein C creates a transient prothrombotic state before factors II and X are reduced", "Heparin increases warfarin absorption", "Warfarin causes HIT"],
+   "options": [
+    "Warfarin is not absorbed orally in the acute phase",
+    "Early fall in protein C creates a transient prothrombotic state before factors II and X are reduced",
+    "Heparin increases warfarin absorption",
+    "Warfarin causes HIT"
+   ],
    "answer": 1,
-   "rationale": ["Warfarin is almost completely absorbed orally.", "Correct. Protein C has a short half-life; its early depletion can cause hypercoagulability and, in protein C deficiency, warfarin-induced skin necrosis.", "There is no such interaction.", "HIT is caused by heparin, not warfarin."],
-   "ref": "KAT|Ch 34"},
-  {"id": "BL-07", "topic": "warfarin", "level": 2,
+   "rationale": [
+    "Warfarin is almost completely absorbed orally.",
+    "Correct. Protein C has a short half-life; its early depletion can cause hypercoagulability and, in protein C deficiency, warfarin-induced skin necrosis.",
+    "There is no such interaction.",
+    "HIT is caused by heparin, not warfarin."
+   ],
+   "ref": "KAT|Ch 34"
+  },
+  {
+   "id": "BL-07",
+   "topic": "warfarin",
+   "level": 2,
    "q": "Which drug added to warfarin is most likely to INCREASE the INR significantly?",
-   "options": ["Rifampicin", "Carbamazepine", "Fluconazole", "Vitamin K–rich vegetables"],
+   "options": [
+    "Rifampicin",
+    "Carbamazepine",
+    "Fluconazole",
+    "Vitamin K–rich vegetables"
+   ],
    "answer": 2,
-   "rationale": ["Rifampicin induces CYP2C9/3A4 and decreases the INR.", "Carbamazepine is an enzyme inducer that decreases the INR.", "Correct. Fluconazole inhibits CYP2C9, which metabolizes the more potent S-warfarin; INR can rise sharply. Metronidazole, cotrimoxazole, amiodarone and clarithromycin act similarly.", "Dietary vitamin K antagonizes warfarin and lowers the INR."],
-   "ref": "BNF|Interactions: warfarin"},
-  {"id": "BL-08", "topic": "warfarin", "level": 3,
+   "rationale": [
+    "Rifampicin induces CYP2C9/3A4 and decreases the INR.",
+    "Carbamazepine is an enzyme inducer that decreases the INR.",
+    "Correct. Fluconazole inhibits CYP2C9, which metabolizes the more potent S-warfarin; INR can rise sharply. Metronidazole, cotrimoxazole, amiodarone and clarithromycin act similarly.",
+    "Dietary vitamin K antagonizes warfarin and lowers the INR."
+   ],
+   "ref": "BNF|Interactions: warfarin"
+  },
+  {
+   "id": "BL-08",
+   "topic": "warfarin",
+   "level": 3,
    "q": "A patient on warfarin for AF has INR 9.2 with no bleeding. According to the BNF, the appropriate management is:",
-   "options": ["Continue warfarin at the same dose and recheck in 1 week", "Stop warfarin and give vitamin K (phytomenadione) 1–5 mg orally; recheck INR next day", "Give 4-factor prothrombin complex concentrate and 10 mg IV vitamin K", "Give protamine sulfate"],
+   "options": [
+    "Continue warfarin at the same dose and recheck in 1 week",
+    "Stop warfarin and give vitamin K (phytomenadione) 1–5 mg orally; recheck INR next day",
+    "Give 4-factor prothrombin complex concentrate and 10 mg IV vitamin K",
+    "Give protamine sulfate"
+   ],
    "answer": 1,
-   "rationale": ["An INR above 8 carries a high bleeding risk and needs action.", "Correct. INR >8 without bleeding: stop warfarin, give oral phytomenadione 1–5 mg (IV preparation given orally), repeat if INR still high after 24 h, restart when INR <5.", "PCC plus IV vitamin K 5 mg is reserved for major bleeding.", "Protamine reverses heparin, not warfarin."],
+   "rationale": [
+    "An INR above 8 carries a high bleeding risk and needs action.",
+    "Correct. INR >8 without bleeding: stop warfarin, give oral phytomenadione 1–5 mg (IV preparation given orally), repeat if INR still high after 24 h, restart when INR <5.",
+    "PCC plus IV vitamin K 5 mg is reserved for major bleeding.",
+    "Protamine reverses heparin, not warfarin."
+   ],
    "pearl": "BNF: INR 5–8 with no bleeding → withhold 1–2 doses and reduce the maintenance dose; minor bleeding → stop and give IV vitamin K 1–3 mg; major bleeding → stop, give IV vitamin K 5 mg plus PCC.",
-   "ref": "BNF|Warfarin — haemorrhage management"},
-  {"id": "BL-09", "topic": "warfarin", "level": 1,
+   "ref": "BNF|Warfarin — haemorrhage management"
+  },
+  {
+   "id": "BL-09",
+   "topic": "warfarin",
+   "level": 1,
    "q": "Warfarin is contraindicated in which situation?",
-   "options": ["Atrial fibrillation with mechanical valve", "First trimester of pregnancy", "Previous DVT", "Elderly patient with AF"],
+   "options": [
+    "Atrial fibrillation with mechanical valve",
+    "First trimester of pregnancy",
+    "Previous DVT",
+    "Elderly patient with AF"
+   ],
    "answer": 1,
-   "rationale": ["Mechanical valves require warfarin (DOACs are contraindicated there).", "Correct. Warfarin crosses the placenta and is teratogenic (nasal hypoplasia, stippled epiphyses — fetal warfarin syndrome, especially weeks 6–12); LMWH is used in pregnancy.", "Previous DVT is an indication for anticoagulation.", "Age alone is not a contraindication."],
-   "ref": "BNF|Warfarin — pregnancy"},
-  {"id": "BL-10", "topic": "doac", "level": 1,
+   "rationale": [
+    "Mechanical valves require warfarin (DOACs are contraindicated there).",
+    "Correct. Warfarin crosses the placenta and is teratogenic (nasal hypoplasia, stippled epiphyses — fetal warfarin syndrome, especially weeks 6–12); LMWH is used in pregnancy.",
+    "Previous DVT is an indication for anticoagulation.",
+    "Age alone is not a contraindication."
+   ],
+   "ref": "BNF|Warfarin — pregnancy"
+  },
+  {
+   "id": "BL-10",
+   "topic": "doac",
+   "level": 1,
    "q": "Which DOAC is a direct thrombin inhibitor, and what is its specific reversal agent?",
-   "options": ["Apixaban — andexanet alfa", "Dabigatran — idarucizumab", "Rivaroxaban — protamine", "Edoxaban — vitamin K"],
+   "options": [
+    "Apixaban — andexanet alfa",
+    "Dabigatran — idarucizumab",
+    "Rivaroxaban — protamine",
+    "Edoxaban — vitamin K"
+   ],
    "answer": 1,
-   "rationale": ["Apixaban is a factor Xa inhibitor (reversed by andexanet alfa), not a thrombin inhibitor.", "Correct. Dabigatran etexilate is a prodrug direct thrombin inhibitor; idarucizumab, a humanized antibody fragment, reverses it within minutes.", "Rivaroxaban is a Xa inhibitor and protamine does not reverse it.", "Vitamin K does not reverse DOACs."],
-   "ref": "KAT|Ch 34"},
-  {"id": "BL-11", "topic": "doac", "level": 2,
+   "rationale": [
+    "Apixaban is a factor Xa inhibitor (reversed by andexanet alfa), not a thrombin inhibitor.",
+    "Correct. Dabigatran etexilate is a prodrug direct thrombin inhibitor; idarucizumab, a humanized antibody fragment, reverses it within minutes.",
+    "Rivaroxaban is a Xa inhibitor and protamine does not reverse it.",
+    "Vitamin K does not reverse DOACs."
+   ],
+   "ref": "KAT|Ch 34"
+  },
+  {
+   "id": "BL-11",
+   "topic": "doac",
+   "level": 2,
    "q": "In which patient is a DOAC (e.g. apixaban) contraindicated, so warfarin should be used instead?",
-   "options": ["Non-valvular AF, age 75", "Mechanical prosthetic heart valve", "First unprovoked DVT", "Pulmonary embolism with normal renal function"],
+   "options": [
+    "Non-valvular AF, age 75",
+    "Mechanical prosthetic heart valve",
+    "First unprovoked DVT",
+    "Pulmonary embolism with normal renal function"
+   ],
    "answer": 1,
-   "rationale": ["Non-valvular AF is a main indication for DOACs.", "Correct. Dabigatran caused more thrombosis and bleeding than warfarin in the RE-ALIGN trial; DOACs are contraindicated with mechanical valves (and in moderate–severe rheumatic mitral stenosis).", "DOACs are first-line for VTE treatment.", "DOACs are first-line for PE treatment."],
-   "ref": "DIP|Venous thromboembolism / AF"},
-  {"id": "BL-12", "topic": "doac", "level": 2,
+   "rationale": [
+    "Non-valvular AF is a main indication for DOACs.",
+    "Correct. Dabigatran caused more thrombosis and bleeding than warfarin in the RE-ALIGN trial; DOACs are contraindicated with mechanical valves (and in moderate–severe rheumatic mitral stenosis).",
+    "DOACs are first-line for VTE treatment.",
+    "DOACs are first-line for PE treatment."
+   ],
+   "ref": "DIP|Venous thromboembolism / AF"
+  },
+  {
+   "id": "BL-12",
+   "topic": "doac",
+   "level": 2,
    "q": "Dabigatran is the DOAC most affected by renal impairment because:",
-   "options": ["It is about 80% renally excreted unchanged", "It is metabolized by CYP2C9", "It is highly protein bound", "It is activated in the kidney"],
+   "options": [
+    "It is about 80% renally excreted unchanged",
+    "It is metabolized by CYP2C9",
+    "It is highly protein bound",
+    "It is activated in the kidney"
+   ],
    "answer": 0,
-   "rationale": ["Correct. About 80% renal elimination (apixaban ≈ 27%); contraindicated when CrCl <30 mL/min. Calculate CrCl by Cockcroft–Gault for DOAC dosing.", "Dabigatran is not a CYP substrate; it is activated by esterases.", "Dabigatran has low (≈ 35%) protein binding — which is why it is dialysable.", "It is activated by esterases in plasma and liver."],
-   "ref": "BNF|Dabigatran etexilate"},
-  {"id": "BL-13", "topic": "antiplatelets", "level": 1,
+   "rationale": [
+    "Correct. About 80% renal elimination (apixaban ≈ 27%); contraindicated when CrCl <30 mL/min. Calculate CrCl by Cockcroft–Gault for DOAC dosing.",
+    "Dabigatran is not a CYP substrate; it is activated by esterases.",
+    "Dabigatran has low (≈ 35%) protein binding — which is why it is dialysable.",
+    "It is activated by esterases in plasma and liver."
+   ],
+   "ref": "BNF|Dabigatran etexilate"
+  },
+  {
+   "id": "BL-13",
+   "topic": "antiplatelets",
+   "level": 1,
    "q": "Low-dose aspirin prevents arterial thrombosis by:",
-   "options": ["Reversibly inhibiting P2Y_{12} receptors", "Irreversibly acetylating platelet COX-1, reducing thromboxane A_{2} for the platelet's lifespan (7–10 days)", "Blocking GP IIb/IIIa receptors", "Increasing platelet cAMP via PDE inhibition"],
+   "options": [
+    "Reversibly inhibiting P2Y_{12} receptors",
+    "Irreversibly acetylating platelet COX-1, reducing thromboxane A_{2} for the platelet's lifespan (7–10 days)",
+    "Blocking GP IIb/IIIa receptors",
+    "Increasing platelet cAMP via PDE inhibition"
+   ],
    "answer": 1,
-   "rationale": ["P2Y_{12} inhibitors include clopidogrel, prasugrel (irreversible) and ticagrelor (reversible).", "Correct. Anucleate platelets cannot resynthesize COX, so a single dose acts for the platelet lifespan; endothelial cells resynthesize COX and continue making prostacyclin.", "GP IIb/IIIa inhibitors are abciximab, eptifibatide and tirofiban.", "PDE inhibition is the action of dipyridamole and cilostazol."],
-   "ref": "KAT|Ch 34"},
-  {"id": "BL-14", "topic": "antiplatelets", "level": 2,
+   "rationale": [
+    "P2Y_{12} inhibitors include clopidogrel, prasugrel (irreversible) and ticagrelor (reversible).",
+    "Correct. Anucleate platelets cannot resynthesize COX, so a single dose acts for the platelet lifespan; endothelial cells resynthesize COX and continue making prostacyclin.",
+    "GP IIb/IIIa inhibitors are abciximab, eptifibatide and tirofiban.",
+    "PDE inhibition is the action of dipyridamole and cilostazol."
+   ],
+   "ref": "KAT|Ch 34"
+  },
+  {
+   "id": "BL-14",
+   "topic": "antiplatelets",
+   "level": 2,
    "q": "Clopidogrel is a prodrug. Which enzyme is chiefly responsible for its activation, explaining reduced efficacy with omeprazole?",
-   "options": ["CYP3A4", "CYP2C19", "CYP1A2", "CYP2E1"],
+   "options": [
+    "CYP3A4",
+    "CYP2C19",
+    "CYP1A2",
+    "CYP2E1"
+   ],
    "answer": 1,
-   "rationale": ["CYP3A4 contributes, but the key polymorphic step involves CYP2C19.", "Correct. CYP2C19 poor metabolizers and inhibitors (omeprazole, esomeprazole) reduce active metabolite formation; pantoprazole is preferred if a PPI is required.", "CYP1A2 metabolizes theophylline and clozapine.", "CYP2E1 metabolizes ethanol and paracetamol (to NAPQI)."],
-   "ref": "BNF|Interactions: clopidogrel"},
-  {"id": "BL-15", "topic": "antiplatelets", "level": 2,
+   "rationale": [
+    "CYP3A4 contributes, but the key polymorphic step involves CYP2C19.",
+    "Correct. CYP2C19 poor metabolizers and inhibitors (omeprazole, esomeprazole) reduce active metabolite formation; pantoprazole is preferred if a PPI is required.",
+    "CYP1A2 metabolizes theophylline and clozapine.",
+    "CYP2E1 metabolizes ethanol and paracetamol (to NAPQI)."
+   ],
+   "ref": "BNF|Interactions: clopidogrel"
+  },
+  {
+   "id": "BL-15",
+   "topic": "antiplatelets",
+   "level": 2,
    "q": "A patient started on ticagrelor after an acute coronary syndrome complains of mild shortness of breath without heart failure or bronchospasm. The most likely explanation is:",
-   "options": ["Pulmonary embolism caused by ticagrelor", "A recognized adverse effect of ticagrelor (dyspnoea), probably adenosine-mediated", "Ticagrelor-induced asthma", "Anaemia from thrombocytopenia"],
+   "options": [
+    "Pulmonary embolism caused by ticagrelor",
+    "A recognized adverse effect of ticagrelor (dyspnoea), probably adenosine-mediated",
+    "Ticagrelor-induced asthma",
+    "Anaemia from thrombocytopenia"
+   ],
    "answer": 1,
-   "rationale": ["Ticagrelor is antithrombotic; there is no reason to suspect PE caused by the drug.", "Correct. Dyspnoea occurs in about 10–15%, usually mild and often transient; ticagrelor inhibits adenosine reuptake (ENT1).", "It is not a bronchospasm mechanism.", "Thrombocytopenia is not a typical cause of dyspnoea."],
-   "ref": "KAT|Ch 34"},
-  {"id": "BL-16", "topic": "antiplatelets", "level": 2,
+   "rationale": [
+    "Ticagrelor is antithrombotic; there is no reason to suspect PE caused by the drug.",
+    "Correct. Dyspnoea occurs in about 10–15%, usually mild and often transient; ticagrelor inhibits adenosine reuptake (ENT1).",
+    "It is not a bronchospasm mechanism.",
+    "Thrombocytopenia is not a typical cause of dyspnoea."
+   ],
+   "ref": "KAT|Ch 34"
+  },
+  {
+   "id": "BL-16",
+   "topic": "antiplatelets",
+   "level": 2,
    "q": "Which is an absolute contraindication to thrombolysis with alteplase in acute STEMI or ischaemic stroke?",
-   "options": ["Age over 75 years", "Previous intracranial haemorrhage", "Controlled hypertension", "Diabetic retinopathy"],
+   "options": [
+    "Age over 75 years",
+    "Previous intracranial haemorrhage",
+    "Controlled hypertension",
+    "Diabetic retinopathy"
+   ],
    "answer": 1,
-   "rationale": ["Age is not an absolute contraindication.", "Correct. Prior ICH, ischaemic stroke within 3 months (for STEMI lysis), active bleeding, suspected aortic dissection, intracranial neoplasm and recent major head trauma are absolute contraindications.", "Severe uncontrolled hypertension is a relative contraindication; controlled hypertension is not a contraindication.", "Diabetic retinopathy is no longer considered a contraindication."],
-   "ref": "KAT|Ch 34"},
-  {"id": "BL-17", "topic": "haematinics", "level": 1,
+   "rationale": [
+    "Age is not an absolute contraindication.",
+    "Correct. Prior ICH, ischaemic stroke within 3 months (for STEMI lysis), active bleeding, suspected aortic dissection, intracranial neoplasm and recent major head trauma are absolute contraindications.",
+    "Severe uncontrolled hypertension is a relative contraindication; controlled hypertension is not a contraindication.",
+    "Diabetic retinopathy is no longer considered a contraindication."
+   ],
+   "ref": "KAT|Ch 34"
+  },
+  {
+   "id": "BL-17",
+   "topic": "haematinics",
+   "level": 1,
    "q": "Which drug interaction reduces absorption of oral ferrous sulfate?",
-   "options": ["Vitamin C", "Antacids, calcium salts and tetracyclines taken at the same time", "Taking it on an empty stomach", "Folic acid"],
+   "options": [
+    "Vitamin C",
+    "Antacids, calcium salts and tetracyclines taken at the same time",
+    "Taking it on an empty stomach",
+    "Folic acid"
+   ],
    "answer": 1,
-   "rationale": ["Ascorbic acid enhances non-haem iron absorption by keeping iron in the ferrous state.", "Correct. Antacids, calcium, PPIs, tea and tetracyclines/quinolones (chelation) reduce absorption; separate doses by at least 2 hours.", "Absorption is best on an empty stomach (but GI upset may require taking with food).", "Folic acid does not impair iron absorption."],
+   "rationale": [
+    "Ascorbic acid enhances non-haem iron absorption by keeping iron in the ferrous state.",
+    "Correct. Antacids, calcium, PPIs, tea and tetracyclines/quinolones (chelation) reduce absorption; separate doses by at least 2 hours.",
+    "Absorption is best on an empty stomach (but GI upset may require taking with food).",
+    "Folic acid does not impair iron absorption."
+   ],
    "pearl": "BNF (2023): once-daily or alternate-day dosing of oral iron improves tolerability without reducing absorption.",
-   "ref": "BNF|Iron-deficiency anaemia"},
-  {"id": "BL-18", "topic": "haematinics", "level": 2,
+   "ref": "BNF|Iron-deficiency anaemia"
+  },
+  {
+   "id": "BL-18",
+   "topic": "haematinics",
+   "level": 2,
    "q": "A patient with pernicious anaemia should receive vitamin B12 as:",
-   "options": ["Oral cyanocobalamin only, because absorption is normal", "Intramuscular hydroxocobalamin, because intrinsic factor is absent", "Folic acid alone", "Iron dextran"],
+   "options": [
+    "Oral cyanocobalamin only, because absorption is normal",
+    "Intramuscular hydroxocobalamin, because intrinsic factor is absent",
+    "Folic acid alone",
+    "Iron dextran"
+   ],
    "answer": 1,
-   "rationale": ["Without intrinsic factor, physiological oral absorption is lost (very high oral doses absorbed passively are an option in some guidelines, but IM is the standard).", "Correct. Hydroxocobalamin 1 mg IM — loading doses, then every 2–3 months for life.", "Folic acid alone may correct the anaemia while neurological damage (subacute combined degeneration) progresses.", "Iron does not correct B12 deficiency."],
+   "rationale": [
+    "Without intrinsic factor, physiological oral absorption is lost (very high oral doses absorbed passively are an option in some guidelines, but IM is the standard).",
+    "Correct. Hydroxocobalamin 1 mg IM — loading doses, then every 2–3 months for life.",
+    "Folic acid alone may correct the anaemia while neurological damage (subacute combined degeneration) progresses.",
+    "Iron does not correct B12 deficiency."
+   ],
    "pearl": "In combined deficiency, always replace B12 before (or together with) folate.",
-   "ref": "BNF|Vitamin B12 deficiency"},
-  {"id": "BL-19", "topic": "haematinics", "level": 2,
+   "ref": "BNF|Vitamin B12 deficiency"
+  },
+  {
+   "id": "BL-19",
+   "topic": "haematinics",
+   "level": 2,
    "q": "Folinic acid (leucovorin) is used with high-dose methotrexate because it:",
-   "options": ["Inhibits methotrexate uptake into tumour cells", "Bypasses dihydrofolate reductase, rescuing normal cells", "Increases renal excretion of methotrexate", "Is an antiemetic"],
+   "options": [
+    "Inhibits methotrexate uptake into tumour cells",
+    "Bypasses dihydrofolate reductase, rescuing normal cells",
+    "Increases renal excretion of methotrexate",
+    "Is an antiemetic"
+   ],
    "answer": 1,
-   "rationale": ["It does not inhibit methotrexate uptake.", "Correct. Folinic acid is a reduced folate that does not need DHFR, so it restores folate-dependent synthesis in normal tissues ('leucovorin rescue').", "Urinary alkalinization and hydration enhance methotrexate excretion; glucarpidase cleaves methotrexate.", "It has no antiemetic effect."],
-   "ref": "KAT|Ch 54"},
-  {"id": "BL-20", "topic": "haematinics", "level": 2,
+   "rationale": [
+    "It does not inhibit methotrexate uptake.",
+    "Correct. Folinic acid is a reduced folate that does not need DHFR, so it restores folate-dependent synthesis in normal tissues ('leucovorin rescue').",
+    "Urinary alkalinization and hydration enhance methotrexate excretion; glucarpidase cleaves methotrexate.",
+    "It has no antiemetic effect."
+   ],
+   "ref": "KAT|Ch 54"
+  },
+  {
+   "id": "BL-20",
+   "topic": "haematinics",
+   "level": 2,
    "q": "Which adverse effect is most associated with erythropoiesis-stimulating agents (epoetin) in chronic kidney disease, especially when haemoglobin is raised too far?",
-   "options": ["Hypotension", "Hypertension and thrombosis (including vascular access thrombosis)", "Hypoglycaemia", "Hyperkalaemia from haemolysis"],
+   "options": [
+    "Hypotension",
+    "Hypertension and thrombosis (including vascular access thrombosis)",
+    "Hypoglycaemia",
+    "Hyperkalaemia from haemolysis"
+   ],
    "answer": 1,
-   "rationale": ["ESAs raise blood pressure rather than lower it.", "Correct. Targeting Hb >130 g/L increased stroke and cardiovascular events; usual target is 100–120 g/L. Iron stores must be replete for response.", "ESAs do not cause hypoglycaemia.", "ESAs do not cause haemolysis."],
-   "ref": "BNF|Epoetin"}
+   "rationale": [
+    "ESAs raise blood pressure rather than lower it.",
+    "Correct. Targeting Hb >130 g/L increased stroke and cardiovascular events; usual target is 100–120 g/L. Iron stores must be replete for response.",
+    "ESAs do not cause hypoglycaemia.",
+    "ESAs do not cause haemolysis."
+   ],
+   "ref": "BNF|Epoetin"
+  },
+  {
+   "id": "BLX-01",
+   "topic": "heparins",
+   "level": 2,
+   "q": "Unfractionated heparin is monitored by:",
+   "options": [
+    "aPTT (or anti-Xa)",
+    "INR",
+    "Platelet count only",
+    "Bleeding time"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. LMWH usually needs no routine monitoring (anti-Xa in renal failure, pregnancy, extremes of weight).",
+    "Warfarin.",
+    "Platelets are monitored for HIT, not dose.",
+    "No."
+   ],
+   "ref": "KAT|Ch 34"
+  },
+  {
+   "id": "BLX-02",
+   "topic": "heparins",
+   "level": 3,
+   "q": "Heparin-induced thrombocytopenia (type II) is best managed by:",
+   "options": [
+    "Stopping all heparin and starting a non-heparin anticoagulant (e.g. argatroban, fondaparinux)",
+    "Switching to LMWH",
+    "Platelet transfusion",
+    "Starting warfarin alone immediately"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Immune-mediated; paradoxical thrombosis.",
+    "Cross-reacts.",
+    "May worsen thrombosis.",
+    "Risk of venous limb gangrene."
+   ],
+   "ref": "KAT|Ch 34"
+  },
+  {
+   "id": "BLX-03",
+   "topic": "heparins",
+   "level": 2,
+   "q": "Why is LMWH preferred to warfarin for VTE in pregnancy?",
+   "options": [
+    "It does not cross the placenta; warfarin is teratogenic",
+    "It is oral",
+    "It needs no dosing by weight",
+    "It is reversed completely by vitamin K"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Warfarin embryopathy (weeks 6–12).",
+    "Injected.",
+    "Weight-based.",
+    "No."
+   ],
+   "ref": "KAT|Ch 34"
+  },
+  {
+   "id": "BLX-04",
+   "topic": "warfarin",
+   "level": 2,
+   "q": "Warfarin's effect is delayed several days because:",
+   "options": [
+    "Existing clotting factors (half-lives up to 60 h for II) must be cleared",
+    "It is a prodrug",
+    "It is slowly absorbed",
+    "It needs renal activation"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Protein C falls first → early prothrombotic state.",
+    "No.",
+    "Well absorbed.",
+    "No."
+   ],
+   "ref": "KAT|Ch 34"
+  },
+  {
+   "id": "BLX-05",
+   "topic": "warfarin",
+   "level": 2,
+   "q": "Which drug DECREASES warfarin effect (lower INR)?",
+   "options": [
+    "Rifampicin (enzyme inducer)",
+    "Fluconazole",
+    "Metronidazole",
+    "Amiodarone"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Also carbamazepine, phenytoin, St John's wort.",
+    "Increases INR.",
+    "Increases INR.",
+    "Increases INR."
+   ],
+   "ref": "BNF|Warfarin sodium"
+  },
+  {
+   "id": "BLX-06",
+   "topic": "warfarin",
+   "level": 3,
+   "q": "Warfarin-induced skin necrosis early in therapy is associated with:",
+   "options": [
+    "Protein C deficiency (transient hypercoagulable state)",
+    "Vitamin K excess",
+    "Platelet antibodies",
+    "Factor V deficiency"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Bridge with heparin.",
+    "No.",
+    "HIT.",
+    "No."
+   ],
+   "ref": "KAT|Ch 34"
+  },
+  {
+   "id": "BLX-07",
+   "topic": "doac",
+   "level": 2,
+   "q": "Dabigatran is a:",
+   "options": [
+    "Direct thrombin inhibitor (reversed by idarucizumab)",
+    "Factor Xa inhibitor",
+    "Vitamin K antagonist",
+    "ADP receptor blocker"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Prodrug; mainly renal excretion; P-gp interactions.",
+    "Apixaban, rivaroxaban, edoxaban (reversal: andexanet alfa).",
+    "Warfarin.",
+    "Clopidogrel."
+   ],
+   "ref": "KAT|Ch 34"
+  },
+  {
+   "id": "BLX-08",
+   "topic": "antiplatelets",
+   "level": 2,
+   "q": "Aspirin's antiplatelet effect lasts the platelet's lifespan because:",
+   "options": [
+    "It irreversibly acetylates COX-1, and anucleate platelets cannot make new enzyme",
+    "It irreversibly blocks P2Y₁₂",
+    "It is renally retained",
+    "It has a long plasma half-life"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Platelets live 7–10 days.",
+    "Clopidogrel.",
+    "No.",
+    "Short half-life."
+   ],
+   "ref": "KAT|Ch 34"
+  },
+  {
+   "id": "BLX-09",
+   "topic": "antiplatelets",
+   "level": 2,
+   "q": "Clopidogrel may be less effective in which patients?",
+   "options": [
+    "CYP2C19 poor metabolizers (or with omeprazole), as it is a prodrug",
+    "CYP3A4 ultra-rapid metabolizers",
+    "Patients with high albumin",
+    "Patients taking statins"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Prasugrel/ticagrelor are alternatives.",
+    "No.",
+    "No.",
+    "No clinically important effect."
+   ],
+   "ref": "KAT|Ch 34"
+  },
+  {
+   "id": "BLX-10",
+   "topic": "antiplatelets",
+   "level": 2,
+   "q": "Abciximab, eptifibatide and tirofiban act by blocking:",
+   "options": [
+    "Glycoprotein IIb/IIIa receptors (final common pathway of aggregation)",
+    "P2Y₁₂",
+    "Thromboxane synthesis",
+    "PDE3"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. IV during PCI.",
+    "No.",
+    "No.",
+    "Cilostazol."
+   ],
+   "ref": "KAT|Ch 34"
+  },
+  {
+   "id": "BLX-11",
+   "topic": "antiplatelets",
+   "level": 2,
+   "q": "Alteplase dissolves clots by:",
+   "options": [
+    "Converting plasminogen to plasmin (fibrin-selective tPA)",
+    "Inhibiting thrombin",
+    "Blocking platelets",
+    "Inhibiting factor Xa"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Major risk: bleeding (intracranial).",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 34"
+  },
+  {
+   "id": "BLX-12",
+   "topic": "antiplatelets",
+   "level": 2,
+   "q": "Tranexamic acid reduces bleeding by:",
+   "options": [
+    "Inhibiting plasminogen activation (antifibrinolytic lysine analogue)",
+    "Activating factor VII",
+    "Increasing platelets",
+    "Reversing heparin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Aminocaproic acid is similar.",
+    "No.",
+    "No.",
+    "Protamine."
+   ],
+   "ref": "KAT|Ch 34"
+  },
+  {
+   "id": "BLX-13",
+   "topic": "haematinics",
+   "level": 2,
+   "q": "Folic acid alone in a patient with B₁₂ deficiency is dangerous because:",
+   "options": [
+    "It corrects the anaemia but not the neurological damage (subacute combined degeneration)",
+    "It causes iron overload",
+    "It worsens the anaemia",
+    "It causes hypokalaemia"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Always check/treat B₁₂.",
+    "No.",
+    "No.",
+    "Treatment of severe anaemia can, but not the reason."
+   ],
+   "ref": "KAT|Ch 33"
+  },
+  {
+   "id": "BLX-14",
+   "topic": "haematinics",
+   "level": 2,
+   "q": "Erythropoietin-stimulating agents in CKD can cause:",
+   "options": [
+    "Hypertension and thrombosis (target Hb ~100–120 g/L, not higher)",
+    "Hypotension",
+    "Neutropenia",
+    "Thrombocytopenia"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Check iron stores first.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 33"
+  },
+  {
+   "id": "BLX-15",
+   "topic": "haematinics",
+   "level": 2,
+   "q": "Filgrastim (G-CSF) is used to:",
+   "options": [
+    "Shorten neutropenia after chemotherapy",
+    "Raise platelet count",
+    "Treat iron deficiency",
+    "Raise haemoglobin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Bone pain is common.",
+    "Oprelvekin/romiplostim.",
+    "No.",
+    "Epoetin."
+   ],
+   "ref": "KAT|Ch 33"
+  }
  ]
 }

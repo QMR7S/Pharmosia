@@ -118,6 +118,86 @@
          "pearl": "Each pH unit of difference from the pKa changes the ratio 10-fold.",
          "ref": "KAT|Ch 1",
          "keepOrder": true
+        },
+        {
+         "id": "GPX-01",
+         "topic": "absorption",
+         "level": 1,
+         "q": "Which route gives 100% bioavailability by definition?",
+         "options": [
+          "Intramuscular",
+          "Oral",
+          "Transdermal",
+          "Intravenous"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Usually high but not by definition 100%.",
+          "Subject to incomplete absorption and first-pass metabolism.",
+          "Slow and incomplete.",
+          "Correct. All the dose enters the systemic circulation."
+         ],
+         "ref": "KAT|Ch 3"
+        },
+        {
+         "id": "GPX-02",
+         "topic": "absorption",
+         "level": 1,
+         "q": "A drug avoids hepatic first-pass metabolism when given by which route?",
+         "options": [
+          "Enteric-coated tablet",
+          "Oral solution",
+          "Sublingual",
+          "Oral tablet swallowed"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Still portal; coating only protects from gastric acid.",
+          "Still portal.",
+          "Correct. Venous drainage from the mouth bypasses the portal circulation (e.g. glyceryl trinitrate).",
+          "Absorbed into the portal vein."
+         ],
+         "ref": "KAT|Ch 3"
+        },
+        {
+         "id": "GPX-03",
+         "topic": "absorption",
+         "level": 2,
+         "q": "100 mg of a drug is given orally and 60 mg reaches the systemic circulation unchanged. Its oral bioavailability (F) is:",
+         "options": [
+          "40%",
+          "60%",
+          "Cannot be calculated",
+          "100%"
+         ],
+         "answer": 1,
+         "rationale": [
+          "That is the fraction lost.",
+          "Correct. F = amount reaching systemic circulation ÷ dose = 60/100.",
+          "It can — F is a simple ratio.",
+          "Only IV."
+         ],
+         "ref": "KAT|Ch 3"
+        },
+        {
+         "id": "GPX-04",
+         "topic": "absorption",
+         "level": 2,
+         "q": "Why are enteric-coated tablets used?",
+         "options": [
+          "To allow crushing",
+          "To make the drug act faster",
+          "To increase first-pass metabolism",
+          "To protect acid-labile drugs from gastric acid or protect the stomach from irritant drugs; the coat dissolves at the higher pH of the duodenum"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Coated tablets should not be crushed.",
+          "Enteric coating delays absorption.",
+          "No.",
+          "Correct."
+         ],
+         "ref": "KAT|Ch 3"
         }
        ]
       },
@@ -186,6 +266,87 @@
           "Permanently charged quaternary compounds cross poorly — hence neostigmine has no central effects while physostigmine (tertiary) does."
          ],
          "ref": "KAT|Ch 21"
+        },
+        {
+         "id": "GPX-05",
+         "topic": "distribution",
+         "level": 2,
+         "q": "A single 100 mg dose produces an initial plasma concentration of 20 mg/L. What is the apparent volume of distribution?",
+         "options": [
+          "5 L",
+          "0.2 L",
+          "20 L",
+          "2,000 L"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Vd = dose ÷ C₀ = 100 mg ÷ 20 mg/L.",
+          "Inverted.",
+          "No.",
+          "Units error."
+         ],
+         "ref": "KAT|Ch 3",
+         "keepOrder": true
+        },
+        {
+         "id": "GPX-06",
+         "topic": "distribution",
+         "level": 2,
+         "q": "A drug has a volume of distribution of 4 L in a 70-kg adult. Where is it mainly confined?",
+         "options": [
+          "Total body water",
+          "Extensively bound in tissues",
+          "Extracellular fluid",
+          "Plasma (highly protein-bound or very large molecule, e.g. heparin)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "≈ 42 L.",
+          "Vd would be much larger than total body water.",
+          "≈ 14 L.",
+          "Correct. Plasma volume ≈ 3–4 L."
+         ],
+         "ref": "KAT|Ch 3"
+        },
+        {
+         "id": "GPX-07",
+         "topic": "distribution",
+         "level": 2,
+         "q": "The short duration of action of a single IV dose of thiopental is mainly due to:",
+         "options": [
+          "Rapid hepatic metabolism",
+          "Redistribution from brain to muscle and fat",
+          "Rapid renal excretion",
+          "Binding to plasma esterases"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Metabolism is slow; this explains accumulation after repeated doses.",
+          "Correct. Highly lipid-soluble: rapid brain entry then redistribution.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 25"
+        },
+        {
+         "id": "GPX-08",
+         "topic": "distribution",
+         "level": 2,
+         "q": "What is the role of P-glycoprotein (ABCB1) in drug disposition?",
+         "options": [
+          "It metabolizes drugs by oxidation",
+          "An efflux pump that limits intestinal absorption and brain entry and pumps drugs into bile and urine",
+          "It carries drugs from gut lumen into blood",
+          "It is a plasma binding protein"
+         ],
+         "answer": 1,
+         "rationale": [
+          "That is CYP450.",
+          "Correct. Inhibitors (verapamil, amiodarone, clarithromycin) raise digoxin and dabigatran levels.",
+          "It pumps OUT of cells.",
+          "Albumin/α₁-acid glycoprotein."
+         ],
+         "ref": "KAT|Ch 4"
         }
        ]
       },
@@ -274,6 +435,86 @@
           "Reduction is a Phase I reaction."
          ],
          "pearl": "Phase I adds or unmasks a functional group; Phase II conjugates it, usually making the product more water-soluble and inactive (morphine-6-glucuronide is an active exception).",
+         "ref": "KAT|Ch 4"
+        },
+        {
+         "id": "GPX-09",
+         "topic": "metabolism",
+         "level": 1,
+         "q": "Phase I drug metabolism reactions are mainly:",
+         "options": [
+          "Sulfation",
+          "Glucuronidation",
+          "Acetylation",
+          "Oxidation, reduction and hydrolysis"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Phase II.",
+          "Phase II conjugation.",
+          "Phase II.",
+          "Correct. Often by CYP450 enzymes in the smooth endoplasmic reticulum."
+         ],
+         "ref": "KAT|Ch 4"
+        },
+        {
+         "id": "GPX-10",
+         "topic": "metabolism",
+         "level": 2,
+         "q": "Which CYP isoform metabolizes the largest share of clinically used drugs?",
+         "options": [
+          "CYP2D6",
+          "CYP2E1",
+          "CYP3A4",
+          "CYP1A2"
+         ],
+         "answer": 2,
+         "rationale": [
+          "≈ 20–25% (codeine, many antidepressants/β-blockers).",
+          "Ethanol, paracetamol (toxic pathway).",
+          "Correct. ≈ 50% of drugs; inhibited by clarithromycin, ketoconazole, grapefruit; induced by rifampicin, carbamazepine, St John's wort.",
+          "Theophylline, caffeine, clozapine."
+         ],
+         "ref": "KAT|Ch 4"
+        },
+        {
+         "id": "GPX-11",
+         "topic": "metabolism",
+         "level": 2,
+         "q": "Neonates develop 'grey baby syndrome' with chloramphenicol mainly because of:",
+         "options": [
+          "Excess acetylation",
+          "High renal clearance",
+          "Immature glucuronidation (UGT) capacity",
+          "High plasma albumin"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "Neonatal renal function is immature.",
+          "Correct. Chloramphenicol accumulates → cardiovascular collapse.",
+          "No."
+         ],
+         "ref": "KAT|Ch 4"
+        },
+        {
+         "id": "GPX-12",
+         "topic": "metabolism",
+         "level": 3,
+         "q": "Chronic heavy alcohol use increases the risk of paracetamol hepatotoxicity because:",
+         "options": [
+          "Alcohol increases glucuronidation",
+          "Alcohol blocks renal excretion of paracetamol",
+          "Alcohol inhibits paracetamol absorption",
+          "CYP2E1 is induced and glutathione stores are depleted, increasing and failing to detoxify NAPQI"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Not the mechanism.",
+          "No.",
+          "No.",
+          "Correct."
+         ],
          "ref": "KAT|Ch 4"
         }
        ]
@@ -408,6 +649,126 @@
           "Probenecid has no β-lactamase inhibitory activity (that is clavulanic acid or tazobactam)."
          ],
          "ref": "KAT|Ch 43"
+        },
+        {
+         "id": "GPX-13",
+         "topic": "elimination",
+         "level": 2,
+         "q": "A drug has a half-life of 12 h. Given regularly, approximately when is steady state reached?",
+         "options": [
+          "12 h",
+          "24 h",
+          "1 week",
+          "About 48–60 h (4–5 half-lives)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "One half-life → 50%.",
+          "75%.",
+          "Too long.",
+          "Correct. Steady state depends only on half-life, not dose or interval."
+         ],
+         "ref": "KAT|Ch 3"
+        },
+        {
+         "id": "GPX-14",
+         "topic": "elimination",
+         "level": 2,
+         "q": "Which dosing method keeps plasma concentration most constant over a 2-week admission?",
+         "options": [
+          "Once-weekly IV injection",
+          "Twice-weekly injection",
+          "Continuous IV infusion",
+          "Single daily injection"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Large fluctuations.",
+          "Fluctuations.",
+          "Correct. No peaks and troughs once at steady state.",
+          "Peaks and troughs."
+         ],
+         "ref": "KAT|Ch 3"
+        },
+        {
+         "id": "GPX-15",
+         "topic": "elimination",
+         "level": 2,
+         "q": "Steady-state concentration of a drug at a fixed infusion rate is determined by:",
+         "options": [
+          "Infusion rate ÷ clearance (Css = R/CL)",
+          "Protein binding only",
+          "Volume of distribution only",
+          "Half-life only"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Clearance alone (with F for oral) determines average Css.",
+          "Indirectly through clearance.",
+          "Vd affects time course and loading dose.",
+          "Half-life determines TIME to steady state."
+         ],
+         "ref": "KAT|Ch 3"
+        },
+        {
+         "id": "GPX-16",
+         "topic": "elimination",
+         "level": 2,
+         "q": "A loading dose is calculated from:",
+         "options": [
+          "Target concentration × clearance",
+          "Target concentration × volume of distribution (÷ F if oral)",
+          "Half-life × dose",
+          "Clearance ÷ Vd"
+         ],
+         "answer": 1,
+         "rationale": [
+          "That gives the maintenance rate.",
+          "Correct. Loading dose = Cp × Vd / F.",
+          "No.",
+          "That is the elimination rate constant k."
+         ],
+         "ref": "KAT|Ch 3"
+        },
+        {
+         "id": "GPX-17",
+         "topic": "elimination",
+         "level": 2,
+         "q": "In aspirin overdose, alkalinizing the urine increases salicylate excretion because:",
+         "options": [
+          "Bicarbonate is a salicylate antidote that binds it",
+          "Bicarbonate increases glomerular filtration",
+          "Salicylic acid (weak acid) becomes ionized in alkaline urine and is 'trapped' — less tubular reabsorption",
+          "Alkalinization increases protein binding"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "No.",
+          "Correct. Ion trapping.",
+          "No."
+         ],
+         "ref": "KAT|Ch 3"
+        },
+        {
+         "id": "GPX-18",
+         "topic": "elimination",
+         "level": 2,
+         "q": "A weak base with pKa 7.0 is at pH 7.0. What fraction is ionized?",
+         "options": [
+          "50%",
+          "10%",
+          "90%",
+          "99%"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. When pH = pKa, ionized = un-ionized.",
+          "That is at pH 8.0 for a base.",
+          "That is at pH 6.0 for a base.",
+          "pH 5.0 for a base."
+         ],
+         "ref": "KAT|Ch 1"
         }
        ]
       },
@@ -476,6 +837,106 @@
           "Correct. A daily nitrate-free (or nitrate-low) period, e.g. ISMN at 8 am and 2 pm, restores sensitivity."
          ],
          "ref": "KAT|Ch 12"
+        },
+        {
+         "id": "GPX-19",
+         "topic": "receptors",
+         "level": 1,
+         "q": "Which receptor type acts fastest (milliseconds)?",
+         "options": [
+          "Tyrosine-kinase receptor",
+          "Ligand-gated ion channel (e.g. nicotinic, GABA-A)",
+          "G-protein-coupled receptor",
+          "Nuclear receptor"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Minutes.",
+          "Correct. Direct channel opening.",
+          "Seconds.",
+          "Hours (gene transcription)."
+         ],
+         "ref": "KAT|Ch 2"
+        },
+        {
+         "id": "GPX-20",
+         "topic": "receptors",
+         "level": 2,
+         "q": "Which receptor class do steroid and thyroid hormones act on?",
+         "options": [
+          "Gs-coupled receptors",
+          "Ligand-gated ion channels",
+          "Intracellular (nuclear) receptors that regulate gene transcription",
+          "Tyrosine-kinase receptors"
+         ],
+         "answer": 2,
+         "rationale": [
+          "β-agonists.",
+          "No.",
+          "Correct. Slow onset, persistent effects.",
+          "Insulin and growth factors."
+         ],
+         "ref": "KAT|Ch 2"
+        },
+        {
+         "id": "GPX-21",
+         "topic": "receptors",
+         "level": 2,
+         "q": "Protamine reverses heparin by which type of antagonism?",
+         "options": [
+          "Competitive receptor antagonism",
+          "Pharmacokinetic antagonism",
+          "Chemical antagonism — it binds heparin directly to form an inactive complex",
+          "Physiological antagonism"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No receptor involved.",
+          "Altering absorption/metabolism.",
+          "Correct.",
+          "Opposing effects through different receptors (e.g. adrenaline vs histamine)."
+         ],
+         "ref": "KAT|Ch 2"
+        },
+        {
+         "id": "GPX-22",
+         "topic": "receptors",
+         "level": 2,
+         "q": "Adrenaline reversing histamine-induced bronchospasm is an example of:",
+         "options": [
+          "Physiological (functional) antagonism",
+          "Competitive antagonism",
+          "Irreversible antagonism",
+          "Chemical antagonism"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Opposite effects via different receptors.",
+          "They act on different receptors.",
+          "No.",
+          "No binding between them."
+         ],
+         "ref": "KAT|Ch 2"
+        },
+        {
+         "id": "GPX-23",
+         "topic": "receptors",
+         "level": 2,
+         "q": "Rapidly diminishing response to repeated doses over minutes (e.g. ephedrine, nitrates) is called:",
+         "options": [
+          "Addiction",
+          "Tachyphylaxis",
+          "Supersensitivity",
+          "Idiosyncrasy"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Behavioural.",
+          "Correct. Acute tolerance (e.g. depletion of transmitter stores).",
+          "Opposite.",
+          "Unusual genetically determined reaction."
+         ],
+         "ref": "KAT|Ch 2"
         }
        ]
       },
@@ -564,6 +1025,106 @@
           "Correct. Lithium, digoxin, phenytoin, theophylline, aminoglycosides, vancomycin, ciclosporin/tacrolimus and carbamazepine are classic TDM drugs."
          ],
          "pearl": "Therapeutic index = TD_{50} / ED_{50}. A narrow index means small changes in level (interactions, renal function) can cause toxicity.",
+         "ref": "KAT|Ch 2"
+        },
+        {
+         "id": "GPX-24",
+         "topic": "dose-response",
+         "level": 2,
+         "q": "Drug A has a lower EC₅₀ than drug B but the same maximal effect. Therefore drug A is:",
+         "options": [
+          "More efficacious",
+          "Less potent",
+          "More potent, equally efficacious",
+          "A partial agonist"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Emax is the same.",
+          "Lower EC₅₀ = more potent.",
+          "Correct. Potency = position on the dose axis; efficacy = Emax.",
+          "Same Emax as B."
+         ],
+         "ref": "KAT|Ch 2"
+        },
+        {
+         "id": "GPX-25",
+         "topic": "dose-response",
+         "level": 2,
+         "q": "A competitive antagonist added to an agonist produces which change on the log dose–response curve?",
+         "options": [
+          "Reduced maximum with no shift",
+          "Leftward shift",
+          "No change",
+          "Parallel rightward shift with the same maximum"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Non-competitive/irreversible.",
+          "Potentiation.",
+          "No.",
+          "Correct. Surmountable: ↑ EC₅₀, Emax unchanged."
+         ],
+         "ref": "KAT|Ch 2"
+        },
+        {
+         "id": "GPX-26",
+         "topic": "dose-response",
+         "level": 2,
+         "q": "A competitive enzyme inhibitor affects Michaelis–Menten parameters by:",
+         "options": [
+          "Decreasing Vmax with no change in Km",
+          "Decreasing both",
+          "Increasing Km with no change in Vmax",
+          "Increasing Vmax"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Non-competitive inhibition.",
+          "Uncompetitive.",
+          "Correct. Overcome by more substrate.",
+          "No."
+         ],
+         "ref": "KAT|Ch 2"
+        },
+        {
+         "id": "GPX-27",
+         "topic": "dose-response",
+         "level": 1,
+         "q": "The therapeutic index is defined as:",
+         "options": [
+          "TD₅₀ ÷ ED₅₀ (or LD₅₀ ÷ ED₅₀ in animals)",
+          "ED₅₀ ÷ TD₅₀",
+          "Dose ÷ clearance",
+          "Emax ÷ EC₅₀"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. A large value means a wide safety margin.",
+          "Inverted.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 2"
+        },
+        {
+         "id": "GPX-28",
+         "topic": "dose-response",
+         "level": 2,
+         "q": "Which drug pair is an example of synergism (effect greater than the sum)?",
+         "options": [
+          "Heparin + protamine",
+          "Naloxone + morphine",
+          "Two short-acting β₂ agonists",
+          "Trimethoprim + sulfamethoxazole (sequential folate blockade)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Chemical antagonism.",
+          "Antagonism.",
+          "Additive.",
+          "Correct."
+         ],
          "ref": "KAT|Ch 2"
         }
        ]
@@ -654,6 +1215,86 @@
          ],
          "pearl": "G6PD deficiency is common in Iraq and the Middle East (favism) — always ask before prescribing oxidant drugs.",
          "ref": "BNF|Ch 9 — G6PD deficiency"
+        },
+        {
+         "id": "GPX-29",
+         "topic": "pharmacogenetics",
+         "level": 2,
+         "q": "A patient develops prolonged apnoea after succinylcholine. The most likely cause is:",
+         "options": [
+          "G6PD deficiency",
+          "Slow acetylation",
+          "Genetic pseudocholinesterase (butyrylcholinesterase) deficiency",
+          "CYP2D6 poor metabolism"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Haemolysis.",
+          "Isoniazid/hydralazine.",
+          "Correct. Succinylcholine is normally hydrolysed in minutes.",
+          "Not involved."
+         ],
+         "ref": "KAT|Ch 5"
+        },
+        {
+         "id": "GPX-30",
+         "topic": "pharmacogenetics",
+         "level": 2,
+         "q": "Which drug is most associated with haemolysis in G6PD deficiency?",
+         "options": [
+          "Paracetamol in normal doses",
+          "Primaquine",
+          "Amoxicillin",
+          "Metformin"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Generally safe.",
+          "Correct. Also dapsone, rasburicase, nitrofurantoin, sulfonamides.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 5"
+        },
+        {
+         "id": "GPX-31",
+         "topic": "pharmacogenetics",
+         "level": 3,
+         "q": "Which drug is CONTRAINDICATED in pregnancy because it is a known teratogen (formerly FDA category X)?",
+         "options": [
+          "Penicillin",
+          "Isotretinoin",
+          "Paracetamol",
+          "Insulin"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Safe.",
+          "Correct. Severe craniofacial, cardiac and CNS malformations — pregnancy prevention programme.",
+          "Considered safe.",
+          "Safe and preferred."
+         ],
+         "ref": "KAT|Ch 59"
+        },
+        {
+         "id": "GPX-32",
+         "topic": "pharmacogenetics",
+         "level": 2,
+         "q": "When is the embryo most sensitive to structural teratogenic damage?",
+         "options": [
+          "First 2 weeks after conception",
+          "Third trimester",
+          "Organogenesis — about days 18–55 after conception (weeks 3–8)",
+          "During labour"
+         ],
+         "answer": 2,
+         "rationale": [
+          "All-or-none period.",
+          "Functional, not major structural, effects.",
+          "Correct. Before this: 'all-or-none' effect.",
+          "No."
+         ],
+         "ref": "KAT|Ch 59"
         }
        ]
       }
@@ -777,6 +1418,146 @@
           "Hypertension is not typical."
          ],
          "ref": "BNF|Donepezil hydrochloride"
+        },
+        {
+         "id": "ANSX-01",
+         "topic": "cholinergic",
+         "level": 1,
+         "q": "Which neurotransmitter is released by ALL preganglionic autonomic neurons?",
+         "options": [
+          "Adrenaline",
+          "Acetylcholine (acting on nicotinic N_{N} receptors)",
+          "Noradrenaline",
+          "Dopamine"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Adrenal medulla hormone.",
+          "Correct. Both sympathetic and parasympathetic ganglia.",
+          "Most postganglionic sympathetic neurons.",
+          "Renal vasculature."
+         ],
+         "ref": "KAT|Ch 6"
+        },
+        {
+         "id": "ANSX-02",
+         "topic": "cholinergic",
+         "level": 2,
+         "q": "Sympathetic postganglionic fibres to sweat glands release which transmitter?",
+         "options": [
+          "Noradrenaline acting on α₁",
+          "Dopamine",
+          "Adrenaline",
+          "Acetylcholine acting on muscarinic receptors"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "No.",
+          "No.",
+          "Correct. Exception to the rule."
+         ],
+         "ref": "KAT|Ch 6"
+        },
+        {
+         "id": "ANSX-03",
+         "topic": "cholinergic",
+         "level": 2,
+         "q": "Bethanechol is used for postoperative urinary retention because it:",
+         "options": [
+          "Is a cholinesterase inhibitor",
+          "Is a muscarinic agonist resistant to cholinesterase, contracting the detrusor",
+          "Blocks α₁ receptors",
+          "Relaxes the detrusor"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Neostigmine.",
+          "Correct. No nicotinic action.",
+          "Tamsulosin.",
+          "Opposite."
+         ],
+         "ref": "KAT|Ch 7"
+        },
+        {
+         "id": "ANSX-04",
+         "topic": "cholinergic",
+         "level": 2,
+         "q": "Pilocarpine lowers intraocular pressure in angle-closure glaucoma by:",
+         "options": [
+          "Increasing uveoscleral outflow",
+          "Dilating the pupil",
+          "Contracting the ciliary muscle and constricting the pupil (miosis), opening the trabecular meshwork",
+          "Reducing aqueous production"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Prostaglandin analogues.",
+          "Mydriasis worsens angle closure.",
+          "Correct. Muscarinic agonist.",
+          "β-blockers, carbonic anhydrase inhibitors."
+         ],
+         "ref": "KAT|Ch 7"
+        },
+        {
+         "id": "ANSX-05",
+         "topic": "cholinergic",
+         "level": 2,
+         "q": "Which drug treats central anticholinergic toxicity because it is a tertiary amine that crosses the BBB?",
+         "options": [
+          "Physostigmine",
+          "Neostigmine",
+          "Edrophonium",
+          "Pyridostigmine"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Neostigmine and pyridostigmine are quaternary and do not.",
+          "Quaternary.",
+          "Quaternary, very short-acting.",
+          "Quaternary."
+         ],
+         "ref": "KAT|Ch 7"
+        },
+        {
+         "id": "ANSX-06",
+         "topic": "cholinergic",
+         "level": 2,
+         "q": "Rivastigmine and donepezil are used in Alzheimer disease because they:",
+         "options": [
+          "Increase dopamine",
+          "Inhibit acetylcholinesterase in the brain, increasing cortical ACh",
+          "Remove amyloid plaques",
+          "Block muscarinic receptors"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Modest symptomatic benefit; memantine is an NMDA antagonist.",
+          "Monoclonal antibodies (lecanemab) target amyloid.",
+          "Would worsen cognition."
+         ],
+         "ref": "KAT|Ch 7"
+        },
+        {
+         "id": "ANSX-07",
+         "topic": "cholinergic",
+         "level": 3,
+         "q": "In organophosphate poisoning, pralidoxime must be given early because:",
+         "options": [
+          "It is metabolized slowly",
+          "It increases ACh synthesis",
+          "It is a muscarinic antagonist",
+          "It reactivates acetylcholinesterase only before 'ageing' of the phosphorylated enzyme"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "No.",
+          "That is atropine.",
+          "Correct. Atropine treats muscarinic effects; pralidoxime helps nicotinic weakness."
+         ],
+         "ref": "KAT|Ch 7"
         }
        ]
       },
@@ -844,6 +1625,66 @@
           "Antimuscarinics cause constipation."
          ],
          "ref": "BNF|Ch 7 — Urinary frequency, enuresis and incontinence"
+        },
+        {
+         "id": "ANSX-08",
+         "topic": "anticholinergic",
+         "level": 2,
+         "q": "Which antimuscarinic is used topically in eye examinations for short mydriasis and cycloplegia?",
+         "options": [
+          "Pilocarpine",
+          "Timolol",
+          "Tropicamide or cyclopentolate",
+          "Phenylephrine alone"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Causes miosis.",
+          "β-blocker for glaucoma.",
+          "Correct. Atropine lasts 7–10 days.",
+          "Mydriasis without cycloplegia."
+         ],
+         "ref": "KAT|Ch 8"
+        },
+        {
+         "id": "ANSX-09",
+         "topic": "anticholinergic",
+         "level": 2,
+         "q": "An inhaled antimuscarinic used for COPD maintenance is:",
+         "options": [
+          "Salmeterol",
+          "Tiotropium",
+          "Montelukast",
+          "Theophylline"
+         ],
+         "answer": 1,
+         "rationale": [
+          "LABA.",
+          "Correct. Long-acting M₃ blocker; ipratropium is short-acting.",
+          "LTRA.",
+          "PDE inhibitor/adenosine antagonist."
+         ],
+         "ref": "KAT|Ch 20"
+        },
+        {
+         "id": "ANSX-10",
+         "topic": "anticholinergic",
+         "level": 2,
+         "q": "Which finding distinguishes anticholinergic toxicity from sympathomimetic toxicity?",
+         "options": [
+          "Tachycardia",
+          "Agitation",
+          "Dry, hot skin (no sweating) — sympathomimetics cause sweating",
+          "Mydriasis"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Both.",
+          "Both.",
+          "Correct. 'Dry as a bone, red as a beet, hot as a hare, blind as a bat, mad as a hatter'.",
+          "Both."
+         ],
+         "ref": "KAT|Ch 8"
         }
        ]
       },
@@ -909,6 +1750,106 @@
           "Correct. Burns, crush injury, denervation and prolonged immobilization up-regulate extrajunctional nicotinic receptors; depolarization causes massive K^{+} efflux and arrhythmias.",
           "A normal adult has only a small (≈0.5 mmol/L) transient rise in K^{+}.",
           "Hypertension is not a contraindication."
+         ],
+         "ref": "KAT|Ch 27"
+        },
+        {
+         "id": "ANSX-11",
+         "topic": "nmj",
+         "level": 2,
+         "q": "Succinylcholine causes paralysis by:",
+         "options": [
+          "Blocking Ca²⁺ release from the SR",
+          "Persistent depolarization of the motor end plate (phase I block) — fasciculations then flaccid paralysis",
+          "Competitive blockade of nicotinic receptors",
+          "Blocking ACh release"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Dantrolene.",
+          "Correct. Not reversed (worsened) by neostigmine in phase I.",
+          "Non-depolarizing agents (rocuronium).",
+          "Botulinum toxin."
+         ],
+         "ref": "KAT|Ch 27"
+        },
+        {
+         "id": "ANSX-12",
+         "topic": "nmj",
+         "level": 2,
+         "q": "Which adverse effect of succinylcholine is dangerous in burns, crush injuries and denervation?",
+         "options": [
+          "Hyperkalaemia from extrajunctional receptor proliferation",
+          "Bronchodilation",
+          "Hypoglycaemia",
+          "Hypocalcaemia"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Can cause cardiac arrest.",
+          "No.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 27"
+        },
+        {
+         "id": "ANSX-13",
+         "topic": "nmj",
+         "level": 2,
+         "q": "Sugammadex reverses rocuronium by:",
+         "options": [
+          "Blocking nicotinic receptors",
+          "Encapsulating (chelating) the steroidal relaxant molecule",
+          "Enhancing rocuronium metabolism",
+          "Inhibiting acetylcholinesterase"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Rapid reversal without muscarinic effects.",
+          "No.",
+          "Neostigmine (given with glycopyrronium)."
+         ],
+         "ref": "KAT|Ch 27"
+        },
+        {
+         "id": "ANSX-14",
+         "topic": "nmj",
+         "level": 2,
+         "q": "Botulinum toxin causes paralysis by:",
+         "options": [
+          "Inhibiting choline uptake",
+          "Inhibiting ACh storage in vesicles",
+          "Cleaving SNARE proteins, preventing ACh vesicle release",
+          "Blocking nicotinic receptors"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Hemicholinium.",
+          "Vesamicol.",
+          "Correct. Used therapeutically for dystonia, spasticity, hyperhidrosis.",
+          "No."
+         ],
+         "ref": "KAT|Ch 6"
+        },
+        {
+         "id": "ANSX-15",
+         "topic": "nmj",
+         "level": 2,
+         "q": "Which centrally acting skeletal muscle relaxant is a GABA-B agonist used for spasticity?",
+         "options": [
+          "Baclofen",
+          "Dantrolene",
+          "Diazepam",
+          "Tizanidine"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Abrupt withdrawal → seizures/hallucinations.",
+          "Acts peripherally on RyR1.",
+          "GABA-A modulator.",
+          "α₂ agonist."
          ],
          "ref": "KAT|Ch 27"
         }
@@ -1039,6 +1980,146 @@
           "Correct. Adrenaline stimulates both α_{1} (constriction) and β_{2} (dilation in skeletal-muscle vessels); with α blocked, the net effect is vasodilation and hypotension."
          ],
          "ref": "KAT|Ch 10"
+        },
+        {
+         "id": "ANSX-16",
+         "topic": "adrenergic",
+         "level": 2,
+         "q": "Which receptor mediates adrenaline-induced hepatic glycogenolysis and hyperglycaemia?",
+         "options": [
+          "H₁",
+          "D₁",
+          "M₂",
+          "β₂ (and α₁)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "No.",
+          "No.",
+          "Correct. Increases glucose output."
+         ],
+         "ref": "KAT|Ch 9"
+        },
+        {
+         "id": "ANSX-17",
+         "topic": "adrenergic",
+         "level": 2,
+         "q": "Dobutamine is used in cardiogenic shock mainly because it:",
+         "options": [
+          "Is a D₂ agonist",
+          "Is a β₁ agonist increasing contractility with little vasoconstriction",
+          "Is a pure α₁ agonist",
+          "Blocks β₁ receptors"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Inotrope.",
+          "Phenylephrine.",
+          "No."
+         ],
+         "ref": "KAT|Ch 9"
+        },
+        {
+         "id": "ANSX-18",
+         "topic": "adrenergic",
+         "level": 2,
+         "q": "Clonidine lowers blood pressure by:",
+         "options": [
+          "Blocking β₁ receptors",
+          "Blocking α₁ receptors",
+          "Stimulating central α₂ receptors, reducing sympathetic outflow",
+          "Depleting noradrenaline stores"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "Prazosin.",
+          "Correct. Abrupt withdrawal → rebound hypertension.",
+          "Reserpine."
+         ],
+         "ref": "KAT|Ch 11"
+        },
+        {
+         "id": "ANSX-19",
+         "topic": "adrenergic",
+         "level": 2,
+         "q": "Reserpine reduces sympathetic activity by:",
+         "options": [
+          "Inhibiting tyrosine hydroxylase",
+          "Blocking noradrenaline reuptake",
+          "Irreversibly blocking VMAT, depleting vesicular noradrenaline, dopamine and serotonin",
+          "Blocking α₂"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Metirosine.",
+          "Cocaine/TCAs.",
+          "Correct. Can cause depression.",
+          "Yohimbine."
+         ],
+         "ref": "KAT|Ch 6"
+        },
+        {
+         "id": "ANSX-20",
+         "topic": "adrenergic",
+         "level": 1,
+         "q": "The rate-limiting enzyme in catecholamine synthesis is:",
+         "options": [
+          "Dopamine β-hydroxylase",
+          "Tyrosine hydroxylase",
+          "DOPA decarboxylase",
+          "Phenylethanolamine N-methyltransferase"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Not rate-limiting.",
+          "Correct. Tyrosine → DOPA.",
+          "Not rate-limiting.",
+          "Converts NA to adrenaline in adrenal medulla."
+         ],
+         "ref": "KAT|Ch 6"
+        },
+        {
+         "id": "ANSX-21",
+         "topic": "adrenergic",
+         "level": 2,
+         "q": "Cocaine and tricyclic antidepressants potentiate noradrenaline by:",
+         "options": [
+          "Blocking the noradrenaline reuptake transporter (NET, uptake 1)",
+          "Inhibiting MAO",
+          "Blocking α₂ receptors",
+          "Stimulating NA release"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Cocaine also blocks DAT and SERT.",
+          "MAOIs.",
+          "No.",
+          "Amphetamine/tyramine."
+         ],
+         "ref": "KAT|Ch 6"
+        },
+        {
+         "id": "ANSX-22",
+         "topic": "adrenergic",
+         "level": 2,
+         "q": "Atomoxetine is used in ADHD as a:",
+         "options": [
+          "MAO inhibitor",
+          "α₂ antagonist",
+          "Dopamine-releasing stimulant",
+          "Selective noradrenaline reuptake inhibitor (non-stimulant)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "Guanfacine is an α₂ AGONIST also used in ADHD.",
+          "Amphetamines.",
+          "Correct. Low abuse potential; monitor for suicidal ideation."
+         ],
+         "ref": "KAT|Ch 9"
         }
        ]
       },
@@ -1146,6 +2227,86 @@
          ],
          "pearl": "Labetalol also blocks α_{1} and β; it is used for hypertension in pregnancy.",
          "ref": "KAT|Ch 10"
+        },
+        {
+         "id": "ANSX-23",
+         "topic": "adrenergic-blockers",
+         "level": 2,
+         "q": "Tamsulosin relieves BPH symptoms by:",
+         "options": [
+          "Inhibiting 5α-reductase",
+          "Selective α₁A blockade relaxing prostatic and bladder-neck smooth muscle",
+          "Stimulating β₃",
+          "Blocking M₃ receptors"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Finasteride.",
+          "Correct. Floppy iris syndrome in cataract surgery; first-dose hypotension.",
+          "Mirabegron.",
+          "No."
+         ],
+         "ref": "KAT|Ch 10"
+        },
+        {
+         "id": "ANSX-24",
+         "topic": "adrenergic-blockers",
+         "level": 2,
+         "q": "Phenoxybenzamine is used before surgery for phaeochromocytoma because it:",
+         "options": [
+          "Is a reversible α₂ agonist",
+          "Is a selective β₁ blocker",
+          "Irreversibly blocks α receptors, preventing hypertensive crises (β-blocker added only after α-blockade)",
+          "Inhibits catecholamine synthesis only"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "No.",
+          "Correct. β-blocker first would leave unopposed α vasoconstriction.",
+          "Metirosine."
+         ],
+         "ref": "KAT|Ch 10"
+        },
+        {
+         "id": "ANSX-25",
+         "topic": "adrenergic-blockers",
+         "level": 2,
+         "q": "Which β-blocker has intrinsic sympathomimetic activity (partial agonist)?",
+         "options": [
+          "Propranolol",
+          "Atenolol",
+          "Bisoprolol",
+          "Pindolol"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No ISA.",
+          "No ISA.",
+          "No ISA.",
+          "Correct. Less bradycardia; avoided after MI."
+         ],
+         "ref": "KAT|Ch 10"
+        },
+        {
+         "id": "ANSX-26",
+         "topic": "adrenergic-blockers",
+         "level": 2,
+         "q": "Which β-blocker also releases nitric oxide (vasodilating)?",
+         "options": [
+          "Sotalol",
+          "Esmolol",
+          "Nadolol",
+          "Nebivolol"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Also class III.",
+          "Ultra-short-acting IV.",
+          "Non-selective, renal excretion, long half-life.",
+          "Correct. Highly β₁ selective + NO-mediated vasodilation."
+         ],
+         "ref": "KAT|Ch 10"
         }
        ]
       },
@@ -1192,6 +2353,66 @@
           "Pilocarpine (miotic) opens the angle and is used in acute angle closure."
          ],
          "ref": "KAT|Ch 8"
+        },
+        {
+         "id": "ANSX-27",
+         "topic": "ans-eye",
+         "level": 2,
+         "q": "Timolol eye drops lower intraocular pressure by:",
+         "options": [
+          "Increasing trabecular outflow",
+          "Constricting the pupil",
+          "Increasing uveoscleral outflow",
+          "Reducing aqueous humour production by the ciliary epithelium"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Pilocarpine.",
+          "Pilocarpine.",
+          "Latanoprost.",
+          "Correct. Systemic absorption can cause bronchospasm/bradycardia."
+         ],
+         "ref": "KAT|Ch 10"
+        },
+        {
+         "id": "ANSX-28",
+         "topic": "ans-eye",
+         "level": 2,
+         "q": "Latanoprost eye drops can cause which characteristic adverse effect?",
+         "options": [
+          "Miosis",
+          "Permanent darkening of the iris and lengthening of eyelashes",
+          "Bronchospasm",
+          "Metabolic acidosis"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Pilocarpine.",
+          "Correct. PGF₂α analogue increasing uveoscleral outflow.",
+          "Timolol.",
+          "Systemic acetazolamide."
+         ],
+         "ref": "KAT|Ch 10"
+        },
+        {
+         "id": "ANSX-29",
+         "topic": "ans-eye",
+         "level": 2,
+         "q": "Brimonidine lowers IOP as a/an:",
+         "options": [
+          "α₁ antagonist",
+          "Muscarinic antagonist",
+          "Carbonic anhydrase inhibitor",
+          "α₂ agonist (reduces aqueous production and increases uveoscleral outflow)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "No.",
+          "Dorzolamide, brinzolamide.",
+          "Correct. Avoid in young children (CNS depression)."
+         ],
+         "ref": "KAT|Ch 10"
         }
        ]
       }
@@ -1292,6 +2513,126 @@
           "Correct. Spironolactone antagonizes aldosterone (K^{+}-sparing) and also androgen and progesterone receptors. Eplerenone is more selective and causes less gynaecomastia.",
           "Indapamide is thiazide-like and causes hypokalaemia.",
           "Acetazolamide causes hypokalaemia and hyperchloraemic metabolic acidosis."
+         ],
+         "ref": "KAT|Ch 15"
+        },
+        {
+         "id": "CVX-01",
+         "topic": "diuretics",
+         "level": 2,
+         "q": "Which diuretic acts on the collecting duct by blocking ENaC and is potassium-sparing?",
+         "options": [
+          "Spironolactone",
+          "Furosemide",
+          "Amiloride (or triamterene)",
+          "Indapamide"
+         ],
+         "answer": 2,
+         "rationale": [
+          "K⁺-sparing but via aldosterone-receptor antagonism.",
+          "Loop.",
+          "Correct. Risk of hyperkalaemia with ACE inhibitors/ARBs.",
+          "Thiazide-like."
+         ],
+         "ref": "KAT|Ch 15"
+        },
+        {
+         "id": "CVX-02",
+         "topic": "diuretics",
+         "level": 2,
+         "q": "Spironolactone's endocrine adverse effects (gynaecomastia, menstrual disturbance) are due to:",
+         "options": [
+          "Increased aldosterone",
+          "Hypokalaemia",
+          "Antagonism of androgen receptors and progesterone effects",
+          "Hyperprolactinaemia from D₂ blockade"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "It causes hyperkalaemia.",
+          "Correct. Eplerenone is more selective.",
+          "No."
+         ],
+         "ref": "KAT|Ch 15"
+        },
+        {
+         "id": "CVX-03",
+         "topic": "diuretics",
+         "level": 2,
+         "q": "Acetazolamide is useful in which condition?",
+         "options": [
+          "Hyperkalaemia",
+          "Hypercalcaemia",
+          "Severe heart failure oedema as monotherapy",
+          "Glaucoma and acute mountain sickness"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "No.",
+          "Weak diuretic.",
+          "Correct. Carbonic anhydrase inhibitor; causes hyperchloraemic metabolic acidosis."
+         ],
+         "ref": "KAT|Ch 15"
+        },
+        {
+         "id": "CVX-04",
+         "topic": "diuretics",
+         "level": 2,
+         "q": "Mannitol is used to reduce:",
+         "options": [
+          "Ascites",
+          "Blood pressure in chronic hypertension",
+          "Serum potassium",
+          "Raised intracranial or intraocular pressure (osmotic diuretic)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "No.",
+          "No.",
+          "Correct. Contraindicated in anuria and pulmonary oedema."
+         ],
+         "ref": "KAT|Ch 15"
+        },
+        {
+         "id": "CVX-05",
+         "topic": "diuretics",
+         "level": 2,
+         "q": "Which loop diuretic is suitable in a patient with a documented sulfonamide allergy?",
+         "options": [
+          "Bumetanide",
+          "Torasemide",
+          "Ethacrynic acid",
+          "Furosemide"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Sulfonamide.",
+          "Sulfonamide.",
+          "Correct. Non-sulfonamide loop diuretic (more ototoxic).",
+          "Sulfonamide."
+         ],
+         "ref": "KAT|Ch 15"
+        },
+        {
+         "id": "CVX-06",
+         "topic": "diuretics",
+         "level": 2,
+         "q": "Demeclocycline is used in SIADH because it:",
+         "options": [
+          "Increases sodium intake",
+          "Causes nephrogenic diabetes insipidus (reduces collecting-duct response to ADH)",
+          "Is a loop diuretic",
+          "Increases ADH secretion"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Tolvaptan (V₂ antagonist) is an alternative.",
+          "No.",
+          "Opposite."
          ],
          "ref": "KAT|Ch 15"
         }
@@ -1443,6 +2784,146 @@
           "Methyldopa is associated with haemolytic anaemia (positive Coombs test) and hepatitis."
          ],
          "ref": "KAT|Ch 11"
+        },
+        {
+         "id": "CVX-07",
+         "topic": "antihypertensives",
+         "level": 2,
+         "q": "Which antihypertensive is preferred in pregnancy?",
+         "options": [
+          "Losartan",
+          "Labetalol (also nifedipine MR, methyldopa)",
+          "Lisinopril",
+          "Aliskiren"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Contraindicated.",
+          "Correct. ACE inhibitors/ARBs are fetotoxic.",
+          "Contraindicated.",
+          "Contraindicated."
+         ],
+         "ref": "BNF|Hypertension in pregnancy"
+        },
+        {
+         "id": "CVX-08",
+         "topic": "antihypertensives",
+         "level": 2,
+         "q": "Hydralazine causes which adverse effect, especially in slow acetylators?",
+         "options": [
+          "Cough",
+          "Drug-induced lupus",
+          "Hyperkalaemia",
+          "Gingival hyperplasia"
+         ],
+         "answer": 1,
+         "rationale": [
+          "ACE inhibitors.",
+          "Correct. Also reflex tachycardia and fluid retention; combined with nitrate in HFrEF.",
+          "No.",
+          "Phenytoin, nifedipine."
+         ],
+         "ref": "KAT|Ch 11"
+        },
+        {
+         "id": "CVX-09",
+         "topic": "antihypertensives",
+         "level": 2,
+         "q": "Minoxidil (a K⁺-channel opener) characteristically causes:",
+         "options": [
+          "Bradycardia",
+          "Hypokalaemia",
+          "Dry cough",
+          "Hypertrichosis, fluid retention and reflex tachycardia"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Reflex tachycardia.",
+          "No.",
+          "No.",
+          "Correct. Used topically for alopecia."
+         ],
+         "ref": "KAT|Ch 11"
+        },
+        {
+         "id": "CVX-10",
+         "topic": "antihypertensives",
+         "level": 3,
+         "q": "In hypertensive emergency, sodium nitroprusside is limited by:",
+         "options": [
+          "Hyperkalaemia",
+          "Cyanide (and thiocyanate) toxicity with prolonged or high-dose infusion",
+          "Bradycardia",
+          "Bronchospasm"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Antidotes: hydroxocobalamin, sodium thiosulfate.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 11"
+        },
+        {
+         "id": "CVX-11",
+         "topic": "antihypertensives",
+         "level": 2,
+         "q": "Methyldopa lowers BP by:",
+         "options": [
+          "Blocking calcium channels",
+          "Blocking α₁ receptors",
+          "Conversion to α-methylnoradrenaline, a central α₂ agonist",
+          "Inhibiting ACE"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "No.",
+          "Correct. Can cause positive Coombs test/haemolysis.",
+          "No."
+         ],
+         "ref": "KAT|Ch 11"
+        },
+        {
+         "id": "CVX-12",
+         "topic": "antihypertensives",
+         "level": 2,
+         "q": "Which antihypertensive is useful in a hypertensive man with symptomatic BPH?",
+         "options": [
+          "Doxazosin (α₁ blocker)",
+          "Bendroflumethiazide",
+          "Clonidine",
+          "Verapamil"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Relaxes prostatic smooth muscle; first-dose hypotension.",
+          "May worsen urinary frequency.",
+          "No prostatic benefit.",
+          "No prostatic benefit."
+         ],
+         "ref": "KAT|Ch 11"
+        },
+        {
+         "id": "CVX-13",
+         "topic": "antihypertensives",
+         "level": 2,
+         "q": "Bosentan is used in pulmonary arterial hypertension as a/an:",
+         "options": [
+          "Calcium-channel blocker",
+          "PDE5 inhibitor",
+          "Endothelin receptor antagonist (hepatotoxic, teratogenic)",
+          "Prostacyclin analogue"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Only in vasoreactive patients.",
+          "Sildenafil, tadalafil.",
+          "Correct. Monthly LFTs; pregnancy contraindicated.",
+          "Epoprostenol, iloprost."
+         ],
+         "ref": "KAT|Ch 17"
         }
        ]
       },
@@ -1530,6 +3011,72 @@
           "Cholestyramine reduces digoxin absorption."
          ],
          "ref": "BNF|Interactions: digoxin"
+        },
+        {
+         "id": "CVX-14",
+         "topic": "heart-failure",
+         "level": 2,
+         "q": "Milrinone increases contractility by:",
+         "options": [
+          "Inhibiting PDE3, raising cAMP in cardiac and vascular muscle (inodilator)",
+          "β₁ agonism",
+          "Inhibiting Na⁺/K⁺-ATPase",
+          "Calcium sensitization"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Short-term IV only; long-term use increases mortality.",
+          "Dobutamine.",
+          "Digoxin.",
+          "Levosimendan."
+         ],
+         "ref": "KAT|Ch 13"
+        },
+        {
+         "id": "CVX-15",
+         "topic": "heart-failure",
+         "level": 2,
+         "q": "Sacubitril/valsartan benefits HFrEF because sacubitril:",
+         "options": [
+          "Inhibits If",
+          "Inhibits SGLT2",
+          "Inhibits neprilysin, increasing natriuretic peptides (vasodilation, natriuresis)",
+          "Blocks AT₁ receptors"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Ivabradine.",
+          "Dapagliflozin.",
+          "Correct. Must not be combined with an ACE inhibitor (angioedema).",
+          "Valsartan does that."
+         ],
+         "ref": "KAT|Ch 13"
+        },
+        {
+         "id": "CVX-16",
+         "topic": "heart-failure",
+         "level": 2,
+         "q": "Which HFrEF drugs reduce mortality? (Select ALL that apply.)",
+         "options": [
+          "Loop diuretics",
+          "ACE inhibitor/ARB/ARNI",
+          "Evidence-based β-blockers (bisoprolol, carvedilol, metoprolol succinate)",
+          "Mineralocorticoid antagonists and SGLT2 inhibitors",
+          "Digoxin"
+         ],
+         "answer": [
+          1,
+          2,
+          3
+         ],
+         "rationale": [
+          "Incorrect. Symptom relief only.",
+          "Correct.",
+          "Correct.",
+          "Correct.",
+          "Incorrect. Reduces admissions, not mortality."
+         ],
+         "ref": "KAT|Ch 13"
         }
        ]
       },
@@ -1594,6 +3141,86 @@
           "NO-mediated vasodilation is the action of nitrates.",
           "Ranolazine has no β-blocking action.",
           "Correct. Inhibiting late I_{Na} reduces Na^{+}-dependent Ca^{2+} overload and diastolic wall tension, with little effect on HR or BP. It prolongs QT and is a CYP3A4 substrate."
+         ],
+         "ref": "KAT|Ch 12"
+        },
+        {
+         "id": "CVX-17",
+         "topic": "antianginal",
+         "level": 2,
+         "q": "Nitrates relieve angina mainly by:",
+         "options": [
+          "Venodilation (↓ preload, ↓ wall tension and O₂ demand) via NO → cGMP",
+          "Increasing heart rate",
+          "Increasing contractility",
+          "Blocking β₁ receptors"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Also coronary vasodilation.",
+          "Reflex tachycardia is an adverse effect.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 12"
+        },
+        {
+         "id": "CVX-18",
+         "topic": "antianginal",
+         "level": 2,
+         "q": "Why must patients have a nitrate-free interval (e.g. asymmetric isosorbide mononitrate dosing)?",
+         "options": [
+          "Because nitrates accumulate",
+          "To prevent nitrate tolerance",
+          "To prevent hypokalaemia",
+          "To avoid hepatotoxicity"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Tolerance develops with continuous exposure.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 12"
+        },
+        {
+         "id": "CVX-19",
+         "topic": "antianginal",
+         "level": 3,
+         "q": "Which drug combination with nitrates can cause life-threatening hypotension?",
+         "options": [
+          "Aspirin",
+          "Bisoprolol",
+          "PDE5 inhibitors (sildenafil, tadalafil)",
+          "Statins"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "Commonly co-prescribed.",
+          "Correct. Both raise cGMP.",
+          "No."
+         ],
+         "ref": "KAT|Ch 12"
+        },
+        {
+         "id": "CVX-20",
+         "topic": "antianginal",
+         "level": 2,
+         "q": "Ranolazine relieves angina by:",
+         "options": [
+          "If inhibition",
+          "β-blockade",
+          "Inhibiting the late Na⁺ current, reducing Ca²⁺ overload (no effect on HR/BP)",
+          "Venodilation"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Ivabradine.",
+          "No.",
+          "Correct. Prolongs QT; CYP3A4 substrate.",
+          "No."
          ],
          "ref": "KAT|Ch 12"
         }
@@ -1683,6 +3310,132 @@
           "Verapamil is class IV."
          ],
          "ref": "KAT|Ch 14"
+        },
+        {
+         "id": "CVX-21",
+         "topic": "antiarrhythmics",
+         "level": 2,
+         "q": "Adenosine terminates AV-nodal re-entrant tachycardia by:",
+         "options": [
+          "Prolonging repolarization",
+          "Blocking β₁",
+          "Activating A₁ receptors → K⁺ efflux and transient AV-node block (half-life < 10 s)",
+          "Blocking sodium channels"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "No.",
+          "Correct. Effects blocked by theophylline/caffeine; enhanced by dipyridamole.",
+          "No."
+         ],
+         "ref": "KAT|Ch 14"
+        },
+        {
+         "id": "CVX-22",
+         "topic": "antiarrhythmics",
+         "level": 2,
+         "q": "Long-term amiodarone requires monitoring of which organs? (Select ALL that apply.)",
+         "options": [
+          "Kidney stones",
+          "Lungs (pulmonary fibrosis) and liver (hepatotoxicity)",
+          "Thyroid (hypo- or hyperthyroidism)",
+          "Eyes (corneal deposits) and skin (photosensitivity, blue-grey discoloration)",
+          "Bone marrow aplasia"
+         ],
+         "answer": [
+          1,
+          2,
+          3
+         ],
+         "rationale": [
+          "Incorrect.",
+          "Correct.",
+          "Correct. Contains iodine.",
+          "Correct.",
+          "Incorrect."
+         ],
+         "ref": "KAT|Ch 14"
+        },
+        {
+         "id": "CVX-23",
+         "topic": "antiarrhythmics",
+         "level": 2,
+         "q": "Sotalol differs from other β-blockers because it also:",
+         "options": [
+          "Is cardioselective",
+          "Blocks K⁺ channels (class III), prolonging QT — risk of torsades",
+          "Blocks Na⁺ channels",
+          "Has ISA"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Non-selective.",
+          "Correct. Class II + III.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 14"
+        },
+        {
+         "id": "CVX-24",
+         "topic": "antiarrhythmics",
+         "level": 2,
+         "q": "Torsades de pointes is best treated acutely with:",
+         "options": [
+          "Amiodarone",
+          "Sotalol",
+          "Procainamide",
+          "IV magnesium sulfate (and correction of K⁺, removal of QT-prolonging drugs)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Prolongs QT.",
+          "Prolongs QT.",
+          "Prolongs QT.",
+          "Correct. Overdrive pacing/isoprenaline if bradycardia-dependent."
+         ],
+         "ref": "KAT|Ch 14"
+        },
+        {
+         "id": "CVX-25",
+         "topic": "antiarrhythmics",
+         "level": 2,
+         "q": "Procainamide's long-term use is limited by:",
+         "options": [
+          "Ototoxicity",
+          "Thyroid disease",
+          "Gingival hyperplasia",
+          "Drug-induced lupus (especially slow acetylators)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "Amiodarone.",
+          "No.",
+          "Correct. Its metabolite NAPA has class III activity."
+         ],
+         "ref": "KAT|Ch 14"
+        },
+        {
+         "id": "CVX-26",
+         "topic": "antiarrhythmics",
+         "level": 2,
+         "q": "Flecainide (class IC) is contraindicated after MI/structural heart disease because:",
+         "options": [
+          "It increased mortality (proarrhythmia) in the CAST trial",
+          "It is renally toxic",
+          "It causes hypertension",
+          "It causes hypoglycaemia"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Used for AF in structurally normal hearts.",
+          "No.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 14"
         }
        ]
       },
@@ -1768,6 +3521,86 @@
           "Correct. Niacin flushing is mediated by prostaglandin D_{2} release; low-dose aspirin (COX inhibition) attenuates it.",
           "Paracetamol has weak peripheral COX inhibition and is less effective.",
           "β-blockers do not prevent flushing."
+         ],
+         "ref": "KAT|Ch 35"
+        },
+        {
+         "id": "CVX-27",
+         "topic": "lipids",
+         "level": 2,
+         "q": "Ezetimibe lowers LDL by:",
+         "options": [
+          "Activating PPAR-α",
+          "Inhibiting PCSK9",
+          "Inhibiting NPC1L1-mediated intestinal cholesterol absorption",
+          "Inhibiting HMG-CoA reductase"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Fibrates.",
+          "Evolocumab, alirocumab, inclisiran.",
+          "Correct. Additive with statins.",
+          "Statins."
+         ],
+         "ref": "KAT|Ch 35"
+        },
+        {
+         "id": "CVX-28",
+         "topic": "lipids",
+         "level": 2,
+         "q": "Niacin-induced flushing can be reduced by:",
+         "options": [
+          "Taking aspirin 30 minutes before (prostaglandin-mediated)",
+          "Taking it with alcohol",
+          "Taking it on an empty stomach",
+          "Adding a statin"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Niacin also raises glucose and urate.",
+          "Worsens flushing.",
+          "Worsens flushing.",
+          "No."
+         ],
+         "ref": "KAT|Ch 35"
+        },
+        {
+         "id": "CVX-29",
+         "topic": "lipids",
+         "level": 2,
+         "q": "Fibrates (e.g. fenofibrate) mainly lower:",
+         "options": [
+          "Lipoprotein(a)",
+          "Triglycerides, via PPAR-α activation and increased lipoprotein lipase",
+          "LDL only",
+          "HDL"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Gemfibrozil + statin → high myopathy risk; gallstones.",
+          "Modest effect.",
+          "They RAISE HDL."
+         ],
+         "ref": "KAT|Ch 35"
+        },
+        {
+         "id": "CVX-30",
+         "topic": "lipids",
+         "level": 2,
+         "q": "Bile-acid sequestrants (colestyramine) can cause:",
+         "options": [
+          "Flushing",
+          "Myopathy",
+          "Hepatitis",
+          "Raised triglycerides, GI effects and reduced absorption of other drugs and fat-soluble vitamins"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Niacin.",
+          "No.",
+          "Not absorbed.",
+          "Correct. Separate other drugs by ≥ 1 h before or 4–6 h after."
          ],
          "ref": "KAT|Ch 35"
         }
@@ -1868,6 +3701,66 @@
           "LMWH barely prolongs aPTT; anti-Xa levels are measured only in special situations (renal impairment, obesity, pregnancy, children).",
           "Correct. Weight-based SC dosing without routine monitoring; reduce dose or use UFH when CrCl <30 mL/min.",
           "HIT is less common with LMWH."
+         ],
+         "ref": "KAT|Ch 34"
+        },
+        {
+         "id": "BLX-01",
+         "topic": "heparins",
+         "level": 2,
+         "q": "Unfractionated heparin is monitored by:",
+         "options": [
+          "aPTT (or anti-Xa)",
+          "INR",
+          "Platelet count only",
+          "Bleeding time"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. LMWH usually needs no routine monitoring (anti-Xa in renal failure, pregnancy, extremes of weight).",
+          "Warfarin.",
+          "Platelets are monitored for HIT, not dose.",
+          "No."
+         ],
+         "ref": "KAT|Ch 34"
+        },
+        {
+         "id": "BLX-02",
+         "topic": "heparins",
+         "level": 3,
+         "q": "Heparin-induced thrombocytopenia (type II) is best managed by:",
+         "options": [
+          "Stopping all heparin and starting a non-heparin anticoagulant (e.g. argatroban, fondaparinux)",
+          "Platelet transfusion",
+          "Switching to LMWH",
+          "Starting warfarin alone immediately"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Immune-mediated; paradoxical thrombosis.",
+          "May worsen thrombosis.",
+          "Cross-reacts.",
+          "Risk of venous limb gangrene."
+         ],
+         "ref": "KAT|Ch 34"
+        },
+        {
+         "id": "BLX-03",
+         "topic": "heparins",
+         "level": 2,
+         "q": "Why is LMWH preferred to warfarin for VTE in pregnancy?",
+         "options": [
+          "It is oral",
+          "It needs no dosing by weight",
+          "It is reversed completely by vitamin K",
+          "It does not cross the placenta; warfarin is teratogenic"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Injected.",
+          "Weight-based.",
+          "No.",
+          "Correct. Warfarin embryopathy (weeks 6–12)."
          ],
          "ref": "KAT|Ch 34"
         }
@@ -1978,6 +3871,66 @@
           "Correct. Warfarin crosses the placenta and is teratogenic (nasal hypoplasia, stippled epiphyses — fetal warfarin syndrome, especially weeks 6–12); LMWH is used in pregnancy."
          ],
          "ref": "BNF|Warfarin — pregnancy"
+        },
+        {
+         "id": "BLX-04",
+         "topic": "warfarin",
+         "level": 2,
+         "q": "Warfarin's effect is delayed several days because:",
+         "options": [
+          "It needs renal activation",
+          "Existing clotting factors (half-lives up to 60 h for II) must be cleared",
+          "It is slowly absorbed",
+          "It is a prodrug"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Protein C falls first → early prothrombotic state.",
+          "Well absorbed.",
+          "No."
+         ],
+         "ref": "KAT|Ch 34"
+        },
+        {
+         "id": "BLX-05",
+         "topic": "warfarin",
+         "level": 2,
+         "q": "Which drug DECREASES warfarin effect (lower INR)?",
+         "options": [
+          "Rifampicin (enzyme inducer)",
+          "Metronidazole",
+          "Amiodarone",
+          "Fluconazole"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Also carbamazepine, phenytoin, St John's wort.",
+          "Increases INR.",
+          "Increases INR.",
+          "Increases INR."
+         ],
+         "ref": "BNF|Warfarin sodium"
+        },
+        {
+         "id": "BLX-06",
+         "topic": "warfarin",
+         "level": 3,
+         "q": "Warfarin-induced skin necrosis early in therapy is associated with:",
+         "options": [
+          "Protein C deficiency (transient hypercoagulable state)",
+          "Platelet antibodies",
+          "Vitamin K excess",
+          "Factor V deficiency"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Bridge with heparin.",
+          "HIT.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 34"
         }
        ]
       },
@@ -2044,6 +3997,26 @@
           "Correct. About 80% renal elimination (apixaban ≈ 27%); contraindicated when CrCl <30 mL/min. Calculate CrCl by Cockcroft–Gault for DOAC dosing."
          ],
          "ref": "BNF|Dabigatran etexilate"
+        },
+        {
+         "id": "BLX-07",
+         "topic": "doac",
+         "level": 2,
+         "q": "Dabigatran is a:",
+         "options": [
+          "Vitamin K antagonist",
+          "ADP receptor blocker",
+          "Factor Xa inhibitor",
+          "Direct thrombin inhibitor (reversed by idarucizumab)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Warfarin.",
+          "Clopidogrel.",
+          "Apixaban, rivaroxaban, edoxaban (reversal: andexanet alfa).",
+          "Correct. Prodrug; mainly renal excretion; P-gp interactions."
+         ],
+         "ref": "KAT|Ch 34"
         }
        ]
       },
@@ -2128,6 +4101,106 @@
           "Correct. Prior ICH, ischaemic stroke within 3 months (for STEMI lysis), active bleeding, suspected aortic dissection, intracranial neoplasm and recent major head trauma are absolute contraindications.",
           "Severe uncontrolled hypertension is a relative contraindication; controlled hypertension is not a contraindication.",
           "Age is not an absolute contraindication."
+         ],
+         "ref": "KAT|Ch 34"
+        },
+        {
+         "id": "BLX-08",
+         "topic": "antiplatelets",
+         "level": 2,
+         "q": "Aspirin's antiplatelet effect lasts the platelet's lifespan because:",
+         "options": [
+          "It has a long plasma half-life",
+          "It is renally retained",
+          "It irreversibly blocks P2Y₁₂",
+          "It irreversibly acetylates COX-1, and anucleate platelets cannot make new enzyme"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Short half-life.",
+          "No.",
+          "Clopidogrel.",
+          "Correct. Platelets live 7–10 days."
+         ],
+         "ref": "KAT|Ch 34"
+        },
+        {
+         "id": "BLX-09",
+         "topic": "antiplatelets",
+         "level": 2,
+         "q": "Clopidogrel may be less effective in which patients?",
+         "options": [
+          "CYP2C19 poor metabolizers (or with omeprazole), as it is a prodrug",
+          "CYP3A4 ultra-rapid metabolizers",
+          "Patients taking statins",
+          "Patients with high albumin"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Prasugrel/ticagrelor are alternatives.",
+          "No.",
+          "No clinically important effect.",
+          "No."
+         ],
+         "ref": "KAT|Ch 34"
+        },
+        {
+         "id": "BLX-10",
+         "topic": "antiplatelets",
+         "level": 2,
+         "q": "Abciximab, eptifibatide and tirofiban act by blocking:",
+         "options": [
+          "PDE3",
+          "P2Y₁₂",
+          "Glycoprotein IIb/IIIa receptors (final common pathway of aggregation)",
+          "Thromboxane synthesis"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Cilostazol.",
+          "No.",
+          "Correct. IV during PCI.",
+          "No."
+         ],
+         "ref": "KAT|Ch 34"
+        },
+        {
+         "id": "BLX-11",
+         "topic": "antiplatelets",
+         "level": 2,
+         "q": "Alteplase dissolves clots by:",
+         "options": [
+          "Blocking platelets",
+          "Converting plasminogen to plasmin (fibrin-selective tPA)",
+          "Inhibiting thrombin",
+          "Inhibiting factor Xa"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Major risk: bleeding (intracranial).",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 34"
+        },
+        {
+         "id": "BLX-12",
+         "topic": "antiplatelets",
+         "level": 2,
+         "q": "Tranexamic acid reduces bleeding by:",
+         "options": [
+          "Reversing heparin",
+          "Activating factor VII",
+          "Inhibiting plasminogen activation (antifibrinolytic lysine analogue)",
+          "Increasing platelets"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Protamine.",
+          "No.",
+          "Correct. Aminocaproic acid is similar.",
+          "No."
          ],
          "ref": "KAT|Ch 34"
         }
@@ -2218,6 +4291,66 @@
           "ESAs raise blood pressure rather than lower it."
          ],
          "ref": "BNF|Epoetin"
+        },
+        {
+         "id": "BLX-13",
+         "topic": "haematinics",
+         "level": 2,
+         "q": "Folic acid alone in a patient with B₁₂ deficiency is dangerous because:",
+         "options": [
+          "It corrects the anaemia but not the neurological damage (subacute combined degeneration)",
+          "It causes hypokalaemia",
+          "It worsens the anaemia",
+          "It causes iron overload"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Always check/treat B₁₂.",
+          "Treatment of severe anaemia can, but not the reason.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 33"
+        },
+        {
+         "id": "BLX-14",
+         "topic": "haematinics",
+         "level": 2,
+         "q": "Erythropoietin-stimulating agents in CKD can cause:",
+         "options": [
+          "Thrombocytopenia",
+          "Hypotension",
+          "Hypertension and thrombosis (target Hb ~100–120 g/L, not higher)",
+          "Neutropenia"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "No.",
+          "Correct. Check iron stores first.",
+          "No."
+         ],
+         "ref": "KAT|Ch 33"
+        },
+        {
+         "id": "BLX-15",
+         "topic": "haematinics",
+         "level": 2,
+         "q": "Filgrastim (G-CSF) is used to:",
+         "options": [
+          "Shorten neutropenia after chemotherapy",
+          "Raise platelet count",
+          "Treat iron deficiency",
+          "Raise haemoglobin"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Bone pain is common.",
+          "Oprelvekin/romiplostim.",
+          "No.",
+          "Epoetin."
+         ],
+         "ref": "KAT|Ch 33"
         }
        ]
       }
@@ -2299,6 +4432,66 @@
           "Antihistamine hypnotics (promethazine, diphenhydramine) act on H1."
          ],
          "ref": "BNF|Hypnotics and anxiolytics"
+        },
+        {
+         "id": "CNSX-01",
+         "topic": "sedatives",
+         "level": 2,
+         "q": "Which hypnotic acts on melatonin MT₁/MT₂ receptors and has no abuse potential?",
+         "options": [
+          "Triazolam",
+          "Zolpidem",
+          "Phenobarbital",
+          "Ramelteon (melatonin itself is used in the UK)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Benzodiazepine.",
+          "GABA-A BZ1 site.",
+          "Barbiturate.",
+          "Correct. Useful for sleep-onset insomnia."
+         ],
+         "ref": "KAT|Ch 22"
+        },
+        {
+         "id": "CNSX-02",
+         "topic": "sedatives",
+         "level": 2,
+         "q": "Buspirone is distinct from benzodiazepines because it:",
+         "options": [
+          "Is a 5-HT₁A partial agonist with slow onset (weeks), no sedation and no dependence",
+          "Is a GABA-A modulator",
+          "Is reversed by flumazenil",
+          "Acts rapidly for panic attacks"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Not useful acutely.",
+          "No.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 22"
+        },
+        {
+         "id": "CNSX-03",
+         "topic": "sedatives",
+         "level": 2,
+         "q": "A very short-acting benzodiazepine hypnotic associated with rebound insomnia and anterograde amnesia is:",
+         "options": [
+          "Chlordiazepoxide",
+          "Flurazepam",
+          "Diazepam",
+          "Triazolam"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Long-acting.",
+          "Long-acting with daytime hangover.",
+          "Long-acting.",
+          "Correct. Short half-life."
+         ],
+         "ref": "KAT|Ch 22"
         }
        ]
       },
@@ -2387,6 +4580,106 @@
           "SSRIs cause hyponatraemia (SIADH), particularly in the elderly."
          ],
          "ref": "BNF|Antidepressant drugs"
+        },
+        {
+         "id": "CNSX-04",
+         "topic": "antidepressants",
+         "level": 2,
+         "q": "Mirtazapine increases noradrenaline and serotonin by:",
+         "options": [
+          "Inhibiting MAO",
+          "Inhibiting SERT",
+          "Releasing dopamine",
+          "Blocking presynaptic α₂ autoreceptors (also 5-HT₂/5-HT₃ and H₁ blockade)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "SSRIs.",
+          "No.",
+          "Correct. Sedation and weight gain."
+         ],
+         "ref": "KAT|Ch 30"
+        },
+        {
+         "id": "CNSX-05",
+         "topic": "antidepressants",
+         "level": 2,
+         "q": "Bupropion is useful for depression and smoking cessation; its major risk is:",
+         "options": [
+          "QT prolongation",
+          "Weight gain",
+          "Seizures (dose-dependent) — avoid in epilepsy and eating disorders",
+          "Severe sexual dysfunction"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Not characteristic.",
+          "Weight neutral/loss.",
+          "Correct. Little sexual dysfunction.",
+          "Less than SSRIs."
+         ],
+         "ref": "KAT|Ch 30"
+        },
+        {
+         "id": "CNSX-06",
+         "topic": "antidepressants",
+         "level": 2,
+         "q": "Trazodone's main clinical use at low doses is for insomnia because of:",
+         "options": [
+          "H₁ and α₁ blockade (sedation); rare priapism",
+          "D₂ blockade",
+          "Melatonin agonism",
+          "GABA-A agonism"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Weak SERT inhibition, 5-HT₂ blockade.",
+          "No.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 30"
+        },
+        {
+         "id": "CNSX-07",
+         "topic": "antidepressants",
+         "level": 3,
+         "q": "A patient on phenelzine eats aged cheese and develops severe headache and BP 220/120. The cause is:",
+         "options": [
+          "Tyramine-induced hypertensive crisis (MAO-A inhibition in gut and liver)",
+          "Serotonin syndrome",
+          "Anaphylaxis",
+          "Neuroleptic malignant syndrome"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Treat with phentolamine; avoid tyramine foods.",
+          "No serotonergic drug.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 30"
+        },
+        {
+         "id": "CNSX-08",
+         "topic": "antidepressants",
+         "level": 2,
+         "q": "Which antidepressant is also licensed for neuropathic pain and stress urinary incontinence?",
+         "options": [
+          "Duloxetine (SNRI)",
+          "Phenelzine",
+          "Mirtazapine",
+          "Fluoxetine"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Also generalized anxiety.",
+          "No.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 30"
         }
        ]
       },
@@ -2473,6 +4766,66 @@
           "Aripiprazole (D_{2} partial agonist) has a relatively low metabolic risk.",
           "Lurasidone has a low metabolic risk.",
           "Haloperidol has low metabolic risk but high EPS risk."
+         ],
+         "ref": "KAT|Ch 29"
+        },
+        {
+         "id": "CNSX-09",
+         "topic": "antipsychotics",
+         "level": 2,
+         "q": "Clozapine is reserved for treatment-resistant schizophrenia because of:",
+         "options": [
+          "Hyperprolactinaemia",
+          "Short half-life",
+          "Agranulocytosis (mandatory FBC monitoring), myocarditis, seizures and constipation",
+          "Severe EPS"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Little effect.",
+          "No.",
+          "Correct. Most effective antipsychotic.",
+          "Low EPS."
+         ],
+         "ref": "KAT|Ch 29"
+        },
+        {
+         "id": "CNSX-10",
+         "topic": "antipsychotics",
+         "level": 2,
+         "q": "Which antipsychotic is a D₂ partial agonist with low risk of metabolic effects and hyperprolactinaemia?",
+         "options": [
+          "Haloperidol",
+          "Olanzapine",
+          "Chlorpromazine",
+          "Aripiprazole"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Full antagonist.",
+          "High metabolic risk.",
+          "Full antagonist.",
+          "Correct. Can cause akathisia."
+         ],
+         "ref": "KAT|Ch 29"
+        },
+        {
+         "id": "CNSX-11",
+         "topic": "antipsychotics",
+         "level": 2,
+         "q": "Which antipsychotic is most associated with weight gain and diabetes?",
+         "options": [
+          "Aripiprazole",
+          "Olanzapine (and clozapine)",
+          "Haloperidol",
+          "Ziprasidone"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Low.",
+          "Correct. Monitor weight, glucose, lipids.",
+          "Low.",
+          "Low (QT risk)."
          ],
          "ref": "KAT|Ch 29"
         }
@@ -2603,6 +4956,106 @@
          ],
          "pearl": "Carbamazepine induces its own metabolism (autoinduction) over 2–4 weeks — levels fall after initial titration.",
          "ref": "KAT|Ch 24"
+        },
+        {
+         "id": "CNSX-12",
+         "topic": "antiepileptics",
+         "level": 2,
+         "q": "Ethosuximide is first-line for which seizure type?",
+         "options": [
+          "Infantile spasms",
+          "Focal seizures",
+          "Status epilepticus",
+          "Absence seizures (blocks T-type Ca²⁺ channels in thalamus)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Vigabatrin/ACTH.",
+          "Carbamazepine/lamotrigine.",
+          "Benzodiazepines.",
+          "Correct. Valproate is also effective."
+         ],
+         "ref": "KAT|Ch 24"
+        },
+        {
+         "id": "CNSX-13",
+         "topic": "antiepileptics",
+         "level": 2,
+         "q": "Carbamazepine is matched correctly with which effect?",
+         "options": [
+          "Enzyme induction (including auto-induction), hyponatraemia, SJS with HLA-B*1502",
+          "Safe in absence seizures",
+          "Enzyme inhibition",
+          "Weight loss"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Also used for trigeminal neuralgia.",
+          "May worsen absence.",
+          "Valproate inhibits.",
+          "No."
+         ],
+         "ref": "KAT|Ch 24"
+        },
+        {
+         "id": "CNSX-14",
+         "topic": "antiepileptics",
+         "level": 3,
+         "q": "Valproate is avoided in women of child-bearing potential unless a pregnancy prevention programme is in place because of:",
+         "options": [
+          "Gingival hyperplasia",
+          "Neural tube defects and neurodevelopmental disorders (≈ 10% malformations; 30–40% developmental problems)",
+          "Visual field loss",
+          "Renal stones"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Phenytoin.",
+          "Correct. Also hepatotoxicity, pancreatitis, weight gain, tremor.",
+          "Vigabatrin.",
+          "Topiramate."
+         ],
+         "ref": "BNF|Sodium valproate"
+        },
+        {
+         "id": "CNSX-15",
+         "topic": "antiepileptics",
+         "level": 2,
+         "q": "Which antiepileptic binds the synaptic vesicle protein SV2A?",
+         "options": [
+          "Lamotrigine",
+          "Levetiracetam",
+          "Topiramate",
+          "Gabapentin"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Na⁺ channel.",
+          "Correct. Behavioural changes/irritability; renal excretion.",
+          "Multiple.",
+          "α₂δ Ca²⁺ subunit."
+         ],
+         "ref": "KAT|Ch 24"
+        },
+        {
+         "id": "CNSX-16",
+         "topic": "antiepileptics",
+         "level": 2,
+         "q": "Pregabalin and gabapentin act by:",
+         "options": [
+          "GABA-A agonism",
+          "Binding the α₂δ subunit of voltage-gated Ca²⁺ channels (↓ transmitter release)",
+          "Na⁺-channel blockade",
+          "GABA transaminase inhibition"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Despite the name, no.",
+          "Correct. Used for neuropathic pain; misuse potential.",
+          "No.",
+          "Vigabatrin."
+         ],
+         "ref": "KAT|Ch 24"
         }
        ]
       },
@@ -2689,6 +5142,66 @@
           "AChE inhibitors are donepezil, rivastigmine and galantamine."
          ],
          "ref": "KAT|Ch 60"
+        },
+        {
+         "id": "CNSX-17",
+         "topic": "parkinson",
+         "level": 2,
+         "q": "Selegiline and rasagiline act in Parkinson disease by:",
+         "options": [
+          "Selective irreversible MAO-B inhibition, reducing dopamine breakdown",
+          "D₂ agonism",
+          "COMT inhibition",
+          "NMDA antagonism"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Selegiline is metabolized to amphetamine (insomnia).",
+          "Pramipexole.",
+          "Entacapone.",
+          "Amantadine."
+         ],
+         "ref": "KAT|Ch 28"
+        },
+        {
+         "id": "CNSX-18",
+         "topic": "parkinson",
+         "level": 2,
+         "q": "Amantadine helps parkinsonism and levodopa dyskinesia by:",
+         "options": [
+          "COMT inhibition",
+          "Muscarinic agonism",
+          "MAO-B inhibition",
+          "Increasing dopamine release and NMDA antagonism"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "No.",
+          "No.",
+          "Correct. Also an old anti-influenza A drug; livedo reticularis."
+         ],
+         "ref": "KAT|Ch 28"
+        },
+        {
+         "id": "CNSX-19",
+         "topic": "parkinson",
+         "level": 2,
+         "q": "Benztropine and trihexyphenidyl are most useful for:",
+         "options": [
+          "Neuroleptic malignant syndrome",
+          "Bradykinesia in advanced PD",
+          "Tardive dyskinesia",
+          "Tremor in Parkinson disease and drug-induced EPS (antimuscarinic)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "Limited.",
+          "May worsen it.",
+          "Correct. Avoid in the elderly (confusion)."
+         ],
+         "ref": "KAT|Ch 28"
         }
        ]
       },
@@ -2775,6 +5288,86 @@
           "Triptans can be used in migraine with aura (taken when the headache starts)."
          ],
          "ref": "BNF|Sumatriptan"
+        },
+        {
+         "id": "CNSX-20",
+         "topic": "opioids",
+         "level": 2,
+         "q": "Tramadol's analgesia involves μ-agonism and:",
+         "options": [
+          "κ antagonism",
+          "COX inhibition",
+          "Inhibition of serotonin and noradrenaline reuptake (seizure and serotonin syndrome risk)",
+          "NMDA antagonism only"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "No.",
+          "Correct. Its active metabolite needs CYP2D6.",
+          "Methadone/ketamine."
+         ],
+         "ref": "KAT|Ch 31"
+        },
+        {
+         "id": "CNSX-21",
+         "topic": "opioids",
+         "level": 2,
+         "q": "Buprenorphine differs from morphine because it is a:",
+         "options": [
+          "μ partial agonist with high affinity — ceiling on respiratory depression; can precipitate withdrawal; poorly reversed by naloxone",
+          "κ antagonist only",
+          "NSAID",
+          "Pure μ antagonist"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Used in opioid substitution.",
+          "No.",
+          "No.",
+          "Naloxone/naltrexone."
+         ],
+         "ref": "KAT|Ch 31"
+        },
+        {
+         "id": "CNSX-22",
+         "topic": "opioids",
+         "level": 2,
+         "q": "Which opioid effect does NOT develop significant tolerance?",
+         "options": [
+          "Analgesia",
+          "Euphoria",
+          "Respiratory depression",
+          "Constipation and miosis"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Tolerance develops.",
+          "Tolerance develops.",
+          "Tolerance develops.",
+          "Correct. Prescribe laxatives with regular opioids."
+         ],
+         "ref": "KAT|Ch 31"
+        },
+        {
+         "id": "CNSX-23",
+         "topic": "opioids",
+         "level": 2,
+         "q": "Pethidine (meperidine) is avoided in renal failure and with MAOIs because:",
+         "options": [
+          "It is very long-acting",
+          "It causes miosis",
+          "It is not an opioid",
+          "Its metabolite norpethidine causes seizures; with MAOIs it causes serotonin syndrome"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Short-acting.",
+          "Pethidine may cause mydriasis.",
+          "It is.",
+          "Correct. Also anticholinergic."
+         ],
+         "ref": "KAT|Ch 31"
         }
        ]
       },
@@ -2822,6 +5415,92 @@
          ],
          "pearl": "Local anaesthetic systemic toxicity (e.g. bupivacaine): perioral tingling → seizures → arrhythmia. Treat with 20% lipid emulsion.",
          "ref": "KAT|Ch 26"
+        },
+        {
+         "id": "CNSX-24",
+         "topic": "anaesthetics",
+         "level": 2,
+         "q": "Ketamine produces 'dissociative anaesthesia' by:",
+         "options": [
+          "μ-opioid agonism",
+          "GABA-A potentiation",
+          "NMDA receptor antagonism; preserves airway reflexes and BP; emergence hallucinations",
+          "Na⁺-channel block"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "Propofol.",
+          "Correct. Also rapid-acting antidepressant (esketamine).",
+          "Local anaesthetics."
+         ],
+         "ref": "KAT|Ch 25"
+        },
+        {
+         "id": "CNSX-25",
+         "topic": "anaesthetics",
+         "level": 2,
+         "q": "Which IV induction agent causes adrenocortical suppression?",
+         "options": [
+          "Thiopental",
+          "Etomidate (inhibits 11β-hydroxylase)",
+          "Propofol",
+          "Ketamine"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Cardiovascularly stable.",
+          "Hypotension, injection pain.",
+          "Raises BP."
+         ],
+         "ref": "KAT|Ch 25"
+        },
+        {
+         "id": "CNSX-26",
+         "topic": "anaesthetics",
+         "level": 2,
+         "q": "Nitrous oxide should be avoided in pneumothorax or bowel obstruction because:",
+         "options": [
+          "It diffuses into air-filled cavities faster than nitrogen leaves, expanding them",
+          "It is hepatotoxic",
+          "It is highly irritant",
+          "It triggers MH strongly"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Also inactivates B₁₂ with prolonged use.",
+          "No.",
+          "No.",
+          "Not a trigger."
+         ],
+         "ref": "KAT|Ch 25"
+        }
+       ]
+      },
+      {
+       "id": "neuro-other",
+       "title": "Dementia, multiple sclerosis & other neurological drugs",
+       "questions": [
+        {
+         "id": "CNSX-27",
+         "topic": "neuro-other",
+         "level": 2,
+         "q": "Dalfampridine (fampridine) improves walking in multiple sclerosis by:",
+         "options": [
+          "Immunosuppression",
+          "Glutamate release inhibition",
+          "Blocking K⁺ channels, improving conduction in demyelinated axons (seizure risk)",
+          "Sphingosine-1-phosphate modulation"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Other MS drugs.",
+          "Riluzole (ALS).",
+          "Correct. Renally excreted.",
+          "Fingolimod."
+         ],
+         "ref": "KAT|Ch 27"
         }
        ]
       }

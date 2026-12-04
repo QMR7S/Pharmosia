@@ -623,6 +623,647 @@
     "The neonatal BBB is more permeable (e.g. kernicterus from unconjugated bilirubin)."
    ],
    "ref": "KAT|Ch 21"
+  },
+  {
+   "id": "GPX-01",
+   "topic": "absorption",
+   "level": 1,
+   "q": "Which route gives 100% bioavailability by definition?",
+   "options": [
+    "Intravenous",
+    "Oral",
+    "Intramuscular",
+    "Transdermal"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. All the dose enters the systemic circulation.",
+    "Subject to incomplete absorption and first-pass metabolism.",
+    "Usually high but not by definition 100%.",
+    "Slow and incomplete."
+   ],
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GPX-02",
+   "topic": "absorption",
+   "level": 1,
+   "q": "A drug avoids hepatic first-pass metabolism when given by which route?",
+   "options": [
+    "Sublingual",
+    "Oral tablet swallowed",
+    "Oral solution",
+    "Enteric-coated tablet"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Venous drainage from the mouth bypasses the portal circulation (e.g. glyceryl trinitrate).",
+    "Absorbed into the portal vein.",
+    "Still portal.",
+    "Still portal; coating only protects from gastric acid."
+   ],
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GPX-03",
+   "topic": "absorption",
+   "level": 2,
+   "q": "100 mg of a drug is given orally and 60 mg reaches the systemic circulation unchanged. Its oral bioavailability (F) is:",
+   "options": [
+    "60%",
+    "40%",
+    "100%",
+    "Cannot be calculated"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. F = amount reaching systemic circulation ÷ dose = 60/100.",
+    "That is the fraction lost.",
+    "Only IV.",
+    "It can — F is a simple ratio."
+   ],
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GPX-04",
+   "topic": "absorption",
+   "level": 2,
+   "q": "Why are enteric-coated tablets used?",
+   "options": [
+    "To protect acid-labile drugs from gastric acid or protect the stomach from irritant drugs; the coat dissolves at the higher pH of the duodenum",
+    "To make the drug act faster",
+    "To allow crushing",
+    "To increase first-pass metabolism"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Enteric coating delays absorption.",
+    "Coated tablets should not be crushed.",
+    "No."
+   ],
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GPX-05",
+   "topic": "distribution",
+   "level": 2,
+   "q": "A single 100 mg dose produces an initial plasma concentration of 20 mg/L. What is the apparent volume of distribution?",
+   "options": [
+    "5 L",
+    "0.2 L",
+    "20 L",
+    "2,000 L"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Vd = dose ÷ C₀ = 100 mg ÷ 20 mg/L.",
+    "Inverted.",
+    "No.",
+    "Units error."
+   ],
+   "ref": "KAT|Ch 3",
+   "keepOrder": true
+  },
+  {
+   "id": "GPX-06",
+   "topic": "distribution",
+   "level": 2,
+   "q": "A drug has a volume of distribution of 4 L in a 70-kg adult. Where is it mainly confined?",
+   "options": [
+    "Plasma (highly protein-bound or very large molecule, e.g. heparin)",
+    "Total body water",
+    "Extracellular fluid",
+    "Extensively bound in tissues"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Plasma volume ≈ 3–4 L.",
+    "≈ 42 L.",
+    "≈ 14 L.",
+    "Vd would be much larger than total body water."
+   ],
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GPX-07",
+   "topic": "distribution",
+   "level": 2,
+   "q": "The short duration of action of a single IV dose of thiopental is mainly due to:",
+   "options": [
+    "Redistribution from brain to muscle and fat",
+    "Rapid hepatic metabolism",
+    "Rapid renal excretion",
+    "Binding to plasma esterases"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Highly lipid-soluble: rapid brain entry then redistribution.",
+    "Metabolism is slow; this explains accumulation after repeated doses.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 25"
+  },
+  {
+   "id": "GPX-08",
+   "topic": "distribution",
+   "level": 2,
+   "q": "What is the role of P-glycoprotein (ABCB1) in drug disposition?",
+   "options": [
+    "An efflux pump that limits intestinal absorption and brain entry and pumps drugs into bile and urine",
+    "It carries drugs from gut lumen into blood",
+    "It metabolizes drugs by oxidation",
+    "It is a plasma binding protein"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Inhibitors (verapamil, amiodarone, clarithromycin) raise digoxin and dabigatran levels.",
+    "It pumps OUT of cells.",
+    "That is CYP450.",
+    "Albumin/α₁-acid glycoprotein."
+   ],
+   "ref": "KAT|Ch 4"
+  },
+  {
+   "id": "GPX-09",
+   "topic": "metabolism",
+   "level": 1,
+   "q": "Phase I drug metabolism reactions are mainly:",
+   "options": [
+    "Oxidation, reduction and hydrolysis",
+    "Glucuronidation",
+    "Sulfation",
+    "Acetylation"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Often by CYP450 enzymes in the smooth endoplasmic reticulum.",
+    "Phase II conjugation.",
+    "Phase II.",
+    "Phase II."
+   ],
+   "ref": "KAT|Ch 4"
+  },
+  {
+   "id": "GPX-10",
+   "topic": "metabolism",
+   "level": 2,
+   "q": "Which CYP isoform metabolizes the largest share of clinically used drugs?",
+   "options": [
+    "CYP3A4",
+    "CYP1A2",
+    "CYP2E1",
+    "CYP2D6"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. ≈ 50% of drugs; inhibited by clarithromycin, ketoconazole, grapefruit; induced by rifampicin, carbamazepine, St John's wort.",
+    "Theophylline, caffeine, clozapine.",
+    "Ethanol, paracetamol (toxic pathway).",
+    "≈ 20–25% (codeine, many antidepressants/β-blockers)."
+   ],
+   "ref": "KAT|Ch 4"
+  },
+  {
+   "id": "GPX-11",
+   "topic": "metabolism",
+   "level": 2,
+   "q": "Neonates develop 'grey baby syndrome' with chloramphenicol mainly because of:",
+   "options": [
+    "Immature glucuronidation (UGT) capacity",
+    "Excess acetylation",
+    "High renal clearance",
+    "High plasma albumin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Chloramphenicol accumulates → cardiovascular collapse.",
+    "No.",
+    "Neonatal renal function is immature.",
+    "No."
+   ],
+   "ref": "KAT|Ch 4"
+  },
+  {
+   "id": "GPX-12",
+   "topic": "metabolism",
+   "level": 3,
+   "q": "Chronic heavy alcohol use increases the risk of paracetamol hepatotoxicity because:",
+   "options": [
+    "CYP2E1 is induced and glutathione stores are depleted, increasing and failing to detoxify NAPQI",
+    "Alcohol inhibits paracetamol absorption",
+    "Alcohol increases glucuronidation",
+    "Alcohol blocks renal excretion of paracetamol"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "No.",
+    "Not the mechanism.",
+    "No."
+   ],
+   "ref": "KAT|Ch 4"
+  },
+  {
+   "id": "GPX-13",
+   "topic": "elimination",
+   "level": 2,
+   "q": "A drug has a half-life of 12 h. Given regularly, approximately when is steady state reached?",
+   "options": [
+    "About 48–60 h (4–5 half-lives)",
+    "12 h",
+    "24 h",
+    "1 week"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Steady state depends only on half-life, not dose or interval.",
+    "One half-life → 50%.",
+    "75%.",
+    "Too long."
+   ],
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GPX-14",
+   "topic": "elimination",
+   "level": 2,
+   "q": "Which dosing method keeps plasma concentration most constant over a 2-week admission?",
+   "options": [
+    "Continuous IV infusion",
+    "Once-weekly IV injection",
+    "Twice-weekly injection",
+    "Single daily injection"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. No peaks and troughs once at steady state.",
+    "Large fluctuations.",
+    "Fluctuations.",
+    "Peaks and troughs."
+   ],
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GPX-15",
+   "topic": "elimination",
+   "level": 2,
+   "q": "Steady-state concentration of a drug at a fixed infusion rate is determined by:",
+   "options": [
+    "Infusion rate ÷ clearance (Css = R/CL)",
+    "Volume of distribution only",
+    "Half-life only",
+    "Protein binding only"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Clearance alone (with F for oral) determines average Css.",
+    "Vd affects time course and loading dose.",
+    "Half-life determines TIME to steady state.",
+    "Indirectly through clearance."
+   ],
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GPX-16",
+   "topic": "elimination",
+   "level": 2,
+   "q": "A loading dose is calculated from:",
+   "options": [
+    "Target concentration × volume of distribution (÷ F if oral)",
+    "Target concentration × clearance",
+    "Half-life × dose",
+    "Clearance ÷ Vd"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Loading dose = Cp × Vd / F.",
+    "That gives the maintenance rate.",
+    "No.",
+    "That is the elimination rate constant k."
+   ],
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GPX-17",
+   "topic": "elimination",
+   "level": 2,
+   "q": "In aspirin overdose, alkalinizing the urine increases salicylate excretion because:",
+   "options": [
+    "Salicylic acid (weak acid) becomes ionized in alkaline urine and is 'trapped' — less tubular reabsorption",
+    "Bicarbonate increases glomerular filtration",
+    "Alkalinization increases protein binding",
+    "Bicarbonate is a salicylate antidote that binds it"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Ion trapping.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GPX-18",
+   "topic": "elimination",
+   "level": 2,
+   "q": "A weak base with pKa 7.0 is at pH 7.0. What fraction is ionized?",
+   "options": [
+    "50%",
+    "10%",
+    "90%",
+    "99%"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. When pH = pKa, ionized = un-ionized.",
+    "That is at pH 8.0 for a base.",
+    "That is at pH 6.0 for a base.",
+    "pH 5.0 for a base."
+   ],
+   "ref": "KAT|Ch 1"
+  },
+  {
+   "id": "GPX-19",
+   "topic": "receptors",
+   "level": 1,
+   "q": "Which receptor type acts fastest (milliseconds)?",
+   "options": [
+    "Ligand-gated ion channel (e.g. nicotinic, GABA-A)",
+    "G-protein-coupled receptor",
+    "Tyrosine-kinase receptor",
+    "Nuclear receptor"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Direct channel opening.",
+    "Seconds.",
+    "Minutes.",
+    "Hours (gene transcription)."
+   ],
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GPX-20",
+   "topic": "receptors",
+   "level": 2,
+   "q": "Which receptor class do steroid and thyroid hormones act on?",
+   "options": [
+    "Intracellular (nuclear) receptors that regulate gene transcription",
+    "Ligand-gated ion channels",
+    "Tyrosine-kinase receptors",
+    "Gs-coupled receptors"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Slow onset, persistent effects.",
+    "No.",
+    "Insulin and growth factors.",
+    "β-agonists."
+   ],
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GPX-21",
+   "topic": "receptors",
+   "level": 2,
+   "q": "Protamine reverses heparin by which type of antagonism?",
+   "options": [
+    "Chemical antagonism — it binds heparin directly to form an inactive complex",
+    "Competitive receptor antagonism",
+    "Physiological antagonism",
+    "Pharmacokinetic antagonism"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "No receptor involved.",
+    "Opposing effects through different receptors (e.g. adrenaline vs histamine).",
+    "Altering absorption/metabolism."
+   ],
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GPX-22",
+   "topic": "receptors",
+   "level": 2,
+   "q": "Adrenaline reversing histamine-induced bronchospasm is an example of:",
+   "options": [
+    "Physiological (functional) antagonism",
+    "Competitive antagonism",
+    "Chemical antagonism",
+    "Irreversible antagonism"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Opposite effects via different receptors.",
+    "They act on different receptors.",
+    "No binding between them.",
+    "No."
+   ],
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GPX-23",
+   "topic": "receptors",
+   "level": 2,
+   "q": "Rapidly diminishing response to repeated doses over minutes (e.g. ephedrine, nitrates) is called:",
+   "options": [
+    "Tachyphylaxis",
+    "Idiosyncrasy",
+    "Supersensitivity",
+    "Addiction"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Acute tolerance (e.g. depletion of transmitter stores).",
+    "Unusual genetically determined reaction.",
+    "Opposite.",
+    "Behavioural."
+   ],
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GPX-24",
+   "topic": "dose-response",
+   "level": 2,
+   "q": "Drug A has a lower EC₅₀ than drug B but the same maximal effect. Therefore drug A is:",
+   "options": [
+    "More potent, equally efficacious",
+    "More efficacious",
+    "Less potent",
+    "A partial agonist"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Potency = position on the dose axis; efficacy = Emax.",
+    "Emax is the same.",
+    "Lower EC₅₀ = more potent.",
+    "Same Emax as B."
+   ],
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GPX-25",
+   "topic": "dose-response",
+   "level": 2,
+   "q": "A competitive antagonist added to an agonist produces which change on the log dose–response curve?",
+   "options": [
+    "Parallel rightward shift with the same maximum",
+    "Reduced maximum with no shift",
+    "Leftward shift",
+    "No change"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Surmountable: ↑ EC₅₀, Emax unchanged.",
+    "Non-competitive/irreversible.",
+    "Potentiation.",
+    "No."
+   ],
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GPX-26",
+   "topic": "dose-response",
+   "level": 2,
+   "q": "A competitive enzyme inhibitor affects Michaelis–Menten parameters by:",
+   "options": [
+    "Increasing Km with no change in Vmax",
+    "Decreasing Vmax with no change in Km",
+    "Decreasing both",
+    "Increasing Vmax"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Overcome by more substrate.",
+    "Non-competitive inhibition.",
+    "Uncompetitive.",
+    "No."
+   ],
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GPX-27",
+   "topic": "dose-response",
+   "level": 1,
+   "q": "The therapeutic index is defined as:",
+   "options": [
+    "TD₅₀ ÷ ED₅₀ (or LD₅₀ ÷ ED₅₀ in animals)",
+    "ED₅₀ ÷ TD₅₀",
+    "Emax ÷ EC₅₀",
+    "Dose ÷ clearance"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. A large value means a wide safety margin.",
+    "Inverted.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GPX-28",
+   "topic": "dose-response",
+   "level": 2,
+   "q": "Which drug pair is an example of synergism (effect greater than the sum)?",
+   "options": [
+    "Trimethoprim + sulfamethoxazole (sequential folate blockade)",
+    "Two short-acting β₂ agonists",
+    "Naloxone + morphine",
+    "Heparin + protamine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Additive.",
+    "Antagonism.",
+    "Chemical antagonism."
+   ],
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GPX-29",
+   "topic": "pharmacogenetics",
+   "level": 2,
+   "q": "A patient develops prolonged apnoea after succinylcholine. The most likely cause is:",
+   "options": [
+    "Genetic pseudocholinesterase (butyrylcholinesterase) deficiency",
+    "CYP2D6 poor metabolism",
+    "Slow acetylation",
+    "G6PD deficiency"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Succinylcholine is normally hydrolysed in minutes.",
+    "Not involved.",
+    "Isoniazid/hydralazine.",
+    "Haemolysis."
+   ],
+   "ref": "KAT|Ch 5"
+  },
+  {
+   "id": "GPX-30",
+   "topic": "pharmacogenetics",
+   "level": 2,
+   "q": "Which drug is most associated with haemolysis in G6PD deficiency?",
+   "options": [
+    "Primaquine",
+    "Paracetamol in normal doses",
+    "Amoxicillin",
+    "Metformin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Also dapsone, rasburicase, nitrofurantoin, sulfonamides.",
+    "Generally safe.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 5"
+  },
+  {
+   "id": "GPX-31",
+   "topic": "pharmacogenetics",
+   "level": 3,
+   "q": "Which drug is CONTRAINDICATED in pregnancy because it is a known teratogen (formerly FDA category X)?",
+   "options": [
+    "Isotretinoin",
+    "Paracetamol",
+    "Penicillin",
+    "Insulin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Severe craniofacial, cardiac and CNS malformations — pregnancy prevention programme.",
+    "Considered safe.",
+    "Safe.",
+    "Safe and preferred."
+   ],
+   "ref": "KAT|Ch 59"
+  },
+  {
+   "id": "GPX-32",
+   "topic": "pharmacogenetics",
+   "level": 2,
+   "q": "When is the embryo most sensitive to structural teratogenic damage?",
+   "options": [
+    "Organogenesis — about days 18–55 after conception (weeks 3–8)",
+    "First 2 weeks after conception",
+    "Third trimester",
+    "During labour"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Before this: 'all-or-none' effect.",
+    "All-or-none period.",
+    "Functional, not major structural, effects.",
+    "No."
+   ],
+   "ref": "KAT|Ch 59"
   }
  ]
 }

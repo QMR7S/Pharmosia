@@ -3,179 +3,1177 @@
  "title": "Cardiovascular & Renal Pharmacology",
  "title_ar": "أدوية القلب والأوعية الدموية والكلى",
  "stage": 3,
- "refs": ["KAT|Ch 11–15, 35", "LIP|Ch 15–21", "RANG|Ch 21–23, 30"],
+ "refs": [
+  "KAT|Ch 11–15, 35",
+  "LIP|Ch 15–21",
+  "RANG|Ch 21–23, 30"
+ ],
  "topics": [
-  {"id": "diuretics", "title": "Diuretics"},
-  {"id": "antihypertensives", "title": "RAAS inhibitors & calcium-channel blockers"},
-  {"id": "heart-failure", "title": "Heart failure drugs"},
-  {"id": "antianginal", "title": "Antianginal drugs"},
-  {"id": "antiarrhythmics", "title": "Antiarrhythmic drugs"},
-  {"id": "lipids", "title": "Lipid-lowering drugs"}
+  {
+   "id": "diuretics",
+   "title": "Diuretics"
+  },
+  {
+   "id": "antihypertensives",
+   "title": "RAAS inhibitors & calcium-channel blockers"
+  },
+  {
+   "id": "heart-failure",
+   "title": "Heart failure drugs"
+  },
+  {
+   "id": "antianginal",
+   "title": "Antianginal drugs"
+  },
+  {
+   "id": "antiarrhythmics",
+   "title": "Antiarrhythmic drugs"
+  },
+  {
+   "id": "lipids",
+   "title": "Lipid-lowering drugs"
+  }
  ],
  "questions": [
-  {"id": "CV-01", "topic": "diuretics", "level": 1,
+  {
+   "id": "CV-01",
+   "topic": "diuretics",
+   "level": 1,
    "q": "Furosemide acts by inhibiting which transporter?",
-   "options": ["Na^{+}/Cl^{−} cotransporter in the distal convoluted tubule", "Na^{+}/K^{+}/2Cl^{−} cotransporter (NKCC2) in the thick ascending limb of the loop of Henle", "Epithelial sodium channel (ENaC) in the collecting duct", "Carbonic anhydrase in the proximal tubule"],
+   "options": [
+    "Na^{+}/Cl^{−} cotransporter in the distal convoluted tubule",
+    "Na^{+}/K^{+}/2Cl^{−} cotransporter (NKCC2) in the thick ascending limb of the loop of Henle",
+    "Epithelial sodium channel (ENaC) in the collecting duct",
+    "Carbonic anhydrase in the proximal tubule"
+   ],
    "answer": 1,
-   "rationale": ["NCC in the DCT is the target of thiazides.", "Correct. Loop diuretics block NKCC2, abolishing the medullary concentration gradient — the most potent ('high-ceiling') diuretics.", "ENaC is blocked by amiloride and triamterene.", "Carbonic anhydrase is inhibited by acetazolamide."],
-   "ref": "KAT|Ch 15"},
-  {"id": "CV-02", "topic": "diuretics", "level": 1,
+   "rationale": [
+    "NCC in the DCT is the target of thiazides.",
+    "Correct. Loop diuretics block NKCC2, abolishing the medullary concentration gradient — the most potent ('high-ceiling') diuretics.",
+    "ENaC is blocked by amiloride and triamterene.",
+    "Carbonic anhydrase is inhibited by acetazolamide."
+   ],
+   "ref": "KAT|Ch 15"
+  },
+  {
+   "id": "CV-02",
+   "topic": "diuretics",
+   "level": 1,
    "q": "Which electrolyte disturbance is caused by BOTH loop and thiazide diuretics?",
-   "options": ["Hyperkalaemia", "Hypokalaemia", "Hypercalcaemia", "Hypermagnesaemia"],
+   "options": [
+    "Hyperkalaemia",
+    "Hypokalaemia",
+    "Hypercalcaemia",
+    "Hypermagnesaemia"
+   ],
    "answer": 1,
-   "rationale": ["Hyperkalaemia is caused by potassium-sparing diuretics, ACE inhibitors and ARBs.", "Correct. Increased Na^{+} delivery to the collecting duct enhances K^{+} secretion; both also cause hyponatraemia, hypomagnesaemia, metabolic alkalosis and hyperuricaemia.", "Thiazides cause hypercalcaemia, whereas loop diuretics cause hypocalcaemia (calciuria).", "Both cause hypomagnesaemia."],
+   "rationale": [
+    "Hyperkalaemia is caused by potassium-sparing diuretics, ACE inhibitors and ARBs.",
+    "Correct. Increased Na^{+} delivery to the collecting duct enhances K^{+} secretion; both also cause hyponatraemia, hypomagnesaemia, metabolic alkalosis and hyperuricaemia.",
+    "Thiazides cause hypercalcaemia, whereas loop diuretics cause hypocalcaemia (calciuria).",
+    "Both cause hypomagnesaemia."
+   ],
    "pearl": "Calcium: 'Loops Lose calcium' (used in hypercalcaemia); thiazides retain calcium (used in calcium kidney stones).",
-   "ref": "KAT|Ch 15"},
-  {"id": "CV-03", "topic": "diuretics", "level": 2,
+   "ref": "KAT|Ch 15"
+  },
+  {
+   "id": "CV-03",
+   "topic": "diuretics",
+   "level": 2,
    "q": "Which adverse effect is particularly associated with high-dose, rapid IV furosemide, especially with aminoglycosides?",
-   "options": ["Gynaecomastia", "Ototoxicity", "Hyperkalaemia", "Hypoglycaemia"],
+   "options": [
+    "Gynaecomastia",
+    "Ototoxicity",
+    "Hyperkalaemia",
+    "Hypoglycaemia"
+   ],
    "answer": 1,
-   "rationale": ["Gynaecomastia is a spironolactone effect.", "Correct. Loop diuretics affect ion transport in the inner ear; risk increases with high plasma levels (rapid infusion, renal impairment) and with other ototoxic drugs.", "Loop diuretics cause hypokalaemia.", "Diuretics may raise, not lower, glucose."],
+   "rationale": [
+    "Gynaecomastia is a spironolactone effect.",
+    "Correct. Loop diuretics affect ion transport in the inner ear; risk increases with high plasma levels (rapid infusion, renal impairment) and with other ototoxic drugs.",
+    "Loop diuretics cause hypokalaemia.",
+    "Diuretics may raise, not lower, glucose."
+   ],
    "pearl": "BNF: IV furosemide should not exceed 4 mg/minute to reduce ototoxicity.",
-   "ref": "BNF|Furosemide"},
-  {"id": "CV-04", "topic": "diuretics", "level": 1,
+   "ref": "BNF|Furosemide"
+  },
+  {
+   "id": "CV-04",
+   "topic": "diuretics",
+   "level": 1,
    "q": "Gynaecomastia and hyperkalaemia are characteristic adverse effects of:",
-   "options": ["Spironolactone", "Indapamide", "Bumetanide", "Acetazolamide"],
+   "options": [
+    "Spironolactone",
+    "Indapamide",
+    "Bumetanide",
+    "Acetazolamide"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Spironolactone antagonizes aldosterone (K^{+}-sparing) and also androgen and progesterone receptors. Eplerenone is more selective and causes less gynaecomastia.", "Indapamide is thiazide-like and causes hypokalaemia.", "Bumetanide is a loop diuretic (hypokalaemia).", "Acetazolamide causes hypokalaemia and hyperchloraemic metabolic acidosis."],
-   "ref": "KAT|Ch 15"},
-  {"id": "CV-05", "topic": "antihypertensives", "level": 1,
+   "rationale": [
+    "Correct. Spironolactone antagonizes aldosterone (K^{+}-sparing) and also androgen and progesterone receptors. Eplerenone is more selective and causes less gynaecomastia.",
+    "Indapamide is thiazide-like and causes hypokalaemia.",
+    "Bumetanide is a loop diuretic (hypokalaemia).",
+    "Acetazolamide causes hypokalaemia and hyperchloraemic metabolic acidosis."
+   ],
+   "ref": "KAT|Ch 15"
+  },
+  {
+   "id": "CV-05",
+   "topic": "antihypertensives",
+   "level": 1,
    "q": "A persistent dry cough with lisinopril is caused by:",
-   "options": ["Increased angiotensin II", "Accumulation of bradykinin and substance P", "Hyperkalaemia", "Direct irritation of the bronchial mucosa by the tablet"],
+   "options": [
+    "Increased angiotensin II",
+    "Accumulation of bradykinin and substance P",
+    "Hyperkalaemia",
+    "Direct irritation of the bronchial mucosa by the tablet"
+   ],
    "answer": 1,
-   "rationale": ["ACE inhibitors reduce angiotensin II formation.", "Correct. ACE (kininase II) also degrades bradykinin; its accumulation in the airway causes cough in about 10% of patients — switch to an ARB.", "Hyperkalaemia does not cause cough.", "The cough is pharmacological, not local irritation."],
+   "rationale": [
+    "ACE inhibitors reduce angiotensin II formation.",
+    "Correct. ACE (kininase II) also degrades bradykinin; its accumulation in the airway causes cough in about 10% of patients — switch to an ARB.",
+    "Hyperkalaemia does not cause cough.",
+    "The cough is pharmacological, not local irritation."
+   ],
    "pearl": "Bradykinin also contributes to ACE-inhibitor angioedema (more common in Black patients); after angioedema avoid ACE inhibitors permanently.",
-   "ref": "KAT|Ch 11"},
-  {"id": "CV-06", "topic": "antihypertensives", "level": 1,
+   "ref": "KAT|Ch 11"
+  },
+  {
+   "id": "CV-06",
+   "topic": "antihypertensives",
+   "level": 1,
    "q": "ACE inhibitors and ARBs are contraindicated in:",
-   "options": ["Diabetic nephropathy with albuminuria", "Pregnancy", "Heart failure with reduced ejection fraction", "Post-myocardial infarction"],
+   "options": [
+    "Diabetic nephropathy with albuminuria",
+    "Pregnancy",
+    "Heart failure with reduced ejection fraction",
+    "Post-myocardial infarction"
+   ],
    "answer": 1,
-   "rationale": ["Albuminuric diabetic kidney disease is a strong indication.", "Correct. RAAS blockers are fetotoxic in the second and third trimesters (oligohydramnios, renal failure, skull hypoplasia); stop when pregnancy is planned or confirmed.", "HFrEF is a core indication (mortality benefit).", "Post-MI is an indication, especially with LV dysfunction."],
+   "rationale": [
+    "Albuminuric diabetic kidney disease is a strong indication.",
+    "Correct. RAAS blockers are fetotoxic in the second and third trimesters (oligohydramnios, renal failure, skull hypoplasia); stop when pregnancy is planned or confirmed.",
+    "HFrEF is a core indication (mortality benefit).",
+    "Post-MI is an indication, especially with LV dysfunction."
+   ],
    "pearl": "Also avoid with bilateral renal artery stenosis and a history of angioedema; check U&Es 1–2 weeks after starting.",
-   "ref": "BNF|ACE inhibitors"},
-  {"id": "CV-07", "topic": "antihypertensives", "level": 2,
+   "ref": "BNF|ACE inhibitors"
+  },
+  {
+   "id": "CV-07",
+   "topic": "antihypertensives",
+   "level": 2,
    "q": "Two weeks after starting ramipril, a patient's creatinine rose by 15% and potassium is 5.2 mmol/L. What is the most appropriate action?",
-   "options": ["Stop ramipril immediately and never rechallenge", "Continue ramipril and recheck renal function and potassium", "Add spironolactone", "Double the dose of ramipril"],
+   "options": [
+    "Stop ramipril immediately and never rechallenge",
+    "Continue ramipril and recheck renal function and potassium",
+    "Add spironolactone",
+    "Double the dose of ramipril"
+   ],
    "answer": 1,
-   "rationale": ["A small rise in creatinine (<30%) is expected from reduced efferent arteriolar tone and does not require stopping.", "Correct. A creatinine rise up to 30% (or eGFR fall <25%) and K^{+} below 6.0 mmol/L are acceptable; continue and monitor.", "Adding spironolactone now would increase hyperkalaemia risk.", "Uptitration should wait until renal function and K^{+} are stable."],
+   "rationale": [
+    "A small rise in creatinine (<30%) is expected from reduced efferent arteriolar tone and does not require stopping.",
+    "Correct. A creatinine rise up to 30% (or eGFR fall <25%) and K^{+} below 6.0 mmol/L are acceptable; continue and monitor.",
+    "Adding spironolactone now would increase hyperkalaemia risk.",
+    "Uptitration should wait until renal function and K^{+} are stable."
+   ],
    "pearl": "Stop or reduce if creatinine rises >30% or K^{+} ≥ 6.0 mmol/L; look for renal artery stenosis, NSAIDs and K^{+} supplements.",
-   "ref": "DIP|Hypertension chapter"},
-  {"id": "CV-08", "topic": "antihypertensives", "level": 1,
+   "ref": "DIP|Hypertension chapter"
+  },
+  {
+   "id": "CV-08",
+   "topic": "antihypertensives",
+   "level": 1,
    "q": "Ankle oedema with amlodipine is due to:",
-   "options": ["Sodium and water retention by the kidney", "Precapillary arteriolar dilation increasing capillary hydrostatic pressure", "Hypoalbuminaemia", "Heart failure caused by negative inotropy"],
+   "options": [
+    "Sodium and water retention by the kidney",
+    "Precapillary arteriolar dilation increasing capillary hydrostatic pressure",
+    "Hypoalbuminaemia",
+    "Heart failure caused by negative inotropy"
+   ],
    "answer": 1,
-   "rationale": ["The oedema is not mainly renal; it responds poorly to diuretics.", "Correct. Arteriolar (not venous) dilation raises capillary pressure; adding an ACE inhibitor/ARB (venodilation) reduces it.", "Amlodipine does not affect albumin.", "Dihydropyridines have minimal negative inotropy at clinical doses."],
-   "ref": "KAT|Ch 12"},
-  {"id": "CV-09", "topic": "antihypertensives", "level": 2,
+   "rationale": [
+    "The oedema is not mainly renal; it responds poorly to diuretics.",
+    "Correct. Arteriolar (not venous) dilation raises capillary pressure; adding an ACE inhibitor/ARB (venodilation) reduces it.",
+    "Amlodipine does not affect albumin.",
+    "Dihydropyridines have minimal negative inotropy at clinical doses."
+   ],
+   "ref": "KAT|Ch 12"
+  },
+  {
+   "id": "CV-09",
+   "topic": "antihypertensives",
+   "level": 2,
    "q": "Which combination carries a high risk of severe bradycardia and AV block?",
-   "options": ["Amlodipine + bisoprolol", "Verapamil + atenolol", "Ramipril + amlodipine", "Indapamide + perindopril"],
+   "options": [
+    "Amlodipine + bisoprolol",
+    "Verapamil + atenolol",
+    "Ramipril + amlodipine",
+    "Indapamide + perindopril"
+   ],
    "answer": 1,
-   "rationale": ["Dihydropyridines (amlodipine) have little effect on the AV node and combine safely with β-blockers.", "Correct. Verapamil (non-dihydropyridine) depresses SA/AV nodes and contractility; with a β-blocker it can cause asystole, AV block and heart failure. IV verapamil must never be given to a patient on a β-blocker.", "This is a recommended combination.", "This is a recommended combination (e.g. in the PROGRESS trial)."],
-   "ref": "BNF|Verapamil hydrochloride"},
-  {"id": "CV-10", "topic": "heart-failure", "level": 2,
+   "rationale": [
+    "Dihydropyridines (amlodipine) have little effect on the AV node and combine safely with β-blockers.",
+    "Correct. Verapamil (non-dihydropyridine) depresses SA/AV nodes and contractility; with a β-blocker it can cause asystole, AV block and heart failure. IV verapamil must never be given to a patient on a β-blocker.",
+    "This is a recommended combination.",
+    "This is a recommended combination (e.g. in the PROGRESS trial)."
+   ],
+   "ref": "BNF|Verapamil hydrochloride"
+  },
+  {
+   "id": "CV-10",
+   "topic": "heart-failure",
+   "level": 2,
    "q": "Which drug classes form the 'four pillars' of guideline-directed therapy that reduce mortality in HFrEF?",
-   "options": ["Loop diuretic, digoxin, nitrate, aspirin", "ARNI/ACE inhibitor/ARB, evidence-based β-blocker, mineralocorticoid receptor antagonist, SGLT2 inhibitor", "Calcium-channel blocker, statin, aspirin, loop diuretic", "Ivabradine, digoxin, hydralazine, amiodarone"],
+   "options": [
+    "Loop diuretic, digoxin, nitrate, aspirin",
+    "ARNI/ACE inhibitor/ARB, evidence-based β-blocker, mineralocorticoid receptor antagonist, SGLT2 inhibitor",
+    "Calcium-channel blocker, statin, aspirin, loop diuretic",
+    "Ivabradine, digoxin, hydralazine, amiodarone"
+   ],
    "answer": 1,
-   "rationale": ["Loop diuretics relieve congestion and digoxin reduces hospitalization, but neither reduces mortality.", "Correct. Sacubitril/valsartan (or ACEi/ARB), bisoprolol/carvedilol/metoprolol succinate, spironolactone/eplerenone and dapagliflozin/empagliflozin each reduce mortality and hospitalization.", "Non-dihydropyridine CCBs are harmful in HFrEF; statins and aspirin are not HF-specific therapies.", "These are add-on or selected-patient drugs, not the foundational four."],
-   "ref": "DIP|Heart failure with reduced ejection fraction"},
-  {"id": "CV-11", "topic": "heart-failure", "level": 2,
+   "rationale": [
+    "Loop diuretics relieve congestion and digoxin reduces hospitalization, but neither reduces mortality.",
+    "Correct. Sacubitril/valsartan (or ACEi/ARB), bisoprolol/carvedilol/metoprolol succinate, spironolactone/eplerenone and dapagliflozin/empagliflozin each reduce mortality and hospitalization.",
+    "Non-dihydropyridine CCBs are harmful in HFrEF; statins and aspirin are not HF-specific therapies.",
+    "These are add-on or selected-patient drugs, not the foundational four."
+   ],
+   "ref": "DIP|Heart failure with reduced ejection fraction"
+  },
+  {
+   "id": "CV-11",
+   "topic": "heart-failure",
+   "level": 2,
    "q": "When switching a patient from enalapril to sacubitril/valsartan, a washout of at least 36 hours is required to prevent:",
-   "options": ["Hyperkalaemia", "Angioedema", "Hypoglycaemia", "Rebound hypertension"],
+   "options": [
+    "Hyperkalaemia",
+    "Angioedema",
+    "Hypoglycaemia",
+    "Rebound hypertension"
+   ],
    "answer": 1,
-   "rationale": ["Hyperkalaemia is a risk of both drugs but is not why the washout is required.", "Correct. Neprilysin and ACE both degrade bradykinin; inhibiting both at once markedly increases angioedema risk. Never co-administer.", "Neither drug causes hypoglycaemia.", "Rebound hypertension is a clonidine phenomenon."],
-   "ref": "BNF|Sacubitril with valsartan"},
-  {"id": "CV-12", "topic": "heart-failure", "level": 2,
+   "rationale": [
+    "Hyperkalaemia is a risk of both drugs but is not why the washout is required.",
+    "Correct. Neprilysin and ACE both degrade bradykinin; inhibiting both at once markedly increases angioedema risk. Never co-administer.",
+    "Neither drug causes hypoglycaemia.",
+    "Rebound hypertension is a clonidine phenomenon."
+   ],
+   "ref": "BNF|Sacubitril with valsartan"
+  },
+  {
+   "id": "CV-12",
+   "topic": "heart-failure",
+   "level": 2,
    "q": "Which factor most increases the risk of digoxin toxicity?",
-   "options": ["Hyperkalaemia", "Hypokalaemia", "Hyponatraemia", "Hypocalcaemia"],
+   "options": [
+    "Hyperkalaemia",
+    "Hypokalaemia",
+    "Hyponatraemia",
+    "Hypocalcaemia"
+   ],
    "answer": 1,
-   "rationale": ["High K^{+} reduces digoxin binding (but hyperkalaemia is a feature of severe acute toxicity).", "Correct. Digoxin competes with K^{+} at the Na^{+}/K^{+}-ATPase; hypokalaemia (e.g. from loop or thiazide diuretics) increases binding and toxicity. Hypomagnesaemia and hypercalcaemia also predispose.", "Hyponatraemia is not a major predisposing factor.", "Hypercalcaemia, not hypocalcaemia, increases toxicity."],
+   "rationale": [
+    "High K^{+} reduces digoxin binding (but hyperkalaemia is a feature of severe acute toxicity).",
+    "Correct. Digoxin competes with K^{+} at the Na^{+}/K^{+}-ATPase; hypokalaemia (e.g. from loop or thiazide diuretics) increases binding and toxicity. Hypomagnesaemia and hypercalcaemia also predispose.",
+    "Hyponatraemia is not a major predisposing factor.",
+    "Hypercalcaemia, not hypocalcaemia, increases toxicity."
+   ],
    "pearl": "Toxicity: nausea, vomiting, confusion, yellow-green vision (xanthopsia), any arrhythmia (e.g. bigeminy, atrial tachycardia with block). Antidote: digoxin-specific antibody fragments.",
-   "ref": "KAT|Ch 13"},
-  {"id": "CV-13", "topic": "heart-failure", "level": 2,
+   "ref": "KAT|Ch 13"
+  },
+  {
+   "id": "CV-13",
+   "topic": "heart-failure",
+   "level": 2,
    "q": "Which drug added to digoxin requires roughly halving the digoxin dose?",
-   "options": ["Amiodarone", "Rifampicin", "Cholestyramine", "Furosemide (no adjustment needed)"],
+   "options": [
+    "Amiodarone",
+    "Rifampicin",
+    "Cholestyramine",
+    "Furosemide (no adjustment needed)"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Amiodarone (also verapamil, quinidine, clarithromycin) inhibits P-glycoprotein and renal clearance of digoxin, roughly doubling its plasma concentration; BNF advises halving the digoxin dose.", "Rifampicin induces P-gp and lowers digoxin levels.", "Cholestyramine reduces digoxin absorption.", "Furosemide does not change digoxin clearance much but increases toxicity indirectly via hypokalaemia."],
-   "ref": "BNF|Interactions: digoxin"},
-  {"id": "CV-14", "topic": "antianginal", "level": 1,
+   "rationale": [
+    "Correct. Amiodarone (also verapamil, quinidine, clarithromycin) inhibits P-glycoprotein and renal clearance of digoxin, roughly doubling its plasma concentration; BNF advises halving the digoxin dose.",
+    "Rifampicin induces P-gp and lowers digoxin levels.",
+    "Cholestyramine reduces digoxin absorption.",
+    "Furosemide does not change digoxin clearance much but increases toxicity indirectly via hypokalaemia."
+   ],
+   "ref": "BNF|Interactions: digoxin"
+  },
+  {
+   "id": "CV-14",
+   "topic": "antianginal",
+   "level": 1,
    "q": "Sildenafil is contraindicated in a patient using which drug?",
-   "options": ["Amlodipine", "Isosorbide mononitrate", "Bisoprolol", "Atorvastatin"],
+   "options": [
+    "Amlodipine",
+    "Isosorbide mononitrate",
+    "Bisoprolol",
+    "Atorvastatin"
+   ],
    "answer": 1,
-   "rationale": ["Caution with additive hypotension, but not an absolute contraindication.", "Correct. Nitrates increase cGMP via NO; PDE5 inhibitors prevent its breakdown — the combination causes severe, potentially fatal hypotension.", "β-blockers can be used with PDE5 inhibitors.", "No significant interaction."],
-   "ref": "BNF|Sildenafil"},
-  {"id": "CV-15", "topic": "antianginal", "level": 2,
+   "rationale": [
+    "Caution with additive hypotension, but not an absolute contraindication.",
+    "Correct. Nitrates increase cGMP via NO; PDE5 inhibitors prevent its breakdown — the combination causes severe, potentially fatal hypotension.",
+    "β-blockers can be used with PDE5 inhibitors.",
+    "No significant interaction."
+   ],
+   "ref": "BNF|Sildenafil"
+  },
+  {
+   "id": "CV-15",
+   "topic": "antianginal",
+   "level": 2,
    "q": "Ivabradine reduces heart rate by:",
-   "options": ["Blocking β_{1} receptors", "Selectively inhibiting the I_{f} ('funny') current in the sinoatrial node", "Blocking L-type calcium channels", "Inhibiting Na^{+}/K^{+}-ATPase"],
+   "options": [
+    "Blocking β_{1} receptors",
+    "Selectively inhibiting the I_{f} ('funny') current in the sinoatrial node",
+    "Blocking L-type calcium channels",
+    "Inhibiting Na^{+}/K^{+}-ATPase"
+   ],
    "answer": 1,
-   "rationale": ["Ivabradine is not a β-blocker; it does not reduce contractility.", "Correct. It slows SA-node depolarization without affecting contractility or BP. It requires sinus rhythm (no use in AF) and can cause luminous visual phenomena (phosphenes).", "Calcium-channel blockade is the mechanism of verapamil and diltiazem.", "Na^{+}/K^{+}-ATPase inhibition is digoxin's mechanism."],
-   "ref": "KAT|Ch 12"},
-  {"id": "CV-16", "topic": "antianginal", "level": 2,
+   "rationale": [
+    "Ivabradine is not a β-blocker; it does not reduce contractility.",
+    "Correct. It slows SA-node depolarization without affecting contractility or BP. It requires sinus rhythm (no use in AF) and can cause luminous visual phenomena (phosphenes).",
+    "Calcium-channel blockade is the mechanism of verapamil and diltiazem.",
+    "Na^{+}/K^{+}-ATPase inhibition is digoxin's mechanism."
+   ],
+   "ref": "KAT|Ch 12"
+  },
+  {
+   "id": "CV-16",
+   "topic": "antianginal",
+   "level": 2,
    "q": "Ranolazine relieves chronic angina mainly by:",
-   "options": ["Blocking the late inward sodium current, reducing intracellular calcium overload", "Dilating coronary arteries through NO release", "Reducing heart rate via β-blockade", "Inhibiting platelet aggregation"],
+   "options": [
+    "Blocking the late inward sodium current, reducing intracellular calcium overload",
+    "Dilating coronary arteries through NO release",
+    "Reducing heart rate via β-blockade",
+    "Inhibiting platelet aggregation"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Inhibiting late I_{Na} reduces Na^{+}-dependent Ca^{2+} overload and diastolic wall tension, with little effect on HR or BP. It prolongs QT and is a CYP3A4 substrate.", "NO-mediated vasodilation is the action of nitrates.", "Ranolazine has no β-blocking action.", "It has no antiplatelet effect."],
-   "ref": "KAT|Ch 12"},
-  {"id": "CV-17", "topic": "antiarrhythmics", "level": 2,
+   "rationale": [
+    "Correct. Inhibiting late I_{Na} reduces Na^{+}-dependent Ca^{2+} overload and diastolic wall tension, with little effect on HR or BP. It prolongs QT and is a CYP3A4 substrate.",
+    "NO-mediated vasodilation is the action of nitrates.",
+    "Ranolazine has no β-blocking action.",
+    "It has no antiplatelet effect."
+   ],
+   "ref": "KAT|Ch 12"
+  },
+  {
+   "id": "CV-17",
+   "topic": "antiarrhythmics",
+   "level": 2,
    "q": "Which adverse effect is NOT associated with long-term amiodarone?",
-   "options": ["Pulmonary fibrosis", "Hypothyroidism or hyperthyroidism", "Blue-grey skin discolouration and photosensitivity", "Gingival hyperplasia"],
+   "options": [
+    "Pulmonary fibrosis",
+    "Hypothyroidism or hyperthyroidism",
+    "Blue-grey skin discolouration and photosensitivity",
+    "Gingival hyperplasia"
+   ],
    "answer": 3,
-   "rationale": ["Pulmonary toxicity (pneumonitis/fibrosis) is a serious, well-known effect — baseline chest X-ray and lung function.", "Amiodarone contains iodine and resembles T4; it causes both hypo- and hyperthyroidism — monitor TFTs every 6 months.", "Photosensitivity and slate-grey pigmentation are typical; corneal microdeposits are almost universal.", "Correct (not associated). Gingival hyperplasia is caused by phenytoin, ciclosporin and dihydropyridine CCBs (nifedipine)."],
+   "rationale": [
+    "Pulmonary toxicity (pneumonitis/fibrosis) is a serious, well-known effect — baseline chest X-ray and lung function.",
+    "Amiodarone contains iodine and resembles T4; it causes both hypo- and hyperthyroidism — monitor TFTs every 6 months.",
+    "Photosensitivity and slate-grey pigmentation are typical; corneal microdeposits are almost universal.",
+    "Correct (not associated). Gingival hyperplasia is caused by phenytoin, ciclosporin and dihydropyridine CCBs (nifedipine)."
+   ],
    "pearl": "Amiodarone monitoring: TFTs, LFTs, chest X-ray, eye examination; very long half-life (≈ 50 days) means effects and interactions persist for months.",
-   "ref": "BNF|Amiodarone hydrochloride"},
-  {"id": "CV-18", "topic": "antiarrhythmics", "level": 2,
+   "ref": "BNF|Amiodarone hydrochloride"
+  },
+  {
+   "id": "CV-18",
+   "topic": "antiarrhythmics",
+   "level": 2,
    "q": "Adenosine is used to terminate paroxysmal supraventricular tachycardia. Which statement is correct?",
-   "options": ["Its half-life is about 6 hours", "It should be given as a rapid IV bolus followed by a saline flush; dipyridamole potentiates its effect", "Theophylline enhances its effect", "It is safe in severe asthma"],
+   "options": [
+    "Its half-life is about 6 hours",
+    "It should be given as a rapid IV bolus followed by a saline flush; dipyridamole potentiates its effect",
+    "Theophylline enhances its effect",
+    "It is safe in severe asthma"
+   ],
    "answer": 1,
-   "rationale": ["Its half-life is under 10 seconds — hence the rapid bolus.", "Correct. Adenosine transiently blocks the AV node (A_{1} receptors). Dipyridamole blocks its uptake (reduce dose to a quarter); patients feel brief chest tightness, flushing and a sense of doom.", "Theophylline/caffeine are adenosine-receptor antagonists and reduce its effect.", "Adenosine can cause bronchospasm; avoid in asthma (verapamil is an alternative)."],
-   "ref": "BNF|Adenosine"},
-  {"id": "CV-19", "topic": "antiarrhythmics", "level": 3,
+   "rationale": [
+    "Its half-life is under 10 seconds — hence the rapid bolus.",
+    "Correct. Adenosine transiently blocks the AV node (A_{1} receptors). Dipyridamole blocks its uptake (reduce dose to a quarter); patients feel brief chest tightness, flushing and a sense of doom.",
+    "Theophylline/caffeine are adenosine-receptor antagonists and reduce its effect.",
+    "Adenosine can cause bronchospasm; avoid in asthma (verapamil is an alternative)."
+   ],
+   "ref": "BNF|Adenosine"
+  },
+  {
+   "id": "CV-19",
+   "topic": "antiarrhythmics",
+   "level": 3,
    "q": "Flecainide is contraindicated after myocardial infarction or in structural heart disease because:",
-   "options": ["It causes heart block only in women", "The CAST trial showed increased mortality from proarrhythmia with class Ic agents in post-MI patients", "It is a strong CYP3A4 inducer", "It causes pulmonary fibrosis"],
+   "options": [
+    "It causes heart block only in women",
+    "The CAST trial showed increased mortality from proarrhythmia with class Ic agents in post-MI patients",
+    "It is a strong CYP3A4 inducer",
+    "It causes pulmonary fibrosis"
+   ],
    "answer": 1,
-   "rationale": ["The risk is not gender-specific.", "Correct. Class Ic drugs strongly slow conduction and can provoke ventricular tachyarrhythmias in scarred myocardium; reserve them for AF without structural heart disease (e.g. 'pill in the pocket').", "Flecainide is not an enzyme inducer (it is a CYP2D6 substrate).", "Pulmonary fibrosis is an amiodarone effect."],
-   "ref": "KAT|Ch 14"},
-  {"id": "CV-20", "topic": "antiarrhythmics", "level": 2,
+   "rationale": [
+    "The risk is not gender-specific.",
+    "Correct. Class Ic drugs strongly slow conduction and can provoke ventricular tachyarrhythmias in scarred myocardium; reserve them for AF without structural heart disease (e.g. 'pill in the pocket').",
+    "Flecainide is not an enzyme inducer (it is a CYP2D6 substrate).",
+    "Pulmonary fibrosis is an amiodarone effect."
+   ],
+   "ref": "KAT|Ch 14"
+  },
+  {
+   "id": "CV-20",
+   "topic": "antiarrhythmics",
+   "level": 2,
    "q": "Which drug is a class III antiarrhythmic that is also a non-selective β-blocker and requires QT monitoring?",
-   "options": ["Lidocaine", "Sotalol", "Verapamil", "Propafenone"],
+   "options": [
+    "Lidocaine",
+    "Sotalol",
+    "Verapamil",
+    "Propafenone"
+   ],
    "answer": 1,
-   "rationale": ["Lidocaine is class Ib (sodium-channel blocker).", "Correct. Sotalol blocks I_{Kr} (class III) and β-receptors (class II); torsades de pointes risk rises with hypokalaemia, bradycardia and renal impairment.", "Verapamil is class IV.", "Propafenone is class Ic (with weak β-blocking activity)."],
-   "ref": "KAT|Ch 14"},
-  {"id": "CV-21", "topic": "lipids", "level": 1,
+   "rationale": [
+    "Lidocaine is class Ib (sodium-channel blocker).",
+    "Correct. Sotalol blocks I_{Kr} (class III) and β-receptors (class II); torsades de pointes risk rises with hypokalaemia, bradycardia and renal impairment.",
+    "Verapamil is class IV.",
+    "Propafenone is class Ic (with weak β-blocking activity)."
+   ],
+   "ref": "KAT|Ch 14"
+  },
+  {
+   "id": "CV-21",
+   "topic": "lipids",
+   "level": 1,
    "q": "Statins lower LDL cholesterol primarily by:",
-   "options": ["Inhibiting intestinal cholesterol absorption", "Inhibiting HMG-CoA reductase, leading to up-regulation of hepatic LDL receptors", "Activating PPAR-α", "Binding bile acids in the gut"],
+   "options": [
+    "Inhibiting intestinal cholesterol absorption",
+    "Inhibiting HMG-CoA reductase, leading to up-regulation of hepatic LDL receptors",
+    "Activating PPAR-α",
+    "Binding bile acids in the gut"
+   ],
    "answer": 1,
-   "rationale": ["Ezetimibe inhibits intestinal absorption via NPC1L1.", "Correct. Reduced hepatic cholesterol synthesis increases LDL-receptor expression and LDL clearance from plasma.", "PPAR-α activation is the mechanism of fibrates (mainly lowering triglycerides).", "Bile-acid sequestrants (colestyramine) bind bile acids."],
+   "rationale": [
+    "Ezetimibe inhibits intestinal absorption via NPC1L1.",
+    "Correct. Reduced hepatic cholesterol synthesis increases LDL-receptor expression and LDL clearance from plasma.",
+    "PPAR-α activation is the mechanism of fibrates (mainly lowering triglycerides).",
+    "Bile-acid sequestrants (colestyramine) bind bile acids."
+   ],
    "pearl": "Short half-life statins (simvastatin, pravastatin) are best taken at night; atorvastatin and rosuvastatin can be taken any time.",
-   "ref": "KAT|Ch 35"},
-  {"id": "CV-22", "topic": "lipids", "level": 2,
+   "ref": "KAT|Ch 35"
+  },
+  {
+   "id": "CV-22",
+   "topic": "lipids",
+   "level": 2,
    "q": "A patient on atorvastatin reports muscle pain with CK 12 times the upper limit of normal. What is the correct action?",
-   "options": ["Continue atorvastatin and add coenzyme Q10", "Stop the statin and assess for rhabdomyolysis (renal function, urine)", "Reduce the dose by half and recheck in 6 months", "Switch to gemfibrozil"],
+   "options": [
+    "Continue atorvastatin and add coenzyme Q10",
+    "Stop the statin and assess for rhabdomyolysis (renal function, urine)",
+    "Reduce the dose by half and recheck in 6 months",
+    "Switch to gemfibrozil"
+   ],
    "answer": 1,
-   "rationale": ["CK >10 × ULN with symptoms is myopathy; continuing risks rhabdomyolysis.", "Correct. Stop the statin if CK >5 × ULN with symptoms (or >10 × ULN); check renal function and look for interacting drugs and hypothyroidism.", "Dose reduction is inappropriate with this degree of CK elevation.", "Gemfibrozil itself causes myopathy and is especially dangerous combined with statins."],
-   "ref": "BNF|Statins"},
-  {"id": "CV-23", "topic": "lipids", "level": 2,
+   "rationale": [
+    "CK >10 × ULN with symptoms is myopathy; continuing risks rhabdomyolysis.",
+    "Correct. Stop the statin if CK >5 × ULN with symptoms (or >10 × ULN); check renal function and look for interacting drugs and hypothyroidism.",
+    "Dose reduction is inappropriate with this degree of CK elevation.",
+    "Gemfibrozil itself causes myopathy and is especially dangerous combined with statins."
+   ],
+   "ref": "BNF|Statins"
+  },
+  {
+   "id": "CV-23",
+   "topic": "lipids",
+   "level": 2,
    "q": "Evolocumab and alirocumab lower LDL-C by:",
-   "options": ["Inhibiting PCSK9, which prevents LDL-receptor degradation", "Inhibiting microsomal triglyceride transfer protein", "Inhibiting cholesterol ester transfer protein", "Activating lipoprotein lipase"],
+   "options": [
+    "Inhibiting PCSK9, which prevents LDL-receptor degradation",
+    "Inhibiting microsomal triglyceride transfer protein",
+    "Inhibiting cholesterol ester transfer protein",
+    "Activating lipoprotein lipase"
+   ],
    "answer": 0,
-   "rationale": ["Correct. These monoclonal antibodies (SC every 2–4 weeks) block PCSK9, increasing recycling of LDL receptors and lowering LDL-C by about 60%. Inclisiran achieves this through siRNA.", "MTP inhibition is the mechanism of lomitapide.", "CETP inhibitors failed to show convincing benefit and are not used.", "Lipoprotein lipase activation is a fibrate effect."],
-   "ref": "KAT|Ch 35"},
-  {"id": "CV-24", "topic": "lipids", "level": 1,
+   "rationale": [
+    "Correct. These monoclonal antibodies (SC every 2–4 weeks) block PCSK9, increasing recycling of LDL receptors and lowering LDL-C by about 60%. Inclisiran achieves this through siRNA.",
+    "MTP inhibition is the mechanism of lomitapide.",
+    "CETP inhibitors failed to show convincing benefit and are not used.",
+    "Lipoprotein lipase activation is a fibrate effect."
+   ],
+   "ref": "KAT|Ch 35"
+  },
+  {
+   "id": "CV-24",
+   "topic": "lipids",
+   "level": 1,
    "q": "Flushing caused by nicotinic acid (niacin) can be reduced by taking which drug 30 minutes beforehand?",
-   "options": ["Aspirin", "Paracetamol", "Loratadine", "Metoprolol"],
+   "options": [
+    "Aspirin",
+    "Paracetamol",
+    "Loratadine",
+    "Metoprolol"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Niacin flushing is mediated by prostaglandin D_{2} release; low-dose aspirin (COX inhibition) attenuates it.", "Paracetamol has weak peripheral COX inhibition and is less effective.", "Flushing is prostaglandin-, not histamine-, mediated.", "β-blockers do not prevent flushing."],
-   "ref": "KAT|Ch 35"},
-  {"id": "CV-25", "topic": "antihypertensives", "level": 2,
+   "rationale": [
+    "Correct. Niacin flushing is mediated by prostaglandin D_{2} release; low-dose aspirin (COX inhibition) attenuates it.",
+    "Paracetamol has weak peripheral COX inhibition and is less effective.",
+    "Flushing is prostaglandin-, not histamine-, mediated.",
+    "β-blockers do not prevent flushing."
+   ],
+   "ref": "KAT|Ch 35"
+  },
+  {
+   "id": "CV-25",
+   "topic": "antihypertensives",
+   "level": 2,
    "q": "Prolonged high-rate sodium nitroprusside infusion may cause which toxicity?",
-   "options": ["Methaemoglobinaemia only", "Cyanide (and thiocyanate) toxicity", "Hyperkalaemia", "Hepatitis"],
+   "options": [
+    "Methaemoglobinaemia only",
+    "Cyanide (and thiocyanate) toxicity",
+    "Hyperkalaemia",
+    "Hepatitis"
+   ],
    "answer": 1,
-   "rationale": ["Methaemoglobinaemia can occur but is not the main concern.", "Correct. Nitroprusside releases cyanide; signs are metabolic (lactic) acidosis, tachycardia and confusion. Hydroxocobalamin or sodium thiosulfate are used; thiocyanate accumulates in renal failure.", "Hyperkalaemia is not a feature.", "Nitroprusside is not hepatotoxic."],
-   "ref": "KAT|Ch 11"},
-  {"id": "CV-26", "topic": "antihypertensives", "level": 1,
+   "rationale": [
+    "Methaemoglobinaemia can occur but is not the main concern.",
+    "Correct. Nitroprusside releases cyanide; signs are metabolic (lactic) acidosis, tachycardia and confusion. Hydroxocobalamin or sodium thiosulfate are used; thiocyanate accumulates in renal failure.",
+    "Hyperkalaemia is not a feature.",
+    "Nitroprusside is not hepatotoxic."
+   ],
+   "ref": "KAT|Ch 11"
+  },
+  {
+   "id": "CV-26",
+   "topic": "antihypertensives",
+   "level": 1,
    "q": "Which antihypertensive is associated with hirsutism and is now used topically for alopecia?",
-   "options": ["Minoxidil", "Hydralazine", "Methyldopa", "Doxazosin"],
+   "options": [
+    "Minoxidil",
+    "Hydralazine",
+    "Methyldopa",
+    "Doxazosin"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Minoxidil opens K_{ATP} channels in arteriolar smooth muscle; it causes marked reflex tachycardia and fluid retention (given with a β-blocker and diuretic) and hypertrichosis.", "Hydralazine is associated with drug-induced lupus.", "Methyldopa is associated with haemolytic anaemia (positive Coombs test) and hepatitis.", "Doxazosin causes postural hypotension."],
-   "ref": "KAT|Ch 11"}
+   "rationale": [
+    "Correct. Minoxidil opens K_{ATP} channels in arteriolar smooth muscle; it causes marked reflex tachycardia and fluid retention (given with a β-blocker and diuretic) and hypertrichosis.",
+    "Hydralazine is associated with drug-induced lupus.",
+    "Methyldopa is associated with haemolytic anaemia (positive Coombs test) and hepatitis.",
+    "Doxazosin causes postural hypotension."
+   ],
+   "ref": "KAT|Ch 11"
+  },
+  {
+   "id": "CVX-01",
+   "topic": "diuretics",
+   "level": 2,
+   "q": "Which diuretic acts on the collecting duct by blocking ENaC and is potassium-sparing?",
+   "options": [
+    "Amiloride (or triamterene)",
+    "Spironolactone",
+    "Furosemide",
+    "Indapamide"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Risk of hyperkalaemia with ACE inhibitors/ARBs.",
+    "K⁺-sparing but via aldosterone-receptor antagonism.",
+    "Loop.",
+    "Thiazide-like."
+   ],
+   "ref": "KAT|Ch 15"
+  },
+  {
+   "id": "CVX-02",
+   "topic": "diuretics",
+   "level": 2,
+   "q": "Spironolactone's endocrine adverse effects (gynaecomastia, menstrual disturbance) are due to:",
+   "options": [
+    "Antagonism of androgen receptors and progesterone effects",
+    "Increased aldosterone",
+    "Hyperprolactinaemia from D₂ blockade",
+    "Hypokalaemia"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Eplerenone is more selective.",
+    "No.",
+    "No.",
+    "It causes hyperkalaemia."
+   ],
+   "ref": "KAT|Ch 15"
+  },
+  {
+   "id": "CVX-03",
+   "topic": "diuretics",
+   "level": 2,
+   "q": "Acetazolamide is useful in which condition?",
+   "options": [
+    "Glaucoma and acute mountain sickness",
+    "Severe heart failure oedema as monotherapy",
+    "Hyperkalaemia",
+    "Hypercalcaemia"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Carbonic anhydrase inhibitor; causes hyperchloraemic metabolic acidosis.",
+    "Weak diuretic.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 15"
+  },
+  {
+   "id": "CVX-04",
+   "topic": "diuretics",
+   "level": 2,
+   "q": "Mannitol is used to reduce:",
+   "options": [
+    "Raised intracranial or intraocular pressure (osmotic diuretic)",
+    "Blood pressure in chronic hypertension",
+    "Serum potassium",
+    "Ascites"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Contraindicated in anuria and pulmonary oedema.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 15"
+  },
+  {
+   "id": "CVX-05",
+   "topic": "diuretics",
+   "level": 2,
+   "q": "Which loop diuretic is suitable in a patient with a documented sulfonamide allergy?",
+   "options": [
+    "Ethacrynic acid",
+    "Furosemide",
+    "Bumetanide",
+    "Torasemide"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Non-sulfonamide loop diuretic (more ototoxic).",
+    "Sulfonamide.",
+    "Sulfonamide.",
+    "Sulfonamide."
+   ],
+   "ref": "KAT|Ch 15"
+  },
+  {
+   "id": "CVX-06",
+   "topic": "diuretics",
+   "level": 2,
+   "q": "Demeclocycline is used in SIADH because it:",
+   "options": [
+    "Causes nephrogenic diabetes insipidus (reduces collecting-duct response to ADH)",
+    "Increases ADH secretion",
+    "Is a loop diuretic",
+    "Increases sodium intake"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Tolvaptan (V₂ antagonist) is an alternative.",
+    "Opposite.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 15"
+  },
+  {
+   "id": "CVX-07",
+   "topic": "antihypertensives",
+   "level": 2,
+   "q": "Which antihypertensive is preferred in pregnancy?",
+   "options": [
+    "Labetalol (also nifedipine MR, methyldopa)",
+    "Lisinopril",
+    "Losartan",
+    "Aliskiren"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. ACE inhibitors/ARBs are fetotoxic.",
+    "Contraindicated.",
+    "Contraindicated.",
+    "Contraindicated."
+   ],
+   "ref": "BNF|Hypertension in pregnancy"
+  },
+  {
+   "id": "CVX-08",
+   "topic": "antihypertensives",
+   "level": 2,
+   "q": "Hydralazine causes which adverse effect, especially in slow acetylators?",
+   "options": [
+    "Drug-induced lupus",
+    "Cough",
+    "Gingival hyperplasia",
+    "Hyperkalaemia"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Also reflex tachycardia and fluid retention; combined with nitrate in HFrEF.",
+    "ACE inhibitors.",
+    "Phenytoin, nifedipine.",
+    "No."
+   ],
+   "ref": "KAT|Ch 11"
+  },
+  {
+   "id": "CVX-09",
+   "topic": "antihypertensives",
+   "level": 2,
+   "q": "Minoxidil (a K⁺-channel opener) characteristically causes:",
+   "options": [
+    "Hypertrichosis, fluid retention and reflex tachycardia",
+    "Dry cough",
+    "Hypokalaemia",
+    "Bradycardia"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Used topically for alopecia.",
+    "No.",
+    "No.",
+    "Reflex tachycardia."
+   ],
+   "ref": "KAT|Ch 11"
+  },
+  {
+   "id": "CVX-10",
+   "topic": "antihypertensives",
+   "level": 3,
+   "q": "In hypertensive emergency, sodium nitroprusside is limited by:",
+   "options": [
+    "Cyanide (and thiocyanate) toxicity with prolonged or high-dose infusion",
+    "Hyperkalaemia",
+    "Bradycardia",
+    "Bronchospasm"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Antidotes: hydroxocobalamin, sodium thiosulfate.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 11"
+  },
+  {
+   "id": "CVX-11",
+   "topic": "antihypertensives",
+   "level": 2,
+   "q": "Methyldopa lowers BP by:",
+   "options": [
+    "Conversion to α-methylnoradrenaline, a central α₂ agonist",
+    "Blocking α₁ receptors",
+    "Inhibiting ACE",
+    "Blocking calcium channels"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Can cause positive Coombs test/haemolysis.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 11"
+  },
+  {
+   "id": "CVX-12",
+   "topic": "antihypertensives",
+   "level": 2,
+   "q": "Which antihypertensive is useful in a hypertensive man with symptomatic BPH?",
+   "options": [
+    "Doxazosin (α₁ blocker)",
+    "Bendroflumethiazide",
+    "Verapamil",
+    "Clonidine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Relaxes prostatic smooth muscle; first-dose hypotension.",
+    "May worsen urinary frequency.",
+    "No prostatic benefit.",
+    "No prostatic benefit."
+   ],
+   "ref": "KAT|Ch 11"
+  },
+  {
+   "id": "CVX-13",
+   "topic": "antihypertensives",
+   "level": 2,
+   "q": "Bosentan is used in pulmonary arterial hypertension as a/an:",
+   "options": [
+    "Endothelin receptor antagonist (hepatotoxic, teratogenic)",
+    "PDE5 inhibitor",
+    "Prostacyclin analogue",
+    "Calcium-channel blocker"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Monthly LFTs; pregnancy contraindicated.",
+    "Sildenafil, tadalafil.",
+    "Epoprostenol, iloprost.",
+    "Only in vasoreactive patients."
+   ],
+   "ref": "KAT|Ch 17"
+  },
+  {
+   "id": "CVX-14",
+   "topic": "heart-failure",
+   "level": 2,
+   "q": "Milrinone increases contractility by:",
+   "options": [
+    "Inhibiting PDE3, raising cAMP in cardiac and vascular muscle (inodilator)",
+    "Inhibiting Na⁺/K⁺-ATPase",
+    "β₁ agonism",
+    "Calcium sensitization"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Short-term IV only; long-term use increases mortality.",
+    "Digoxin.",
+    "Dobutamine.",
+    "Levosimendan."
+   ],
+   "ref": "KAT|Ch 13"
+  },
+  {
+   "id": "CVX-15",
+   "topic": "heart-failure",
+   "level": 2,
+   "q": "Sacubitril/valsartan benefits HFrEF because sacubitril:",
+   "options": [
+    "Inhibits neprilysin, increasing natriuretic peptides (vasodilation, natriuresis)",
+    "Blocks AT₁ receptors",
+    "Inhibits SGLT2",
+    "Inhibits If"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Must not be combined with an ACE inhibitor (angioedema).",
+    "Valsartan does that.",
+    "Dapagliflozin.",
+    "Ivabradine."
+   ],
+   "ref": "KAT|Ch 13"
+  },
+  {
+   "id": "CVX-16",
+   "topic": "heart-failure",
+   "level": 2,
+   "q": "Which HFrEF drugs reduce mortality? (Select ALL that apply.)",
+   "options": [
+    "ACE inhibitor/ARB/ARNI",
+    "Evidence-based β-blockers (bisoprolol, carvedilol, metoprolol succinate)",
+    "Mineralocorticoid antagonists and SGLT2 inhibitors",
+    "Digoxin",
+    "Loop diuretics"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. Reduces admissions, not mortality.",
+    "Incorrect. Symptom relief only."
+   ],
+   "ref": "KAT|Ch 13"
+  },
+  {
+   "id": "CVX-17",
+   "topic": "antianginal",
+   "level": 2,
+   "q": "Nitrates relieve angina mainly by:",
+   "options": [
+    "Venodilation (↓ preload, ↓ wall tension and O₂ demand) via NO → cGMP",
+    "Increasing heart rate",
+    "Blocking β₁ receptors",
+    "Increasing contractility"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Also coronary vasodilation.",
+    "Reflex tachycardia is an adverse effect.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 12"
+  },
+  {
+   "id": "CVX-18",
+   "topic": "antianginal",
+   "level": 2,
+   "q": "Why must patients have a nitrate-free interval (e.g. asymmetric isosorbide mononitrate dosing)?",
+   "options": [
+    "To prevent nitrate tolerance",
+    "To prevent hypokalaemia",
+    "To avoid hepatotoxicity",
+    "Because nitrates accumulate"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Tolerance develops with continuous exposure.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 12"
+  },
+  {
+   "id": "CVX-19",
+   "topic": "antianginal",
+   "level": 3,
+   "q": "Which drug combination with nitrates can cause life-threatening hypotension?",
+   "options": [
+    "PDE5 inhibitors (sildenafil, tadalafil)",
+    "Aspirin",
+    "Statins",
+    "Bisoprolol"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Both raise cGMP.",
+    "No.",
+    "No.",
+    "Commonly co-prescribed."
+   ],
+   "ref": "KAT|Ch 12"
+  },
+  {
+   "id": "CVX-20",
+   "topic": "antianginal",
+   "level": 2,
+   "q": "Ranolazine relieves angina by:",
+   "options": [
+    "Inhibiting the late Na⁺ current, reducing Ca²⁺ overload (no effect on HR/BP)",
+    "β-blockade",
+    "Venodilation",
+    "If inhibition"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Prolongs QT; CYP3A4 substrate.",
+    "No.",
+    "No.",
+    "Ivabradine."
+   ],
+   "ref": "KAT|Ch 12"
+  },
+  {
+   "id": "CVX-21",
+   "topic": "antiarrhythmics",
+   "level": 2,
+   "q": "Adenosine terminates AV-nodal re-entrant tachycardia by:",
+   "options": [
+    "Activating A₁ receptors → K⁺ efflux and transient AV-node block (half-life < 10 s)",
+    "Blocking sodium channels",
+    "Blocking β₁",
+    "Prolonging repolarization"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Effects blocked by theophylline/caffeine; enhanced by dipyridamole.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 14"
+  },
+  {
+   "id": "CVX-22",
+   "topic": "antiarrhythmics",
+   "level": 2,
+   "q": "Long-term amiodarone requires monitoring of which organs? (Select ALL that apply.)",
+   "options": [
+    "Thyroid (hypo- or hyperthyroidism)",
+    "Lungs (pulmonary fibrosis) and liver (hepatotoxicity)",
+    "Eyes (corneal deposits) and skin (photosensitivity, blue-grey discoloration)",
+    "Kidney stones",
+    "Bone marrow aplasia"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct. Contains iodine.",
+    "Correct.",
+    "Correct.",
+    "Incorrect.",
+    "Incorrect."
+   ],
+   "ref": "KAT|Ch 14"
+  },
+  {
+   "id": "CVX-23",
+   "topic": "antiarrhythmics",
+   "level": 2,
+   "q": "Sotalol differs from other β-blockers because it also:",
+   "options": [
+    "Blocks K⁺ channels (class III), prolonging QT — risk of torsades",
+    "Blocks Na⁺ channels",
+    "Is cardioselective",
+    "Has ISA"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Class II + III.",
+    "No.",
+    "Non-selective.",
+    "No."
+   ],
+   "ref": "KAT|Ch 14"
+  },
+  {
+   "id": "CVX-24",
+   "topic": "antiarrhythmics",
+   "level": 2,
+   "q": "Torsades de pointes is best treated acutely with:",
+   "options": [
+    "IV magnesium sulfate (and correction of K⁺, removal of QT-prolonging drugs)",
+    "Amiodarone",
+    "Sotalol",
+    "Procainamide"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Overdrive pacing/isoprenaline if bradycardia-dependent.",
+    "Prolongs QT.",
+    "Prolongs QT.",
+    "Prolongs QT."
+   ],
+   "ref": "KAT|Ch 14"
+  },
+  {
+   "id": "CVX-25",
+   "topic": "antiarrhythmics",
+   "level": 2,
+   "q": "Procainamide's long-term use is limited by:",
+   "options": [
+    "Drug-induced lupus (especially slow acetylators)",
+    "Gingival hyperplasia",
+    "Ototoxicity",
+    "Thyroid disease"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Its metabolite NAPA has class III activity.",
+    "No.",
+    "No.",
+    "Amiodarone."
+   ],
+   "ref": "KAT|Ch 14"
+  },
+  {
+   "id": "CVX-26",
+   "topic": "antiarrhythmics",
+   "level": 2,
+   "q": "Flecainide (class IC) is contraindicated after MI/structural heart disease because:",
+   "options": [
+    "It increased mortality (proarrhythmia) in the CAST trial",
+    "It causes hypertension",
+    "It causes hypoglycaemia",
+    "It is renally toxic"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Used for AF in structurally normal hearts.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 14"
+  },
+  {
+   "id": "CVX-27",
+   "topic": "lipids",
+   "level": 2,
+   "q": "Ezetimibe lowers LDL by:",
+   "options": [
+    "Inhibiting NPC1L1-mediated intestinal cholesterol absorption",
+    "Inhibiting HMG-CoA reductase",
+    "Activating PPAR-α",
+    "Inhibiting PCSK9"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Additive with statins.",
+    "Statins.",
+    "Fibrates.",
+    "Evolocumab, alirocumab, inclisiran."
+   ],
+   "ref": "KAT|Ch 35"
+  },
+  {
+   "id": "CVX-28",
+   "topic": "lipids",
+   "level": 2,
+   "q": "Niacin-induced flushing can be reduced by:",
+   "options": [
+    "Taking aspirin 30 minutes before (prostaglandin-mediated)",
+    "Taking it on an empty stomach",
+    "Adding a statin",
+    "Taking it with alcohol"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Niacin also raises glucose and urate.",
+    "Worsens flushing.",
+    "No.",
+    "Worsens flushing."
+   ],
+   "ref": "KAT|Ch 35"
+  },
+  {
+   "id": "CVX-29",
+   "topic": "lipids",
+   "level": 2,
+   "q": "Fibrates (e.g. fenofibrate) mainly lower:",
+   "options": [
+    "Triglycerides, via PPAR-α activation and increased lipoprotein lipase",
+    "LDL only",
+    "HDL",
+    "Lipoprotein(a)"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Gemfibrozil + statin → high myopathy risk; gallstones.",
+    "Modest effect.",
+    "They RAISE HDL.",
+    "No."
+   ],
+   "ref": "KAT|Ch 35"
+  },
+  {
+   "id": "CVX-30",
+   "topic": "lipids",
+   "level": 2,
+   "q": "Bile-acid sequestrants (colestyramine) can cause:",
+   "options": [
+    "Raised triglycerides, GI effects and reduced absorption of other drugs and fat-soluble vitamins",
+    "Myopathy",
+    "Hepatitis",
+    "Flushing"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Separate other drugs by ≥ 1 h before or 4–6 h after.",
+    "No.",
+    "Not absorbed.",
+    "Niacin."
+   ],
+   "ref": "KAT|Ch 35"
+  }
  ]
 }

@@ -3,186 +3,1133 @@
  "title": "Central Nervous System Pharmacology",
  "title_ar": "أدوية الجهاز العصبي المركزي",
  "stage": 4,
- "refs": ["KAT|Ch 21–32", "LIP|Ch 8–14", "RANG|Ch 38–50"],
+ "refs": [
+  "KAT|Ch 21–32",
+  "LIP|Ch 8–14",
+  "RANG|Ch 38–50"
+ ],
  "topics": [
-  {"id": "sedatives", "title": "Anxiolytics & hypnotics"},
-  {"id": "antidepressants", "title": "Antidepressants & lithium"},
-  {"id": "antipsychotics", "title": "Antipsychotics"},
-  {"id": "antiepileptics", "title": "Antiepileptics"},
-  {"id": "parkinson", "title": "Parkinson's & Alzheimer's disease"},
-  {"id": "opioids", "title": "Opioids & migraine drugs"},
-  {"id": "anaesthetics", "title": "General & local anaesthetics"}
+  {
+   "id": "sedatives",
+   "title": "Anxiolytics & hypnotics"
+  },
+  {
+   "id": "antidepressants",
+   "title": "Antidepressants & lithium"
+  },
+  {
+   "id": "antipsychotics",
+   "title": "Antipsychotics"
+  },
+  {
+   "id": "antiepileptics",
+   "title": "Antiepileptics"
+  },
+  {
+   "id": "parkinson",
+   "title": "Parkinson's & Alzheimer's disease"
+  },
+  {
+   "id": "opioids",
+   "title": "Opioids & migraine drugs"
+  },
+  {
+   "id": "anaesthetics",
+   "title": "General & local anaesthetics"
+  },
+  {
+   "id": "neuro-other",
+   "title": "Dementia, multiple sclerosis & other neurological drugs"
+  }
  ],
  "questions": [
-  {"id": "CNS-01", "topic": "sedatives", "level": 1,
+  {
+   "id": "CNS-01",
+   "topic": "sedatives",
+   "level": 1,
    "q": "Benzodiazepines enhance GABA-A receptor function by:",
-   "options": ["Increasing the frequency of chloride-channel opening in the presence of GABA", "Increasing the duration of chloride-channel opening, even without GABA at high doses", "Blocking GABA reuptake", "Inhibiting GABA transaminase"],
+   "options": [
+    "Increasing the frequency of chloride-channel opening in the presence of GABA",
+    "Increasing the duration of chloride-channel opening, even without GABA at high doses",
+    "Blocking GABA reuptake",
+    "Inhibiting GABA transaminase"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Benzodiazepines are positive allosteric modulators at the α/γ subunit interface; they need GABA to act, which gives them a ceiling effect and relative safety in overdose alone.", "Increased duration of opening (and direct activation at high doses) describes barbiturates — hence their greater lethality.", "GABA reuptake inhibition is the mechanism of tiagabine.", "GABA-transaminase inhibition is the mechanism of vigabatrin."],
+   "rationale": [
+    "Correct. Benzodiazepines are positive allosteric modulators at the α/γ subunit interface; they need GABA to act, which gives them a ceiling effect and relative safety in overdose alone.",
+    "Increased duration of opening (and direct activation at high doses) describes barbiturates — hence their greater lethality.",
+    "GABA reuptake inhibition is the mechanism of tiagabine.",
+    "GABA-transaminase inhibition is the mechanism of vigabatrin."
+   ],
    "pearl": "'Frequenzodiazepines vs Barbidurates.' Flumazenil reverses benzodiazepines but may provoke seizures in dependent patients or mixed overdoses.",
-   "ref": "KAT|Ch 22"},
-  {"id": "CNS-02", "topic": "sedatives", "level": 2,
+   "ref": "KAT|Ch 22"
+  },
+  {
+   "id": "CNS-02",
+   "topic": "sedatives",
+   "level": 2,
    "q": "Which benzodiazepine is preferred in elderly patients or those with liver impairment because it is conjugated directly (no active metabolites)?",
-   "options": ["Diazepam", "Chlordiazepoxide", "Lorazepam", "Flurazepam"],
+   "options": [
+    "Diazepam",
+    "Chlordiazepoxide",
+    "Lorazepam",
+    "Flurazepam"
+   ],
    "answer": 2,
-   "rationale": ["Diazepam undergoes oxidative metabolism to long-acting active metabolites (desmethyldiazepam).", "Chlordiazepoxide has long-acting active metabolites.", "Correct. Lorazepam, oxazepam and temazepam ('LOT') undergo only glucuronidation, which is preserved in liver disease and old age.", "Flurazepam has a very long-acting active metabolite."],
-   "ref": "KAT|Ch 22"},
-  {"id": "CNS-03", "topic": "antidepressants", "level": 1,
+   "rationale": [
+    "Diazepam undergoes oxidative metabolism to long-acting active metabolites (desmethyldiazepam).",
+    "Chlordiazepoxide has long-acting active metabolites.",
+    "Correct. Lorazepam, oxazepam and temazepam ('LOT') undergo only glucuronidation, which is preserved in liver disease and old age.",
+    "Flurazepam has a very long-acting active metabolite."
+   ],
+   "ref": "KAT|Ch 22"
+  },
+  {
+   "id": "CNS-03",
+   "topic": "antidepressants",
+   "level": 1,
    "q": "Which combination is most likely to cause serotonin syndrome?",
-   "options": ["Sertraline + paracetamol", "Fluoxetine + tramadol", "Citalopram + omeprazole", "Mirtazapine + lactulose"],
+   "options": [
+    "Sertraline + paracetamol",
+    "Fluoxetine + tramadol",
+    "Citalopram + omeprazole",
+    "Mirtazapine + lactulose"
+   ],
    "answer": 1,
-   "rationale": ["Paracetamol has no serotonergic activity.", "Correct. Tramadol inhibits serotonin reuptake; with SSRIs (and MAOIs, linezolid, triptans at high exposure, St John's wort) it can cause serotonin syndrome: clonus, hyperreflexia, hyperthermia, agitation, diarrhoea.", "Omeprazole may modestly raise citalopram levels via CYP2C19 but does not cause serotonin syndrome by itself.", "Lactulose has no serotonergic effect."],
+   "rationale": [
+    "Paracetamol has no serotonergic activity.",
+    "Correct. Tramadol inhibits serotonin reuptake; with SSRIs (and MAOIs, linezolid, triptans at high exposure, St John's wort) it can cause serotonin syndrome: clonus, hyperreflexia, hyperthermia, agitation, diarrhoea.",
+    "Omeprazole may modestly raise citalopram levels via CYP2C19 but does not cause serotonin syndrome by itself.",
+    "Lactulose has no serotonergic effect."
+   ],
    "pearl": "Washout: at least 2 weeks after stopping an MAOI before starting an SSRI; at least 5 weeks after stopping fluoxetine before an MAOI (long half-life of norfluoxetine).",
-   "ref": "KAT|Ch 30"},
-  {"id": "CNS-04", "topic": "antidepressants", "level": 2,
+   "ref": "KAT|Ch 30"
+  },
+  {
+   "id": "CNS-04",
+   "topic": "antidepressants",
+   "level": 2,
    "q": "In tricyclic antidepressant overdose with QRS widening and hypotension, the first-line specific treatment is:",
-   "options": ["Physostigmine", "IV sodium bicarbonate", "Flumazenil", "Class Ia antiarrhythmics"],
+   "options": [
+    "Physostigmine",
+    "IV sodium bicarbonate",
+    "Flumazenil",
+    "Class Ia antiarrhythmics"
+   ],
    "answer": 1,
-   "rationale": ["Physostigmine may precipitate bradyarrhythmias and asystole in TCA overdose.", "Correct. TCAs block fast cardiac Na^{+} channels; alkalinization and the sodium load reduce block and narrow QRS (target arterial pH 7.45–7.55).", "Flumazenil may precipitate seizures, especially with TCAs.", "Class Ia (and Ic) drugs also block Na^{+} channels and would worsen toxicity."],
-   "ref": "KAT|Ch 58"},
-  {"id": "CNS-05", "topic": "antidepressants", "level": 2,
+   "rationale": [
+    "Physostigmine may precipitate bradyarrhythmias and asystole in TCA overdose.",
+    "Correct. TCAs block fast cardiac Na^{+} channels; alkalinization and the sodium load reduce block and narrow QRS (target arterial pH 7.45–7.55).",
+    "Flumazenil may precipitate seizures, especially with TCAs.",
+    "Class Ia (and Ic) drugs also block Na^{+} channels and would worsen toxicity."
+   ],
+   "ref": "KAT|Ch 58"
+  },
+  {
+   "id": "CNS-05",
+   "topic": "antidepressants",
+   "level": 2,
    "q": "Which drug can raise lithium levels into the toxic range?",
-   "options": ["Bendroflumethiazide", "Theophylline", "Sodium chloride supplements", "Acetazolamide"],
+   "options": [
+    "Bendroflumethiazide",
+    "Theophylline",
+    "Sodium chloride supplements",
+    "Acetazolamide"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Thiazides (also ACE inhibitors, ARBs and NSAIDs) reduce renal lithium clearance by increasing proximal Na^{+} (and Li^{+}) reabsorption; levels can rise by 25–40%.", "Theophylline increases lithium excretion and lowers levels.", "A sodium load increases lithium excretion; dehydration or salt restriction raises levels.", "Acetazolamide increases lithium excretion."],
+   "rationale": [
+    "Correct. Thiazides (also ACE inhibitors, ARBs and NSAIDs) reduce renal lithium clearance by increasing proximal Na^{+} (and Li^{+}) reabsorption; levels can rise by 25–40%.",
+    "Theophylline increases lithium excretion and lowers levels.",
+    "A sodium load increases lithium excretion; dehydration or salt restriction raises levels.",
+    "Acetazolamide increases lithium excretion."
+   ],
    "pearl": "Target lithium level 0.4–1.0 mmol/L, 12 hours post-dose. Toxicity: coarse tremor, vomiting, diarrhoea, ataxia, confusion, seizures. Long-term: hypothyroidism, nephrogenic diabetes insipidus, renal impairment.",
-   "ref": "BNF|Lithium"},
-  {"id": "CNS-06", "topic": "antidepressants", "level": 2,
+   "ref": "BNF|Lithium"
+  },
+  {
+   "id": "CNS-06",
+   "topic": "antidepressants",
+   "level": 2,
    "q": "Which statement about SSRIs is correct?",
-   "options": ["Full antidepressant effect is usually seen within 24 hours", "Abrupt cessation, especially of paroxetine, can cause discontinuation symptoms", "They are more cardiotoxic in overdose than TCAs", "They cause hypernatraemia in the elderly"],
+   "options": [
+    "Full antidepressant effect is usually seen within 24 hours",
+    "Abrupt cessation, especially of paroxetine, can cause discontinuation symptoms",
+    "They are more cardiotoxic in overdose than TCAs",
+    "They cause hypernatraemia in the elderly"
+   ],
    "answer": 1,
-   "rationale": ["Therapeutic response takes 2–4 weeks (up to 6–8).", "Correct. Short half-life SSRIs (paroxetine) cause dizziness, 'electric-shock' sensations, irritability and flu-like symptoms; taper over at least 4 weeks.", "SSRIs are much safer than TCAs in overdose (although citalopram/escitalopram prolong QT).", "SSRIs cause hyponatraemia (SIADH), particularly in the elderly."],
-   "ref": "BNF|Antidepressant drugs"},
-  {"id": "CNS-07", "topic": "antipsychotics", "level": 1,
+   "rationale": [
+    "Therapeutic response takes 2–4 weeks (up to 6–8).",
+    "Correct. Short half-life SSRIs (paroxetine) cause dizziness, 'electric-shock' sensations, irritability and flu-like symptoms; taper over at least 4 weeks.",
+    "SSRIs are much safer than TCAs in overdose (although citalopram/escitalopram prolong QT).",
+    "SSRIs cause hyponatraemia (SIADH), particularly in the elderly."
+   ],
+   "ref": "BNF|Antidepressant drugs"
+  },
+  {
+   "id": "CNS-07",
+   "topic": "antipsychotics",
+   "level": 1,
    "q": "Acute dystonia after haloperidol is best treated with:",
-   "options": ["Procyclidine (antimuscarinic)", "Levodopa", "Propranolol", "Dantrolene"],
+   "options": [
+    "Procyclidine (antimuscarinic)",
+    "Levodopa",
+    "Propranolol",
+    "Dantrolene"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Acute dystonia (oculogyric crisis, torticollis) results from D_{2} blockade in the nigrostriatal pathway; IV/IM procyclidine or benztropine rapidly reverses it.", "Levodopa would counteract the antipsychotic and is not used.", "Propranolol is used for akathisia, not acute dystonia.", "Dantrolene is used for neuroleptic malignant syndrome."],
+   "rationale": [
+    "Correct. Acute dystonia (oculogyric crisis, torticollis) results from D_{2} blockade in the nigrostriatal pathway; IV/IM procyclidine or benztropine rapidly reverses it.",
+    "Levodopa would counteract the antipsychotic and is not used.",
+    "Propranolol is used for akathisia, not acute dystonia.",
+    "Dantrolene is used for neuroleptic malignant syndrome."
+   ],
    "pearl": "Timing of EPS: dystonia (hours–days) → akathisia (days–weeks) → parkinsonism (weeks) → tardive dyskinesia (months–years, often irreversible; antimuscarinics worsen it).",
-   "ref": "KAT|Ch 29"},
-  {"id": "CNS-08", "topic": "antipsychotics", "level": 2,
+   "ref": "KAT|Ch 29"
+  },
+  {
+   "id": "CNS-08",
+   "topic": "antipsychotics",
+   "level": 2,
    "q": "A patient on haloperidol develops fever 40 °C, lead-pipe rigidity, confusion, fluctuating BP and CK 18,000 U/L. Which is the most likely diagnosis?",
-   "options": ["Serotonin syndrome", "Neuroleptic malignant syndrome", "Malignant hyperthermia", "Anticholinergic toxicity"],
+   "options": [
+    "Serotonin syndrome",
+    "Neuroleptic malignant syndrome",
+    "Malignant hyperthermia",
+    "Anticholinergic toxicity"
+   ],
    "answer": 1,
-   "rationale": ["Serotonin syndrome has rapid onset with clonus and hyperreflexia rather than lead-pipe rigidity.", "Correct. NMS: hyperthermia, rigidity, autonomic instability, altered consciousness and very high CK over days. Stop the antipsychotic, cool, hydrate; consider dantrolene or bromocriptine.", "Malignant hyperthermia occurs during anaesthesia with volatile agents or suxamethonium.", "Anticholinergic toxicity produces dry skin and mydriasis but not rigidity or very high CK."],
-   "ref": "KAT|Ch 29"},
-  {"id": "CNS-09", "topic": "antipsychotics", "level": 2,
+   "rationale": [
+    "Serotonin syndrome has rapid onset with clonus and hyperreflexia rather than lead-pipe rigidity.",
+    "Correct. NMS: hyperthermia, rigidity, autonomic instability, altered consciousness and very high CK over days. Stop the antipsychotic, cool, hydrate; consider dantrolene or bromocriptine.",
+    "Malignant hyperthermia occurs during anaesthesia with volatile agents or suxamethonium.",
+    "Anticholinergic toxicity produces dry skin and mydriasis but not rigidity or very high CK."
+   ],
+   "ref": "KAT|Ch 29"
+  },
+  {
+   "id": "CNS-09",
+   "topic": "antipsychotics",
+   "level": 2,
    "q": "Clozapine requires mandatory monitoring because of the risk of:",
-   "options": ["Agranulocytosis (neutropenia)", "Hyperkalaemia", "Pulmonary fibrosis", "Ototoxicity"],
+   "options": [
+    "Agranulocytosis (neutropenia)",
+    "Hyperkalaemia",
+    "Pulmonary fibrosis",
+    "Ototoxicity"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Full blood count weekly for 18 weeks, then fortnightly to one year, then monthly (UK). Other risks: myocarditis, severe constipation (ileus), seizures, hypersalivation, metabolic syndrome.", "Clozapine does not cause hyperkalaemia.", "Pulmonary fibrosis is not a clozapine effect.", "Ototoxicity is not a clozapine effect."],
+   "rationale": [
+    "Correct. Full blood count weekly for 18 weeks, then fortnightly to one year, then monthly (UK). Other risks: myocarditis, severe constipation (ileus), seizures, hypersalivation, metabolic syndrome.",
+    "Clozapine does not cause hyperkalaemia.",
+    "Pulmonary fibrosis is not a clozapine effect.",
+    "Ototoxicity is not a clozapine effect."
+   ],
    "pearl": "Clozapine is reserved for treatment-resistant schizophrenia (failure of 2 antipsychotics). Smoking induces CYP1A2: stopping smoking raises clozapine levels.",
-   "ref": "BNF|Clozapine"},
-  {"id": "CNS-10", "topic": "antipsychotics", "level": 2,
+   "ref": "BNF|Clozapine"
+  },
+  {
+   "id": "CNS-10",
+   "topic": "antipsychotics",
+   "level": 2,
    "q": "Which antipsychotic is most associated with weight gain, dyslipidaemia and type 2 diabetes?",
-   "options": ["Aripiprazole", "Olanzapine", "Haloperidol", "Lurasidone"],
+   "options": [
+    "Aripiprazole",
+    "Olanzapine",
+    "Haloperidol",
+    "Lurasidone"
+   ],
    "answer": 1,
-   "rationale": ["Aripiprazole (D_{2} partial agonist) has a relatively low metabolic risk.", "Correct. Olanzapine and clozapine carry the greatest metabolic risk (H_{1} and 5-HT_{2C} antagonism); monitor weight, glucose/HbA1c and lipids.", "Haloperidol has low metabolic risk but high EPS risk.", "Lurasidone has a low metabolic risk."],
-   "ref": "KAT|Ch 29"},
-  {"id": "CNS-11", "topic": "antiepileptics", "level": 1,
+   "rationale": [
+    "Aripiprazole (D_{2} partial agonist) has a relatively low metabolic risk.",
+    "Correct. Olanzapine and clozapine carry the greatest metabolic risk (H_{1} and 5-HT_{2C} antagonism); monitor weight, glucose/HbA1c and lipids.",
+    "Haloperidol has low metabolic risk but high EPS risk.",
+    "Lurasidone has a low metabolic risk."
+   ],
+   "ref": "KAT|Ch 29"
+  },
+  {
+   "id": "CNS-11",
+   "topic": "antiepileptics",
+   "level": 1,
    "q": "Which antiepileptic is the drug of choice for absence seizures only, and is ineffective for tonic–clonic seizures?",
-   "options": ["Ethosuximide", "Carbamazepine", "Phenytoin", "Levetiracetam"],
+   "options": [
+    "Ethosuximide",
+    "Carbamazepine",
+    "Phenytoin",
+    "Levetiracetam"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Ethosuximide blocks T-type Ca^{2+} channels in thalamic neurons. Valproate covers both absence and generalized tonic–clonic seizures.", "Carbamazepine can worsen absence and myoclonic seizures.", "Phenytoin can worsen absence seizures.", "Levetiracetam is broad-spectrum but not the drug of choice for typical absences."],
-   "ref": "KAT|Ch 24"},
-  {"id": "CNS-12", "topic": "antiepileptics", "level": 1,
+   "rationale": [
+    "Correct. Ethosuximide blocks T-type Ca^{2+} channels in thalamic neurons. Valproate covers both absence and generalized tonic–clonic seizures.",
+    "Carbamazepine can worsen absence and myoclonic seizures.",
+    "Phenytoin can worsen absence seizures.",
+    "Levetiracetam is broad-spectrum but not the drug of choice for typical absences."
+   ],
+   "ref": "KAT|Ch 24"
+  },
+  {
+   "id": "CNS-12",
+   "topic": "antiepileptics",
+   "level": 1,
    "q": "Which adverse effects are characteristic of long-term phenytoin?",
-   "options": ["Gingival hyperplasia, hirsutism, coarse facies, osteomalacia", "Weight loss and kidney stones", "Hyperkalaemia and gout", "Alopecia and pancreatitis"],
+   "options": [
+    "Gingival hyperplasia, hirsutism, coarse facies, osteomalacia",
+    "Weight loss and kidney stones",
+    "Hyperkalaemia and gout",
+    "Alopecia and pancreatitis"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Also nystagmus, ataxia and diplopia at high levels, megaloblastic anaemia (folate), and teratogenicity (fetal hydantoin syndrome). It is a potent enzyme inducer.", "Weight loss and kidney stones are associated with topiramate.", "These are not phenytoin effects.", "Alopecia and pancreatitis are associated with valproate."],
-   "ref": "KAT|Ch 24"},
-  {"id": "CNS-13", "topic": "antiepileptics", "level": 2,
+   "rationale": [
+    "Correct. Also nystagmus, ataxia and diplopia at high levels, megaloblastic anaemia (folate), and teratogenicity (fetal hydantoin syndrome). It is a potent enzyme inducer.",
+    "Weight loss and kidney stones are associated with topiramate.",
+    "These are not phenytoin effects.",
+    "Alopecia and pancreatitis are associated with valproate."
+   ],
+   "ref": "KAT|Ch 24"
+  },
+  {
+   "id": "CNS-13",
+   "topic": "antiepileptics",
+   "level": 2,
    "q": "Sodium valproate should not be started in girls and women of childbearing potential unless a pregnancy prevention programme is in place, because of:",
-   "options": ["Risk of neural tube defects and neurodevelopmental disorders in the child", "Risk of grey baby syndrome", "Risk of hyperthyroidism in the mother", "Risk of maternal hypoglycaemia"],
+   "options": [
+    "Risk of neural tube defects and neurodevelopmental disorders in the child",
+    "Risk of grey baby syndrome",
+    "Risk of hyperthyroidism in the mother",
+    "Risk of maternal hypoglycaemia"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Valproate causes major congenital malformations (≈ 10%, e.g. spina bifida) and developmental disorders (≈ 30–40%). MHRA requires a Pregnancy Prevention Programme.", "Grey baby syndrome is a chloramphenicol effect.", "Valproate does not cause hyperthyroidism.", "Valproate does not cause hypoglycaemia."],
+   "rationale": [
+    "Correct. Valproate causes major congenital malformations (≈ 10%, e.g. spina bifida) and developmental disorders (≈ 30–40%). MHRA requires a Pregnancy Prevention Programme.",
+    "Grey baby syndrome is a chloramphenicol effect.",
+    "Valproate does not cause hyperthyroidism.",
+    "Valproate does not cause hypoglycaemia."
+   ],
    "pearl": "Lamotrigine and levetiracetam are preferred in women of childbearing potential; all women should take folic acid 5 mg pre-conception if on antiepileptics (BNF).",
-   "ref": "BNF|Sodium valproate — MHRA safety advice"},
-  {"id": "CNS-14", "topic": "antiepileptics", "level": 2,
+   "ref": "BNF|Sodium valproate — MHRA safety advice"
+  },
+  {
+   "id": "CNS-14",
+   "topic": "antiepileptics",
+   "level": 2,
    "q": "Lamotrigine must be titrated slowly (and at a lower dose with valproate) mainly to reduce the risk of:",
-   "options": ["Serious skin rash, including Stevens–Johnson syndrome", "Hepatic failure", "Agranulocytosis", "Kidney stones"],
+   "options": [
+    "Serious skin rash, including Stevens–Johnson syndrome",
+    "Hepatic failure",
+    "Agranulocytosis",
+    "Kidney stones"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Rash risk is highest with rapid titration, in children and with valproate (which inhibits lamotrigine glucuronidation and roughly doubles its levels).", "Hepatic failure is a key valproate risk.", "Agranulocytosis is associated with carbamazepine (rarely) and clozapine.", "Kidney stones are associated with topiramate and zonisamide."],
-   "ref": "BNF|Lamotrigine"},
-  {"id": "CNS-15", "topic": "antiepileptics", "level": 2,
+   "rationale": [
+    "Correct. Rash risk is highest with rapid titration, in children and with valproate (which inhibits lamotrigine glucuronidation and roughly doubles its levels).",
+    "Hepatic failure is a key valproate risk.",
+    "Agranulocytosis is associated with carbamazepine (rarely) and clozapine.",
+    "Kidney stones are associated with topiramate and zonisamide."
+   ],
+   "ref": "BNF|Lamotrigine"
+  },
+  {
+   "id": "CNS-15",
+   "topic": "antiepileptics",
+   "level": 2,
    "q": "First-line treatment of a generalized convulsive seizure lasting more than 5 minutes (status epilepticus) in hospital with IV access is:",
-   "options": ["IV phenytoin", "IV lorazepam", "Oral carbamazepine", "IM haloperidol"],
+   "options": [
+    "IV phenytoin",
+    "IV lorazepam",
+    "Oral carbamazepine",
+    "IM haloperidol"
+   ],
    "answer": 1,
-   "rationale": ["Phenytoin (or levetiracetam/valproate) is a second-line agent if seizures continue after two benzodiazepine doses.", "Correct. IV lorazepam 4 mg (0.1 mg/kg), repeated once after 5–10 min if needed. Without IV access: buccal midazolam or rectal diazepam.", "Oral drugs are not used for status epilepticus.", "Haloperidol lowers the seizure threshold and is not indicated."],
-   "ref": "BNF|Status epilepticus"},
-  {"id": "CNS-16", "topic": "antiepileptics", "level": 2,
+   "rationale": [
+    "Phenytoin (or levetiracetam/valproate) is a second-line agent if seizures continue after two benzodiazepine doses.",
+    "Correct. IV lorazepam 4 mg (0.1 mg/kg), repeated once after 5–10 min if needed. Without IV access: buccal midazolam or rectal diazepam.",
+    "Oral drugs are not used for status epilepticus.",
+    "Haloperidol lowers the seizure threshold and is not indicated."
+   ],
+   "ref": "BNF|Status epilepticus"
+  },
+  {
+   "id": "CNS-16",
+   "topic": "antiepileptics",
+   "level": 2,
    "q": "Carbamazepine can cause which electrolyte disturbance, particularly in the elderly?",
-   "options": ["Hyponatraemia (SIADH-like)", "Hypernatraemia", "Hyperkalaemia", "Hypercalcaemia"],
+   "options": [
+    "Hyponatraemia (SIADH-like)",
+    "Hypernatraemia",
+    "Hyperkalaemia",
+    "Hypercalcaemia"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Carbamazepine and oxcarbazepine enhance ADH action and can cause clinically significant hyponatraemia.", "They do not cause hypernatraemia.", "They do not cause hyperkalaemia.", "They do not cause hypercalcaemia (enzyme induction can cause vitamin D deficiency)."],
+   "rationale": [
+    "Correct. Carbamazepine and oxcarbazepine enhance ADH action and can cause clinically significant hyponatraemia.",
+    "They do not cause hypernatraemia.",
+    "They do not cause hyperkalaemia.",
+    "They do not cause hypercalcaemia (enzyme induction can cause vitamin D deficiency)."
+   ],
    "pearl": "Carbamazepine induces its own metabolism (autoinduction) over 2–4 weeks — levels fall after initial titration.",
-   "ref": "KAT|Ch 24"},
-  {"id": "CNS-17", "topic": "parkinson", "level": 1,
+   "ref": "KAT|Ch 24"
+  },
+  {
+   "id": "CNS-17",
+   "topic": "parkinson",
+   "level": 1,
    "q": "Levodopa is combined with carbidopa (or benserazide) because the decarboxylase inhibitor:",
-   "options": ["Crosses the BBB and increases central dopamine synthesis", "Inhibits peripheral conversion of levodopa to dopamine, increasing CNS delivery and reducing nausea", "Inhibits MAO-B", "Is a dopamine-receptor agonist"],
+   "options": [
+    "Crosses the BBB and increases central dopamine synthesis",
+    "Inhibits peripheral conversion of levodopa to dopamine, increasing CNS delivery and reducing nausea",
+    "Inhibits MAO-B",
+    "Is a dopamine-receptor agonist"
+   ],
    "answer": 1,
-   "rationale": ["Carbidopa does not cross the BBB — that is why central conversion is preserved.", "Correct. Only about 1% of levodopa alone reaches the brain; carbidopa reduces the dose required by about 75% and reduces peripheral effects (nausea, hypotension).", "MAO-B inhibitors are selegiline, rasagiline and safinamide.", "Dopamine agonists are pramipexole, ropinirole and rotigotine."],
-   "ref": "KAT|Ch 28"},
-  {"id": "CNS-18", "topic": "parkinson", "level": 2,
+   "rationale": [
+    "Carbidopa does not cross the BBB — that is why central conversion is preserved.",
+    "Correct. Only about 1% of levodopa alone reaches the brain; carbidopa reduces the dose required by about 75% and reduces peripheral effects (nausea, hypotension).",
+    "MAO-B inhibitors are selegiline, rasagiline and safinamide.",
+    "Dopamine agonists are pramipexole, ropinirole and rotigotine."
+   ],
+   "ref": "KAT|Ch 28"
+  },
+  {
+   "id": "CNS-18",
+   "topic": "parkinson",
+   "level": 2,
    "q": "Which antiemetic is appropriate for nausea in a patient with Parkinson's disease?",
-   "options": ["Metoclopramide", "Prochlorperazine", "Domperidone", "Haloperidol"],
+   "options": [
+    "Metoclopramide",
+    "Prochlorperazine",
+    "Domperidone",
+    "Haloperidol"
+   ],
    "answer": 2,
-   "rationale": ["Metoclopramide crosses the BBB, blocks D_{2} and worsens parkinsonism.", "Prochlorperazine is a phenothiazine D_{2} antagonist that worsens parkinsonism.", "Correct. Domperidone is a peripheral D_{2} antagonist that hardly crosses the BBB (it acts at the chemoreceptor trigger zone outside the barrier). Check QT and cardiac risk.", "Haloperidol worsens parkinsonism."],
-   "ref": "BNF|Parkinson's disease"},
-  {"id": "CNS-19", "topic": "parkinson", "level": 2,
+   "rationale": [
+    "Metoclopramide crosses the BBB, blocks D_{2} and worsens parkinsonism.",
+    "Prochlorperazine is a phenothiazine D_{2} antagonist that worsens parkinsonism.",
+    "Correct. Domperidone is a peripheral D_{2} antagonist that hardly crosses the BBB (it acts at the chemoreceptor trigger zone outside the barrier). Check QT and cardiac risk.",
+    "Haloperidol worsens parkinsonism."
+   ],
+   "ref": "BNF|Parkinson's disease"
+  },
+  {
+   "id": "CNS-19",
+   "topic": "parkinson",
+   "level": 2,
    "q": "Dopamine agonists such as pramipexole carry a specific warning about:",
-   "options": ["Impulse-control disorders (pathological gambling, hypersexuality, binge eating) and sudden sleep onset", "Hepatotoxicity requiring monthly LFTs", "Ototoxicity", "Hypoglycaemia"],
+   "options": [
+    "Impulse-control disorders (pathological gambling, hypersexuality, binge eating) and sudden sleep onset",
+    "Hepatotoxicity requiring monthly LFTs",
+    "Ototoxicity",
+    "Hypoglycaemia"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Warn patients and carers; driving may need to stop if sudden sleep episodes occur.", "Monthly LFTs are not required for pramipexole (tolcapone requires liver monitoring).", "Ototoxicity is not a feature.", "Hypoglycaemia is not a feature."],
-   "ref": "BNF|Dopamine-receptor agonists"},
-  {"id": "CNS-20", "topic": "parkinson", "level": 2,
+   "rationale": [
+    "Correct. Warn patients and carers; driving may need to stop if sudden sleep episodes occur.",
+    "Monthly LFTs are not required for pramipexole (tolcapone requires liver monitoring).",
+    "Ototoxicity is not a feature.",
+    "Hypoglycaemia is not a feature."
+   ],
+   "ref": "BNF|Dopamine-receptor agonists"
+  },
+  {
+   "id": "CNS-20",
+   "topic": "parkinson",
+   "level": 2,
    "q": "Memantine is used in moderate to severe Alzheimer's disease. Its mechanism is:",
-   "options": ["Acetylcholinesterase inhibition", "Non-competitive NMDA-receptor antagonism", "Dopamine-receptor agonism", "GABA-A modulation"],
+   "options": [
+    "Acetylcholinesterase inhibition",
+    "Non-competitive NMDA-receptor antagonism",
+    "Dopamine-receptor agonism",
+    "GABA-A modulation"
+   ],
    "answer": 1,
-   "rationale": ["AChE inhibitors are donepezil, rivastigmine and galantamine.", "Correct. Memantine blocks NMDA channels when excessively activated, reducing glutamate excitotoxicity.", "Dopamine agonism is used in Parkinson's disease.", "GABA-A modulation describes benzodiazepines."],
-   "ref": "KAT|Ch 60"},
-  {"id": "CNS-21", "topic": "opioids", "level": 1,
+   "rationale": [
+    "AChE inhibitors are donepezil, rivastigmine and galantamine.",
+    "Correct. Memantine blocks NMDA channels when excessively activated, reducing glutamate excitotoxicity.",
+    "Dopamine agonism is used in Parkinson's disease.",
+    "GABA-A modulation describes benzodiazepines."
+   ],
+   "ref": "KAT|Ch 60"
+  },
+  {
+   "id": "CNS-21",
+   "topic": "opioids",
+   "level": 1,
    "q": "To which opioid effect does tolerance NOT develop significantly?",
-   "options": ["Respiratory depression", "Analgesia", "Constipation and miosis", "Euphoria"],
+   "options": [
+    "Respiratory depression",
+    "Analgesia",
+    "Constipation and miosis",
+    "Euphoria"
+   ],
    "answer": 2,
-   "rationale": ["Tolerance develops to respiratory depression (though it remains the main cause of death in overdose).", "Tolerance develops to analgesia, requiring dose escalation.", "Correct. Little tolerance develops to constipation and miosis — always co-prescribe a laxative (stimulant + softener) with regular opioids.", "Tolerance develops to euphoria."],
-   "ref": "KAT|Ch 31"},
-  {"id": "CNS-22", "topic": "opioids", "level": 1,
+   "rationale": [
+    "Tolerance develops to respiratory depression (though it remains the main cause of death in overdose).",
+    "Tolerance develops to analgesia, requiring dose escalation.",
+    "Correct. Little tolerance develops to constipation and miosis — always co-prescribe a laxative (stimulant + softener) with regular opioids.",
+    "Tolerance develops to euphoria."
+   ],
+   "ref": "KAT|Ch 31"
+  },
+  {
+   "id": "CNS-22",
+   "topic": "opioids",
+   "level": 1,
    "q": "A patient is found unresponsive with pinpoint pupils and a respiratory rate of 6/min. The immediate antidote is:",
-   "options": ["Flumazenil", "Naloxone", "Atropine", "N-acetylcysteine"],
+   "options": [
+    "Flumazenil",
+    "Naloxone",
+    "Atropine",
+    "N-acetylcysteine"
+   ],
    "answer": 1,
-   "rationale": ["Flumazenil reverses benzodiazepines (which do not usually cause pinpoint pupils).", "Correct. Naloxone 400 micrograms IV (or IM/intranasal), repeated as needed. Its short half-life (≈ 1 h) means re-sedation may occur with long-acting opioids (methadone) — consider an infusion.", "Atropine treats bradycardia and cholinergic toxicity.", "NAC is the paracetamol antidote."],
-   "ref": "BNF|Naloxone hydrochloride"},
-  {"id": "CNS-23", "topic": "opioids", "level": 2,
+   "rationale": [
+    "Flumazenil reverses benzodiazepines (which do not usually cause pinpoint pupils).",
+    "Correct. Naloxone 400 micrograms IV (or IM/intranasal), repeated as needed. Its short half-life (≈ 1 h) means re-sedation may occur with long-acting opioids (methadone) — consider an infusion.",
+    "Atropine treats bradycardia and cholinergic toxicity.",
+    "NAC is the paracetamol antidote."
+   ],
+   "ref": "BNF|Naloxone hydrochloride"
+  },
+  {
+   "id": "CNS-23",
+   "topic": "opioids",
+   "level": 2,
    "q": "Which opioid is associated with QT prolongation and has a long, variable half-life requiring careful titration?",
-   "options": ["Methadone", "Fentanyl", "Codeine", "Pethidine"],
+   "options": [
+    "Methadone",
+    "Fentanyl",
+    "Codeine",
+    "Pethidine"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Methadone (also an NMDA antagonist) has a half-life of 15–60 h; accumulation causes delayed respiratory depression, and it prolongs QT — ECG before and during high-dose treatment.", "Fentanyl is not notably associated with QT prolongation.", "Codeine is a short-acting prodrug of morphine.", "Pethidine's metabolite norpethidine causes seizures; it is not mainly associated with QT prolongation."],
-   "ref": "BNF|Methadone hydrochloride"},
-  {"id": "CNS-24", "topic": "anaesthetics", "level": 2,
+   "rationale": [
+    "Correct. Methadone (also an NMDA antagonist) has a half-life of 15–60 h; accumulation causes delayed respiratory depression, and it prolongs QT — ECG before and during high-dose treatment.",
+    "Fentanyl is not notably associated with QT prolongation.",
+    "Codeine is a short-acting prodrug of morphine.",
+    "Pethidine's metabolite norpethidine causes seizures; it is not mainly associated with QT prolongation."
+   ],
+   "ref": "BNF|Methadone hydrochloride"
+  },
+  {
+   "id": "CNS-24",
+   "topic": "anaesthetics",
+   "level": 2,
    "q": "Which general anaesthetic is an NMDA antagonist that maintains blood pressure and airway reflexes, but may cause emergence hallucinations?",
-   "options": ["Propofol", "Ketamine", "Thiopental", "Sevoflurane"],
+   "options": [
+    "Propofol",
+    "Ketamine",
+    "Thiopental",
+    "Sevoflurane"
+   ],
    "answer": 1,
-   "rationale": ["Propofol is a GABA-A modulator that causes hypotension and respiratory depression.", "Correct. Ketamine produces dissociative anaesthesia with analgesia; it stimulates sympathetic tone (useful in shock/asthma) but raises intracranial pressure and causes vivid dreams (reduced by benzodiazepines).", "Thiopental is a barbiturate that causes hypotension.", "Sevoflurane is a volatile agent that lowers BP."],
-   "ref": "KAT|Ch 25"},
-  {"id": "CNS-25", "topic": "anaesthetics", "level": 2,
+   "rationale": [
+    "Propofol is a GABA-A modulator that causes hypotension and respiratory depression.",
+    "Correct. Ketamine produces dissociative anaesthesia with analgesia; it stimulates sympathetic tone (useful in shock/asthma) but raises intracranial pressure and causes vivid dreams (reduced by benzodiazepines).",
+    "Thiopental is a barbiturate that causes hypotension.",
+    "Sevoflurane is a volatile agent that lowers BP."
+   ],
+   "ref": "KAT|Ch 25"
+  },
+  {
+   "id": "CNS-25",
+   "topic": "anaesthetics",
+   "level": 2,
    "q": "Why is adrenaline added to lidocaine for local infiltration, and where should it be avoided?",
-   "options": ["To increase toxicity; avoid in the face", "To cause vasoconstriction, prolonging action and reducing systemic absorption; avoid in end-arterial sites (digits, penis)", "To speed up onset; avoid in the scalp", "To reduce pain; avoid in children"],
+   "options": [
+    "To increase toxicity; avoid in the face",
+    "To cause vasoconstriction, prolonging action and reducing systemic absorption; avoid in end-arterial sites (digits, penis)",
+    "To speed up onset; avoid in the scalp",
+    "To reduce pain; avoid in children"
+   ],
    "answer": 1,
-   "rationale": ["Adrenaline reduces systemic toxicity rather than increasing it.", "Correct. Vasoconstriction keeps the drug local, prolonging the block and allowing a higher maximum dose (lidocaine 3 mg/kg plain vs 7 mg/kg with adrenaline, max 500 mg). Avoid in end-arterial areas because of ischaemia risk.", "Onset is mainly determined by pKa; adrenaline is not added for speed.", "Children are not a contraindication."],
+   "rationale": [
+    "Adrenaline reduces systemic toxicity rather than increasing it.",
+    "Correct. Vasoconstriction keeps the drug local, prolonging the block and allowing a higher maximum dose (lidocaine 3 mg/kg plain vs 7 mg/kg with adrenaline, max 500 mg). Avoid in end-arterial areas because of ischaemia risk.",
+    "Onset is mainly determined by pKa; adrenaline is not added for speed.",
+    "Children are not a contraindication."
+   ],
    "pearl": "Local anaesthetic systemic toxicity (e.g. bupivacaine): perioral tingling → seizures → arrhythmia. Treat with 20% lipid emulsion.",
-   "ref": "KAT|Ch 26"},
-  {"id": "CNS-26", "topic": "sedatives", "level": 2,
+   "ref": "KAT|Ch 26"
+  },
+  {
+   "id": "CNS-26",
+   "topic": "sedatives",
+   "level": 2,
    "q": "Z-drugs such as zopiclone act on:",
-   "options": ["The benzodiazepine site of GABA-A receptors (α1-containing)", "Melatonin MT1/MT2 receptors", "Orexin receptors", "Histamine H1 receptors"],
+   "options": [
+    "The benzodiazepine site of GABA-A receptors (α1-containing)",
+    "Melatonin MT1/MT2 receptors",
+    "Orexin receptors",
+    "Histamine H1 receptors"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Zopiclone and zolpidem are non-benzodiazepine agonists at the benzodiazepine site; they carry similar dependence risks — short-term use only (≤ 2–4 weeks). Zopiclone causes a bitter taste.", "Melatonin-receptor agonists include melatonin and ramelteon.", "Orexin antagonists include suvorexant and daridorexant.", "Antihistamine hypnotics (promethazine, diphenhydramine) act on H1."],
-   "ref": "BNF|Hypnotics and anxiolytics"},
-  {"id": "CNS-27", "topic": "opioids", "level": 2,
+   "rationale": [
+    "Correct. Zopiclone and zolpidem are non-benzodiazepine agonists at the benzodiazepine site; they carry similar dependence risks — short-term use only (≤ 2–4 weeks). Zopiclone causes a bitter taste.",
+    "Melatonin-receptor agonists include melatonin and ramelteon.",
+    "Orexin antagonists include suvorexant and daridorexant.",
+    "Antihistamine hypnotics (promethazine, diphenhydramine) act on H1."
+   ],
+   "ref": "BNF|Hypnotics and anxiolytics"
+  },
+  {
+   "id": "CNS-27",
+   "topic": "opioids",
+   "level": 2,
    "q": "Sumatriptan for acute migraine is contraindicated in which patient?",
-   "options": ["Patient with ischaemic heart disease or previous MI", "Patient with migraine with aura", "Patient taking paracetamol", "Patient with asthma"],
+   "options": [
+    "Patient with ischaemic heart disease or previous MI",
+    "Patient with migraine with aura",
+    "Patient taking paracetamol",
+    "Patient with asthma"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Triptans are 5-HT_{1B/1D} agonists that cause cranial vasoconstriction and can cause coronary vasospasm; contraindicated in IHD, uncontrolled hypertension and peripheral vascular disease.", "Triptans can be used in migraine with aura (taken when the headache starts).", "There is no interaction with paracetamol.", "Asthma is not a contraindication to triptans."],
-   "ref": "BNF|Sumatriptan"}
+   "rationale": [
+    "Correct. Triptans are 5-HT_{1B/1D} agonists that cause cranial vasoconstriction and can cause coronary vasospasm; contraindicated in IHD, uncontrolled hypertension and peripheral vascular disease.",
+    "Triptans can be used in migraine with aura (taken when the headache starts).",
+    "There is no interaction with paracetamol.",
+    "Asthma is not a contraindication to triptans."
+   ],
+   "ref": "BNF|Sumatriptan"
+  },
+  {
+   "id": "CNSX-01",
+   "topic": "sedatives",
+   "level": 2,
+   "q": "Which hypnotic acts on melatonin MT₁/MT₂ receptors and has no abuse potential?",
+   "options": [
+    "Ramelteon (melatonin itself is used in the UK)",
+    "Zolpidem",
+    "Triazolam",
+    "Phenobarbital"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Useful for sleep-onset insomnia.",
+    "GABA-A BZ1 site.",
+    "Benzodiazepine.",
+    "Barbiturate."
+   ],
+   "ref": "KAT|Ch 22"
+  },
+  {
+   "id": "CNSX-02",
+   "topic": "sedatives",
+   "level": 2,
+   "q": "Buspirone is distinct from benzodiazepines because it:",
+   "options": [
+    "Is a 5-HT₁A partial agonist with slow onset (weeks), no sedation and no dependence",
+    "Acts rapidly for panic attacks",
+    "Is a GABA-A modulator",
+    "Is reversed by flumazenil"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Not useful acutely.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 22"
+  },
+  {
+   "id": "CNSX-03",
+   "topic": "sedatives",
+   "level": 2,
+   "q": "A very short-acting benzodiazepine hypnotic associated with rebound insomnia and anterograde amnesia is:",
+   "options": [
+    "Triazolam",
+    "Diazepam",
+    "Chlordiazepoxide",
+    "Flurazepam"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Short half-life.",
+    "Long-acting.",
+    "Long-acting.",
+    "Long-acting with daytime hangover."
+   ],
+   "ref": "KAT|Ch 22"
+  },
+  {
+   "id": "CNSX-04",
+   "topic": "antidepressants",
+   "level": 2,
+   "q": "Mirtazapine increases noradrenaline and serotonin by:",
+   "options": [
+    "Blocking presynaptic α₂ autoreceptors (also 5-HT₂/5-HT₃ and H₁ blockade)",
+    "Inhibiting SERT",
+    "Inhibiting MAO",
+    "Releasing dopamine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Sedation and weight gain.",
+    "SSRIs.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 30"
+  },
+  {
+   "id": "CNSX-05",
+   "topic": "antidepressants",
+   "level": 2,
+   "q": "Bupropion is useful for depression and smoking cessation; its major risk is:",
+   "options": [
+    "Seizures (dose-dependent) — avoid in epilepsy and eating disorders",
+    "Severe sexual dysfunction",
+    "Weight gain",
+    "QT prolongation"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Little sexual dysfunction.",
+    "Less than SSRIs.",
+    "Weight neutral/loss.",
+    "Not characteristic."
+   ],
+   "ref": "KAT|Ch 30"
+  },
+  {
+   "id": "CNSX-06",
+   "topic": "antidepressants",
+   "level": 2,
+   "q": "Trazodone's main clinical use at low doses is for insomnia because of:",
+   "options": [
+    "H₁ and α₁ blockade (sedation); rare priapism",
+    "GABA-A agonism",
+    "Melatonin agonism",
+    "D₂ blockade"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Weak SERT inhibition, 5-HT₂ blockade.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 30"
+  },
+  {
+   "id": "CNSX-07",
+   "topic": "antidepressants",
+   "level": 3,
+   "q": "A patient on phenelzine eats aged cheese and develops severe headache and BP 220/120. The cause is:",
+   "options": [
+    "Tyramine-induced hypertensive crisis (MAO-A inhibition in gut and liver)",
+    "Serotonin syndrome",
+    "Neuroleptic malignant syndrome",
+    "Anaphylaxis"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Treat with phentolamine; avoid tyramine foods.",
+    "No serotonergic drug.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 30"
+  },
+  {
+   "id": "CNSX-08",
+   "topic": "antidepressants",
+   "level": 2,
+   "q": "Which antidepressant is also licensed for neuropathic pain and stress urinary incontinence?",
+   "options": [
+    "Duloxetine (SNRI)",
+    "Fluoxetine",
+    "Mirtazapine",
+    "Phenelzine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Also generalized anxiety.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 30"
+  },
+  {
+   "id": "CNSX-09",
+   "topic": "antipsychotics",
+   "level": 2,
+   "q": "Clozapine is reserved for treatment-resistant schizophrenia because of:",
+   "options": [
+    "Agranulocytosis (mandatory FBC monitoring), myocarditis, seizures and constipation",
+    "Severe EPS",
+    "Hyperprolactinaemia",
+    "Short half-life"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Most effective antipsychotic.",
+    "Low EPS.",
+    "Little effect.",
+    "No."
+   ],
+   "ref": "KAT|Ch 29"
+  },
+  {
+   "id": "CNSX-10",
+   "topic": "antipsychotics",
+   "level": 2,
+   "q": "Which antipsychotic is a D₂ partial agonist with low risk of metabolic effects and hyperprolactinaemia?",
+   "options": [
+    "Aripiprazole",
+    "Olanzapine",
+    "Haloperidol",
+    "Chlorpromazine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Can cause akathisia.",
+    "High metabolic risk.",
+    "Full antagonist.",
+    "Full antagonist."
+   ],
+   "ref": "KAT|Ch 29"
+  },
+  {
+   "id": "CNSX-11",
+   "topic": "antipsychotics",
+   "level": 2,
+   "q": "Which antipsychotic is most associated with weight gain and diabetes?",
+   "options": [
+    "Olanzapine (and clozapine)",
+    "Aripiprazole",
+    "Haloperidol",
+    "Ziprasidone"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Monitor weight, glucose, lipids.",
+    "Low.",
+    "Low.",
+    "Low (QT risk)."
+   ],
+   "ref": "KAT|Ch 29"
+  },
+  {
+   "id": "CNSX-12",
+   "topic": "antiepileptics",
+   "level": 2,
+   "q": "Ethosuximide is first-line for which seizure type?",
+   "options": [
+    "Absence seizures (blocks T-type Ca²⁺ channels in thalamus)",
+    "Focal seizures",
+    "Status epilepticus",
+    "Infantile spasms"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Valproate is also effective.",
+    "Carbamazepine/lamotrigine.",
+    "Benzodiazepines.",
+    "Vigabatrin/ACTH."
+   ],
+   "ref": "KAT|Ch 24"
+  },
+  {
+   "id": "CNSX-13",
+   "topic": "antiepileptics",
+   "level": 2,
+   "q": "Carbamazepine is matched correctly with which effect?",
+   "options": [
+    "Enzyme induction (including auto-induction), hyponatraemia, SJS with HLA-B*1502",
+    "Enzyme inhibition",
+    "Weight loss",
+    "Safe in absence seizures"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Also used for trigeminal neuralgia.",
+    "Valproate inhibits.",
+    "No.",
+    "May worsen absence."
+   ],
+   "ref": "KAT|Ch 24"
+  },
+  {
+   "id": "CNSX-14",
+   "topic": "antiepileptics",
+   "level": 3,
+   "q": "Valproate is avoided in women of child-bearing potential unless a pregnancy prevention programme is in place because of:",
+   "options": [
+    "Neural tube defects and neurodevelopmental disorders (≈ 10% malformations; 30–40% developmental problems)",
+    "Gingival hyperplasia",
+    "Renal stones",
+    "Visual field loss"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Also hepatotoxicity, pancreatitis, weight gain, tremor.",
+    "Phenytoin.",
+    "Topiramate.",
+    "Vigabatrin."
+   ],
+   "ref": "BNF|Sodium valproate"
+  },
+  {
+   "id": "CNSX-15",
+   "topic": "antiepileptics",
+   "level": 2,
+   "q": "Which antiepileptic binds the synaptic vesicle protein SV2A?",
+   "options": [
+    "Levetiracetam",
+    "Lamotrigine",
+    "Gabapentin",
+    "Topiramate"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Behavioural changes/irritability; renal excretion.",
+    "Na⁺ channel.",
+    "α₂δ Ca²⁺ subunit.",
+    "Multiple."
+   ],
+   "ref": "KAT|Ch 24"
+  },
+  {
+   "id": "CNSX-16",
+   "topic": "antiepileptics",
+   "level": 2,
+   "q": "Pregabalin and gabapentin act by:",
+   "options": [
+    "Binding the α₂δ subunit of voltage-gated Ca²⁺ channels (↓ transmitter release)",
+    "GABA-A agonism",
+    "GABA transaminase inhibition",
+    "Na⁺-channel blockade"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Used for neuropathic pain; misuse potential.",
+    "Despite the name, no.",
+    "Vigabatrin.",
+    "No."
+   ],
+   "ref": "KAT|Ch 24"
+  },
+  {
+   "id": "CNSX-17",
+   "topic": "parkinson",
+   "level": 2,
+   "q": "Selegiline and rasagiline act in Parkinson disease by:",
+   "options": [
+    "Selective irreversible MAO-B inhibition, reducing dopamine breakdown",
+    "COMT inhibition",
+    "D₂ agonism",
+    "NMDA antagonism"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Selegiline is metabolized to amphetamine (insomnia).",
+    "Entacapone.",
+    "Pramipexole.",
+    "Amantadine."
+   ],
+   "ref": "KAT|Ch 28"
+  },
+  {
+   "id": "CNSX-18",
+   "topic": "parkinson",
+   "level": 2,
+   "q": "Amantadine helps parkinsonism and levodopa dyskinesia by:",
+   "options": [
+    "Increasing dopamine release and NMDA antagonism",
+    "MAO-B inhibition",
+    "COMT inhibition",
+    "Muscarinic agonism"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Also an old anti-influenza A drug; livedo reticularis.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 28"
+  },
+  {
+   "id": "CNSX-19",
+   "topic": "parkinson",
+   "level": 2,
+   "q": "Benztropine and trihexyphenidyl are most useful for:",
+   "options": [
+    "Tremor in Parkinson disease and drug-induced EPS (antimuscarinic)",
+    "Bradykinesia in advanced PD",
+    "Tardive dyskinesia",
+    "Neuroleptic malignant syndrome"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Avoid in the elderly (confusion).",
+    "Limited.",
+    "May worsen it.",
+    "No."
+   ],
+   "ref": "KAT|Ch 28"
+  },
+  {
+   "id": "CNSX-20",
+   "topic": "opioids",
+   "level": 2,
+   "q": "Tramadol's analgesia involves μ-agonism and:",
+   "options": [
+    "Inhibition of serotonin and noradrenaline reuptake (seizure and serotonin syndrome risk)",
+    "NMDA antagonism only",
+    "COX inhibition",
+    "κ antagonism"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Its active metabolite needs CYP2D6.",
+    "Methadone/ketamine.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 31"
+  },
+  {
+   "id": "CNSX-21",
+   "topic": "opioids",
+   "level": 2,
+   "q": "Buprenorphine differs from morphine because it is a:",
+   "options": [
+    "μ partial agonist with high affinity — ceiling on respiratory depression; can precipitate withdrawal; poorly reversed by naloxone",
+    "Pure μ antagonist",
+    "κ antagonist only",
+    "NSAID"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Used in opioid substitution.",
+    "Naloxone/naltrexone.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 31"
+  },
+  {
+   "id": "CNSX-22",
+   "topic": "opioids",
+   "level": 2,
+   "q": "Which opioid effect does NOT develop significant tolerance?",
+   "options": [
+    "Constipation and miosis",
+    "Analgesia",
+    "Euphoria",
+    "Respiratory depression"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Prescribe laxatives with regular opioids.",
+    "Tolerance develops.",
+    "Tolerance develops.",
+    "Tolerance develops."
+   ],
+   "ref": "KAT|Ch 31"
+  },
+  {
+   "id": "CNSX-23",
+   "topic": "opioids",
+   "level": 2,
+   "q": "Pethidine (meperidine) is avoided in renal failure and with MAOIs because:",
+   "options": [
+    "Its metabolite norpethidine causes seizures; with MAOIs it causes serotonin syndrome",
+    "It causes miosis",
+    "It is not an opioid",
+    "It is very long-acting"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Also anticholinergic.",
+    "Pethidine may cause mydriasis.",
+    "It is.",
+    "Short-acting."
+   ],
+   "ref": "KAT|Ch 31"
+  },
+  {
+   "id": "CNSX-24",
+   "topic": "anaesthetics",
+   "level": 2,
+   "q": "Ketamine produces 'dissociative anaesthesia' by:",
+   "options": [
+    "NMDA receptor antagonism; preserves airway reflexes and BP; emergence hallucinations",
+    "GABA-A potentiation",
+    "μ-opioid agonism",
+    "Na⁺-channel block"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Also rapid-acting antidepressant (esketamine).",
+    "Propofol.",
+    "No.",
+    "Local anaesthetics."
+   ],
+   "ref": "KAT|Ch 25"
+  },
+  {
+   "id": "CNSX-25",
+   "topic": "anaesthetics",
+   "level": 2,
+   "q": "Which IV induction agent causes adrenocortical suppression?",
+   "options": [
+    "Etomidate (inhibits 11β-hydroxylase)",
+    "Propofol",
+    "Ketamine",
+    "Thiopental"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Cardiovascularly stable.",
+    "Hypotension, injection pain.",
+    "Raises BP.",
+    "No."
+   ],
+   "ref": "KAT|Ch 25"
+  },
+  {
+   "id": "CNSX-26",
+   "topic": "anaesthetics",
+   "level": 2,
+   "q": "Nitrous oxide should be avoided in pneumothorax or bowel obstruction because:",
+   "options": [
+    "It diffuses into air-filled cavities faster than nitrogen leaves, expanding them",
+    "It is hepatotoxic",
+    "It triggers MH strongly",
+    "It is highly irritant"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Also inactivates B₁₂ with prolonged use.",
+    "No.",
+    "Not a trigger.",
+    "No."
+   ],
+   "ref": "KAT|Ch 25"
+  },
+  {
+   "id": "CNSX-27",
+   "topic": "neuro-other",
+   "level": 2,
+   "q": "Dalfampridine (fampridine) improves walking in multiple sclerosis by:",
+   "options": [
+    "Blocking K⁺ channels, improving conduction in demyelinated axons (seizure risk)",
+    "Immunosuppression",
+    "Sphingosine-1-phosphate modulation",
+    "Glutamate release inhibition"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Renally excreted.",
+    "Other MS drugs.",
+    "Fingolimod.",
+    "Riluzole (ALS)."
+   ],
+   "ref": "KAT|Ch 27"
+  }
  ]
 }
