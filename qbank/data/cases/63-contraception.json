@@ -1,0 +1,91 @@
+{
+ "id": "cf.contraception",
+ "order": 63,
+ "title": "Choosing long-acting reversible contraception",
+ "title_ar": "اختيار وسيلة منع حمل طويلة المفعول",
+ "system": "obstetrics",
+ "system_ar": "النسائية",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 54",
+  "KAT|Ch 40",
+  "BNF|Contraceptives, hormonal"
+ ],
+ "presentation": {
+  "text": "A 25-year-old woman wants reliable long-term but reversible contraception. She has migraine with aura and takes carbamazepine for epilepsy."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "موانع الحبوب المركبة",
+   "points": 4,
+   "q": "Why is the combined pill unsuitable for her?",
+   "options": [
+    "Migraine with aura raises stroke risk with oestrogen (UKMEC 4), and carbamazepine induces enzymes that reduce efficacy",
+    "Combined pills cause epilepsy",
+    "She is too young",
+    "It is not reversible"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "No.",
+    "No.",
+    "It is."
+   ],
+   "ref": "BNF|Contraceptives, hormonal"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الأفضل",
+   "points": 4,
+   "q": "Which methods are reliable despite carbamazepine? (Select ALL that apply.)",
+   "options": [
+    "Copper IUD",
+    "Levonorgestrel IUS",
+    "Medroxyprogesterone acetate injection",
+    "Progestogen-only implant",
+    "Progestogen-only pill"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct. Non-hormonal.",
+    "Correct. Local action, not affected by enzyme inducers.",
+    "Correct. Not significantly affected by inducers.",
+    "Incorrect. Efficacy reduced by enzyme inducers.",
+    "Incorrect. Reduced efficacy."
+   ],
+   "ref": "BNF|Contraceptives, hormonal"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الطوارئ",
+   "points": 4,
+   "q": "She later needs emergency contraception while still on carbamazepine. What is preferred?",
+   "options": [
+    "Copper IUD (most effective); if hormonal, levonorgestrel 3 mg (double dose)",
+    "Ulipristal at normal dose",
+    "Nothing is effective",
+    "A single combined pill"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Ulipristal is not recommended with inducers.",
+    "Reduced efficacy with enzyme inducers.",
+    "Copper IUD works.",
+    "Not a valid method."
+   ],
+   "ref": "BNF|Contraceptives, hormonal"
+  }
+ ],
+ "summary": [
+  "UKMEC: migraine with aura = 4 for combined hormonal contraception.",
+  "Enzyme inducers reduce pills, patch, ring and implant efficacy; IUD/IUS and DMPA are unaffected.",
+  "Emergency: Cu-IUD best; LNG 3 mg with inducers; ulipristal not with inducers."
+ ]
+}

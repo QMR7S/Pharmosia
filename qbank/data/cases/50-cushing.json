@@ -1,0 +1,91 @@
+{
+ "id": "cf.cushing",
+ "order": 50,
+ "title": "Cushing syndrome and glucocorticoid pharmacology",
+ "title_ar": "متلازمة كوشينغ وفارماكولوجيا الستيرويدات السكرية",
+ "system": "endocrine",
+ "system_ar": "الغدد الصم",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 41",
+  "KAT|Ch 39",
+  "BNF|Corticosteroids"
+ ],
+ "presentation": {
+  "text": "A 45-year-old man has central obesity, purple striae, proximal myopathy, easy bruising, hypertension and hyperglycaemia. Investigations confirm an ACTH-secreting pituitary adenoma (Cushing disease)."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الفسيولوجيا",
+   "points": 4,
+   "q": "Which statement about the HPA axis is correct?",
+   "options": [
+    "ACTH stimulates adrenal cortisol synthesis; cortisol feeds back to suppress CRH and ACTH",
+    "Aldosterone secretion depends mainly on ACTH",
+    "Cortisol stimulates ACTH release",
+    "Dexamethasone cannot suppress normal ACTH"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Mainly angiotensin II and K⁺.",
+    "It suppresses it.",
+    "Low-dose dexamethasone suppresses normal cortisol."
+   ],
+   "ref": "KAT|Ch 39"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الأدوية",
+   "points": 4,
+   "q": "If surgery is delayed, which drugs reduce cortisol synthesis? (Select ALL that apply.)",
+   "options": [
+    "Metyrapone (11β-hydroxylase inhibitor)",
+    "Ketoconazole/osilodrostat (steroidogenesis inhibitors)",
+    "Mifepristone blocks glucocorticoid receptors (alternative mechanism)",
+    "Fludrocortisone",
+    "Prednisolone"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct (receptor antagonism rather than synthesis inhibition).",
+    "Incorrect. A mineralocorticoid agonist.",
+    "Incorrect. Adds glucocorticoid."
+   ],
+   "ref": "KAT|Ch 39"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الستيرويد الخارجي",
+   "points": 4,
+   "q": "Exogenous steroid therapy causes the same picture. Which advice is correct when a patient has taken prednisolone 20 mg daily for 3 months?",
+   "options": [
+    "Do not stop abruptly — taper; carry a steroid card; increase dose during intercurrent illness ('sick-day rules')",
+    "Stop immediately when symptoms improve",
+    "Take it at bedtime to mimic the circadian rhythm",
+    "No bone protection is ever needed"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. HPA suppression → risk of adrenal crisis.",
+    "Risk of adrenal crisis.",
+    "Morning dosing mimics the natural peak and reduces suppression.",
+    "Consider bisphosphonate if ≥ 3 months (esp. ≥ 65 y or high risk)."
+   ],
+   "ref": "BNF|Corticosteroids"
+  }
+ ],
+ "summary": [
+  "Cushing: excess glucocorticoid (exogenous most common).",
+  "Steroidogenesis inhibitors: metyrapone, ketoconazole, osilodrostat; mifepristone blocks receptors.",
+  "Long-term steroids: taper, steroid card, sick-day rules, bone protection, monitor glucose/BP."
+ ]
+}

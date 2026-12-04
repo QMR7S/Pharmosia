@@ -1,0 +1,91 @@
+{
+ "id": "cf.osteoporosis",
+ "order": 53,
+ "title": "Postmenopausal osteoporosis and alendronate",
+ "title_ar": "هشاشة العظام بعد سن اليأس والأليندرونات",
+ "system": "endocrine",
+ "system_ar": "العظام والكالسيوم",
+ "stage": 4,
+ "level": 1,
+ "refs": [
+  "CFP|Case 44",
+  "KAT|Ch 42",
+  "BNF|Alendronic acid"
+ ],
+ "presentation": {
+  "text": "A 66-year-old woman had a wrist fracture after a minor fall. DXA T-score −2.9 at the hip. Calcium and vitamin D are adequate. Alendronic acid 70 mg weekly is prescribed."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How do bisphosphonates work?",
+   "options": [
+    "Bind hydroxyapatite and inhibit osteoclast-mediated bone resorption (nitrogen-containing ones inhibit farnesyl pyrophosphate synthase)",
+    "Stimulate osteoblasts directly",
+    "Act as oestrogen receptor agonists in bone",
+    "Inhibit RANKL"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Teriparatide (intermittent PTH analogue) is anabolic.",
+    "Raloxifene (SERM).",
+    "Denosumab."
+   ],
+   "ref": "KAT|Ch 42"
+  },
+  {
+   "id": "s2",
+   "title_ar": "طريقة الأخذ",
+   "points": 4,
+   "q": "Which instructions are correct? (Select ALL that apply.)",
+   "options": [
+    "Swallow whole with a full glass of plain water on an empty stomach, 30 min before food/other drugs",
+    "Stay upright (sitting or standing) for at least 30 minutes",
+    "Report jaw pain or dental problems; maintain dental hygiene",
+    "Take with milk or orange juice",
+    "Lie down after the dose"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct. Prevents oesophagitis/ulcers.",
+    "Correct. Osteonecrosis of the jaw.",
+    "Incorrect. Calcium and food abolish absorption.",
+    "Incorrect."
+   ],
+   "ref": "BNF|Alendronic acid"
+  },
+  {
+   "id": "s3",
+   "title_ar": "المضاعفات",
+   "points": 4,
+   "q": "After several years she develops thigh pain. What should be considered?",
+   "options": [
+    "Atypical femoral fracture — assess and consider a drug holiday",
+    "Hypercalcaemia",
+    "Gout",
+    "Statin myopathy only"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Review after 5 years of oral therapy.",
+    "Bisphosphonates lower calcium.",
+    "Unrelated.",
+    "Must exclude atypical fracture."
+   ],
+   "ref": "BNF|Alendronic acid"
+  }
+ ],
+ "summary": [
+  "Bisphosphonates inhibit osteoclasts; strict administration rules.",
+  "Rare: osteonecrosis of the jaw, atypical femoral fracture; review at 5 years.",
+  "Alternatives: denosumab (RANKL mAb), raloxifene, teriparatide/romosozumab (anabolic)."
+ ]
+}

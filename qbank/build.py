@@ -99,10 +99,19 @@ for s in subjects_cfg:
         chs.append(c)
     subjects.append({k: s[k] for k in ("id", "title", "title_ar", "desc_ar")} | {"chapters": chs})
 
+# one Arabic heading per body system, so the cases page groups cleanly
+SYSTEMS = {"autonomic": "الجهاز العصبي الذاتي", "anaesthesia": "التخدير", "cardiology": "القلب والأوعية الدموية",
+           "respiratory": "الجهاز التنفسي والحساسية", "gastroenterology": "الجهاز الهضمي", "endocrine": "الغدد الصم والاستقلاب",
+           "endocrinology": "الغدد الصم والاستقلاب", "neurology": "الأعصاب", "psychiatry": "الطب النفسي",
+           "infection": "الأمراض المعدية", "musculoskeletal": "العضلات والمفاصل والألم", "oncology": "الأورام",
+           "obstetrics": "النسائية والتوليد", "urology": "الكلى والمسالك البولية", "toxicology": "السموم والطوارئ",
+           "paediatrics": "طب الأطفال"}
 cases = []
 for p in sorted((DATA / "cases").glob("*.json")):
     k = jload(p)
     if not k: continue
+    if k.get("system") == "endocrinology": k["system"] = "endocrine"
+    k["system_ar"] = SYSTEMS.get(k.get("system"), k.get("system_ar"))
     where = f"case/{p.stem}"
     for f in ("id", "title", "title_ar", "system", "system_ar", "stage", "level", "presentation", "steps", "summary", "refs"):
         if f not in k: err(where, f"missing {f}")

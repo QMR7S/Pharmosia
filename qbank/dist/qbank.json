@@ -7341,8 +7341,8 @@
    "id": "case.t2dm-ascvd",
    "title": "Newly diagnosed type 2 diabetes with previous myocardial infarction — and Ramadan fasting",
    "title_ar": "سكري من النوع الثاني حديث التشخيص مع احتشاء سابق — وصيام رمضان",
-   "system": "endocrinology",
-   "system_ar": "الغدد الصم والسكري",
+   "system": "endocrine",
+   "system_ar": "الغدد الصم والاستقلاب",
    "stage": 5,
    "level": 2,
    "refs": [
@@ -7536,7 +7536,7 @@
    "title": "Acute asthma exacerbation in a young adult using SABA only",
    "title_ar": "نوبة ربو حادة لدى شابة تعتمد على موسّع القصبات قصير المفعول فقط",
    "system": "respiratory",
-   "system_ar": "الجهاز التنفسي",
+   "system_ar": "الجهاز التنفسي والحساسية",
    "stage": 5,
    "level": 2,
    "refs": [
@@ -8905,7 +8905,7 @@
    "title": "Malignant hyperthermia during anaesthesia",
    "title_ar": "فرط الحرارة الخبيث أثناء التخدير",
    "system": "anaesthesia",
-   "system_ar": "التخدير والعضلات الهيكلية",
+   "system_ar": "التخدير",
    "stage": 3,
    "level": 2,
    "refs": [
@@ -9241,7 +9241,7 @@
    "title": "Acute pulmonary oedema treated with IV furosemide",
    "title_ar": "الوذمة الرئوية الحادة والعلاج بالفيوروسيميد الوريدي",
    "system": "cardiology",
-   "system_ar": "القلب والكلى",
+   "system_ar": "القلب والأوعية الدموية",
    "stage": 3,
    "level": 2,
    "refs": [
@@ -9361,7 +9361,7 @@
    "title": "Probenecid for recurrent gout",
    "title_ar": "البروبينسيد للنقرس المتكرر",
    "system": "musculoskeletal",
-   "system_ar": "العضلات والمفاصل",
+   "system_ar": "العضلات والمفاصل والألم",
    "stage": 4,
    "level": 2,
    "refs": [
@@ -10770,7 +10770,7 @@
    "title": "Acute alcohol withdrawal",
    "title_ar": "انسحاب الكحول الحاد",
    "system": "toxicology",
-   "system_ar": "الإدمان والسموم",
+   "system_ar": "السموم والطوارئ",
    "stage": 4,
    "level": 2,
    "refs": [
@@ -10876,7 +10876,7 @@
    "title": "Sedating vs non-sedating antihistamines",
    "title_ar": "مضادات الهيستامين المنومة وغير المنومة",
    "system": "respiratory",
-   "system_ar": "الحساسية والتنفس",
+   "system_ar": "الجهاز التنفسي والحساسية",
    "stage": 3,
    "level": 1,
    "refs": [
@@ -11146,7 +11146,7 @@
    "title": "NSAIDs for primary dysmenorrhoea",
    "title_ar": "مضادات الالتهاب لعسر الطمث الأولي",
    "system": "musculoskeletal",
-   "system_ar": "الألم والالتهاب",
+   "system_ar": "العضلات والمفاصل والألم",
    "stage": 3,
    "level": 1,
    "refs": [
@@ -11236,7 +11236,7 @@
    "title": "Allopurinol for recurrent gout",
    "title_ar": "الألوبيورينول للنقرس المتكرر",
    "system": "musculoskeletal",
-   "system_ar": "العضلات والمفاصل",
+   "system_ar": "العضلات والمفاصل والألم",
    "stage": 4,
    "level": 2,
    "refs": [
@@ -11326,7 +11326,7 @@
    "title": "Rheumatoid arthritis: methotrexate and steroids",
    "title_ar": "التهاب المفاصل الرثياني: الميثوتريكسات والستيرويدات",
    "system": "musculoskeletal",
-   "system_ar": "العضلات والمفاصل",
+   "system_ar": "العضلات والمفاصل والألم",
    "stage": 4,
    "level": 2,
    "refs": [
@@ -11974,7 +11974,7 @@
    "title": "Childhood asthma and reliever inhalers",
    "title_ar": "ربو الأطفال وبخاخات الإسعاف",
    "system": "respiratory",
-   "system_ar": "الجهاز التنفسي",
+   "system_ar": "الجهاز التنفسي والحساسية",
    "stage": 3,
    "level": 1,
    "refs": [
@@ -12064,7 +12064,7 @@
    "title": "Allergic rhinitis: nasal steroid plus antihistamine",
    "title_ar": "التهاب الأنف التحسسي: ستيرويد أنفي مع مضاد هيستامين",
    "system": "respiratory",
-   "system_ar": "الحساسية والتنفس",
+   "system_ar": "الجهاز التنفسي والحساسية",
    "stage": 3,
    "level": 1,
    "refs": [
@@ -12147,6 +12147,1703 @@
     "Allergic rhinitis: intranasal steroid is most effective; add antihistamine for eye/itch symptoms.",
     "Decongestant sprays ≤ 7 days (rebound); oral sympathomimetics raise BP.",
     "Codeine not for < 12 years; dextromethorphan + MAOI → serotonin syndrome."
+   ]
+  },
+  {
+   "id": "cf.leuprolide",
+   "title": "GnRH agonist for metastatic prostate cancer",
+   "title_ar": "ناهض GnRH لسرطان البروستات المنتشر",
+   "system": "oncology",
+   "system_ar": "الأورام",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 39",
+    "KAT|Ch 37",
+    "BNF|Leuprorelin acetate"
+   ],
+   "presentation": {
+    "text": "A 67-year-old man with metastatic prostate cancer (painful spinal metastases) is to start depot leuprorelin."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How does a continuously given GnRH agonist reduce testosterone?",
+     "options": [
+      "Continuous (non-pulsatile) stimulation down-regulates pituitary GnRH receptors → ↓ LH/FSH → castrate testosterone",
+      "Inhibits 5α-reductase",
+      "Inhibits CYP17",
+      "Blocks androgen receptors"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct. Pulsatile GnRH would stimulate gonadotrophins (used in infertility).",
+      "Finasteride.",
+      "Abiraterone.",
+      "Bicalutamide/enzalutamide."
+     ],
+     "ref": "KAT|Ch 37"
+    },
+    {
+     "id": "s2",
+     "title_ar": "التوهج",
+     "points": 4,
+     "q": "What is the 'flare' and how is it prevented?",
+     "options": [
+      "Hypoglycaemia; prevent with glucose",
+      "Hot flushes; prevent with testosterone",
+      "A skin reaction at the injection site; prevent with ice",
+      "An initial LH/testosterone surge in the first 1–2 weeks can worsen bone pain/cord compression; give an anti-androgen (e.g. bicalutamide) starting before and for ~3 weeks after"
+     ],
+     "answer": 3,
+     "rationale": [
+      "No.",
+      "Testosterone would feed the cancer.",
+      "No.",
+      "Correct."
+     ],
+     "ref": "BNF|Leuprorelin acetate"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الآثار",
+     "points": 4,
+     "q": "Which long-term effects of androgen deprivation are expected? (Select ALL that apply.)",
+     "options": [
+      "Hot flushes and loss of libido/erectile dysfunction",
+      "Gynaecomastia never occurs",
+      "Polycythaemia",
+      "Metabolic syndrome, weight gain and increased CV risk",
+      "Osteoporosis — consider bone protection"
+     ],
+     "answer": [
+      0,
+      3,
+      4
+     ],
+     "rationale": [
+      "Correct.",
+      "Incorrect. It can occur.",
+      "Incorrect. Anaemia is more typical.",
+      "Correct.",
+      "Correct."
+     ],
+     "ref": "KAT|Ch 37"
+    }
+   ],
+   "summary": [
+    "Continuous GnRH agonists (leuprorelin, goserelin) → chemical castration; pulsatile GnRH stimulates.",
+    "Flare: cover with an anti-androgen; GnRH antagonists (degarelix) have no flare.",
+    "Other uses: endometriosis, fibroids, precocious puberty, breast cancer."
+   ]
+  },
+  {
+   "id": "cf.clomiphene",
+   "title": "Clomifene for anovulatory infertility",
+   "title_ar": "الكلوميفين لعقم عدم الإباضة",
+   "system": "endocrine",
+   "system_ar": "الغدد الصم والاستقلاب",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 40",
+    "KAT|Ch 40",
+    "BNF|Clomifene citrate"
+   ],
+   "presentation": {
+    "text": "A 28-year-old woman has irregular cycles and anovulation confirmed by low mid-luteal progesterone. Her husband's semen analysis is normal and tubes are patent."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How does clomifene induce ovulation?",
+     "options": [
+      "Selective oestrogen-receptor modulator that blocks hypothalamic oestrogen feedback → ↑ GnRH → ↑ FSH/LH → follicle development",
+      "Aromatase inhibitor",
+      "Direct FSH agonist",
+      "Progesterone antagonist"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct.",
+      "Letrozole (also used off-label for ovulation induction).",
+      "Recombinant FSH.",
+      "Mifepristone."
+     ],
+     "ref": "KAT|Ch 40"
+    },
+    {
+     "id": "s2",
+     "title_ar": "المخاطر",
+     "points": 4,
+     "q": "Which risks must she be counselled about? (Select ALL that apply.)",
+     "options": [
+      "Permanent infertility",
+      "Ovarian hyperstimulation syndrome",
+      "Severe hypoglycaemia",
+      "Multiple pregnancy",
+      "Visual disturbances — stop and seek review"
+     ],
+     "answer": [
+      1,
+      3,
+      4
+     ],
+     "rationale": [
+      "Incorrect.",
+      "Correct. Ultrasound monitoring is advised at least in the first cycle.",
+      "Incorrect.",
+      "Correct.",
+      "Correct."
+     ],
+     "ref": "BNF|Clomifene citrate"
+    },
+    {
+     "id": "s3",
+     "title_ar": "المدة",
+     "points": 4,
+     "q": "Which statement about the course of treatment is correct?",
+     "options": [
+      "Daily continuously for 2 years",
+      "A single injection",
+      "Started only after a positive pregnancy test",
+      "Usually 50 mg daily for 5 days early in the cycle (from day 2), for up to 6 cycles"
+     ],
+     "answer": 3,
+     "rationale": [
+      "No.",
+      "Oral.",
+      "No.",
+      "Correct. Longer use may increase ovarian cancer risk."
+     ],
+     "ref": "BNF|Clomifene citrate"
+    }
+   ],
+   "summary": [
+    "Clomifene: SERM antagonizing hypothalamic oestrogen feedback → ↑ FSH/LH.",
+    "Risks: multiple pregnancy, OHSS, visual symptoms, hot flushes; ≤ 6 cycles.",
+    "Letrozole (aromatase inhibitor) is an alternative, especially in PCOS."
+   ]
+  },
+  {
+   "id": "cf.cushing",
+   "title": "Cushing syndrome and glucocorticoid pharmacology",
+   "title_ar": "متلازمة كوشينغ وفارماكولوجيا الستيرويدات السكرية",
+   "system": "endocrine",
+   "system_ar": "الغدد الصم والاستقلاب",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 41",
+    "KAT|Ch 39",
+    "BNF|Corticosteroids"
+   ],
+   "presentation": {
+    "text": "A 45-year-old man has central obesity, purple striae, proximal myopathy, easy bruising, hypertension and hyperglycaemia. Investigations confirm an ACTH-secreting pituitary adenoma (Cushing disease)."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الفسيولوجيا",
+     "points": 4,
+     "q": "Which statement about the HPA axis is correct?",
+     "options": [
+      "Aldosterone secretion depends mainly on ACTH",
+      "Dexamethasone cannot suppress normal ACTH",
+      "ACTH stimulates adrenal cortisol synthesis; cortisol feeds back to suppress CRH and ACTH",
+      "Cortisol stimulates ACTH release"
+     ],
+     "answer": 2,
+     "rationale": [
+      "Mainly angiotensin II and K⁺.",
+      "Low-dose dexamethasone suppresses normal cortisol.",
+      "Correct.",
+      "It suppresses it."
+     ],
+     "ref": "KAT|Ch 39"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الأدوية",
+     "points": 4,
+     "q": "If surgery is delayed, which drugs reduce cortisol synthesis? (Select ALL that apply.)",
+     "options": [
+      "Mifepristone blocks glucocorticoid receptors (alternative mechanism)",
+      "Fludrocortisone",
+      "Metyrapone (11β-hydroxylase inhibitor)",
+      "Ketoconazole/osilodrostat (steroidogenesis inhibitors)",
+      "Prednisolone"
+     ],
+     "answer": [
+      0,
+      2,
+      3
+     ],
+     "rationale": [
+      "Correct (receptor antagonism rather than synthesis inhibition).",
+      "Incorrect. A mineralocorticoid agonist.",
+      "Correct.",
+      "Correct.",
+      "Incorrect. Adds glucocorticoid."
+     ],
+     "ref": "KAT|Ch 39"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الستيرويد الخارجي",
+     "points": 4,
+     "q": "Exogenous steroid therapy causes the same picture. Which advice is correct when a patient has taken prednisolone 20 mg daily for 3 months?",
+     "options": [
+      "Take it at bedtime to mimic the circadian rhythm",
+      "Do not stop abruptly — taper; carry a steroid card; increase dose during intercurrent illness ('sick-day rules')",
+      "No bone protection is ever needed",
+      "Stop immediately when symptoms improve"
+     ],
+     "answer": 1,
+     "rationale": [
+      "Morning dosing mimics the natural peak and reduces suppression.",
+      "Correct. HPA suppression → risk of adrenal crisis.",
+      "Consider bisphosphonate if ≥ 3 months (esp. ≥ 65 y or high risk).",
+      "Risk of adrenal crisis."
+     ],
+     "ref": "BNF|Corticosteroids"
+    }
+   ],
+   "summary": [
+    "Cushing: excess glucocorticoid (exogenous most common).",
+    "Steroidogenesis inhibitors: metyrapone, ketoconazole, osilodrostat; mifepristone blocks receptors.",
+    "Long-term steroids: taper, steroid card, sick-day rules, bone protection, monitor glucose/BP."
+   ]
+  },
+  {
+   "id": "cf.levothyroxine",
+   "title": "Hypothyroidism and levothyroxine",
+   "title_ar": "قصور الغدة الدرقية والليفوثيروكسين",
+   "system": "endocrine",
+   "system_ar": "الغدد الصم والاستقلاب",
+   "stage": 3,
+   "level": 1,
+   "refs": [
+    "CFP|Case 42",
+    "KAT|Ch 38",
+    "BNF|Levothyroxine sodium"
+   ],
+   "presentation": {
+    "text": "A 44-year-old woman has fatigue, weight gain, cold intolerance and constipation. TSH 18 mU/L, free T4 low. She takes calcium carbonate and ferrous sulfate. Levothyroxine is started.",
+    "labs": [
+     [
+      "TSH",
+      "18 mU/L",
+      "0.4–4.0",
+      "H"
+     ],
+     [
+      "Free T4",
+      "7 pmol/L",
+      "10–22",
+      "L"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الجرعة",
+     "points": 4,
+     "q": "How should therapy be started and monitored?",
+     "options": [
+      "Start ~1.6 µg/kg/day in a healthy younger adult (25–50 µg in elderly/IHD), check TSH 6–8 weeks after each change",
+      "Start at full dose in a patient with angina",
+      "Check TSH after 3 days",
+      "Adjust dose by symptoms only"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct. T4 half-life ≈ 7 days; steady state in ~6 weeks.",
+      "Risk of precipitating ischaemia.",
+      "Too early.",
+      "TSH guides therapy."
+     ],
+     "ref": "BNF|Levothyroxine sodium"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الامتصاص",
+     "points": 4,
+     "q": "Which counselling points about absorption are correct? (Select ALL that apply.)",
+     "options": [
+      "PPIs and coffee can reduce absorption",
+      "Double the dose if she feels tired",
+      "Take on an empty stomach, 30–60 minutes before breakfast",
+      "Separate from calcium and iron by at least 4 hours",
+      "Take with milk to protect the stomach"
+     ],
+     "answer": [
+      0,
+      2,
+      3
+     ],
+     "rationale": [
+      "Correct.",
+      "Incorrect.",
+      "Correct.",
+      "Correct. They bind levothyroxine.",
+      "Incorrect."
+     ],
+     "ref": "BNF|Levothyroxine sodium"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الإفراط",
+     "points": 4,
+     "q": "Which findings suggest over-replacement?",
+     "options": [
+      "Suppressed TSH with palpitations, tremor, weight loss — risk of AF and osteoporosis",
+      "High TSH and weight gain",
+      "Low free T4",
+      "Bradycardia and constipation"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct.",
+      "Under-replacement.",
+      "Under-replacement.",
+      "Under-replacement."
+     ],
+     "ref": "KAT|Ch 38"
+    }
+   ],
+   "summary": [
+    "Levothyroxine (T4) is converted to active T3 peripherally; long half-life.",
+    "Empty stomach; separate from Ca, Fe, PPIs; TSH 6–8 weeks after changes.",
+    "Enzyme inducers and pregnancy increase requirements (increase dose by ~25–30% in pregnancy)."
+   ]
+  },
+  {
+   "id": "cf.dka",
+   "title": "Diabetic ketoacidosis in a child",
+   "title_ar": "الحماض الكيتوني السكري لدى طفل",
+   "system": "endocrine",
+   "system_ar": "الغدد الصم والاستقلاب",
+   "stage": 5,
+   "level": 3,
+   "refs": [
+    "CFP|Case 43",
+    "KAT|Ch 41",
+    "BNFC|Diabetic ketoacidosis"
+   ],
+   "presentation": {
+    "text": "A 12-year-old (40 kg) presents with 2 weeks of polyuria, polydipsia and weight loss, now vomiting with abdominal pain and deep sighing respirations.",
+    "vitals": [
+     [
+      "HR",
+      "128/min",
+      true
+     ],
+     [
+      "RR",
+      "30/min (Kussmaul)",
+      true
+     ]
+    ],
+    "labs": [
+     [
+      "Glucose",
+      "28 mmol/L",
+      "4–7",
+      "H"
+     ],
+     [
+      "pH",
+      "7.08",
+      "7.35–7.45",
+      "L"
+     ],
+     [
+      "Bicarbonate",
+      "7 mmol/L",
+      "22–29",
+      "L"
+     ],
+     [
+      "Ketones (blood)",
+      "5.8 mmol/L",
+      "<0.6",
+      "H"
+     ],
+     [
+      "Potassium",
+      "5.4 mmol/L",
+      "3.5–5.5",
+      ""
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الأولوية",
+     "points": 4,
+     "q": "What is the correct order of initial management?",
+     "options": [
+      "Subcutaneous long-acting insulin only",
+      "IV insulin bolus immediately before fluids",
+      "Cautious IV 0.9% saline rehydration, then fixed-rate IV insulin infusion (0.05–0.1 unit/kg/h) started 1–2 h after fluids in children, with K⁺ added to fluids",
+      "IV sodium bicarbonate first"
+     ],
+     "answer": 2,
+     "rationale": [
+      "Not for DKA.",
+      "Bolus insulin increases cerebral oedema risk in children.",
+      "Correct (paediatric DKA guidance).",
+      "Not routine; may worsen outcomes."
+     ],
+     "ref": "BNFC|Diabetic ketoacidosis"
+    },
+    {
+     "id": "s2",
+     "title_ar": "البوتاسيوم",
+     "points": 4,
+     "q": "Why must potassium be added even though K⁺ is 5.4 mmol/L?",
+     "options": [
+      "Potassium lowers glucose",
+      "The lab value is falsely high from haemolysis only",
+      "Total body K⁺ is depleted; insulin drives K⁺ into cells and levels fall rapidly",
+      "Potassium prevents cerebral oedema"
+     ],
+     "answer": 2,
+     "rationale": [
+      "No.",
+      "Not the reason.",
+      "Correct.",
+      "No."
+     ],
+     "ref": "KAT|Ch 41"
+    },
+    {
+     "id": "s3",
+     "title_ar": "المضاعفات",
+     "points": 4,
+     "q": "Which signs suggest cerebral oedema during treatment? (Select ALL that apply.)",
+     "options": [
+      "Gradual fall of glucose by 3 mmol/L/h",
+      "Improving pH",
+      "Headache and falling level of consciousness",
+      "Bradycardia with rising BP",
+      "Irritability, vomiting, abnormal pupils"
+     ],
+     "answer": [
+      2,
+      3,
+      4
+     ],
+     "rationale": [
+      "Incorrect. That is an appropriate rate.",
+      "Incorrect.",
+      "Correct.",
+      "Correct.",
+      "Correct. Treat with mannitol or hypertonic saline."
+     ],
+     "ref": "BNFC|Diabetic ketoacidosis"
+    }
+   ],
+   "summary": [
+    "DKA: hyperglycaemia + ketonaemia + acidosis (pH < 7.3 or HCO₃⁻ < 15).",
+    "Fluids → fixed-rate insulin (no bolus in children) → add K⁺ → add glucose when < 14 mmol/L.",
+    "Watch for cerebral oedema, hypokalaemia, hypoglycaemia."
+   ]
+  },
+  {
+   "id": "cf.osteoporosis",
+   "title": "Postmenopausal osteoporosis and alendronate",
+   "title_ar": "هشاشة العظام بعد سن اليأس والأليندرونات",
+   "system": "endocrine",
+   "system_ar": "الغدد الصم والاستقلاب",
+   "stage": 4,
+   "level": 1,
+   "refs": [
+    "CFP|Case 44",
+    "KAT|Ch 42",
+    "BNF|Alendronic acid"
+   ],
+   "presentation": {
+    "text": "A 66-year-old woman had a wrist fracture after a minor fall. DXA T-score −2.9 at the hip. Calcium and vitamin D are adequate. Alendronic acid 70 mg weekly is prescribed."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How do bisphosphonates work?",
+     "options": [
+      "Inhibit RANKL",
+      "Act as oestrogen receptor agonists in bone",
+      "Stimulate osteoblasts directly",
+      "Bind hydroxyapatite and inhibit osteoclast-mediated bone resorption (nitrogen-containing ones inhibit farnesyl pyrophosphate synthase)"
+     ],
+     "answer": 3,
+     "rationale": [
+      "Denosumab.",
+      "Raloxifene (SERM).",
+      "Teriparatide (intermittent PTH analogue) is anabolic.",
+      "Correct."
+     ],
+     "ref": "KAT|Ch 42"
+    },
+    {
+     "id": "s2",
+     "title_ar": "طريقة الأخذ",
+     "points": 4,
+     "q": "Which instructions are correct? (Select ALL that apply.)",
+     "options": [
+      "Stay upright (sitting or standing) for at least 30 minutes",
+      "Report jaw pain or dental problems; maintain dental hygiene",
+      "Lie down after the dose",
+      "Take with milk or orange juice",
+      "Swallow whole with a full glass of plain water on an empty stomach, 30 min before food/other drugs"
+     ],
+     "answer": [
+      0,
+      1,
+      4
+     ],
+     "rationale": [
+      "Correct. Prevents oesophagitis/ulcers.",
+      "Correct. Osteonecrosis of the jaw.",
+      "Incorrect.",
+      "Incorrect. Calcium and food abolish absorption.",
+      "Correct."
+     ],
+     "ref": "BNF|Alendronic acid"
+    },
+    {
+     "id": "s3",
+     "title_ar": "المضاعفات",
+     "points": 4,
+     "q": "After several years she develops thigh pain. What should be considered?",
+     "options": [
+      "Atypical femoral fracture — assess and consider a drug holiday",
+      "Hypercalcaemia",
+      "Statin myopathy only",
+      "Gout"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct. Review after 5 years of oral therapy.",
+      "Bisphosphonates lower calcium.",
+      "Must exclude atypical fracture.",
+      "Unrelated."
+     ],
+     "ref": "BNF|Alendronic acid"
+    }
+   ],
+   "summary": [
+    "Bisphosphonates inhibit osteoclasts; strict administration rules.",
+    "Rare: osteonecrosis of the jaw, atypical femoral fracture; review at 5 years.",
+    "Alternatives: denosumab (RANKL mAb), raloxifene, teriparatide/romosozumab (anabolic)."
+   ]
+  },
+  {
+   "id": "cf.pcos",
+   "title": "Polycystic ovary syndrome",
+   "title_ar": "متلازمة تكيس المبايض",
+   "system": "endocrine",
+   "system_ar": "الغدد الصم والاستقلاب",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 45",
+    "KAT|Ch 40",
+    "BNF|Polycystic ovary syndrome"
+   ],
+   "presentation": {
+    "text": "A 22-year-old woman with obesity (BMI 33) has hirsutism, acne and cycles every 2–3 months. Ultrasound shows polycystic ovaries. She does not want pregnancy now."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "التحكم بالدورة",
+     "points": 4,
+     "q": "Which first-line option regulates cycles and improves hirsutism, and protects the endometrium?",
+     "options": [
+      "Testosterone gel",
+      "Levothyroxine",
+      "A combined oral contraceptive (lowers ovarian androgens, raises SHBG)",
+      "Clomifene"
+     ],
+     "answer": 2,
+     "rationale": [
+      "Would worsen hyperandrogenism.",
+      "Not indicated.",
+      "Correct. Co-cyprindiol for severe acne/hirsutism, with VTE caution.",
+      "For ovulation induction when pregnancy is desired."
+     ],
+     "ref": "BNF|Polycystic ovary syndrome"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الميتفورمين",
+     "points": 4,
+     "q": "Which statements about metformin in PCOS are correct? (Select ALL that apply.)",
+     "options": [
+      "It is a strong anti-androgen",
+      "It causes hypoglycaemia in non-diabetic women",
+      "Lifestyle change and weight loss are the foundation of treatment",
+      "GI upset is common — titrate slowly with food",
+      "Improves insulin resistance and may help weight and cycle regularity"
+     ],
+     "answer": [
+      2,
+      3,
+      4
+     ],
+     "rationale": [
+      "Incorrect.",
+      "Incorrect. Metformin alone does not cause hypoglycaemia.",
+      "Correct.",
+      "Correct.",
+      "Correct."
+     ],
+     "ref": "KAT|Ch 41"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الشعر",
+     "points": 4,
+     "q": "Which drug is a topical option for facial hirsutism?",
+     "options": [
+      "Topical testosterone",
+      "Eflornithine cream (inhibits ornithine decarboxylase in hair follicles)",
+      "Topical corticosteroid",
+      "Minoxidil"
+     ],
+     "answer": 1,
+     "rationale": [
+      "No.",
+      "Correct.",
+      "No.",
+      "Causes hair growth."
+     ],
+     "ref": "BNF|Polycystic ovary syndrome"
+    }
+   ],
+   "summary": [
+    "PCOS: hyperandrogenism, oligo-ovulation, polycystic ovaries; insulin resistance.",
+    "COC for cycles/hirsutism; metformin + lifestyle for metabolic features; letrozole/clomifene for fertility.",
+    "Anti-androgens (spironolactone, cyproterone) need contraception — feminize a male fetus."
+   ]
+  },
+  {
+   "id": "cf.coamoxiclav",
+   "title": "Co-amoxiclav for pneumonia",
+   "title_ar": "الكو-أموكسيكلاف لعلاج ذات الرئة",
+   "system": "infection",
+   "system_ar": "الأمراض المعدية",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 46",
+    "KAT|Ch 43",
+    "BNF|Co-amoxiclav"
+   ],
+   "presentation": {
+    "text": "A 48-year-old man with COPD has community-acquired pneumonia. Sputum grows β-lactamase-producing Haemophilus influenzae. He is switched to co-amoxiclav."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الكلافيولانات",
+     "points": 4,
+     "q": "Why is clavulanic acid added?",
+     "options": [
+      "It irreversibly inhibits many β-lactamases, protecting amoxicillin",
+      "It is active against MRSA",
+      "It inhibits protein synthesis",
+      "It slows renal excretion of amoxicillin"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct. It has little antibacterial activity itself.",
+      "No — MRSA has altered PBP2a.",
+      "No.",
+      "Probenecid does that."
+     ],
+     "ref": "KAT|Ch 43"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How do β-lactams kill bacteria?",
+     "options": [
+      "Inhibit DNA gyrase",
+      "Bind D-Ala-D-Ala directly",
+      "Bind 50S ribosome",
+      "Bind penicillin-binding proteins (transpeptidases), blocking peptidoglycan cross-linking → autolysis"
+     ],
+     "answer": 3,
+     "rationale": [
+      "Fluoroquinolones.",
+      "Vancomycin.",
+      "Macrolides.",
+      "Correct. Bactericidal; time-dependent killing."
+     ],
+     "ref": "KAT|Ch 43"
+    },
+    {
+     "id": "s3",
+     "title_ar": "آثار جانبية",
+     "points": 4,
+     "q": "Which adverse effects are associated with co-amoxiclav? (Select ALL that apply.)",
+     "options": [
+      "Hypersensitivity, including anaphylaxis",
+      "Red man syndrome",
+      "Cholestatic jaundice (more than with amoxicillin alone)",
+      "Tendon rupture",
+      "Diarrhoea and C. difficile infection"
+     ],
+     "answer": [
+      0,
+      2,
+      4
+     ],
+     "rationale": [
+      "Correct.",
+      "Incorrect. Vancomycin.",
+      "Correct.",
+      "Incorrect. Fluoroquinolones.",
+      "Correct."
+     ],
+     "ref": "BNF|Co-amoxiclav"
+    }
+   ],
+   "summary": [
+    "β-lactams inhibit PBPs; resistance by β-lactamases, altered PBPs (MRSA, penicillin-resistant pneumococcus), porins.",
+    "Inhibitors: clavulanate, tazobactam, sulbactam, avibactam.",
+    "Co-amoxiclav: cholestatic jaundice, C. difficile."
+   ]
+  },
+  {
+   "id": "cf.shingles",
+   "title": "Herpes zoster and aciclovir",
+   "title_ar": "الحزام الناري والأسيكلوفير",
+   "system": "infection",
+   "system_ar": "الأمراض المعدية",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 47",
+    "KAT|Ch 49",
+    "BNF|Herpes zoster"
+   ],
+   "presentation": {
+    "text": "A 58-year-old man has a painful vesicular rash in a band over the right T6 dermatome, started 36 hours ago. eGFR 42."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How does aciclovir act selectively on infected cells?",
+     "options": [
+      "Inhibits reverse transcriptase",
+      "Blocks viral uncoating (M2)",
+      "Viral thymidine kinase phosphorylates it; cellular kinases form aciclovir triphosphate, which inhibits viral DNA polymerase and terminates the chain",
+      "Inhibits neuraminidase"
+     ],
+     "answer": 2,
+     "rationale": [
+      "HIV NRTIs.",
+      "Amantadine.",
+      "Correct.",
+      "Oseltamivir."
+     ],
+     "ref": "KAT|Ch 49"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الجرعة",
+     "points": 4,
+     "q": "Which statements are correct? (Select ALL that apply.)",
+     "options": [
+      "Valaciclovir is a prodrug with better oral bioavailability",
+      "Resistant HSV with thymidine-kinase deficiency responds to ganciclovir",
+      "Aciclovir eradicates latent virus from ganglia",
+      "Start within 72 hours of rash onset (oral aciclovir 800 mg five times daily or valaciclovir/famciclovir for 7 days)",
+      "Reduce the dose in renal impairment and keep well hydrated"
+     ],
+     "answer": [
+      0,
+      3,
+      4
+     ],
+     "rationale": [
+      "Correct.",
+      "Incorrect. Use foscarnet (does not need TK).",
+      "Incorrect. It does not eliminate latency.",
+      "Correct.",
+      "Correct. Crystal nephropathy and neurotoxicity."
+     ],
+     "ref": "BNF|Herpes zoster"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الوقاية",
+     "points": 4,
+     "q": "What prevents shingles in older adults?",
+     "options": [
+      "Oseltamivir",
+      "Daily aciclovir in all over-50s",
+      "Varicella immunoglobulin for everyone",
+      "Recombinant zoster vaccine (Shingrix)"
+     ],
+     "answer": 3,
+     "rationale": [
+      "Influenza.",
+      "Not recommended.",
+      "Only for susceptible high-risk contacts.",
+      "Correct."
+     ],
+     "ref": "BNF|Herpes zoster"
+    }
+   ],
+   "summary": [
+    "Aciclovir: activated by viral TK → inhibits viral DNA polymerase.",
+    "Ganciclovir for CMV (myelosuppression); foscarnet for TK-deficient resistant HSV (nephrotoxic, ↓Ca/Mg).",
+    "Dose-adjust in renal impairment; hydrate."
+   ]
+  },
+  {
+   "id": "cf.tinea",
+   "title": "Superficial fungal infections",
+   "title_ar": "الالتهابات الفطرية السطحية",
+   "system": "infection",
+   "system_ar": "الأمراض المعدية",
+   "stage": 3,
+   "level": 1,
+   "refs": [
+    "CFP|Case 48",
+    "KAT|Ch 48",
+    "BNF|Fungal infections"
+   ],
+   "presentation": {
+    "text": "A 4-year-old boy has an itchy, red, scaly annular patch with central clearing on his arm (tinea corporis). The family also asks about his grandmother's oral thrush from an inhaled steroid."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "علاج الحلقة",
+     "points": 4,
+     "q": "Which topical treatment is appropriate for tinea corporis?",
+     "options": [
+      "Topical antibiotic",
+      "A topical azole (clotrimazole, miconazole) or terbinafine cream for 2–4 weeks",
+      "Nystatin cream",
+      "Topical hydrocortisone alone"
+     ],
+     "answer": 1,
+     "rationale": [
+      "Not bacterial.",
+      "Correct.",
+      "Nystatin is effective for Candida, NOT dermatophytes.",
+      "Steroid alone worsens fungal infection (tinea incognito)."
+     ],
+     "ref": "BNF|Fungal infections"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الآليات",
+     "points": 4,
+     "q": "Match each antifungal to its mechanism. Which are correct? (Select ALL that apply.)",
+     "options": [
+      "Terbinafine inhibits squalene epoxidase",
+      "Polyenes (nystatin, amphotericin) bind ergosterol and form membrane pores",
+      "Griseofulvin inhibits squalene epoxidase",
+      "Azoles inhibit 14α-demethylase (lanosterol → ergosterol)",
+      "Echinocandins inhibit ergosterol synthesis"
+     ],
+     "answer": [
+      0,
+      1,
+      3
+     ],
+     "rationale": [
+      "Correct.",
+      "Correct.",
+      "Incorrect. It disrupts microtubules (mitotic spindle).",
+      "Correct.",
+      "Incorrect. They inhibit β-1,3-glucan synthase (cell wall)."
+     ],
+     "ref": "KAT|Ch 48"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الفموي",
+     "points": 4,
+     "q": "When is oral antifungal therapy needed for dermatophytes?",
+     "options": [
+      "Scalp (tinea capitis) and nail infections — e.g. terbinafine; topical agents do not penetrate",
+      "Never in children",
+      "Every small body patch",
+      "Only for oral thrush"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct.",
+      "Tinea capitis needs oral therapy.",
+      "Topical is sufficient.",
+      "Oral thrush uses nystatin/miconazole gel."
+     ],
+     "ref": "BNF|Fungal infections"
+    }
+   ],
+   "summary": [
+    "Dermatophytes: azoles or terbinafine topically; oral terbinafine/griseofulvin for scalp and nails.",
+    "Nystatin: Candida only, not absorbed orally.",
+    "Mechanisms: polyenes (ergosterol pores), azoles (14α-demethylase), allylamines (squalene epoxidase), echinocandins (glucan synthase)."
+   ]
+  },
+  {
+   "id": "cf.5fu",
+   "title": "Topical fluorouracil and antimetabolites",
+   "title_ar": "الفلورويوراسيل الموضعي ومضادات الاستقلاب",
+   "system": "oncology",
+   "system_ar": "الأورام",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 49",
+    "KAT|Ch 54",
+    "BNF|Fluorouracil"
+   ],
+   "presentation": {
+    "text": "A 66-year-old man with multiple actinic keratoses on his scalp is prescribed fluorouracil 5% cream. His brother is receiving IV 5-FU for colorectal cancer."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How does 5-FU work?",
+     "options": [
+      "Alkylates DNA guanine N7",
+      "Converted to FdUMP, which inhibits thymidylate synthase → thymidine-less death; also incorporated into RNA",
+      "Inhibits dihydrofolate reductase",
+      "Inhibits topoisomerase II"
+     ],
+     "answer": 1,
+     "rationale": [
+      "Alkylating agents (cyclophosphamide).",
+      "Correct.",
+      "Methotrexate.",
+      "Etoposide, doxorubicin."
+     ],
+     "ref": "KAT|Ch 54"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الكريم",
+     "points": 4,
+     "q": "Which counselling about the cream is correct? (Select ALL that apply.)",
+     "options": [
+      "Wash hands after application; avoid eyes and mucous membranes",
+      "Avoid sun exposure during treatment",
+      "Expect redness, crusting and erosion — the treated area looks worse before it heals",
+      "Stop at the first sign of redness",
+      "Apply to the whole body daily"
+     ],
+     "answer": [
+      0,
+      1,
+      2
+     ],
+     "rationale": [
+      "Correct.",
+      "Correct.",
+      "Correct.",
+      "Incorrect. Redness is expected.",
+      "Incorrect."
+     ],
+     "ref": "BNF|Fluorouracil"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الجهازي",
+     "points": 4,
+     "q": "Which gene deficiency causes severe toxicity with systemic 5-FU/capecitabine?",
+     "options": [
+      "Dihydropyrimidine dehydrogenase (DPD) — test before treatment",
+      "CYP2C19",
+      "G6PD",
+      "TPMT"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct.",
+      "Clopidogrel.",
+      "Oxidant drugs (primaquine, rasburicase).",
+      "Azathioprine/mercaptopurine."
+     ],
+     "ref": "BNF|Fluorouracil"
+    }
+   ],
+   "summary": [
+    "5-FU: thymidylate synthase inhibitor (S-phase); leucovorin enhances effect; capecitabine is the oral prodrug.",
+    "Test DPD before systemic fluoropyrimidines.",
+    "Systemic toxicity: mucositis, diarrhoea, myelosuppression, hand–foot syndrome."
+   ]
+  },
+  {
+   "id": "cf.paclitaxel",
+   "title": "Taxanes and plant alkaloids",
+   "title_ar": "التاكسانات وقلويدات النبات",
+   "system": "oncology",
+   "system_ar": "الأورام",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 50",
+    "KAT|Ch 54",
+    "BNF|Paclitaxel"
+   ],
+   "presentation": {
+    "text": "A 60-year-old woman with recurrent ovarian cancer is to receive paclitaxel with carboplatin."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How does paclitaxel kill cells?",
+     "options": [
+      "Prevents microtubule polymerization",
+      "Cross-links DNA",
+      "Stabilizes microtubules (prevents depolymerization) → mitotic arrest in M phase",
+      "Inhibits topoisomerase I"
+     ],
+     "answer": 2,
+     "rationale": [
+      "Vinca alkaloids (vincristine, vinblastine).",
+      "Platinum agents.",
+      "Correct.",
+      "Irinotecan, topotecan."
+     ],
+     "ref": "KAT|Ch 54"
+    },
+    {
+     "id": "s2",
+     "title_ar": "التحضير",
+     "points": 4,
+     "q": "Which premedication is given to prevent hypersensitivity reactions (vehicle Cremophor)?",
+     "options": [
+      "Dexamethasone + an H₁ antagonist (chlorphenamine) + an H₂ antagonist",
+      "Mesna",
+      "Naloxone",
+      "Leucovorin"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct.",
+      "For ifosfamide/cyclophosphamide bladder toxicity.",
+      "No.",
+      "Methotrexate rescue."
+     ],
+     "ref": "BNF|Paclitaxel"
+    },
+    {
+     "id": "s3",
+     "title_ar": "السمّيات",
+     "points": 4,
+     "q": "Match the toxicity correctly. (Select ALL that apply.)",
+     "options": [
+      "Vincristine — neurotoxicity (fatal if given intrathecally)",
+      "Cisplatin — nephrotoxicity and ototoxicity",
+      "Doxorubicin — pulmonary fibrosis",
+      "Paclitaxel — peripheral neuropathy, neutropenia, alopecia",
+      "Bleomycin — haemorrhagic cystitis"
+     ],
+     "answer": [
+      0,
+      1,
+      3
+     ],
+     "rationale": [
+      "Correct.",
+      "Correct.",
+      "Incorrect. Doxorubicin → cardiotoxicity.",
+      "Correct.",
+      "Incorrect. Bleomycin → pulmonary fibrosis; cyclophosphamide → cystitis."
+     ],
+     "ref": "KAT|Ch 54"
+    }
+   ],
+   "summary": [
+    "Taxanes stabilize, vinca alkaloids destabilize microtubules (M phase).",
+    "Paclitaxel: premedicate (steroid + H₁ + H₂); neuropathy.",
+    "Classic toxicities: doxorubicin–heart, bleomycin–lung, cisplatin–kidney/ear, cyclophosphamide–bladder, vincristine–nerves."
+   ]
+  },
+  {
+   "id": "cf.tamoxifen",
+   "title": "Tamoxifen in ER-positive breast cancer",
+   "title_ar": "التاموكسيفين في سرطان الثدي الإيجابي لمستقبلات الإستروجين",
+   "system": "oncology",
+   "system_ar": "الأورام",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 51",
+    "KAT|Ch 40, 54",
+    "BNF|Tamoxifen"
+   ],
+   "presentation": {
+    "text": "A 45-year-old premenopausal woman with ER-positive breast cancer begins adjuvant tamoxifen after surgery. She takes paroxetine for hot flushes and depression."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "Tamoxifen is a SERM. Which tissue effects are correct?",
+     "options": [
+      "Agonist in breast; antagonist in bone",
+      "Antagonist in breast; partial agonist in endometrium and bone",
+      "Pure antagonist everywhere",
+      "Aromatase inhibitor"
+     ],
+     "answer": 1,
+     "rationale": [
+      "Reversed.",
+      "Correct. Hence endometrial cancer risk and bone preservation in postmenopausal women.",
+      "That is fulvestrant (SERD).",
+      "Letrozole/anastrozole — for postmenopausal women."
+     ],
+     "ref": "KAT|Ch 40"
+    },
+    {
+     "id": "s2",
+     "title_ar": "التداخل",
+     "points": 4,
+     "q": "Why should paroxetine be changed?",
+     "options": [
+      "Paroxetine increases tamoxifen toxicity",
+      "Paroxetine strongly inhibits CYP2D6, reducing conversion of tamoxifen to its active metabolite endoxifen",
+      "No interaction exists",
+      "Paroxetine causes endometrial cancer"
+     ],
+     "answer": 1,
+     "rationale": [
+      "It reduces efficacy.",
+      "Correct. Prefer venlafaxine or citalopram.",
+      "Clinically relevant interaction.",
+      "No."
+     ],
+     "ref": "BNF|Tamoxifen"
+    },
+    {
+     "id": "s3",
+     "title_ar": "المخاطر",
+     "points": 4,
+     "q": "Which risks should she be warned about? (Select ALL that apply.)",
+     "options": [
+      "Hyperkalaemia",
+      "Osteoporosis in postmenopausal women as its main toxicity",
+      "Hot flushes",
+      "Venous thromboembolism",
+      "Endometrial cancer — report abnormal vaginal bleeding"
+     ],
+     "answer": [
+      2,
+      3,
+      4
+     ],
+     "rationale": [
+      "Incorrect.",
+      "Incorrect. Aromatase inhibitors cause bone loss; tamoxifen preserves bone after menopause.",
+      "Correct.",
+      "Correct.",
+      "Correct."
+     ],
+     "ref": "BNF|Tamoxifen"
+    }
+   ],
+   "summary": [
+    "Tamoxifen (SERM): breast antagonist, endometrial/bone agonist; active metabolite via CYP2D6.",
+    "Risks: VTE, endometrial cancer, hot flushes; avoid strong CYP2D6 inhibitors.",
+    "Aromatase inhibitors (postmenopausal): arthralgia, osteoporosis."
+   ]
+  },
+  {
+   "id": "cf.methanol",
+   "title": "Methanol poisoning",
+   "title_ar": "التسمم بالميثانول",
+   "system": "toxicology",
+   "system_ar": "السموم والطوارئ",
+   "stage": 4,
+   "level": 3,
+   "refs": [
+    "CFP|Case 52",
+    "KAT|Ch 23, 58",
+    "BNF|Poisoning"
+   ],
+   "presentation": {
+    "text": "A 22-year-old man drank homemade spirit 18 hours ago. He now has blurred 'snowfield' vision, abdominal pain and rapid breathing.",
+    "labs": [
+     [
+      "pH",
+      "7.05",
+      "7.35–7.45",
+      "L"
+     ],
+     [
+      "Anion gap",
+      "28 mmol/L",
+      "8–16",
+      "H"
+     ],
+     [
+      "Osmolal gap",
+      "35 mOsm/kg",
+      "<10",
+      "H"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "Why is methanol toxic?",
+     "options": [
+      "It is converted to oxalate",
+      "Alcohol dehydrogenase converts it to formaldehyde then formic acid, causing acidosis and optic nerve damage",
+      "It blocks cytochrome oxidase like cyanide",
+      "Methanol itself directly blinds"
+     ],
+     "answer": 1,
+     "rationale": [
+      "Ethylene glycol → oxalate (renal failure, hypocalcaemia).",
+      "Correct.",
+      "Formic acid inhibits cytochrome oxidase, but via metabolism.",
+      "The metabolites are toxic."
+     ],
+     "ref": "KAT|Ch 23"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الترياق",
+     "points": 4,
+     "q": "Which treatments are appropriate? (Select ALL that apply.)",
+     "options": [
+      "Folinic acid — enhances formate metabolism",
+      "Fomepizole (or IV ethanol) — competitive inhibition of alcohol dehydrogenase",
+      "Naloxone",
+      "Haemodialysis — removes methanol and formate, corrects acidosis",
+      "Disulfiram"
+     ],
+     "answer": [
+      0,
+      1,
+      3
+     ],
+     "rationale": [
+      "Correct.",
+      "Correct.",
+      "Incorrect.",
+      "Correct.",
+      "Incorrect."
+     ],
+     "ref": "BNF|Poisoning"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الإيثانول",
+     "points": 4,
+     "q": "Why does IV ethanol work as an antidote?",
+     "options": [
+      "It induces CYP2E1 to clear methanol",
+      "It increases renal methanol excretion",
+      "It neutralizes formic acid",
+      "Ethanol has a much higher affinity for alcohol dehydrogenase and competitively blocks methanol metabolism"
+     ],
+     "answer": 3,
+     "rationale": [
+      "No.",
+      "No.",
+      "No.",
+      "Correct."
+     ],
+     "ref": "KAT|Ch 23"
+    }
+   ],
+   "summary": [
+    "Toxic alcohols: high anion gap + osmolal gap acidosis.",
+    "Methanol → formic acid (blindness); ethylene glycol → oxalate (renal failure, hypocalcaemia).",
+    "Fomepizole/ethanol, haemodialysis; folinic acid (methanol), thiamine/pyridoxine (ethylene glycol)."
+   ]
+  },
+  {
+   "id": "cf.lead",
+   "title": "Lead poisoning in a child",
+   "title_ar": "التسمم بالرصاص لدى طفل",
+   "system": "toxicology",
+   "system_ar": "السموم والطوارئ",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 53",
+    "KAT|Ch 57",
+    "BNF|Poisoning"
+   ],
+   "presentation": {
+    "text": "A 5-year-old boy living in an old house with peeling paint has abdominal pain, constipation, irritability and anaemia. Blood shows basophilic stippling and a high lead level."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "Why does lead cause anaemia?",
+     "options": [
+      "Bone-marrow aplasia",
+      "Causes B₁₂ malabsorption",
+      "Haemolysis by oxidant stress only",
+      "Inhibits δ-aminolaevulinic acid dehydratase and ferrochelatase in haem synthesis (↑ protoporphyrin)"
+     ],
+     "answer": 3,
+     "rationale": [
+      "No.",
+      "No.",
+      "Not the main mechanism.",
+      "Correct."
+     ],
+     "ref": "KAT|Ch 57"
+    },
+    {
+     "id": "s2",
+     "title_ar": "المخلبات",
+     "points": 4,
+     "q": "Which chelators are used for lead? (Select ALL that apply.)",
+     "options": [
+      "Removal from the source of exposure",
+      "Deferoxamine",
+      "Dimercaprol (BAL) followed by sodium calcium edetate — for encephalopathy/very high levels",
+      "Succimer (DMSA) — oral, for moderate levels",
+      "Penicillamine as first choice for acute encephalopathy"
+     ],
+     "answer": [
+      0,
+      2,
+      3
+     ],
+     "rationale": [
+      "Correct.",
+      "Incorrect. Iron.",
+      "Correct.",
+      "Correct.",
+      "Incorrect."
+     ],
+     "ref": "KAT|Ch 57"
+    },
+    {
+     "id": "s3",
+     "title_ar": "المطابقة",
+     "points": 4,
+     "q": "Match the poison and the chelator/antidote. Which pairing is correct?",
+     "options": [
+      "Lead — desferrioxamine",
+      "Iron — EDTA",
+      "Mercury — fomepizole",
+      "Iron — desferrioxamine; copper (Wilson) — penicillamine/trientine; arsenic/mercury — dimercaprol"
+     ],
+     "answer": 3,
+     "rationale": [
+      "No.",
+      "Desferrioxamine.",
+      "No.",
+      "Correct."
+     ],
+     "ref": "KAT|Ch 57"
+    }
+   ],
+   "summary": [
+    "Lead: anaemia (basophilic stippling), abdominal colic, neuropathy (wrist drop), encephalopathy in children.",
+    "Chelation: succimer; BAL + CaNa₂EDTA when severe; remove exposure.",
+    "Never use Na₂EDTA (hypocalcaemia) — use calcium disodium EDTA."
+   ]
+  },
+  {
+   "id": "cf.contraception",
+   "title": "Choosing long-acting reversible contraception",
+   "title_ar": "اختيار وسيلة منع حمل طويلة المفعول",
+   "system": "obstetrics",
+   "system_ar": "النسائية والتوليد",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 54",
+    "KAT|Ch 40",
+    "BNF|Contraceptives, hormonal"
+   ],
+   "presentation": {
+    "text": "A 25-year-old woman wants reliable long-term but reversible contraception. She has migraine with aura and takes carbamazepine for epilepsy."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "موانع الحبوب المركبة",
+     "points": 4,
+     "q": "Why is the combined pill unsuitable for her?",
+     "options": [
+      "Migraine with aura raises stroke risk with oestrogen (UKMEC 4), and carbamazepine induces enzymes that reduce efficacy",
+      "It is not reversible",
+      "She is too young",
+      "Combined pills cause epilepsy"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct.",
+      "It is.",
+      "No.",
+      "No."
+     ],
+     "ref": "BNF|Contraceptives, hormonal"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الأفضل",
+     "points": 4,
+     "q": "Which methods are reliable despite carbamazepine? (Select ALL that apply.)",
+     "options": [
+      "Copper IUD",
+      "Progestogen-only implant",
+      "Medroxyprogesterone acetate injection",
+      "Progestogen-only pill",
+      "Levonorgestrel IUS"
+     ],
+     "answer": [
+      0,
+      2,
+      4
+     ],
+     "rationale": [
+      "Correct. Non-hormonal.",
+      "Incorrect. Efficacy reduced by enzyme inducers.",
+      "Correct. Not significantly affected by inducers.",
+      "Incorrect. Reduced efficacy.",
+      "Correct. Local action, not affected by enzyme inducers."
+     ],
+     "ref": "BNF|Contraceptives, hormonal"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الطوارئ",
+     "points": 4,
+     "q": "She later needs emergency contraception while still on carbamazepine. What is preferred?",
+     "options": [
+      "Nothing is effective",
+      "Copper IUD (most effective); if hormonal, levonorgestrel 3 mg (double dose)",
+      "Ulipristal at normal dose",
+      "A single combined pill"
+     ],
+     "answer": 1,
+     "rationale": [
+      "Copper IUD works.",
+      "Correct. Ulipristal is not recommended with inducers.",
+      "Reduced efficacy with enzyme inducers.",
+      "Not a valid method."
+     ],
+     "ref": "BNF|Contraceptives, hormonal"
+    }
+   ],
+   "summary": [
+    "UKMEC: migraine with aura = 4 for combined hormonal contraception.",
+    "Enzyme inducers reduce pills, patch, ring and implant efficacy; IUD/IUS and DMPA are unaffected.",
+    "Emergency: Cu-IUD best; LNG 3 mg with inducers; ulipristal not with inducers."
+   ]
+  },
+  {
+   "id": "cf.incontinence",
+   "title": "Urge incontinence and overactive bladder",
+   "title_ar": "سلس البول الإلحاحي وفرط نشاط المثانة",
+   "system": "urology",
+   "system_ar": "الكلى والمسالك البولية",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 55",
+    "KAT|Ch 8",
+    "BNF|Urinary frequency, enuresis, and incontinence"
+   ],
+   "presentation": {
+    "text": "A 72-year-old woman has sudden urgency and leaks before reaching the toilet, with frequency and nocturia. Bladder training has helped only partially. She has mild cognitive impairment and constipation."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How do antimuscarinics (e.g. oxybutynin, solifenacin) help?",
+     "options": [
+      "Contract the urethral sphincter via α₁",
+      "Stimulate β₃ receptors",
+      "Block M₃ receptors on the detrusor, reducing involuntary contractions",
+      "Increase urine production"
+     ],
+     "answer": 2,
+     "rationale": [
+      "α-agonists.",
+      "Mirabegron.",
+      "Correct.",
+      "No."
+     ],
+     "ref": "KAT|Ch 8"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الاختيار لها",
+     "points": 4,
+     "q": "Given her cognitive impairment, which is the best choice?",
+     "options": [
+      "Oxybutynin — highest anticholinergic burden",
+      "Tamsulosin",
+      "Bethanechol",
+      "Mirabegron (β₃ agonist) — avoids anticholinergic cognitive burden (check BP)"
+     ],
+     "answer": 3,
+     "rationale": [
+      "Crosses the BBB; worsens cognition in the elderly.",
+      "For male LUTS from BPH.",
+      "Muscarinic agonist — for urinary retention.",
+      "Correct."
+     ],
+     "ref": "BNF|Urinary frequency, enuresis, and incontinence"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الأنواع",
+     "points": 4,
+     "q": "Which statements about incontinence types are correct? (Select ALL that apply.)",
+     "options": [
+      "Desmopressin can reduce nocturia/nocturnal enuresis but risks hyponatraemia",
+      "Antimuscarinics are safe in angle-closure glaucoma",
+      "Diuretics improve urge incontinence",
+      "Overflow incontinence may be worsened by antimuscarinics",
+      "Stress incontinence — first-line pelvic floor muscle training; duloxetine is a second-line drug option"
+     ],
+     "answer": [
+      0,
+      3,
+      4
+     ],
+     "rationale": [
+      "Correct.",
+      "Incorrect.",
+      "Incorrect.",
+      "Correct.",
+      "Correct."
+     ],
+     "ref": "BNF|Urinary frequency, enuresis, and incontinence"
+    }
+   ],
+   "summary": [
+    "Urge/OAB: bladder training → antimuscarinic or mirabegron; botulinum toxin for refractory cases.",
+    "Prefer low-CNS-penetration options in the elderly (trospium, mirabegron).",
+    "Stress: pelvic floor training; overflow: treat cause (avoid antimuscarinics)."
+   ]
+  },
+  {
+   "id": "cf.obesity",
+   "title": "Pharmacotherapy for obesity",
+   "title_ar": "العلاج الدوائي للسمنة",
+   "system": "endocrine",
+   "system_ar": "الغدد الصم والاستقلاب",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 56",
+    "BNF|Obesity"
+   ],
+   "presentation": {
+    "text": "A 35-year-old woman with BMI 32 and a strong family history of type 2 diabetes asks about weight-loss medicines after 6 months of diet and exercise with little effect."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الأورليستات",
+     "points": 4,
+     "q": "How does orlistat work?",
+     "options": [
+      "Increases thermogenesis",
+      "Inhibits gastric and pancreatic lipases, reducing absorption of dietary fat by ~30%",
+      "Suppresses appetite centrally",
+      "Is a GLP-1 agonist"
+     ],
+     "answer": 1,
+     "rationale": [
+      "No.",
+      "Correct.",
+      "No.",
+      "Semaglutide/liraglutide."
+     ],
+     "ref": "BNF|Obesity"
+    },
+    {
+     "id": "s2",
+     "title_ar": "آثار الأورليستات",
+     "points": 4,
+     "q": "Which counselling points for orlistat are correct? (Select ALL that apply.)",
+     "options": [
+      "It causes hypoglycaemia",
+      "Can reduce efficacy of oral contraceptives if severe diarrhoea occurs, and affect levothyroxine/ciclosporin",
+      "Can reduce absorption of fat-soluble vitamins — consider a multivitamin at bedtime",
+      "Take once daily on an empty stomach regardless of meals",
+      "Oily, urgent stools and flatulence — worse with high-fat meals"
+     ],
+     "answer": [
+      1,
+      2,
+      4
+     ],
+     "rationale": [
+      "Incorrect.",
+      "Correct.",
+      "Correct.",
+      "Incorrect. With (or up to 1 h after) each main meal containing fat.",
+      "Correct."
+     ],
+     "ref": "BNF|Obesity"
+    },
+    {
+     "id": "s3",
+     "title_ar": "GLP-1",
+     "points": 4,
+     "q": "Which statement about GLP-1 receptor agonists for weight loss is correct?",
+     "options": [
+      "They are taken as daily tablets with no GI effects",
+      "They work by blocking intestinal lipase",
+      "They are safe and recommended in pregnancy",
+      "They slow gastric emptying and reduce appetite; GI effects common; risk of pancreatitis and gallbladder disease; avoid in pregnancy"
+     ],
+     "answer": 3,
+     "rationale": [
+      "Most are injections; GI effects are common.",
+      "No.",
+      "Avoid in pregnancy.",
+      "Correct."
+     ],
+     "ref": "BNF|Obesity"
+    }
+   ],
+   "summary": [
+    "Obesity drugs adjunct to lifestyle: orlistat, GLP-1 RAs (liraglutide, semaglutide), tirzepatide.",
+    "Orlistat: steatorrhoea, ↓ fat-soluble vitamins; interacts with levothyroxine, ciclosporin, amiodarone.",
+    "Withdrawn agents (sibutramine, rimonabant) illustrate CV/psychiatric risks."
    ]
   }
  ]

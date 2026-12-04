@@ -1,0 +1,111 @@
+{
+ "id": "cf.methanol",
+ "order": 61,
+ "title": "Methanol poisoning",
+ "title_ar": "التسمم بالميثانول",
+ "system": "toxicology",
+ "system_ar": "السموم والطوارئ",
+ "stage": 4,
+ "level": 3,
+ "refs": [
+  "CFP|Case 52",
+  "KAT|Ch 23, 58",
+  "BNF|Poisoning"
+ ],
+ "presentation": {
+  "text": "A 22-year-old man drank homemade spirit 18 hours ago. He now has blurred 'snowfield' vision, abdominal pain and rapid breathing.",
+  "labs": [
+   [
+    "pH",
+    "7.05",
+    "7.35–7.45",
+    "L"
+   ],
+   [
+    "Anion gap",
+    "28 mmol/L",
+    "8–16",
+    "H"
+   ],
+   [
+    "Osmolal gap",
+    "35 mOsm/kg",
+    "<10",
+    "H"
+   ]
+  ]
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "Why is methanol toxic?",
+   "options": [
+    "Alcohol dehydrogenase converts it to formaldehyde then formic acid, causing acidosis and optic nerve damage",
+    "Methanol itself directly blinds",
+    "It is converted to oxalate",
+    "It blocks cytochrome oxidase like cyanide"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "The metabolites are toxic.",
+    "Ethylene glycol → oxalate (renal failure, hypocalcaemia).",
+    "Formic acid inhibits cytochrome oxidase, but via metabolism."
+   ],
+   "ref": "KAT|Ch 23"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الترياق",
+   "points": 4,
+   "q": "Which treatments are appropriate? (Select ALL that apply.)",
+   "options": [
+    "Fomepizole (or IV ethanol) — competitive inhibition of alcohol dehydrogenase",
+    "Haemodialysis — removes methanol and formate, corrects acidosis",
+    "Folinic acid — enhances formate metabolism",
+    "Disulfiram",
+    "Naloxone"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect.",
+    "Incorrect."
+   ],
+   "ref": "BNF|Poisoning"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الإيثانول",
+   "points": 4,
+   "q": "Why does IV ethanol work as an antidote?",
+   "options": [
+    "Ethanol has a much higher affinity for alcohol dehydrogenase and competitively blocks methanol metabolism",
+    "It increases renal methanol excretion",
+    "It neutralizes formic acid",
+    "It induces CYP2E1 to clear methanol"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 23"
+  }
+ ],
+ "summary": [
+  "Toxic alcohols: high anion gap + osmolal gap acidosis.",
+  "Methanol → formic acid (blindness); ethylene glycol → oxalate (renal failure, hypocalcaemia).",
+  "Fomepizole/ethanol, haemodialysis; folinic acid (methanol), thiamine/pyridoxine (ethylene glycol)."
+ ]
+}

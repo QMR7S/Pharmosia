@@ -1,0 +1,91 @@
+{
+ "id": "cf.incontinence",
+ "order": 64,
+ "title": "Urge incontinence and overactive bladder",
+ "title_ar": "سلس البول الإلحاحي وفرط نشاط المثانة",
+ "system": "urology",
+ "system_ar": "المسالك البولية",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 55",
+  "KAT|Ch 8",
+  "BNF|Urinary frequency, enuresis, and incontinence"
+ ],
+ "presentation": {
+  "text": "A 72-year-old woman has sudden urgency and leaks before reaching the toilet, with frequency and nocturia. Bladder training has helped only partially. She has mild cognitive impairment and constipation."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How do antimuscarinics (e.g. oxybutynin, solifenacin) help?",
+   "options": [
+    "Block M₃ receptors on the detrusor, reducing involuntary contractions",
+    "Contract the urethral sphincter via α₁",
+    "Stimulate β₃ receptors",
+    "Increase urine production"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "α-agonists.",
+    "Mirabegron.",
+    "No."
+   ],
+   "ref": "KAT|Ch 8"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الاختيار لها",
+   "points": 4,
+   "q": "Given her cognitive impairment, which is the best choice?",
+   "options": [
+    "Mirabegron (β₃ agonist) — avoids anticholinergic cognitive burden (check BP)",
+    "Oxybutynin — highest anticholinergic burden",
+    "Bethanechol",
+    "Tamsulosin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Crosses the BBB; worsens cognition in the elderly.",
+    "Muscarinic agonist — for urinary retention.",
+    "For male LUTS from BPH."
+   ],
+   "ref": "BNF|Urinary frequency, enuresis, and incontinence"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الأنواع",
+   "points": 4,
+   "q": "Which statements about incontinence types are correct? (Select ALL that apply.)",
+   "options": [
+    "Stress incontinence — first-line pelvic floor muscle training; duloxetine is a second-line drug option",
+    "Overflow incontinence may be worsened by antimuscarinics",
+    "Desmopressin can reduce nocturia/nocturnal enuresis but risks hyponatraemia",
+    "Antimuscarinics are safe in angle-closure glaucoma",
+    "Diuretics improve urge incontinence"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect.",
+    "Incorrect."
+   ],
+   "ref": "BNF|Urinary frequency, enuresis, and incontinence"
+  }
+ ],
+ "summary": [
+  "Urge/OAB: bladder training → antimuscarinic or mirabegron; botulinum toxin for refractory cases.",
+  "Prefer low-CNS-penetration options in the elderly (trospium, mirabegron).",
+  "Stress: pelvic floor training; overflow: treat cause (avoid antimuscarinics)."
+ ]
+}
