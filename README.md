@@ -22,3 +22,13 @@ Run `python3 scripts/build.py && python3 -m http.server 8080 --directory public`
 
 ## Security
 Never commit API keys, merchant credentials, customer records, course videos or bot tokens. Do not activate real payments until merchant and marketplace settlement approvals are verified.
+
+## Branches (do not merge them)
+| Branch | Contents | On push |
+|---|---|---|
+| `main` | The official website (this branch) | Cloudflare Pages publishes pharmosia.pages.dev |
+| `Cloud-Farmosia` | The platform: server, app, database migrations, tests, Android app, docs | Checks (server + interface tests) |
+| `deploy/production` | Copy of Cloud-Farmosia to release | Publishes the platform |
+
+The website and the platform share folder names (`public/`, `database/`, `wrangler.jsonc`), so they live on separate
+branches. Website changes go through a pull request into `main`. Do not merge PR #1.
