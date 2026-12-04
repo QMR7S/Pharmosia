@@ -1,0 +1,406 @@
+{
+ "id": "phys.kinetics",
+ "title": "Chemical Kinetics & Stability — Ministerial 2022/2024",
+ "title_ar": "الحركيات الكيميائية والثباتية — أسئلة وزارية 2022 و2024",
+ "stage": 2,
+ "type": "ministerial",
+ "keepOrder": true,
+ "refs": [
+  "MART|Chemical Kinetics and Stability",
+  "MIN"
+ ],
+ "topics": [],
+ "questions": [
+  {
+   "id": "PPK-22-07",
+   "topic": "Order of reaction · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "In the half-life method, if the half-life is proportional to 1/(initial concentration a), the reaction is:",
+   "options": [
+    "Second order",
+    "First order",
+    "Zero order",
+    "Third order",
+    "Fourth order"
+   ],
+   "answer": 0,
+   "explain": "t½ ∝ 1/a^(n−1); t½ ∝ 1/a → n − 1 = 1 → second order.",
+   "pearl": null,
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-22-08",
+   "topic": "Order of reaction · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "In the graphic method, if 1/(concentration) versus t gives a straight line, the reaction is:",
+   "options": [
+    "Second order",
+    "First order",
+    "Zero order",
+    "Third order",
+    "Fourth order"
+   ],
+   "answer": 0,
+   "explain": "Zero order: C vs t linear; first: log C vs t; second: 1/C vs t.",
+   "pearl": null,
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-22-09",
+   "topic": "Suspensions · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "For suspensions (apparent zero-order kinetics), the rate is:",
+   "options": [
+    "−dC/dt = k[solubility]",
+    "−dt/dC = k/[solubility]",
+    "−dC/dt = k[C][solubility]",
+    "−dC/dt = k[C]/[solubility]",
+    "−dC/dt = 1/k"
+   ],
+   "answer": 0,
+   "explain": "In a suspension the dissolved concentration stays at the solubility, so −dC/dt = k[C] = k·S = k₀ (apparent zero order).",
+   "pearl": null,
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-22-16",
+   "topic": "Half-life · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "The ……… is the time required for one-half of the material to disappear (C falls to ½C₀):",
+   "options": [
+    "Shelf life",
+    "Time of reaction",
+    "Time of side reaction",
+    "Half-life",
+    "Life of preservative"
+   ],
+   "answer": 3,
+   "explain": "Definition of half-life.",
+   "pearl": null,
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-22-17",
+   "topic": "Shelf life · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "The shelf life of a first-order reaction is:",
+   "options": [
+    "t₉₀ = 0.1C₀/k",
+    "t₉₀ = 0.105/k",
+    "t₉₀ = 0.105Ct/k",
+    "t₉₀ = 0.963/k",
+    "t₉₀ = 0.603/k"
+   ],
+   "answer": 1,
+   "explain": "t₉₀ = (2.303/k) log(100/90) = 0.105/k.",
+   "pearl": null,
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-22-18",
+   "topic": "Half-life · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "The half-life of a zero-order reaction is:",
+   "options": [
+    "t½ = 0.693/k",
+    "t½ = 0.5C₀/k",
+    "t₉₀ = 0.105C/k",
+    "t½ = 0.963/k",
+    "t½ = 0.369/k"
+   ],
+   "answer": 1,
+   "explain": "Zero order: C = C₀ − k₀t → t½ = C₀/2k₀.",
+   "pearl": null,
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-22-19",
+   "topic": "Second order · وزاري 2022 (الدور الأول)",
+   "level": 3,
+   "q": "The equation kt = [2.303/(a − b)] log [b(a − x)/a(b − x)] applies to:",
+   "options": [
+    "Second order with equal initial concentrations",
+    "First order",
+    "Zero order",
+    "Second order with unequal initial concentrations (small difference)",
+    "Second order with unequal initial concentrations (large difference)"
+   ],
+   "answer": 3,
+   "explain": "This integrated form is for a second-order reaction A + B with different initial concentrations (a ≠ b); with a = b it reduces to x/[a(a − x)] = kt.",
+   "pearl": "Answer as given in the ministerial key (D). The equation itself only requires a ≠ b.",
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-22-20",
+   "topic": "Temperature · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "The Arrhenius plot (collision theory) is:",
+   "options": [
+    "log k versus 1/T",
+    "log A versus 1/T",
+    "log k versus T",
+    "k versus 1/T",
+    "k versus t"
+   ],
+   "answer": 0,
+   "explain": "log k = log A − Ea/(2.303RT): a straight line of slope −Ea/2.303R against 1/T.",
+   "pearl": null,
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-22-21",
+   "topic": "Catalysis · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "The overall rate constant for ester hydrolysis catalysed by both H⁺ and OH⁻ is:",
+   "options": [
+    "k_obs = k_H[H⁺] − k_OH[OH⁻]",
+    "k_obs = k_H[H⁺] + k_OH/[OH⁻]",
+    "k_obs = k_H/[H⁺] + k_OH[OH⁻]",
+    "k_obs = k_H[H⁺] + k_OH[OH⁻]",
+    "k_obs = k_H[H⁺]·k_OH[OH⁻]"
+   ],
+   "answer": 3,
+   "explain": "Specific acid and specific base catalysis add: k_obs = k₀ + k_H[H⁺] + k_OH[OH⁻] (k₀ often negligible).",
+   "pearl": null,
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-22-22",
+   "topic": "Temperature · وزاري 2022 (الدور الأول)",
+   "level": 3,
+   "q": "k₁ for decomposition of 5-HMF at 120 °C (393 K) is 1.173 h⁻¹ and k₂ at 140 °C (413 K) is 4.860 h⁻¹. Ea (kcal/mol) is:",
+   "options": [
+    "23 cal/mol",
+    "230 kcal/mol",
+    "32 kcal/mol",
+    "23 kcal/mol",
+    "13 kcal/mol"
+   ],
+   "answer": 3,
+   "explain": "log(k₂/k₁) = (Ea/2.303R)(T₂ − T₁)/(T₁T₂) → 0.617 = Ea/(4.576) × 20/(393×413) → Ea ≈ 22,900 cal ≈ **23 kcal/mol**.",
+   "pearl": null,
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-22-23",
+   "topic": "Suspensions · وزاري 2022 (الدور الأول)",
+   "level": 3,
+   "q": "A liquid aspirin preparation contains 6.5 g/100 mL; aspirin solubility at 25 °C is 0.33 g/100 mL (so it is a suspension). The zero-order rate constant is 1.5 × 10⁻⁶ g/100 mL·s⁻¹. The shelf life t₉₀ is:",
+   "options": [
+    "50 days",
+    "15 days",
+    "5 days",
+    "5 hours",
+    "50 hours"
+   ],
+   "answer": 2,
+   "explain": "t₉₀ = 0.1C₀/k₀ = 0.1 × 6.5 / (1.5 × 10⁻⁶) = 4.33 × 10⁵ s ≈ **5 days**.",
+   "pearl": "Copies of this question print the constant as 10⁻⁴; the textbook value (and the answer 5 days) uses 1.5 × 10⁻⁶.",
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-22-24",
+   "topic": "First order · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "A drug solution contained 500 units/mL when prepared and 300 units/mL after 40 days (first order). When will it fall to half its original concentration?",
+   "options": [
+    "54.3 days",
+    "29 days",
+    "5 days",
+    "15 days",
+    "150 days"
+   ],
+   "answer": 0,
+   "explain": "k = (2.303/40) log(500/300) = 0.0128 day⁻¹; t½ = 0.693/0.0128 = **54.3 days**.",
+   "pearl": null,
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-22-66",
+   "topic": "Second order · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "Regarding second-order kinetics, which is true?",
+   "options": [
+    "The units of k are conc⁻¹ only",
+    "t½ = [A]₀/2k",
+    "The half-life does not depend on initial concentration",
+    "The rate law has the form rate = k[A]² or k[A][B]",
+    "The rate depends on one reactant only"
+   ],
+   "answer": 3,
+   "explain": "Second-order rate = k[A]² or k[A][B]; k has units conc⁻¹·time⁻¹ and t½ = 1/(a·k) depends on initial concentration.",
+   "pearl": null,
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-22-69",
+   "topic": "First order · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "A drug solution decomposes by first-order kinetics with a half-life of 231 days. The rate constant is:",
+   "options": [
+    "0.006 day⁻¹",
+    "0.003 day⁻¹",
+    "160.08 day⁻¹",
+    "333.33 day⁻¹",
+    "0.33 day⁻¹"
+   ],
+   "answer": 1,
+   "explain": "k = 0.693/231 = **0.003 day⁻¹**.",
+   "pearl": null,
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-22-77",
+   "topic": "Shelf life · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "Shelf life is the time at which C has decreased to:",
+   "options": [
+    "0.5C₀",
+    "0.9C₀",
+    "0.1C₀",
+    "0.75C₀",
+    "0.25C₀"
+   ],
+   "answer": 1,
+   "explain": "Shelf life (t₉₀) = time for 10% loss, i.e. 90% remaining.",
+   "pearl": null,
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-22-79",
+   "topic": "Temperature · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "The Arrhenius equation for the effect of temperature on drug hydrolysis:",
+   "options": [
+    "Predicts the rate falls as temperature rises",
+    "Predicts log k vs T is linear",
+    "Predicts log k vs 1/T is linear",
+    "Predicts no change of reaction order with temperature",
+    "A and B"
+   ],
+   "answer": 2,
+   "explain": "Arrhenius: log k is linear in 1/T.",
+   "pearl": null,
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-24-22",
+   "topic": "Second order · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "Second-order reaction: initial drug concentration 0.01 mol/L and k = 0.3 L/mol·min. The half-life is:",
+   "options": [
+    "33 min",
+    "133 min",
+    "233 min",
+    "333 min",
+    "433 min"
+   ],
+   "answer": 3,
+   "explain": "t½ = 1/(a·k) = 1/(0.01 × 0.3) = **333 min**.",
+   "pearl": null,
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-24-26",
+   "topic": "First order · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "A drug solution of 55 g/100 mL falls to 20 g/100 mL after 6 h (first order). The rate constant is:",
+   "options": [
+    "5.8 h⁻¹",
+    "13.43 h⁻¹",
+    "−0.168 h⁻¹",
+    "0.168 h⁻¹",
+    "0.168 h"
+   ],
+   "answer": 3,
+   "explain": "k = (2.303/6) log(55/20) = 0.384 × 0.439 = **0.168 h⁻¹** (positive, units time⁻¹).",
+   "pearl": null,
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-24-30",
+   "topic": "First order · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "A drug solution of 300 mg/mL decomposes by first order with k = 0.0198 day⁻¹. Its half-life in days is:",
+   "options": [
+    "840",
+    "35",
+    "50,400",
+    "5.3",
+    "7575"
+   ],
+   "answer": 1,
+   "explain": "t½ = 0.693/0.0198 = **35 days** (independent of the starting concentration).",
+   "pearl": null,
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-24-32",
+   "topic": "Shelf life · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "The half-life of a first-order reaction is 4 years. Its shelf life (years) is:",
+   "options": [
+    "0.18",
+    "0.09",
+    "0.015",
+    "0.88",
+    "0.61"
+   ],
+   "answer": 4,
+   "explain": "k = 0.693/4 = 0.173 y⁻¹; t₉₀ = 0.105/0.173 = **0.61 years**.",
+   "pearl": null,
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-24-35",
+   "topic": "Zero order · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "A dosage form with C₀ = 200 mg/mL and k₀ = 0.380 mg/mL·day⁻¹. Its half-life is:",
+   "options": [
+    "263 days",
+    "100 days",
+    "526 days",
+    "2 days",
+    "5 days"
+   ],
+   "answer": 0,
+   "explain": "Zero order: t½ = C₀/2k₀ = 200/(2 × 0.380) = **263 days**.",
+   "pearl": null,
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-24-36",
+   "topic": "Shelf life · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "A drug decomposes by first order with k = 0.0001 day⁻¹. Its shelf life (days) is:",
+   "options": [
+    "550",
+    "750",
+    "1050",
+    "1550",
+    "1750"
+   ],
+   "answer": 2,
+   "explain": "t₉₀ = 0.105/k = 0.105/0.0001 = **1050 days**.",
+   "pearl": null,
+   "ref": "MART|Chemical Kinetics and Stability"
+  },
+  {
+   "id": "PPK-24-37",
+   "topic": "First order · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "A solution contained 600 units/mL when prepared and 400 units/mL after 40 days (first order). When will it reach half its original concentration?",
+   "options": [
+    "96.3 days",
+    "157.5 days",
+    "69.3 days",
+    "12 days",
+    "54.3 days"
+   ],
+   "answer": 2,
+   "explain": "k = (2.303/40) log(600/400) = 0.0101 day⁻¹; t½ = 0.693/0.0101 ≈ 68–69 days → closest **69.3 days**.",
+   "pearl": "Rounding k to 0.01 day⁻¹ gives exactly 69.3 days.",
+   "ref": "MART|Chemical Kinetics and Stability"
+  }
+ ]
+}

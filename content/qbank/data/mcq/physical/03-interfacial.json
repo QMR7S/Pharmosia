@@ -1,0 +1,610 @@
+{
+ "id": "phys.interfacial",
+ "title": "Interfacial Phenomena — Ministerial 2022/2024",
+ "title_ar": "الظواهر البينية — أسئلة وزارية 2022 و2024",
+ "stage": 2,
+ "type": "ministerial",
+ "keepOrder": true,
+ "refs": [
+  "MART|Interfacial Phenomena",
+  "MIN"
+ ],
+ "topics": [],
+ "questions": [
+  {
+   "id": "PPI-22-01",
+   "topic": "Wetting · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "Wetting decreases the:",
+   "options": [
+    "Solubility",
+    "Contact angle",
+    "Viscosity",
+    "All of the above",
+    "None of the above"
+   ],
+   "answer": 1,
+   "explain": "Better wetting means the liquid spreads more, so the contact angle falls (complete wetting at 0°).",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-22-05",
+   "topic": "Surface tension · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "With no external forces, the shape of a liquid drop is determined by:",
+   "options": [
+    "Surface tension of the liquid",
+    "Viscosity",
+    "Density",
+    "All of them",
+    "None of them"
+   ],
+   "answer": 0,
+   "explain": "Surface tension minimises surface area, pulling a free drop into a sphere.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-22-06",
+   "topic": "Interfaces · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "Regarding the interfaces that exist depending on the states of the two adjacent phases:",
+   "options": [
+    "There are 9 types of interfaces",
+    "There are 8 types of interfaces",
+    "There is no gas–gas interface",
+    "There is no solid–solid interface",
+    "B and C"
+   ],
+   "answer": 2,
+   "explain": "Gases mix completely, so there is no gas–gas interface; the remaining combinations give five interfaces (G/L, G/S, L/L, L/S, S/S) — a solid–solid interface does exist.",
+   "pearl": "Some keys give E; the classification gives five interfaces, not eight.",
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-22-07",
+   "topic": "Interfacial tension · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "Values of interfacial tension are mostly:",
+   "options": [
+    "Higher than surface tension",
+    "Less than surface tension",
+    "A reflection of differences in the chemical structure of the two phases",
+    "A reflection of the nature of intermolecular forces present",
+    "B and C"
+   ],
+   "answer": 4,
+   "explain": "Adhesive forces between the two liquids lower the tension at a liquid–liquid interface below the surface tensions; how much lower reflects how different the two liquids are chemically.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-22-08",
+   "topic": "Wetting · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "Complete wetting is obtained when the contact angle equals:",
+   "options": [
+    "0°",
+    "180°",
+    "90°",
+    "More than 90°",
+    "Less than 90°"
+   ],
+   "answer": 0,
+   "explain": "θ = 0° → complete wetting; θ = 180° → no wetting.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-22-09",
+   "topic": "Spreading · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "A liquid spreads as a film when:",
+   "options": [
+    "The spreading coefficient is positive",
+    "The spreading coefficient is negative",
+    "It has high surface tension",
+    "It has strong cohesive forces",
+    "Work of cohesion exceeds work of adhesion"
+   ],
+   "answer": 0,
+   "explain": "S = Wa − Wc; S > 0 → spreading.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-22-10",
+   "topic": "Spreading · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "γ water = 72.8, γ benzene = 28.9 and γ benzene/water = 35 dyne/cm. The initial spreading coefficient of benzene on water is:",
+   "options": [
+    "8.9 dyne/cm",
+    "−8.9 dyne/cm",
+    "78.9 dyne/cm",
+    "−78.9 dyne/cm",
+    "43.9 dyne/cm"
+   ],
+   "answer": 0,
+   "explain": "S = γ_L(sub) − (γ_L(spread) + γ_LL) = 72.8 − (28.9 + 35.0) = **+8.9 dyne/cm** → benzene initially spreads.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-22-11",
+   "topic": "Wetting · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "If adhesive forces > cohesive forces, what occurs is:",
+   "options": [
+    "Wetting",
+    "Spreading",
+    "Capillary rise",
+    "All of the above",
+    "None of these"
+   ],
+   "answer": 3,
+   "explain": "Stronger liquid–surface attraction than liquid–liquid attraction gives wetting, spreading and capillary rise.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-22-12",
+   "topic": "Interfaces · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "According to the classification of interfaces, an emulsion is an example of:",
+   "options": [
+    "Gas–gas",
+    "Gas–liquid",
+    "Gas–solid",
+    "Liquid–liquid",
+    "Liquid–solid"
+   ],
+   "answer": 3,
+   "explain": "An emulsion has two immiscible liquids → liquid–liquid interface.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-22-13",
+   "topic": "Surface tension · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "Regarding liquid interfaces, which statement is FALSE?",
+   "options": [
+    "Surface tension decreases with increasing temperature",
+    "Surface tension decreases with added surfactant",
+    "Interfacial tension increases with increasing temperature",
+    "Interfacial tension decreases with increasing temperature",
+    "Interfacial tension decreases with added surfactant"
+   ],
+   "answer": 2,
+   "explain": "Both surface and interfacial tensions fall as temperature rises (greater molecular motion weakens cohesion).",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-22-14",
+   "topic": "Wetting · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "The wetting ability of a vehicle can be detected by observing the:",
+   "options": [
+    "Contact angle",
+    "Critical angle",
+    "Angle of repose",
+    "Interfacial angle",
+    "Critical micelle concentration"
+   ],
+   "answer": 0,
+   "explain": "Contact angle measures wetting directly.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-22-15",
+   "topic": "Spreading · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "The spreading coefficient of creams or lotions depends on:",
+   "options": [
+    "Surface tension of the two liquids",
+    "Interfacial tension between them",
+    "Forces of cohesion and adhesion",
+    "All of the above",
+    "None of the above"
+   ],
+   "answer": 3,
+   "explain": "S = γ_a − γ_b − γ_ab = Wa − Wc: all three are involved.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-22-16",
+   "topic": "Surfactants · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "Applications of surface-active agents include:",
+   "options": [
+    "Emulsifying agents (lower interfacial tension)",
+    "Wetting agents (lower contact angle)",
+    "Detergents",
+    "Solubilising agents (micelle formation)",
+    "All of the above"
+   ],
+   "answer": 4,
+   "explain": "Surfactants act as emulsifiers, wetting agents, detergents and solubilisers.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-22-17",
+   "topic": "Electrical properties · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "Zeta potential can be determined from data of:",
+   "options": [
+    "Viscosity",
+    "Sedimentation",
+    "Electrophoresis",
+    "Osmosis",
+    "Brownian motion"
+   ],
+   "answer": 2,
+   "explain": "Particle velocity in an electric field (electrophoretic mobility) gives the zeta potential.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-22-18",
+   "topic": "Electrical properties · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "Concerning the electrical properties of interfaces, all are true EXCEPT:",
+   "options": [
+    "Ions adsorbed at the particle surface that give it its charge are potential-determining ions",
+    "Particles may become charged by selective adsorption of a particular ion",
+    "The potential at the solid surface due to potential-determining ions is the electrothermodynamic (Nernst) potential",
+    "The Nernst potential is the difference between the surface of the tightly bound layer and the electroneutral region",
+    "Particles may acquire charge by ionisation of groups such as –COOH"
+   ],
+   "answer": 3,
+   "explain": "Statement D defines the ZETA potential. The Nernst potential is between the actual solid surface and the electroneutral region.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-24-19",
+   "topic": "Interfaces · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "A common boundary between two phases is termed:",
+   "options": [
+    "External phase",
+    "Internal phase",
+    "Continuous phase",
+    "Interfacial phase (interface)",
+    "Bulk phase"
+   ],
+   "answer": 3,
+   "explain": "The boundary region between two phases is the interface.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-24-20",
+   "topic": "Surfactants · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "Regarding a third substance's effect on interfacial tension, which is INCORRECT?",
+   "options": [
+    "Surfactants reduce surface tension because they adsorb at the interface",
+    "CMC is the minimum surfactant concentration to form micelles",
+    "Solubilisation rises sharply above the CMC",
+    "Materials concentrated in the bulk raise surface tension and are called surface-active agents",
+    "Surfactants show positive adsorption"
+   ],
+   "answer": 3,
+   "explain": "Substances that concentrate in the bulk (e.g. electrolytes) show negative adsorption and slightly RAISE surface tension — they are not surface-active agents.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-24-22",
+   "topic": "Electrical properties · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "Regarding Nernst and zeta potentials, which is CORRECT?",
+   "options": [
+    "Zeta potential is the difference between the surface of the tightly bound layer and the electroneutral region",
+    "Nernst potential is between the actual surface and the tightly bound layer",
+    "Nernst potential governs repulsion between adjacent similarly charged particles",
+    "Reducing zeta potential causes deflocculation",
+    "Adding electrolytes usually increases zeta potential"
+   ],
+   "answer": 0,
+   "explain": "Zeta potential (at the shear plane) controls particle repulsion; lowering it causes flocculation, and electrolytes usually reduce it.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-24-23",
+   "topic": "Spreading · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "Regarding the spreading coefficient, which is NOT true?",
+   "options": [
+    "Spreading occurs when it is positive",
+    "Spreading occurs when work of adhesion exceeds work of cohesion",
+    "If negative, the liquid forms globules or a floating lens",
+    "If negative, the liquid spreads as a thin film",
+    "It can change as the liquids become mutually saturated"
+   ],
+   "answer": 3,
+   "explain": "A negative S means no spreading (lens/globules).",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-24-24",
+   "topic": "Electrical properties · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "Most particles dispersed in water acquire a negative charge due to:",
+   "options": [
+    "Adsorption of hydronium ions at the surface",
+    "Adsorption of hydrogen ions at the surface",
+    "Preferential adsorption of hydroxyl ions at the particle surface",
+    "Adsorption of oxygen ions",
+    "Adsorption of hydroxyl ions in the bulk"
+   ],
+   "answer": 2,
+   "explain": "Preferential adsorption of OH⁻ gives most dispersed particles a negative charge in water.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-24-25",
+   "topic": "Electrical properties · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "At a specific pH (isoelectric point), a zwitterionic protein has a net charge of:",
+   "options": [
+    "Zero",
+    "1",
+    "7",
+    "14",
+    "20"
+   ],
+   "answer": 0,
+   "explain": "At the isoelectric point positive and negative charges balance — net charge zero.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-24-26",
+   "topic": "Surface tension · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "The sentence that best describes surface tension is:",
+   "options": [
+    "The tension when a solid is immersed in a liquid",
+    "The tension within a liquid that makes the surface act like a stretched elastic sheet",
+    "The tension between two different liquids",
+    "The tension between two non-identical molecules",
+    "The tension formed on adding a surfactant"
+   ],
+   "answer": 1,
+   "explain": "Unbalanced inward pull on surface molecules makes the surface behave like a stretched membrane (force per unit length, dyne/cm).",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-24-27",
+   "topic": "Surfactants · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "The critical micelle concentration represents the point where surface tension:",
+   "options": [
+    "Increases",
+    "Decreases",
+    "Reaches a plateau",
+    "Shows surfactant depletion",
+    "Both A and D"
+   ],
+   "answer": 2,
+   "explain": "Above the CMC added surfactant forms micelles instead of adsorbing, so surface tension stays almost constant.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-24-28",
+   "topic": "Spreading · وزاري 2024 (الدور الأول)",
+   "level": 3,
+   "q": "For the spreading of a liquid on water, the influence of the liquid's polarity is:",
+   "options": [
+    "Higher polarity increases the spreading coefficient",
+    "Lower polarity increases the spreading coefficient",
+    "Polarity has no effect",
+    "High polarity makes the spreading coefficient negative",
+    "Low-polarity liquids spread best"
+   ],
+   "answer": 0,
+   "explain": "Polar groups (e.g. –COOH of oleic acid) increase adhesion to water, so polar liquids spread; non-polar liquid petrolatum does not.",
+   "pearl": "Some keys give B; Martin's shows polar organic liquids (oleic acid, alcohols) spread on water while non-polar oils form lenses.",
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-24-29",
+   "topic": "Wetting · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "For wetting of solid surfaces, the parameter that reflects the degree of wetting is:",
+   "options": [
+    "Surface tension",
+    "HLB",
+    "Spreading coefficient",
+    "Viscosity",
+    "Contact angle"
+   ],
+   "answer": 4,
+   "explain": "The contact angle is the direct measure of wetting of a solid.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-24-30",
+   "topic": "Surfactants · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "Below the CMC, increasing surfactant concentration makes surface tension:",
+   "options": [
+    "Increase",
+    "Decrease",
+    "Become constant",
+    "Fluctuate",
+    "Unaffected by concentration"
+   ],
+   "answer": 1,
+   "explain": "Below the CMC surfactant adsorbs at the surface and lowers surface tension progressively.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-24-31",
+   "topic": "Spreading · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "A negative spreading coefficient is obtained when:",
+   "options": [
+    "The liquid wets the solid",
+    "Adhesive equals cohesive forces",
+    "Adhesive exceeds cohesive forces",
+    "Cohesive forces exceed adhesive forces",
+    "Wetting is achieved with a wetting agent"
+   ],
+   "answer": 3,
+   "explain": "S = Wa − Wc < 0 when cohesion dominates.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-24-32",
+   "topic": "Interfacial tension · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "Interfacial tension is the:",
+   "options": [
+    "Pressure per unit length at the interface between two immiscible liquids (dyne/cm)",
+    "Force per unit volume at the interface",
+    "Force per unit length at the interface between two immiscible liquids, in dyne/cm like surface tension",
+    "Force per unit length between two miscible liquids",
+    "None of the above"
+   ],
+   "answer": 2,
+   "explain": "Interfacial tension = force per unit length at the boundary of two immiscible liquids (dyne/cm).",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-24-33",
+   "topic": "Surface tension · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "Which factor does NOT affect surface and interfacial tension values?",
+   "options": [
+    "Temperature",
+    "Pressure",
+    "Surfactants",
+    "Electrolytes",
+    "Type of liquid"
+   ],
+   "answer": 1,
+   "explain": "Pressure has a negligible effect on surface tension in practice.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-24-34",
+   "topic": "Wetting · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "No wetting is observed at a contact angle of:",
+   "options": [
+    "0°",
+    "45°",
+    "60°",
+    "90°",
+    "180°"
+   ],
+   "answer": 4,
+   "explain": "θ = 180° means complete non-wetting.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-24-35",
+   "topic": "Surfactants · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "Zwitterionic (amphoteric) surfactants differ from other surfactants because they:",
+   "options": [
+    "Are insoluble in water",
+    "Have no charged groups",
+    "Have both positive and negative charged groups",
+    "Have only hydrophobic tails",
+    "Have only hydrophilic heads"
+   ],
+   "answer": 2,
+   "explain": "Amphoteric surfactants (e.g. lecithin) carry both charges; their net charge depends on pH.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-24-36",
+   "topic": "Electrical properties · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "In electrophoresis, when a potential is applied across the electrodes, particles migrate to the:",
+   "options": [
+    "Just one electrode",
+    "Positive electrode only",
+    "Negative electrode only",
+    "Similarly charged electrode",
+    "Oppositely charged electrode"
+   ],
+   "answer": 4,
+   "explain": "Charged particles move toward the electrode of opposite charge.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-24-37",
+   "topic": "Surfactants · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "All are properties of surfactants EXCEPT:",
+   "options": [
+    "Form micelles",
+    "Adsorb in the bulk of solution",
+    "Decrease interfacial tension",
+    "Increase solubility",
+    "Act as emulsifying agents"
+   ],
+   "answer": 1,
+   "explain": "Surfactants adsorb at interfaces (positive adsorption), not in the bulk.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-24-42",
+   "topic": "Surfactants · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "How do surface-active agents help mix immiscible liquids like oil and water?",
+   "options": [
+    "They increase interfacial tension",
+    "They lower interfacial tension",
+    "They form a physical barrier only",
+    "They change one liquid chemically",
+    "They create strong repulsion"
+   ],
+   "answer": 1,
+   "explain": "Lower interfacial tension reduces the free energy needed to create new interface, allowing dispersion (emulsification).",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  },
+  {
+   "id": "PPI-24-43",
+   "topic": "Surfactants · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "What makes a molecule surface-active?",
+   "options": [
+    "Highly polar, water-soluble only",
+    "Highly non-polar, oil-soluble only",
+    "Higher boiling point",
+    "Very strong intermolecular forces",
+    "It contains both polar and non-polar parts"
+   ],
+   "answer": 4,
+   "explain": "Amphiphilic structure (hydrophilic head + lipophilic tail) makes molecules orient at interfaces.",
+   "pearl": null,
+   "ref": "MART|Interfacial Phenomena"
+  }
+ ]
+}

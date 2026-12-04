@@ -251,7 +251,7 @@ export async function qbankAdmin(req,env,p,mfa,json){
  if(path==='/api/control/qbank/import'){
   const part=b.part;if(!Number.isInteger(part)||part<0||part>=QB_BUNDLE_INFO.parts)return bad();
   const P=qbBundlePart(part),refresh=b.refresh===true,st=[],J=x=>x==null?null:JSON.stringify(x);
-  if(P.subjects)for(const x of P.subjects)st.push(q(db,"INSERT OR IGNORE INTO qb_subjects(id,field,stage,name,curriculum,ministerial,active,position) VALUES (?,?,?,?,?,0,1,?)",x.id,'pharm',x.stage,x.name,x.curriculum,x.position));
+  if(P.subjects)for(const x of P.subjects)st.push(q(db,"INSERT OR IGNORE INTO qb_subjects(id,field,stage,name,curriculum,ministerial,active,position) VALUES (?,?,?,?,?,?,1,?)",x.id,'pharm',x.stage,x.name,x.curriculum,x.ministerial?1:0,x.position));
   if(P.sets)for(const x of P.sets){
    st.push(q(db,"INSERT OR IGNORE INTO qb_sets(id,subject_id,title,description,type,level,curriculum,status,free,position,created_by,published_at) SELECT ?,?,?,?,?,?,sub.curriculum,'draft',1,?,?,NULL FROM qb_subjects sub WHERE sub.id=?",x.id,x.subject,x.title,x.description,x.type,x.level,x.position,uid,x.subject));
    if(refresh)st.push(q(db,"UPDATE qb_sets SET title=?,description=?,level=?,updated_at=unixepoch() WHERE id=?",x.title,x.description,x.level,x.id));

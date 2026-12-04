@@ -1,0 +1,1018 @@
+{
+ "id": "phys.solubility",
+ "title": "Solubility & Distribution — Ministerial 2022/2024",
+ "title_ar": "الذوبانية والتوزيع — أسئلة وزارية 2022 و2024",
+ "stage": 2,
+ "type": "ministerial",
+ "keepOrder": true,
+ "refs": [
+  "MART|Ch 9",
+  "MIN"
+ ],
+ "topics": [],
+ "questions": [
+  {
+   "id": "PP10-22-01",
+   "topic": "Definitions · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "The spontaneous interaction of two or more substances to form a homogeneous molecular dispersion is the definition of:",
+   "options": [
+    "Quantitative way of solubility",
+    "Qualitative way of solubility",
+    "Saturated solution",
+    "Unsaturated solution",
+    "Supersaturated solution"
+   ],
+   "answer": 1,
+   "explain": "Qualitatively, solubility is the spontaneous interaction of two or more substances to form a homogeneous molecular dispersion. Quantitatively, it is the concentration of solute in a saturated solution at a given temperature.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-02",
+   "topic": "Temperature · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "Regarding an isothermic dissolution process, choose the correct answer:",
+   "options": [
+    "No heat is evolved or absorbed during the process",
+    "The solubility of the salt is not affected by increasing temperature",
+    "The solubility of the salt decreases with increasing temperature",
+    "The solubility of the salt increases with increasing temperature",
+    "A and B"
+   ],
+   "answer": 4,
+   "explain": "Isothermic: no appreciable heat is absorbed or evolved (e.g. NaCl), so temperature barely changes the solubility — both A and B are true.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-03",
+   "topic": "Definitions · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "The concentration of solute in a saturated solution at a certain temperature is:",
+   "options": [
+    "Quantitative solubility",
+    "Qualitative solubility",
+    "Ordinary solution",
+    "Saturated solution",
+    "Dissolution"
+   ],
+   "answer": 0,
+   "explain": "Quantitative solubility = concentration of solute in a saturated solution at a definite temperature.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-04",
+   "topic": "USP terms · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "The USP describes a 'practically insoluble' drug as one that requires ……… parts of solvent to dissolve one part of the drug:",
+   "options": [
+    "10–30",
+    "30–100",
+    "100–1000",
+    "1000–10,000",
+    "None of the above"
+   ],
+   "answer": 4,
+   "explain": "USP: practically insoluble needs 10,000 parts of solvent or more for 1 part of drug. 1000–10,000 parts is 'very slightly soluble', so none of the ranges given is correct.",
+   "pearl": "Some circulating answer keys give D (1000–10,000); by the USP table that range is 'very slightly soluble'.",
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-05",
+   "topic": "Solvents · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "Which of the following is true?",
+   "options": [
+    "Polar solvents have a high dielectric constant",
+    "Non-polar solvents have a high dielectric constant",
+    "Polar and non-polar solvents both have a high dielectric constant",
+    "Polar and non-polar solvents both have a low dielectric constant",
+    "None of the above"
+   ],
+   "answer": 0,
+   "explain": "Polar solvents (water ε≈80) have high dielectric constants that reduce the attraction between oppositely charged ions; non-polar solvents have low ε.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-06",
+   "topic": "Solvents · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "Regarding non-polar solvents, select the best answer:",
+   "options": [
+    "Unable to reduce the attraction between ions, and can form hydrogen bridges with non-electrolytes",
+    "Can form hydrogen bonds with non-electrolytes, and have low dielectric constants",
+    "Are amphoteric",
+    "Have low dielectric constants",
+    "Can form hydrogen bonds"
+   ],
+   "answer": 3,
+   "explain": "Non-polar solvents (hydrocarbons) have low dielectric constants, cannot reduce attraction between ions and cannot form hydrogen bonds; they dissolve non-polar solutes by weak van der Waals (induced dipole) forces.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-07",
+   "topic": "Structure · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "The solubility of organic compounds in water is high when:",
+   "options": [
+    "Branching of the carbon chain increases",
+    "Polar groups are added",
+    "The compound has a low molecular weight",
+    "All of them",
+    "None of them"
+   ],
+   "answer": 3,
+   "explain": "Branching (smaller, more compact non-polar part), extra polar groups and a smaller molecule all raise water solubility.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-08",
+   "topic": "Gases · وزاري 2022 (الدور الأول)",
+   "level": 3,
+   "q": "Henry's law, in its simple form, describes the solubility of:",
+   "options": [
+    "Oxygen",
+    "Carbon dioxide",
+    "Ammonia",
+    "All of them",
+    "None of them"
+   ],
+   "answer": 0,
+   "explain": "Henry's law (C = σp) holds for slightly soluble gases that do not react with the solvent, such as O₂. HCl, NH₃ and CO₂ deviate because they react or ionise in water.",
+   "pearl": "Several circulating keys give D (all of them); Martin's notes that gases which react with water (NH₃, CO₂, HCl) deviate from Henry's law. Check with your lecturer's key.",
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-09",
+   "topic": "Ideal solutions · وزاري 2022 (الدور الأول)",
+   "level": 3,
+   "q": "In an ideal solution of a solid in a liquid, the mole-fraction solubility of a drug (ΔHf = 4144 cal/mol, m.p. = 395 K) at 298 K is:",
+   "options": [
+    "0.745",
+    "0.179",
+    "0.019",
+    "0.033",
+    "None of them"
+   ],
+   "answer": 1,
+   "explain": "ln X = −(ΔHf/R)(1/T − 1/T₀) = −(4144/1.987)(1/298 − 1/395) = −2085.6 × 0.000824 = −1.719 → X = e^−1.719 ≈ **0.179**.",
+   "pearl": "Some keys give C (0.019); the calculation gives 0.179.",
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-10",
+   "topic": "Ideal solutions · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "In an ideal solution of a solid in a liquid, at a temperature above the melting point of the solute, the solute will be:",
+   "options": [
+    "Completely soluble",
+    "Its mole-fraction solubility is less than 1",
+    "Precipitate",
+    "There is no relationship between melting point and solubility",
+    "A and B"
+   ],
+   "answer": 0,
+   "explain": "Above its melting point the solute is a liquid and, in an ideal solution, completely miscible (X = 1); option B contradicts A, so the answer is A.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-11",
+   "topic": "Weak electrolytes · وزاري 2022 (الدور الأول)",
+   "level": 3,
+   "q": "A solution of 0.5 g sodium phenobarbital in 50 mL water at 25 °C (S₀ of phenobarbital = 0.005 M, pKa = 7.41, M.wt of salt = 254 g/mol). The pH below which the free acid starts to precipitate is:",
+   "options": [
+    "8.25",
+    "6.57",
+    "5.76",
+    "7.42",
+    "14.21"
+   ],
+   "answer": 0,
+   "explain": "S = (0.5/254) mol ÷ 0.05 L = 0.0394 M. pHp = pKa + log[(S − S₀)/S₀] = 7.41 + log(0.0344/0.005) = 7.41 + 0.84 = **8.25**.",
+   "pearl": "Some keys give B (6.57); the pHp equation gives 8.25.",
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-12",
+   "topic": "Slightly soluble salts · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "If an ion in common with AgCl is added to its saturated solution, it will cause:",
+   "options": [
+    "The solubility of AgCl to decrease",
+    "The Ksp value to decrease",
+    "The Ksp value to remain constant",
+    "A and B",
+    "A and C"
+   ],
+   "answer": 4,
+   "explain": "Common-ion effect: the solubility falls (AgCl precipitates) while Ksp, a constant at a given temperature, does not change.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-13",
+   "topic": "Solvents · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "Concerning the types of solvents, they differ in their:",
+   "options": [
+    "Polarities",
+    "Ability to dissolve polar solutes",
+    "Ability to dissolve non-polar solutes",
+    "Dielectric constant",
+    "All of the above"
+   ],
+   "answer": 4,
+   "explain": "Polar, semipolar and non-polar solvents differ in polarity, dielectric constant and therefore in which solutes they dissolve.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-14",
+   "topic": "Distribution · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "Factors required to calculate the total concentration of benzoic acid that must be added to preserve an oil–water mixture:",
+   "options": [
+    "Distribution coefficient",
+    "Dissociation constant of the acid",
+    "Phase volume ratio",
+    "Hydrogen-ion concentration of the aqueous phase",
+    "All of the above"
+   ],
+   "answer": 4,
+   "explain": "C = (Kq + 1 + Ka/[H₃O⁺])[HA]w — it needs the partition coefficient, Ka, the oil/water volume ratio q and the pH of the aqueous phase.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-15",
+   "topic": "USP terms · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "30–100 parts of solvent required for 1 part of solute; this drug is:",
+   "options": [
+    "Soluble",
+    "Sparingly soluble",
+    "Insoluble",
+    "Freely soluble",
+    "None"
+   ],
+   "answer": 1,
+   "explain": "USP: 30–100 parts = sparingly soluble (10–30 soluble; 1–10 freely soluble).",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-16",
+   "topic": "Solvents · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "One of the polar solvents is:",
+   "options": [
+    "Oils and fats",
+    "Glycols",
+    "Carbon tetrachloride",
+    "Benzene",
+    "None of the above"
+   ],
+   "answer": 1,
+   "explain": "Glycols (e.g. propylene glycol) are polar, hydrogen-bonding solvents; oils, CCl₄ and benzene are non-polar.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-17",
+   "topic": "Structure · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "Concerning structural features that affect solubility, which statement is FALSE?",
+   "options": [
+    "When the non-polar chain of an aliphatic alcohol lengthens, water solubility decreases",
+    "Additional polar groups increase water solubility greatly",
+    "Branching of the carbon chain increases water solubility",
+    "Solubility decreases when molecular weight and size increase",
+    "The ratio of polar to non-polar groups does not affect solubility"
+   ],
+   "answer": 4,
+   "explain": "The polar/non-polar balance is a main determinant of water solubility, so statement E is false.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-18",
+   "topic": "Gases · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "0.016 g O₂ dissolves in 1 L of water at 25 °C under an O₂ pressure of 300 mmHg. The solubility coefficient is:",
+   "options": [
+    "5.33 × 10⁻¹ (g/L)/mmHg",
+    "5.33 × 10⁻² (g/L)/mmHg",
+    "5.33 × 10⁻³ (g/L)/mmHg",
+    "5.33 × 10⁻⁴ (g/L)/mmHg",
+    "5.33 × 10⁻⁵ (g/L)/mmHg"
+   ],
+   "answer": 4,
+   "explain": "σ = C₂/p = 0.016 g/L ÷ 300 mmHg = **5.33 × 10⁻⁵ (g/L)/mmHg**.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-19",
+   "topic": "Weak electrolytes · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "Regarding the solubility of weak electrolytes, which statement is FALSE?",
+   "options": [
+    "A weak basic drug is soluble in strong acid",
+    "Their solubility is affected by pH",
+    "Their dissociation constant is changed by adding alcohol",
+    "Their solubility increases by salt formation",
+    "Their solubility does not depend on the pH of the medium"
+   ],
+   "answer": 4,
+   "explain": "Weak acids and bases ionise according to pH, so their solubility is strongly pH-dependent (pHp equation).",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-20",
+   "topic": "Ideal solutions · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "The solubility of a solid in an ideal solution depends on:",
+   "options": [
+    "Pressure",
+    "Activity coefficient",
+    "Boiling point",
+    "Type of solvent",
+    "None of them"
+   ],
+   "answer": 4,
+   "explain": "Ideal solubility depends only on temperature, melting point and molar heat of fusion of the solute — not on the solvent or activity coefficient (=1).",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-21",
+   "topic": "Weak electrolytes · وزاري 2022 (الدور الأول)",
+   "level": 3,
+   "q": "A weak acid has molar solubility 0.002 M, pKa 7.12 and the salt M.wt 304. The lowest pH for complete solubility of a 5% solution of the salt is:",
+   "options": [
+    "9.03",
+    "8.2",
+    "10.1",
+    "9.3",
+    "9.13"
+   ],
+   "answer": 0,
+   "explain": "5% = 50 g/L ÷ 304 = 0.1645 M. pHp = 7.12 + log[(0.1645 − 0.002)/0.002] = 7.12 + 1.91 = **9.03**.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-22",
+   "topic": "Distribution · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "Regarding extraction, the most efficient extraction results when:",
+   "options": [
+    "A small number of extractions with large portions of extracting liquid",
+    "A small number of extractions with small portions",
+    "A large number of extractions with large portions",
+    "A large number of extractions with small portions",
+    "None of the above"
+   ],
+   "answer": 3,
+   "explain": "Several extractions with small portions remove more solute than one extraction with the same total volume.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-23",
+   "topic": "Temperature · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "Regarding the solubility of strong electrolytes, which statement is FALSE?",
+   "options": [
+    "In an endothermic process, a rise in temperature increases the solubility of a solid that absorbs heat when it dissolves",
+    "If the solution process is exothermic, solubility decreases as temperature rises",
+    "NaCl absorbs or evolves little heat on dissolving, so its solubility changes little with temperature",
+    "For Na₂SO₄ the dissolution is exothermic and solubility decreases as temperature rises",
+    "For Na₂SO₄·10H₂O up to about 32 °C the process is exothermic and solubility increases with temperature"
+   ],
+   "answer": 4,
+   "explain": "Na₂SO₄·10H₂O dissolves endothermically up to ~32 °C (solubility rises with temperature); above that it converts to anhydrous Na₂SO₄, whose dissolution is exothermic.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-24",
+   "topic": "Factors · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "All of the following affect the solubility of a solid in a liquid EXCEPT:",
+   "options": [
+    "Physicochemical properties of solute and solvent",
+    "Temperature",
+    "Pressure above the solution",
+    "Polarity of the solvent",
+    "pH of the solution"
+   ],
+   "answer": 2,
+   "explain": "Pressure matters for gases dissolving in liquids, not for solids in liquids.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-25",
+   "topic": "Factors · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "Regarding factors affecting drug solubility, all are true EXCEPT:",
+   "options": [
+    "It is affected by particle size",
+    "It depends on the nature of solvent and solute",
+    "It increases as particle surface area increases",
+    "Unsymmetrical particles are less soluble than symmetrical particles",
+    "It can be increased by solubilising agents"
+   ],
+   "answer": 3,
+   "explain": "Symmetrical molecules pack better in the crystal (higher melting point) and are usually LESS soluble; unsymmetrical ones are more soluble.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-26",
+   "topic": "Slightly soluble salts · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "If NaCl is added to a solution of silver chloride in water, which is true?",
+   "options": [
+    "Solubility of AgCl decreases",
+    "Ksp increases",
+    "Solubility of AgCl increases",
+    "Ksp remains constant",
+    "A and D"
+   ],
+   "answer": 4,
+   "explain": "Cl⁻ is a common ion: solubility falls, Ksp stays constant.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-27",
+   "topic": "Distribution · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "Which drug has the highest aqueous solubility? (partition coefficient organic/aqueous)",
+   "options": [
+    "K = 9",
+    "K = 7",
+    "K = 5",
+    "K = 3",
+    "K = 0.9"
+   ],
+   "answer": 4,
+   "explain": "The smaller K(oil/water), the more the drug prefers water.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-28",
+   "topic": "Distribution · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "Iodine can be extracted from water by adding hexane, shaking and separating the layers. This means iodine is:",
+   "options": [
+    "A hydrophilic drug",
+    "More soluble in water",
+    "Of high dielectric constant",
+    "More soluble in hexane",
+    "Equally soluble in both"
+   ],
+   "answer": 3,
+   "explain": "Extraction moves the solute into the solvent where it is more soluble — iodine (non-polar) prefers hexane.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-29",
+   "topic": "Solvents · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "Regarding non-polar solvents such as hydrocarbons, which is INCORRECT?",
+   "options": [
+    "They are unable to reduce the attraction between ions",
+    "They are able to form hydrogen bonds with non-electrolytes",
+    "They cannot break covalent bonds",
+    "They dissolve non-polar solutes through weak van der Waals forces",
+    "They have low dielectric constants"
+   ],
+   "answer": 1,
+   "explain": "Non-polar solvents cannot form hydrogen bonds.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-30",
+   "topic": "Liquids in liquids · وزاري 2024 (الدور الأول)",
+   "level": 3,
+   "q": "Regarding the solubility of liquids in liquids:",
+   "options": [
+    "Glycerin and water are completely immiscible",
+    "Phenol and water are completely miscible",
+    "Partial miscibility results when the cohesive forces of the constituents are equal",
+    "Adding succinic acid to a phenol–water system increases the mutual solubility",
+    "Adding KCl to a phenol–water mixture increases miscibility"
+   ],
+   "answer": 3,
+   "explain": "A third substance soluble in both liquids (succinic acid, sodium oleate) increases mutual solubility; one soluble in only one liquid (KCl, naphthalene) decreases it. Glycerin–water are completely miscible; phenol–water are partially miscible.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-31",
+   "topic": "Kinetics link · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "Regarding the effect of temperature on the rate constant, all are true EXCEPT:",
+   "options": [
+    "A plot of log k against T will be linear",
+    "It is expressed by the Arrhenius equation",
+    "It can be used in accelerated decomposition to predict shelf life",
+    "Higher temperature increases the rate by increasing collisions",
+    "Activation energy is considered in the effect of temperature"
+   ],
+   "answer": 0,
+   "explain": "The Arrhenius plot is log k against 1/T (reciprocal temperature), not T.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-32",
+   "topic": "Ideal solutions · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "Regarding the effect of melting point on the solubility of a solid in a liquid, which is correct?",
+   "options": [
+    "A high-melting material has good solubility",
+    "Solubility is not affected by melting point",
+    "Solubility and melting point are directly related",
+    "A and C",
+    "A low-melting material has good solubility"
+   ],
+   "answer": 4,
+   "explain": "Lower melting point (weaker crystal lattice) → higher ideal solubility; the relation is inverse.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-33",
+   "topic": "Gases · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "0.0015 g O₂ dissolves in 100 mL of water at 25 °C under an O₂ pressure of 280 mmHg. The solubility coefficient in (g/L)/mmHg is:",
+   "options": [
+    "2.36 × 10⁻⁵",
+    "3.36 × 10⁻⁵",
+    "4.36 × 10⁻⁵",
+    "5.36 × 10⁻⁵",
+    "6.36 × 10⁻⁵"
+   ],
+   "answer": 3,
+   "explain": "C = 0.0015 g/0.1 L = 0.015 g/L; σ = 0.015/280 = **5.36 × 10⁻⁵ (g/L)/mmHg**.",
+   "pearl": "Some keys give C; 0.015 ÷ 280 = 5.36 × 10⁻⁵.",
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-34",
+   "topic": "Distribution · وزاري 2024 (الدور الأول)",
+   "level": 3,
+   "q": "An antibiotic has K(H₂O/CCl₄) = 0.01 at 25 °C. 20 mL CCl₄ is used to extract it from 100 mL water containing 0.1 g. The amount extracted (g) in the 20 mL CCl₄ is:",
+   "options": [
+    "0.00476",
+    "0.0476",
+    "0.00952",
+    "0.0952",
+    "0.952"
+   ],
+   "answer": 3,
+   "explain": "Remaining in water w₁ = w·KV₁/(KV₁ + V₂) = 0.1 × (0.01×100)/(1 + 20) = 0.00476 g. Extracted = 0.1 − 0.00476 = **0.0952 g**.",
+   "pearl": "0.00476 g (option A) is what stays in the water — a common trap.",
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-35",
+   "topic": "Forces · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "In order for solubility to occur:",
+   "options": [
+    "Cohesive forces of the solute must be broken and adhesive forces between solute and solvent formed",
+    "Adhesive forces of solute must be broken and cohesive forces between solute and solvent formed",
+    "Both cohesive and adhesive forces are broken",
+    "Both cohesive and adhesive forces are formed",
+    "The cohesive forces of the solute must be very high"
+   ],
+   "answer": 0,
+   "explain": "Solute–solute (cohesive) attractions break and solute–solvent (adhesive) attractions form.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-36",
+   "topic": "Solvents · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "Which has the highest dielectric constant?",
+   "options": [
+    "Glycol",
+    "Methyl alcohol",
+    "Mineral oil",
+    "Hexane",
+    "Ketones"
+   ],
+   "answer": 0,
+   "explain": "Approximate ε: ethylene glycol ≈ 37–38 > methanol ≈ 33 > ketones ≈ 15–21 > hexane/mineral oil ≈ 2.",
+   "pearl": "Some keys give E (ketones); ketones (ε≈15–21) are below glycol and methanol.",
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-37",
+   "topic": "Weak electrolytes · وزاري 2024 (الدور الأول)",
+   "level": 3,
+   "q": "Adding a cosolvent (e.g. alcohol) to a buffered solution of a weak electrolyte can result in:",
+   "options": [
+    "Adjustment of the polarity",
+    "Increased solubility of the un-ionised species",
+    "Decreased dissociation constant",
+    "Both A and B",
+    "A, B and C"
+   ],
+   "answer": 4,
+   "explain": "A cosolvent lowers the polarity (dielectric constant), raises the intrinsic solubility of the un-ionised form and lowers Ka (raises pKa) of a weak acid — all three effects.",
+   "pearl": "Some keys give D; the dissociation-constant change by alcohol is also listed as true in the 2022 paper.",
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-38",
+   "topic": "Definitions · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "Cooling a supersaturated solution to room temperature results in:",
+   "options": [
+    "A precipitate",
+    "An unsaturated solution",
+    "A saturated solution",
+    "A and C",
+    "A and B"
+   ],
+   "answer": 3,
+   "explain": "Excess solute crystallises out and the remaining solution is saturated.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-39",
+   "topic": "USP terms · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "According to the USP, solubility can be defined as:",
+   "options": [
+    "The number of mL of solvent required to dissolve 1 g of solute",
+    "The grams of solute dissolved in 1 mL of solvent",
+    "The grams of solute dissolved in 1 mL of water",
+    "The moles of solute in 1 L of solution",
+    "The grams of solute in 100 mL of solution"
+   ],
+   "answer": 0,
+   "explain": "USP expresses solubility as the number of millilitres of solvent in which 1 g of solute dissolves.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-40",
+   "topic": "Ideal solutions · وزاري 2024 (الدور الأول)",
+   "level": 3,
+   "q": "A new compound melts at 153 °C and ΔHf = 9700 cal/mol. Its ideal mole-fraction solubility at 25 °C is:",
+   "options": [
+    "0.326",
+    "0.688",
+    "0.623",
+    "0.07",
+    "0.007"
+   ],
+   "answer": 4,
+   "explain": "T₀ = 426 K, T = 298 K. ln X = −(9700/1.987)(1/298 − 1/426) = −4882 × 0.001008 = −4.92 → X ≈ **0.0073**.",
+   "pearl": "Some keys give D (0.07); the calculation gives 0.007.",
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-41",
+   "topic": "Non-ideal solutions · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "In a non-ideal solution, the mole-fraction solubility increases when:",
+   "options": [
+    "The activity coefficient increases",
+    "Heat of fusion increases",
+    "Melting point increases",
+    "Temperature decreases",
+    "The activity coefficient decreases"
+   ],
+   "answer": 4,
+   "explain": "X₂ = X₂ⁱ/γ₂: a smaller activity coefficient gives a higher real solubility.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-42",
+   "topic": "Temperature · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "Regarding the effect of temperature on the solubility of a salt, in an exothermic process:",
+   "options": [
+    "Heat is evolved and solubility increases with temperature",
+    "Heat is absorbed and solubility increases with temperature",
+    "Heat is evolved and solubility decreases with temperature",
+    "Heat is absorbed and solubility decreases with temperature",
+    "Solubility is not affected by temperature"
+   ],
+   "answer": 2,
+   "explain": "Exothermic dissolution evolves heat; by Le Chatelier, raising temperature lowers solubility.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-43",
+   "topic": "Weak electrolytes · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "Weak acidic drugs are soluble under the following conditions EXCEPT:",
+   "options": [
+    "At pH below their pHp",
+    "At pH above their pHp",
+    "With added surfactant",
+    "With added strong base",
+    "With added alcohol"
+   ],
+   "answer": 0,
+   "explain": "A weak acid precipitates below its pHp (un-ionised form exceeds its solubility).",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-44",
+   "topic": "Distribution · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "The preservative action of benzoic acid in oil/water systems depends on the following EXCEPT:",
+   "options": [
+    "Total concentration of acid added",
+    "Concentration of undissociated acid in the aqueous phase",
+    "Concentration of dissociated acid in the aqueous phase",
+    "pH of the solution",
+    "Partition coefficient of the acid"
+   ],
+   "answer": 2,
+   "explain": "Only the undissociated acid in the aqueous phase is antimicrobial; the ionised form is not.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-45",
+   "topic": "Distribution · وزاري 2024 (الدور الأول)",
+   "level": 3,
+   "q": "Benzoic acid (Ka 6.4 × 10⁻⁵, partition coefficient 5.33) is added to equal volumes of oil and water at pH 5. How much must be added so that 0.20 mg/mL remains undissociated in the aqueous phase?",
+   "options": [
+    "12.73 mg/mL",
+    "11.73 mg/mL",
+    "2.546 mg/mL",
+    "0.0157 mg/mL",
+    "0.253 mg/mL"
+   ],
+   "answer": 2,
+   "explain": "C = (Kq + 1 + Ka/[H₃O⁺])[HA]w = (5.33×1 + 1 + 6.4×10⁻⁵/10⁻⁵) × 0.20 = (5.33 + 1 + 6.4) × 0.20 = 12.73 × 0.20 = **2.546 mg/mL**.",
+   "pearl": "12.73 (option A) is only the bracket; multiply by 0.20 mg/mL.",
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-46",
+   "topic": "Distribution · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "The preservative action of benzoic acid and similar acids is most efficient in:",
+   "options": [
+    "Neutral aqueous media",
+    "Basic aqueous media",
+    "Acidic aqueous media",
+    "Oily media",
+    "It is not affected by the medium"
+   ],
+   "answer": 2,
+   "explain": "Low pH keeps the acid un-ionised (the active, antimicrobial form).",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-47",
+   "topic": "Temperature · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "Which of these compounds dissolves exothermically (its solubility falls as temperature rises)?",
+   "options": [
+    "KBr",
+    "Anhydrous Na₂SO₄",
+    "Cerium(III) sulfate",
+    "Na₂SO₄·10H₂O",
+    "Both B and C"
+   ],
+   "answer": 4,
+   "explain": "Anhydrous sodium sulfate and cerium(III) sulfate have negative heats of solution, so their solubility curves fall with temperature; KBr and Na₂SO₄·10H₂O rise.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-48",
+   "topic": "Weak electrolytes · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "pHp in the pHp equation is:",
+   "options": [
+    "The pH at which an acid or base begins to precipitate",
+    "The pH below which an acid, or above which a base, begins to precipitate",
+    "The pH above which an acid, or below which a base, begins to precipitate",
+    "The pH of maximum solubility",
+    "The pH of minimum solubility"
+   ],
+   "answer": 1,
+   "explain": "Weak acids precipitate below pHp; weak bases above pHp.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-49",
+   "topic": "Ideal solutions · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "In an ideal solution, the solubility of a solid depends on (choose the precise answer):",
+   "options": [
+    "Pressure and volume",
+    "Temperature and pressure",
+    "Temperature, melting point and molar heat of fusion",
+    "Solvent polarity",
+    "Solvent volume"
+   ],
+   "answer": 2,
+   "explain": "ln X₂ⁱ = −(ΔHf/R)(1/T − 1/T₀): temperature, melting point and heat of fusion only.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-50",
+   "topic": "Non-ideal solutions · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "The concentration of a solute multiplied by its activity coefficient in a non-ideal solution is:",
+   "options": [
+    "Ideal solubility",
+    "Rational activity coefficient",
+    "Molar heat of fusion",
+    "Activity",
+    "Solvent volume"
+   ],
+   "answer": 3,
+   "explain": "a = γ·X (activity = activity coefficient × concentration).",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-51",
+   "topic": "Weak electrolytes · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "How does lowering the pH affect a sodium phenobarbital solution?",
+   "options": [
+    "No effect because the ionic form is present",
+    "Solubility decreases as the less-soluble free acid begins to precipitate",
+    "Solubility increases as the salt converts to the more soluble acid",
+    "It depends only on the initial concentration",
+    "pH alone cannot predict solubility"
+   ],
+   "answer": 1,
+   "explain": "Lowering pH converts phenobarbital ions to the poorly soluble free acid, which precipitates below pHp.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-52",
+   "topic": "Distribution · وزاري 2024 (الدور الأول)",
+   "level": 3,
+   "q": "For benzoic acid, which exists as monomer and dimer in oil and as HA and A⁻ in water, the distribution coefficient K is:",
+   "options": [
+    "The ratio of molar concentrations of all species in both phases",
+    "Determined only by the monomer in the oil phase",
+    "Determined only by the ionised form in water",
+    "The ratio of the monomer in oil to the un-ionised HA in water",
+    "The ratio of the dimer in oil to the ionised form in water"
+   ],
+   "answer": 3,
+   "explain": "The true distribution coefficient compares the same molecular species in both phases: monomer HA in oil / un-ionised HA in water.",
+   "pearl": "Some keys give E; the distribution law applies only to the same species (monomer HA) in both phases.",
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-53",
+   "topic": "Temperature · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "Which statement about temperature and solubility is generally true?",
+   "options": [
+    "Higher temperature always decreases solubility",
+    "Lower temperature always increases solubility",
+    "The effect depends on the specific solute and solvent",
+    "Subdivision of the solute has no impact",
+    "Pressure matters more than temperature"
+   ],
+   "answer": 2,
+   "explain": "Whether solubility rises or falls depends on the heat of solution of the particular system.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-54",
+   "topic": "USP terms · وزاري 2024 (الدور الأول)",
+   "level": 1,
+   "q": "'Freely soluble' (USP) means:",
+   "options": [
+    "Less than 1 part of solvent per part of drug",
+    "1–10 parts of solvent per part of drug",
+    "No data are given",
+    "Practically insoluble in most solvents",
+    "Dissolves readily in most solvents"
+   ],
+   "answer": 1,
+   "explain": "USP: very soluble <1; freely soluble 1–10; soluble 10–30; sparingly 30–100; slightly 100–1000; very slightly 1000–10,000; practically insoluble ≥10,000 parts.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-24-55",
+   "topic": "Slightly soluble salts · وزاري 2024 (الدور الأول)",
+   "level": 2,
+   "q": "Adding a salt with no ion in common to a slightly soluble electrolyte:",
+   "options": [
+    "Increases its solubility",
+    "Decreases its solubility",
+    "Has no effect",
+    "Increases the precipitate",
+    "Decreases the chloride ions"
+   ],
+   "answer": 0,
+   "explain": "Added ions raise ionic strength, lower activity coefficients, and so increase solubility ('salting in').",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-56",
+   "topic": "Liquids in liquids · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "The miscibility between water and oil can be increased by adding:",
+   "options": [
+    "Succinic acid",
+    "Alcohol",
+    "A surface-active agent",
+    "B and C",
+    "All of them"
+   ],
+   "answer": 3,
+   "explain": "A cosolvent (alcohol) and a surfactant (which lowers interfacial tension) both increase water–oil miscibility.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-57",
+   "topic": "Distribution · وزاري 2022 (الدور الأول)",
+   "level": 2,
+   "q": "The most efficient extraction is obtained when:",
+   "options": [
+    "The amount remaining in the original solvent is low",
+    "The extracting fluid is immiscible with the original solvent",
+    "The amount present in the extracting solvent is high",
+    "All of them",
+    "None of them"
+   ],
+   "answer": 3,
+   "explain": "An efficient extraction leaves little solute behind, uses an immiscible extracting solvent and transfers most solute into it.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-58",
+   "topic": "Distribution · وزاري 2022 (الدور الأول)",
+   "level": 1,
+   "q": "In the extraction process, the extracting solvent should be:",
+   "options": [
+    "Miscible with the original solvent",
+    "Of large volume",
+    "Immiscible with the original solvent",
+    "A polar solvent",
+    "A non-polar solvent"
+   ],
+   "answer": 2,
+   "explain": "The two phases must separate, so the extracting solvent must be immiscible with the original solvent.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  },
+  {
+   "id": "PP10-22-59",
+   "topic": "Slightly soluble salts · وزاري 2022 (الدور الأول)",
+   "level": 3,
+   "q": "Concerning slightly soluble electrolytes, all are correct EXCEPT:",
+   "options": [
+    "Their solubility in saturated solution is described by Ksp",
+    "Ksp equals the product of the saturated ion concentrations, each raised to its stoichiometric power",
+    "Adding NaCl to saturated AgCl precipitates AgCl (common-ion effect)",
+    "Adding NaCl to saturated Al(OH)₃ precipitates Al(OH)₃ by lowering the activity coefficient",
+    "AgCl and Al(OH)₃ dissociate completely into ions once dissolved"
+   ],
+   "answer": 3,
+   "explain": "An added salt with no common ion lowers activity coefficients and therefore INCREASES the solubility of Al(OH)₃ — it does not precipitate it.",
+   "pearl": null,
+   "ref": "MART|Solubility and Distribution Phenomena"
+  }
+ ]
+}

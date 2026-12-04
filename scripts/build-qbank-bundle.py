@@ -31,8 +31,8 @@ def check_q(where, stem, options, answer):
     if len(set(o.lower() for o in options)) != len(options): errors.append(where + ': duplicate options')
     if not answer or any(a < 0 or a >= len(options) for a in answer): errors.append(where + ': answer')
 subjects = {s['id']: s for s in J(SRC / 'data/subjects.json')}
-SUB = {'pharmacology': ('sub_pharmacology', 'Pharmacology — علم الأدوية', 3), 'clinical': ('sub_clinical', 'Clinical Pharmacy & Therapeutics — الصيدلة السريرية', 5)}
-out = {'subjects': [{'id': v[0], 'name': v[1], 'stage': v[2], 'curriculum': CURRICULUM, 'position': i} for i, v in enumerate(SUB.values())], 'sets': [], 'cases': [], 'questions': [], 'figures': {}}
+SUB = {'pharmacology': ('sub_pharmacology', 'Pharmacology — علم الأدوية', 3, 0), 'clinical': ('sub_clinical', 'Clinical Pharmacy & Therapeutics — الصيدلة السريرية', 5, 0), 'physical': ('sub_physical', 'Physical Pharmacy II — الصيدلانيات الفيزياوية', 2, 1)}
+out = {'subjects': [{'id': v[0], 'name': v[1], 'stage': v[2], 'ministerial': v[3], 'curriculum': CURRICULUM, 'position': i} for i, v in enumerate(SUB.values())], 'sets': [], 'cases': [], 'questions': [], 'figures': {}}
 used = set(); qids = set()
 for key, s in subjects.items():
     for pos, ch in enumerate(s['chapters']):
@@ -40,15 +40,15 @@ for key, s in subjects.items():
         set_id = 'set_' + sid(d['id'])
         topics = {t['id']: t['title'] for t in d.get('topics', [])}
         levels = [q.get('level', 2) for q in d['questions']]
-        out['sets'].append({'id': set_id, 'subject': SUB[key][0], 'title': (d.get('title_ar') or d['title'])[:120], 'description': d['title'][:1000], 'type': 'general', 'level': max(1, min(3, round(sum(levels) / len(levels)))), 'position': pos})
+        out['sets'].append({'id': set_id, 'subject': SUB[key][0], 'title': (d.get('title_ar') or d['title'])[:120], 'description': d['title'][:1000], 'type': d.get('type', 'general'), 'level': max(1, min(3, round(sum(levels) / len(levels)))), 'position': pos})
         for qp, q in enumerate(d['questions']):
             qid = 'q_' + sid(q['id'])
             if qid in qids: errors.append('duplicate id ' + qid)
             qids.add(qid)
-            o, a, rat = shuffle(q['id'], q['options'], q['answer'], q.get('rationale'), q.get('keepOrder'))
+            o, a, rat = shuffle(q['id'], q['options'], q['answer'], q.get('rationale'), q.get('keepOrder') or d.get('keepOrder'))
             check_q(q['id'], q['q'], o, a)
             out['questions'].append({'id': qid, 'set': set_id, 'case': None, 'kind': 'multi' if len(a) > 1 else 'single', 'stem': q['q'], 'options': o, 'answer': a,
-                'explanation': '\n'.join(rat[i] for i in a)[:3000] if rat else None, 'rationale': rat, 'pearl': (q.get('pearl') or None), 'topic': topics.get(q.get('topic'), q.get('topic')),
+                'explanation': ('\n'.join(rat[i] for i in a) if rat else q.get('explain'))[:3000] if (rat or q.get('explain')) else None, 'rationale': rat, 'pearl': (q.get('pearl') or None), 'topic': topics.get(q.get('topic'), q.get('topic')),
                 'level': q.get('level'), 'reference': ref(q.get('ref')), 'extra': None, 'position': qp})
 for p in sorted((SRC / 'data/cases').glob('*.json')):
     c = J(p); set_id = 'set_' + sid(c['id']); case_id = 'case_' + sid(c['id']); pr = c['presentation']
