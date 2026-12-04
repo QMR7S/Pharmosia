@@ -36,16 +36,22 @@
   function on(t, f) { (handlers[t] = handlers[t] || []).push(f); }
   function haptic(k) { post('web_app_trigger_haptic_feedback', k === 'ok' ? { type: 'notification', notification_type: 'success' } : k === 'err' ? { type: 'notification', notification_type: 'error' } : { type: 'impact', impact_style: 'light' }); }
   function openLink(url) { if (/^https:\/\/t\.me\//.test(url)) post('web_app_open_tg_link', { path_full: url.slice(12) }); else post('web_app_open_link', { url: url, try_instant_view: false }); }
-  var light = (S.theme && S.theme.bg_color && parseInt(String(S.theme.bg_color).slice(1, 3), 16) > 160);
-  if (light) H.classList.add('light');
-  post('web_app_ready'); post('web_app_expand');
+  function lget(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+  function lset(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* */ } }
+  S.themeMode = lget('ph.tgtheme', 'auto'); S.lang = lget('ph.tglang', /^en/.test(S.tg.language_code || '') ? 'en' : 'ar');
+  var tgLight = !!(S.theme && S.theme.bg_color && parseInt(String(S.theme.bg_color).slice(1, 3), 16) > 160), light = false;
+  function applyLook() {
+    light = S.themeMode === 'light' || (S.themeMode === 'auto' && tgLight);
+    H.classList.toggle('light', light); H.lang = S.lang; H.dir = S.lang === 'en' ? 'ltr' : 'rtl';
+    var bg = light ? '#F3F6FC' : '#070B16';
+    post('web_app_set_header_color', { color: bg }); post('web_app_set_background_color', { color: bg }); post('web_app_set_bottom_bar_color', { color: bg });
+  }
+  applyLook(); post('web_app_ready'); post('web_app_expand');
   post('web_app_setup_swipe_behavior', { allow_vertical_swipe: false });
-  post('web_app_set_header_color', { color: light ? '#F3F6FC' : '#070B16' }); post('web_app_set_background_color', { color: light ? '#F3F6FC' : '#070B16' });
-  post('web_app_set_bottom_bar_color', { color: light ? '#F3F6FC' : '#070B16' });
   on('back_button_pressed', back);
   on('settings_button_pressed', function () { S.drawer = true; render(); });
   post('web_app_setup_settings_button', { is_visible: true });
-  on('theme_changed', function () { /* colours follow our own dark/light design */ });
+  on('theme_changed', function () { /* the new colours arrive with the next launch; the auto setting follows them */ });
 
   /* ---------- API ---------- */
   function call(path, body) {
@@ -108,7 +114,7 @@
   function back() { if (S.drawer) { S.drawer = false; render(); return; } var p = S.stack.pop(); if (p) { S.view = p[0]; S.arg = p[1]; render(); } else { post('web_app_close'); } }
 
   /* ---------- pieces ---------- */
-  function avatar(cls) { var d = S.data, tp = S.tg.photo_url; var src = tp && /^https:\/\/t\.me\//.test(tp) ? tp : ''; return '<span class="av ' + (cls || '') + '">' + (src ? '<img src="' + esc(src) + '" alt="">' : esc(String((d && d.me.name) || S.tg.first_name || '؟').trim().charAt(0))) + '</span>'; }
+  function avatar(cls) { var d = S.data, tp = S.tg.photo_url; var src = (d && d.me.photo && /^data:image\/jpeg;base64,/.test(d.me.photo)) ? d.me.photo : tp && /^https:\/\/t\.me\//.test(tp) ? tp : ''; return '<span class="av ' + (cls || '') + '">' + (src ? '<img src="' + esc(src) + '" alt="">' : esc(String((d && d.me.name) || S.tg.first_name || '؟').trim().charAt(0))) + '</span>'; }
   function header() {
     var d = S.data, unread = (d.notifications || []).filter(function (x) { return x.created_at > (+localStorage.getItem('ph.tgseen') || 0); }).length;
     var role = d.me.owner ? 'المالك' : d.me.teacher ? 'أستاذ معتمد' : 'طالب';
@@ -229,6 +235,60 @@
   };
   function vInfo(k) { var x = INFO[k]; return '<div class="sec"><h2>' + ic('info') + x[0] + '</h2></div>' + (k === 'link' ? linkSteps() : '<div class="card prose">' + x[1] + '</div>'); }
 
+  /* ---------- assistant (its own model connections and keys, set by the owner for the Telegram bot) ---------- */
+  S.ai = { msgs: [], busy: false, mode: 'free', state: null, draft: '' };
+  var MODES = [['free', 'sparkle', 'حر'], ['explain', 'book', 'اشرح'], ['summary', 'list', 'لخّص'], ['quiz', 'quiz', 'اختبرني'], ['plan', 'cal', 'خطة']];
+  function md(t) {
+    // tables first (| a | b | rows), then the light inline formatting
+    t = String(t).replace(/(?:^\|.*\|\s*$\n?){2,}/gm, function (blk) {
+      var rows = blk.trim().split('\n').filter(function (r) { return !/^\|\s*:?-{2,}/.test(r); });
+      return '\u0000T' + rows.map(function (r, i) { return '<tr>' + r.replace(/^\||\|\s*$/g, '').split('|').map(function (c) { return (i ? '<td>' : '<th>') + esc(c.trim()) + (i ? '</td>' : '</th>'); }).join('') + '</tr>'; }).join('') + '\u0000E';
+    });
+    var parts = t.split(/\u0000T|\u0000E/), out = '';
+    parts.forEach(function (p, i) { out += i % 2 ? '<table class="md-t">' + p + '</table>' : esc(p).replace(/```([\s\S]*?)```/g, '<pre class="code">$1</pre>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^#{1,4}\s*(.+)$/gm, '<b>$1</b>').replace(/^&gt;\s?(.+)$/gm, '<span class="md-q">$1</span>').replace(/^[-*]\s+(.+)$/gm, '• $1').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\n/g, '<br>'); });
+    return out;
+  }
+  function vAi() {
+    var A = S.ai;
+    if (!A.state) { A.state = { loading: true }; call('/api/assistant/state?scope=bot').then(function (r) { A.state = r.ok ? r.data : { available: false }; render(); }); }
+    var off = A.state && !A.state.loading && !A.state.available;
+    var head = '<div class="sec"><h2>' + ic('sparkle') + 'المساعد الذكي</h2>' + (A.msgs.length ? '<button class="link" data-a="ai-new">' + ic('plus', 's') + 'محادثة جديدة</button>' : '') + '</div><div class="chips">' + MODES.map(function (m) { return '<button class="chip" data-a="ai-mode" data-v="' + m[0] + '" aria-pressed="' + (A.mode === m[0]) + '">' + m[2] + '</button>'; }).join('') + '</div>';
+    if (off) return head + empty('sparkle', 'المساعد غير مفعّل في البوت بعد', 'يضيف المالك نماذجه ومفاتيحها الخاصة بالبوت من لوحة التحكم ← الذكاء الاصطناعي ← «بوت تيليجرام».');
+    var log = A.msgs.length ? A.msgs.map(function (m) { return '<div class="msg ' + m.role + '">' + (m.role === 'assistant' ? '<span class="ai-av">' + ic('sparkle', 's') + '</span>' : '') + '<div class="bub" dir="auto">' + (m.text ? md(m.text) : '<span class="typing"><i></i><i></i><i></i></span>') + '</div></div>'; }).join('')
+      : '<div class="card hero stack"><b>كيف أساعدك اليوم؟</b><span class="sm mut">اسأل عن أي محاضرة أو مفهوم، أو اطلب تلخيصاً أو اختباراً سريعاً.</span><div class="chips">' + ['اشرح لي الحرائك الدوائية ببساطة', 'اختبرني بخمسة أسئلة', 'ضع لي خطة مذاكرة لأسبوع'].map(function (t) { return '<button class="chip" data-a="ai-chip">' + t + '</button>'; }).join('') + '</div></div>';
+    var used = A.state && A.state.limit && !A.state.unlimited ? '<span class="xs mut">' + n(A.state.used) + ' / ' + n(A.state.limit) + ' اليوم</span>' : '';
+    return head + '<div id="ai-log" class="ai-log stack">' + log + '</div><div class="ai-bar"><label class="fld grow"><textarea id="ai-q" rows="1" maxlength="4000" placeholder="اكتب سؤالك…">' + esc(A.draft || '') + '</textarea></label><button class="ai-send" data-a="ai-send" aria-label="إرسال"' + (A.busy ? ' disabled' : '') + '>' + ic(A.busy ? 'refresh' : 'send') + '</button></div>' + (used ? '<div class="row">' + used + '</div>' : '') + '<p class="xs mut">المساعد قد يخطئ. راجع المصدر وأستاذك في المعلومات المهمة.</p>';
+  }
+  function aiSend(preset) {
+    var A = S.ai, q = String(preset || A.draft || (document.getElementById('ai-q') || {}).value || '').trim();
+    if (!q || A.busy) return;
+    haptic(); A.draft = ''; A.busy = true; A.msgs.push({ role: 'user', text: q }); var out = { role: 'assistant', text: '' }; A.msgs.push(out); render();
+    var hist = A.msgs.slice(0, -1).filter(function (m) { return m.text; }).slice(-20).map(function (m) { return { role: m.role, text: m.text }; });
+    fetch('/api/assistant/chat?scope=bot', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: hist, mode: A.mode, lang: S.lang, page: 'telegram' }) }).then(function (r) {
+      if (!r.ok || !r.body) return r.json().catch(function () { return {}; }).then(function (d) { throw d.error || 'http'; });
+      var rd = r.body.getReader(), dec = new TextDecoder(), buf = '', ev = '';
+      function pump() { return rd.read().then(function (x) {
+        if (x.done) return;
+        buf += dec.decode(x.value, { stream: true });
+        var parts = buf.split('\n\n'); buf = parts.pop();
+        parts.forEach(function (blk) { ev = ''; blk.split('\n').forEach(function (ln) { if (ln.indexOf('event: ') === 0) ev = ln.slice(7); else if (ln.indexOf('data: ') === 0) { var d = {}; try { d = JSON.parse(ln.slice(6)); } catch (e) { /* */ } if (!ev && d.t) out.text += d.t; else if (ev === 'meta' && A.state) A.state.used = d.used; else if (ev === 'error') throw d.error || 'error'; } }); });
+        var lg = document.getElementById('ai-log'); if (lg && lg.lastElementChild) { var bub = lg.lastElementChild.querySelector('.bub'); if (bub) { bub.innerHTML = md(out.text); lg.scrollTop = lg.scrollHeight; } }
+        return pump(); }); }
+      return pump();
+    }).then(function () { A.busy = false; if (!out.text) out.text = 'لم يصل رد. حاول مرة أخرى.'; render(); }, function (e) {
+      A.busy = false; A.msgs.pop(); A.msgs.pop(); A.draft = q; haptic('err');
+      toast('red', e === 'daily_limit' ? 'انتهى حد اليوم' : e === 'assistant_not_configured' ? 'المساعد غير مفعّل في البوت' : 'تعذّر الرد', e === 'daily_limit' ? 'يتجدد الحد غداً.' : 'حاول مرة أخرى بعد قليل.'); render();
+    });
+  }
+
+  /* ---------- English (labels and headings; course content stays as written) ---------- */
+  var EN = { 'الرئيسية': 'Home', 'كورساتي': 'My courses', 'تفعيل': 'Activate', 'المساعد': 'Assistant', 'الأستاذ': 'Instructor', 'المالك': 'Owner', 'حسابي': 'Account', 'اختصارات': 'Shortcuts', 'تفعيل كود': 'Activate a code', 'لصق وتفعيل': 'Paste and activate', 'الإشعارات': 'Notifications', 'المحفوظات': 'Saved', 'إنجازك الكلي': 'Overall progress', 'كورسات فعّالة': 'Active courses', 'لوحة الأستاذ': 'Instructor panel', 'لوحة المالك': 'Owner panel', 'فتح': 'Open', 'الكل': 'All', 'آخر التنبيهات': 'Latest alerts', 'مشترك': 'subscribers', 'طلب': 'requests', 'سؤال': 'questions', 'المحاضرات': 'Lectures', 'الاشتراك': 'Subscription', 'عندي كود': 'I have a code', 'أرسل طلب اشتراك': 'Send a subscription request', 'قناة الكورس': 'Course channel', 'راسل الأستاذ': 'Message the instructor', 'واتساب': 'WhatsApp', 'تفعيل اشتراك': 'Activate a subscription', 'لصق': 'Paste', 'فعّل الآن': 'Activate now', 'طلبات اشتراكي': 'My requests', 'كيف أشترك؟': 'How do I subscribe?', 'فعّل': 'Activate', 'ملفي الشخصي': 'My profile', 'التنزيلات والملفات': 'Downloads & files', 'الموقع الرسمي': 'Official website', 'تثبيت التطبيق (أندرويد)': 'Install the app (Android)', 'فتح المنصة كاملة': 'Open the full platform', 'تعليمات البوت': 'Bot guide', 'ربط الحساب والمزامنة': 'Linking & sync', 'شروط الاستخدام': 'Terms of use', 'الخصوصية': 'Privacy', 'الإعدادات': 'Settings', 'اللغة': 'Language', 'المظهر': 'Appearance', 'تلقائي': 'Auto', 'داكن': 'Dark', 'فاتح': 'Light', 'التواصل والدعم': 'Contact & support', 'فارموسيا': 'Pharmosia', 'المساعدة': 'Help', 'المساعد الذكي': 'AI assistant', 'محادثة جديدة': 'New chat', 'حر': 'Free', 'اشرح': 'Explain', 'لخّص': 'Summarise', 'اختبرني': 'Quiz me', 'خطة': 'Plan', 'كيف أساعدك اليوم؟': 'How can I help today?', 'طلبات الاشتراك': 'Subscription requests', 'أسئلة بانتظار ردّك': 'Questions awaiting you', 'قبول': 'Accept', 'اعتذار': 'Decline', 'إصدار كود': 'Issue a code', 'مدة الاشتراك': 'Subscription length', 'نشر الرد': 'Post reply', 'مشترك فعّال': 'active subscribers', 'طالب': 'Student', 'أستاذ معتمد': 'Approved instructor', 'جديد': 'New', 'مقبول': 'Accepted', 'منشور': 'Published', 'قيد المراجعة': 'In review', 'مسودة': 'Draft', 'بلا حدود': 'Unlimited', 'الدراسة': 'Studies', 'تيليجرام مرتبط': 'Telegram linked', 'متزامن': 'Synced', 'عضو منذ': 'Member since', 'تعديل ملفي في فارموسيا': 'Edit my profile', 'فتح لوحة التحكم': 'Open the control panel', 'آخر التسجيلات': 'Latest sign-ups', 'طلبات الأساتذة': 'Instructor applications', 'بانتظار المراجعة': 'Awaiting review', 'مستخدم': 'users', 'اشتراك فعّال': 'active subscriptions', 'كورس منشور': 'published courses', 'لا اشتراكات بعد': 'No subscriptions yet', 'لا إشعارات': 'No notifications', 'لا محفوظات': 'Nothing saved', 'لا طلبات مفتوحة': 'No open requests', 'لا طلبات جديدة': 'No new requests', 'لا أسئلة معلّقة': 'No pending questions' };
+  function translate(root) {
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+    while (w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(function (t) { var k = t.nodeValue.trim(); if (EN[k]) t.nodeValue = t.nodeValue.replace(k, EN[k]); });
+    root.querySelectorAll('[placeholder]').forEach(function (el) { var p = el.getAttribute('placeholder'); if (p === 'الصق الكود هنا') el.setAttribute('placeholder', 'Paste the code here'); else if (p === 'اكتب سؤالك…') el.setAttribute('placeholder', 'Ask anything…'); else if (p === 'اكتب ردّك…') el.setAttribute('placeholder', 'Write your reply…'); });
+  }
   function drawer() {
     var d = S.data;
     var g = function (t, items) { return '<span class="dg-t">' + t + '</span><div class="dg">' + items.map(function (x) { return '<button class="di" data-a="' + x[0] + '" data-v="' + (x[1] || '') + '"' + (x[5] ? ' data-url="' + x[5] + '"' : '') + '><span class="ti ' + x[2] + '">' + ic(x[3]) + '</span><span class="grow">' + x[4] + '</span>' + ic('chevl', 's ch') + '</button>'; }).join('') + '</div>'; };
@@ -236,31 +296,40 @@
       g('حسابي', [['go', 'me', 'k-indigo', 'user', 'ملفي الشخصي'], ['tab', 'courses', 'k-mint', 'book', 'كورساتي'], ['go', 'saved', 'k-rose', 'bookmark', 'المحفوظات'], ['open-app', 'my', 'k-sky', 'download', 'التنزيلات والملفات']].concat(d.teacher ? [['go', 'teacher', 'k-gold', 'teacher', 'لوحة الأستاذ']] : []).concat(d.owner ? [['go', 'owner', 'k-violet', 'shield', 'لوحة المالك']] : [])) +
       g('فارموسيا', [['open', '', 'k-sky', 'globe', 'الموقع الرسمي', 'https://pharmosia.pages.dev/'], ['open', '', 'k-green', 'download', 'تثبيت التطبيق (أندرويد)', 'https://pharmosia.pages.dev/download/pharmosia.apk'], ['open-app', 'home', 'k-indigo', 'expand', 'فتح المنصة كاملة']]) +
       g('المساعدة', [['go', 'info:bot', 'k-mint', 'help', 'تعليمات البوت'], ['go', 'info:link', 'k-sky', 'link', 'ربط الحساب والمزامنة'], ['go', 'info:terms', 'k-slate', 'review', 'شروط الاستخدام'], ['go', 'info:privacy', 'k-slate', 'shield', 'الخصوصية']]) +
-      g('التواصل والدعم', [['open', '', 'k-sky', 'tg', 'دعم فارموسيا على تيليجرام', 'https://t.me/Farmosia'], ['open', '', 'k-rose', 'mail', 'البريد: supportpharmosia@gmail.com', 'mailto:supportpharmosia@gmail.com'], ['open', '', 'k-indigo', 'msg', 'بوت فارموسيا @Pharmoapp', 'https://t.me/Pharmoapp']]) +
+      '<span class="dg-t">الإعدادات</span><div class="dg"><div class="di"><span class="ti k-violet">' + ic('globe') + '</span><span class="grow">اللغة</span><span class="chips">' + [['ar', 'العربية'], ['en', 'English']].map(function (x) { return '<button class="chip" data-a="lang" data-v="' + x[0] + '" aria-pressed="' + (S.lang === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</span></div><div class="di"><span class="ti k-indigo">' + ic('moon') + '</span><span class="grow">المظهر</span><span class="chips">' + [['auto', 'تلقائي'], ['dark', 'داكن'], ['light', 'فاتح']].map(function (x) { return '<button class="chip" data-a="look" data-v="' + x[0] + '" aria-pressed="' + (S.themeMode === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</span></div></div>' +
+      g('التواصل والدعم', [['open', '', 'k-sky', 'tg', 'الدعم والتواصل @Farmosia', 'https://t.me/Farmosia'], ['open', '', 'k-indigo', 'megaphone', 'القناة الرئيسية @Pharmosia', 'https://t.me/Pharmosia'], ['open', '', 'k-rose', 'ig', 'إنستغرام @Pharmosia.iq', 'https://www.instagram.com/Pharmosia.iq/'], ['open', '', 'k-red', 'yt', 'يوتيوب @Pharmosia', 'https://www.youtube.com/@Pharmosia'], ['open', '', 'k-gold', 'mail', 'البريد: supportpharmosia@gmail.com', 'mailto:supportpharmosia@gmail.com'], ['open', '', 'k-mint', 'msg', 'بوت فارموسيا @Pharmoapp', 'https://t.me/Pharmoapp']]) +
       '<p class="xs mut" data-center="1">فارموسيا · الواجهة المصغّرة 1.0</p></aside>';
   }
   function dock() {
     var v = S.view, unread = (S.data.notifications || []).filter(function (x) { return x.created_at > (+localStorage.getItem('ph.tgseen') || 0); }).length;
-    var items = [['home', 'home', 'الرئيسية'], ['courses', 'book', 'كورساتي'], ['activate', 'key', 'تفعيل'], ['alerts', 'bell', 'التنبيهات'], [S.data.teacher ? 'teacher' : S.data.owner ? 'owner' : 'me', S.data.teacher ? 'teacher' : S.data.owner ? 'shield' : 'user', S.data.teacher ? 'الأستاذ' : S.data.owner ? 'المالك' : 'حسابي']];
+    var items = [['home', 'home', 'الرئيسية'], ['courses', 'book', 'كورساتي'], ['activate', 'key', 'تفعيل'], ['ai', 'sparkle', 'المساعد'], [S.data.teacher ? 'teacher' : S.data.owner ? 'owner' : 'me', S.data.teacher ? 'teacher' : S.data.owner ? 'shield' : 'user', S.data.teacher ? 'الأستاذ' : S.data.owner ? 'المالك' : 'حسابي']];
     return '<nav class="dock">' + items.map(function (x) { return '<button class="dk' + (x[0] === 'activate' ? ' fab' : '') + '" data-a="tab" data-v="' + x[0] + '"' + (v === x[0] ? ' aria-current="page"' : '') + '><span class="dki">' + ic(x[1]) + '</span>' + (x[0] === 'activate' ? '' : x[2]) + (x[0] === 'alerts' && unread ? '<span class="badge">' + n(unread) + '</span>' : '') + '</button>'; }).join('') + '</nav>';
   }
   function render() {
     if (!S.data) return;
     post('web_app_setup_back_button', { is_visible: S.stack.length > 0 || S.drawer });
-    var v = S.view, body = v === 'courses' ? vCourses() : v === 'course' ? vCourse(S.arg) : v === 'activate' ? vActivate() : v === 'alerts' ? vAlerts() : v === 'me' ? vMe() : v === 'teacher' ? vTeacher() : v === 'owner' ? vOwner() : v === 'saved' ? '<div class="sec"><h2>' + ic('bookmark') + 'المحفوظات</h2></div>' + vSavedList() : /^info:/.test(v) ? vInfo(v.slice(5)) : vHome();
+    var v = S.view, body = v === 'courses' ? vCourses() : v === 'course' ? vCourse(S.arg) : v === 'activate' ? vActivate() : v === 'alerts' ? vAlerts() : v === 'ai' ? vAi() : v === 'me' ? vMe() : v === 'teacher' ? vTeacher() : v === 'owner' ? vOwner() : v === 'saved' ? '<div class="sec"><h2>' + ic('bookmark') + 'المحفوظات</h2></div>' + vSavedList() : /^info:/.test(v) ? vInfo(v.slice(5)) : vHome();
     $m.innerHTML = header() + '<main class="view stack" data-k="' + esc(v) + '">' + body + '</main>' + drawer() + dock();
     $m.querySelectorAll('.bar i[data-w]').forEach(function (el) { el.style.setProperty('width', el.getAttribute('data-w') + '%'); });
+    if (S.lang === 'en') translate($m);
+    if (v === 'ai') { var lg = document.getElementById('ai-log'); if (lg) lg.scrollTop = lg.scrollHeight; }
   }
 
   /* ---------- actions ---------- */
   function openApp(route) { openLink(location.origin + '/app/index.html#' + route); }
-  document.addEventListener('input', function (e) { var t = e.target; if (t.id === 'code') S.code = t.value.trim(); else if (t.dataset.reply) S.reply[t.dataset.reply] = t.value; });
+  document.addEventListener('keydown', function (e) { if (e.target && e.target.id === 'ai-q' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); aiSend(); } });
+  document.addEventListener('input', function (e) { var t = e.target; if (t.id === 'ai-q') S.ai.draft = t.value; else if (t.id === 'code') S.code = t.value.trim(); else if (t.dataset.reply) S.reply[t.dataset.reply] = t.value; });
   document.addEventListener('click', function (e) {
     var a0 = e.target.closest('a[data-out]'); if (a0) { e.preventDefault(); openLink(location.origin + a0.getAttribute('href')); return; }
     var b = e.target.closest('[data-a]'); if (!b) return;
     var a = b.dataset.a, v = b.dataset.v, id = b.dataset.id;
     if (a === 'retry') { $m.innerHTML = '<div class="boot"><span class="spin"></span></div>'; boot(); return; }
     if (a === 'drawer') { haptic(); S.drawer = !S.drawer; render(); return; }
+    if (a === 'lang') { haptic(); S.lang = v; lset('ph.tglang', v); applyLook(); render(); return; }
+    if (a === 'look') { haptic(); S.themeMode = v; lset('ph.tgtheme', v); applyLook(); render(); return; }
+    if (a === 'ai-mode') { haptic(); S.ai.mode = v; render(); return; }
+    if (a === 'ai-new') { haptic(); S.ai.msgs = []; render(); return; }
+    if (a === 'ai-send' || a === 'ai-chip') { aiSend(a === 'ai-chip' ? b.textContent : null); return; }
     if (a === 'tab') { tab(v); return; }
     if (a === 'go') { if (v === 'course') go('course', id); else go(v); return; }
     if (a === 'open') { haptic(); S.drawer = false; openLink(b.dataset.url); render(); return; }

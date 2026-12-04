@@ -158,3 +158,25 @@ html.light .drawer{background:rgba(248,250,255,.97)}
 .cov{width:100%;border-radius:16px;aspect-ratio:16/9;object-fit:cover;display:block}
 .drawer .row .av{width:40px;height:40px}
 .drawer>*{flex:none}.dg{flex:none}
+
+/* assistant */
+.ai-log{min-height:30dvh;max-height:calc(100dvh - 330px);overflow-y:auto;padding:4px 2px}
+.msg{display:flex;gap:8px;align-items:flex-end}
+.msg.user{justify-content:flex-start;flex-direction:row-reverse}
+.bub{max-width:84%;padding:10px 14px;border-radius:20px;font-size:14.5px;line-height:1.75;background:var(--card);border:1px solid var(--bd);overflow-wrap:anywhere}
+.msg.user .bub{color:#04121F;border:0;background:linear-gradient(135deg,#52E5C5,#7C8CFF)}
+.msg.assistant .bub{border-end-start-radius:6px}
+.msg.user .bub{border-end-end-radius:6px}
+.ai-av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;color:#04121F;background:linear-gradient(135deg,#52E5C5,#A78BFA)}
+.bub pre.code{white-space:pre-wrap;margin:6px 0}
+.ai-bar{display:flex;gap:8px;align-items:flex-end}
+.ai-bar .fld{min-height:50px;border-radius:24px}
+.ai-bar textarea{min-height:24px;max-height:140px;padding:13px 0;field-sizing:content}
+.ai-send{width:50px;height:50px;border-radius:50%;border:0;flex:none;display:grid;place-items:center;color:#04121F;background:linear-gradient(135deg,#52E5C5,#7C8CFF);box-shadow:0 8px 24px rgba(82,229,197,.3)}
+html[dir=rtl] .ai-send svg{transform:scaleX(-1)}
+.ai-send[disabled] svg{animation:sp 1s linear infinite}
+.typing{display:inline-flex;gap:4px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:bl 1.2s infinite}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.di .chips{gap:6px;flex-wrap:nowrap}.di .chip{padding:6px 10px;font-size:12px}
+html[dir=ltr] .drawer{right:auto;left:0;transform:translateX(-105%)}html[dir=ltr] .drawer.open{transform:none}
+.md-t{border-collapse:collapse;margin:6px 0;font-size:13px;width:100%}.md-t th,.md-t td{border:1px solid var(--bd);padding:5px 8px;text-align:start}.md-t th{background:rgba(255,255,255,.06)}.md-q{display:block;border-inline-start:3px solid var(--acc);padding-inline-start:8px;color:var(--mut)}

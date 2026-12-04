@@ -33,7 +33,7 @@ else:
  print(json.dumps({'results':rows,'meta':{'changes':max(0,cur.rowcount)}}))
 con.commit()
 `;
-const MIGRATIONS=['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql','0013_access_codes.sql','0014_code_renewals.sql','0015_application_workflow.sql','0016_code_policy_control.sql','0017_course_review_audit.sql','0018_account_profile.sql','0019_lecture_layer.sql','0020_engagement.sql','0021_platform_controls.sql','0022_account_deletion.sql','0023_assistant.sql','0025_telegram.sql','0026_telegram_login.sql','0027_profile_photo.sql','0028_session_devices.sql','0029_lesson_media.sql','0030_client_errors.sql','0031_course_publish.sql','0033_publish_activates_academy.sql','0034_showcase_social.sql','0035_watch_tickets.sql'];
+const MIGRATIONS=['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql','0013_access_codes.sql','0014_code_renewals.sql','0015_application_workflow.sql','0016_code_policy_control.sql','0017_course_review_audit.sql','0018_account_profile.sql','0019_lecture_layer.sql','0020_engagement.sql','0021_platform_controls.sql','0022_account_deletion.sql','0023_assistant.sql','0025_telegram.sql','0026_telegram_login.sql','0027_profile_photo.sql','0028_session_devices.sql','0029_lesson_media.sql','0030_client_errors.sql','0031_course_publish.sql','0033_publish_activates_academy.sql','0034_showcase_social.sql','0035_watch_tickets.sql','0038_ai_scope.sql'];
 async function fixture(extra={}){
  const dir=mkdtempSync(join(tmpdir(),'platform-')),file=join(dir,'db.sqlite');
  function exec(o){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,...o}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
@@ -136,6 +136,13 @@ test('real SQLite assistant: owner model connections behind MFA, sealed keys, te
  r=await A(f,'/save','boss','POST',claude);assert.equal(r.status,201);const claudeId=r.data.provider.id;assert.equal(r.data.provider.key_hint,'…5678');assert.ok(!JSON.stringify(r.data).includes('sk-ant-test'));
  const row=f.run('query','SELECT key_cipher,key_iv FROM ai_providers WHERE id=?',[claudeId]).results[0];assert.ok(row.key_cipher&&!row.key_cipher.includes('sk-ant'));
  r=await A(f,'','boss');assert.ok(!JSON.stringify(r.data).includes('sk-ant-test'));assert.ok(!JSON.stringify(r.data).includes('key_cipher'));assert.deepEqual(r.data.providers.map(p=>p.label),['Groq (test)','Claude (test)']);
+ // a connection for the Telegram Mini App has its own scope: it never serves the app, and the app's never serve the bot
+ r=await A(f,'/save','boss','POST',{...groq,label:'Bot Groq',scope:'bot',priority:9});assert.equal(r.status,201);assert.equal(r.data.provider.scope,'bot');const botId=r.data.provider.id;
+ r=await A(f,'/save','boss','POST',{...groq,scope:'other'});assert.equal(r.status,400);
+ r=await f.call('state?scope=bot','s1');assert.equal(r.data.available,true);
+ f.run('query','UPDATE ai_providers SET enabled=0 WHERE id=?',[botId]);r=await f.call('state?scope=bot','s1');assert.equal(r.data.available,false,'app connections never serve the bot');
+ r=await f.call('state','s1');assert.equal(r.data.available,true);
+ f.run('query','DELETE FROM ai_providers WHERE id=?',[botId]);
  // editing without a new key keeps the sealed key
  r=await A(f,'/save','boss','POST',{...claude,id:claudeId,key:undefined,label:'Claude'});assert.equal(r.status,200);assert.equal(r.data.provider.key_hint,'…5678');
  r=await A(f,'/save','boss','POST',{...claude,id:'missing',key:undefined});assert.equal(r.status,404);

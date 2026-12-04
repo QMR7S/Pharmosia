@@ -265,16 +265,17 @@ async function limitFor(db,p){
  return s?.ai_daily_limit||20;
 }
 async function usedToday(db,uid){const r=await q(db,'SELECT count FROM ai_usage WHERE user_id=? AND day=?',uid,today()).first();return r?r.count:0}
-const providers=db=>q(db,"SELECT * FROM ai_providers WHERE enabled=1 ORDER BY priority,created_at LIMIT 12").all().then(r=>r.results);
+// 'app' = the app and the website; 'bot' = the Telegram Mini App (its own connections and keys). Older databases have no scope: all are 'app'.
+const providers=(db,scope='app')=>q(db,"SELECT * FROM ai_providers WHERE enabled=1 AND coalesce(scope,'app')=? ORDER BY priority,created_at LIMIT 12",scope).all().then(r=>r.results).catch(()=>scope==='app'?q(db,"SELECT * FROM ai_providers WHERE enabled=1 ORDER BY priority,created_at LIMIT 12").all().then(r=>r.results):[]);
 const event=(db,uid,prov,purpose,ok,ms,chars,att,err)=>q(db,'INSERT INTO ai_events(id,user_id,provider_id,purpose,ok,ms,chars_out,attachments,error) VALUES (?,?,?,?,?,?,?,?,?)',crypto.randomUUID(),uid,prov,purpose,ok?1:0,Math.max(0,Math.round(ms)),chars,att,err?String(err).slice(0,80):null).run().catch(()=>{});
 const sseHeaders={'Content-Type':'text/event-stream; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Accel-Buffering':'no','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"};
 const frame=(ev,data)=>(ev?'event: '+ev+'\n':'')+'data: '+JSON.stringify(data)+'\n\n';
 
 export async function assistant(req,env,p,json){
  if(!p||p.status!=='active')return json({error:'unauthenticated'},401);
- const url=new URL(req.url),path=url.pathname,db=env.DB,uid=p.id;
+ const url=new URL(req.url),path=url.pathname,db=env.DB,uid=p.id,scope=url.searchParams.get('scope')==='bot'?'bot':'app';
  if(req.method==='GET'&&path==='/api/assistant/state'){
-  const list=await providers(db).catch(()=>[]),ready=list.filter(r=>keyReady(env,r));
+  const list=await providers(db,scope).catch(()=>[]),ready=list.filter(r=>keyReady(env,r));
   const limit=await limitFor(db,p);
   return json({available:ready.length>0,vision:ready.some(r=>r.vision),files:ready.some(r=>r.files),used:await usedToday(db,uid),limit,unlimited:limit===null});
  }
@@ -284,7 +285,7 @@ export async function assistant(req,env,p,json){
  const ip=req.headers.get('CF-Connecting-IP');if(!ip)return json({error:'client_ip_unavailable'},403);
  if(!(await env.AUTH_RATE_LIMIT.limit({key:'ai:'+uid})).success)return json({error:'rate_limited'},429);
  const chat=validChat(await body(req,8*1024*1024));if(!chat)return json({error:'invalid_input'},400);
- const all=await providers(db),ready=all.filter(r=>keyReady(env,r));
+ const all=await providers(db,scope),ready=all.filter(r=>keyReady(env,r));
  if(!ready.length)return json({error:'assistant_not_configured'},503);
  const able=ready.filter(r=>(!chat.images||r.vision)&&(!chat.pdf||r.files));
  if(!able.length)return json({error:chat.pdf?'pdf_unsupported':'images_unsupported'},422);
@@ -329,7 +330,7 @@ export async function assistant(req,env,p,json){
 }
 
 /* ---------- owner: model connections ---------- */
-const PUBLIC_COLS='id,label,kind,base_url,model,key_mode,key_ref,key_hint,vision,files,priority,enabled,temperature,max_tokens,last_test_at,last_test_ok,last_test_ms,last_test_note,created_at,updated_at';
+const PUBLIC_COLS='id,scope,label,kind,base_url,model,key_mode,key_ref,key_hint,vision,files,priority,enabled,temperature,max_tokens,last_test_at,last_test_ok,last_test_ms,last_test_note,created_at,updated_at';
 function validProvider(b,env){
  if(!b||typeof b!=='object')return null;
  if(!['openai','anthropic','gemini','workers_ai'].includes(b.kind)||!txt(b.label,2,60)||!modelOk(b.model))return null;
@@ -341,7 +342,8 @@ function validProvider(b,env){
  const priority=b.priority==null?10:b.priority;if(!Number.isInteger(priority)||priority<1||priority>99)return null;
  const temperature=b.temperature==null?0.3:b.temperature;if(typeof temperature!=='number'||!(temperature>=0&&temperature<=1.5))return null;
  const max=b.max_tokens==null?2048:b.max_tokens;if(!Number.isInteger(max)||max<128||max>8192)return null;
- return {label:clean(b.label),kind:b.kind,base_url:base,model:b.model.trim(),key_mode:mode,key_ref:mode==='secret'?b.key_ref:null,key:b.key||null,vision:!!b.vision,files:!!b.files,enabled:b.enabled!==false,priority,temperature:Math.round(temperature*100)/100,max_tokens:max};
+ if(b.scope!=null&&!['app','bot'].includes(b.scope))return null;
+ return {scope:b.scope==='bot'?'bot':'app',label:clean(b.label),kind:b.kind,base_url:base,model:b.model.trim(),key_mode:mode,key_ref:mode==='secret'?b.key_ref:null,key:b.key||null,vision:!!b.vision,files:!!b.files,enabled:b.enabled!==false,priority,temperature:Math.round(temperature*100)/100,max_tokens:max};
 }
 const TEST_INPUT={system:'You are a connection test. Follow the instruction exactly.',messages:[{role:'user',text:'Reply with exactly: تمام OK'}],temperature:0,max_tokens:256};
 export async function aiAdmin(req,env,p,mfa,json){
@@ -370,9 +372,9 @@ export async function aiAdmin(req,env,p,mfa,json){
    else if(cur&&cur.key_mode==='stored'){cipher=cur.key_cipher;iv=cur.key_iv;hint=cur.key_hint}
    else return bad('key_required');
   }
-  const vals=[v.label,v.kind,v.base_url,v.model,v.key_mode,v.key_ref,cipher,iv,hint,v.vision?1:0,v.files?1:0,v.priority,v.enabled?1:0,v.temperature,v.max_tokens];
-  if(cur)await db.batch([q(db,'UPDATE ai_providers SET label=?,kind=?,base_url=?,model=?,key_mode=?,key_ref=?,key_cipher=?,key_iv=?,key_hint=?,vision=?,files=?,priority=?,enabled=?,temperature=?,max_tokens=?,updated_at=unixepoch(),last_test_at=CASE WHEN ?=1 THEN NULL ELSE last_test_at END,last_test_ok=CASE WHEN ?=1 THEN NULL ELSE last_test_ok END WHERE id=?',...vals,v.key||cur.model!==v.model||cur.base_url!==v.base_url?1:0,v.key||cur.model!==v.model||cur.base_url!==v.base_url?1:0,id),audit(db,uid,'ai_provider_updated',id)]);
-  else await db.batch([q(db,'INSERT INTO ai_providers(label,kind,base_url,model,key_mode,key_ref,key_cipher,key_iv,key_hint,vision,files,priority,enabled,temperature,max_tokens,id,created_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',...vals,id,uid),audit(db,uid,'ai_provider_added',id)]);
+  const vals=[v.scope,v.label,v.kind,v.base_url,v.model,v.key_mode,v.key_ref,cipher,iv,hint,v.vision?1:0,v.files?1:0,v.priority,v.enabled?1:0,v.temperature,v.max_tokens];
+  if(cur)await db.batch([q(db,'UPDATE ai_providers SET scope=?,label=?,kind=?,base_url=?,model=?,key_mode=?,key_ref=?,key_cipher=?,key_iv=?,key_hint=?,vision=?,files=?,priority=?,enabled=?,temperature=?,max_tokens=?,updated_at=unixepoch(),last_test_at=CASE WHEN ?=1 THEN NULL ELSE last_test_at END,last_test_ok=CASE WHEN ?=1 THEN NULL ELSE last_test_ok END WHERE id=?',...vals,v.key||cur.model!==v.model||cur.base_url!==v.base_url?1:0,v.key||cur.model!==v.model||cur.base_url!==v.base_url?1:0,id),audit(db,uid,'ai_provider_updated',id)]);
+  else await db.batch([q(db,'INSERT INTO ai_providers(scope,label,kind,base_url,model,key_mode,key_ref,key_cipher,key_iv,key_hint,vision,files,priority,enabled,temperature,max_tokens,id,created_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',...vals,id,uid),audit(db,uid,'ai_provider_added',id)]);
   const row=await q(db,'SELECT '+PUBLIC_COLS+' FROM ai_providers WHERE id=?',id).first();const full=await q(db,'SELECT * FROM ai_providers WHERE id=?',id).first();
   return json({provider:{...row,vision:!!row.vision,files:!!row.files,enabled:!!row.enabled,key_ready:keyReady(env,full)}},cur?200:201);
  }

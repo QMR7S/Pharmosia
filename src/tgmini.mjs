@@ -13,7 +13,7 @@ export async function tgMini(req,env,p,json){
  const teacher=roles.includes('instructor')&&!!(await q(db,"SELECT 1 AS x FROM instructor_profiles WHERE user_id=? AND verification_status='approved'",uid).first());
  const owner=roles.includes('owner')||roles.includes('admin');
  if(url.pathname==='/api/tg/home'){
-  const me=await q(db,"SELECT u.id,u.display_name AS name,u.created_at,pr.photo IS NOT NULL AS has_photo,pr.college,pr.study_year,l.username AS tg_username,l.linked_at FROM users u LEFT JOIN user_profiles pr ON pr.user_id=u.id LEFT JOIN telegram_links l ON l.user_id=u.id WHERE u.id=?",uid).first();
+  const me=await q(db,"SELECT u.id,u.display_name AS name,u.created_at,pr.photo,pr.college,pr.study_year,l.username AS tg_username,l.linked_at FROM users u LEFT JOIN user_profiles pr ON pr.user_id=u.id LEFT JOIN telegram_links l ON l.user_id=u.id WHERE u.id=?",uid).first();
   const courses=(await q(db,`SELECT c.id,c.title,teacher.display_name AS instructor,cs.cover_id,cs.telegram_channel AS channel,ish.telegram AS teacher_tg,ish.whatsapp AS teacher_wa,
     max(coalesce(g.ends_at,0)) AS ends,sum(g.ends_at IS NULL) AS forever,
     (SELECT count(*) FROM lessons l WHERE l.course_id=c.id) AS lessons,

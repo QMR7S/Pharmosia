@@ -256,3 +256,8 @@ Preview code deployed 2026-12-02 by workflow run 46949285884 (commit a633ed5 via
 - Side panel: profile, courses, saved, downloads, instructor/owner panels, official website, install the Android app, open the full platform, bot instructions, account linking, terms, privacy, support (Telegram @Farmosia, email, bot).
 - New GET /api/tg/home and /api/tg/course (src/tgmini.mjs); CSP img-src allows https://t.me (Telegram profile photos).
 - Tests: server 101/101; new UI test test_tgmini (linked sign-in, other account on the same phone, unlinked, instructor).
+
+## 0.18.0 — 2026-12-04 (batch 5 stage A2 «Mini App assistant, language, appearance»)
+- Mini App: AI assistant (modes free/explain/summary/quiz/plan, streamed replies with tables and code, daily limit shown) using connections reserved for the Telegram bot; language Arabic/English (left-to-right in English) and appearance auto/dark/light, remembered; profile photo from the Pharmosia account (then Telegram's); official accounts in the side panel (support @Farmosia, channel @Pharmosia, Instagram, YouTube, email, bot); dock: Home · My courses · Activate · Assistant · role.
+- AI connections now have a place: «App & website» or «Telegram bot», each with its own models and keys (migration 0038_ai_scope applied by hand, restore point 2026-12-04T06:58:21Z; the two existing Gemini connections stay on the app). /api/assistant/state|chat?scope=bot; the owner picks the place in Control → AI.
+- Tests: server 101/101 (scope separation), UI test_tgmini (assistant on/off by scope, language, appearance).
