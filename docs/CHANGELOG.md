@@ -1,4 +1,8 @@
 # Changelog
+## 0.16 – 0.20.1 (December 2026)
+- Telegram panels and Mini App, bot in the reader's language, reminders and weekly reports, several videos per topic,
+  lesson discussion feed, player page with tools, studio organise and editor tabs, My downloads, notification centre,
+  Mini App AI models for the owner, opening screen v3. The repository is private from 4 December 2026.
 ## 0.6 development checkpoint
 - Verified actual GitHub PR, previous CI, Cloudflare versions, bindings and D1 counts; added project continuity records. No production modification.
 ## 0.5
