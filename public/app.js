@@ -515,3 +515,14 @@
   const initial = store.get('pharmosia-lang') || ((navigator.languages?.[0] || navigator.language || 'ar').toLowerCase().startsWith('ar') ? 'ar' : 'en');
   applyLang(initial);
 })();
+
+/* Android app card: the version and size of the APK on this website (/download/latest.json, written by the release build). */
+(function () {
+  var v = document.getElementById('apkVersion'), z = document.getElementById('apkSize');
+  if (!v || !window.fetch) return;
+  fetch('/download/latest.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (!j) return;
+    if (j.versionName) v.textContent = j.versionName;
+    if (j.size && z) z.textContent = (j.size / 1048576).toFixed(1) + ' MB';
+  }).catch(function () { /* offline: keep the printed values */ });
+})();

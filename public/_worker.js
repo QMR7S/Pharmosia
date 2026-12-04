@@ -20,6 +20,7 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname === '/open' || url.pathname === '/open/') return Response.redirect(url.origin + '/app/', 302);
+    if (url.pathname === '/android' || url.pathname === '/android/' || url.pathname === '/apk') return Response.redirect(url.origin + '/download/pharmosia.apk', 302);
     if (url.pathname === '/install' || url.pathname === '/install/') return Response.redirect(url.origin + '/#install', 302);
     if (url.pathname === '/api/status') return status(env);   // the website's live platform check
     if (PLATFORM.test(url.pathname)) {
