@@ -684,8 +684,8 @@ html[lang=ar] [data-l=en],html[lang=en] [data-l=ar]{display:none!important}
 .rel-d>summary{list-style:none;cursor:pointer;border-bottom:0;padding-bottom:0}
 .rel-d>summary::-webkit-details-marker,.rel-g>summary::-webkit-details-marker{display:none}
 .rel-d[open]>summary{border-bottom:1px solid var(--line);padding-bottom:14px}
-.rel-chev{width:18px;height:18px;flex:none;transition:transform .25s;transform:rotate(90deg);color:var(--muted)}
-.rel-d[open]>summary .rel-chev,.rel-g[open]>summary .rel-chev{transform:rotate(-90deg)}
+.rel-chev{width:18px;height:18px;flex:none;transition:transform .25s;color:var(--muted)}
+.rel-d[open]>summary .rel-chev,.rel-g[open]>summary .rel-chev{transform:rotate(180deg)}
 .rel-groups{display:grid;gap:10px;margin-top:12px}
 .rel-g{border:1px solid var(--line);border-radius:16px;padding:0 14px;background:rgba(255,255,255,.02)}
 .rel-g>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:52px;font-weight:700}

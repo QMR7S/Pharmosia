@@ -1,8 +1,8 @@
 {
  "name": "Pharmosia",
  "version": "2.0.0",
- "hash": "0dceeff37e",
- "total": 965382,
+ "hash": "960f7bfcba",
+ "total": 965358,
  "files": [
   {
    "url": "/",
@@ -16,8 +16,8 @@
   },
   {
    "url": "/styles.css",
-   "size": 57659,
-   "sha256": "5d949018b9c947839657a65678fe43becc86f2ef89c92f87fb91dcb7dc99621e"
+   "size": 57635,
+   "sha256": "17ef91b3964d435ae139b6083b824eb8de0da8c1e9c14db431a8abfbd68eebe2"
   },
   {
    "url": "/app.js",
