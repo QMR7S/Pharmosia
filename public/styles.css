@@ -679,3 +679,17 @@ html[lang=ar] [data-l=en],html[lang=en] [data-l=ar]{display:none!important}
 .nf p{margin:0;color:var(--muted)}
 .nf .nf-en{font-size:14px}
 .nf-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+/* releases as drop-downs (v2.0 grouped by area; older ones folded) */
+.rel-d{margin-bottom:12px}
+.rel-d>summary{list-style:none;cursor:pointer;border-bottom:0;padding-bottom:0}
+.rel-d>summary::-webkit-details-marker,.rel-g>summary::-webkit-details-marker{display:none}
+.rel-d[open]>summary{border-bottom:1px solid var(--line);padding-bottom:14px}
+.rel-chev{width:18px;height:18px;flex:none;transition:transform .25s;color:var(--muted)}
+.rel-d[open]>summary .rel-chev,.rel-g[open]>summary .rel-chev{transform:rotate(180deg)}
+.rel-groups{display:grid;gap:10px;margin-top:12px}
+.rel-g{border:1px solid var(--line);border-radius:16px;padding:0 14px;background:rgba(255,255,255,.02)}
+.rel-g>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:52px;font-weight:700}
+.rel-gt{flex:1}
+.rel-n{min-width:24px;height:24px;border-radius:12px;display:grid;place-items:center;font-size:12px;background:rgba(82,229,197,.15);color:var(--mint,#52E5C5)}
+.rel-g .relnotes{margin:0 0 14px}
+@media (prefers-reduced-motion:reduce){.rel-chev{transition:none}}
