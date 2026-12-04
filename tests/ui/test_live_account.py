@@ -10,6 +10,7 @@ def sql(base, q):
     with urllib.request.urlopen(base + '/__test/sql?q=' + urllib.parse.quote(q)) as r: return json.load(r)['rows']
 async def new_page(b, errs, base, w=390, loc='ar-IQ'):
     ctx = await b.new_context(viewport={'width': w, 'height': 860}, locale=loc, has_touch=w < 500, is_mobile=w < 500)
+    await ctx.add_init_script("try{if(localStorage.getItem('ph.fold')===null)localStorage.setItem('ph.fold',JSON.stringify({'*':false}))}catch(e){}")   # tests read every section: start them open
     pg = await ctx.new_page()
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
     pg.on('pageerror', lambda e: errs.append(str(e)))

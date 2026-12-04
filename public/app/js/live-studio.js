@@ -125,7 +125,7 @@
     }
     function editor(id) {
       var c = LS.course[id];
-      if (!c) { LS.loadCourse(id).then(function () { H.render(); }); return '<div class="empty glass card" data-key="lce"><span class="ti">' + ic('clock', 'xl') + '</span><h3>' + L('جارٍ التحميل…', 'Loading…') + '</h3></div>'; }
+      if (!c) { LS.loadCourse(id).then(function () { H.render(); }); return PH_SKEL(3, L('جارٍ التحميل…', 'Loading…')); }
       if (c.error) return '<div class="empty glass card"><span class="ti">' + ic('warn', 'xl') + '</span><h3>' + esc(LS.error({ data: c }, S.lang)) + '</h3><a class="gbtn" href="#studio">' + L('العودة للاستوديو', 'Back to studio') + '</a></div>';
       var co = c.course, rv = c.review || {}, ed = !!rv.editable, cv = COVERS[hash(co.id) % COVERS.length];
       if (f.cid !== co.id) { f.cid = co.id; f.title = co.title; f.desc = co.description; f.price = String(co.price_iqd || ''); f.disc = co.discipline_id; f.lsec = c.sections[0] ? c.sections[0].id : null; f.rights = false; err = ''; }

@@ -26,6 +26,7 @@ async def _route(r):
 
 async def page(browser, w, h, errs, dark=False, locale='ar-IQ', touch=False):
     ctx = await browser.new_context(viewport={'width': w, 'height': h}, color_scheme='dark' if dark else 'light', locale=locale, has_touch=touch, is_mobile=touch)
+    await ctx.add_init_script("try{if(localStorage.getItem('ph.fold')===null)localStorage.setItem('ph.fold',JSON.stringify({'*':false}))}catch(e){}")   # tests read every section: start them open
     pg = await ctx.new_page(); await pg.route('http://test.local/**', _route)
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and '404' not in m.text and 'Failed to load resource' not in m.text else None)
     pg.on('pageerror', lambda e: errs.append(str(e) + ' @ ' + pg.url))
@@ -34,7 +35,7 @@ async def page(browser, w, h, errs, dark=False, locale='ar-IQ', touch=False):
 def seed(data):
     """init script that seeds localStorage once per tab (keys are full 'ph.*' names)."""
     d = {k: (v if isinstance(v, str) else json.dumps(v)) for k, v in data.items()}
-    return "if(!sessionStorage.getItem('seeded')){localStorage.clear();var o=%s;for(var k in o)localStorage.setItem(k,o[k]);sessionStorage.setItem('seeded','1')}if(!localStorage.getItem('ph.splashAt'))localStorage.setItem('ph.splashAt',String(Date.now()))" % json.dumps(d)
+    return "if(!sessionStorage.getItem('seeded')){localStorage.clear();localStorage.setItem('ph.fold',JSON.stringify({'*':false}));var o=%s;for(var k in o)localStorage.setItem(k,o[k]);sessionStorage.setItem('seeded','1')}if(!localStorage.getItem('ph.splashAt'))localStorage.setItem('ph.splashAt',String(Date.now()))" % json.dumps(d)
 
 VIEWS = [('m-ar', 390, 'ar-IQ', False), ('d-en-dark', 1366, 'en-US', True)]
 STUDENT = {"name": "Test Student", "contact": "student@example.test", "via": "email", "role": "student", "disc": "pharm", "uni": "uob", "stage": "2"}

@@ -118,7 +118,7 @@
       }
       return '<div class="stack lp">' + errP() + (open.length ? open.map(row).join('') : '<div class="empty glass card"><span class="ti">' + ic('checkc', 'xl') + '</span><h3>' + L('لا بلاغات مفتوحة', 'No open reports') + '</h3><p class="muted small">' + L('يصل هنا ما يبلّغ عنه الطلاب من صفحات الكورسات.', 'Reports students send from course pages arrive here.') + '</p></div>') + (done.length ? '<h2 class="eyebrow">' + L('المغلقة', 'Closed') + '</h2>' + done.slice(0, 20).map(row).join('') : '') + '</div>';
     }
-    function loading() { return '<div class="empty glass card"><span class="ti">' + ic('clock', 'xl') + '</span><h3>' + L('جارٍ التحميل…', 'Loading…') + '</h3></div>'; }
+    function loading() { return PH_SKEL(3, L('جارٍ التحميل…', 'Loading…')); }
 
     function click(a, v, b) {
       var p;

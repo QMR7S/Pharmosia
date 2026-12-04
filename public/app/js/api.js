@@ -14,7 +14,7 @@
      saved items, progress…) belongs to the account that wrote it. When a different account signs in on the same
      device — or someone signs out — that data is cleared, so no one ever sees another person's chats.
      Device settings (language, theme, text size, numbers) stay. */
-  var KEEP = /^ph\.(lang|theme|fs|nums|font|ui|motion|contrast|a11y|live|owner|user)$/;
+  var KEEP = /^ph\.(lang|theme|fs|nums|palette|fa|fe|fold|font|ui|motion|contrast|a11y|live|owner|user|splashAt)$/;
   function clearPersonal(keepUser) {
     try {
       var ks = [];
@@ -31,6 +31,11 @@
     } catch (e) { /* storage unavailable */ }
   }
   claimDevice();
+  // Batch 2: loading placeholders shaped like the cards that are coming (instead of an empty box with a clock).
+  window.PH_SKEL = function (n, label) {
+    var c = ''; for (var i = 0; i < (n || 3); i++) c += '<div class="sk-card card glass"><i class="sk sk-a"></i><span class="sk-t"><i class="sk sk-h"></i><i class="sk"></i><i class="sk sk-s"></i></span></div>';
+    return '<div class="sk-wrap" role="status" aria-live="polite" aria-busy="true"><span class="sr">' + (label || '…') + '</span>' + c + '</div>';
+  };
   // Appearance chosen on this device (theme palette, fonts, text size) applies before anything is drawn, on every page.
   try { ['palette', 'fa', 'fe', 'fs'].forEach(function (k) { var v = localStorage.getItem('ph.' + k); if (v && /^[a-z]{1,10}$/.test(v)) document.documentElement.dataset[k] = v; }); } catch (e) { /* */ }
   window.PH_CLAIM_DEVICE = claimDevice;

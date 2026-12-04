@@ -170,7 +170,7 @@ window.PH_ACCOUNT = function (H) {
 
   function click(a, v, b) {
     switch (a) {
-      case 'ac-jump': var el = document.querySelector('[data-key="' + v + '"]'); if (el) { el.scrollIntoView({ behavior: p('motion') === 'reduce' ? 'auto' : 'smooth', block: 'start' }); el.classList.remove('ac-flash'); void el.offsetWidth; el.classList.add('ac-flash'); } H.haptic(); return true;
+      case 'ac-jump': if (H.S.fold && document.querySelector('[data-key="' + v + '"].folded')) { H.S.fold[v] = false; H.lset('fold', H.S.fold); H.render(); } var el = document.querySelector('[data-key="' + v + '"]'); if (el) { el.scrollIntoView({ behavior: p('motion') === 'reduce' ? 'auto' : 'smooth', block: 'start' }); el.classList.remove('ac-flash'); void el.offsetWidth; el.classList.add('ac-flash'); } H.haptic(); return true;
       case 'ac-set':
         var k = b.dataset.k, val = isNaN(+v) ? v : +v;
         if (k === 'goal') { S.goal = val; H.lset('goal', val); S.goalSet = true; H.lset('goalSet', true); }

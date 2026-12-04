@@ -88,7 +88,7 @@
       return head + (m.suggest ? '<div class="alert k-sky"><span class="ic">' + ic('sparkle') + '</span><span class="small">' + L('النموذج الحالي غير موجود لدى المزوّد. المقترح: ', 'The current model isn’t offered any more. Suggested: ') + '<b class="ltr">' + esc(m.suggest) + '</b></span></div>' : '') +
         '<div class="la-models" role="listbox" aria-label="' + L('النماذج المتاحة', 'Available models') + '">' + m.models.map(function (x) { var on = x === f.model; return '<button type="button" class="chip sm ltr' + (x === m.suggest ? ' sug' : '') + '" role="option" aria-selected="' + on + '" aria-pressed="' + on + '" data-act="la-usemodel" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>';
     }
-    function loading() { return '<div class="empty glass card"><span class="ti">' + ic('clock', 'xl') + '</span><h3>' + L('جارٍ التحميل…', 'Loading…') + '</h3></div>'; }
+    function loading() { return PH_SKEL(3, L('جارٍ التحميل…', 'Loading…')); }
 
     function reload() { LO.drop(['ai']); if (window.PH_ALIVE) PH_ALIVE.state(true); H.render(); }
     function test(id) {

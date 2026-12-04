@@ -29,4 +29,12 @@ async def run(b, c):
     c.eq(small, 0, 'no small touch targets in the appearance card')
     await pg.locator('[data-key=look] [data-act=look][data-v=auto]').click(); await pg.wait_for_timeout(600)
     c.eq(await pg.evaluate("document.documentElement.dataset.palette||null"), None, 'device theme clears the palette')
+    # collapsible cards: by default only the first card is open; a tap opens another and it is remembered
+    await pg.evaluate("localStorage.setItem('ph.fold','{}')"); await pg.reload(); await pg.wait_for_timeout(2600)
+    c.eq(await pg.locator('[data-key=look].folded').count(), 0, 'appearance card starts open')
+    c.eq(await pg.locator('[data-key=notif].folded').count(), 1, 'notifications card starts closed')
+    await pg.click('[data-act=fold][data-v=notif]'); await pg.wait_for_timeout(500)
+    c.eq(await pg.locator('[data-key=notif].folded').count(), 0, 'tapping the title opens it')
+    c.eq(await pg.locator('[data-act=fold][data-v=notif]').get_attribute('aria-expanded'), 'true', 'aria-expanded follows')
+    await pg.screenshot(path='/tmp/settings-fold.png')
     c.eq(errs, [], 'no console errors')

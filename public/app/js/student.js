@@ -30,7 +30,7 @@ window.PH_BOOT = function () {
   var S0chat = lget('chat', []).map(function (m) { if (m.who === 'me') m.who = 'mine'; return m; });
   var S = {
     lang: rawGet('lang') || deviceLang(), langAuto: !rawGet('lang'),
-    theme: rawGet('theme') || deviceTheme(), themeAuto: !rawGet('theme'), palette: rawGet('palette') || '', fa: rawGet('fa') || '', fe: rawGet('fe') || '',
+    theme: rawGet('theme') || deviceTheme(), themeAuto: !rawGet('theme'), palette: rawGet('palette') || '', fa: rawGet('fa') || '', fe: rawGet('fe') || '', fold: lget('fold', {}),
     route: { name: 'home', id: null }, prevRoute: null,
     enroll: LV && LV.ready ? LV.state.enroll : lget('enroll', {}), saved: LV && LV.ready ? LV.state.saved : lget('saved', []), read: lget(RK, []),
     prefs: lget('prefs', { newCourses: true, live: true, expiry: true, offers: !!user.news, showName: true, visible: true }),
@@ -230,10 +230,15 @@ window.PH_BOOT = function () {
     return '<div class="side-top"><a class="brand" href="#home" aria-label="Pharmosia — ' + L('الرئيسية', 'Home') + '"><span class="logo" aria-hidden="true"></span><span class="brand-t"><b>Pharmosia</b><b>فارموسيا</b></span></a>' +
       '<button type="button" class="ibtn sm hide-m" data-act="mini" aria-label="' + L('طي القائمة', 'Collapse menu') + '">' + ic('sidebar') + '</button><button type="button" class="ibtn sm show-m" data-act="drawer" aria-label="' + L('إغلاق القائمة', 'Close menu') + '">' + ic('x') + '</button></div>' + sidePv();
   }
+  function sideLooks() {
+    var look = S.themeAuto ? 'auto' : (S.palette || S.theme);
+    var L4 = [['light', 'فاتح', 'Light'], ['dark', 'داكن', 'Dark'], ['indigo', 'نيلي', 'Indigo'], ['sand', 'رملي', 'Sand']];
+    return '<div class="side-looks fixed" role="group" aria-label="' + L('الثيم', 'Theme') + '">' + L4.map(function (o) { return '<button type="button" class="sl sl-' + o[0] + '" data-act="look" data-v="' + o[0] + '" aria-pressed="' + (look === o[0]) + '" title="' + L(o[1], o[2]) + '"><i aria-hidden="true"></i><span>' + L(o[1], o[2]) + '</span></button>'; }).join('') + '</div>';
+  }
   function menuTail() {
     return grp('acct', L('الحساب', 'Account'), navItem('notifications', 'bell', ['الإشعارات', 'Notifications'], unread()) + navItem('account', 'user', ['حسابي', 'My account']) + navItem('settings', 'settings', ['الإعدادات', 'Settings'])) +
       grp('help', L('الدعم', 'Support'), navItem('terms', 'review', ['الشروط والتعليمات', 'Terms & instructions']) + navItem('help', 'help', ['المساعدة والأسئلة', 'Help & FAQ'])) +
-      '<div class="side-prefs fixed">' + prefSw('lang', S.lang, [['ar', 'ع', 'ar'], ['en', 'EN', 'en']], S.langAuto) + prefSw('theme', S.theme, [['light', ic('sun')], ['dark', ic('moon')]], S.themeAuto) + '</div>' +
+      '<div class="side-prefs fixed">' + prefSw('lang', S.lang, [['ar', 'ع', 'ar'], ['en', 'EN', 'en']], S.langAuto) + '</div>' + sideLooks() +
       '<button type="button" class="nav danger" data-act="logout"><span class="nav-ic">' + ic('logout') + '</span><span class="lbl">' + L('تسجيل الخروج', 'Sign out') + '</span></button>';
   }
   function prefSw(act, cur, list, auto) {
@@ -252,6 +257,7 @@ window.PH_BOOT = function () {
       (sub ? backBtn() : '') +
       '<a class="brand top-brand" href="#home" aria-label="Pharmosia — ' + L('الرئيسية', 'Home') + '"><span class="logo" aria-hidden="true"></span><span class="brand-t"><b>Pharmosia</b><b>فارموسيا</b></span></a>' +
       '<span class="grow"></span>' + (user.live && pvRoles().length < 2 ? '<span class="pill k-green plain hide-s">' + ic('checkc', 's') + L('متصل', 'Connected') + '</span>' : '') +
+      (QS ? '<button type="button" class="ibtn qs-btn" data-act="qs" aria-label="' + L('بحث سريع', 'Quick search') + '">' + ic('search') + '</button>' : '') +
       '<button type="button" class="ibtn menu-btn" data-act="drawer" aria-label="' + L('القائمة', 'Menu') + '" aria-expanded="' + S.drawer + '">' + ic('list') + (unread() ? '<span class="dot"></span>' : '') + '</button></header>';
   }
   var ROLES = [['student', 'user', ['طالب', 'Student'], ['كيف يرى الطالب الكورسات والدروس', 'How students see courses and lessons']], ['doctor', 'teacher', ['أستاذ', 'Instructor'], ['طلب الانضمام والاستوديو', 'Join request and studio']], ['owner', 'shield', ['المالك', 'Owner'], ['طلبات الانضمام والقرارات', 'Join requests and decisions']]];
@@ -962,7 +968,7 @@ window.PH_BOOT = function () {
   var DLP = null;
   function lessonPage0(cid, key) {
     var c = normCurr(course(cid)); if (!c) return notFound();
-    if (liveDetail(c)) return '<div class="empty glass card" data-key="lload"><span class="ti">' + ic('clock', 'xl') + '</span><h3>' + L('جارٍ تحميل المحاضرة…', 'Loading the lecture…') + '</h3></div>';
+    if (liveDetail(c)) return PH_SKEL(3, L('جارٍ تحميل المحاضرة…', 'Loading the lecture…'));
     var all = lessonsOf(c), idx = all.findIndex(function (x) { return x.key === key; }); if (idx < 0) return notFound();
     var it = all[idx], l = it.l, en = isEnrolled(cid), lk = cid + ':' + key;
     if (user.live && window.PH_LLEC && l.lid) PH_LLEC.ensure(c, l, lk, S, lqState, render);
@@ -1352,7 +1358,10 @@ window.PH_BOOT = function () {
     var fes = [['inter', 'Inter'], ['manrope', 'Manrope'], ['plexen', 'IBM Plex Sans']];
     var sizes = [['s', 14], ['m', 16], ['l', 18], ['xl', 20], ['xxl', 22]];
     var sizeName = { s: L('صغير', 'Small'), m: L('عادي', 'Default'), l: L('كبير', 'Large'), xl: L('أكبر', 'Larger'), xxl: L('الأكبر', 'Largest') };
-    return '<section class="card glass stack" data-key="look"><h2>' + ic('sun') + L('المظهر واللغة', 'Appearance & language') + '</h2>' +
+    var sumTheme = { light: L('فاتح', 'Light'), dark: L('داكن', 'Dark'), indigo: L('نيلي', 'Indigo'), sand: L('رملي', 'Sand'), auto: L('تلقائي', 'Automatic') }[look];
+    var sumFont = (fas.find(function (o) { return o[0] === (S.fa || 'tajawal'); }) || fas[0]);
+    var summary = '<span class="fold-sum">' + (S.lang === 'ar' ? 'العربية' : 'English') + ' · ' + sumTheme + ' · ' + L(sumFont[1], sumFont[2]) + ' · ' + sizeName[S.fs] + '</span>';
+    return '<section class="card glass stack" data-key="look"><h2>' + ic('sun') + '<span class="fold-tt">' + L('المظهر واللغة', 'Appearance & language') + summary + '</span></h2>' +
       '<div class="look-sec"><div class="look-h"><b>' + L('اللغة', 'Language') + '</b><span class="xs muted">' + (S.langAuto ? L('تتبع لغة جهازك', 'Following your device') : L('اخترتها يدوياً', 'Chosen manually')) + '</span></div><div class="look-lang">' +
         tile('lang', 'ar', !S.langAuto && S.lang === 'ar', '<span class="big" lang="ar">ع</span><span class="t" lang="ar">العربية</span>') +
         tile('lang', 'en', !S.langAuto && S.lang === 'en', '<span class="big" lang="en">Aa</span><span class="t" lang="en">English</span>') +
@@ -1368,6 +1377,17 @@ window.PH_BOOT = function () {
         '<div class="fs-sample"><b>' + L('هكذا ستبدو النصوص', 'This is how text will look') + '</b><span class="small">' + L('محاضرة الصيدلانيات — الجزء الثاني: الأشكال الصيدلانية الصلبة.', 'Pharmaceutics lecture — part two: solid dosage forms.') + '</span></div></div>' +
       (S.lang === 'ar' ? '<div class="look-sec"><div class="look-h"><b>الأرقام</b><span class="xs muted">في الأسعار والإحصائيات</span></div>' + prefSw('nums', S.nums, [['ar', '۱۲۳'], ['en', '123']], false) + '</div>' : '') +
       '</section>';
+  }
+  /* Batch 2 · collapsible sections: long pages (settings, account) show each card as a titled row that opens in place.
+     The first card starts open, the rest closed; what you open or close is remembered on this device. */
+  var FOLD_OPEN = { look: 1, pinfo: 1, sinfo: 1 };
+  function folded(k) { return S.fold[k] === undefined ? (S.fold['*'] === undefined ? !FOLD_OPEN[k] : !!S.fold['*']) : !!S.fold[k]; }
+  function foldify(html) {
+    return html.replace(/<section class="(card glass[^"]*)" data-key="([a-z0-9-]+)"><h2>([\s\S]*?)<\/h2>/g, function (m, cls, k, h) {
+      if (/\bfixed\b|\binstall\b/.test(cls)) return m;
+      var f = folded(k);
+      return '<section class="' + cls + ' fold-card' + (f ? ' folded' : '') + '" data-key="' + k + '"><h2 class="fold-hh"><button type="button" class="fold-h" data-act="fold" data-v="' + k + '" aria-expanded="' + !f + '"><span class="fold-t">' + h + '</span><span class="fold-ch" aria-hidden="true">' + ic('chev') + '</span></button></h2>';
+    });
   }
   function settingsPage() {
     function tg(k, t, s) { return '<label class="sw-row"><span class="grow"><b>' + t + '</b>' + (s ? '<span class="xs muted d-block">' + s + '</span>' : '') + '</span><span class="sw"><input type="checkbox" data-pref="' + k + '"' + (S.prefs[k] ? ' checked' : '') + '><span class="tr"></span></span></label>'; }
@@ -1470,6 +1490,7 @@ window.PH_BOOT = function () {
   var ACC = window.PH_ACCOUNT ? window.PH_ACCOUNT(HAPI) : null;
   var TG = window.PH_TG ? window.PH_TG(HAPI) : null;
   var ONB = window.PH_ONB ? window.PH_ONB(HAPI) : null;
+  var QS = window.PH_QS ? window.PH_QS(HAPI) : null;
   var DEV = window.PH_DEV ? window.PH_DEV(HAPI) : null;
   var ASSIST = window.PH_ASSIST ? window.PH_ASSIST(HAPI) : null; window.PH_REACT = react;
   function extSync() { if (!EXT) return; EXT.refresh(); NAV = EXT.nav; Object.assign(TITLES, EXT.titles); Object.assign(SUBS, EXT.subs); Object.assign(ORDER, EXT.order); }
@@ -1496,8 +1517,8 @@ window.PH_BOOT = function () {
   function pageInner() {
     if (EXT && EXT.pages[S.route.name]) return (EXT.noHead.indexOf(S.route.name) >= 0 ? '' : pageHead(S.route.name)) + EXT.pages[S.route.name](S.route.id);
     var r = S.route.name, body = r === 'home' ? home() : r === 'explore' ? explore() : r === 'course' ? coursePage(S.route.id) : r === 'doctor' ? doctorPage(S.route.id) :
-      r === 'my' ? myCourses() : r === 'saved' ? savedPage() : r === 'notifications' ? notificationsPage() : r === 'account' ? accountPage() :
-      r === 'settings' ? settingsPage() : r === 'terms' ? termsPage() : r === 'help' ? helpPage() : r === 'progress' ? progressPage() :
+      r === 'my' ? myCourses() : r === 'saved' ? savedPage() : r === 'notifications' ? notificationsPage() : r === 'account' ? foldify(accountPage()) :
+      r === 'settings' ? foldify(settingsPage()) : r === 'terms' ? termsPage() : r === 'help' ? helpPage() : r === 'progress' ? progressPage() :
       r === 'qbank' ? qbankPage() : r === 'practice' ? practicePage(S.route.id) : r === 'exam' ? examPage(S.route.id) : r === 'lesson' ? lessonRoute() : r === 'assistant' ? (ASSIST ? ASSIST.page() : assistantPage()) : notFound();
     var head = ['home', 'course', 'doctor', 'practice', 'exam', 'lesson', 'assistant'].indexOf(r) >= 0 || r === 'terms' ? '' : pageHead(r);
     var aiState = window.PH_ALIVE && PH_ALIVE.cached(), aiNote = r === 'assistant' && aiState && !aiState.available;   // live: only when no model is connected
@@ -1527,6 +1548,8 @@ window.PH_BOOT = function () {
   }
   var ORDER = { home: 0, explore: 1, assistant: 2, my: 3, saved: 3, progress: 4, qbank: 5, notifications: 6, account: 7, settings: 8, terms: 9, help: 10 };
   var DETAIL = ['course', 'doctor', 'practice', 'exam', 'lesson', 'scourse'];
+  var SCROLLS = {}, POPPED = false;
+  window.addEventListener('popstate', function () { POPPED = true; });
   function go() {
     var r = parse(), p = S.prevRoute, changed = !p || r.name !== p.name || r.id !== p.id;
     if (changed && p && p.name === 'assistant' && ASSIST) ASSIST.leave();
@@ -1540,9 +1563,14 @@ window.PH_BOOT = function () {
     else if (DETAIL.indexOf(r.name) >= 0 && DETAIL.indexOf(p.name) < 0) S.dir = 'slide-f';
     else if (DETAIL.indexOf(p.name) >= 0 && DETAIL.indexOf(r.name) < 0) S.dir = 'slide-b';
     else S.dir = (ORDER[r.name] || 0) >= (ORDER[p.name] || 0) ? 'slide-f' : 'slide-b';
+    // Batch 2: going back returns to where you were on that page; going forward starts at the top
+    var rk = function (x) { return x.name + '/' + (x.id || ''); };
+    if (changed && p) SCROLLS[rk(p)] = window.scrollY || 0;
+    var backTo = changed && POPPED && SCROLLS[rk(r)] ? SCROLLS[rk(r)] : 0; POPPED = false;
     S.route = r; S.open = null; S.drawer = false; S.codeErr = ''; S.sug = false; S.dockAway = false;
     render();
-    if (changed) { window.scrollTo({ top: 0, behavior: 'instant' }); var v = $('#view'); if (v && p) v.focus({ preventScroll: true }); if (r.name === 'assistant') scrollChat(); }
+    if (changed && backTo) { window.scrollTo({ top: backTo, behavior: 'instant' }); requestAnimationFrame(function () { window.scrollTo({ top: backTo, behavior: 'instant' }); }); }
+    if (changed && !backTo) { window.scrollTo({ top: 0, behavior: 'instant' }); var v = $('#view'); if (v && p) v.focus({ preventScroll: true }); if (r.name === 'assistant') scrollChat(); }
     S.prevRoute = r;
   }
   function markLesson(cid, key) {
@@ -1612,6 +1640,8 @@ window.PH_BOOT = function () {
       case 'mini': S.mini = !S.mini; rawSet('mini', S.mini ? '1' : '0'); haptic(); render(); break;
       case 'lang': if (v !== S.lang || S.langAuto) { haptic(); S.langAuto = false; rawSet('lang', v); vt('lang', 0, 0, function () { S.lang = v; render(); }); } break;
       case 'theme': if (v !== S.theme || S.themeAuto || S.palette) { haptic(); S.themeAuto = false; rawSet('theme', v); S.palette = ''; lookSet('palette', ''); var r = b.getBoundingClientRect(); vt('theme', r.left + r.width / 2, r.top + r.height / 2, function () { S.theme = v; render(); }); } break;
+      case 'qs': if (QS) { haptic(); QS.open(); } break;
+      case 'fold': S.fold[v] = !folded(v); lset('fold', S.fold); haptic(); render('[data-act=fold][data-v="' + v + '"]'); break;
       case 'look':
         if (v === 'auto') { try { localStorage.removeItem('ph.theme'); } catch (x) { /* */ } if (user.live && window.PH_API && PH_API.queuePref) PH_API.queuePref('theme', null); lookSet('palette', ''); S.themeAuto = true; S.palette = ''; haptic('ok'); vt('theme', 0, 0, function () { S.theme = deviceTheme(); render(); }); break; }
         (function () { var base = v === 'indigo' ? 'dark' : v === 'sand' ? 'light' : v, pal = v === 'indigo' || v === 'sand' ? v : ''; if (['light', 'dark'].indexOf(base) < 0) return; S.themeAuto = false; rawSet('theme', base); lookSet('palette', pal); haptic(); var r = b.getBoundingClientRect(); vt('theme', r.left + r.width / 2, r.top + r.height / 2, function () { S.theme = base; S.palette = pal; render(); }); })();

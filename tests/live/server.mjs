@@ -20,9 +20,9 @@ const root=new URL('../../',import.meta.url),port=+process.argv[2]||8788,origin=
 const sql=new DatabaseSync(':memory:');sql.exec('PRAGMA foreign_keys=ON');
 for(const n of readdirSync(new URL('database/migrations/',root)).filter(n=>/^\d{4}_.*\.sql$/.test(n)).sort())sql.exec(readFileSync(new URL('database/migrations/'+n,root),'utf8'));
 const now=Math.floor(Date.now()/1000);
-sql.exec(`INSERT INTO users(id,display_name,status) VALUES ('s1','Student One','active'),('s2','Student Two','active'),('s9','Student Nine','active'),('teacher','Teacher','active'),('rev','Reviewer','active');
+sql.exec(`INSERT INTO users(id,display_name,status) VALUES ('s1','Student One','active'),('s2','Student Two','active'),('s9','Student Nine','active'),('n1','New Person','active'),('teacher','Teacher','active'),('rev','Reviewer','active');
 INSERT INTO user_profiles(user_id,field,university,study_year) VALUES ('s1','pharm','uob',1),('s2','pharm','uob',2),('s9','pharm','uob',3);
-INSERT INTO user_roles(user_id,role_code) VALUES ('s1','student'),('s2','student'),('s9','student'),('teacher','instructor'),('teacher','student'),('rev','owner');
+INSERT INTO user_roles(user_id,role_code) VALUES ('s1','student'),('s2','student'),('s9','student'),('n1','student'),('teacher','instructor'),('teacher','student'),('rev','owner');
 INSERT INTO instructor_profiles(user_id,verification_status,reviewed_by,reviewed_at) VALUES ('teacher','approved','rev',CURRENT_TIMESTAMP);
 INSERT INTO instructor_applications(user_id,specialization,institution,bio,status,reviewed_by,reviewed_at) VALUES ('teacher','Pharmacology','University of Baghdad','Synthetic test instructor profile.','approved','rev',CURRENT_TIMESTAMP);
 INSERT INTO disciplines VALUES ('pharm','pharm','الصيدلة','Pharmacy');
@@ -43,7 +43,7 @@ INSERT INTO lesson_answers(user_id,question_id,picks,correct) VALUES ('s2','q1',
 INSERT INTO lesson_chapters(lesson_id,course_id,position,at_seconds,title) VALUES ('l2','c1',0,0,'Absorption'),('l2','c1',1,240,'Distribution');
 INSERT INTO lesson_threads(id,lesson_id,course_id,user_id,kind,body) VALUES ('t1','l2','c1','s1','q','Why is Vd large for lipophilic drugs?'),('t2','l2','c1','s2','q','Another student question');
 INSERT INTO lesson_replies(id,thread_id,user_id,body) VALUES ('r1','t1','teacher','They distribute into fat and tissues.');`);
-const TOKENS={};for(const u of ['s1','s2','s9','teacher','rev']){TOKENS[u]=(u+'_test_session_token_'+'x'.repeat(43)).slice(0,43);sql.prepare('INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,unixepoch()-1,unixepoch()+86400)').run(await hash(TOKENS[u]),u)}
+const TOKENS={};for(const u of ['s1','s2','s9','n1','teacher','rev']){TOKENS[u]=(u+'_test_session_token_'+'x'.repeat(43)).slice(0,43);sql.prepare('INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,unixepoch()-1,unixepoch()+86400)').run(await hash(TOKENS[u]),u)}
 sql.prepare("INSERT INTO admin_mfa_sessions(id,session_hash,verified_at,expires_at) VALUES ('test-mfa',?,unixepoch()-1,unixepoch()+590)").run(await hash(TOKENS.rev));
 const clean=v=>v===undefined?null:typeof v==='boolean'?(v?1:0):v;
 const DB={prepare(q){return{bind(...p){p=p.map(clean);const st=()=>sql.prepare(q);return{q,p,all:async()=>({results:st().all(...p)}),first:async()=>st().get(...p)||null,run:async()=>{const r=st().run(...p);return{meta:{changes:Number(r.changes)}}}}}}},

@@ -80,7 +80,7 @@
     var DUR = [[30, ['شهر', '1 month']], [90, ['٣ أشهر', '3 months']], [120, ['فصل', 'Term']], [365, ['سنة', '1 year']]];
     function openCount() { return (st.ireqs || []).filter(function (r) { return r.status === 'sent'; }).length; }
     function subsPage() {
-      if (!st.ireqs) { if (!st.loaded) refresh(); return '<div class="empty glass card"><span class="ti">' + ic('clock', 'xl') + '</span><h3>' + L('جارٍ التحميل…', 'Loading…') + '</h3></div>'; }
+      if (!st.ireqs) { if (!st.loaded) refresh(); return PH_SKEL(3, L('جارٍ التحميل…', 'Loading…')); }
       var open = st.ireqs.filter(function (r) { return ['sent', 'accepted', 'issued'].indexOf(r.status) >= 0; }), done = st.ireqs.filter(function (r) { return open.indexOf(r) < 0; });
       return '<div class="stack le">' +
         '<div class="alert k-sky"><span class="ic">' + ic('info') + '</span><div class="small">' + L('اقبل الطلب واكتب للطالب طريقة الدفع، وبعد تأكدك من الدفع أصدر الكود. يصل الكود لحساب الطالب ويفعّله بضغطة واحدة، فلا داعي لإرساله برسالة. لا يتم أي دفع داخل التطبيق.', 'Accept, tell the student how to pay, and once you’ve confirmed payment issue the code. It reaches the student’s account and they activate it with one tap — no need to message it. No payment happens in the app.') + '</div></div>' +
@@ -115,7 +115,7 @@
       var d = st.ins[st.cid];
       if (!d) { st.ins[st.cid] = 'loading'; get('/api/engage/insights?course_id=' + encodeURIComponent(st.cid)).then(function (r) { st.ins[st.cid] = r.ok ? r.data : { error: true }; H.render(); }); }
       var pick = cs.length > 1 ? '<div class="row wrap fixed">' + cs.map(function (c) { return '<button type="button" class="chip" data-act="le-cid" data-v="' + c.id + '" aria-pressed="' + (st.cid === c.id) + '">' + esc(c.title) + '</button>'; }).join('') + '</div>' : '';
-      if (!d || d === 'loading') return pick + '<div class="empty glass card"><span class="ti">' + ic('clock', 'xl') + '</span><h3>' + L('جارٍ التحميل…', 'Loading…') + '</h3></div>';
+      if (!d || d === 'loading') return pick + PH_SKEL(3, L('جارٍ التحميل…', 'Loading…'));
       if (d.error) return pick + '<p class="err">' + ic('warn') + L('تعذّر تحميل التحليلات.', 'Couldn’t load insights.') + '</p>';
       var ss = d.students || [], total = (d.lessons || []).length || 1, behind = ss.filter(function (s) { return s.watched < Math.ceil(total / 2); });
       var studentsT = ss.length ? '<div class="le-tbl" role="table">' + ss.map(function (s) {
@@ -135,7 +135,7 @@
     function discussPage() {
       var cs = courses();
       if (!st.disc) { st.disc = 'loading'; Promise.all(cs.map(function (c) { return get('/api/lecture/course?id=' + encodeURIComponent(c.id)).then(function (r) { return r.ok ? { c: c, d: r.data } : null; }); })).then(function (rs) { st.disc = rs.filter(Boolean); H.render(); }); }
-      if (st.disc === 'loading') return '<div class="empty glass card"><span class="ti">' + ic('clock', 'xl') + '</span><h3>' + L('جارٍ التحميل…', 'Loading…') + '</h3></div>';
+      if (st.disc === 'loading') return PH_SKEL(3, L('جارٍ التحميل…', 'Loading…'));
       var rows = st.disc.map(function (x) { var w = x.d.lessons.reduce(function (a, l) { return a + (l.waiting || 0); }, 0); return '<a class="mrow glass card fixed" href="#scourse-' + esc(x.c.id) + '" data-key="ld-' + esc(x.c.id) + '"><span class="ic ' + (w ? 'k-gold' : 'k-green') + '">' + ic(w ? 'msg' : 'checkc') + '</span><span class="grow"><b>' + esc(x.c.title) + '</b><span class="xs muted d-block">' + (w ? L(n(w) + ' سؤال بانتظار ردك', w + ' question(s) waiting for you') : L('لا أسئلة بانتظارك', 'Nothing waiting')) + '</span></span>' + ic('chev', 'dir-chev') + '</a>'; }).join('');
       return '<div class="stack"><p class="small muted">' + L('افتح الكورس ثم الدرس للرد على الأسئلة أو إخفاء المخالف منها.', 'Open a course, then a lesson, to reply or hide posts.') + '</p>' + (rows || '<p class="small muted">' + L('لا كورسات بعد.', 'No courses yet.') + '</p>') + '</div>';
     }

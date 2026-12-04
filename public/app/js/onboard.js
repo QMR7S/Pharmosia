@@ -12,7 +12,7 @@ window.PH_ONB = function (H) {
   function lget(k, d) { try { var v = localStorage.getItem('ph.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
   function lset(k, v) { try { localStorage.setItem('ph.' + k, JSON.stringify(v)); } catch (e) { /* */ } }
   var roles = user.roles || [];
-  var st = { path: null, step: 0, disc: user.disc || null, uni: user.uni && user.uni !== 'pending' ? user.uni : null, stage: user.stage != null && user.stage !== '' ? +user.stage : null, q: '', busy: false };
+  var st = { path: null, step: 0, disc: user.disc || null, uni: user.uni && user.uni !== 'pending' ? user.uni : null, stage: user.stage != null && user.stage !== '' ? +user.stage : null, q: '', busy: false, open: null };
 
   function need() {
     if (!user.live || user.role !== 'student') return false;
@@ -20,7 +20,6 @@ window.PH_ONB = function (H) {
     if (user.disc) return false;
     return lget('intent.' + user.id, null) !== 'instructor';
   }
-  function steps() { return st.path === 'doctor' ? [L('الصفة', 'Role'), L('التخصص', 'Field'), L('جهة العمل', 'Workplace'), L('الطلب', 'Application')] : [L('الصفة', 'Role'), L('التخصص', 'Field'), L('الجامعة', 'University'), L('المرحلة', 'Year')]; }
   function stepper() {
     return '<ol class="onb-steps" aria-label="' + L('خطوات الإعداد', 'Setup steps') + '">' + steps().map(function (t, i) {
       var cls = i < st.step ? 'done' : i === st.step ? 'on' : '';
@@ -33,32 +32,41 @@ window.PH_ONB = function (H) {
     return '<div class="onb-nav">' + (st.step > 0 ? '<button type="button" class="btn" data-onb="back">' + ic('arrow', 'back') + L('رجوع', 'Back') + '</button>' : '<span></span>') +
       '<button type="button" class="gbtn" data-onb="' + (act || 'next') + '"' + (canNext && !st.busy ? '' : ' disabled') + '>' + (st.busy ? '<span class="spin"></span>' : '') + nextTxt + (st.busy ? '' : ic('arrow', 'dir')) + '</button></div>';
   }
+  /* Batch 2: one clear form with drop-down pickers (role → field → university → year), each list opens in place,
+     the next one opens by itself, and the university list is searchable. Instructors then see how approval works. */
+  function steps() { return st.path === 'doctor' ? [L('بياناتك', 'Your details'), L('طلب الانضمام', 'Application')] : [L('بياناتك', 'Your details'), L('ابدأ', 'Start')]; }
+  function picker(key, label, icon, val, ph, enabled, list, search) {
+    var open = st.open === key && enabled;
+    return '<div class="pk' + (open ? ' open' : '') + (enabled ? '' : ' dis') + (val ? ' has' : '') + '">' +
+      '<span class="pk-l" id="pk-l-' + key + '">' + label + '</span>' +
+      '<button type="button" class="pk-f" data-onb="pk" data-v="' + key + '" aria-expanded="' + open + '" aria-haspopup="listbox" aria-labelledby="pk-l-' + key + '"' + (enabled ? '' : ' disabled') + '>' +
+        '<span class="pk-ic">' + ic(icon) + '</span><span class="pk-v">' + (val || '<span class="muted">' + ph + '</span>') + '</span><span class="pk-ch">' + ic('chev') + '</span></button>' +
+      (open ? '<div class="pk-pop" role="listbox" aria-labelledby="pk-l-' + key + '">' + (search || '') + '<div class="pk-list scroll">' + list + '</div></div>' : '') + '</div>';
+  }
+  function opt(act, v, on, icon, k, t, sub) {
+    return '<button type="button" role="option" class="pk-o' + (on ? ' on' : '') + '" data-onb="' + act + '" data-v="' + v + '" aria-selected="' + on + '">' +
+      (icon ? '<span class="uic ' + (k || 'k-mint') + '">' + ic(icon) + '</span>' : '') + '<span class="t"><b>' + t + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</span>' + (on ? ic('checkc', 's tick') : '') + '</button>';
+  }
   function body() {
     var doc = st.path === 'doctor';
     if (st.step === 0) {
-      var card = function (v, icon, k, t, s, pts) { var on = st.path === v; return '<button type="button" class="onb-role' + (on ? ' on' : '') + '" data-onb="path" data-v="' + v + '" aria-pressed="' + on + '"><span class="ic ' + k + '">' + ic(icon, 'l') + '</span><span class="t"><b>' + t + '</b><span>' + s + '</span><ul>' + pts.map(function (p) { return '<li>' + ic('check', 's') + p + '</li>'; }).join('') + '</ul></span>' + (on ? '<span class="tick">' + ic('checkc') + '</span>' : '') + '</button>'; };
-      return head(L('أهلاً ' + esc(H.firstName()) + '، كيف ستستخدم فارموسيا؟', 'Welcome ' + esc(H.firstName()) + ' — how will you use Pharmosia?'), L('اختر صفتك. لكل صفة خطواتها، ويمكنك التقديم كأستاذ لاحقاً من حسابك.', 'Pick your role. Each has its own steps; you can apply as an instructor later from your account.')) +
-        '<div class="onb-roles">' +
-        card('student', 'user', 'k-mint', L('طالب', 'Student'), L('أتعلّم من كورسات الأساتذة', 'I learn from instructors’ courses'), [L('كورسات مرتبة حسب تخصصك ومرحلتك', 'Courses matched to your field and year'), L('تفعيل بكود من الأستاذ', 'Activate with the instructor’s code'), L('بنك أسئلة ومساعد ذكي', 'Question bank and AI assistant')]) +
-        card('doctor', 'teacher', 'k-gold', L('أستاذ', 'Instructor'), L('أنشر كورساتي وأدير طلابي', 'I publish courses and manage students'), [L('طلب انضمام تراجعه الإدارة', 'An application reviewed by the team'), L('ترخيص أستاذ بعد القبول', 'An instructor licence once approved'), L('استوديو لبناء الكورسات والأكواد', 'A studio for courses and codes')]) +
-        '</div>' + nav(!!st.path, L('متابعة', 'Continue'));
-    }
-    if (st.step === 1) {
-      return head(doc ? L('ما تخصصك الذي تدرّسه؟', 'What field do you teach?') : L('ما تخصصك؟', 'What do you study?'), doc ? L('يظهر في ملفك المهني ويحدد قسم كورساتك.', 'Shown on your profile and decides where your courses appear.') : L('نعرض لك كورسات تخصصك أولاً.', 'We show your field’s courses first.')) +
-        '<div class="onb-grid">' + REF.disciplines.map(function (x) { var on = st.disc === x.id; return '<button type="button" class="onb-opt' + (on ? ' on' : '') + '" data-onb="disc" data-v="' + x.id + '" aria-pressed="' + on + '"><span class="uic ' + x.k + '">' + ic(x.icon) + '</span><b>' + tx(x.name) + '</b>' + (on ? ic('checkc', 's tick') : '') + '</button>'; }).join('') + '</div>' + nav(!!st.disc, L('متابعة', 'Continue'));
-    }
-    if (st.step === 2) {
+      var dd = disc(st.disc), uu = REF.universities.find(function (x) { return x.id === st.uni; });
       var g = REF.groupOf[st.disc] || 'any', q = st.q.trim().toLowerCase();
-      var list = REF.universities.filter(function (u) { return (g === 'any' || u.groups.indexOf(g) >= 0) && (!q || (u.name.join(' ') + ' ' + u.city.join(' ')).toLowerCase().indexOf(q) >= 0); });
-      return head(doc ? L('أين تدرّس أو تعمل؟', 'Where do you teach or work?') : L('في أي جامعة تدرس؟', 'Which university?'), doc ? L('اختر الجامعة الأقرب لعملك. يمكنك كتابة جهة عملك بالتفصيل في الطلب.', 'Pick the closest university. You can describe your workplace in the application.') : L('ابحث بالاسم أو المدينة.', 'Search by name or city.')) +
-        '<div class="fld onb-q">' + ic('search') + '<input id="onb-q" type="search" dir="auto" value="' + esc(st.q) + '" placeholder="' + L('ابحث باسم الجامعة أو المدينة…', 'Search by university or city…') + '" autocomplete="off"></div>' +
-        '<div class="onb-list scroll">' + (list.length ? list.map(function (u) { var on = st.uni === u.id; return '<button type="button" class="onb-li' + (on ? ' on' : '') + '" data-onb="uni" data-v="' + u.id + '" aria-pressed="' + on + '"><span class="ic k-sky">' + ic('building') + '</span><span class="t"><b>' + tx(u.name) + '</b><span>' + tx(u.city) + '</span></span>' + (on ? ic('checkc') : '') + '</button>'; }).join('') : '<p class="small muted center">' + L('لا نتائج. جرّب اسماً آخر.', 'No matches. Try another name.') + '</p>') + '</div>' +
-        nav(!!st.uni, L('متابعة', 'Continue'));
-    }
-    if (!doc) {
-      return head(L('في أي مرحلة أنت؟', 'Which year are you in?'), L('نرتب الكورسات والأسئلة حسب مرحلتك.', 'We order courses and questions by your year.')) +
-        '<div class="onb-grid sm">' + REF.stagesFor(st.disc).map(function (i) { var on = st.stage === i; return '<button type="button" class="onb-opt' + (on ? ' on' : '') + '" data-onb="stage" data-v="' + i + '" aria-pressed="' + on + '"><b>' + tx(REF.stages[i]) + '</b>' + (on ? ic('checkc', 's tick') : '') + '</button>'; }).join('') + '</div>' +
-        nav(st.stage !== null, L('ابدأ التعلّم', 'Start learning'), 'finish-s');
+      var unis = REF.universities.filter(function (u) { return (g === 'any' || u.groups.indexOf(g) >= 0) && (!q || (u.name.join(' ') + ' ' + u.city.join(' ')).toLowerCase().indexOf(q) >= 0); });
+      var ready = st.path && st.disc && st.uni && (doc || st.stage !== null);
+      return head(L('أهلاً ' + esc(H.firstName()) + ' 👋', 'Welcome ' + esc(H.firstName()) + ' 👋'), L('أكمل بياناتك لنرتّب لك فارموسيا حسب تخصصك. يمكنك تعديلها لاحقاً من حسابك.', 'Complete your details so Pharmosia fits your field. You can change them later in your account.')) +
+        '<div class="pk-form">' +
+        picker('path', L('أنا', 'I am'), st.path === 'doctor' ? 'teacher' : 'user', st.path ? '<b>' + (doc ? L('أستاذ', 'Instructor') : L('طالب', 'Student')) + '</b>' : '', L('طالب أم أستاذ؟', 'Student or instructor?'), true,
+          opt('path', 'student', st.path === 'student', 'user', 'k-mint', L('طالب', 'Student'), L('أتعلّم من كورسات الأساتذة · تفعيل بكود', 'I learn from instructors’ courses · activate with a code')) +
+          opt('path', 'doctor', st.path === 'doctor', 'teacher', 'k-gold', L('أستاذ', 'Instructor'), L('أنشر كورساتي · طلب انضمام تراجعه الإدارة', 'I publish courses · an application reviewed by the team'))) +
+        picker('disc', doc ? L('التخصص الذي تدرّسه', 'Field you teach') : L('التخصص', 'Field of study'), dd ? dd.icon : 'book', dd ? '<b>' + tx(dd.name) + '</b>' : '', L('اختر تخصصك', 'Choose your field'), !!st.path,
+          REF.disciplines.map(function (x) { return opt('disc', x.id, st.disc === x.id, x.icon, x.k, tx(x.name)); }).join('')) +
+        picker('uni', doc ? L('جهة العمل', 'Workplace') : L('الجامعة', 'University'), 'building', uu ? '<b>' + tx(uu.name) + '</b><span class="xs muted">' + tx(uu.city) + '</span>' : '', L('اختر الجامعة', 'Choose your university'), !!st.disc,
+          unis.length ? unis.map(function (u) { return opt('uni', u.id, st.uni === u.id, null, null, tx(u.name), tx(u.city)); }).join('') : '<p class="small muted pk-none">' + L('لا نتائج — جرّب اسم المدينة.', 'No results — try the city name.') + '</p>',
+          '<div class="fld pk-q">' + ic('search') + '<input id="onb-q" type="search" dir="auto" value="' + esc(st.q) + '" placeholder="' + L('ابحث باسم الجامعة أو المدينة…', 'Search by university or city…') + '" autocomplete="off"></div>') +
+        (doc ? '' : picker('stage', L('المرحلة', 'Year'), 'cap', st.stage !== null ? '<b>' + tx(REF.stages[st.stage]) + '</b>' : '', L('اختر مرحلتك', 'Choose your year'), !!st.disc,
+          (st.disc ? REF.stagesFor(st.disc) : []).map(function (i) { return opt('stage', i, st.stage === i, null, null, tx(REF.stages[i])); }).join(''))) +
+        '</div>' + nav(ready, doc ? L('متابعة', 'Continue') : L('ابدأ التعلّم', 'Start learning'), doc ? 'next' : 'finish-s');
     }
     var d = disc(st.disc);
     return head(L('طلب الانضمام كأستاذ', 'Instructor application'), L('هكذا يتم قبولك. الطلب مجاني وتراجعه إدارة فارموسيا.', 'Here’s how approval works. Applying is free and reviewed by the Pharmosia team.')) +
@@ -88,10 +96,11 @@ window.PH_ONB = function (H) {
     var b = e.target.closest('[data-onb]'); if (!b || b.disabled) return;
     var a = b.dataset.onb, v = b.dataset.v;
     H.haptic();
-    if (a === 'path') { st.path = v; paint(); return; }
-    if (a === 'disc') { if (st.disc !== v) { st.disc = v; var u = REF.universities.find(function (x) { return x.id === st.uni; }), g = REF.groupOf[v]; if (u && g !== 'any' && u.groups.indexOf(g) < 0) st.uni = null; if (st.stage !== null && REF.stagesFor(v).indexOf(st.stage) < 0) st.stage = null; } paint(); return; }
-    if (a === 'uni') { st.uni = v; paint(); return; }
-    if (a === 'stage') { st.stage = +v; paint(); return; }
+    if (a === 'pk') { st.open = st.open === v ? null : v; st.q = ''; paint(st.open === 'uni' ? '#onb-q' : null); return; }
+    if (a === 'path') { st.path = v; st.open = st.disc ? null : 'disc'; paint(); return; }
+    if (a === 'disc') { if (st.disc !== v) { st.disc = v; var u = REF.universities.find(function (x) { return x.id === st.uni; }), g = REF.groupOf[v]; if (u && g !== 'any' && u.groups.indexOf(g) < 0) st.uni = null; if (st.stage !== null && REF.stagesFor(v).indexOf(st.stage) < 0) st.stage = null; } st.open = st.uni ? null : 'uni'; st.q = ''; paint(st.open === 'uni' ? '#onb-q' : null); return; }
+    if (a === 'uni') { st.uni = v; st.q = ''; st.open = st.path !== 'doctor' && st.stage === null ? 'stage' : null; paint(); return; }
+    if (a === 'stage') { st.stage = +v; st.open = null; paint(); return; }
     if (a === 'next') { st.step++; paint('#onb-t'); return; }
     if (a === 'back') { st.step = Math.max(0, st.step - 1); paint('#onb-t'); return; }
     if (a === 'logout') { if (window.PH_API) window.PH_API.logout(); return; }
