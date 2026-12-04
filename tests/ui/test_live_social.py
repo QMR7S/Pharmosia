@@ -4,12 +4,16 @@ import json, pathlib, socket, subprocess, urllib.request, urllib.parse
 from harness import Check
 from test_live_engage import as_user, sql, free_port
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-def make_images():
-    from PIL import Image, ImageDraw
-    a = Image.new('RGB', (1600, 900), (30, 80, 140)); ImageDraw.Draw(a).rectangle([200, 200, 1400, 700], fill=(230, 180, 60)); a.save('/tmp/ph-cover.jpg', quality=85)
-    b = Image.new('RGB', (600, 600), (200, 90, 120)); ImageDraw.Draw(b).ellipse([100, 100, 500, 500], fill=(250, 240, 220)); b.save('/tmp/ph-face.jpg')
+async def make_images(b):
+    """Two JPEG files drawn on a canvas (no image library needed on CI)."""
+    import base64
+    ctx = await b.new_context(); pg = await ctx.new_page()
+    for name, w, h, a, c2 in (('/tmp/ph-cover.jpg', 1600, 900, '#1e508c', '#e6b43c'), ('/tmp/ph-face.jpg', 600, 600, '#c85a78', '#faf0dc')):
+        url = await pg.evaluate(f"(()=>{{const c=document.createElement('canvas');c.width={w};c.height={h};const g=c.getContext('2d');g.fillStyle='{a}';g.fillRect(0,0,{w},{h});g.fillStyle='{c2}';g.beginPath();g.arc({w}/2,{h}/2,{min(w,h)}/3,0,7);g.fill();return c.toDataURL('image/jpeg',.85)}})()")
+        open(name, 'wb').write(base64.b64decode(url.split(',', 1)[1]))
+    await ctx.close()
 async def run(b, c):
-    make_images()
+    await make_images(b)
     port = free_port(); base = f'http://127.0.0.1:{port}'
     srv = subprocess.Popen(['node', '--no-warnings', str(ROOT / 'tests/live/server.mjs'), str(port)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     try:
