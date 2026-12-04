@@ -112,6 +112,15 @@ test('Telegram panels: student courses and one-tap lecture link, instructor requ
  await f.hook(cbq(15,'o:home',6246913670));m=last(f,x=>x.method==='editMessageText');assert.match(m.text,/لوحة المالك/);assert.match(m.text,/التحقق الثنائي/);
  await f.hook(cbq(16,'o:apps',6246913670));m=last(f,x=>x.method==='editMessageText');assert.match(m.text,/طلبات انضمام/);
  await f.hook(cbq(17,'o:home',101));m=last(f,x=>x.method==='answerCallbackQuery');assert.equal(m.text,'غير مسموح');
+ // an owner sends custom emoji: they replace the ordinary ones in buttons (and a refused send is retried as written)
+ await f.hook({update_id:20,message:{message_id:20,chat:{id:6246913670,type:'private'},from:{id:6246913670,is_bot:false},text:'📚 🔔',entities:[{type:'custom_emoji',offset:0,length:2,custom_emoji_id:'5368324170671202286'},{type:'custom_emoji',offset:3,length:2,custom_emoji_id:'5368324170671202287'}]}});
+ assert.equal(f.run('query','SELECT count(*) n FROM bot_emoji').results[0].n,2);
+ const {_resetBotEmoji}=await import('../src/telegram.mjs');_resetBotEmoji();
+ await f.hook(msg(21,'/menu',101));m=last(f,x=>!x.method&&String(x.chat_id)==='101');
+ const b=m.reply_markup.inline_keyboard[0][0];assert.equal(b.icon_custom_emoji_id,'5368324170671202286');assert.equal(b.text,'كورساتي');
+ assert.match(m.text,/<tg-emoji emoji-id="5368324170671202286">📚<\/tg-emoji>/);
+ await f.hook(msg(22,'🔔 hello',101));   // a student can't set emoji
+ assert.equal(f.run('query','SELECT count(*) n FROM bot_emoji').results[0].n,2);
  // /cancel clears a waiting step
  await f.hook(cbq(18,'t:qr:q1',202));await f.hook(msg(19,'/cancel',202));assert.equal(f.run('query','SELECT count(*) n FROM bot_state').results[0].n,0);
 }finally{f.close()}});

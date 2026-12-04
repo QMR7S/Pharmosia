@@ -31,7 +31,11 @@ const escHtml=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>'
    BOT_EMOJI (optional var) maps an ordinary emoji at the start of a button to a custom emoji id, e.g. {"📚":"5368…"};
    the ordinary emoji then gives way to the custom one. Without it, buttons keep their ordinary emoji. */
 let EMO=null;
-function emojiMap(env){if(EMO&&EMO.src===env.BOT_EMOJI)return EMO.map;let map={};try{const o=JSON.parse(env.BOT_EMOJI||'{}');for(const k of Object.keys(o))if(/^\d{5,25}$/.test(String(o[k])))map[k]=String(o[k]);}catch{map={}}EMO={src:env.BOT_EMOJI,map};return map}
+function emojiMap(env){if(EMO&&EMO.src===env.BOT_EMOJI)return {...EMO.map,...(DBEMO.map||{})};let map={};try{const o=JSON.parse(env.BOT_EMOJI||'{}');for(const k of Object.keys(o))if(/^\d{5,25}$/.test(String(o[k])))map[k]=String(o[k]);}catch{map={}}EMO={src:env.BOT_EMOJI,map};return {...map,...(DBEMO.map||{})}}
+// emoji an owner sent to the bot (table bot_emoji), refreshed at most every 5 minutes per isolate
+let DBEMO={at:0,map:null};
+export async function loadBotEmoji(env){if(!env.DB||Date.now()-DBEMO.at<300000)return;DBEMO.at=Date.now();try{const r=await q(env.DB,'SELECT alt,emoji_id FROM bot_emoji').all();const m={};for(const x of r.results)m[x.alt]=x.emoji_id;DBEMO.map=m}catch{DBEMO.map={}}}
+export function _resetBotEmoji(){DBEMO={at:0,map:null}}
 function styleOf(b){const d=String(b.callback_data||''),t=String(b.text||'');
  if(/^t:ra:|^lok:/.test(d)||/^▶️ تشغيل/.test(t))return 'success';
  if(/^t:rd:|^lno:/.test(d))return 'danger';
@@ -168,6 +172,7 @@ async function onStart(env,msg,payload,fetcher){
 }
 export async function handleUpdate(env,u,fetcher=fetch){
  const db=env.DB;
+ await loadBotEmoji(env);
  if(!u||!Number.isSafeInteger(u.update_id))return;
  const fresh=await q(db,'INSERT OR IGNORE INTO telegram_updates(update_id) VALUES (?)',u.update_id).run();
  if(!fresh.meta||fresh.meta.changes!==1)return;

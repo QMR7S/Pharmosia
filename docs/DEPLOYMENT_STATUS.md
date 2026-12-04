@@ -243,3 +243,6 @@ Preview code deployed 2026-12-02 by workflow run 46949285884 (commit a633ed5 via
 - Found by the owner: opening the Mini App from a different Telegram account on the same phone showed the owner's Pharmosia account (Telegram's web view shares one cookie jar across its accounts). New POST /api/auth/telegram/check: the Mini App sends its signed launch data at start; a session that belongs to another Telegram account (or a Telegram account linked to someone else) is revoked (audit session_closed_other_telegram) and the page returns to sign-in, which signs the right linked account in. The app content stays hidden until the check answers.
 - Bot buttons (Bot API 9.4): colours (accept/play = success, decline = danger, open Pharmosia = primary); optional BOT_EMOJI var maps ordinary emoji to custom (Premium) emoji ids in buttons and message text; if Telegram refuses, the message is re-sent as written.
 - Tests: server 101/101.
+
+## 0.16.2 — 2026-12-04 (custom emoji by message)
+- An owner (OWNER_TELEGRAM_IDS) sends Premium custom emoji to @Pharmoapp; each is stored with its ordinary emoji (migration 0037_bot_emoji, applied 2026-12-04T05:36Z, additive) and replaces it in buttons and messages. /emoji_reset restores the ordinary ones. Needs the bot owner's Telegram Premium; refused sends fall back to plain.

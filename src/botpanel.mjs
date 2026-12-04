@@ -250,10 +250,19 @@ async function saveFile(env,ctx,w,st,msg){
 }
 
 /* ---------- entry points (called from telegram.mjs) ---------- */
-export const PANEL_COMMANDS=['/menu','/courses','/me','/teacher','/owner','/cancel'];
+export const PANEL_COMMANDS=['/menu','/courses','/me','/teacher','/owner','/cancel','/emoji_reset'];
 export async function panelMessage(env,msg,fetcher){
  const chat=String(msg.chat.id),tgid=String(msg.from.id),ctx={chat,f:fetcher},w=await who(env,tgid);
  const text=typeof msg.text==='string'?msg.text.trim():'',c=text.split(/\s+/)[0].replace(/@\w+$/,'').toLowerCase();
+ // An owner sends custom (Premium) emoji: each one replaces its ordinary emoji in the bot's buttons and messages.
+ const ce=(msg.entities||[]).filter(e=>e&&e.type==='custom_emoji'&&/^\d{5,25}$/.test(String(e.custom_emoji_id)));
+ if(ce.length&&w.owner){
+  const pairs=ce.map(e=>{const s=text.slice(e.offset,e.offset+e.length);return [s,String(e.custom_emoji_id)]}).filter(p=>p[0]&&p[0].length<=16);
+  for(const [alt,id] of pairs)await q(env.DB,'INSERT INTO bot_emoji(alt,emoji_id,set_by) VALUES (?,?,?) ON CONFLICT(alt) DO UPDATE SET emoji_id=excluded.emoji_id,set_by=excluded.set_by,updated_at=unixepoch()',alt,id,tgid).run();
+  const {_resetBotEmoji}=await import('./telegram.mjs');_resetBotEmoji();
+  return botCall(env,'sendMessage',{chat_id:chat,text:'✨ حُفظت '+n(pairs.length)+' إيموجي مميّزة:\n'+pairs.map(p=>p[0]+' ← '+p[1]).join('\n')+'\n\nتظهر الآن مكان الإيموجي العادية في أزرار البوت ورسائله (يلزم أن يكون مالك البوت مشتركاً في Telegram Premium). لحذفها أرسل /emoji_reset',reply_markup:rows([btn('🏠 لوحتي','m:home')])},fetcher);
+ }
+ if(c==='/emoji_reset'&&w.owner){await q(env.DB,'DELETE FROM bot_emoji').run();const {_resetBotEmoji}=await import('./telegram.mjs');_resetBotEmoji();return botCall(env,'sendMessage',{chat_id:chat,text:'تمت إعادة الإيموجي العادية.'},fetcher)}
  if(c==='/cancel'){await clearState(env.DB,chat);return botCall(env,'sendMessage',{chat_id:chat,text:'تم الإلغاء.',reply_markup:{remove_keyboard:true}},fetcher)}
  const st=w.u?await getState(env.DB,chat):null;
  if(st&&st.user_id===w.u.id&&!text.startsWith('/')){
