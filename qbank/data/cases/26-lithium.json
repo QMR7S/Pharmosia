@@ -1,0 +1,111 @@
+{
+ "id": "cf.lithium",
+ "order": 26,
+ "title": "Lithium for bipolar disorder",
+ "title_ar": "الليثيوم للاضطراب ثنائي القطب",
+ "system": "psychiatry",
+ "system_ar": "الطب النفسي",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 16",
+  "KAT|Ch 29",
+  "BNF|Lithium carbonate"
+ ],
+ "presentation": {
+  "text": "A 29-year-old man with bipolar I disorder is stabilized on lithium carbonate. Three months later his GP starts bendroflumethiazide and ibuprofen. He presents with coarse tremor, vomiting, ataxia and confusion.",
+  "labs": [
+   [
+    "Lithium (12 h)",
+    "2.1 mmol/L",
+    "0.4–1.0",
+    "H"
+   ],
+   [
+    "Sodium",
+    "131 mmol/L",
+    "135–145",
+    "L"
+   ],
+   [
+    "Creatinine",
+    "128 micromol/L",
+    "60–110",
+    "H"
+   ]
+  ]
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "السبب",
+   "points": 4,
+   "q": "Why did his lithium level rise?",
+   "options": [
+    "Thiazide and NSAID both reduce renal lithium clearance (thiazide-induced Na⁺ depletion increases proximal Li⁺ reabsorption)",
+    "Lithium is hepatically metabolized and ibuprofen inhibits CYP2C9",
+    "High sodium intake",
+    "Lithium accumulates in fat"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. ACE inhibitors/ARBs do the same.",
+    "Lithium is not metabolized; it is renally excreted.",
+    "High sodium INCREASES lithium excretion.",
+    "No."
+   ],
+   "ref": "BNF|Lithium carbonate"
+  },
+  {
+   "id": "s2",
+   "title_ar": "المراقبة",
+   "points": 4,
+   "q": "Which long-term monitoring is required for lithium? (Select ALL that apply.)",
+   "options": [
+    "Serum lithium 12 h post-dose, every 3 months once stable",
+    "Thyroid function (hypothyroidism)",
+    "Renal function (nephrogenic diabetes insipidus, CKD)",
+    "Liver biopsy yearly",
+    "Platelet count weekly"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect.",
+    "Incorrect."
+   ],
+   "ref": "BNF|Lithium carbonate"
+  },
+  {
+   "id": "s3",
+   "title_ar": "التدبير",
+   "points": 4,
+   "q": "Management now?",
+   "options": [
+    "Stop lithium, thiazide and NSAID; IV fluids; check levels; haemodialysis if severe (neurological signs, renal failure)",
+    "Activated charcoal",
+    "Continue lithium at a lower dose and add furosemide",
+    "Give naloxone"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Lithium is dialysable; activated charcoal does not bind it.",
+    "Does not adsorb lithium.",
+    "Diuretics worsen retention.",
+    "Irrelevant."
+   ],
+   "ref": "BNF|Lithium carbonate"
+  }
+ ],
+ "summary": [
+  "Lithium: narrow index (0.4–1.0 mmol/L); renal excretion parallels sodium.",
+  "↑ levels: thiazides, NSAIDs, ACE inhibitors/ARBs, dehydration, low salt.",
+  "Adverse: tremor, polyuria (nephrogenic DI), hypothyroidism, weight gain; teratogenic (Ebstein anomaly)."
+ ]
+}

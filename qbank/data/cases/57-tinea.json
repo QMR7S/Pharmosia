@@ -1,0 +1,91 @@
+{
+ "id": "cf.tinea",
+ "order": 57,
+ "title": "Superficial fungal infections",
+ "title_ar": "الالتهابات الفطرية السطحية",
+ "system": "infection",
+ "system_ar": "الأمراض المعدية والجلد",
+ "stage": 3,
+ "level": 1,
+ "refs": [
+  "CFP|Case 48",
+  "KAT|Ch 48",
+  "BNF|Fungal infections"
+ ],
+ "presentation": {
+  "text": "A 4-year-old boy has an itchy, red, scaly annular patch with central clearing on his arm (tinea corporis). The family also asks about his grandmother's oral thrush from an inhaled steroid."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "علاج الحلقة",
+   "points": 4,
+   "q": "Which topical treatment is appropriate for tinea corporis?",
+   "options": [
+    "A topical azole (clotrimazole, miconazole) or terbinafine cream for 2–4 weeks",
+    "Nystatin cream",
+    "Topical hydrocortisone alone",
+    "Topical antibiotic"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Nystatin is effective for Candida, NOT dermatophytes.",
+    "Steroid alone worsens fungal infection (tinea incognito).",
+    "Not bacterial."
+   ],
+   "ref": "BNF|Fungal infections"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الآليات",
+   "points": 4,
+   "q": "Match each antifungal to its mechanism. Which are correct? (Select ALL that apply.)",
+   "options": [
+    "Polyenes (nystatin, amphotericin) bind ergosterol and form membrane pores",
+    "Azoles inhibit 14α-demethylase (lanosterol → ergosterol)",
+    "Terbinafine inhibits squalene epoxidase",
+    "Echinocandins inhibit ergosterol synthesis",
+    "Griseofulvin inhibits squalene epoxidase"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. They inhibit β-1,3-glucan synthase (cell wall).",
+    "Incorrect. It disrupts microtubules (mitotic spindle)."
+   ],
+   "ref": "KAT|Ch 48"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الفموي",
+   "points": 4,
+   "q": "When is oral antifungal therapy needed for dermatophytes?",
+   "options": [
+    "Scalp (tinea capitis) and nail infections — e.g. terbinafine; topical agents do not penetrate",
+    "Every small body patch",
+    "Never in children",
+    "Only for oral thrush"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Topical is sufficient.",
+    "Tinea capitis needs oral therapy.",
+    "Oral thrush uses nystatin/miconazole gel."
+   ],
+   "ref": "BNF|Fungal infections"
+  }
+ ],
+ "summary": [
+  "Dermatophytes: azoles or terbinafine topically; oral terbinafine/griseofulvin for scalp and nails.",
+  "Nystatin: Candida only, not absorbed orally.",
+  "Mechanisms: polyenes (ergosterol pores), azoles (14α-demethylase), allylamines (squalene epoxidase), echinocandins (glucan synthase)."
+ ]
+}

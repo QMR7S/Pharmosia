@@ -1,0 +1,91 @@
+{
+ "id": "cf.statin",
+ "order": 23,
+ "title": "Starting a statin in a high-risk patient",
+ "title_ar": "بدء الستاتين لمريض عالي الخطورة",
+ "system": "cardiology",
+ "system_ar": "القلب والأوعية الدموية",
+ "stage": 3,
+ "level": 2,
+ "refs": [
+  "CFP|Case 13",
+  "KAT|Ch 35",
+  "BNF|Atorvastatin"
+ ],
+ "presentation": {
+  "text": "A 60-year-old man with hypertension and type 2 diabetes has a 10-year cardiovascular risk of 22%. LDL is 4.1 mmol/L. He takes amlodipine and metformin. Atorvastatin 20 mg is started."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How do statins lower LDL cholesterol?",
+   "options": [
+    "Inhibit HMG-CoA reductase → ↓ hepatic cholesterol → up-regulation of hepatic LDL receptors → ↑ LDL clearance",
+    "Inhibit intestinal cholesterol absorption (NPC1L1)",
+    "Bind bile acids in the gut",
+    "Activate PPAR-α"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Ezetimibe.",
+    "Colestyramine.",
+    "Fibrates."
+   ],
+   "ref": "KAT|Ch 35"
+  },
+  {
+   "id": "s2",
+   "title_ar": "السلامة",
+   "points": 4,
+   "q": "Which statin safety points are correct? (Select ALL that apply.)",
+   "options": [
+    "Report unexplained muscle pain/weakness — check CK (risk of myopathy/rhabdomyolysis)",
+    "Check ALT at baseline and within 3 months",
+    "Risk of myopathy increases with CYP3A4 inhibitors (clarithromycin) and gemfibrozil",
+    "Statins are safe in pregnancy",
+    "Statins cause hypoglycaemia"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. Contraindicated in pregnancy.",
+    "Incorrect. They slightly increase diabetes risk."
+   ],
+   "ref": "BNF|Atorvastatin"
+  },
+  {
+   "id": "s3",
+   "title_ar": "التوقيت",
+   "points": 4,
+   "q": "Which statement about dosing time is correct?",
+   "options": [
+    "Simvastatin (short half-life) is best taken at night; atorvastatin and rosuvastatin can be taken at any time",
+    "All statins must be taken in the morning",
+    "Statins must be taken with grapefruit juice",
+    "Atorvastatin must be taken on alternate days"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Cholesterol synthesis peaks at night.",
+    "No.",
+    "Grapefruit inhibits CYP3A4 and raises simvastatin/atorvastatin levels.",
+    "No."
+   ],
+   "ref": "KAT|Ch 35"
+  }
+ ],
+ "summary": [
+  "Statins inhibit HMG-CoA reductase; ↑ LDL receptors; also pleiotropic plaque stabilization.",
+  "Myopathy risk ↑ with CYP3A4 inhibitors, fibrates (gemfibrozil), hypothyroidism, renal impairment.",
+  "Contraindicated in pregnancy; simvastatin at night."
+ ]
+}

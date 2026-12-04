@@ -1,0 +1,101 @@
+{
+ "id": "cf.beta-blocker-mi",
+ "order": 16,
+ "title": "Beta-blocker after myocardial infarction",
+ "title_ar": "حاصرات بيتا بعد الاحتشاء القلبي",
+ "system": "cardiology",
+ "system_ar": "القلب والأوعية الدموية",
+ "stage": 3,
+ "level": 2,
+ "refs": [
+  "CFP|Case 6",
+  "KAT|Ch 10",
+  "BNF|Metoprolol tartrate"
+ ],
+ "presentation": {
+  "text": "A 70-year-old man with hypertension is recovering from an anterior STEMI treated with primary PCI. LVEF 45%. He also has COPD (non-reversible, no asthma) and type 2 diabetes on insulin. Metoprolol is to be started.",
+  "vitals": [
+   [
+    "HR",
+    "92/min"
+   ],
+   [
+    "BP",
+    "138/84 mmHg"
+   ]
+  ]
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الفائدة",
+   "points": 4,
+   "q": "Why is a β-blocker given after MI?",
+   "options": [
+    "It reduces heart rate, contractility and oxygen demand, prevents arrhythmias and reduces mortality and reinfarction",
+    "It dissolves the coronary thrombus",
+    "It raises HDL cholesterol",
+    "It causes coronary vasodilation via β₂ stimulation"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "That is fibrinolysis.",
+    "No.",
+    "β-blockers do not stimulate β₂."
+   ],
+   "ref": "KAT|Ch 10"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الانتقائية",
+   "points": 4,
+   "q": "Why is a β₁-selective agent (metoprolol, bisoprolol) chosen for him?",
+   "options": [
+    "Less β₂ blockade → less bronchospasm risk in COPD and less masking/prolonging of hypoglycaemia",
+    "Selective drugs have intrinsic sympathomimetic activity",
+    "Selective drugs do not lower heart rate",
+    "Selective drugs are α-blockers too"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Selectivity is relative and lost at high doses.",
+    "ISA belongs to pindolol/acebutolol, which are avoided after MI.",
+    "They do — through β₁ blockade.",
+    "Carvedilol and labetalol block α₁ as well."
+   ],
+   "ref": "KAT|Ch 10"
+  },
+  {
+   "id": "s3",
+   "title_ar": "التثقيف",
+   "points": 4,
+   "q": "Which counselling points are correct? (Select ALL that apply.)",
+   "options": [
+    "Do not stop suddenly — rebound tachycardia/angina",
+    "Tremor and palpitations of hypoglycaemia may be masked; sweating persists",
+    "Fatigue, cold extremities and vivid dreams can occur",
+    "It will cure his diabetes",
+    "Take two doses if one is missed"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect.",
+    "Incorrect."
+   ],
+   "ref": "BNF|Metoprolol tartrate"
+  }
+ ],
+ "summary": [
+  "β-blockers after MI reduce mortality; titrate to HR ~60.",
+  "β₁-selective: atenolol, bisoprolol, metoprolol, nebivolol; non-selective: propranolol, nadolol, timolol; α+β: carvedilol, labetalol.",
+  "Avoid in asthma; mask hypoglycaemia; never stop abruptly."
+ ]
+}

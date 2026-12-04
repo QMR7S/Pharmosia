@@ -1,0 +1,51 @@
+{
+ "id": "case.acute-asthma",
+ "order": 5,
+ "title": "Acute asthma exacerbation in a young adult using SABA only",
+ "title_ar": "نوبة ربو حادة لدى شابة تعتمد على موسّع القصبات قصير المفعول فقط",
+ "system": "respiratory",
+ "system_ar": "الجهاز التنفسي",
+ "stage": 5,
+ "level": 2,
+ "refs": ["BNF|Acute asthma; Asthma", "DIP|Asthma"],
+ "presentation": {
+  "text": "Ms R., a 24-year-old woman with asthma, presents with 5 days of worsening wheeze and breathlessness after a cold. She uses her salbutamol inhaler 8–10 times a day. She was prescribed beclometasone 100 micrograms 2 puffs twice daily, but admits she 'only uses it when bad'. No previous ICU admissions.\n\nShe is speaking in short phrases and cannot complete sentences in one breath.",
+  "vitals": [["RR", "28/min", true], ["HR", "118/min", true], ["BP", "122/76 mmHg"], ["SpO₂", "93% (air)"], ["Temp", "37.4 °C"], ["PEF", "180 L/min (best 450)", true]],
+  "figures": [{"src": "pef-chart", "caption": "Her peak-flow diary over the last 10 days."}]
+ },
+ "steps": [
+  {"id": "s1", "title_ar": "تصنيف شدة النوبة", "points": 4,
+   "q": "How should this exacerbation be classified?",
+   "options": ["Moderate exacerbation", "Acute severe asthma", "Life-threatening asthma", "Near-fatal asthma"],
+   "answer": 1,
+   "rationale": ["Moderate: PEF > 50–75% of best with no features of acute severe asthma.", "Correct. PEF 33–50% (180/450 = 40%), RR ≥ 25, HR ≥ 110 and inability to complete sentences.", "Life-threatening features are absent: SpO₂ is ≥ 92%, PEF > 33%, no silent chest, cyanosis, exhaustion, arrhythmia, hypotension or confusion.", "Near-fatal asthma means a raised PaCO₂ and/or need for mechanical ventilation."],
+   "ref": "BNF|Acute asthma"},
+  {"id": "s2", "title_ar": "العلاج الأولي", "points": 5,
+   "q": "Which initial treatments are indicated? (Select ALL that apply.)",
+   "options": ["Controlled oxygen to keep SpO₂ 94–98%", "Nebulized salbutamol 5 mg (oxygen-driven), repeated every 15–30 minutes as needed", "Prednisolone 40–50 mg orally", "Nebulized ipratropium 500 micrograms", "Immediate IV aminophylline loading dose", "A sedative to reduce anxiety"],
+   "answer": [0, 1, 2, 3],
+   "rationale": ["Correct.", "Correct. High-dose inhaled β₂ agonist is first-line.", "Correct. Continue daily for at least 5 days.", "Correct. Added for acute severe or life-threatening asthma or poor initial response to β₂ agonist.", "Incorrect. Aminophylline is reserved for senior-led use in life-threatening or near-fatal asthma not responding to initial therapy; it adds toxicity.", "Incorrect. Sedatives are contraindicated in acute asthma (respiratory depression)."],
+   "ref": "BNF|Acute asthma",
+   "reveal": {"text": "After 1 hour: PEF 210 L/min (47%), SpO₂ 94% on 2 L/min oxygen, RR 26/min, still wheezy and speaking in short sentences."}},
+  {"id": "s3", "title_ar": "عدم الاستجابة الكافية", "points": 4,
+   "q": "What is the next appropriate step?",
+   "options": ["IV magnesium sulfate 1.2–2 g over 20 minutes (after senior discussion)", "Oral montelukast", "Routine IV antibiotics", "Stop nebulizers because she is improving slightly"],
+   "answer": 0,
+   "rationale": ["Correct. A single dose of IV magnesium is recommended for acute severe asthma with poor initial response.", "Montelukast has no role in acute management.", "Antibiotics are only for evidence of bacterial infection; most exacerbations are viral.", "Continue frequent bronchodilators until PEF and symptoms improve substantially."],
+   "ref": "BNF|Magnesium sulfate — acute asthma",
+   "reveal": {"text": "She improves over 48 hours. PEF on day 3 is 380 L/min (84% of best). The team plans discharge."}},
+  {"id": "s4", "title_ar": "خطة الخروج", "points": 5,
+   "q": "Which elements belong in her discharge plan? (Select ALL that apply.)",
+   "options": ["Complete prednisolone 40–50 mg daily for at least 5 days in total (no taper needed for a short course)", "Check inhaler technique and adherence; provide a written personalised asthma action plan", "Review maintenance therapy, e.g. switch to ICS–formoterol as maintenance-and-reliever therapy (MART), avoiding SABA-only reliance", "Arrange review by her GP or asthma nurse within 2 working days", "Continue using salbutamol alone and stop the inhaled steroid once she feels well", "Taper prednisolone over 4 weeks routinely"],
+   "answer": [0, 1, 2, 3],
+   "rationale": ["Correct.", "Correct. Non-adherence to ICS was a key cause of this attack.", "Correct. ICS-containing relievers reduce severe exacerbations compared with SABA-only treatment.", "Correct. Early follow-up reduces readmission.", "Incorrect. SABA overuse without ICS is associated with asthma deaths.", "Incorrect. Short courses (≤3 weeks) can usually be stopped without tapering."],
+   "teach": "Over-use of SABA (e.g. ≥ 3 canisters a year) is a marker of poor control and increased risk of death — always review.",
+   "ref": "DIP|Asthma"}
+ ],
+ "summary": [
+  "Classify severity by PEF (% of best/predicted), RR, HR, speech, SpO₂ and conscious level.",
+  "Acute severe asthma: oxygen, nebulized salbutamol, ipratropium, prednisolone 40–50 mg for ≥ 5 days; IV magnesium if poor response.",
+  "Never sedate a patient with acute asthma.",
+  "Discharge: inhaler technique, adherence, written action plan, ICS-containing maintenance/reliever, review within 2 working days."
+ ]
+}

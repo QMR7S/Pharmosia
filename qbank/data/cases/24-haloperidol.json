@@ -1,0 +1,91 @@
+{
+ "id": "cf.haloperidol",
+ "order": 24,
+ "title": "Acute psychosis treated with haloperidol",
+ "title_ar": "الذهان الحاد والعلاج بالهالوبيريدول",
+ "system": "psychiatry",
+ "system_ar": "الطب النفسي",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 14",
+  "KAT|Ch 29",
+  "BNF|Haloperidol"
+ ],
+ "presentation": {
+  "text": "A 19-year-old man with a first episode of schizophrenia (auditory hallucinations, persecutory delusions) is given haloperidol. Two days later he develops a fixed upward gaze and painful neck twisting."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How does haloperidol reduce positive symptoms?",
+   "options": [
+    "D₂-receptor blockade in the mesolimbic pathway",
+    "5-HT₂A agonism",
+    "GABA-A potentiation",
+    "Dopamine reuptake inhibition"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Atypicals are 5-HT₂A ANTagonists.",
+    "Benzodiazepines.",
+    "Would worsen psychosis."
+   ],
+   "ref": "KAT|Ch 29"
+  },
+  {
+   "id": "s2",
+   "title_ar": "العرض الجديد",
+   "points": 4,
+   "q": "What is the reaction and its treatment?",
+   "options": [
+    "Acute dystonia (nigrostriatal D₂ block) — IM/IV procyclidine or benztropine",
+    "Tardive dyskinesia — increase haloperidol",
+    "Neuroleptic malignant syndrome — dantrolene",
+    "Seizure — give phenytoin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Oculogyric crisis and torticollis.",
+    "TD is late and involves orofacial movements.",
+    "NMS has fever, rigidity, autonomic instability and high CK.",
+    "Not a seizure."
+   ],
+   "ref": "BNF|Haloperidol"
+  },
+  {
+   "id": "s3",
+   "title_ar": "المضاعفات",
+   "points": 4,
+   "q": "Which statements about antipsychotic adverse effects are correct? (Select ALL that apply.)",
+   "options": [
+    "Hyperprolactinaemia (tuberoinfundibular D₂ block) → galactorrhoea, amenorrhoea",
+    "QT prolongation — check ECG with haloperidol",
+    "Akathisia — motor restlessness",
+    "Clozapine is free of serious haematological effects",
+    "Tardive dyskinesia improves with anticholinergics"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. Clozapine causes agranulocytosis — mandatory blood monitoring.",
+    "Incorrect. Anticholinergics may worsen TD."
+   ],
+   "ref": "KAT|Ch 29"
+  }
+ ],
+ "summary": [
+  "Typical antipsychotics: D₂ blockade; EPS (dystonia, akathisia, parkinsonism, TD), ↑ prolactin.",
+  "Atypicals: D₂ + 5-HT₂A; more metabolic effects (olanzapine, clozapine).",
+  "NMS: fever, rigidity, autonomic instability, ↑CK — stop drug, dantrolene/bromocriptine."
+ ]
+}

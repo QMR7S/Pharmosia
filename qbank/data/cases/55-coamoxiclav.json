@@ -1,0 +1,91 @@
+{
+ "id": "cf.coamoxiclav",
+ "order": 55,
+ "title": "Co-amoxiclav for pneumonia",
+ "title_ar": "الكو-أموكسيكلاف لعلاج ذات الرئة",
+ "system": "infection",
+ "system_ar": "الأمراض المعدية",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 46",
+  "KAT|Ch 43",
+  "BNF|Co-amoxiclav"
+ ],
+ "presentation": {
+  "text": "A 48-year-old man with COPD has community-acquired pneumonia. Sputum grows β-lactamase-producing Haemophilus influenzae. He is switched to co-amoxiclav."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الكلافيولانات",
+   "points": 4,
+   "q": "Why is clavulanic acid added?",
+   "options": [
+    "It irreversibly inhibits many β-lactamases, protecting amoxicillin",
+    "It inhibits protein synthesis",
+    "It slows renal excretion of amoxicillin",
+    "It is active against MRSA"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. It has little antibacterial activity itself.",
+    "No.",
+    "Probenecid does that.",
+    "No — MRSA has altered PBP2a."
+   ],
+   "ref": "KAT|Ch 43"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How do β-lactams kill bacteria?",
+   "options": [
+    "Bind penicillin-binding proteins (transpeptidases), blocking peptidoglycan cross-linking → autolysis",
+    "Bind D-Ala-D-Ala directly",
+    "Inhibit DNA gyrase",
+    "Bind 50S ribosome"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Bactericidal; time-dependent killing.",
+    "Vancomycin.",
+    "Fluoroquinolones.",
+    "Macrolides."
+   ],
+   "ref": "KAT|Ch 43"
+  },
+  {
+   "id": "s3",
+   "title_ar": "آثار جانبية",
+   "points": 4,
+   "q": "Which adverse effects are associated with co-amoxiclav? (Select ALL that apply.)",
+   "options": [
+    "Cholestatic jaundice (more than with amoxicillin alone)",
+    "Diarrhoea and C. difficile infection",
+    "Hypersensitivity, including anaphylaxis",
+    "Red man syndrome",
+    "Tendon rupture"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. Vancomycin.",
+    "Incorrect. Fluoroquinolones."
+   ],
+   "ref": "BNF|Co-amoxiclav"
+  }
+ ],
+ "summary": [
+  "β-lactams inhibit PBPs; resistance by β-lactamases, altered PBPs (MRSA, penicillin-resistant pneumococcus), porins.",
+  "Inhibitors: clavulanate, tazobactam, sulbactam, avibactam.",
+  "Co-amoxiclav: cholestatic jaundice, C. difficile."
+ ]
+}

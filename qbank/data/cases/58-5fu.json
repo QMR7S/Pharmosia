@@ -1,0 +1,91 @@
+{
+ "id": "cf.5fu",
+ "order": 58,
+ "title": "Topical fluorouracil and antimetabolites",
+ "title_ar": "الفلورويوراسيل الموضعي ومضادات الاستقلاب",
+ "system": "oncology",
+ "system_ar": "الأورام",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 49",
+  "KAT|Ch 54",
+  "BNF|Fluorouracil"
+ ],
+ "presentation": {
+  "text": "A 66-year-old man with multiple actinic keratoses on his scalp is prescribed fluorouracil 5% cream. His brother is receiving IV 5-FU for colorectal cancer."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How does 5-FU work?",
+   "options": [
+    "Converted to FdUMP, which inhibits thymidylate synthase → thymidine-less death; also incorporated into RNA",
+    "Inhibits dihydrofolate reductase",
+    "Alkylates DNA guanine N7",
+    "Inhibits topoisomerase II"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Methotrexate.",
+    "Alkylating agents (cyclophosphamide).",
+    "Etoposide, doxorubicin."
+   ],
+   "ref": "KAT|Ch 54"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الكريم",
+   "points": 4,
+   "q": "Which counselling about the cream is correct? (Select ALL that apply.)",
+   "options": [
+    "Expect redness, crusting and erosion — the treated area looks worse before it heals",
+    "Avoid sun exposure during treatment",
+    "Wash hands after application; avoid eyes and mucous membranes",
+    "Apply to the whole body daily",
+    "Stop at the first sign of redness"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect.",
+    "Incorrect. Redness is expected."
+   ],
+   "ref": "BNF|Fluorouracil"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الجهازي",
+   "points": 4,
+   "q": "Which gene deficiency causes severe toxicity with systemic 5-FU/capecitabine?",
+   "options": [
+    "Dihydropyrimidine dehydrogenase (DPD) — test before treatment",
+    "TPMT",
+    "G6PD",
+    "CYP2C19"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Azathioprine/mercaptopurine.",
+    "Oxidant drugs (primaquine, rasburicase).",
+    "Clopidogrel."
+   ],
+   "ref": "BNF|Fluorouracil"
+  }
+ ],
+ "summary": [
+  "5-FU: thymidylate synthase inhibitor (S-phase); leucovorin enhances effect; capecitabine is the oral prodrug.",
+  "Test DPD before systemic fluoropyrimidines.",
+  "Systemic toxicity: mucositis, diarrhoea, myelosuppression, hand–foot syndrome."
+ ]
+}

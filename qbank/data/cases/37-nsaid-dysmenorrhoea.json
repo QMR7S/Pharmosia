@@ -1,0 +1,91 @@
+{
+ "id": "cf.nsaid-dysmenorrhoea",
+ "order": 37,
+ "title": "NSAIDs for primary dysmenorrhoea",
+ "title_ar": "مضادات الالتهاب لعسر الطمث الأولي",
+ "system": "musculoskeletal",
+ "system_ar": "الألم والالتهاب",
+ "stage": 3,
+ "level": 1,
+ "refs": [
+  "CFP|Case 28",
+  "KAT|Ch 36",
+  "BNF|NSAIDs"
+ ],
+ "presentation": {
+  "text": "A 16-year-old girl has cramping lower abdominal pain on the first two days of each period, sometimes missing school. Examination is normal. Diclofenac is suggested."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "Why are NSAIDs effective in dysmenorrhoea?",
+   "options": [
+    "They inhibit COX, reducing uterine prostaglandin (PGF₂α) production that causes contractions and pain",
+    "They block uterine oxytocin receptors",
+    "They are opioid agonists",
+    "They inhibit ovulation"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Atosiban.",
+    "No.",
+    "Combined oral contraceptives do."
+   ],
+   "ref": "KAT|Ch 36"
+  },
+  {
+   "id": "s2",
+   "title_ar": "التوقيت",
+   "points": 4,
+   "q": "What is the best timing?",
+   "options": [
+    "Start at the onset of bleeding/pain (or the day before) and take regularly with food for 2–3 days",
+    "Only once the pain is severe",
+    "Daily all month",
+    "On an empty stomach for speed"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Less effective.",
+    "Unnecessary exposure.",
+    "GI irritation."
+   ],
+   "ref": "BNF|NSAIDs"
+  },
+  {
+   "id": "s3",
+   "title_ar": "السلامة",
+   "points": 4,
+   "q": "Which NSAID cautions are correct? (Select ALL that apply.)",
+   "options": [
+    "GI ulceration/bleeding risk (COX-1 inhibition reduces protective PGs)",
+    "Can worsen asthma in aspirin-sensitive patients",
+    "Reduce renal blood flow — AKI risk with ACE inhibitors and diuretics ('triple whammy')",
+    "Safe in the third trimester of pregnancy",
+    "Selective COX-2 inhibitors have no cardiovascular risk"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. Premature ductus closure, oligohydramnios.",
+    "Incorrect. They increase thrombotic risk."
+   ],
+   "ref": "BNF|NSAIDs"
+  }
+ ],
+ "summary": [
+  "NSAIDs inhibit COX-1/COX-2 → ↓ prostaglandins.",
+  "Dysmenorrhoea: NSAID (mefenamic acid, ibuprofen, naproxen) ± hormonal contraception.",
+  "Risks: GI bleeding, renal impairment, asthma, CV events, third trimester."
+ ]
+}

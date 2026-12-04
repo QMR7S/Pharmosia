@@ -1,0 +1,90 @@
+{
+ "id": "cf.inhalation-anaesthetic",
+ "order": 32,
+ "title": "Choosing an inhalational anaesthetic",
+ "title_ar": "اختيار المخدر الاستنشاقي",
+ "system": "anaesthesia",
+ "system_ar": "التخدير",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 22",
+  "KAT|Ch 25"
+ ],
+ "presentation": {
+  "text": "A 35-year-old man is to have a hernia repair under general anaesthesia. His mother developed severe hepatitis after repeated halothane anaesthetics years ago."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "MAC",
+   "points": 4,
+   "q": "What does a LOW minimum alveolar concentration (MAC) indicate?",
+   "options": [
+    "High potency — a low alveolar concentration prevents movement in 50% of patients",
+    "Low potency",
+    "Fast induction",
+    "High hepatotoxicity"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Potency correlates with lipid (oil:gas) solubility.",
+    "Reversed.",
+    "Speed depends on blood:gas solubility.",
+    "Unrelated."
+   ],
+   "ref": "KAT|Ch 25"
+  },
+  {
+   "id": "s2",
+   "title_ar": "سرعة التحريض",
+   "points": 4,
+   "q": "Which property gives the fastest induction and recovery?",
+   "options": [
+    "Low blood:gas partition coefficient (e.g. desflurane, nitrous oxide, sevoflurane)",
+    "High blood:gas partition coefficient",
+    "High oil:gas coefficient",
+    "High molecular weight"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Low solubility → alveolar and brain tension rise quickly.",
+    "Slow (e.g. halothane).",
+    "That gives potency.",
+    "Not the determinant."
+   ],
+   "ref": "KAT|Ch 25"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الاختيار",
+   "points": 4,
+   "q": "Which statements are correct? (Select ALL that apply.)",
+   "options": [
+    "Halothane can cause immune-mediated hepatitis, especially after repeated exposure",
+    "Sevoflurane is non-irritant and suitable for inhalational induction",
+    "Nitrous oxide has a high MAC (~104%) so cannot be used alone for surgical anaesthesia",
+    "Volatile agents do not trigger malignant hyperthermia",
+    "Halothane sensitizes the myocardium to catecholamines less than other agents"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct. Desflurane is pungent and irritates airways.",
+    "Correct.",
+    "Incorrect.",
+    "Incorrect. Halothane sensitizes the most."
+   ],
+   "ref": "KAT|Ch 25"
+  }
+ ],
+ "summary": [
+  "Potency ∝ oil:gas solubility (low MAC); speed ∝ low blood:gas solubility.",
+  "Halothane: hepatitis, arrhythmias; desflurane: airway irritation; sevoflurane: smooth induction; N₂O: weak, analgesic, diffuses into air spaces.",
+  "All volatiles trigger malignant hyperthermia."
+ ]
+}

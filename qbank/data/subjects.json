@@ -1,0 +1,6 @@
+[
+ {"id": "pharmacology", "title": "Pharmacology", "title_ar": "علم الأدوية", "desc_ar": "علم الأدوية الأساسي والسريري: الحرائك والديناميكا، الجهاز العصبي الذاتي، القلب، الدم، الجهاز العصبي المركزي، المضادات الحيوية، الغدد الصم، التنفس والهضم، الأورام والمناعة، والسموم.",
+  "chapters": ["01-general-principles", "02-autonomic", "03-cardiovascular", "04-blood", "05-cns", "06-antimicrobials", "07-endocrine", "08-resp-gi-inflammation", "09-oncology-immunology", "10-toxicology"]},
+ {"id": "clinical", "title": "Clinical Pharmacy & Therapeutics", "title_ar": "الصيدلة السريرية والعلاجيات", "desc_ar": "تطبيق سريري حسب DiPiro وBNF: اختيار العلاج، الجرعات، المراقبة، التداخلات، والفئات الخاصة (الكلى، الحمل، الأطفال، كبار السن).",
+  "chapters": ["01-cardiology", "02-endocrine-therapeutics", "03-respiratory-therapeutics", "04-infectious-diseases", "05-special-populations", "06-neuro-psych-pain"]}
+]

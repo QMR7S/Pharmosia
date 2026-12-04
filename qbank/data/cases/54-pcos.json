@@ -1,0 +1,91 @@
+{
+ "id": "cf.pcos",
+ "order": 54,
+ "title": "Polycystic ovary syndrome",
+ "title_ar": "متلازمة تكيس المبايض",
+ "system": "endocrine",
+ "system_ar": "الغدد والتناسل",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 45",
+  "KAT|Ch 40",
+  "BNF|Polycystic ovary syndrome"
+ ],
+ "presentation": {
+  "text": "A 22-year-old woman with obesity (BMI 33) has hirsutism, acne and cycles every 2–3 months. Ultrasound shows polycystic ovaries. She does not want pregnancy now."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "التحكم بالدورة",
+   "points": 4,
+   "q": "Which first-line option regulates cycles and improves hirsutism, and protects the endometrium?",
+   "options": [
+    "A combined oral contraceptive (lowers ovarian androgens, raises SHBG)",
+    "Clomifene",
+    "Testosterone gel",
+    "Levothyroxine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Co-cyprindiol for severe acne/hirsutism, with VTE caution.",
+    "For ovulation induction when pregnancy is desired.",
+    "Would worsen hyperandrogenism.",
+    "Not indicated."
+   ],
+   "ref": "BNF|Polycystic ovary syndrome"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الميتفورمين",
+   "points": 4,
+   "q": "Which statements about metformin in PCOS are correct? (Select ALL that apply.)",
+   "options": [
+    "Improves insulin resistance and may help weight and cycle regularity",
+    "Lifestyle change and weight loss are the foundation of treatment",
+    "GI upset is common — titrate slowly with food",
+    "It causes hypoglycaemia in non-diabetic women",
+    "It is a strong anti-androgen"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. Metformin alone does not cause hypoglycaemia.",
+    "Incorrect."
+   ],
+   "ref": "KAT|Ch 41"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الشعر",
+   "points": 4,
+   "q": "Which drug is a topical option for facial hirsutism?",
+   "options": [
+    "Eflornithine cream (inhibits ornithine decarboxylase in hair follicles)",
+    "Minoxidil",
+    "Topical testosterone",
+    "Topical corticosteroid"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Causes hair growth.",
+    "No.",
+    "No."
+   ],
+   "ref": "BNF|Polycystic ovary syndrome"
+  }
+ ],
+ "summary": [
+  "PCOS: hyperandrogenism, oligo-ovulation, polycystic ovaries; insulin resistance.",
+  "COC for cycles/hirsutism; metformin + lifestyle for metabolic features; letrozole/clomifene for fertility.",
+  "Anti-androgens (spironolactone, cyproterone) need contraception — feminize a male fetus."
+ ]
+}

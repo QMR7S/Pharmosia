@@ -1,0 +1,91 @@
+{
+ "id": "cf.paclitaxel",
+ "order": 59,
+ "title": "Taxanes and plant alkaloids",
+ "title_ar": "التاكسانات وقلويدات النبات",
+ "system": "oncology",
+ "system_ar": "الأورام",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 50",
+  "KAT|Ch 54",
+  "BNF|Paclitaxel"
+ ],
+ "presentation": {
+  "text": "A 60-year-old woman with recurrent ovarian cancer is to receive paclitaxel with carboplatin."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How does paclitaxel kill cells?",
+   "options": [
+    "Stabilizes microtubules (prevents depolymerization) → mitotic arrest in M phase",
+    "Prevents microtubule polymerization",
+    "Inhibits topoisomerase I",
+    "Cross-links DNA"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Vinca alkaloids (vincristine, vinblastine).",
+    "Irinotecan, topotecan.",
+    "Platinum agents."
+   ],
+   "ref": "KAT|Ch 54"
+  },
+  {
+   "id": "s2",
+   "title_ar": "التحضير",
+   "points": 4,
+   "q": "Which premedication is given to prevent hypersensitivity reactions (vehicle Cremophor)?",
+   "options": [
+    "Dexamethasone + an H₁ antagonist (chlorphenamine) + an H₂ antagonist",
+    "Naloxone",
+    "Mesna",
+    "Leucovorin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "No.",
+    "For ifosfamide/cyclophosphamide bladder toxicity.",
+    "Methotrexate rescue."
+   ],
+   "ref": "BNF|Paclitaxel"
+  },
+  {
+   "id": "s3",
+   "title_ar": "السمّيات",
+   "points": 4,
+   "q": "Match the toxicity correctly. (Select ALL that apply.)",
+   "options": [
+    "Paclitaxel — peripheral neuropathy, neutropenia, alopecia",
+    "Vincristine — neurotoxicity (fatal if given intrathecally)",
+    "Cisplatin — nephrotoxicity and ototoxicity",
+    "Bleomycin — haemorrhagic cystitis",
+    "Doxorubicin — pulmonary fibrosis"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. Bleomycin → pulmonary fibrosis; cyclophosphamide → cystitis.",
+    "Incorrect. Doxorubicin → cardiotoxicity."
+   ],
+   "ref": "KAT|Ch 54"
+  }
+ ],
+ "summary": [
+  "Taxanes stabilize, vinca alkaloids destabilize microtubules (M phase).",
+  "Paclitaxel: premedicate (steroid + H₁ + H₂); neuropathy.",
+  "Classic toxicities: doxorubicin–heart, bleomycin–lung, cisplatin–kidney/ear, cyclophosphamide–bladder, vincristine–nerves."
+ ]
+}

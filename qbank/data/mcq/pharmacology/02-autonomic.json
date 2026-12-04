@@ -1,0 +1,1107 @@
+{
+ "id": "pcol.ans",
+ "title": "Autonomic Nervous System Pharmacology",
+ "title_ar": "أدوية الجهاز العصبي الذاتي",
+ "stage": 3,
+ "refs": [
+  "KAT|Ch 6–10",
+  "LIP|Ch 3–7",
+  "RANG|Ch 14–15"
+ ],
+ "topics": [
+  {
+   "id": "cholinergic",
+   "title": "Cholinergic agonists & cholinesterase inhibitors"
+  },
+  {
+   "id": "anticholinergic",
+   "title": "Antimuscarinics"
+  },
+  {
+   "id": "nmj",
+   "title": "Neuromuscular blockers"
+  },
+  {
+   "id": "adrenergic",
+   "title": "Adrenergic agonists"
+  },
+  {
+   "id": "adrenergic-blockers",
+   "title": "α- and β-blockers"
+  },
+  {
+   "id": "ans-eye",
+   "title": "Autonomic drugs in glaucoma & the eye"
+  }
+ ],
+ "questions": [
+  {
+   "id": "ANS-01",
+   "topic": "cholinergic",
+   "level": 1,
+   "q": "Which drug is used to diagnose and treat acute anticholinergic (e.g. atropine) poisoning with central symptoms because it crosses the blood–brain barrier?",
+   "options": [
+    "Neostigmine",
+    "Pyridostigmine",
+    "Physostigmine",
+    "Edrophonium"
+   ],
+   "answer": 2,
+   "rationale": [
+    "Neostigmine is a quaternary amine and does not enter the CNS, so it cannot reverse delirium.",
+    "Pyridostigmine is quaternary and used orally in myasthenia gravis.",
+    "Correct. Physostigmine is a tertiary amine reversible cholinesterase inhibitor that enters the brain and reverses central and peripheral antimuscarinic toxicity (avoid in TCA overdose — risk of asystole/seizures).",
+    "Edrophonium is very short-acting and quaternary; historically used for the Tensilon test."
+   ],
+   "ref": "KAT|Ch 7"
+  },
+  {
+   "id": "ANS-02",
+   "topic": "cholinergic",
+   "level": 1,
+   "q": "A farmer presents with miosis, bradycardia, salivation, lacrimation, bronchorrhoea, diarrhoea and muscle fasciculations after spraying crops. Besides decontamination and atropine, which drug regenerates acetylcholinesterase if given early?",
+   "options": [
+    "Pralidoxime",
+    "Physostigmine",
+    "Flumazenil",
+    "Dantrolene"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Pralidoxime (an oxime) reactivates phosphorylated AChE before 'ageing' occurs and reverses nicotinic effects (weakness, fasciculations) that atropine cannot treat.",
+    "Physostigmine is itself a cholinesterase inhibitor and would worsen toxicity.",
+    "Flumazenil reverses benzodiazepines.",
+    "Dantrolene treats malignant hyperthermia and neuroleptic malignant syndrome."
+   ],
+   "pearl": "Atropine is titrated to drying of bronchial secretions (not to pupil size or heart rate alone).",
+   "ref": "KAT|Ch 58"
+  },
+  {
+   "id": "ANS-03",
+   "topic": "cholinergic",
+   "level": 1,
+   "q": "Which drug is first-line oral symptomatic therapy for myasthenia gravis?",
+   "options": [
+    "Atropine",
+    "Pyridostigmine",
+    "Bethanechol",
+    "Suxamethonium"
+   ],
+   "answer": 1,
+   "rationale": [
+    "Atropine may be used to counter muscarinic side effects but does not improve strength.",
+    "Correct. Pyridostigmine inhibits AChE and increases ACh at the neuromuscular junction; immunosuppression (prednisolone, azathioprine) treats the underlying autoimmunity.",
+    "Bethanechol is a muscarinic agonist for urinary retention; it has no nicotinic action.",
+    "Suxamethonium is a depolarizing neuromuscular blocker — dangerous in myasthenia."
+   ],
+   "pearl": "Excess pyridostigmine can cause cholinergic crisis (weakness + muscarinic signs) that may be confused with myasthenic crisis.",
+   "ref": "KAT|Ch 7"
+  },
+  {
+   "id": "ANS-04",
+   "topic": "cholinergic",
+   "level": 1,
+   "q": "Bethanechol is useful for postoperative non-obstructive urinary retention because it:",
+   "options": [
+    "Blocks M_{3} receptors on the detrusor",
+    "Selectively stimulates muscarinic receptors and is resistant to cholinesterase",
+    "Stimulates nicotinic receptors at autonomic ganglia",
+    "Relaxes the internal urethral sphincter through α_{1} blockade"
+   ],
+   "answer": 1,
+   "rationale": [
+    "Blocking M_{3} (e.g. oxybutynin) relaxes the detrusor and would worsen retention.",
+    "Correct. Bethanechol is a choline ester that is not hydrolysed by AChE and acts on muscarinic (not nicotinic) receptors, contracting the detrusor and stimulating GI motility.",
+    "Bethanechol has essentially no nicotinic activity.",
+    "α_{1} blockade (tamsulosin) relaxes the bladder neck in BPH; it is not bethanechol's action."
+   ],
+   "pearl": "Contraindicated in mechanical obstruction, asthma, peptic ulcer and bradycardia.",
+   "ref": "KAT|Ch 7"
+  },
+  {
+   "id": "ANS-05",
+   "topic": "anticholinergic",
+   "level": 1,
+   "q": "Which set of findings is expected in atropine toxicity?",
+   "options": [
+    "Miosis, sweating, bradycardia",
+    "Mydriasis, hot dry flushed skin, tachycardia, urinary retention, delirium",
+    "Hypothermia, diarrhoea, bronchospasm",
+    "Pinpoint pupils, respiratory depression, coma"
+   ],
+   "answer": 1,
+   "rationale": [
+    "These are cholinergic (muscarinic excess) signs — the opposite of atropine poisoning.",
+    "Correct. 'Hot as a hare, dry as a bone, red as a beet, blind as a bat, mad as a hatter, full as a flask.'",
+    "These are cholinergic signs.",
+    "This is the opioid toxidrome."
+   ],
+   "ref": "KAT|Ch 8"
+  },
+  {
+   "id": "ANS-06",
+   "topic": "anticholinergic",
+   "level": 1,
+   "q": "Tiotropium is used once daily as maintenance bronchodilator therapy in COPD. Its mechanism is:",
+   "options": [
+    "Long-acting β_{2}-agonist",
+    "Long-acting muscarinic (M_{3}) antagonist",
+    "Phosphodiesterase-4 inhibitor",
+    "Leukotriene receptor antagonist"
+   ],
+   "answer": 1,
+   "rationale": [
+    "LABAs include salmeterol, formoterol and indacaterol.",
+    "Correct. Tiotropium is a quaternary LAMA with slow dissociation from M_{3} receptors, giving 24-hour bronchodilation and few systemic effects.",
+    "Roflumilast is the PDE-4 inhibitor used in COPD.",
+    "Montelukast is the leukotriene receptor antagonist."
+   ],
+   "pearl": "Ipratropium is short-acting (SAMA); avoid combining SAMA with a LAMA.",
+   "ref": "KAT|Ch 20"
+  },
+  {
+   "id": "ANS-07",
+   "topic": "anticholinergic",
+   "level": 2,
+   "q": "Oxybutynin for overactive bladder is most likely to cause which adverse effect in an 82-year-old?",
+   "options": [
+    "Hypersalivation",
+    "Confusion and cognitive impairment",
+    "Bradycardia",
+    "Diarrhoea"
+   ],
+   "answer": 1,
+   "rationale": [
+    "Antimuscarinics cause dry mouth, not hypersalivation.",
+    "Correct. Oxybutynin is lipophilic and crosses the BBB; antimuscarinic burden in older adults is linked to confusion, falls and dementia risk (Beers criteria). Mirabegron (β_{3} agonist) is an alternative.",
+    "Antimuscarinics tend to cause tachycardia.",
+    "Antimuscarinics cause constipation."
+   ],
+   "ref": "BNF|Ch 7 — Urinary frequency, enuresis and incontinence"
+  },
+  {
+   "id": "ANS-08",
+   "topic": "nmj",
+   "level": 2,
+   "q": "Prolonged apnoea for several hours after a normal dose of suxamethonium (succinylcholine) suggests:",
+   "options": [
+    "Malignant hyperthermia",
+    "Plasma cholinesterase (butyrylcholinesterase) deficiency",
+    "Myasthenia gravis",
+    "Hyperkalaemia"
+   ],
+   "answer": 1,
+   "rationale": [
+    "Malignant hyperthermia presents with rigidity, hypercapnia, tachycardia and rising temperature — not isolated prolonged paralysis.",
+    "Correct. Suxamethonium is normally hydrolysed within minutes by plasma cholinesterase; inherited atypical enzyme (dibucaine number test) causes prolonged block requiring ventilation.",
+    "Myasthenics are actually resistant to depolarizing blockers.",
+    "Hyperkalaemia is an adverse effect of suxamethonium, not the cause of prolonged apnoea."
+   ],
+   "ref": "KAT|Ch 27"
+  },
+  {
+   "id": "ANS-09",
+   "topic": "nmj",
+   "level": 2,
+   "q": "Which drug rapidly reverses neuromuscular block from rocuronium by encapsulating it?",
+   "options": [
+    "Neostigmine",
+    "Sugammadex",
+    "Dantrolene",
+    "Atropine"
+   ],
+   "answer": 1,
+   "rationale": [
+    "Neostigmine reverses non-depolarizing block indirectly by increasing ACh, and needs glycopyrronium/atropine; it cannot reverse profound block.",
+    "Correct. Sugammadex is a modified γ-cyclodextrin that binds rocuronium (and vecuronium) in a 1:1 complex; it can reverse even deep block.",
+    "Dantrolene blocks ryanodine receptors (malignant hyperthermia).",
+    "Atropine only counteracts the muscarinic effects of neostigmine."
+   ],
+   "pearl": "Sugammadex can also bind progestogens — patients on hormonal contraception should use additional contraception for 7 days.",
+   "ref": "BNF|Sugammadex"
+  },
+  {
+   "id": "ANS-10",
+   "topic": "nmj",
+   "level": 2,
+   "q": "Suxamethonium should be avoided in which patient because of the risk of severe hyperkalaemia?",
+   "options": [
+    "Healthy adult undergoing elective surgery",
+    "Patient 10 days after major burns or with spinal cord injury",
+    "Patient with hypertension",
+    "Patient with asthma"
+   ],
+   "answer": 1,
+   "rationale": [
+    "A normal adult has only a small (≈0.5 mmol/L) transient rise in K^{+}.",
+    "Correct. Burns, crush injury, denervation and prolonged immobilization up-regulate extrajunctional nicotinic receptors; depolarization causes massive K^{+} efflux and arrhythmias.",
+    "Hypertension is not a contraindication.",
+    "Asthma is not a specific contraindication to suxamethonium."
+   ],
+   "ref": "KAT|Ch 27"
+  },
+  {
+   "id": "ANS-11",
+   "topic": "adrenergic",
+   "level": 1,
+   "q": "What is the correct initial adrenaline dose and route for an adult with anaphylaxis (UK Resuscitation Council / BNF)?",
+   "options": [
+    "1 mg IV bolus (1 in 10,000)",
+    "500 micrograms IM (0.5 mL of 1 in 1000) into the anterolateral thigh",
+    "50 micrograms subcutaneously",
+    "5 mg nebulized"
+   ],
+   "answer": 1,
+   "rationale": [
+    "1 mg IV is the dose for cardiac arrest; IV bolus adrenaline in a patient with a pulse can cause fatal arrhythmias outside specialist settings.",
+    "Correct. 500 micrograms IM (1 mg/mL), repeated after 5 minutes if no improvement.",
+    "SC absorption is slow and unreliable; the IM route is preferred.",
+    "Nebulized adrenaline is used in croup, not as first-line anaphylaxis treatment."
+   ],
+   "pearl": "Children: <6 years 150 micrograms; 6–12 years 300 micrograms; >12 years 500 micrograms (300 micrograms if small or prepubertal).",
+   "ref": "BNF|Ch 3 — Anaphylaxis"
+  },
+  {
+   "id": "ANS-12",
+   "topic": "adrenergic",
+   "level": 2,
+   "q": "Dobutamine is preferred in acute cardiogenic shock with low output because it mainly stimulates:",
+   "options": [
+    "α_{1} receptors → vasoconstriction",
+    "β_{1} receptors → increased contractility",
+    "D_{1} receptors → renal vasodilation",
+    "β_{2} receptors → bronchodilation"
+   ],
+   "answer": 1,
+   "rationale": [
+    "Strong α_{1} agonism is the action of phenylephrine and noradrenaline.",
+    "Correct. Dobutamine is a β_{1}-selective inotrope with less tachycardia than isoprenaline.",
+    "D_{1} stimulation is a property of low-dose dopamine and fenoldopam.",
+    "β_{2} effects of dobutamine are modest; bronchodilation is not why it is used."
+   ],
+   "ref": "KAT|Ch 9"
+  },
+  {
+   "id": "ANS-13",
+   "topic": "adrenergic",
+   "level": 2,
+   "q": "Intravenous phenylephrine raises blood pressure. What happens to heart rate, and why?",
+   "options": [
+    "Increases — direct β_{1} stimulation",
+    "Decreases — reflex baroreceptor-mediated vagal activation",
+    "Unchanged — no cardiovascular effects",
+    "Increases — reflex sympathetic activation"
+   ],
+   "answer": 1,
+   "rationale": [
+    "Phenylephrine is a pure α_{1} agonist with no direct β_{1} action.",
+    "Correct. The rise in BP activates the baroreceptor reflex, increasing vagal tone and causing reflex bradycardia.",
+    "Phenylephrine has obvious cardiovascular effects.",
+    "Reflex sympathetic activation (tachycardia) follows a fall in BP, e.g. with vasodilators."
+   ],
+   "ref": "KAT|Ch 9"
+  },
+  {
+   "id": "ANS-14",
+   "topic": "adrenergic",
+   "level": 2,
+   "q": "A patient taking phenelzine (MAOI) eats aged cheese and develops severe headache and a BP of 230/130 mmHg. Which mechanism explains this?",
+   "options": [
+    "Tyramine, normally metabolized by intestinal MAO-A, enters the circulation and releases noradrenaline from nerve endings",
+    "Cheese contains histamine that blocks α-receptors",
+    "Phenelzine blocks noradrenaline release",
+    "Serotonin syndrome from dietary tryptophan"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Tyramine is an indirect sympathomimetic; with MAO-A inhibited it escapes first-pass metabolism, displacing stored (and increased) noradrenaline → hypertensive crisis.",
+    "Histamine does not block α-receptors; this is not the mechanism.",
+    "MAOIs increase, not block, noradrenaline stores.",
+    "Serotonin syndrome presents with clonus, hyperthermia and agitation; the cheese reaction is a hypertensive crisis."
+   ],
+   "pearl": "Foods to avoid with MAOIs: aged cheese, yeast extracts, cured meats, fermented soy, draught beer. Moclobemide (reversible MAO-A) has much lower risk.",
+   "ref": "KAT|Ch 30"
+  },
+  {
+   "id": "ANS-15",
+   "topic": "adrenergic",
+   "level": 1,
+   "q": "Clonidine must not be stopped abruptly because:",
+   "options": [
+    "It causes irreversible hypotension",
+    "Rebound hypertension and sympathetic overactivity can occur",
+    "It causes hypoglycaemia",
+    "It causes bronchospasm"
+   ],
+   "answer": 1,
+   "rationale": [
+    "Clonidine is stopped to avoid rebound hypertension, not to prevent hypotension.",
+    "Correct. Clonidine is a central α_{2} agonist that reduces sympathetic outflow; sudden withdrawal causes a surge of catecholamines (hypertensive crisis, tachycardia, anxiety). Taper over 2–4 weeks.",
+    "Clonidine is not associated with hypoglycaemia.",
+    "Bronchospasm is a risk of non-selective β-blockers, not clonidine."
+   ],
+   "ref": "KAT|Ch 11"
+  },
+  {
+   "id": "ANS-16",
+   "topic": "adrenergic-blockers",
+   "level": 1,
+   "q": "Propranolol is contraindicated in a patient with:",
+   "options": [
+    "Essential tremor",
+    "History of asthma",
+    "Migraine prophylaxis",
+    "Thyrotoxic symptoms"
+   ],
+   "answer": 1,
+   "rationale": [
+    "Essential tremor is an indication for propranolol.",
+    "Correct. Non-selective β-blockade blocks β_{2}-mediated bronchodilation and can cause fatal bronchospasm. The BNF advises avoiding all β-blockers in asthma unless no alternative exists.",
+    "Propranolol is used for migraine prophylaxis.",
+    "Propranolol controls tremor and tachycardia of thyrotoxicosis and also reduces T4 → T3 conversion."
+   ],
+   "ref": "BNF|Propranolol hydrochloride"
+  },
+  {
+   "id": "ANS-17",
+   "topic": "adrenergic-blockers",
+   "level": 2,
+   "q": "Why must an α-blocker (phenoxybenzamine) be started before a β-blocker in phaeochromocytoma?",
+   "options": [
+    "β-blockers increase catecholamine release from the tumour",
+    "Unopposed α-mediated vasoconstriction after β_{2} blockade can precipitate a hypertensive crisis",
+    "α-blockers are more potent antihypertensives",
+    "β-blockers are contraindicated permanently in phaeochromocytoma"
+   ],
+   "answer": 1,
+   "rationale": [
+    "β-blockers do not increase tumour secretion.",
+    "Correct. β_{2}-mediated vasodilation partially offsets α_{1} vasoconstriction; blocking it first leaves α effects unopposed. Start α-blockade, then add a β-blocker to control tachycardia.",
+    "Relative potency is not the reason for the sequence.",
+    "β-blockers are used after adequate α-blockade."
+   ],
+   "ref": "KAT|Ch 10"
+  },
+  {
+   "id": "ANS-18",
+   "topic": "adrenergic-blockers",
+   "level": 1,
+   "q": "Which drug is a selective α_{1A}-blocker used for symptoms of benign prostatic hyperplasia with less effect on blood pressure?",
+   "options": [
+    "Prazosin",
+    "Tamsulosin",
+    "Finasteride",
+    "Phentolamine"
+   ],
+   "answer": 1,
+   "rationale": [
+    "Prazosin is non-subtype-selective α_{1} and causes first-dose postural hypotension.",
+    "Correct. Tamsulosin is relatively selective for α_{1A} receptors in the prostate. Warn about floppy iris syndrome during cataract surgery.",
+    "Finasteride is a 5α-reductase inhibitor that shrinks the prostate over months.",
+    "Phentolamine is a non-selective, short-acting α-blocker used IV."
+   ],
+   "ref": "KAT|Ch 10"
+  },
+  {
+   "id": "ANS-19",
+   "topic": "adrenergic-blockers",
+   "level": 2,
+   "q": "Why should β-blockers be used cautiously in insulin-treated diabetes?",
+   "options": [
+    "They cause severe hyperglycaemia in all patients",
+    "They can mask the adrenergic warning signs of hypoglycaemia (tremor, palpitations) and delay recovery",
+    "They inactivate insulin",
+    "They are contraindicated in all diabetic patients"
+   ],
+   "answer": 1,
+   "rationale": [
+    "β-blockers may modestly affect glycaemia but do not cause severe hyperglycaemia in all patients.",
+    "Correct. Tachycardia and tremor are blunted (sweating persists); non-selective agents also delay glycogenolysis-dependent recovery. Cardioselective agents are preferred.",
+    "β-blockers do not inactivate insulin.",
+    "They are not contraindicated — they reduce mortality after MI and in heart failure in diabetic patients."
+   ],
+   "ref": "BNF|β-adrenoceptor blocking drugs"
+  },
+  {
+   "id": "ANS-20",
+   "topic": "adrenergic-blockers",
+   "level": 2,
+   "q": "Which β-blocker also has α_{1}-blocking activity and is used in heart failure with reduced ejection fraction?",
+   "options": [
+    "Atenolol",
+    "Carvedilol",
+    "Sotalol",
+    "Esmolol"
+   ],
+   "answer": 1,
+   "rationale": [
+    "Atenolol is β_{1}-selective without α-blocking activity and is not a heart-failure β-blocker.",
+    "Correct. Carvedilol blocks β_{1}, β_{2} and α_{1}; with bisoprolol and metoprolol succinate (and nebivolol in older adults) it reduces mortality in HFrEF.",
+    "Sotalol is a non-selective β-blocker with class III action.",
+    "Esmolol is an ultra-short-acting IV β_{1} blocker."
+   ],
+   "pearl": "Labetalol also blocks α_{1} and β; it is used for hypertension in pregnancy.",
+   "ref": "KAT|Ch 10"
+  },
+  {
+   "id": "ANS-21",
+   "topic": "ans-eye",
+   "level": 2,
+   "q": "Which glaucoma drug lowers intra-ocular pressure by increasing uveoscleral outflow?",
+   "options": [
+    "Timolol",
+    "Latanoprost",
+    "Acetazolamide",
+    "Brimonidine (as its main action)"
+   ],
+   "answer": 1,
+   "rationale": [
+    "Timolol reduces aqueous humour production by the ciliary epithelium.",
+    "Correct. Prostaglandin F_{2α} analogues increase uveoscleral outflow; once-daily, first-line in open-angle glaucoma. Side effects: increased brown iris pigmentation and eyelash growth.",
+    "Acetazolamide (carbonic anhydrase inhibitor) reduces aqueous production.",
+    "Brimonidine (α_{2} agonist) mainly reduces aqueous production (with some increase in uveoscleral outflow)."
+   ],
+   "ref": "KAT|Ch 10"
+  },
+  {
+   "id": "ANS-22",
+   "topic": "ans-eye",
+   "level": 1,
+   "q": "Which drug is contraindicated in a patient with narrow (closed) angle glaucoma?",
+   "options": [
+    "Pilocarpine",
+    "Atropine eye drops",
+    "Timolol",
+    "Acetazolamide"
+   ],
+   "answer": 1,
+   "rationale": [
+    "Pilocarpine (miotic) opens the angle and is used in acute angle closure.",
+    "Correct. Antimuscarinic mydriasis bunches the iris into the angle and can precipitate acute angle closure. Be cautious with systemic antimuscarinics too (e.g. TCAs, first-generation antihistamines).",
+    "Timolol is used in angle-closure glaucoma.",
+    "Acetazolamide is used to lower pressure acutely in angle closure."
+   ],
+   "ref": "KAT|Ch 8"
+  },
+  {
+   "id": "ANS-23",
+   "topic": "cholinergic",
+   "level": 2,
+   "q": "Donepezil, used for Alzheimer's disease, may cause which cardiovascular adverse effect?",
+   "options": [
+    "Tachycardia",
+    "Bradycardia and syncope",
+    "Severe hypertension",
+    "Peripheral oedema"
+   ],
+   "answer": 1,
+   "rationale": [
+    "Increased cholinergic tone slows, rather than speeds, the heart.",
+    "Correct. Central AChE inhibitors increase vagal tone, causing bradycardia, heart block and syncope; caution with β-blockers and in sick sinus syndrome.",
+    "Hypertension is not typical.",
+    "Peripheral oedema is a dihydropyridine CCB effect."
+   ],
+   "ref": "BNF|Donepezil hydrochloride"
+  },
+  {
+   "id": "ANS-24",
+   "topic": "adrenergic",
+   "level": 2,
+   "q": "In a patient pre-treated with an α-blocker, injection of adrenaline produces a fall in blood pressure. This 'adrenaline reversal' occurs because:",
+   "options": [
+    "α-blockers convert adrenaline to noradrenaline",
+    "β_{2}-mediated vasodilation by adrenaline is unmasked once α_{1} vasoconstriction is blocked",
+    "Adrenaline acts as an antagonist in this setting",
+    "Adrenaline releases histamine"
+   ],
+   "answer": 1,
+   "rationale": [
+    "There is no conversion of adrenaline to noradrenaline.",
+    "Correct. Adrenaline stimulates both α_{1} (constriction) and β_{2} (dilation in skeletal-muscle vessels); with α blocked, the net effect is vasodilation and hypotension.",
+    "Adrenaline remains an agonist; the response depends on which receptors remain available.",
+    "Adrenaline does not release histamine."
+   ],
+   "ref": "KAT|Ch 10"
+  },
+  {
+   "id": "ANSX-01",
+   "topic": "cholinergic",
+   "level": 1,
+   "q": "Which neurotransmitter is released by ALL preganglionic autonomic neurons?",
+   "options": [
+    "Acetylcholine (acting on nicotinic N_{N} receptors)",
+    "Noradrenaline",
+    "Dopamine",
+    "Adrenaline"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Both sympathetic and parasympathetic ganglia.",
+    "Most postganglionic sympathetic neurons.",
+    "Renal vasculature.",
+    "Adrenal medulla hormone."
+   ],
+   "ref": "KAT|Ch 6"
+  },
+  {
+   "id": "ANSX-02",
+   "topic": "cholinergic",
+   "level": 2,
+   "q": "Sympathetic postganglionic fibres to sweat glands release which transmitter?",
+   "options": [
+    "Acetylcholine acting on muscarinic receptors",
+    "Noradrenaline acting on α₁",
+    "Adrenaline",
+    "Dopamine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Exception to the rule.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 6"
+  },
+  {
+   "id": "ANSX-03",
+   "topic": "cholinergic",
+   "level": 2,
+   "q": "Bethanechol is used for postoperative urinary retention because it:",
+   "options": [
+    "Is a muscarinic agonist resistant to cholinesterase, contracting the detrusor",
+    "Blocks α₁ receptors",
+    "Is a cholinesterase inhibitor",
+    "Relaxes the detrusor"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. No nicotinic action.",
+    "Tamsulosin.",
+    "Neostigmine.",
+    "Opposite."
+   ],
+   "ref": "KAT|Ch 7"
+  },
+  {
+   "id": "ANSX-04",
+   "topic": "cholinergic",
+   "level": 2,
+   "q": "Pilocarpine lowers intraocular pressure in angle-closure glaucoma by:",
+   "options": [
+    "Contracting the ciliary muscle and constricting the pupil (miosis), opening the trabecular meshwork",
+    "Reducing aqueous production",
+    "Increasing uveoscleral outflow",
+    "Dilating the pupil"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Muscarinic agonist.",
+    "β-blockers, carbonic anhydrase inhibitors.",
+    "Prostaglandin analogues.",
+    "Mydriasis worsens angle closure."
+   ],
+   "ref": "KAT|Ch 7"
+  },
+  {
+   "id": "ANSX-05",
+   "topic": "cholinergic",
+   "level": 2,
+   "q": "Which drug treats central anticholinergic toxicity because it is a tertiary amine that crosses the BBB?",
+   "options": [
+    "Physostigmine",
+    "Neostigmine",
+    "Pyridostigmine",
+    "Edrophonium"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Neostigmine and pyridostigmine are quaternary and do not.",
+    "Quaternary.",
+    "Quaternary.",
+    "Quaternary, very short-acting."
+   ],
+   "ref": "KAT|Ch 7"
+  },
+  {
+   "id": "ANSX-06",
+   "topic": "cholinergic",
+   "level": 2,
+   "q": "Rivastigmine and donepezil are used in Alzheimer disease because they:",
+   "options": [
+    "Inhibit acetylcholinesterase in the brain, increasing cortical ACh",
+    "Block muscarinic receptors",
+    "Increase dopamine",
+    "Remove amyloid plaques"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Modest symptomatic benefit; memantine is an NMDA antagonist.",
+    "Would worsen cognition.",
+    "No.",
+    "Monoclonal antibodies (lecanemab) target amyloid."
+   ],
+   "ref": "KAT|Ch 7"
+  },
+  {
+   "id": "ANSX-07",
+   "topic": "cholinergic",
+   "level": 3,
+   "q": "In organophosphate poisoning, pralidoxime must be given early because:",
+   "options": [
+    "It reactivates acetylcholinesterase only before 'ageing' of the phosphorylated enzyme",
+    "It is a muscarinic antagonist",
+    "It increases ACh synthesis",
+    "It is metabolized slowly"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Atropine treats muscarinic effects; pralidoxime helps nicotinic weakness.",
+    "That is atropine.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 7"
+  },
+  {
+   "id": "ANSX-08",
+   "topic": "anticholinergic",
+   "level": 2,
+   "q": "Which antimuscarinic is used topically in eye examinations for short mydriasis and cycloplegia?",
+   "options": [
+    "Tropicamide or cyclopentolate",
+    "Pilocarpine",
+    "Timolol",
+    "Phenylephrine alone"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Atropine lasts 7–10 days.",
+    "Causes miosis.",
+    "β-blocker for glaucoma.",
+    "Mydriasis without cycloplegia."
+   ],
+   "ref": "KAT|Ch 8"
+  },
+  {
+   "id": "ANSX-09",
+   "topic": "anticholinergic",
+   "level": 2,
+   "q": "An inhaled antimuscarinic used for COPD maintenance is:",
+   "options": [
+    "Tiotropium",
+    "Salmeterol",
+    "Montelukast",
+    "Theophylline"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Long-acting M₃ blocker; ipratropium is short-acting.",
+    "LABA.",
+    "LTRA.",
+    "PDE inhibitor/adenosine antagonist."
+   ],
+   "ref": "KAT|Ch 20"
+  },
+  {
+   "id": "ANSX-10",
+   "topic": "anticholinergic",
+   "level": 2,
+   "q": "Which finding distinguishes anticholinergic toxicity from sympathomimetic toxicity?",
+   "options": [
+    "Dry, hot skin (no sweating) — sympathomimetics cause sweating",
+    "Mydriasis",
+    "Tachycardia",
+    "Agitation"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. 'Dry as a bone, red as a beet, hot as a hare, blind as a bat, mad as a hatter'.",
+    "Both.",
+    "Both.",
+    "Both."
+   ],
+   "ref": "KAT|Ch 8"
+  },
+  {
+   "id": "ANSX-11",
+   "topic": "nmj",
+   "level": 2,
+   "q": "Succinylcholine causes paralysis by:",
+   "options": [
+    "Persistent depolarization of the motor end plate (phase I block) — fasciculations then flaccid paralysis",
+    "Competitive blockade of nicotinic receptors",
+    "Blocking ACh release",
+    "Blocking Ca²⁺ release from the SR"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Not reversed (worsened) by neostigmine in phase I.",
+    "Non-depolarizing agents (rocuronium).",
+    "Botulinum toxin.",
+    "Dantrolene."
+   ],
+   "ref": "KAT|Ch 27"
+  },
+  {
+   "id": "ANSX-12",
+   "topic": "nmj",
+   "level": 2,
+   "q": "Which adverse effect of succinylcholine is dangerous in burns, crush injuries and denervation?",
+   "options": [
+    "Hyperkalaemia from extrajunctional receptor proliferation",
+    "Hypoglycaemia",
+    "Bronchodilation",
+    "Hypocalcaemia"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Can cause cardiac arrest.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 27"
+  },
+  {
+   "id": "ANSX-13",
+   "topic": "nmj",
+   "level": 2,
+   "q": "Sugammadex reverses rocuronium by:",
+   "options": [
+    "Encapsulating (chelating) the steroidal relaxant molecule",
+    "Inhibiting acetylcholinesterase",
+    "Blocking nicotinic receptors",
+    "Enhancing rocuronium metabolism"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Rapid reversal without muscarinic effects.",
+    "Neostigmine (given with glycopyrronium).",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 27"
+  },
+  {
+   "id": "ANSX-14",
+   "topic": "nmj",
+   "level": 2,
+   "q": "Botulinum toxin causes paralysis by:",
+   "options": [
+    "Cleaving SNARE proteins, preventing ACh vesicle release",
+    "Blocking nicotinic receptors",
+    "Inhibiting choline uptake",
+    "Inhibiting ACh storage in vesicles"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Used therapeutically for dystonia, spasticity, hyperhidrosis.",
+    "No.",
+    "Hemicholinium.",
+    "Vesamicol."
+   ],
+   "ref": "KAT|Ch 6"
+  },
+  {
+   "id": "ANSX-15",
+   "topic": "nmj",
+   "level": 2,
+   "q": "Which centrally acting skeletal muscle relaxant is a GABA-B agonist used for spasticity?",
+   "options": [
+    "Baclofen",
+    "Dantrolene",
+    "Tizanidine",
+    "Diazepam"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Abrupt withdrawal → seizures/hallucinations.",
+    "Acts peripherally on RyR1.",
+    "α₂ agonist.",
+    "GABA-A modulator."
+   ],
+   "ref": "KAT|Ch 27"
+  },
+  {
+   "id": "ANSX-16",
+   "topic": "adrenergic",
+   "level": 2,
+   "q": "Which receptor mediates adrenaline-induced hepatic glycogenolysis and hyperglycaemia?",
+   "options": [
+    "β₂ (and α₁)",
+    "M₂",
+    "D₁",
+    "H₁"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Increases glucose output.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 9"
+  },
+  {
+   "id": "ANSX-17",
+   "topic": "adrenergic",
+   "level": 2,
+   "q": "Dobutamine is used in cardiogenic shock mainly because it:",
+   "options": [
+    "Is a β₁ agonist increasing contractility with little vasoconstriction",
+    "Is a pure α₁ agonist",
+    "Is a D₂ agonist",
+    "Blocks β₁ receptors"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Inotrope.",
+    "Phenylephrine.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 9"
+  },
+  {
+   "id": "ANSX-18",
+   "topic": "adrenergic",
+   "level": 2,
+   "q": "Clonidine lowers blood pressure by:",
+   "options": [
+    "Stimulating central α₂ receptors, reducing sympathetic outflow",
+    "Blocking α₁ receptors",
+    "Blocking β₁ receptors",
+    "Depleting noradrenaline stores"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Abrupt withdrawal → rebound hypertension.",
+    "Prazosin.",
+    "No.",
+    "Reserpine."
+   ],
+   "ref": "KAT|Ch 11"
+  },
+  {
+   "id": "ANSX-19",
+   "topic": "adrenergic",
+   "level": 2,
+   "q": "Reserpine reduces sympathetic activity by:",
+   "options": [
+    "Irreversibly blocking VMAT, depleting vesicular noradrenaline, dopamine and serotonin",
+    "Blocking noradrenaline reuptake",
+    "Inhibiting tyrosine hydroxylase",
+    "Blocking α₂"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Can cause depression.",
+    "Cocaine/TCAs.",
+    "Metirosine.",
+    "Yohimbine."
+   ],
+   "ref": "KAT|Ch 6"
+  },
+  {
+   "id": "ANSX-20",
+   "topic": "adrenergic",
+   "level": 1,
+   "q": "The rate-limiting enzyme in catecholamine synthesis is:",
+   "options": [
+    "Tyrosine hydroxylase",
+    "DOPA decarboxylase",
+    "Dopamine β-hydroxylase",
+    "Phenylethanolamine N-methyltransferase"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Tyrosine → DOPA.",
+    "Not rate-limiting.",
+    "Not rate-limiting.",
+    "Converts NA to adrenaline in adrenal medulla."
+   ],
+   "ref": "KAT|Ch 6"
+  },
+  {
+   "id": "ANSX-21",
+   "topic": "adrenergic",
+   "level": 2,
+   "q": "Cocaine and tricyclic antidepressants potentiate noradrenaline by:",
+   "options": [
+    "Blocking the noradrenaline reuptake transporter (NET, uptake 1)",
+    "Inhibiting MAO",
+    "Stimulating NA release",
+    "Blocking α₂ receptors"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Cocaine also blocks DAT and SERT.",
+    "MAOIs.",
+    "Amphetamine/tyramine.",
+    "No."
+   ],
+   "ref": "KAT|Ch 6"
+  },
+  {
+   "id": "ANSX-22",
+   "topic": "adrenergic",
+   "level": 2,
+   "q": "Atomoxetine is used in ADHD as a:",
+   "options": [
+    "Selective noradrenaline reuptake inhibitor (non-stimulant)",
+    "Dopamine-releasing stimulant",
+    "MAO inhibitor",
+    "α₂ antagonist"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Low abuse potential; monitor for suicidal ideation.",
+    "Amphetamines.",
+    "No.",
+    "Guanfacine is an α₂ AGONIST also used in ADHD."
+   ],
+   "ref": "KAT|Ch 9"
+  },
+  {
+   "id": "ANSX-23",
+   "topic": "adrenergic-blockers",
+   "level": 2,
+   "q": "Tamsulosin relieves BPH symptoms by:",
+   "options": [
+    "Selective α₁A blockade relaxing prostatic and bladder-neck smooth muscle",
+    "Inhibiting 5α-reductase",
+    "Blocking M₃ receptors",
+    "Stimulating β₃"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Floppy iris syndrome in cataract surgery; first-dose hypotension.",
+    "Finasteride.",
+    "No.",
+    "Mirabegron."
+   ],
+   "ref": "KAT|Ch 10"
+  },
+  {
+   "id": "ANSX-24",
+   "topic": "adrenergic-blockers",
+   "level": 2,
+   "q": "Phenoxybenzamine is used before surgery for phaeochromocytoma because it:",
+   "options": [
+    "Irreversibly blocks α receptors, preventing hypertensive crises (β-blocker added only after α-blockade)",
+    "Inhibits catecholamine synthesis only",
+    "Is a selective β₁ blocker",
+    "Is a reversible α₂ agonist"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. β-blocker first would leave unopposed α vasoconstriction.",
+    "Metirosine.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 10"
+  },
+  {
+   "id": "ANSX-25",
+   "topic": "adrenergic-blockers",
+   "level": 2,
+   "q": "Which β-blocker has intrinsic sympathomimetic activity (partial agonist)?",
+   "options": [
+    "Pindolol",
+    "Atenolol",
+    "Propranolol",
+    "Bisoprolol"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Less bradycardia; avoided after MI.",
+    "No ISA.",
+    "No ISA.",
+    "No ISA."
+   ],
+   "ref": "KAT|Ch 10"
+  },
+  {
+   "id": "ANSX-26",
+   "topic": "adrenergic-blockers",
+   "level": 2,
+   "q": "Which β-blocker also releases nitric oxide (vasodilating)?",
+   "options": [
+    "Nebivolol",
+    "Nadolol",
+    "Esmolol",
+    "Sotalol"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Highly β₁ selective + NO-mediated vasodilation.",
+    "Non-selective, renal excretion, long half-life.",
+    "Ultra-short-acting IV.",
+    "Also class III."
+   ],
+   "ref": "KAT|Ch 10"
+  },
+  {
+   "id": "ANSX-27",
+   "topic": "ans-eye",
+   "level": 2,
+   "q": "Timolol eye drops lower intraocular pressure by:",
+   "options": [
+    "Reducing aqueous humour production by the ciliary epithelium",
+    "Increasing trabecular outflow",
+    "Increasing uveoscleral outflow",
+    "Constricting the pupil"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Systemic absorption can cause bronchospasm/bradycardia.",
+    "Pilocarpine.",
+    "Latanoprost.",
+    "Pilocarpine."
+   ],
+   "ref": "KAT|Ch 10"
+  },
+  {
+   "id": "ANSX-28",
+   "topic": "ans-eye",
+   "level": 2,
+   "q": "Latanoprost eye drops can cause which characteristic adverse effect?",
+   "options": [
+    "Permanent darkening of the iris and lengthening of eyelashes",
+    "Bronchospasm",
+    "Miosis",
+    "Metabolic acidosis"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. PGF₂α analogue increasing uveoscleral outflow.",
+    "Timolol.",
+    "Pilocarpine.",
+    "Systemic acetazolamide."
+   ],
+   "ref": "KAT|Ch 10"
+  },
+  {
+   "id": "ANSX-29",
+   "topic": "ans-eye",
+   "level": 2,
+   "q": "Brimonidine lowers IOP as a/an:",
+   "options": [
+    "α₂ agonist (reduces aqueous production and increases uveoscleral outflow)",
+    "α₁ antagonist",
+    "Muscarinic antagonist",
+    "Carbonic anhydrase inhibitor"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Avoid in young children (CNS depression).",
+    "No.",
+    "No.",
+    "Dorzolamide, brinzolamide."
+   ],
+   "ref": "KAT|Ch 10"
+  }
+ ]
+}

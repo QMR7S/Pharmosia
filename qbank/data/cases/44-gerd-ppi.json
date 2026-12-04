@@ -1,0 +1,91 @@
+{
+ "id": "cf.gerd-ppi",
+ "order": 44,
+ "title": "GORD treated with a proton-pump inhibitor",
+ "title_ar": "الارتجاع المعدي المريئي ومثبطات مضخة البروتون",
+ "system": "gastroenterology",
+ "system_ar": "الجهاز الهضمي",
+ "stage": 3,
+ "level": 1,
+ "refs": [
+  "CFP|Case 35",
+  "KAT|Ch 62",
+  "BNF|Omeprazole"
+ ],
+ "presentation": {
+  "text": "A 48-year-old man has heartburn and acid regurgitation after meals and when lying down, 4–5 days a week. No alarm features. Omeprazole 20 mg is started."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How do PPIs reduce acid?",
+   "options": [
+    "Prodrugs activated in the acidic canaliculus; irreversibly bind cysteines of the parietal-cell H⁺/K⁺-ATPase",
+    "Block H₂ receptors",
+    "Neutralize acid",
+    "Block muscarinic M₁ receptors"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Famotidine, ranitidine.",
+    "Antacids.",
+    "Pirenzepine."
+   ],
+   "ref": "KAT|Ch 62"
+  },
+  {
+   "id": "s2",
+   "title_ar": "التوقيت",
+   "points": 4,
+   "q": "When should omeprazole be taken?",
+   "options": [
+    "30–60 minutes before breakfast — pumps are activated by food",
+    "At bedtime with antacids",
+    "Only when heartburn occurs",
+    "Chewed with milk"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Less effective; antacids reduce activation.",
+    "PPIs need regular dosing for maximum effect.",
+    "Enteric-coated: swallow whole."
+   ],
+   "ref": "BNF|Omeprazole"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الاستخدام الطويل",
+   "points": 4,
+   "q": "Which long-term PPI risks are recognized? (Select ALL that apply.)",
+   "options": [
+    "Hypomagnesaemia",
+    "C. difficile infection and enteric infections",
+    "Increased fracture risk and B₁₂ deficiency",
+    "Hyperkalaemia",
+    "Gastric hypoacidity improves iron absorption"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect.",
+    "Incorrect. Iron absorption DEcreases."
+   ],
+   "ref": "BNF|Omeprazole"
+  }
+ ],
+ "summary": [
+  "PPIs irreversibly inhibit H⁺/K⁺-ATPase; take before breakfast.",
+  "Omeprazole/esomeprazole inhibit CYP2C19 — reduce clopidogrel activation.",
+  "Long-term: ↓Mg²⁺, ↓B₁₂, fractures, C. difficile; step down to lowest effective dose."
+ ]
+}

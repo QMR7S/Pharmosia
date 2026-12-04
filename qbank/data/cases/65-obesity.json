@@ -1,0 +1,90 @@
+{
+ "id": "cf.obesity",
+ "order": 65,
+ "title": "Pharmacotherapy for obesity",
+ "title_ar": "العلاج الدوائي للسمنة",
+ "system": "endocrine",
+ "system_ar": "الغدد والاستقلاب",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 56",
+  "BNF|Obesity"
+ ],
+ "presentation": {
+  "text": "A 35-year-old woman with BMI 32 and a strong family history of type 2 diabetes asks about weight-loss medicines after 6 months of diet and exercise with little effect."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الأورليستات",
+   "points": 4,
+   "q": "How does orlistat work?",
+   "options": [
+    "Inhibits gastric and pancreatic lipases, reducing absorption of dietary fat by ~30%",
+    "Suppresses appetite centrally",
+    "Increases thermogenesis",
+    "Is a GLP-1 agonist"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "No.",
+    "No.",
+    "Semaglutide/liraglutide."
+   ],
+   "ref": "BNF|Obesity"
+  },
+  {
+   "id": "s2",
+   "title_ar": "آثار الأورليستات",
+   "points": 4,
+   "q": "Which counselling points for orlistat are correct? (Select ALL that apply.)",
+   "options": [
+    "Oily, urgent stools and flatulence — worse with high-fat meals",
+    "Can reduce absorption of fat-soluble vitamins — consider a multivitamin at bedtime",
+    "Can reduce efficacy of oral contraceptives if severe diarrhoea occurs, and affect levothyroxine/ciclosporin",
+    "Take once daily on an empty stomach regardless of meals",
+    "It causes hypoglycaemia"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. With (or up to 1 h after) each main meal containing fat.",
+    "Incorrect."
+   ],
+   "ref": "BNF|Obesity"
+  },
+  {
+   "id": "s3",
+   "title_ar": "GLP-1",
+   "points": 4,
+   "q": "Which statement about GLP-1 receptor agonists for weight loss is correct?",
+   "options": [
+    "They slow gastric emptying and reduce appetite; GI effects common; risk of pancreatitis and gallbladder disease; avoid in pregnancy",
+    "They are taken as daily tablets with no GI effects",
+    "They work by blocking intestinal lipase",
+    "They are safe and recommended in pregnancy"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Most are injections; GI effects are common.",
+    "No.",
+    "Avoid in pregnancy."
+   ],
+   "ref": "BNF|Obesity"
+  }
+ ],
+ "summary": [
+  "Obesity drugs adjunct to lifestyle: orlistat, GLP-1 RAs (liraglutide, semaglutide), tirzepatide.",
+  "Orlistat: steatorrhoea, ↓ fat-soluble vitamins; interacts with levothyroxine, ciclosporin, amiodarone.",
+  "Withdrawn agents (sibutramine, rimonabant) illustrate CV/psychiatric risks."
+ ]
+}

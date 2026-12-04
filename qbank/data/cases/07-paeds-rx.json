@@ -1,0 +1,141 @@
+{
+ "id": "case.paeds-rx",
+ "order": 7,
+ "title": "Screening a paediatric prescription for acute otitis media",
+ "title_ar": "تدقيق وصفة طفل مصاب بالتهاب الأذن الوسطى الحاد",
+ "system": "paediatrics",
+ "system_ar": "طب الأطفال",
+ "stage": 5,
+ "level": 2,
+ "refs": [
+  "BNFC|Paracetamol; Amoxicillin; Ibuprofen",
+  "BNF|Otitis media"
+ ],
+ "presentation": {
+  "text": "A mother brings this prescription to your pharmacy for her 3-year-old son (14 kg). He has had ear pain and fever for 4 days and was diagnosed with acute otitis media. He has no allergies and takes no other medicines. He is drinking well and is alert.",
+  "figures": [
+   {
+    "src": "prescription-paeds",
+    "caption": "The prescription presented at the pharmacy."
+   }
+  ]
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "اكتشاف الخطأ",
+   "points": 5,
+   "q": "Which item contains a clinically important dosing error?",
+   "options": [
+    "Item 1 — amoxicillin",
+    "Item 2 — paracetamol",
+    "Item 3 — ibuprofen",
+    "No error — dispense as written"
+   ],
+   "answer": 1,
+   "rationale": [
+    "250 mg three times daily is the BNFC dose for children 1–4 years.",
+    "Correct. 15 mL of 120 mg/5 mL = 360 mg per dose = 25.7 mg/kg — nearly double the usual single dose (≈ 15 mg/kg). Up to 4 doses a day would give 1,440 mg/day (≈ 103 mg/kg/day) — a risk of hepatotoxicity.",
+    "100 mg three times daily (≈ 7 mg/kg/dose) is appropriate for a 1–3-year-old.",
+    "Dispensing as written could cause paracetamol toxicity."
+   ],
+   "ref": "BNFC|Paracetamol"
+  },
+  {
+   "id": "s2",
+   "title_ar": "تصحيح جرعة الباراسيتامول",
+   "points": 4,
+   "q": "After contacting the prescriber, what is the appropriate paracetamol dose volume (BNFC age 2–3 years: 180 mg per dose) using 120 mg/5 mL?",
+   "options": [
+    "2.5 mL",
+    "5 mL",
+    "7.5 mL",
+    "10 mL"
+   ],
+   "answer": 2,
+   "rationale": [
+    "2.5 mL = 60 mg — too low.",
+    "5 mL = 120 mg — the dose for 6 months–2 years.",
+    "Correct. 180 mg ÷ 24 mg/mL = 7.5 mL, every 4–6 hours, maximum 4 doses in 24 hours (≈ 12.9 mg/kg/dose for 14 kg).",
+    "10 mL = 240 mg — the dose for 4–5 years."
+   ],
+   "ref": "BNFC|Paracetamol",
+   "keepOrder": true
+  },
+  {
+   "id": "s3",
+   "title_ar": "مراجعة الأموكسيسيلين",
+   "points": 3,
+   "q": "Is the amoxicillin prescription appropriate?",
+   "options": [
+    "Yes — amoxicillin is first-line for acute otitis media needing antibiotics; 250 mg three times daily for 5–7 days fits a 1–4-year-old",
+    "No — the dose should be 1 g three times daily",
+    "No — it should be given for 14 days",
+    "No — ciprofloxacin is preferred in children"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. NICE NG91: antibiotics are reasonable when systemically unwell, at high risk, or not improving after 3 days; amoxicillin 5–7 days.",
+    "1 g three times daily is an adult high dose.",
+    "14 days is unnecessarily long.",
+    "Quinolones are avoided in children and are not first-line for otitis media."
+   ],
+   "ref": "BNF|Otitis media"
+  },
+  {
+   "id": "s4",
+   "title_ar": "تثقيف الأم",
+   "points": 4,
+   "q": "Which counselling points are correct? (Select ALL that apply.)",
+   "options": [
+    "Use the oral syringe provided, not a kitchen spoon",
+    "Shake the bottle well before each dose",
+    "Give ibuprofen with or after food",
+    "Check other medicines such as cold remedies for hidden paracetamol",
+    "Stop the amoxicillin as soon as the fever settles",
+    "Give the paracetamol as originally written if the pain is severe"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "rationale": [
+    "Correct. Kitchen spoons vary widely in volume.",
+    "Correct. Suspensions settle.",
+    "Correct. Reduces GI upset.",
+    "Correct. Duplicate paracetamol is a common cause of accidental overdose in children.",
+    "Incorrect. Complete the prescribed course.",
+    "Incorrect. The original paracetamol dose was an overdose."
+   ],
+   "ref": "BNFC|Paracetamol"
+  },
+  {
+   "id": "s5",
+   "title_ar": "علامات الخطر",
+   "points": 4,
+   "q": "Which signs should prompt the mother to seek urgent medical attention?",
+   "options": [
+    "Neck stiffness, drowsiness, a non-blanching rash, or painful swelling and redness behind the ear",
+    "Mild ear pain on the second day of antibiotics",
+    "A temperature of 37.6 °C",
+    "Slightly reduced appetite"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. These suggest meningitis or mastoiditis — serious complications needing same-day assessment.",
+    "Pain often persists for 2–3 days even with appropriate treatment.",
+    "Low-grade fever is not a red flag on its own.",
+    "Reduced appetite is common; watch fluid intake and wet nappies."
+   ],
+   "ref": "BNF|Otitis media"
+  }
+ ],
+ "summary": [
+  "Check every paediatric dose in mg/kg AND against the age band; convert mg → mL with the product strength.",
+  "Paracetamol: ≈ 15 mg/kg per dose (age-banded in BNFC), maximum 4 doses in 24 hours.",
+  "Acute otitis media: amoxicillin 5–7 days if antibiotics are indicated.",
+  "Counsel: oral syringe, shake suspension, hidden paracetamol, complete the course, red-flag symptoms."
+ ]
+}

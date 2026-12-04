@@ -1,0 +1,91 @@
+{
+ "id": "cf.allopurinol",
+ "order": 38,
+ "title": "Allopurinol for recurrent gout",
+ "title_ar": "الألوبيورينول للنقرس المتكرر",
+ "system": "musculoskeletal",
+ "system_ar": "العضلات والمفاصل",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 29",
+  "KAT|Ch 36",
+  "BNF|Allopurinol"
+ ],
+ "presentation": {
+  "text": "A 58-year-old man has recurrent gout (4 attacks/year) and a tophus on the ear. Serum urate 0.54 mmol/L, eGFR 55. He also takes azathioprine for Crohn disease."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How does allopurinol work?",
+   "options": [
+    "Allopurinol and its metabolite oxypurinol inhibit xanthine oxidase, reducing uric acid production",
+    "Increases renal urate excretion",
+    "Inhibits neutrophil migration",
+    "Converts urate to allantoin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Uricosurics.",
+    "Colchicine.",
+    "Rasburicase."
+   ],
+   "ref": "KAT|Ch 36"
+  },
+  {
+   "id": "s2",
+   "title_ar": "التداخل الخطير",
+   "points": 4,
+   "q": "Which interaction is most dangerous here?",
+   "options": [
+    "Azathioprine/mercaptopurine — xanthine oxidase metabolizes them; allopurinol raises levels → severe myelosuppression (reduce dose to ~25% or avoid)",
+    "Paracetamol",
+    "Omeprazole",
+    "Amlodipine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "No interaction.",
+    "No significant interaction.",
+    "No."
+   ],
+   "ref": "BNF|Allopurinol"
+  },
+  {
+   "id": "s3",
+   "title_ar": "البدء",
+   "points": 4,
+   "q": "Which statements about starting allopurinol are correct? (Select ALL that apply.)",
+   "options": [
+    "Start low (100 mg daily, lower in renal impairment) and titrate to urate < 0.36 mmol/L (< 0.30 with tophi)",
+    "Give colchicine or an NSAID prophylaxis for up to 6 months when starting",
+    "Stop if a rash develops — risk of SJS/TEN/DRESS (HLA-B*5801)",
+    "Start during the acute attack to abort it",
+    "It is stopped once the urate is normal"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. (If already taking it, continue during an attack.)",
+    "Incorrect. Long-term therapy."
+   ],
+   "ref": "BNF|Allopurinol"
+  }
+ ],
+ "summary": [
+  "Allopurinol/febuxostat: xanthine-oxidase inhibitors for urate lowering (treat-to-target).",
+  "Major interaction: azathioprine/mercaptopurine.",
+  "Acute gout: NSAID, colchicine or steroid; colchicine toxicity → diarrhoea."
+ ]
+}

@@ -1,0 +1,91 @@
+{
+ "id": "cf.parkinson",
+ "order": 27,
+ "title": "Levodopa–carbidopa for Parkinson disease",
+ "title_ar": "الليفودوبا والكاربيدوبا لمرض باركنسون",
+ "system": "neurology",
+ "system_ar": "الأعصاب",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 17",
+  "KAT|Ch 28",
+  "BNF|Co-careldopa"
+ ],
+ "presentation": {
+  "text": "A 66-year-old man has a resting pill-rolling tremor of the right hand, bradykinesia and cogwheel rigidity. Idiopathic Parkinson disease is diagnosed and co-careldopa (levodopa/carbidopa) is started."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الكاربيدوبا",
+   "points": 4,
+   "q": "Why is carbidopa added?",
+   "options": [
+    "Inhibits peripheral dopa decarboxylase (does not cross the BBB), so more levodopa reaches the brain and peripheral nausea/hypotension fall",
+    "Inhibits central COMT",
+    "It is a dopamine agonist",
+    "It inhibits MAO-B"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Entacapone inhibits peripheral COMT; tolcapone also central.",
+    "No.",
+    "Selegiline/rasagiline."
+   ],
+   "ref": "KAT|Ch 28"
+  },
+  {
+   "id": "s2",
+   "title_ar": "التداخلات",
+   "points": 4,
+   "q": "Which interactions or advice are correct? (Select ALL that apply.)",
+   "options": [
+    "Avoid metoclopramide and typical antipsychotics (D₂ blockers worsen parkinsonism)",
+    "High-protein meals can reduce levodopa absorption/brain uptake",
+    "Non-selective MAO inhibitors can cause hypertensive crisis",
+    "Pyridoxine enhances levodopa when given with carbidopa",
+    "Stop suddenly if nausea occurs"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct. Domperidone is used for nausea as it does not cross the BBB.",
+    "Correct. Large neutral amino acids compete for transport.",
+    "Correct.",
+    "Incorrect. Pyridoxine reduces levodopa effect only WITHOUT a decarboxylase inhibitor.",
+    "Incorrect. Abrupt withdrawal risks a NMS-like syndrome."
+   ],
+   "ref": "BNF|Co-careldopa"
+  },
+  {
+   "id": "s3",
+   "title_ar": "المضاعفات طويلة المدى",
+   "points": 4,
+   "q": "After 5 years he has 'wearing-off' and dyskinesias. Which option helps wearing-off?",
+   "options": [
+    "Add a COMT inhibitor (entacapone) or MAO-B inhibitor, or give smaller more frequent doses",
+    "Add haloperidol",
+    "Stop levodopa permanently",
+    "Add vitamin B6"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Worsens parkinsonism.",
+    "He needs symptomatic therapy.",
+    "No benefit."
+   ],
+   "ref": "KAT|Ch 28"
+  }
+ ],
+ "summary": [
+  "PD: loss of nigrostriatal dopamine; levodopa + peripheral decarboxylase inhibitor (carbidopa/benserazide).",
+  "Others: dopamine agonists (pramipexole, ropinirole — impulse control disorders), MAO-B inhibitors, COMT inhibitors, amantadine, antimuscarinics for tremor.",
+  "Avoid D₂ antagonists (metoclopramide, haloperidol); domperidone for nausea."
+ ]
+}

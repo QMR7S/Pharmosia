@@ -1,0 +1,110 @@
+{
+ "id": "cf.septic-shock",
+ "order": 15,
+ "title": "Vasopressor choice in septic shock",
+ "title_ar": "اختيار رافع الضغط في الصدمة الإنتانية",
+ "system": "autonomic",
+ "system_ar": "الجهاز العصبي الذاتي",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 5",
+  "KAT|Ch 9",
+  "BNF|Noradrenaline/norepinephrine"
+ ],
+ "presentation": {
+  "text": "A 65-year-old woman with urosepsis remains hypotensive (MAP 55 mmHg) with poor urine output despite 30 mL/kg IV crystalloid and antibiotics.",
+  "vitals": [
+   [
+    "BP",
+    "78/42 mmHg",
+    true
+   ],
+   [
+    "HR",
+    "118/min",
+    true
+   ],
+   [
+    "Urine",
+    "10 mL/h",
+    true
+   ]
+  ],
+  "labs": [
+   [
+    "Lactate",
+    "4.8 mmol/L",
+    "<2",
+    "H"
+   ]
+  ]
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "رافع الضغط",
+   "points": 4,
+   "q": "Which vasopressor is first-line?",
+   "options": [
+    "Noradrenaline (norepinephrine) infusion targeting MAP ≥ 65 mmHg",
+    "Isoprenaline",
+    "Phenylephrine as first choice",
+    "Low-dose dopamine for 'renal protection'"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Mainly α₁ (vasoconstriction) with some β₁ — first choice in septic shock (Surviving Sepsis).",
+    "Pure β agonist — vasodilates and worsens hypotension.",
+    "Pure α₁ agonist; may cause reflex bradycardia and reduced cardiac output; not first-line.",
+    "Renal-dose dopamine does not protect the kidney and causes arrhythmias."
+   ],
+   "ref": "KAT|Ch 9"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الدوبامين",
+   "points": 4,
+   "q": "Match dopamine's dose-dependent receptor effects. Which is correct?",
+   "options": [
+    "Low dose D₁ (renal/mesenteric vasodilation) → medium β₁ (inotropy) → high α₁ (vasoconstriction)",
+    "Low dose α₁ → high D₁",
+    "Dopamine acts only on D₂ receptors",
+    "Dopamine is a pure β₂ agonist"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Reversed.",
+    "Peripheral effects are D₁, β₁ and α₁.",
+    "No."
+   ],
+   "ref": "KAT|Ch 9"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الإعطاء",
+   "points": 4,
+   "q": "Which point about giving noradrenaline is correct?",
+   "options": [
+    "Give through a central line where possible; extravasation causes tissue necrosis — infiltrate with phentolamine if it occurs",
+    "Give as an IM injection",
+    "It cannot be combined with vasopressin",
+    "Mix in sodium bicarbonate"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Phentolamine (α-blocker) reverses local vasoconstriction.",
+    "It is a continuous IV infusion.",
+    "Vasopressin is added to reduce noradrenaline dose.",
+    "Catecholamines are inactivated in alkaline solutions."
+   ],
+   "ref": "BNF|Noradrenaline/norepinephrine"
+  }
+ ],
+ "summary": [
+  "Septic shock: fluids + antibiotics; noradrenaline first-line vasopressor (MAP ≥ 65).",
+  "Dopamine: D₁ → β₁ → α₁ with rising dose; dobutamine β₁ inotrope for low cardiac output.",
+  "Extravasation of catecholamines → phentolamine."
+ ]
+}

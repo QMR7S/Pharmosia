@@ -1,0 +1,105 @@
+{
+ "id": "cf.probenecid",
+ "order": 18,
+ "title": "Probenecid for recurrent gout",
+ "title_ar": "البروبينسيد للنقرس المتكرر",
+ "system": "musculoskeletal",
+ "system_ar": "العضلات والمفاصل",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 8",
+  "KAT|Ch 36",
+  "BNF|Gout"
+ ],
+ "presentation": {
+  "text": "A 50-year-old man has three gout attacks a year. His urate is high and 24-hour urinary urate excretion is low (an 'under-excretor'). He is intolerant of allopurinol (rash). Probenecid is considered.",
+  "labs": [
+   [
+    "Serum urate",
+    "0.56 mmol/L",
+    "<0.36 (target)",
+    "H"
+   ],
+   [
+    "eGFR",
+    "82 mL/min/1.73 m²",
+    ">60",
+    ""
+   ]
+  ]
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How does probenecid lower serum urate?",
+   "options": [
+    "Inhibits URAT1/OAT-mediated reabsorption of urate in the proximal tubule (uricosuric)",
+    "Inhibits xanthine oxidase",
+    "Converts urate to allantoin",
+    "Inhibits neutrophil microtubules"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "That is allopurinol/febuxostat.",
+    "That is rasburicase/pegloticase.",
+    "That is colchicine."
+   ],
+   "ref": "KAT|Ch 36"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الاحتياطات",
+   "points": 4,
+   "q": "Which precautions apply to probenecid? (Select ALL that apply.)",
+   "options": [
+    "Drink ≥ 2 L of fluid daily and consider urinary alkalinization to prevent urate stones",
+    "Ineffective in significant renal impairment",
+    "Do not start during an acute attack; give colchicine/NSAID prophylaxis when starting",
+    "Low-dose aspirin enhances its effect",
+    "It is the drug of choice for urate over-producers with kidney stones"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct. Urate shifts can trigger flares.",
+    "Incorrect. Salicylates antagonize uricosuric action.",
+    "Incorrect. Over-producers/stone formers need xanthine-oxidase inhibitors."
+   ],
+   "ref": "BNF|Gout"
+  },
+  {
+   "id": "s3",
+   "title_ar": "التداخلات",
+   "points": 4,
+   "q": "Probenecid reduces the renal tubular secretion of which drug — a property once used therapeutically?",
+   "options": [
+    "Penicillin — raising and prolonging its plasma levels",
+    "Digoxin",
+    "Lithium",
+    "Warfarin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Also methotrexate (toxicity risk) and some cephalosporins.",
+    "Not the classic interaction.",
+    "Lithium is affected by thiazides/NSAIDs/ACE inhibitors.",
+    "Not the classic interaction."
+   ],
+   "ref": "KAT|Ch 36"
+  }
+ ],
+ "summary": [
+  "Uricosurics (probenecid, sulfinpyrazone) block proximal urate reabsorption; need good renal function and fluids.",
+  "Allopurinol/febuxostat: xanthine-oxidase inhibitors; start after the flare with prophylaxis; target urate < 0.36 mmol/L.",
+  "Probenecid ↓ tubular secretion of penicillin and methotrexate; aspirin antagonizes uricosuric effect."
+ ]
+}

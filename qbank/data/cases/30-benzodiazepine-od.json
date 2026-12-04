@@ -1,0 +1,106 @@
+{
+ "id": "cf.benzodiazepine-od",
+ "order": 30,
+ "title": "Benzodiazepine overdose",
+ "title_ar": "التسمم بالبنزوديازيبينات",
+ "system": "toxicology",
+ "system_ar": "السموم والطوارئ",
+ "stage": 3,
+ "level": 2,
+ "refs": [
+  "CFP|Case 20",
+  "KAT|Ch 22",
+  "BNF|Flumazenil"
+ ],
+ "presentation": {
+  "text": "A 22-year-old woman is brought in drowsy after taking about 30 lorazepam 1 mg tablets 2 hours ago. She rouses to voice, protects her airway, and is haemodynamically stable. She has a history of epilepsy and takes regular benzodiazepines.",
+  "vitals": [
+   [
+    "GCS",
+    "11/15",
+    true
+   ],
+   [
+    "RR",
+    "12/min"
+   ],
+   [
+    "BP",
+    "112/70 mmHg"
+   ]
+  ]
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How do benzodiazepines act?",
+   "options": [
+    "Bind the α/γ interface of GABA-A receptors and increase the FREQUENCY of Cl⁻ channel opening",
+    "Increase the duration of Cl⁻ channel opening",
+    "Block NMDA receptors",
+    "Inhibit GABA transaminase"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Barbiturates increase the DURATION of opening and can open the channel directly at high doses.",
+    "Barbiturates.",
+    "Ketamine.",
+    "Vigabatrin."
+   ],
+   "ref": "KAT|Ch 22"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الفلومازينيل",
+   "points": 4,
+   "q": "Should flumazenil be given?",
+   "options": [
+    "No — supportive care is usually enough; flumazenil can precipitate seizures in benzodiazepine-dependent or epileptic patients (and with TCA co-ingestion)",
+    "Yes — always give flumazenil to every benzodiazepine overdose",
+    "Give naloxone instead",
+    "Give activated charcoal at 2 h even though she is drowsy"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Risky in dependence/epilepsy.",
+    "Naloxone reverses opioids.",
+    "Charcoal is risky with reduced consciousness and of limited benefit after 1 h."
+   ],
+   "ref": "BNF|Flumazenil"
+  },
+  {
+   "id": "s3",
+   "title_ar": "المقارنة",
+   "points": 4,
+   "q": "Which benzodiazepine facts are correct? (Select ALL that apply.)",
+   "options": [
+    "Pure benzodiazepine overdose rarely causes fatal respiratory depression unless combined with alcohol/opioids",
+    "Lorazepam, oxazepam and temazepam are glucuronidated (no active metabolites) — preferred in liver disease and the elderly",
+    "Diazepam has active metabolites and a long half-life",
+    "Flumazenil's effect lasts longer than most benzodiazepines",
+    "Benzodiazepines are first-line long-term antidepressants"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct. 'LOT'.",
+    "Correct.",
+    "Incorrect. Flumazenil is short-acting; re-sedation can occur.",
+    "Incorrect."
+   ],
+   "ref": "KAT|Ch 22"
+  }
+ ],
+ "summary": [
+  "Benzodiazepines ↑ frequency of GABA-A Cl⁻ channel opening; barbiturates ↑ duration.",
+  "Overdose: supportive care; flumazenil only in selected cases (risk of seizures).",
+  "LOT (lorazepam, oxazepam, temazepam) — no active metabolites; safer in liver disease/elderly."
+ ]
+}

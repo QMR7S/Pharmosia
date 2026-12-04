@@ -1,0 +1,91 @@
+{
+ "id": "cf.leuprolide",
+ "order": 48,
+ "title": "GnRH agonist for metastatic prostate cancer",
+ "title_ar": "ناهض GnRH لسرطان البروستات المنتشر",
+ "system": "oncology",
+ "system_ar": "الأورام والغدد",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 39",
+  "KAT|Ch 37",
+  "BNF|Leuprorelin acetate"
+ ],
+ "presentation": {
+  "text": "A 67-year-old man with metastatic prostate cancer (painful spinal metastases) is to start depot leuprorelin."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How does a continuously given GnRH agonist reduce testosterone?",
+   "options": [
+    "Continuous (non-pulsatile) stimulation down-regulates pituitary GnRH receptors → ↓ LH/FSH → castrate testosterone",
+    "Blocks androgen receptors",
+    "Inhibits 5α-reductase",
+    "Inhibits CYP17"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Pulsatile GnRH would stimulate gonadotrophins (used in infertility).",
+    "Bicalutamide/enzalutamide.",
+    "Finasteride.",
+    "Abiraterone."
+   ],
+   "ref": "KAT|Ch 37"
+  },
+  {
+   "id": "s2",
+   "title_ar": "التوهج",
+   "points": 4,
+   "q": "What is the 'flare' and how is it prevented?",
+   "options": [
+    "An initial LH/testosterone surge in the first 1–2 weeks can worsen bone pain/cord compression; give an anti-androgen (e.g. bicalutamide) starting before and for ~3 weeks after",
+    "A skin reaction at the injection site; prevent with ice",
+    "Hypoglycaemia; prevent with glucose",
+    "Hot flushes; prevent with testosterone"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "No.",
+    "No.",
+    "Testosterone would feed the cancer."
+   ],
+   "ref": "BNF|Leuprorelin acetate"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الآثار",
+   "points": 4,
+   "q": "Which long-term effects of androgen deprivation are expected? (Select ALL that apply.)",
+   "options": [
+    "Hot flushes and loss of libido/erectile dysfunction",
+    "Osteoporosis — consider bone protection",
+    "Metabolic syndrome, weight gain and increased CV risk",
+    "Polycythaemia",
+    "Gynaecomastia never occurs"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. Anaemia is more typical.",
+    "Incorrect. It can occur."
+   ],
+   "ref": "KAT|Ch 37"
+  }
+ ],
+ "summary": [
+  "Continuous GnRH agonists (leuprorelin, goserelin) → chemical castration; pulsatile GnRH stimulates.",
+  "Flare: cover with an anti-androgen; GnRH antagonists (degarelix) have no flare.",
+  "Other uses: endometriosis, fibroids, precocious puberty, breast cancer."
+ ]
+}
