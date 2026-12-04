@@ -1,13 +1,13 @@
 {
  "name": "Pharmosia",
- "version": "2.0.0",
- "hash": "960f7bfcba",
- "total": 965358,
+ "version": "2.1.0",
+ "hash": "7a1b93c8fd",
+ "total": 970690,
  "files": [
   {
    "url": "/",
-   "size": 106041,
-   "sha256": "dfed75c16c3356915c0702cc2ed765932e3fd64a8a2e12dc03f25f18d17703cd"
+   "size": 111373,
+   "sha256": "ea34b939a628f100a8cc8630efe70346c0855290df01e4f59680d28bbf61b5e6"
   },
   {
    "url": "/policies.html",

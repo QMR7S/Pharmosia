@@ -4,7 +4,7 @@
  * - New release: installed copies download the new files in the background, then the page offers "Update"
  *   (and a system notification is shown if the user allowed notifications).
  */
-const VERSION = '2.0.0', HASH = '960f7bfcba';
+const VERSION = '2.1.0', HASH = '7a1b93c8fd';
 const CACHE = `pharmosia-app-${VERSION}-${HASH}`;
 const at = u => new URL(u === '/' ? './' : u.replace(/^\//, ''), self.registration.scope).href;
 const T = (lang, ar, en) => (lang === 'en' ? en : ar);
