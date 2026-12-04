@@ -10480,6 +10480,1674 @@
     "Naloxone short-acting — watch for re-sedation; naltrexone is the oral long-acting antagonist.",
     "Withdrawal: mydriasis, rhinorrhoea, yawning, piloerection, diarrhoea, agitation — unpleasant but rarely life-threatening."
    ]
+  },
+  {
+   "id": "cf.benzodiazepine-od",
+   "title": "Benzodiazepine overdose",
+   "title_ar": "التسمم بالبنزوديازيبينات",
+   "system": "toxicology",
+   "system_ar": "السموم والطوارئ",
+   "stage": 3,
+   "level": 2,
+   "refs": [
+    "CFP|Case 20",
+    "KAT|Ch 22",
+    "BNF|Flumazenil"
+   ],
+   "presentation": {
+    "text": "A 22-year-old woman is brought in drowsy after taking about 30 lorazepam 1 mg tablets 2 hours ago. She rouses to voice, protects her airway, and is haemodynamically stable. She has a history of epilepsy and takes regular benzodiazepines.",
+    "vitals": [
+     [
+      "GCS",
+      "11/15",
+      true
+     ],
+     [
+      "RR",
+      "12/min"
+     ],
+     [
+      "BP",
+      "112/70 mmHg"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How do benzodiazepines act?",
+     "options": [
+      "Bind the α/γ interface of GABA-A receptors and increase the FREQUENCY of Cl⁻ channel opening",
+      "Increase the duration of Cl⁻ channel opening",
+      "Inhibit GABA transaminase",
+      "Block NMDA receptors"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct. Barbiturates increase the DURATION of opening and can open the channel directly at high doses.",
+      "Barbiturates.",
+      "Vigabatrin.",
+      "Ketamine."
+     ],
+     "ref": "KAT|Ch 22"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الفلومازينيل",
+     "points": 4,
+     "q": "Should flumazenil be given?",
+     "options": [
+      "Give activated charcoal at 2 h even though she is drowsy",
+      "Give naloxone instead",
+      "Yes — always give flumazenil to every benzodiazepine overdose",
+      "No — supportive care is usually enough; flumazenil can precipitate seizures in benzodiazepine-dependent or epileptic patients (and with TCA co-ingestion)"
+     ],
+     "answer": 3,
+     "rationale": [
+      "Charcoal is risky with reduced consciousness and of limited benefit after 1 h.",
+      "Naloxone reverses opioids.",
+      "Risky in dependence/epilepsy.",
+      "Correct."
+     ],
+     "ref": "BNF|Flumazenil"
+    },
+    {
+     "id": "s3",
+     "title_ar": "المقارنة",
+     "points": 4,
+     "q": "Which benzodiazepine facts are correct? (Select ALL that apply.)",
+     "options": [
+      "Benzodiazepines are first-line long-term antidepressants",
+      "Flumazenil's effect lasts longer than most benzodiazepines",
+      "Lorazepam, oxazepam and temazepam are glucuronidated (no active metabolites) — preferred in liver disease and the elderly",
+      "Diazepam has active metabolites and a long half-life",
+      "Pure benzodiazepine overdose rarely causes fatal respiratory depression unless combined with alcohol/opioids"
+     ],
+     "answer": [
+      2,
+      3,
+      4
+     ],
+     "rationale": [
+      "Incorrect.",
+      "Incorrect. Flumazenil is short-acting; re-sedation can occur.",
+      "Correct. 'LOT'.",
+      "Correct.",
+      "Correct."
+     ],
+     "ref": "KAT|Ch 22"
+    }
+   ],
+   "summary": [
+    "Benzodiazepines ↑ frequency of GABA-A Cl⁻ channel opening; barbiturates ↑ duration.",
+    "Overdose: supportive care; flumazenil only in selected cases (risk of seizures).",
+    "LOT (lorazepam, oxazepam, temazepam) — no active metabolites; safer in liver disease/elderly."
+   ]
+  },
+  {
+   "id": "cf.local-anaesthetic",
+   "title": "Lidocaine for a digital nerve block",
+   "title_ar": "الليدوكائين للتخدير الموضعي للإصبع",
+   "system": "anaesthesia",
+   "system_ar": "التخدير",
+   "stage": 3,
+   "level": 1,
+   "refs": [
+    "CFP|Case 21",
+    "KAT|Ch 26",
+    "BNF|Lidocaine hydrochloride"
+   ],
+   "presentation": {
+    "text": "A 30-year-old woman (60 kg) needs drainage of an infected ingrown toenail. A ring block with lidocaine is planned. The site is red and swollen."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How do local anaesthetics block conduction?",
+     "options": [
+      "The un-ionized form crosses the membrane; the ionized form blocks voltage-gated Na⁺ channels from inside the axon",
+      "They block acetylcholine release",
+      "They activate GABA receptors",
+      "They block K⁺ channels"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct. Use-dependent block.",
+      "Botulinum toxin.",
+      "No.",
+      "No."
+     ],
+     "ref": "KAT|Ch 26"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الالتهاب",
+     "points": 4,
+     "q": "Why is the block less effective in infected, inflamed tissue?",
+     "options": [
+      "Lidocaine is an acid",
+      "Bacteria metabolize lidocaine",
+      "Acidic tissue pH increases the ionized fraction of the weak-base anaesthetic, so less crosses the nerve membrane",
+      "Inflammation increases protein binding"
+     ],
+     "answer": 2,
+     "rationale": [
+      "Local anaesthetics are weak bases (pKa ~7.7–9).",
+      "No.",
+      "Correct.",
+      "Not the main reason."
+     ],
+     "ref": "KAT|Ch 26"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الأدرينالين",
+     "points": 4,
+     "q": "Which statements about adding adrenaline are correct? (Select ALL that apply.)",
+     "options": [
+      "It raises the maximum lidocaine dose from ~3 mg/kg to ~7 mg/kg",
+      "It has traditionally been avoided in digital/ring blocks of fingers, toes, penis",
+      "It converts lidocaine into an ester",
+      "It causes vasoconstriction, prolonging the block and reducing systemic absorption/toxicity",
+      "It shortens the block"
+     ],
+     "answer": [
+      0,
+      1,
+      3
+     ],
+     "rationale": [
+      "Correct.",
+      "Correct. Risk of ischaemia (modern evidence suggests low risk, but follow local policy).",
+      "Incorrect.",
+      "Correct.",
+      "Incorrect."
+     ],
+     "ref": "BNF|Lidocaine hydrochloride"
+    }
+   ],
+   "summary": [
+    "Local anaesthetics: weak bases; block Na⁺ channels from inside; small, myelinated pain fibres blocked first.",
+    "Amides (lidocaine, bupivacaine — liver) vs esters (procaine, tetracaine, cocaine — plasma esterases, PABA allergy).",
+    "Toxicity: CNS (tingling, tinnitus, seizures) then cardiovascular collapse (bupivacaine) — treat with lipid emulsion."
+   ]
+  },
+  {
+   "id": "cf.inhalation-anaesthetic",
+   "title": "Choosing an inhalational anaesthetic",
+   "title_ar": "اختيار المخدر الاستنشاقي",
+   "system": "anaesthesia",
+   "system_ar": "التخدير",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 22",
+    "KAT|Ch 25"
+   ],
+   "presentation": {
+    "text": "A 35-year-old man is to have a hernia repair under general anaesthesia. His mother developed severe hepatitis after repeated halothane anaesthetics years ago."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "MAC",
+     "points": 4,
+     "q": "What does a LOW minimum alveolar concentration (MAC) indicate?",
+     "options": [
+      "Fast induction",
+      "High potency — a low alveolar concentration prevents movement in 50% of patients",
+      "High hepatotoxicity",
+      "Low potency"
+     ],
+     "answer": 1,
+     "rationale": [
+      "Speed depends on blood:gas solubility.",
+      "Correct. Potency correlates with lipid (oil:gas) solubility.",
+      "Unrelated.",
+      "Reversed."
+     ],
+     "ref": "KAT|Ch 25"
+    },
+    {
+     "id": "s2",
+     "title_ar": "سرعة التحريض",
+     "points": 4,
+     "q": "Which property gives the fastest induction and recovery?",
+     "options": [
+      "High blood:gas partition coefficient",
+      "High molecular weight",
+      "Low blood:gas partition coefficient (e.g. desflurane, nitrous oxide, sevoflurane)",
+      "High oil:gas coefficient"
+     ],
+     "answer": 2,
+     "rationale": [
+      "Slow (e.g. halothane).",
+      "Not the determinant.",
+      "Correct. Low solubility → alveolar and brain tension rise quickly.",
+      "That gives potency."
+     ],
+     "ref": "KAT|Ch 25"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الاختيار",
+     "points": 4,
+     "q": "Which statements are correct? (Select ALL that apply.)",
+     "options": [
+      "Halothane can cause immune-mediated hepatitis, especially after repeated exposure",
+      "Volatile agents do not trigger malignant hyperthermia",
+      "Sevoflurane is non-irritant and suitable for inhalational induction",
+      "Nitrous oxide has a high MAC (~104%) so cannot be used alone for surgical anaesthesia",
+      "Halothane sensitizes the myocardium to catecholamines less than other agents"
+     ],
+     "answer": [
+      0,
+      2,
+      3
+     ],
+     "rationale": [
+      "Correct.",
+      "Incorrect.",
+      "Correct. Desflurane is pungent and irritates airways.",
+      "Correct.",
+      "Incorrect. Halothane sensitizes the most."
+     ],
+     "ref": "KAT|Ch 25"
+    }
+   ],
+   "summary": [
+    "Potency ∝ oil:gas solubility (low MAC); speed ∝ low blood:gas solubility.",
+    "Halothane: hepatitis, arrhythmias; desflurane: airway irritation; sevoflurane: smooth induction; N₂O: weak, analgesic, diffuses into air spaces.",
+    "All volatiles trigger malignant hyperthermia."
+   ]
+  },
+  {
+   "id": "cf.alcohol-withdrawal",
+   "title": "Acute alcohol withdrawal",
+   "title_ar": "انسحاب الكحول الحاد",
+   "system": "toxicology",
+   "system_ar": "الإدمان والسموم",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 23",
+    "KAT|Ch 23",
+    "BNF|Alcohol dependence"
+   ],
+   "presentation": {
+    "text": "A 50-year-old man admitted for a fracture becomes tremulous, sweaty, anxious and tachycardic 36 hours after his last drink. He drinks about 20 units daily. He is malnourished.",
+    "vitals": [
+     [
+      "HR",
+      "124/min",
+      true
+     ],
+     [
+      "BP",
+      "162/96 mmHg",
+      true
+     ],
+     [
+      "Temp",
+      "37.9 °C"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "العلاج",
+     "points": 4,
+     "q": "Which treatment prevents progression to seizures and delirium tremens?",
+     "options": [
+      "No treatment — withdrawal is never dangerous",
+      "A reducing-dose benzodiazepine regimen (e.g. chlordiazepoxide), adjusted to symptoms",
+      "Disulfiram",
+      "Haloperidol alone"
+     ],
+     "answer": 1,
+     "rationale": [
+      "Alcohol withdrawal can be fatal.",
+      "Correct. Cross-tolerance at GABA-A receptors.",
+      "For maintaining abstinence, never in withdrawal.",
+      "Lowers seizure threshold; not first-line."
+     ],
+     "ref": "BNF|Alcohol dependence"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الثيامين",
+     "points": 4,
+     "q": "Why must IV thiamine (Pabrinex) be given before glucose?",
+     "options": [
+      "To speed alcohol metabolism",
+      "To treat withdrawal seizures",
+      "To prevent/treat Wernicke encephalopathy (confusion, ataxia, ophthalmoplegia); glucose loads can precipitate it in thiamine deficiency",
+      "To prevent hypoglycaemia"
+     ],
+     "answer": 2,
+     "rationale": [
+      "No.",
+      "No.",
+      "Correct.",
+      "Thiamine does not raise glucose."
+     ],
+     "ref": "BNF|Alcohol dependence"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الوقاية من الانتكاس",
+     "points": 4,
+     "q": "Which drugs help maintain abstinence, with correct mechanisms? (Select ALL that apply.)",
+     "options": [
+      "Flumazenil — reduces craving",
+      "Naltrexone — opioid antagonist, reduces reward from drinking",
+      "Disulfiram — inhibits aldehyde dehydrogenase; acetaldehyde accumulates if alcohol is drunk",
+      "Metronidazole — first-line aversive therapy",
+      "Acamprosate — modulates glutamate (NMDA) transmission, reduces craving"
+     ],
+     "answer": [
+      1,
+      2,
+      4
+     ],
+     "rationale": [
+      "Incorrect.",
+      "Correct.",
+      "Correct.",
+      "Incorrect. It causes a disulfiram-like reaction but is not used for this.",
+      "Correct."
+     ],
+     "ref": "KAT|Ch 23"
+    }
+   ],
+   "summary": [
+    "Alcohol withdrawal: 6–24 h tremor; 12–48 h seizures; 48–72 h delirium tremens.",
+    "Benzodiazepines (chlordiazepoxide; lorazepam in liver failure) + parenteral thiamine.",
+    "Relapse prevention: acamprosate, naltrexone, disulfiram (needs commitment; reaction with any alcohol)."
+   ]
+  },
+  {
+   "id": "cf.antihistamines",
+   "title": "Sedating vs non-sedating antihistamines",
+   "title_ar": "مضادات الهيستامين المنومة وغير المنومة",
+   "system": "respiratory",
+   "system_ar": "الحساسية والتنفس",
+   "stage": 3,
+   "level": 1,
+   "refs": [
+    "CFP|Case 24",
+    "KAT|Ch 16",
+    "BNF|Antihistamines"
+   ],
+   "presentation": {
+    "text": "An 8-year-old girl with seasonal allergic rhinitis takes diphenhydramine and has become drowsy at school with poor concentration. Her mother asks for an alternative."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "Why does diphenhydramine cause sedation?",
+     "options": [
+      "It is an H₂ antagonist",
+      "It stimulates GABA-B receptors",
+      "First-generation H₁ antagonists are lipophilic, cross the BBB and block central H₁ (and muscarinic) receptors",
+      "It lowers blood glucose"
+     ],
+     "answer": 2,
+     "rationale": [
+      "No.",
+      "No.",
+      "Correct.",
+      "No."
+     ],
+     "ref": "KAT|Ch 16"
+    },
+    {
+     "id": "s2",
+     "title_ar": "البديل",
+     "points": 4,
+     "q": "Which is the best alternative for daytime use?",
+     "options": [
+      "Chlorphenamine at night only and nothing by day",
+      "Promethazine",
+      "Cimetidine",
+      "A second-generation antihistamine such as cetirizine, loratadine or fexofenadine"
+     ],
+     "answer": 3,
+     "rationale": [
+      "Leaves daytime symptoms untreated.",
+      "Strongly sedating.",
+      "H₂ antagonist — no effect on rhinitis.",
+      "Correct. Poor CNS penetration (P-gp substrates/less lipophilic)."
+     ],
+     "ref": "BNF|Antihistamines"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الآثار",
+     "points": 4,
+     "q": "Which effects are characteristic of first-generation antihistamines? (Select ALL that apply.)",
+     "options": [
+      "Increased gastric acid secretion",
+      "Bronchoconstriction",
+      "Paradoxical excitation in young children",
+      "Anti-emetic/anti-motion-sickness action (e.g. promethazine, cyclizine)",
+      "Dry mouth, urinary retention, blurred vision (antimuscarinic)"
+     ],
+     "answer": [
+      2,
+      3,
+      4
+     ],
+     "rationale": [
+      "Incorrect.",
+      "Incorrect.",
+      "Correct.",
+      "Correct.",
+      "Correct."
+     ],
+     "ref": "KAT|Ch 16"
+    }
+   ],
+   "summary": [
+    "H₁ antagonists: 1st generation sedating & antimuscarinic; 2nd generation non-sedating.",
+    "Uses: allergy, urticaria, motion sickness (cyclizine, promethazine), insomnia (OTC).",
+    "Fexofenadine: active metabolite of terfenadine without QT risk; reduce cetirizine dose in renal impairment."
+   ]
+  },
+  {
+   "id": "cf.migraine",
+   "title": "Triptans for acute migraine",
+   "title_ar": "التريبتانات لنوبة الشقيقة",
+   "system": "neurology",
+   "system_ar": "الأعصاب",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 25",
+    "KAT|Ch 16",
+    "BNF|Migraine"
+   ],
+   "presentation": {
+    "text": "A 40-year-old woman has throbbing unilateral headaches with nausea and photophobia, 3–4 times a month, lasting a day. Ibuprofen helps only partly. She has no cardiovascular disease."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How does sumatriptan relieve migraine?",
+     "options": [
+      "D₂ antagonist",
+      "5-HT₁B/1D agonist — cranial vasoconstriction and inhibition of trigeminal CGRP release",
+      "5-HT₂ antagonist",
+      "5-HT₃ antagonist"
+     ],
+     "answer": 1,
+     "rationale": [
+      "Metoclopramide, used as an adjunct for nausea.",
+      "Correct.",
+      "Pizotifen, cyproheptadine.",
+      "Ondansetron."
+     ],
+     "ref": "KAT|Ch 16"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الموانع",
+     "points": 4,
+     "q": "In which situations are triptans contraindicated? (Select ALL that apply.)",
+     "options": [
+      "Mild asthma",
+      "Uncontrolled hypertension",
+      "Taking paracetamol",
+      "Ischaemic heart disease or previous MI",
+      "Peripheral vascular disease or previous stroke"
+     ],
+     "answer": [
+      1,
+      3,
+      4
+     ],
+     "rationale": [
+      "Incorrect.",
+      "Correct.",
+      "Incorrect.",
+      "Correct. Coronary vasoconstriction.",
+      "Correct."
+     ],
+     "ref": "BNF|Migraine"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الوقاية",
+     "points": 4,
+     "q": "Her attacks become frequent. Which preventive drug is appropriate?",
+     "options": [
+      "Ergotamine daily",
+      "Propranolol (or topiramate/amitriptyline)",
+      "Codeine daily",
+      "Daily sumatriptan"
+     ],
+     "answer": 1,
+     "rationale": [
+      "Ergotism and overuse headache.",
+      "Correct. Avoid topiramate in pregnancy and with hormonal contraception concerns.",
+      "Medication-overuse headache.",
+      "Causes medication-overuse headache."
+     ],
+     "ref": "BNF|Migraine"
+    }
+   ],
+   "summary": [
+    "Acute: NSAID/paracetamol ± antiemetic; triptan (take at onset of headache).",
+    "Triptans contraindicated in coronary/cerebrovascular disease and uncontrolled hypertension; caution with SSRIs.",
+    "Prophylaxis: propranolol, topiramate, amitriptyline; CGRP monoclonals in refractory cases."
+   ]
+  },
+  {
+   "id": "cf.pph-ergot",
+   "title": "Postpartum haemorrhage: uterotonics",
+   "title_ar": "نزف ما بعد الولادة: مقويات الرحم",
+   "system": "obstetrics",
+   "system_ar": "النسائية والتوليد",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 26, 27",
+    "KAT|Ch 16, 18",
+    "BNF|Obstetrics"
+   ],
+   "presentation": {
+    "text": "A 24-year-old woman has heavy bleeding 20 minutes after a vaginal delivery. The uterus is soft and boggy (atony). She has pre-eclampsia (BP 162/104 mmHg) and asthma."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الخط الأول",
+     "points": 4,
+     "q": "What is the first-line uterotonic drug?",
+     "options": [
+      "Carboprost IM",
+      "Ergometrine IM",
+      "Terbutaline",
+      "Oxytocin (IV/IM) with uterine massage"
+     ],
+     "answer": 3,
+     "rationale": [
+      "Second-line; contraindicated in asthma.",
+      "Contraindicated in hypertension/pre-eclampsia (vasoconstriction).",
+      "A tocolytic — relaxes the uterus.",
+      "Correct."
+     ],
+     "ref": "BNF|Obstetrics"
+    },
+    {
+     "id": "s2",
+     "title_ar": "موانع",
+     "points": 4,
+     "q": "Which drugs should be AVOIDED in her? (Select ALL that apply.)",
+     "options": [
+      "Carboprost (PGF₂α analogue) — causes bronchospasm in asthma",
+      "Tranexamic acid",
+      "Ergometrine/methylergometrine — causes vasoconstriction and hypertension",
+      "Syntometrine (oxytocin + ergometrine)",
+      "Misoprostol"
+     ],
+     "answer": [
+      0,
+      2,
+      3
+     ],
+     "rationale": [
+      "Correct.",
+      "Incorrect. Antifibrinolytic recommended in PPH.",
+      "Correct.",
+      "Correct. Contains ergometrine.",
+      "Incorrect. A PGE₁ analogue that can be used (rectal/sublingual); does not cause bronchospasm."
+     ],
+     "ref": "BNF|Obstetrics"
+    },
+    {
+     "id": "s3",
+     "title_ar": "البروستاغلاندينات",
+     "points": 4,
+     "q": "Which prostaglandin analogue is matched with its correct use?",
+     "options": [
+      "Alprostadil (PGE₁) — closes the ductus arteriosus",
+      "Misoprostol (PGE₁) — prevention of NSAID-induced ulcers and obstetric uses",
+      "Latanoprost (PGF₂α) — patent ductus closure",
+      "Epoprostenol (PGI₂) — causes bronchospasm"
+     ],
+     "answer": 1,
+     "rationale": [
+      "Alprostadil KEEPS the ductus open.",
+      "Correct.",
+      "Latanoprost treats glaucoma; ductus closure uses indometacin/ibuprofen.",
+      "It is a vasodilator for pulmonary hypertension."
+     ],
+     "ref": "KAT|Ch 18"
+    }
+   ],
+   "summary": [
+    "PPH (atony): oxytocin → ergometrine (not in hypertension) → carboprost (not in asthma) → misoprostol; tranexamic acid.",
+    "Ergot alkaloids: vasoconstriction (ergotism), contraindicated with CYP3A4 inhibitors.",
+    "Prostaglandin uses: misoprostol (ulcer, labour), alprostadil (ductus, ED), latanoprost (glaucoma), epoprostenol (PAH)."
+   ]
+  },
+  {
+   "id": "cf.nsaid-dysmenorrhoea",
+   "title": "NSAIDs for primary dysmenorrhoea",
+   "title_ar": "مضادات الالتهاب لعسر الطمث الأولي",
+   "system": "musculoskeletal",
+   "system_ar": "الألم والالتهاب",
+   "stage": 3,
+   "level": 1,
+   "refs": [
+    "CFP|Case 28",
+    "KAT|Ch 36",
+    "BNF|NSAIDs"
+   ],
+   "presentation": {
+    "text": "A 16-year-old girl has cramping lower abdominal pain on the first two days of each period, sometimes missing school. Examination is normal. Diclofenac is suggested."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "Why are NSAIDs effective in dysmenorrhoea?",
+     "options": [
+      "They inhibit ovulation",
+      "They block uterine oxytocin receptors",
+      "They inhibit COX, reducing uterine prostaglandin (PGF₂α) production that causes contractions and pain",
+      "They are opioid agonists"
+     ],
+     "answer": 2,
+     "rationale": [
+      "Combined oral contraceptives do.",
+      "Atosiban.",
+      "Correct.",
+      "No."
+     ],
+     "ref": "KAT|Ch 36"
+    },
+    {
+     "id": "s2",
+     "title_ar": "التوقيت",
+     "points": 4,
+     "q": "What is the best timing?",
+     "options": [
+      "On an empty stomach for speed",
+      "Daily all month",
+      "Only once the pain is severe",
+      "Start at the onset of bleeding/pain (or the day before) and take regularly with food for 2–3 days"
+     ],
+     "answer": 3,
+     "rationale": [
+      "GI irritation.",
+      "Unnecessary exposure.",
+      "Less effective.",
+      "Correct."
+     ],
+     "ref": "BNF|NSAIDs"
+    },
+    {
+     "id": "s3",
+     "title_ar": "السلامة",
+     "points": 4,
+     "q": "Which NSAID cautions are correct? (Select ALL that apply.)",
+     "options": [
+      "Reduce renal blood flow — AKI risk with ACE inhibitors and diuretics ('triple whammy')",
+      "Can worsen asthma in aspirin-sensitive patients",
+      "Selective COX-2 inhibitors have no cardiovascular risk",
+      "GI ulceration/bleeding risk (COX-1 inhibition reduces protective PGs)",
+      "Safe in the third trimester of pregnancy"
+     ],
+     "answer": [
+      0,
+      1,
+      3
+     ],
+     "rationale": [
+      "Correct.",
+      "Correct.",
+      "Incorrect. They increase thrombotic risk.",
+      "Correct.",
+      "Incorrect. Premature ductus closure, oligohydramnios."
+     ],
+     "ref": "BNF|NSAIDs"
+    }
+   ],
+   "summary": [
+    "NSAIDs inhibit COX-1/COX-2 → ↓ prostaglandins.",
+    "Dysmenorrhoea: NSAID (mefenamic acid, ibuprofen, naproxen) ± hormonal contraception.",
+    "Risks: GI bleeding, renal impairment, asthma, CV events, third trimester."
+   ]
+  },
+  {
+   "id": "cf.allopurinol",
+   "title": "Allopurinol for recurrent gout",
+   "title_ar": "الألوبيورينول للنقرس المتكرر",
+   "system": "musculoskeletal",
+   "system_ar": "العضلات والمفاصل",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 29",
+    "KAT|Ch 36",
+    "BNF|Allopurinol"
+   ],
+   "presentation": {
+    "text": "A 58-year-old man has recurrent gout (4 attacks/year) and a tophus on the ear. Serum urate 0.54 mmol/L, eGFR 55. He also takes azathioprine for Crohn disease."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How does allopurinol work?",
+     "options": [
+      "Allopurinol and its metabolite oxypurinol inhibit xanthine oxidase, reducing uric acid production",
+      "Increases renal urate excretion",
+      "Inhibits neutrophil migration",
+      "Converts urate to allantoin"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct.",
+      "Uricosurics.",
+      "Colchicine.",
+      "Rasburicase."
+     ],
+     "ref": "KAT|Ch 36"
+    },
+    {
+     "id": "s2",
+     "title_ar": "التداخل الخطير",
+     "points": 4,
+     "q": "Which interaction is most dangerous here?",
+     "options": [
+      "Paracetamol",
+      "Azathioprine/mercaptopurine — xanthine oxidase metabolizes them; allopurinol raises levels → severe myelosuppression (reduce dose to ~25% or avoid)",
+      "Omeprazole",
+      "Amlodipine"
+     ],
+     "answer": 1,
+     "rationale": [
+      "No interaction.",
+      "Correct.",
+      "No significant interaction.",
+      "No."
+     ],
+     "ref": "BNF|Allopurinol"
+    },
+    {
+     "id": "s3",
+     "title_ar": "البدء",
+     "points": 4,
+     "q": "Which statements about starting allopurinol are correct? (Select ALL that apply.)",
+     "options": [
+      "Start low (100 mg daily, lower in renal impairment) and titrate to urate < 0.36 mmol/L (< 0.30 with tophi)",
+      "Give colchicine or an NSAID prophylaxis for up to 6 months when starting",
+      "Start during the acute attack to abort it",
+      "It is stopped once the urate is normal",
+      "Stop if a rash develops — risk of SJS/TEN/DRESS (HLA-B*5801)"
+     ],
+     "answer": [
+      0,
+      1,
+      4
+     ],
+     "rationale": [
+      "Correct.",
+      "Correct.",
+      "Incorrect. (If already taking it, continue during an attack.)",
+      "Incorrect. Long-term therapy.",
+      "Correct."
+     ],
+     "ref": "BNF|Allopurinol"
+    }
+   ],
+   "summary": [
+    "Allopurinol/febuxostat: xanthine-oxidase inhibitors for urate lowering (treat-to-target).",
+    "Major interaction: azathioprine/mercaptopurine.",
+    "Acute gout: NSAID, colchicine or steroid; colchicine toxicity → diarrhoea."
+   ]
+  },
+  {
+   "id": "cf.ra-methotrexate",
+   "title": "Rheumatoid arthritis: methotrexate and steroids",
+   "title_ar": "التهاب المفاصل الرثياني: الميثوتريكسات والستيرويدات",
+   "system": "musculoskeletal",
+   "system_ar": "العضلات والمفاصل",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 30",
+    "KAT|Ch 36",
+    "BNF|Methotrexate"
+   ],
+   "presentation": {
+    "text": "A 40-year-old woman has worsening symmetrical small-joint polyarthritis with morning stiffness > 1 h. RF and anti-CCP positive. She is started on a short course of prednisolone and methotrexate 10 mg ONCE WEEKLY, increasing to 15–20 mg.",
+    "labs": [
+     [
+      "CRP",
+      "38 mg/L",
+      "<5",
+      "H"
+     ],
+     [
+      "ALT",
+      "22 U/L",
+      "<35",
+      ""
+     ],
+     [
+      "eGFR",
+      ">90",
+      ">60",
+      ""
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الجرعة",
+     "points": 4,
+     "q": "Which prescribing safeguard is MOST important for oral methotrexate?",
+     "options": [
+      "Take twice weekly with alcohol",
+      "Take daily with meals",
+      "Once WEEKLY dosing on a named day, using one tablet strength (2.5 mg) — daily dosing has caused fatal toxicity",
+      "Use 10 mg and 2.5 mg tablets together"
+     ],
+     "answer": 2,
+     "rationale": [
+      "Alcohol increases hepatotoxicity.",
+      "Daily dosing is a known fatal error.",
+      "Correct.",
+      "Mixing strengths causes confusion."
+     ],
+     "ref": "BNF|Methotrexate"
+    },
+    {
+     "id": "s2",
+     "title_ar": "حمض الفوليك",
+     "points": 4,
+     "q": "Which supportive measures/monitoring are required? (Select ALL that apply.)",
+     "options": [
+      "FBC, LFT, renal function every 1–2 weeks initially, then every 2–3 months",
+      "Report sore throat, fever, mouth ulcers, bruising, cough or breathlessness immediately",
+      "Trimethoprim is a good choice for her UTIs",
+      "Folic acid 5 mg once weekly on a different day — reduces mucositis, GI and hepatic toxicity",
+      "Pregnancy is safe on methotrexate"
+     ],
+     "answer": [
+      0,
+      1,
+      3
+     ],
+     "rationale": [
+      "Correct.",
+      "Correct. Myelosuppression and pneumonitis.",
+      "Incorrect. Additive antifolate effect → pancytopenia.",
+      "Correct.",
+      "Incorrect. Teratogenic — effective contraception is needed; stop at least 6 months before conception in women (3 months in men, MHRA 2023)."
+     ],
+     "ref": "BNF|Methotrexate"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How does low-dose methotrexate act in RA?",
+     "options": [
+      "IL-6 receptor blocker",
+      "Inhibits AICAR transformylase → increased extracellular adenosine (anti-inflammatory), plus dihydrofolate reductase inhibition",
+      "JAK inhibitor",
+      "TNF-α neutralizing antibody"
+     ],
+     "answer": 1,
+     "rationale": [
+      "Tocilizumab.",
+      "Correct.",
+      "Tofacitinib/baricitinib.",
+      "Infliximab/adalimumab."
+     ],
+     "ref": "KAT|Ch 36"
+    }
+   ],
+   "summary": [
+    "RA: start a csDMARD early (methotrexate first-line) with bridging steroid.",
+    "Methotrexate once weekly + folic acid; monitor FBC/LFT/U&E; avoid trimethoprim/co-trimoxazole; teratogenic.",
+    "Biologics: anti-TNF (screen for TB, hepatitis B), rituximab, abatacept, tocilizumab; JAK inhibitors."
+   ]
+  },
+  {
+   "id": "cf.cinv",
+   "title": "Chemotherapy-induced nausea and vomiting",
+   "title_ar": "الغثيان والتقيؤ المرتبط بالعلاج الكيميائي",
+   "system": "oncology",
+   "system_ar": "الأورام",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 31",
+    "KAT|Ch 62",
+    "BNF|Nausea and vomiting"
+   ],
+   "presentation": {
+    "text": "A 67-year-old woman is about to receive highly emetogenic cisplatin-based chemotherapy. She vomited repeatedly with a previous course."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الخطة",
+     "points": 4,
+     "q": "Which prophylactic regimen is most appropriate for highly emetogenic chemotherapy?",
+     "options": [
+      "Metoclopramide alone when she vomits",
+      "5-HT₃ antagonist (ondansetron) + dexamethasone + NK₁ antagonist (aprepitant) ± olanzapine",
+      "Hyoscine patch alone",
+      "Cyclizine alone"
+     ],
+     "answer": 1,
+     "rationale": [
+      "Inadequate and reactive.",
+      "Correct.",
+      "For motion sickness.",
+      "Weak for chemotherapy."
+     ],
+     "ref": "BNF|Nausea and vomiting"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الآليات",
+     "points": 4,
+     "q": "Match the drug to its mechanism. Which is correct?",
+     "options": [
+      "Dexamethasone blocks muscarinic receptors",
+      "Metoclopramide blocks 5-HT₃ only",
+      "Aprepitant blocks substance P at NK₁ receptors — particularly effective for delayed emesis",
+      "Ondansetron blocks D₂ receptors"
+     ],
+     "answer": 2,
+     "rationale": [
+      "Mechanism uncertain; not antimuscarinic.",
+      "Mainly D₂ (with 5-HT₄ agonism).",
+      "Correct.",
+      "5-HT₃."
+     ],
+     "ref": "KAT|Ch 62"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الآثار",
+     "points": 4,
+     "q": "Which adverse effects are linked correctly? (Select ALL that apply.)",
+     "options": [
+      "Dexamethasone — hypoglycaemia",
+      "Aprepitant — CYP3A4 interactions (e.g. reduces contraceptive efficacy)",
+      "Ondansetron — constipation, headache, QT prolongation",
+      "Ondansetron — severe extrapyramidal reactions are its main problem",
+      "Metoclopramide — acute dystonia, especially in young women"
+     ],
+     "answer": [
+      1,
+      2,
+      4
+     ],
+     "rationale": [
+      "Incorrect. Hyperglycaemia.",
+      "Correct.",
+      "Correct.",
+      "Incorrect.",
+      "Correct. Limit to 5 days."
+     ],
+     "ref": "BNF|Nausea and vomiting"
+    }
+   ],
+   "summary": [
+    "CINV: acute (<24 h, 5-HT₃) and delayed (NK₁).",
+    "HEC: 5-HT₃ antagonist + dexamethasone + NK₁ antagonist (± olanzapine).",
+    "D₂ antagonists (metoclopramide, prochlorperazine) — EPS; domperidone does not cross BBB."
+   ]
+  },
+  {
+   "id": "cf.gastroparesis",
+   "title": "Diabetic gastroparesis and prokinetics",
+   "title_ar": "شلل المعدة السكري ومحركات الأمعاء",
+   "system": "gastroenterology",
+   "system_ar": "الجهاز الهضمي",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 32",
+    "KAT|Ch 62",
+    "BNF|Metoclopramide hydrochloride"
+   ],
+   "presentation": {
+    "text": "A 58-year-old woman with long-standing type 1 diabetes has early satiety, bloating and vomiting of undigested food. A gastric emptying study confirms gastroparesis."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How does metoclopramide speed gastric emptying?",
+     "options": [
+      "It is an opioid agonist",
+      "It is a muscarinic antagonist",
+      "D₂ antagonism in the gut and 5-HT₄ agonism enhance ACh release from myenteric neurons; also central antiemetic D₂ block",
+      "It is a motilin agonist"
+     ],
+     "answer": 2,
+     "rationale": [
+      "Opioids slow the gut.",
+      "Antimuscarinics slow the gut.",
+      "Correct.",
+      "Erythromycin is."
+     ],
+     "ref": "KAT|Ch 62"
+    },
+    {
+     "id": "s2",
+     "title_ar": "السلامة",
+     "points": 4,
+     "q": "Which limitations apply to metoclopramide? (Select ALL that apply.)",
+     "options": [
+      "Avoid in Parkinson disease",
+      "Lowers prolactin",
+      "Tardive dyskinesia with long-term use",
+      "Safe in GI obstruction",
+      "Maximum 5 days (EMA advice) because of neurological effects"
+     ],
+     "answer": [
+      0,
+      2,
+      4
+     ],
+     "rationale": [
+      "Correct.",
+      "Incorrect. Raises prolactin.",
+      "Correct.",
+      "Incorrect. Contraindicated.",
+      "Correct."
+     ],
+     "ref": "BNF|Metoclopramide hydrochloride"
+    },
+    {
+     "id": "s3",
+     "title_ar": "البدائل",
+     "points": 4,
+     "q": "Which alternative prokinetic is matched with its key caution?",
+     "options": [
+      "Hyoscine butylbromide — prokinetic",
+      "Domperidone — crosses the BBB causing frequent EPS",
+      "Loperamide — accelerates gastric emptying",
+      "Erythromycin (motilin agonist) — tachyphylaxis, QT prolongation and CYP3A4 inhibition"
+     ],
+     "answer": 3,
+     "rationale": [
+      "Antispasmodic.",
+      "Domperidone does NOT cross the BBB well; its caution is QT prolongation.",
+      "Slows gut transit.",
+      "Correct."
+     ],
+     "ref": "KAT|Ch 62"
+    }
+   ],
+   "summary": [
+    "Prokinetics: metoclopramide (D₂ antagonist/5-HT₄ agonist), domperidone (peripheral D₂), erythromycin (motilin).",
+    "Metoclopramide ≤ 5 days; EPS/TD; avoid in PD and obstruction.",
+    "Optimize glycaemic control and small low-fat, low-fibre meals."
+   ]
+  },
+  {
+   "id": "cf.gallstones",
+   "title": "Ursodeoxycholic acid for gallstones",
+   "title_ar": "حمض الأورسوديوكسيكوليك لحصى المرارة",
+   "system": "gastroenterology",
+   "system_ar": "الجهاز الهضمي",
+   "stage": 4,
+   "level": 1,
+   "refs": [
+    "CFP|Case 33",
+    "KAT|Ch 62",
+    "BNF|Ursodeoxycholic acid"
+   ],
+   "presentation": {
+    "text": "A 48-year-old woman with mild biliary colic has small radiolucent cholesterol stones in a functioning gallbladder. She declines surgery. Ursodeoxycholic acid is prescribed."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How does ursodeoxycholic acid dissolve gallstones?",
+     "options": [
+      "Increases gallbladder contraction to expel stones",
+      "Reduces biliary cholesterol secretion and saturation, allowing cholesterol stones to dissolve",
+      "Breaks down calcium bilirubinate pigment stones",
+      "Lyses stones with enzymes"
+     ],
+     "answer": 1,
+     "rationale": [
+      "No.",
+      "Correct.",
+      "Pigment/calcified stones do not dissolve.",
+      "No."
+     ],
+     "ref": "KAT|Ch 62"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الاختيار",
+     "points": 4,
+     "q": "Which stones are suitable? (Select ALL that apply.)",
+     "options": [
+      "Radio-opaque calcified stones",
+      "Small (< 15 mm) radiolucent cholesterol stones",
+      "Pigment stones in haemolytic anaemia",
+      "Functioning gallbladder with patent cystic duct",
+      "Patient unwilling/unsuitable for surgery"
+     ],
+     "answer": [
+      1,
+      3,
+      4
+     ],
+     "rationale": [
+      "Incorrect.",
+      "Correct.",
+      "Incorrect.",
+      "Correct.",
+      "Correct."
+     ],
+     "ref": "BNF|Ursodeoxycholic acid"
+    },
+    {
+     "id": "s3",
+     "title_ar": "التثقيف",
+     "points": 4,
+     "q": "Which counselling is correct?",
+     "options": [
+      "Treatment takes months (often up to 2 years) with ultrasound monitoring; stones may recur after stopping",
+      "Antacids containing aluminium improve absorption",
+      "Take with oestrogen-containing pills to speed effect",
+      "Stones dissolve within a week"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct.",
+      "They bind bile acids and reduce absorption.",
+      "Oestrogens increase biliary cholesterol.",
+      "No."
+     ],
+     "ref": "BNF|Ursodeoxycholic acid"
+    }
+   ],
+   "summary": [
+    "UDCA: ↓ cholesterol saturation of bile; for small radiolucent cholesterol stones; months–years.",
+    "Also used in primary biliary cholangitis.",
+    "Avoid with bile-acid sequestrants/antacids (separate doses) and oestrogens."
+   ]
+  },
+  {
+   "id": "cf.lactose",
+   "title": "Lactose intolerance and enzyme replacement",
+   "title_ar": "عدم تحمل اللاكتوز والتعويض الإنزيمي",
+   "system": "gastroenterology",
+   "system_ar": "الجهاز الهضمي",
+   "stage": 3,
+   "level": 1,
+   "refs": [
+    "CFP|Case 34",
+    "BNF|Pancreatin"
+   ],
+   "presentation": {
+    "text": "A 45-year-old woman gets bloating, cramps, flatulence and loose stools 1–2 hours after dairy products. She asks about lactase tablets. Her sister has cystic fibrosis and uses pancreatin."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "السبب",
+     "points": 4,
+     "q": "What causes lactose intolerance?",
+     "options": [
+      "IgE-mediated milk protein allergy",
+      "Deficiency of brush-border lactase — undigested lactose is fermented by colonic bacteria (gas) and causes osmotic diarrhoea",
+      "Pancreatic lipase deficiency",
+      "Coeliac disease always"
+     ],
+     "answer": 1,
+     "rationale": [
+      "That is cow's milk allergy, not intolerance.",
+      "Correct.",
+      "Causes steatorrhoea.",
+      "Secondary lactase deficiency can follow mucosal disease, but not always."
+     ],
+     "ref": "CFP|Case 34"
+    },
+    {
+     "id": "s2",
+     "title_ar": "اللاكتاز",
+     "points": 4,
+     "q": "How should lactase supplements be used?",
+     "options": [
+      "After symptoms start",
+      "Only intravenously",
+      "Once daily in the morning regardless of meals",
+      "Taken with the first bite of dairy-containing food (or added to milk beforehand)"
+     ],
+     "answer": 3,
+     "rationale": [
+      "Too late.",
+      "No.",
+      "Must coincide with lactose intake.",
+      "Correct."
+     ],
+     "ref": "CFP|Case 34"
+    },
+    {
+     "id": "s3",
+     "title_ar": "البنكرياتين",
+     "points": 4,
+     "q": "Which counselling points about pancreatin (for cystic fibrosis) are correct? (Select ALL that apply.)",
+     "options": [
+      "Take with meals and snacks; swallow enteric-coated granules/capsules without chewing",
+      "Very high doses have been associated with fibrosing colonopathy",
+      "Mix into hot food for better effect",
+      "Take on an empty stomach",
+      "Adjust dose to fat intake and stool quality"
+     ],
+     "answer": [
+      0,
+      1,
+      4
+     ],
+     "rationale": [
+      "Correct.",
+      "Correct.",
+      "Incorrect. Heat inactivates enzymes.",
+      "Incorrect.",
+      "Correct."
+     ],
+     "ref": "BNF|Pancreatin"
+    }
+   ],
+   "summary": [
+    "Lactose intolerance: lactase deficiency → osmotic diarrhoea and gas; reduce lactose or use lactase with dairy.",
+    "Pancreatin: with food; not heated; dose by response; fibrosing colonopathy at very high doses."
+   ]
+  },
+  {
+   "id": "cf.gerd-ppi",
+   "title": "GORD treated with a proton-pump inhibitor",
+   "title_ar": "الارتجاع المعدي المريئي ومثبطات مضخة البروتون",
+   "system": "gastroenterology",
+   "system_ar": "الجهاز الهضمي",
+   "stage": 3,
+   "level": 1,
+   "refs": [
+    "CFP|Case 35",
+    "KAT|Ch 62",
+    "BNF|Omeprazole"
+   ],
+   "presentation": {
+    "text": "A 48-year-old man has heartburn and acid regurgitation after meals and when lying down, 4–5 days a week. No alarm features. Omeprazole 20 mg is started."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How do PPIs reduce acid?",
+     "options": [
+      "Block H₂ receptors",
+      "Prodrugs activated in the acidic canaliculus; irreversibly bind cysteines of the parietal-cell H⁺/K⁺-ATPase",
+      "Block muscarinic M₁ receptors",
+      "Neutralize acid"
+     ],
+     "answer": 1,
+     "rationale": [
+      "Famotidine, ranitidine.",
+      "Correct.",
+      "Pirenzepine.",
+      "Antacids."
+     ],
+     "ref": "KAT|Ch 62"
+    },
+    {
+     "id": "s2",
+     "title_ar": "التوقيت",
+     "points": 4,
+     "q": "When should omeprazole be taken?",
+     "options": [
+      "30–60 minutes before breakfast — pumps are activated by food",
+      "Chewed with milk",
+      "Only when heartburn occurs",
+      "At bedtime with antacids"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct.",
+      "Enteric-coated: swallow whole.",
+      "PPIs need regular dosing for maximum effect.",
+      "Less effective; antacids reduce activation."
+     ],
+     "ref": "BNF|Omeprazole"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الاستخدام الطويل",
+     "points": 4,
+     "q": "Which long-term PPI risks are recognized? (Select ALL that apply.)",
+     "options": [
+      "Hypomagnesaemia",
+      "C. difficile infection and enteric infections",
+      "Gastric hypoacidity improves iron absorption",
+      "Hyperkalaemia",
+      "Increased fracture risk and B₁₂ deficiency"
+     ],
+     "answer": [
+      0,
+      1,
+      4
+     ],
+     "rationale": [
+      "Correct.",
+      "Correct.",
+      "Incorrect. Iron absorption DEcreases.",
+      "Incorrect.",
+      "Correct."
+     ],
+     "ref": "BNF|Omeprazole"
+    }
+   ],
+   "summary": [
+    "PPIs irreversibly inhibit H⁺/K⁺-ATPase; take before breakfast.",
+    "Omeprazole/esomeprazole inhibit CYP2C19 — reduce clopidogrel activation.",
+    "Long-term: ↓Mg²⁺, ↓B₁₂, fractures, C. difficile; step down to lowest effective dose."
+   ]
+  },
+  {
+   "id": "cf.ulcerative-colitis",
+   "title": "Ulcerative colitis: aminosalicylates and steroids",
+   "title_ar": "التهاب القولون التقرحي: الأمينوساليسيلات والستيرويدات",
+   "system": "gastroenterology",
+   "system_ar": "الجهاز الهضمي",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 36",
+    "KAT|Ch 62",
+    "BNF|Ulcerative colitis"
+   ],
+   "presentation": {
+    "text": "A 22-year-old man has bloody diarrhoea 6 times a day for 3 weeks. Colonoscopy shows continuous left-sided colitis. He is given a short course of oral prednisolone and starts mesalazine."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "السلفاسالازين",
+     "points": 4,
+     "q": "Sulfasalazine is an alternative. How does it reach the colon?",
+     "options": [
+      "It is absorbed in the stomach and secreted into the colon",
+      "It is a prodrug activated by the liver",
+      "An azo bond links 5-ASA to sulfapyridine; colonic bacteria cleave it, releasing 5-ASA locally",
+      "It is injected rectally only"
+     ],
+     "answer": 2,
+     "rationale": [
+      "No.",
+      "No.",
+      "Correct. Sulfapyridine causes most side effects (and is useful in RA).",
+      "Oral."
+     ],
+     "ref": "KAT|Ch 62"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الآثار الجانبية",
+     "points": 4,
+     "q": "Which adverse effects are linked to sulfasalazine/5-ASA? (Select ALL that apply.)",
+     "options": [
+      "Hyperglycaemia",
+      "Reversible oligospermia (sulfasalazine)",
+      "Orange discoloration of urine/tears (may stain contact lenses)",
+      "Blood dyscrasias — report sore throat, fever, bruising",
+      "Ototoxicity"
+     ],
+     "answer": [
+      1,
+      2,
+      3
+     ],
+     "rationale": [
+      "Incorrect.",
+      "Correct.",
+      "Correct.",
+      "Correct.",
+      "Incorrect."
+     ],
+     "ref": "BNF|Ulcerative colitis"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الشدة",
+     "points": 4,
+     "q": "He returns with 10 bloody stools/day, fever and tachycardia. What is the appropriate management?",
+     "options": [
+      "Loperamide to reduce stool frequency",
+      "Increase mesalazine only",
+      "Oral antibiotics alone",
+      "Admit for IV corticosteroids (hydrocortisone), VTE prophylaxis, and rescue ciclosporin/infliximab if no response"
+     ],
+     "answer": 3,
+     "rationale": [
+      "Antimotility drugs risk toxic megacolon.",
+      "Inadequate.",
+      "Not the treatment.",
+      "Correct. Acute severe colitis (Truelove–Witts)."
+     ],
+     "ref": "BNF|Ulcerative colitis"
+    }
+   ],
+   "summary": [
+    "UC: 5-ASA (mesalazine) for induction/maintenance; steroids for flares (not maintenance).",
+    "Steroid-sparing: azathioprine (check TPMT), biologics (infliximab, vedolizumab).",
+    "Avoid antimotility drugs and opioids in acute severe colitis."
+   ]
+  },
+  {
+   "id": "cf.paeds-asthma",
+   "title": "Childhood asthma and reliever inhalers",
+   "title_ar": "ربو الأطفال وبخاخات الإسعاف",
+   "system": "respiratory",
+   "system_ar": "الجهاز التنفسي",
+   "stage": 3,
+   "level": 1,
+   "refs": [
+    "CFP|Case 37",
+    "KAT|Ch 20",
+    "BNFC|Asthma"
+   ],
+   "presentation": {
+    "text": "An 8-year-old boy has wheeze and cough with exercise and at night three times a week. He uses a salbutamol MDI with poor technique and no spacer."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How does salbutamol relieve bronchospasm?",
+     "options": [
+      "Blocks leukotriene receptors",
+      "Blocks M₃ receptors",
+      "β₂ agonist → ↑ cAMP in bronchial smooth muscle → relaxation",
+      "Anti-inflammatory gene suppression"
+     ],
+     "answer": 2,
+     "rationale": [
+      "Montelukast.",
+      "Ipratropium/tiotropium.",
+      "Correct.",
+      "Corticosteroids."
+     ],
+     "ref": "KAT|Ch 20"
+    },
+    {
+     "id": "s2",
+     "title_ar": "السيطرة",
+     "points": 4,
+     "q": "What is the most appropriate change?",
+     "options": [
+      "Add a long-acting β₂ agonist alone",
+      "Stop salbutamol",
+      "Oral prednisolone daily",
+      "Add a regular low-dose inhaled corticosteroid, use a spacer, check inhaler technique"
+     ],
+     "answer": 3,
+     "rationale": [
+      "LABA monotherapy is unsafe in asthma.",
+      "He needs a reliever.",
+      "Not for maintenance in mild asthma.",
+      "Correct. Symptoms ≥ 3 times/week or night waking indicate need for preventer."
+     ],
+     "ref": "BNFC|Asthma"
+    },
+    {
+     "id": "s3",
+     "title_ar": "آثار الأدوية",
+     "points": 4,
+     "q": "Which adverse effects are linked correctly? (Select ALL that apply.)",
+     "options": [
+      "Inhaled corticosteroids — severe hyperkalaemia",
+      "Salbutamol — tremor, tachycardia, hypokalaemia at high doses",
+      "Salbutamol — bradycardia",
+      "Montelukast — neuropsychiatric effects (nightmares, mood changes)",
+      "Inhaled corticosteroid — oral candidiasis and hoarseness (rinse mouth)"
+     ],
+     "answer": [
+      1,
+      3,
+      4
+     ],
+     "rationale": [
+      "Incorrect.",
+      "Correct.",
+      "Incorrect.",
+      "Correct.",
+      "Correct."
+     ],
+     "ref": "BNFC|Asthma"
+    }
+   ],
+   "summary": [
+    "SABA reliever; ICS is the cornerstone preventer; LABA never without ICS.",
+    "Spacer and technique checks for children.",
+    "Adverse: β₂ (tremor, tachycardia, ↓K⁺); ICS (thrush, dysphonia, growth velocity at high dose)."
+   ]
+  },
+  {
+   "id": "cf.rhinitis",
+   "title": "Allergic rhinitis: nasal steroid plus antihistamine",
+   "title_ar": "التهاب الأنف التحسسي: ستيرويد أنفي مع مضاد هيستامين",
+   "system": "respiratory",
+   "system_ar": "الحساسية والتنفس",
+   "stage": 3,
+   "level": 1,
+   "refs": [
+    "CFP|Case 38",
+    "KAT|Ch 20",
+    "BNF|Allergic rhinitis"
+   ],
+   "presentation": {
+    "text": "A 32-year-old woman has sneezing, rhinorrhoea, nasal blockage and itchy eyes every spring despite cetirizine. She has been using an OTC xylometazoline spray for 3 weeks and now feels more congested."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الاحتقان",
+     "points": 4,
+     "q": "Why has her congestion worsened?",
+     "options": [
+      "Allergy to cetirizine",
+      "Sinus cancer",
+      "Rebound congestion (rhinitis medicamentosa) from prolonged α-agonist decongestant use",
+      "The antihistamine dried her nose"
+     ],
+     "answer": 2,
+     "rationale": [
+      "Unlikely.",
+      "No evidence.",
+      "Correct. Limit to ~7 days.",
+      "Not congestion."
+     ],
+     "ref": "BNF|Allergic rhinitis"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الأفضل",
+     "points": 4,
+     "q": "What is the most effective treatment for her persistent nasal symptoms?",
+     "options": [
+      "A regular intranasal corticosteroid (e.g. fluticasone/mometasone), started before the season",
+      "Oral pseudoephedrine long-term",
+      "Oral prednisolone for the whole season",
+      "Antibiotics"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct. Maximum effect after days to 2 weeks.",
+      "Systemic adverse effects; not for long-term use.",
+      "Systemic steroids are reserved for short courses.",
+      "Not infective."
+     ],
+     "ref": "BNF|Allergic rhinitis"
+    },
+    {
+     "id": "s3",
+     "title_ar": "السعال",
+     "points": 4,
+     "q": "Which cough/cold medicine facts are correct? (Select ALL that apply.)",
+     "options": [
+      "Nasal decongestants are safe for 6 months continuously",
+      "Codeine-containing cough medicines are not for children under 12 (CYP2D6 ultra-rapid metabolism)",
+      "Guaifenesin is a strong cough suppressant",
+      "Pseudoephedrine can raise BP and should be avoided with MAOIs",
+      "Dextromethorphan is a centrally acting antitussive (NMDA antagonist) — serotonin syndrome risk with MAOIs"
+     ],
+     "answer": [
+      1,
+      3,
+      4
+     ],
+     "rationale": [
+      "Incorrect.",
+      "Correct.",
+      "Incorrect. It is an expectorant.",
+      "Correct.",
+      "Correct."
+     ],
+     "ref": "KAT|Ch 20"
+    }
+   ],
+   "summary": [
+    "Allergic rhinitis: intranasal steroid is most effective; add antihistamine for eye/itch symptoms.",
+    "Decongestant sprays ≤ 7 days (rebound); oral sympathomimetics raise BP.",
+    "Codeine not for < 12 years; dextromethorphan + MAOI → serotonin syndrome."
+   ]
   }
  ]
 }

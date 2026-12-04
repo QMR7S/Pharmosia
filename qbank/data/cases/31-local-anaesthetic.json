@@ -1,0 +1,91 @@
+{
+ "id": "cf.local-anaesthetic",
+ "order": 31,
+ "title": "Lidocaine for a digital nerve block",
+ "title_ar": "الليدوكائين للتخدير الموضعي للإصبع",
+ "system": "anaesthesia",
+ "system_ar": "التخدير",
+ "stage": 3,
+ "level": 1,
+ "refs": [
+  "CFP|Case 21",
+  "KAT|Ch 26",
+  "BNF|Lidocaine hydrochloride"
+ ],
+ "presentation": {
+  "text": "A 30-year-old woman (60 kg) needs drainage of an infected ingrown toenail. A ring block with lidocaine is planned. The site is red and swollen."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How do local anaesthetics block conduction?",
+   "options": [
+    "The un-ionized form crosses the membrane; the ionized form blocks voltage-gated Na⁺ channels from inside the axon",
+    "They block K⁺ channels",
+    "They activate GABA receptors",
+    "They block acetylcholine release"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Use-dependent block.",
+    "No.",
+    "No.",
+    "Botulinum toxin."
+   ],
+   "ref": "KAT|Ch 26"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الالتهاب",
+   "points": 4,
+   "q": "Why is the block less effective in infected, inflamed tissue?",
+   "options": [
+    "Acidic tissue pH increases the ionized fraction of the weak-base anaesthetic, so less crosses the nerve membrane",
+    "Bacteria metabolize lidocaine",
+    "Inflammation increases protein binding",
+    "Lidocaine is an acid"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "No.",
+    "Not the main reason.",
+    "Local anaesthetics are weak bases (pKa ~7.7–9)."
+   ],
+   "ref": "KAT|Ch 26"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الأدرينالين",
+   "points": 4,
+   "q": "Which statements about adding adrenaline are correct? (Select ALL that apply.)",
+   "options": [
+    "It causes vasoconstriction, prolonging the block and reducing systemic absorption/toxicity",
+    "It raises the maximum lidocaine dose from ~3 mg/kg to ~7 mg/kg",
+    "It has traditionally been avoided in digital/ring blocks of fingers, toes, penis",
+    "It converts lidocaine into an ester",
+    "It shortens the block"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct. Risk of ischaemia (modern evidence suggests low risk, but follow local policy).",
+    "Incorrect.",
+    "Incorrect."
+   ],
+   "ref": "BNF|Lidocaine hydrochloride"
+  }
+ ],
+ "summary": [
+  "Local anaesthetics: weak bases; block Na⁺ channels from inside; small, myelinated pain fibres blocked first.",
+  "Amides (lidocaine, bupivacaine — liver) vs esters (procaine, tetracaine, cocaine — plasma esterases, PABA allergy).",
+  "Toxicity: CNS (tingling, tinnitus, seizures) then cardiovascular collapse (bupivacaine) — treat with lipid emulsion."
+ ]
+}

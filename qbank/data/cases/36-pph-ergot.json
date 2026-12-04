@@ -1,0 +1,91 @@
+{
+ "id": "cf.pph-ergot",
+ "order": 36,
+ "title": "Postpartum haemorrhage: uterotonics",
+ "title_ar": "نزف ما بعد الولادة: مقويات الرحم",
+ "system": "obstetrics",
+ "system_ar": "النسائية والتوليد",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 26, 27",
+  "KAT|Ch 16, 18",
+  "BNF|Obstetrics"
+ ],
+ "presentation": {
+  "text": "A 24-year-old woman has heavy bleeding 20 minutes after a vaginal delivery. The uterus is soft and boggy (atony). She has pre-eclampsia (BP 162/104 mmHg) and asthma."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الخط الأول",
+   "points": 4,
+   "q": "What is the first-line uterotonic drug?",
+   "options": [
+    "Oxytocin (IV/IM) with uterine massage",
+    "Ergometrine IM",
+    "Carboprost IM",
+    "Terbutaline"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Contraindicated in hypertension/pre-eclampsia (vasoconstriction).",
+    "Second-line; contraindicated in asthma.",
+    "A tocolytic — relaxes the uterus."
+   ],
+   "ref": "BNF|Obstetrics"
+  },
+  {
+   "id": "s2",
+   "title_ar": "موانع",
+   "points": 4,
+   "q": "Which drugs should be AVOIDED in her? (Select ALL that apply.)",
+   "options": [
+    "Ergometrine/methylergometrine — causes vasoconstriction and hypertension",
+    "Carboprost (PGF₂α analogue) — causes bronchospasm in asthma",
+    "Syntometrine (oxytocin + ergometrine)",
+    "Tranexamic acid",
+    "Misoprostol"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct. Contains ergometrine.",
+    "Incorrect. Antifibrinolytic recommended in PPH.",
+    "Incorrect. A PGE₁ analogue that can be used (rectal/sublingual); does not cause bronchospasm."
+   ],
+   "ref": "BNF|Obstetrics"
+  },
+  {
+   "id": "s3",
+   "title_ar": "البروستاغلاندينات",
+   "points": 4,
+   "q": "Which prostaglandin analogue is matched with its correct use?",
+   "options": [
+    "Misoprostol (PGE₁) — prevention of NSAID-induced ulcers and obstetric uses",
+    "Latanoprost (PGF₂α) — patent ductus closure",
+    "Alprostadil (PGE₁) — closes the ductus arteriosus",
+    "Epoprostenol (PGI₂) — causes bronchospasm"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Latanoprost treats glaucoma; ductus closure uses indometacin/ibuprofen.",
+    "Alprostadil KEEPS the ductus open.",
+    "It is a vasodilator for pulmonary hypertension."
+   ],
+   "ref": "KAT|Ch 18"
+  }
+ ],
+ "summary": [
+  "PPH (atony): oxytocin → ergometrine (not in hypertension) → carboprost (not in asthma) → misoprostol; tranexamic acid.",
+  "Ergot alkaloids: vasoconstriction (ergotism), contraindicated with CYP3A4 inhibitors.",
+  "Prostaglandin uses: misoprostol (ulcer, labour), alprostadil (ductus, ED), latanoprost (glaucoma), epoprostenol (PAH)."
+ ]
+}

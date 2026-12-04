@@ -1,0 +1,111 @@
+{
+ "id": "cf.ra-methotrexate",
+ "order": 39,
+ "title": "Rheumatoid arthritis: methotrexate and steroids",
+ "title_ar": "التهاب المفاصل الرثياني: الميثوتريكسات والستيرويدات",
+ "system": "musculoskeletal",
+ "system_ar": "العضلات والمفاصل",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 30",
+  "KAT|Ch 36",
+  "BNF|Methotrexate"
+ ],
+ "presentation": {
+  "text": "A 40-year-old woman has worsening symmetrical small-joint polyarthritis with morning stiffness > 1 h. RF and anti-CCP positive. She is started on a short course of prednisolone and methotrexate 10 mg ONCE WEEKLY, increasing to 15–20 mg.",
+  "labs": [
+   [
+    "CRP",
+    "38 mg/L",
+    "<5",
+    "H"
+   ],
+   [
+    "ALT",
+    "22 U/L",
+    "<35",
+    ""
+   ],
+   [
+    "eGFR",
+    ">90",
+    ">60",
+    ""
+   ]
+  ]
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الجرعة",
+   "points": 4,
+   "q": "Which prescribing safeguard is MOST important for oral methotrexate?",
+   "options": [
+    "Once WEEKLY dosing on a named day, using one tablet strength (2.5 mg) — daily dosing has caused fatal toxicity",
+    "Take daily with meals",
+    "Take twice weekly with alcohol",
+    "Use 10 mg and 2.5 mg tablets together"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Daily dosing is a known fatal error.",
+    "Alcohol increases hepatotoxicity.",
+    "Mixing strengths causes confusion."
+   ],
+   "ref": "BNF|Methotrexate"
+  },
+  {
+   "id": "s2",
+   "title_ar": "حمض الفوليك",
+   "points": 4,
+   "q": "Which supportive measures/monitoring are required? (Select ALL that apply.)",
+   "options": [
+    "Folic acid 5 mg once weekly on a different day — reduces mucositis, GI and hepatic toxicity",
+    "FBC, LFT, renal function every 1–2 weeks initially, then every 2–3 months",
+    "Report sore throat, fever, mouth ulcers, bruising, cough or breathlessness immediately",
+    "Trimethoprim is a good choice for her UTIs",
+    "Pregnancy is safe on methotrexate"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct. Myelosuppression and pneumonitis.",
+    "Incorrect. Additive antifolate effect → pancytopenia.",
+    "Incorrect. Teratogenic — effective contraception is needed; stop at least 6 months before conception in women (3 months in men, MHRA 2023)."
+   ],
+   "ref": "BNF|Methotrexate"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How does low-dose methotrexate act in RA?",
+   "options": [
+    "Inhibits AICAR transformylase → increased extracellular adenosine (anti-inflammatory), plus dihydrofolate reductase inhibition",
+    "TNF-α neutralizing antibody",
+    "IL-6 receptor blocker",
+    "JAK inhibitor"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Infliximab/adalimumab.",
+    "Tocilizumab.",
+    "Tofacitinib/baricitinib."
+   ],
+   "ref": "KAT|Ch 36"
+  }
+ ],
+ "summary": [
+  "RA: start a csDMARD early (methotrexate first-line) with bridging steroid.",
+  "Methotrexate once weekly + folic acid; monitor FBC/LFT/U&E; avoid trimethoprim/co-trimoxazole; teratogenic.",
+  "Biologics: anti-TNF (screen for TB, hepatitis B), rituximab, abatacept, tocilizumab; JAK inhibitors."
+ ]
+}

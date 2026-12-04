@@ -1,0 +1,91 @@
+{
+ "id": "cf.gastroparesis",
+ "order": 41,
+ "title": "Diabetic gastroparesis and prokinetics",
+ "title_ar": "شلل المعدة السكري ومحركات الأمعاء",
+ "system": "gastroenterology",
+ "system_ar": "الجهاز الهضمي",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 32",
+  "KAT|Ch 62",
+  "BNF|Metoclopramide hydrochloride"
+ ],
+ "presentation": {
+  "text": "A 58-year-old woman with long-standing type 1 diabetes has early satiety, bloating and vomiting of undigested food. A gastric emptying study confirms gastroparesis."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How does metoclopramide speed gastric emptying?",
+   "options": [
+    "D₂ antagonism in the gut and 5-HT₄ agonism enhance ACh release from myenteric neurons; also central antiemetic D₂ block",
+    "It is a motilin agonist",
+    "It is a muscarinic antagonist",
+    "It is an opioid agonist"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Erythromycin is.",
+    "Antimuscarinics slow the gut.",
+    "Opioids slow the gut."
+   ],
+   "ref": "KAT|Ch 62"
+  },
+  {
+   "id": "s2",
+   "title_ar": "السلامة",
+   "points": 4,
+   "q": "Which limitations apply to metoclopramide? (Select ALL that apply.)",
+   "options": [
+    "Maximum 5 days (EMA advice) because of neurological effects",
+    "Tardive dyskinesia with long-term use",
+    "Avoid in Parkinson disease",
+    "Safe in GI obstruction",
+    "Lowers prolactin"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. Contraindicated.",
+    "Incorrect. Raises prolactin."
+   ],
+   "ref": "BNF|Metoclopramide hydrochloride"
+  },
+  {
+   "id": "s3",
+   "title_ar": "البدائل",
+   "points": 4,
+   "q": "Which alternative prokinetic is matched with its key caution?",
+   "options": [
+    "Erythromycin (motilin agonist) — tachyphylaxis, QT prolongation and CYP3A4 inhibition",
+    "Domperidone — crosses the BBB causing frequent EPS",
+    "Loperamide — accelerates gastric emptying",
+    "Hyoscine butylbromide — prokinetic"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Domperidone does NOT cross the BBB well; its caution is QT prolongation.",
+    "Slows gut transit.",
+    "Antispasmodic."
+   ],
+   "ref": "KAT|Ch 62"
+  }
+ ],
+ "summary": [
+  "Prokinetics: metoclopramide (D₂ antagonist/5-HT₄ agonist), domperidone (peripheral D₂), erythromycin (motilin).",
+  "Metoclopramide ≤ 5 days; EPS/TD; avoid in PD and obstruction.",
+  "Optimize glycaemic control and small low-fat, low-fibre meals."
+ ]
+}

@@ -1,0 +1,91 @@
+{
+ "id": "cf.rhinitis",
+ "order": 47,
+ "title": "Allergic rhinitis: nasal steroid plus antihistamine",
+ "title_ar": "التهاب الأنف التحسسي: ستيرويد أنفي مع مضاد هيستامين",
+ "system": "respiratory",
+ "system_ar": "الحساسية والتنفس",
+ "stage": 3,
+ "level": 1,
+ "refs": [
+  "CFP|Case 38",
+  "KAT|Ch 20",
+  "BNF|Allergic rhinitis"
+ ],
+ "presentation": {
+  "text": "A 32-year-old woman has sneezing, rhinorrhoea, nasal blockage and itchy eyes every spring despite cetirizine. She has been using an OTC xylometazoline spray for 3 weeks and now feels more congested."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الاحتقان",
+   "points": 4,
+   "q": "Why has her congestion worsened?",
+   "options": [
+    "Rebound congestion (rhinitis medicamentosa) from prolonged α-agonist decongestant use",
+    "Allergy to cetirizine",
+    "Sinus cancer",
+    "The antihistamine dried her nose"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Limit to ~7 days.",
+    "Unlikely.",
+    "No evidence.",
+    "Not congestion."
+   ],
+   "ref": "BNF|Allergic rhinitis"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الأفضل",
+   "points": 4,
+   "q": "What is the most effective treatment for her persistent nasal symptoms?",
+   "options": [
+    "A regular intranasal corticosteroid (e.g. fluticasone/mometasone), started before the season",
+    "Oral pseudoephedrine long-term",
+    "Oral prednisolone for the whole season",
+    "Antibiotics"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Maximum effect after days to 2 weeks.",
+    "Systemic adverse effects; not for long-term use.",
+    "Systemic steroids are reserved for short courses.",
+    "Not infective."
+   ],
+   "ref": "BNF|Allergic rhinitis"
+  },
+  {
+   "id": "s3",
+   "title_ar": "السعال",
+   "points": 4,
+   "q": "Which cough/cold medicine facts are correct? (Select ALL that apply.)",
+   "options": [
+    "Dextromethorphan is a centrally acting antitussive (NMDA antagonist) — serotonin syndrome risk with MAOIs",
+    "Pseudoephedrine can raise BP and should be avoided with MAOIs",
+    "Codeine-containing cough medicines are not for children under 12 (CYP2D6 ultra-rapid metabolism)",
+    "Guaifenesin is a strong cough suppressant",
+    "Nasal decongestants are safe for 6 months continuously"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. It is an expectorant.",
+    "Incorrect."
+   ],
+   "ref": "KAT|Ch 20"
+  }
+ ],
+ "summary": [
+  "Allergic rhinitis: intranasal steroid is most effective; add antihistamine for eye/itch symptoms.",
+  "Decongestant sprays ≤ 7 days (rebound); oral sympathomimetics raise BP.",
+  "Codeine not for < 12 years; dextromethorphan + MAOI → serotonin syndrome."
+ ]
+}

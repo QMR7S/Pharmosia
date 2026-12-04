@@ -1,0 +1,89 @@
+{
+ "id": "cf.lactose",
+ "order": 43,
+ "title": "Lactose intolerance and enzyme replacement",
+ "title_ar": "عدم تحمل اللاكتوز والتعويض الإنزيمي",
+ "system": "gastroenterology",
+ "system_ar": "الجهاز الهضمي",
+ "stage": 3,
+ "level": 1,
+ "refs": [
+  "CFP|Case 34",
+  "BNF|Pancreatin"
+ ],
+ "presentation": {
+  "text": "A 45-year-old woman gets bloating, cramps, flatulence and loose stools 1–2 hours after dairy products. She asks about lactase tablets. Her sister has cystic fibrosis and uses pancreatin."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "السبب",
+   "points": 4,
+   "q": "What causes lactose intolerance?",
+   "options": [
+    "Deficiency of brush-border lactase — undigested lactose is fermented by colonic bacteria (gas) and causes osmotic diarrhoea",
+    "IgE-mediated milk protein allergy",
+    "Pancreatic lipase deficiency",
+    "Coeliac disease always"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "That is cow's milk allergy, not intolerance.",
+    "Causes steatorrhoea.",
+    "Secondary lactase deficiency can follow mucosal disease, but not always."
+   ],
+   "ref": "CFP|Case 34"
+  },
+  {
+   "id": "s2",
+   "title_ar": "اللاكتاز",
+   "points": 4,
+   "q": "How should lactase supplements be used?",
+   "options": [
+    "Taken with the first bite of dairy-containing food (or added to milk beforehand)",
+    "Once daily in the morning regardless of meals",
+    "After symptoms start",
+    "Only intravenously"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Must coincide with lactose intake.",
+    "Too late.",
+    "No."
+   ],
+   "ref": "CFP|Case 34"
+  },
+  {
+   "id": "s3",
+   "title_ar": "البنكرياتين",
+   "points": 4,
+   "q": "Which counselling points about pancreatin (for cystic fibrosis) are correct? (Select ALL that apply.)",
+   "options": [
+    "Take with meals and snacks; swallow enteric-coated granules/capsules without chewing",
+    "Adjust dose to fat intake and stool quality",
+    "Very high doses have been associated with fibrosing colonopathy",
+    "Mix into hot food for better effect",
+    "Take on an empty stomach"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. Heat inactivates enzymes.",
+    "Incorrect."
+   ],
+   "ref": "BNF|Pancreatin"
+  }
+ ],
+ "summary": [
+  "Lactose intolerance: lactase deficiency → osmotic diarrhoea and gas; reduce lactose or use lactase with dairy.",
+  "Pancreatin: with food; not heated; dose by response; fibrosing colonopathy at very high doses."
+ ]
+}
