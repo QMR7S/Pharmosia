@@ -27,7 +27,7 @@
         var all = {}; cat.concat(lib, fav).forEach(function (c) { all[c.id] = Object.assign(all[c.id] || {}, c); });
         var docs = {};
         DB.courses = Object.keys(all).map(function (id) { return self.mapCourse(all[id], docs); });
-        DB.doctors = Object.keys(docs).map(function (k) { return docs[k]; });
+        DB.doctors = Object.keys(docs).map(function (k) { return docs[k]; }); window.PH_DB_REF = DB;
         DB.reviews = []; DB.live = []; DB.notifications = [];
         self.hasMore = !!(r[1].ok && r[1].data.has_more);
         self.disciplines = (r[0].ok && r[0].data.disciplines) || [];
@@ -39,14 +39,36 @@
       });
     },
     mapCourse: function (c, docs) {
-      var did = 'li-' + hashStr(c.instructor + '|' + c.academy);
-      var disc = DMAP[c.discipline_id] || 'other';
-      if (!docs[did]) docs[did] = { id: did, srv: true, studio: true, name: [c.instructor, c.instructor], initials: ini(c.instructor), g: '', title: [c.academy, c.academy], deg: ['أستاذ معتمد في فارموسيا', 'Approved Pharmosia instructor'], disc: disc, uni: null, years: 0,
-        bio: ['', ''], channel: { type: 'telegram', handle: '' }, response: ['—', '—'], hours: ['—', '—'], rating: 0, reviews: 0, students: 0, courses: [], joined: '', cover: COVERS[hashStr(did) % COVERS.length], langs: ['العربية', 'Arabic'], creds: [], terms: [] };
-      if (docs[did].courses.indexOf(c.id) < 0) docs[did].courses.push(c.id);
+      // One instructor page per real instructor (server id); older servers fall back to name + academy.
+      var did = c.instructor_id ? 'li-' + c.instructor_id : 'li-' + hashStr(c.instructor + '|' + c.academy);
+      var disc = DMAP[c.discipline_id] || 'other', img = function (id) { return id ? '/api/img/' + encodeURIComponent(id) : ''; };
+      if (!docs[did]) docs[did] = { id: did, uid: c.instructor_id || '', srv: true, studio: true, name: [c.instructor, c.instructor], initials: ini(c.instructor), g: '', title: [c.instructor_headline || c.academy, c.instructor_headline || c.academy], deg: ['أستاذ معتمد في فارموسيا', 'Approved Pharmosia instructor'], disc: disc, uni: null, years: 0,
+        bio: ['', ''], channel: { type: 'telegram', handle: '' }, response: ['—', '—'], hours: ['—', '—'], rating: 0, reviews: 0, students: 0, courses: [], joined: '', cover: COVERS[hashStr(did) % COVERS.length], langs: ['العربية', 'Arabic'], creds: [], terms: [], photo: img(c.instructor_photo), academy: c.academy };
+      var d = docs[did]; if (!d.photo && c.instructor_photo) d.photo = img(c.instructor_photo);
+      if (d.courses.indexOf(c.id) < 0) d.courses.push(c.id);
+      var rc = +c.rating_count || 0, rt = rc ? +c.rating || 0 : 0;
       return { id: c.id, srv: true, studio: true, t: [c.title, c.title], desc: [c.description || '', c.description || ''], doc: did, disc: disc, stage: 0, noStage: true, price: c.price_iqd || 0, access: 365,
-        lessons: c.lesson_count || 0, hours: 0, files: 0, quizzes: 0, rating: 0, rc: 0, students: 0, level: ['—', '—'], cover: COVERS[hashStr(c.id) % COVERS.length], badge: c.price_iqd ? '' : 'free', updated: '',
+        lessons: c.lesson_count || 0, hours: 0, files: 0, quizzes: 0, rating: rt, rc: rc, students: +c.students || 0, level: ['—', '—'], cover: COVERS[hashStr(c.id) % COVERS.length], img: img(c.cover_id), badge: c.price_iqd ? '' : 'free', updated: String(c.created_at || '').slice(0, 10),
         curr: [], detail: false, outcomes: [], reqs: [['حساب فارموسيا', 'A Pharmosia account'], ['كود وصول مرتبط بحسابك من الأستاذ', 'An access code bound to your account, from the instructor']], discName: [c.name_ar, c.name_en], academy: c.academy };
+    },
+    /* Showcase fields from the course page: course channel, outcomes, requirements and the instructor's contacts and terms. */
+    showcase: function (c, k) {
+      var lines = function (v) { return String(v || '').split(/\n+/).map(function (x) { return x.replace(/^[-•*\s]+/, '').trim(); }).filter(Boolean); };
+      c.tgChannel = k.telegram_channel || ''; if (k.cover_id) c.img = '/api/img/' + encodeURIComponent(k.cover_id);
+      c.outcomes = lines(k.outcomes).map(function (x) { return [x, x]; });
+      var base = [['حساب فارموسيا', 'A Pharmosia account'], ['كود وصول مرتبط بحسابك من الأستاذ', 'An access code bound to your account, from the instructor']];
+      c.reqs = lines(k.requirements).map(function (x) { return [x, x]; }).concat(base);
+      c.rating = +k.rating_count ? +k.rating || 0 : 0; c.rc = +k.rating_count || 0; c.students = +k.students || 0;
+      var d = (window.PH_DB_REF || {}).doctors; d = d && d.find(function (x) { return x.id === c.doc; });
+      if (d) {
+        d.links = { tg: k.instructor_telegram || '', tgc: k.instructor_channel || '', wa: k.instructor_whatsapp || '', ig: k.instructor_instagram || '', yt: k.instructor_youtube || '' };
+        d.channel = k.instructor_telegram ? { type: 'telegram', handle: '@' + k.instructor_telegram } : k.instructor_whatsapp ? { type: 'whatsapp', handle: '+' + k.instructor_whatsapp } : { type: 'telegram', handle: '' };
+        d.termsText = k.instructor_terms || ''; d.terms = lines(k.instructor_terms).map(function (x) { return [x, x]; });
+        d.replyTime = k.instructor_reply_time || ''; d.hoursText = k.instructor_hours || '';
+        if (k.instructor_cover) d.coverImg = '/api/img/' + encodeURIComponent(k.instructor_cover);
+        if (k.instructor_photo) d.photo = '/api/img/' + encodeURIComponent(k.instructor_photo);
+        if (k.instructor_headline) d.title = [k.instructor_headline, k.instructor_headline];
+      }
     },
     /* Course page: sections and lessons (the server hides non-preview lessons from students without access). */
     detail: function (c) {
@@ -58,6 +80,7 @@
           if (!by[l.section]) { by[l.section] = { t: [l.section, l.section], l: [] }; secs.push(by[l.section]); }
           by[l.section].l.push({ t: [l.title, l.title], k: l.kind, d: { video: 'فيديو', file: 'ملف', quiz: 'اختبار', text: 'قراءة' }[l.kind] || '', p: !!l.preview, lid: l.id, completed: !!l.completed });
         });
+        if (r.data.course) self.showcase(c, r.data.course);
         c.curr = secs; c.detail = true; c.lessons = Math.max(c.lessons, (r.data.lessons || []).length);
         c.files = (r.data.lessons || []).filter(function (l) { return l.kind === 'file'; }).length; c.quizzes = (r.data.lessons || []).filter(function (l) { return l.kind === 'quiz'; }).length;
         var en = r.data.course && r.data.course.enrolled;

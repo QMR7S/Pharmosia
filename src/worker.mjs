@@ -18,6 +18,7 @@ import {openSession,SESSION_TTL} from './sessions.mjs';
 import {notePre,noteAfter,noteSignup} from './notify.mjs';
 import {clientError,dailyDigest} from './monitor.mjs';
 import {appHandoff,appReturn,appClaim} from './appauth.mjs';
+import {social,image} from './social.mjs';
 import {epoch,randomToken,hash,cookie,sessionCookie,stateCookie,nextCookie,tokenFormat,sameOrigin,allowed,verifyGoogleToken,previewAllowed,previewIdentityBound,fetchNoRedirect} from './security.mjs';
 const ATTEMPT=300;
 const headers={'Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"};
@@ -101,7 +102,7 @@ export default {async scheduled(controller,env){if(controller?.cron===ACCOUNT_DE
 async function route(req,env,ctx){
  const url=new URL(req.url);
  if(url.pathname!=='/api'&&!url.pathname.startsWith('/api/')){if(env.PREVIEW_MODE==='true'){const asset=previewControlAsset(req,{fallback:!env.ASSETS||typeof env.ASSETS.fetch!=='function'});if(asset)return asset;}if(!env.ASSETS||typeof env.ASSETS.fetch!=='function')return json({error:'assets_unavailable'},503);return env.ASSETS.fetch(req);}
- if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.13.0',authentication:authReady(env)?'configured':'disabled',registration:env.REGISTRATION_ENABLED==='true'&&!!env.DB&&await platformSwitch(env.DB,'student_signup')?'open':'closed',telegram:!!env.TELEGRAM_BOT_TOKEN});
+ if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.14.0',authentication:authReady(env)?'configured':'disabled',registration:env.REGISTRATION_ENABLED==='true'&&!!env.DB&&await platformSwitch(env.DB,'student_signup')?'open':'closed',telegram:!!env.TELEGRAM_BOT_TOKEN});
  if(!authReady(env))return json({error:'authentication_unavailable'},503);
  if(url.origin!==env.PUBLIC_ORIGIN)return json({error:'host_origin_rejected'},403);
  try{
@@ -131,6 +132,8 @@ async function route(req,env,ctx){
   if(url.pathname.startsWith('/api/account/'))return await account(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/lecture/'))return await lecture(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/engage/'))return await engage(req,env,await principal(req,env.DB),json);
+  if(url.pathname.startsWith('/api/social/'))return await social(req,env,await principal(req,env.DB),json);
+  if(url.pathname.startsWith('/api/img/'))return await image(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/assistant/'))return await assistant(req,env,await principal(req,env.DB),json);
   if(url.pathname==='/api/log/error')return await clientError(req,env,json);
   if(url.pathname.startsWith('/api/telegram/'))return await telegram(req,env,url.pathname==='/api/telegram/webhook'||url.pathname==='/api/telegram/info'?null:await principal(req,env.DB),json,{wait:ctx&&ctx.waitUntil?x=>ctx.waitUntil(x):undefined});

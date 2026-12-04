@@ -67,6 +67,9 @@ const EXPORT=[
  ['academies',"SELECT id,name,slug,status FROM academies WHERE owner_id=?1"],
  ['courses',"SELECT c.id,c.title,c.status,c.price_iqd FROM courses c JOIN academies a ON a.id=c.academy_id WHERE a.owner_id=?1"],
  ['assistant_usage',"SELECT day,count FROM ai_usage WHERE user_id=?1 ORDER BY day DESC LIMIT 400"],
+ ['course_reviews',"SELECT course_id,stars,body,created_at,updated_at,hidden_at FROM course_reviews WHERE user_id=?1"],
+ ['course_comments',"SELECT course_id,kind,body,parent_id,review_id,created_at,edited_at,deleted_at,hidden_at FROM course_comments WHERE user_id=?1"],
+ ['instructor_page',"SELECT headline,bio,telegram,telegram_channel,whatsapp,instagram,youtube,reply_time,hours,terms,updated_at FROM instructor_showcase WHERE user_id=?1"],
  ['account_deletion',"SELECT requested_at,scheduled_for,cancelled_at,completed_at FROM account_deletions WHERE user_id=?1"]
 ];
 export async function exportAccount(db,uid){
@@ -88,6 +91,9 @@ export async function finalizeDueDeletions(db,by='schedule',limit=20){
    q(db,'DELETE FROM favorites WHERE user_id=?',u),
    q(db,'DELETE FROM progress WHERE user_id=?',u)];
   for(const t of ['user_profiles','user_preferences','notification_reads','lesson_notes','user_notifications','ai_usage','telegram_links','telegram_codes','telegram_link_tokens','telegram_logins'])st.push(q(db,'DELETE FROM '+t+' WHERE user_id=?',u));
+  st.push(q(db,'DELETE FROM comment_likes WHERE user_id=?',u),q(db,'DELETE FROM review_likes WHERE user_id=?',u),
+   q(db,"UPDATE course_comments SET body='-',deleted_at=unixepoch() WHERE user_id=? AND deleted_at IS NULL",u),
+   q(db,"UPDATE course_reviews SET body=NULL,hidden_at=coalesce(hidden_at,unixepoch()),hidden_by=coalesce(hidden_by,user_id),hidden_reason=coalesce(hidden_reason,'account deleted') WHERE user_id=?",u));
   st.push(q(db,"UPDATE subscription_requests SET status='cancelled',decided_at=unixepoch() WHERE student_id=? AND status IN ('sent','accepted')",u),
    q(db,'UPDATE ai_events SET user_id=NULL WHERE user_id=?',u),
    q(db,"UPDATE account_deletions SET completed_at=unixepoch(),completed_by=? WHERE id=? AND completed_at IS NULL AND cancelled_at IS NULL",by,d.id),

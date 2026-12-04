@@ -97,7 +97,7 @@
     function date(t) { return new Date(t).toLocaleDateString(S.lang === 'ar' && S.nums !== 'en' ? 'ar-IQ' : 'en-GB', { year: 'numeric', month: 'short', day: 'numeric' }); }
     function errP() { return err ? '<p class="err" role="alert">' + ic('warn') + esc(err) + '</p>' : ''; }
     function run(p, ok, focus) { if (busy) return; busy = true; err = ''; H.render(); p.then(function (r) { busy = false; if (r && r.ok === false) { err = LS.error(r, S.lang); H.haptic('err'); } else { H.haptic('ok'); if (ok) ok(r); } H.render(focus); }, function () { busy = false; err = LS.error(null, S.lang); H.render(); }); }
-    function subnav(cur) { return '<nav class="snav fixed" aria-label="' + L('أقسام الاستوديو', 'Studio sections') + '">' + [['studio', 'layers', ['الكورسات', 'Courses']], ['codes', 'key', ['أكواد الطلاب', 'Student codes']]].map(function (x) { return '<a href="#' + x[0] + '"' + (x[0] === cur ? ' aria-current="page"' : '') + '>' + ic(x[1], 's') + '<span>' + tx(x[2]) + '</span></a>'; }).join('') + '</nav>'; }
+    function subnav(cur) { return '<nav class="snav fixed" aria-label="' + L('أقسام الاستوديو', 'Studio sections') + '">' + [['studio', 'layers', ['الكورسات', 'Courses']], ['codes', 'key', ['أكواد الطلاب', 'Student codes']], ['channel', 'user', ['ملفي العام', 'My public page']]].map(function (x) { return '<a href="#' + x[0] + '"' + (x[0] === cur ? ' aria-current="page"' : '') + '>' + ic(x[1], 's') + '<span>' + tx(x[2]) + '</span></a>'; }).join('') + '</nav>'; }
     function licStrip() {
       var l = LS.licence(), left = l && l.end ? Math.max(0, Math.ceil((l.end - Date.now()) / 864e5)) : null;
       return '<section class="lic-strip glass fixed" data-key="llic"><span class="ic k-mint">' + ic('key') + '</span><span class="grow"><b class="small d-block">' + L('ترخيص الأستاذ فعّال', 'Instructor licence active') + '</b><span class="xs muted">' + (l ? (l.end ? L('حتى ', 'Until ') + date(l.end) : L('دائم', 'No expiry')) : '') + '</span></span>' + (left !== null ? '<span class="pill plain ' + (left <= 30 ? 'k-rose' : 'k-green') + '"><span class="num">' + n(left) + '</span> ' + L('يوماً', 'days') + '</span>' : '') + '</section>';
@@ -153,7 +153,7 @@
       var submit = ed ? '<section class="card glass lg stack" data-key="lsub"><h2>' + ic('send') + L('إرسال للمراجعة', 'Send for review') + '</h2><ul class="cklist"><li class="' + (rv.description_present ? 'ok' : 'need') + '"><span class="ic">' + ic(rv.description_present ? 'checkc' : 'warn', 's') + '</span><span class="grow">' + L('وصف الكورس', 'Course description') + '</span></li><li class="' + (rv.lesson_count ? 'ok' : 'need') + '"><span class="ic">' + ic(rv.lesson_count ? 'checkc' : 'warn', 's') + '</span><span class="grow">' + L('درس واحد على الأقل', 'At least one lesson') + '</span></li></ul>' +
         '<label class="chk"><input type="checkbox" data-lsr="1"' + (f.rights ? ' checked' : '') + '><span class="box">' + ic('check', 's') + '</span><span class="t small">' + L('أؤكد أن المحتوى من إعدادي أو أملك حق نشره، وسأقدّم ما يثبت ذلك قبل النشر عند الطلب.', 'I confirm the content is mine or I have the right to publish it, and I’ll provide evidence before publication if asked.') + '</span></label>' + errP() +
         '<button type="button" class="' + (rv.metadata_submission_ready && f.rights ? 'gbtn' : 'btn') + ' full lg" data-act="ls-submit"' + (rv.metadata_submission_ready && f.rights ? '' : ' aria-disabled="true"') + '>' + ic('send', 's') + L('أرسل للإدارة', 'Send to the team') + '</button></section>' : '';
-      return head + banner + '<div class="cols wide-side fixed" data-la-cid="' + esc(co.id) + '"><div class="stack">' + details + '<section class="card glass lg stack" data-key="lsc"><h2>' + L('الوحدات والدروس', 'Units & lessons') + '</h2>' + (secs || '<p class="small muted">' + L('ابدأ بإضافة وحدة.', 'Start by adding a unit.') + '</p>') + addS + addL + (ed ? '' : '') + '</section></div><aside class="stack sticky">' + submit + (AU ? AU.tools(co.id) : '') + '</aside></div>';
+      return head + banner + '<div class="cols wide-side fixed" data-la-cid="' + esc(co.id) + '"><div class="stack">' + details + (H.SOC && co.status !== 'archived' ? H.SOC.courseShowcase(co.id) : '') + '<section class="card glass lg stack" data-key="lsc"><h2>' + L('الوحدات والدروس', 'Units & lessons') + '</h2>' + (secs || '<p class="small muted">' + L('ابدأ بإضافة وحدة.', 'Start by adding a unit.') + '</p>') + addS + addL + (ed ? '' : '') + '</section></div><aside class="stack sticky">' + submit + (AU ? AU.tools(co.id) : '') + '</aside></div>';
     }
     /* student-code duration: a specific number of days, annual, or unlimited (server policy permitting) */
     function durField(lim) {
@@ -237,6 +237,7 @@
       if (t.dataset.lsr) { f.rights = t.checked; H.render(); return true; }
       return false;
     }
-    return { studio: studioPage, editor: editor, codes: codesPage, click: click, input: input, change: change };
+    function profilePage() { return subnav('channel') + (H.SOC ? H.SOC.profileEditor() : ''); }
+    return { studio: studioPage, editor: editor, codes: codesPage, profile: profilePage, click: click, input: input, change: change };
   };
 })();

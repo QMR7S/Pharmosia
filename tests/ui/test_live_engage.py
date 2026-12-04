@@ -18,6 +18,9 @@ async def as_user(b, errs, base, uid, to, w=390, loc='en-US'):
 async def join_tab(pg):
     t = pg.locator('[data-act=ctab][data-v=join]')
     if await t.count() and await t.first.is_visible(): await t.first.click(); await pg.wait_for_timeout(400)
+    # batch 3: contact options and the in-app request appear once the terms are accepted (step 2)
+    ag = pg.locator('.chk:has([data-sc-agree]) .box:visible')
+    if await ag.count() and not await pg.locator('[data-sc-agree]').first.is_checked(): await ag.first.click(); await pg.wait_for_timeout(400)
 async def run(b, c):
     port = free_port(); base = f'http://127.0.0.1:{port}'
     srv = subprocess.Popen(['node', '--no-warnings', str(ROOT / 'tests/live/server.mjs'), str(port)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)

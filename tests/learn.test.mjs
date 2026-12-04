@@ -23,7 +23,7 @@ con.commit()
 function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'learn-')),file=join(dir,'db.sqlite');
  function run(kind,sql,params=[]){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,kind,sql,params}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
- for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0034_showcase_social.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
  run('script',`INSERT INTO users(id,display_name,status) VALUES ('s1','Student 1','active'),('s2','Student 2','active'),('teacher','Teacher','active'),('reviewer','Reviewer','active');
  INSERT INTO user_roles(user_id,role_code) VALUES ('teacher','instructor');
  INSERT INTO instructor_profiles(user_id,verification_status,reviewed_by,reviewed_at) VALUES ('teacher','approved','reviewer',CURRENT_TIMESTAMP);

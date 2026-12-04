@@ -1,9 +1,9 @@
 {
   "name": "pharmosia-android",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Pharmosia Android app shell (Capacitor). The interface itself is the live app at https://pharmosia.pages.dev/app/.",
-  "pharmosia": { "versionCode": 1, "appId": "com.pharmosia.app" },
+  "pharmosia": { "versionCode": 2, "appId": "com.pharmosia.app" },
   "scripts": {
     "prepare-android": "node scripts/prepare-android.mjs"
   },

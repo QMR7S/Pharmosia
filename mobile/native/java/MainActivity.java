@@ -34,6 +34,11 @@ public class MainActivity extends BridgeActivity {
         s.setGeolocationEnabled(false);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);   // no browser-style edge glow: it should feel like an app
         CookieManager.getInstance().setAcceptCookie(true);
+        // In-app YouTube lessons: the embedded player needs its own cookies (Android blocks third-party cookies in a
+        // web view by default), otherwise YouTube often asks to "sign in to confirm you're not a bot".
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
+        // The person already tapped Play in Pharmosia; the embedded player may start without a second tap.
+        s.setMediaPlaybackRequiresUserGesture(false);
         // If the page's renderer is killed (low memory, a graphics driver fault), Android would close the whole app.
         // Instead the screen is rebuilt and the person lands back in Pharmosia, still signed in.
         getBridge().addWebViewListener(new WebViewListener() {

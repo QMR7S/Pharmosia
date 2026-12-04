@@ -13,7 +13,7 @@
     "allowMixedContent": false,
     "captureInput": false,
     "resolveServiceWorkerRequests": false,
-    "appendUserAgent": "PharmosiaApp/1.0.0"
+    "appendUserAgent": "PharmosiaApp/1.1.0"
   },
   "plugins": {
     "SystemBars": {

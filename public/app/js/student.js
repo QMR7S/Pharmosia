@@ -119,7 +119,7 @@ window.PH_BOOT = function () {
     }).join('') + '</div>';
   }
   function avatarImg(cls) { return '<img class="av-img ' + (cls || '') + '" src="' + esc(user.photo || AVATAR) + '" alt="" width="56" height="56">'; }
-  function docAv(d, size) { return '<span class="av ' + (d.g || '') + ' ' + (size || '') + '" aria-hidden="true">' + esc(d.initials) + '</span>'; }
+  function docAv(d, size) { return '<span class="av ' + (d.g || '') + ' ' + (size || '') + '" aria-hidden="true">' + (d.photo ? '<img src="' + esc(d.photo) + '" alt="" loading="lazy">' : esc(d.initials)) + '</span>'; }
   function stars(r, c) { if (!r) return '<span class="stars new">' + ic('sparkle') + '<span>' + L('جديد', 'New') + '</span></span>'; return '<span class="stars">' + ic('star') + '<span class="num">' + r.toFixed(1) + '</span>' + (c != null ? '<span class="muted">(' + n(c) + ')</span>' : '') + '</span>'; }
   function pill(k, icon, t) { return '<span class="pill ' + k + '"><i>' + ic(icon) + '</i>' + t + '</span>'; }
   function backBtn() { return '<button type="button" class="ibtn" data-act="back" aria-label="' + L('رجوع', 'Back') + '">' + ic('back', 'dir') + '</button>'; }
@@ -745,8 +745,9 @@ window.PH_BOOT = function () {
   function clock(t) { t = Math.max(0, Math.floor(t)); var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s2 = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s2).padStart(2, '0'); }
   var PL = { playing: false, t: 0, dur: 0, key: null, speed: +S.prefs.playSpeed || 1, timer: null, acc: 0, vol: 1, muted: false, q: S.prefs.playQual ? String(S.prefs.playQual) : 'auto', cc: 'off', mini: false, ended: false };
   function lessonPage(cid, key) {
-    var c = course(cid), html = lessonPage0(cid, key);
-    return c && c.srv && c.detail ? '<div class="alert k-gold" data-key="srvnote"><span class="ic">' + ic('video') + '</span><div class="small">' + L('عرض الفيديو والملفات يُفعَّل مع خدمة البث الآمن في مرحلة لاحقة. تقدّمك وعلامة «مكتمل» تُحفظ على الخادم الآن.', 'Video and file delivery switch on with secure streaming in a later stage. Your progress and “done” marks are saved on the server now.') + '</div></div>' + html : html;
+    var c = course(cid), html = lessonPage0(cid, key), ij = String(key).split('-'), l0 = c && c.curr[+ij[0]] && c.curr[+ij[0]].l[+ij[1]];
+    var hasMedia = l0 && (ytOf(l0) || (l0.files && l0.files.length) || l0.k !== 'video');
+    return c && c.srv && c.detail && !hasMedia ? '<div class="alert k-gold" data-key="srvnote"><span class="ic">' + ic('video') + '</span><div class="small">' + L('عرض الفيديو والملفات يُفعَّل مع خدمة البث الآمن في مرحلة لاحقة. تقدّمك وعلامة «مكتمل» تُحفظ على الخادم الآن.', 'Video and file delivery switch on with secure streaming in a later stage. Your progress and “done” marks are saved on the server now.') + '</div></div>' + html : html;
   }
   /* ---------- lesson page (Stage 5) ---------- */
   var TOOL_DEF = { files: true, notes: true, qa: true, quiz: true, download: true, qtypes: ['mcq', 'multi', 'sa'] };
@@ -759,6 +760,7 @@ window.PH_BOOT = function () {
     return t;
   }
   function T(x) { return Array.isArray(x) ? tx(x) : String(x == null ? '' : x); }
+  var YT_HOST = 'https://www.youtube.com';
   var YT_ID = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/;
   function ytOf(l) { var u = l && l.src && l.src.kind === 'yt' ? String(l.src.url || '') : ''; var m = u.match(YT_ID); return m ? m[1] : (l && l.yt) || ''; }
   /* files and short quizzes belong to the lecture before them: the list shows lectures only, files sit under the video */
@@ -848,14 +850,20 @@ window.PH_BOOT = function () {
       '<div class="pe-acts"><a class="gbtn" href="#lesson-' + cid + '-' + nx.key + '">' + ic('play', 's') + L('شاهد الآن', 'Watch now') + (S.autoNext ? ' <span class="num" id="pl-cd">' + n(PL.cd == null ? 6 : PL.cd) + '</span>' : '') + '</a><button type="button" class="btn ghost-w" data-act="pl-replay">' + ic('refresh', 's') + L('إعادة', 'Replay') + '</button>' + (S.autoNext ? '<button type="button" class="btn ghost-w" data-act="pl-cancelnext">' + L('إلغاء', 'Cancel') + '</button>' : '') + '</div>'
       : '<b class="pe-t">' + (nx ? L('المحاضرة التالية للمشتركين', 'The next lecture is for subscribers') : L('أنهيت آخر محاضرة 🎉', 'That was the last lecture 🎉')) + '</b><div class="pe-acts"><button type="button" class="btn ghost-w" data-act="pl-replay">' + ic('refresh', 's') + L('إعادة', 'Replay') + '</button></div>') + '</div>';
   }
+  /* YouTube didn't start (blocked embed, a sign-in check, no network): retry here, or open it in the YouTube app */
+  function ytStuck(yt) {
+    var code = PL.ytStuck, embedOff = code === 101 || code === 150 || code === 153;
+    return '<div class="pl-stuck" data-key="pstuck"><span class="ic">' + ic('warn') + '</span><b>' + (embedOff ? L('صاحب الفيديو لا يسمح بتشغيله خارج يوتيوب', 'The owner doesn’t allow this video outside YouTube') : L('لم يبدأ الفيديو', 'The video didn’t start')) + '</b><span class="xs">' + (embedOff ? L('افتحه في تطبيق يوتيوب، أو اطلب من الأستاذ تفعيل «السماح بالتضمين».', 'Open it in the YouTube app, or ask the instructor to allow embedding.') : L('تحقّق من الإنترنت ثم أعد المحاولة، أو افتحه في تطبيق يوتيوب.', 'Check your connection and retry, or open it in the YouTube app.')) + '</span><div class="pe-acts">' + (embedOff ? '' : '<button type="button" class="gbtn" data-act="yt-retry">' + ic('refresh', 's') + L('إعادة المحاولة', 'Retry') + '</button>') + '<a class="btn ghost-w" href="https://www.youtube.com/watch?v=' + encodeURIComponent(yt) + '&t=' + Math.floor(PL.t || 0) + 's" target="_blank" rel="noopener noreferrer">' + ic('yt', 's') + L('افتح في يوتيوب', 'Open in YouTube') + '</a></div></div>';
+  }
+  function ytWatch() { clearTimeout(PL.ytW); PL.ytOk = false; PL.ytStuck = 0; PL.ytW = setTimeout(function () { if (PL.yt && !PL.ytOk && !PL.ended) { PL.ytStuck = -1; PL.playing = false; render(); } }, 9000); }
   function videoMedia(c, l, lk, yt, cid, key) {
     var wm = '<span class="wm" id="wm">' + esc(user.name) + ' · ' + esc(user.contact || '') + '</span>';
-    var cls = 'player cover ' + c.cover + (PL.playing ? ' playing' : '') + (PL.mini ? ' mini' : '') + (S.plMenu ? ' menu' : '') + (yt ? ' yt' : '') + (PL.ask && !PL.playing && !PL.ended ? ' asking' : '');
+    var cls = 'player cover ' + c.cover + (PL.playing ? ' playing' : '') + (PL.ui ? ' ui' : '') + (PL.mini ? ' mini' : '') + (S.plMenu ? ' menu' : '') + (yt ? ' yt' : '') + (PL.ask && !PL.playing && !PL.ended ? ' asking' : '');
     var cc = PL.cc && PL.cc !== 'off' && l.cc ? '<span class="pl-cc">' + esc(T(l.cc[PL.cc] || '')) + '</span>' : '';
     if (yt && PL.yt !== lk) return '<div class="' + cls + '" id="player" data-key="pl-' + lk + '">' + wm + (PL.ask ? '<span class="yt-resume xs">' + ic('clock', 's') + L('ستتابع من ', 'Resumes at ') + '<bdi dir="ltr">' + clock(PL.t) + '</bdi></span>' : '') + '<img class="yt-thumb" src="https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><button type="button" class="pl-big" data-act="yt-start" aria-label="' + L('تشغيل', 'Play') + '">' + ic('play', 'xl') + '</button><span class="yt-chip">' + ic('play', 's') + L('من يوتيوب · يُشغَّل داخل فارموسيا', 'YouTube · plays inside Pharmosia') + '</span></div>';
     return '<div class="' + cls + '" id="player" data-key="pl-' + lk + (yt ? '-on' : '') + '">' + wm +
-      (yt ? '<iframe id="yt-frame" class="yt-frame" title="' + esc(T(l.t)) + '" src="https://www.youtube-nocookie.com/embed/' + yt + '?enablejsapi=1&rel=0&modestbranding=1&playsinline=1&controls=0&disablekb=1&iv_load_policy=3&autoplay=1&start=' + (PL.ytStart || 0) + '&origin=' + encodeURIComponent(location.origin) + '" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>' : '') +
-      tapZones() + cc + (PL.ended ? '' : PL.ask && !PL.playing ? '<div class="pl-resume" data-key="pres"><span class="xs">' + L('توقفت عند', 'You stopped at') + '</span><b class="num" dir="ltr">' + clock(PL.t) + '</b>' + (PL.chs && PL.chs.length && chAt(PL.chs, PL.t) >= 0 ? '<span class="xs pr-ch">' + esc(T(PL.chs[chAt(PL.chs, PL.t)].t)) + '</span>' : '') + '<div class="pe-acts"><button type="button" class="gbtn" data-act="pl-resume">' + ic('play', 's') + L('تابع المشاهدة', 'Resume') + '</button><button type="button" class="btn ghost-w" data-act="pl-restart">' + ic('refresh', 's') + L('من البداية', 'Start over') + '</button></div></div>' : '<button type="button" class="pl-big" data-act="pl-toggle" aria-label="' + L('تشغيل', 'Play') + '">' + ic(PL.playing ? 'hold' : 'play', 'xl') + '</button>') +
+      (yt ? '<iframe id="yt-frame" class="yt-frame" title="' + esc(T(l.t)) + '" src="' + YT_HOST + '/embed/' + yt + '?enablejsapi=1&rel=0&modestbranding=1&playsinline=1&controls=0&disablekb=1&iv_load_policy=3&fs=0&autoplay=1&start=' + (PL.ytStart || 0) + '&origin=' + encodeURIComponent(location.origin) + '&widget_referrer=' + encodeURIComponent(location.origin) + '" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>' : '') +
+      tapZones() + cc + (yt && PL.ytStuck ? ytStuck(yt) : '') + (PL.ended ? '' : PL.ask && !PL.playing ? '<div class="pl-resume" data-key="pres"><span class="xs">' + L('توقفت عند', 'You stopped at') + '</span><b class="num" dir="ltr">' + clock(PL.t) + '</b>' + (PL.chs && PL.chs.length && chAt(PL.chs, PL.t) >= 0 ? '<span class="xs pr-ch">' + esc(T(PL.chs[chAt(PL.chs, PL.t)].t)) + '</span>' : '') + '<div class="pe-acts"><button type="button" class="gbtn" data-act="pl-resume">' + ic('play', 's') + L('تابع المشاهدة', 'Resume') + '</button><button type="button" class="btn ghost-w" data-act="pl-restart">' + ic('refresh', 's') + L('من البداية', 'Start over') + '</button></div></div>' : '<button type="button" class="pl-big" data-act="pl-toggle" aria-label="' + L('تشغيل', 'Play') + '">' + ic(PL.playing ? 'hold' : 'play', 'xl') + '</button>') +
       (PL.q && PL.q !== 'auto' && !yt ? '<span class="q-chip">' + PL.q + 'p</span>' : '') + (PL.mini ? '<button type="button" class="pl-minix" data-act="pl-mini" aria-label="' + L('إغلاق المشغّل العائم', 'Close mini player') + '">' + ic('x', 's') + '</button>' : '') +
       endCard(cid, key) + plSettings(yt, l) + plControls(yt) + '</div>';
   }
@@ -953,7 +961,7 @@ window.PH_BOOT = function () {
       render();
     }
   }
-  function ytCmd(func, args) { var f = $('#yt-frame'); if (f && f.contentWindow) try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), 'https://www.youtube-nocookie.com'); } catch (e) { /* frame gone */ } }
+  function ytCmd(func, args) { var f = $('#yt-frame'); if (f && f.contentWindow) try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), YT_HOST); } catch (e) { /* frame gone */ } }
   function seekBy(d) { PL.t = Math.max(0, Math.min(PL.dur || 0, PL.t + d)); if (PL.ended && PL.t < PL.dur) { PL.ended = false; render(); } if (PL.yt) ytCmd('seekTo', [PL.t, true]); if (PL.key) S.pos[PL.key] = PL.t; plUpdate(); }
   function markDone(cid, key, msg) {
     var e = S.enroll[cid]; if (!e || !isEnrolled(cid)) return; e.done = e.done || []; if (e.done.indexOf(key) >= 0) return;
@@ -1071,7 +1079,7 @@ window.PH_BOOT = function () {
   /* compact row used by the list view (phones): cover thumb, title, instructor, rating, price */
   function courseRow(c) {
     var d = doctor(c.doc), saved = S.saved.indexOf(c.id) >= 0, en = isEnrolled(c.id);
-    return '<article class="crow glass" data-key="cr-' + c.id + '"><a class="crow-cover cover ' + c.cover + '" href="#course-' + c.id + '" aria-label="' + esc(tx(c.t)) + '">' + ic('play') + '</a>' +
+    return '<article class="crow glass" data-key="cr-' + c.id + '"><a class="crow-cover cover ' + c.cover + (c.img ? ' has-img' : '') + '" href="#course-' + c.id + '" aria-label="' + esc(tx(c.t)) + '">' + (c.img ? '<img class="c-img" src="' + esc(c.img) + '" alt="" loading="lazy">' : '') + ic('play') + '</a>' +
       '<div class="crow-b"><div class="row wrap crow-tags">' + badge(c) + (en ? pill('k-green', 'check', L('مشترك', 'Enrolled')) : '') + '</div><a class="crow-t" href="#course-' + c.id + '"><h3>' + esc(tx(c.t)) + '</h3></a>' +
       '<span class="xs muted crow-d">' + esc(tx(d.name)) + ' · ' + (c.noStage ? esc(tx(c.discName)) : tx(REF.stages[c.stage])) + '</span>' +
       '<div class="crow-f">' + stars(c.rating, c.rc) + '<span class="price">' + iqd(c.price) + '</span></div></div>' +
@@ -1153,6 +1161,9 @@ window.PH_BOOT = function () {
     return (LENG ? reqBox(c, {}) + '<div class="or-sep"><span class="xs muted">' + L('أو لديك كود من الأستاذ؟', 'Or have a code from the instructor?') + '</span></div>' : '') +
       '<div class="acct-id"><span class="xs muted">' + L('معرّف حسابك (يطلبه الأستاذ لإصدار كود يدوي)', 'Your account ID (for a code issued by hand)') + '</span><div class="row"><code class="ltr grow">' + esc(user.id) + '</code><button type="button" class="btn sm" data-act="copy-id">' + ic('copy', 's') + L('نسخ', 'Copy') + '</button></div></div>' + codeBox(c.id);
   }
+  function liveParts(c) {
+    return { req: LENG ? reqBox(c, {}) : '', code: codeBox(c.id), id: '<div class="acct-id"><span class="xs muted">' + L('معرّف حسابك (يطلبه الأستاذ لإصدار الكود)', 'Your account ID (the instructor needs it for your code)') + '</span><div class="row"><code class="ltr grow">' + esc(user.id) + '</code><button type="button" class="btn sm" data-act="copy-id">' + ic('copy', 's') + L('نسخ', 'Copy') + '</button></div></div>' };
+  }
   function contactCard(d) {
     if (d.srv) return '<div class="contact glass"><div class="ch fixed"><span class="ic k-mint">' + ic('msg', 'l') + '</span><div class="grow"><b>' + L('التواصل مع الأستاذ', 'Contacting the instructor') + '</b><span class="d-block small muted">' + L('قناة التواصل تظهر هنا عند إضافتها من الاستوديو.', 'The contact channel appears here once added in the studio.') + '</span></div></div><p class="xs muted row top-al">' + ic('shield', 's') + L('ادفع فقط عبر الحساب الرسمي للأستاذ. فارموسيا لا تطلب منك الدفع لأي حساب آخر.', 'Only pay through the instructor’s official account. Pharmosia never asks you to pay any other account.') + '</p></div>';
     var tg = d.channel.type === 'telegram';
@@ -1200,19 +1211,21 @@ window.PH_BOOT = function () {
     var buyInner = (en ? '<div class="ticket"><span class="xs muted">' + L('اشتراكك فعّال', 'Your subscription is active') + '</span><div class="code">' + esc(S.enroll[id].code) + '</div><div class="cut"></div><div class="row between"><span>' + L('متبقٍ', 'Remaining') + '</span><b class="num">' + n(daysLeft(id)) + ' ' + L('يوماً', 'days') + '</b></div></div><div class="row fixed">' + ring(progOf(id), 64) + '<span class="grow small"><b class="d-block">' + L('تقدّمك', 'Your progress') + '</b>' + (nextLesson(id) ? L('التالي: ', 'Next: ') + esc(tx(nextLesson(id).l.t)) : L('أنهيت الكورس!', 'Course complete!')) + '</span></div>' + (nextLesson(id) ? '<a class="gbtn lg full" href="#lesson-' + id + '-' + nextLesson(id).key + '">' + ic('play') + L('أكمل الدرس التالي', 'Continue next lesson') + '</a>' : '') + '<a class="btn full" href="#progress">' + ic('chart', 's') + L('تحليلات تقدّمي', 'My progress analytics') + '</a>'
         : '<div class="row between"><span class="price big">' + iqd(c.price) + '</span><span class="pill k-mint plain">' + ic('clock', 's') + L(n(c.access) + ' يوماً', c.access + ' days') + '</span></div>' +
           '<ul class="feats-l"><li>' + ic('clock', 's') + L('وصول لمدة ' + n(c.access) + ' يوماً من التفعيل', c.access + ' days of access from activation') + '</li><li>' + ic('video', 's') + L(n(c.lessons) + ' درساً و' + n(c.files) + ' ملفاً', c.lessons + ' lessons and ' + c.files + ' files') + '</li><li>' + ic('quiz', 's') + L(n(c.quizzes) + ' اختبارات تفاعلية', c.quizzes + ' interactive quizzes') + '</li>' + (c.live ? '<li>' + ic('live', 's') + L('جلسات مباشرة أسبوعية', 'Weekly live sessions') + '</li>' : '') + (c.srv ? '' : '<li>' + ic('tg', 's') + L('قناة نقاش خاصة بالمشتركين', 'Private subscriber channel') + '</li>') + '</ul>' +
-          (c.srv ? liveBuy(c) : c.price === 0 ? '<button type="button" class="gbtn lg full" data-act="free" data-v="' + id + '">' + ic('gift') + L('سجّل مجاناً', 'Enrol for free') + '</button>' : (c.price ? '<div class="hsteps fixed">' + [[L('راسل الأستاذ', 'Message'), 'msg'], [L('ادفع له', 'Pay them'), 'card'], [L('استلم الكود', 'Get code'), 'key'], [L('فعّل', 'Activate'), 'unlock']].map(function (x, i) { return '<span class="hs"><i class="num">' + n(i + 1) + '</i>' + ic(x[1], 's') + '<b>' + x[0] + '</b></span>'; }).join('') + '</div>' : '') + reqBox(c, d) + contactCard(d) + '<details class="havecode"' + (S.ctab === 'join' ? ' open' : '') + '><summary>' + ic('key', 's') + L('عندي كود تفعيل', 'I already have a code') + '</summary>' + codeBox(id) + '</details>'));
+          (c.srv && SOC ? SOC.joinSteps(c, d, liveParts(c)) : c.srv ? liveBuy(c) : c.price === 0 ? '<button type="button" class="gbtn lg full" data-act="free" data-v="' + id + '">' + ic('gift') + L('سجّل مجاناً', 'Enrol for free') + '</button>' : (c.price ? '<div class="hsteps fixed">' + [[L('راسل الأستاذ', 'Message'), 'msg'], [L('ادفع له', 'Pay them'), 'card'], [L('استلم الكود', 'Get code'), 'key'], [L('فعّل', 'Activate'), 'unlock']].map(function (x, i) { return '<span class="hs"><i class="num">' + n(i + 1) + '</i>' + ic(x[1], 's') + '<b>' + x[0] + '</b></span>'; }).join('') + '</div>' : '') + reqBox(c, d) + contactCard(d) + '<details class="havecode"' + (S.ctab === 'join' ? ' open' : '') + '><summary>' + ic('key', 's') + L('عندي كود تفعيل', 'I already have a code') + '</summary>' + codeBox(id) + '</details>'));
     var buy = S.ctab === 'join' ? '' : '<aside class="stack sticky c-side" data-key="buy-' + id + '"><div class="card glass stack buy">' + buyInner + '</div></aside>';
     /* tabs replace the long scroll; the subscribe tab exists on phones/tablets where the side card is hidden */
     var shown = S.rvAll ? revs : revs.slice(0, 3);
-    var tabs = '<div class="tabs-seg c-tabs" data-key="ctabs">' + seg('ctab', S.ctab, [['about', ic('info', 's') + L('نبذة', 'About')], ['content', ic('layers', 's') + L('المحتوى', 'Content')], ['reviews', ic('star', 's') + L('التقييمات', 'Reviews') + ' <span class="cnt num">' + n(c.rc || 0) + '</span>'], ['join', ic(en ? 'checkc' : 'key', 's') + (en ? L('اشتراكي', 'My access') : L('الاشتراك', 'Subscribe'))]], 'ctabs') + '</div>';
+    var tabs = '<div class="tabs-seg c-tabs" data-key="ctabs">' + seg('ctab', S.ctab, [['about', ic('info', 's') + L('نبذة', 'About')], ['content', ic('layers', 's') + L('المحتوى', 'Content')], ['reviews', ic('star', 's') + L('التقييمات', 'Reviews') + ' <span class="cnt num">' + n(c.rc || 0) + '</span>']].concat(c.srv && SOC ? [['discuss', ic('msg', 's') + L('النقاش', 'Q&A')]] : []).concat([['join', ic(en ? 'checkc' : 'key', 's') + (en ? L('اشتراكي', 'My access') : L('الاشتراك', 'Subscribe'))]]), 'ctabs') + '</div>';
     var pane;
     if (S.ctab === 'content') pane = '<section class="stack"><div class="sec-h"><h2>' + L('محتوى الكورس', 'Course content') + '</h2><span class="xs muted">' + L(n(c.curr.length) + ' مواضيع · ' + n(all.length) + ' محاضرة' + (freeN && !en ? ' · ' + n(freeN) + ' مجانية' : ''), c.curr.length + ' topics · ' + all.length + ' lectures' + (freeN && !en ? ' · ' + freeN + ' free' : '')) + '</span></div>' + curr + '</section>';
+    else if (S.ctab === 'reviews' && c.srv && SOC) pane = SOC.reviewsPane(c);
+    else if (S.ctab === 'discuss' && SOC) pane = SOC.discussPane(c);
     else if (S.ctab === 'reviews') pane = '<section class="stack">' + reviewsBlock(shown, c.rc, c.rating) + (revs.length > 3 ? '<button type="button" class="btn" data-act="rv-all">' + (S.rvAll ? L('عرض أقل', 'Show less') : L('عرض كل التقييمات', 'Show all reviews')) + '</button>' : '') + '</section>';
     else if (S.ctab === 'join') pane = '<section class="card glass stack buy join-pane">' + buyInner + '</section>' + (c.price && !c.srv && !en ? '<section class="card glass stack"><h2>' + L('طريقة الاشتراك بالتفصيل', 'How subscribing works') + '</h2>' + howTo(d, c) + '</section>' : '');
-    else pane = (c.desc && tx(c.desc) ? '<section class="card glass stack"><h2>' + L('عن الكورس', 'About this course') + '</h2><p class="prose-p">' + esc(tx(c.desc)) + '</p></section>' : '') + channelsBlock(c, d) +
-      '<section class="card glass stack"><h2>' + L('ماذا ستتعلّم', 'What you’ll learn') + '</h2><div class="grid g2">' + c.outcomes.map(function (o) { return '<p class="feat">' + ic('checkc') + tx(o) + '</p>'; }).join('') + '</div></section>' +
-      '<section class="stack info-list">' + dd({ id: 'c-req', icon: 'info', k: 'k-sky', value: L('المتطلبات', 'Requirements'), panel: function () { return '<ul class="plain-l">' + c.reqs.map(function (r) { return '<li>' + ic('check', 's') + tx(r) + '</li>'; }).join('') + '</ul>'; } }) +
-      dd({ id: 'c-terms', icon: 'review', k: 'k-gold', value: L('شروط الأستاذ لهذا الكورس', 'Instructor’s terms for this course'), panel: function () { return '<ul class="plain-l">' + d.terms.map(function (t) { return '<li>' + ic('check', 's') + tx(t) + '</li>'; }).join('') + '</ul><a class="linkbtn small" href="#terms">' + L('شروط فارموسيا العامة', 'Pharmosia general terms') + '</a>'; } }) +
+    else pane = (c.desc && tx(c.desc) ? '<section class="card glass stack"><h2>' + L('عن الكورس', 'About this course') + '</h2><p class="prose-p">' + esc(tx(c.desc)) + '</p></section>' : '') + (c.srv && SOC ? SOC.channels(c, d) : channelsBlock(c, d)) +
+      (c.outcomes.length ? '<section class="card glass stack"><h2>' + L('ماذا ستتعلّم', 'What you’ll learn') + '</h2><div class="grid g2">' + c.outcomes.map(function (o) { return '<p class="feat">' + ic('checkc') + esc(tx(o)) + '</p>'; }).join('') + '</div></section>' : '') +
+      '<section class="stack info-list">' + dd({ id: 'c-req', icon: 'info', k: 'k-sky', value: L('المتطلبات', 'Requirements'), panel: function () { return '<ul class="plain-l">' + c.reqs.map(function (r) { return '<li>' + ic('check', 's') + esc(tx(r)) + '</li>'; }).join('') + '</ul>'; } }) +
+      dd({ id: 'c-terms', icon: 'review', k: 'k-gold', value: L('شروط الأستاذ لهذا الكورس', 'Instructor’s terms for this course'), panel: function () { return '<ul class="plain-l">' + d.terms.map(function (t) { return '<li>' + ic('check', 's') + esc(tx(t)) + '</li>'; }).join('') + '</ul><a class="linkbtn small" href="#terms">' + L('شروط فارموسيا العامة', 'Pharmosia general terms') + '</a>'; } }) +
       dd({ id: 'c-faq', icon: 'help', k: 'k-mint', value: L('أسئلة شائعة', 'FAQ'), panel: function () { return faqList(FAQ_COURSE); } }) + (user.role === 'student' && (LENG || (window.PH_INBOX && !user.live)) ? dd({ id: 'c-report', icon: 'warn', k: 'k-rose', value: L('إبلاغ عن مشكلة في الكورس', 'Report a problem with this course'), panel: function () { return reportPanel(id); } }) : '') + '</section>';
     var more = d.courses.filter(function (x) { return x !== id && course(x); });
     var main = '<div class="stack">' + facts + tabs + '<div class="c-pane stack" data-key="cp-' + S.ctab + '">' + pane + '</div>' +
@@ -1240,6 +1253,7 @@ window.PH_BOOT = function () {
 
   function doctorPage(id) {
     var d = doctor(id); if (!d) return notFound();
+    if (d.srv && SOC) return SOC.doctorPage(d);
     var cs = d.courses.map(course), revs = DB.reviews.filter(function (r) { return d.courses.indexOf(r.c) >= 0; }); if (!revs.length && !d.studio) revs = DB.reviews.slice(0, 2);
     var tg = d.channel.type === 'telegram';
     var head = '<section class="dhead" data-key="dh-' + id + '"><div class="pbanner cover ' + d.cover + '"><span class="wave"></span></div><div class="pbody fixed"><span class="av-wrap">' + docAv(d, 's128 ring') + '<button type="button" class="verified big" data-act="dd" data-v="verify" aria-expanded="' + (S.open === 'verify') + '" aria-label="' + L('ما الذي تم التحقق منه؟', 'What was verified?') + '">' + ic('check') + '</button></span>' +
@@ -1255,7 +1269,7 @@ window.PH_BOOT = function () {
       body = '<div class="cols fixed"><div class="stack"><section class="card glass stack"><h2>' + L('طريقة الاشتراك', 'How to subscribe') + '</h2>' + howTo(d, null) + '</section>' +
         '<section class="card glass stack"><h2>' + L('الأسعار ومدة الوصول', 'Prices & access') + '</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>' + L('الكورس', 'Course') + '</th><th>' + L('المرحلة', 'Year') + '</th><th>' + L('السعر', 'Price') + '</th><th>' + L('مدة الوصول', 'Access') + '</th></tr></thead><tbody>' +
         cs.map(function (c) { return '<tr><td><a href="#course-' + c.id + '">' + esc(tx(c.t)) + '</a></td><td>' + tx(REF.stages[c.stage]) + '</td><td class="price nowrap">' + iqd(c.price) + '</td><td class="nowrap">' + L(n(c.access) + ' يوماً', c.access + ' days') + '</td></tr>'; }).join('') + '</tbody></table></div></section>' +
-        '<section class="card glass stack"><h2>' + L('شروط وتعليمات الأستاذ', 'Instructor’s terms & instructions') + '</h2><ul class="plain-l">' + d.terms.map(function (t) { return '<li>' + ic('check', 's') + tx(t) + '</li>'; }).join('') + '</ul>' +
+        '<section class="card glass stack"><h2>' + L('شروط وتعليمات الأستاذ', 'Instructor’s terms & instructions') + '</h2><ul class="plain-l">' + d.terms.map(function (t) { return '<li>' + ic('check', 's') + esc(tx(t)) + '</li>'; }).join('') + '</ul>' +
         '<h3>' + L('قواعد فارموسيا التي تنطبق على كل اشتراك', 'Pharmosia rules for every subscription') + '</h3><ul class="plain-l">' + PLATFORM_RULES.map(function (t) { return '<li>' + ic('shield', 's') + tx(t) + '</li>'; }).join('') + '</ul><a class="linkbtn small" href="#terms">' + L('اقرأ الشروط الكاملة', 'Read the full terms') + '</a></section></div>' +
         '<aside class="stack sticky">' + contactCard(d) + '<div class="card glass">' + codeBox('') + '</div></aside></div>';
     } else {
@@ -1485,9 +1499,10 @@ window.PH_BOOT = function () {
     S: S, user: user, DB: DB, REF: REF, L: L, tx: tx, esc: esc, ic: ic, n: n, dd: dd, opts: opts, seg: seg, pill: pill, sec: sec, haptic: haptic, say: say,
     render: function (f) { render(f); }, lget: lget, lset: lset, orb: orb, ring: ring, w5: w5, course: course, lessonsOf: lessonsOf, ago: ago, T: T, firstName: firstName, today: today, secs: secs, clock: clock, lecNo: lecNo, isEnrolled: isEnrolled, nextLesson: nextLesson, avatarImg: avatarImg, uniName: uniName, navItem: navItem, grp: grp, prefSw: prefSw, greeting: greeting, sideTop: sideTop, menuTail: menuTail, seg: seg
   };
-  HAPI.streak = streak; HAPI.meId = meId; HAPI.PL = PL;
+  HAPI.streak = streak; HAPI.meId = meId; HAPI.PL = PL; HAPI.docAv = docAv; HAPI.courseCard = courseCard; HAPI.stars = stars; HAPI.lessonsOf = lessonsOf;
   try { S.maintX = sessionStorage.getItem('ph.maintX'); } catch (x) { /* */ }
   var LENG = user.live && window.PH_LENG ? window.PH_LENG(HAPI) : null; HAPI.LENG = LENG; if (LENG) { window.PH_LENG_NOTES = LENG.notes; S.req = {}; }
+  var SOC = user.live && window.PH_SOCIAL ? window.PH_SOCIAL(HAPI) : null; HAPI.SOC = SOC;
   var EXT = EXTF ? EXTF(HAPI) : null; HAPI.EXT = EXT;
   var ACC = window.PH_ACCOUNT ? window.PH_ACCOUNT(HAPI) : null;
   var TG = window.PH_TG ? window.PH_TG(HAPI) : null;
@@ -1593,10 +1608,19 @@ window.PH_BOOT = function () {
   }
 
   /* ---------- player gestures & YouTube bridge (Stage 4.1) ---------- */
+  /* the player's controls show on a touch or mouse move and fade 2.6 s later while playing (focus no longer pins them) */
+  function plPoke() {
+    var p = $('#player'); if (!p) return; PL.ui = true; p.classList.add('ui'); clearTimeout(PL.uiT);
+    PL.uiT = setTimeout(function () { var q = $('#player'); if (!q || !PL.playing || S.plMenu) return; PL.ui = false; q.classList.remove('ui'); var a = document.activeElement; if (a && q.contains(a) && a.blur && !(a.matches && a.matches(':focus-visible'))) a.blur(); }, 2600);
+  }
+  var lastPtr = 'mouse';
+  document.addEventListener('pointerdown', function (e) { lastPtr = e.pointerType || 'mouse'; PL.uiPrev = !!PL.ui; if (e.target.closest && e.target.closest('#player')) plPoke(); }, true);
+  document.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && e.target.closest && e.target.closest('#player')) { var p = $('#player'); if (!p.classList.contains('ui') || Date.now() - (PL.mvT || 0) > 400) { PL.mvT = Date.now(); plPoke(); } } }, { passive: true });
   function plToggle() { S.plMenu = null; if (PL.ended && !PL.yt) { PL.t = 0; PL.ended = false; } if (PL.yt) { ytCmd(PL.playing ? 'pauseVideo' : 'playVideo'); PL.playing = !PL.playing; render(); } else if (PL.playing) { pause(); render(); } else play(); }
   var tapLast = { side: 0, t: 0, n: 0 }, tapTimer;
   document.addEventListener('click', function (e) {
     var z = e.target.closest && e.target.closest('[data-zone]'); if (!z) return;
+    PL.uiWas = PL.uiPrev;
     e.stopPropagation();
     var side = +z.dataset.zone, now = Date.now();
     if (tapLast.side === side && now - tapLast.t < 330) {
@@ -1605,18 +1629,21 @@ window.PH_BOOT = function () {
       tapTimer = setTimeout(function () { tapLast = { side: 0, t: 0, n: 0 }; }, 700);
     } else {
       tapLast = { side: side, t: now, n: 0 }; clearTimeout(tapTimer);
-      tapTimer = setTimeout(function () { if (tapLast.n === 0) plToggle(); tapLast = { side: 0, t: 0, n: 0 }; }, 330);
+      var wasUi = !!PL.uiWas;
+      tapTimer = setTimeout(function () { if (tapLast.n === 0 && (lastPtr === 'mouse' || wasUi || !PL.playing)) { plToggle(); plPoke(); } tapLast = { side: 0, t: 0, n: 0 }; }, 330);
     }
   }, true);
   document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('[data-nocopy], .player')) e.preventDefault(); });
   document.addEventListener('load', function (e) {
-    if (e.target && e.target.id === 'yt-frame') { try { e.target.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'yt-frame', channel: 'widget' }), 'https://www.youtube-nocookie.com'); } catch (x) { /* frame gone */ } if (PL.speed !== 1) ytCmd('setPlaybackRate', [PL.speed]); }
+    if (e.target && e.target.id === 'yt-frame') { try { e.target.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'yt-frame', channel: 'widget' }), YT_HOST); } catch (x) { /* frame gone */ } if (PL.speed !== 1) ytCmd('setPlaybackRate', [PL.speed]); }
   }, true);
   window.addEventListener('message', function (e) {
     if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin) || !PL.yt) return;
     var d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+    if (d && d.event === 'onError') { clearTimeout(PL.ytW); PL.ytStuck = +d.info || -1; PL.playing = false; render(); return; }
     if (!d || d.event !== 'infoDelivery' || !d.info) return;
     var inf = d.info;
+    if (inf.playerState === 1 || (typeof inf.currentTime === 'number' && inf.currentTime > (PL.ytStart || 0) + 0.5)) { if (!PL.ytOk) { PL.ytOk = true; clearTimeout(PL.ytW); if (PL.ytStuck) { PL.ytStuck = 0; render(); } } }
     if (inf.duration) PL.dur = inf.duration;
     if (typeof inf.currentTime === 'number') { PL.t = inf.currentTime; var pk2 = PL.key.split(':'); if (window.PH_DISC && PL.dur && isEnrolled(pk2[0]) && Math.floor(PL.t) % 5 === 0 && PL.lastW !== Math.floor(PL.t)) { PL.lastW = Math.floor(PL.t); S.pos[PL.key] = PL.t; lset('pos', S.pos); PH_DISC.watch(pk2[0], pk2[1], meId(), PL.t, PL.dur); } if (user.live && window.PH_LLEC && PL.lid && PL.dur) PH_LLEC.watch(PL.lid, PL.t, PL.dur); }
     if (inf.playerState === 0 && !PL.ended) { PL.playing = false; plEnded(); } else if (inf.playerState !== undefined && (inf.playerState === 1) !== PL.playing) { PL.playing = inf.playerState === 1; if (PL.playing) PL.ended = false; render(); }
@@ -1633,6 +1660,7 @@ window.PH_BOOT = function () {
     if (a0 && !b) { haptic(); if (S.drawer) S.drawer = false; if (a0.closest('.sug') && S.q.trim()) saveRecent(S.q.trim()); return; }
     if (!b) return;
     var a = b.dataset.act, v = b.dataset.v;
+    if (SOC && /^sc-/.test(a) && SOC.click(a, v, b)) return;
     if (EXT && EXT.click(a, v, b, e)) return;
     if (ASSIST && /^as-/.test(a) && ASSIST.click(a, v, b)) return;
     if (ACC && /^ac-/.test(a) && ACC.click(a, v, b)) return;
@@ -1756,7 +1784,8 @@ window.PH_BOOT = function () {
       case 'dl-menu': S.dlm = S.dlm === PL.key ? null : PL.key; haptic(); render(); break;
       case 'pl-sp': PL.speed = +v; S.plMenu = null; if (PL.yt) ytCmd('setPlaybackRate', [PL.speed]); haptic(); say('k-sky', 'bolt', L('سرعة التشغيل: ', 'Speed: ') + '<b dir="ltr">' + PL.speed + '×</b>', 2200); render(); break;
       case 'pl-q': PL.q = v; S.plMenu = null; haptic(); say('k-sky', 'settings', L('جودة الفيديو: ', 'Quality: ') + '<b>' + qualLabel() + '</b>' + (v === 'auto' ? ' — ' + L('حسب سرعة الإنترنت', 'based on your connection') : ''), 2600); render(); break;
-      case 'yt-start': PL.yt = PL.key; PL.ytStart = Math.floor(PL.t); PL.playing = true; PL.ask = false; haptic(); render(); break;
+      case 'yt-start': PL.yt = PL.key; PL.ytStart = Math.floor(PL.t); PL.playing = true; PL.ask = false; haptic(); ytWatch(); render(); plPoke(); break;
+      case 'yt-retry': PL.ytStart = Math.floor(PL.t); PL.ytStuck = 0; PL.playing = true; var yf = $('#yt-frame'); if (yf) { var src0 = yf.src.replace(/([?&]start=)\d+/, '$1' + PL.ytStart); yf.src = 'about:blank'; setTimeout(function () { var y2 = $('#yt-frame'); if (y2) y2.src = src0; }, 60); } haptic(); ytWatch(); render(); break;
       case 'pl-resume': PL.ask = false; haptic(); play(); break;
       case 'pl-restart': PL.ask = false; PL.t = 0; S.pos[PL.key] = 0; lset('pos', S.pos); haptic(); play(); break;
       case 'dv-z': S.dzoom = Math.max(80, Math.min(150, (S.dzoom || 100) + (+v))); haptic(); render(); break;
@@ -1827,6 +1856,7 @@ window.PH_BOOT = function () {
   }, true);
   document.addEventListener('input', function (e) {
     var t = e.target;
+    if (SOC && SOC.input(t)) return;
     if (EXT && EXT.input(t)) return;
     if (ASSIST && (t.id === 'as-q' || t.id === 'as-search') && ASSIST.input(t)) return;
     if (ACC && ACC.input(t)) return;
@@ -1847,6 +1877,7 @@ window.PH_BOOT = function () {
   document.addEventListener('submit', function (e) { if (e.target.dataset.form === 'ai') { e.preventDefault(); var i = $('#ai-q'); var v = i.value; i.value = ''; aiSend(v); setTimeout(function () { var j = $('#ai-q'); if (j) j.focus(); }, 50); } });
   document.addEventListener('change', function (e) {
     var t = e.target;
+    if (SOC && SOC.change(t)) return;
     if (EXT && EXT.change(t)) return;
     if (ACC && ACC.change(t)) return;
     if (t.dataset.receipt && t.files && t.files[0]) { var rid = t.dataset.receipt, fr = new FileReader(); fr.onload = function () { var im = new Image(); im.onload = function () { var cv = document.createElement('canvas'), sc = Math.min(1, 480 / im.width); cv.width = im.width * sc; cv.height = im.height * sc; cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); S.req[rid].receipt = cv.toDataURL('image/jpeg', 0.7); S.req[rid].status = 'paid'; lset('req', S.req); if (S.req[rid].rid && window.PH_INBOX) PH_INBOX.updSub(S.req[rid].rid, { status: 'paid', receipt: S.req[rid].receipt }, 'paid'); haptic('ok'); say('k-green', 'checkc', L('رُفع الوصل وأُرسل للأستاذ.', 'Receipt uploaded and sent to the instructor.')); render(); }; im.src = fr.result; }; fr.readAsDataURL(t.files[0]); return; }
