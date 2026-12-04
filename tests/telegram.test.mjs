@@ -184,6 +184,19 @@ test('Inside Telegram: signed launch data signs a linked account in once; unlink
  assert.equal((await call({init_data:initData({id:777},Math.floor(Date.now()/1000)-900)})).status,403,'old launch data');
  assert.equal((await call({init_data:initData({id:777})},'https://evil.test')).status,403);
 }finally{f.close();}});
+test('Inside Telegram: a session left by another Telegram account on the same phone is closed',async()=>{_resetInfoCache();const f=fixture();await f.init();try{
+ const chk=async(init,cookie)=>{const r=await telegramAuth(new Request(origin+'/api/auth/telegram/check',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...(cookie?{Cookie:'__Host-pharmosia_session='+cookie}:{})},body:JSON.stringify({init_data:init})}),f.env,{fetcher:async()=>{throw Error('no network')}});return {status:r.status,data:await r.json(),cookies:r.headers.getSetCookie()};};
+ // s1 is linked to Telegram 777 and has a session in this web view
+ const l=await f.call('/api/telegram/link',{p:s1,method:'POST',body:{}});await f.hook(msg(41,'/start '+/start=(\S+)$/.exec(l.data.url)[1]));
+ const {hash}=await import('../src/security.mjs');const tok='s1sessiontoken_'+'q'.repeat(28);
+ f.run('query','INSERT INTO sessions(token_hash,user_id,created_at,expires_at) VALUES (?,?,unixepoch()-1,unixepoch()+3600)',[await hash(tok),'s1']);
+ assert.equal((await chk(initData({id:777}),tok)).data.status,'ok','the owner of the session');
+ const other=await chk(initData({id:888}),tok);
+ assert.equal(other.data.status,'signed_out','another Telegram account on the same phone');assert.ok(other.cookies.some(c=>/^__Host-pharmosia_session=;/.test(c)));
+ assert.equal(f.run('query','SELECT revoked_at IS NOT NULL r FROM sessions WHERE user_id=?',['s1']).results[0].r,1);
+ assert.equal((await chk(initData({id:777}))).data.status,'can_sign_in');
+ assert.equal((await chk('forged',tok)).data.status,'unverified');
+}finally{f.close();}});
 
 import {account} from '../src/account.mjs';
 test('Real devices: at most 3 signed in, listed with names, signed out from the account',async()=>{_resetInfoCache();const f=fixture();await f.init();try{

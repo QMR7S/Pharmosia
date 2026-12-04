@@ -27,12 +27,38 @@ export function same(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!
 const escHtml=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- Bot API ---------- */
-export async function botCall(env,method,body,fetcher=fetch){
+/* Bot API 9.4: coloured buttons for every bot, and custom (Premium) emoji icons when the bot's owner has Telegram Premium.
+   BOT_EMOJI (optional var) maps an ordinary emoji at the start of a button to a custom emoji id, e.g. {"📚":"5368…"};
+   the ordinary emoji then gives way to the custom one. Without it, buttons keep their ordinary emoji. */
+let EMO=null;
+function emojiMap(env){if(EMO&&EMO.src===env.BOT_EMOJI)return EMO.map;let map={};try{const o=JSON.parse(env.BOT_EMOJI||'{}');for(const k of Object.keys(o))if(/^\d{5,25}$/.test(String(o[k])))map[k]=String(o[k]);}catch{map={}}EMO={src:env.BOT_EMOJI,map};return map}
+function styleOf(b){const d=String(b.callback_data||''),t=String(b.text||'');
+ if(/^t:ra:|^lok:/.test(d)||/^▶️ تشغيل/.test(t))return 'success';
+ if(/^t:rd:|^lno:/.test(d))return 'danger';
+ if(b.web_app&&/افتح فارموسيا|🚀/.test(t))return 'primary';
+ return null}
+export function decorate(env,markup){
+ if(!markup||!Array.isArray(markup.inline_keyboard))return markup;
+ const map=emojiMap(env),keys=Object.keys(map);
+ return {...markup,inline_keyboard:markup.inline_keyboard.map(row=>row.map(b=>{
+  const o={...b},st=styleOf(b);if(st&&!o.style)o.style=st;
+  const k=keys.find(e=>String(o.text||'').startsWith(e));
+  if(k&&!o.icon_custom_emoji_id){o.icon_custom_emoji_id=map[k];o.text=String(o.text).slice(k.length).trim()||o.text}
+  return o}))}
+}
+export async function botCall(env,method,body,fetcher=fetch,plain=false){
+ const raw=body;
+ if(!plain&&body&&body.reply_markup&&body.reply_markup.inline_keyboard)body={...body,reply_markup:decorate(env,body.reply_markup)};
+ if(!plain&&body&&body.parse_mode==='HTML'&&typeof body.text==='string'){const map=emojiMap(env),ks=Object.keys(map);if(ks.length){let t=body.text;for(const k of ks)t=t.split(k).join('<tg-emoji emoji-id="'+map[k]+'">'+k+'</tg-emoji>');body={...body,text:t}}}
+ let out;
  try{
   const r=await fetcher('https://api.telegram.org/bot'+env.TELEGRAM_BOT_TOKEN+'/'+method,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
   const d=await r.json().catch(()=>null);
-  return d&&d.ok?{ok:true,result:d.result}:{ok:false,code:d?.error_code||r.status,description:typeof d?.description==='string'?d.description.slice(0,120):''};
+  out=d&&d.ok?{ok:true,result:d.result}:{ok:false,code:d?.error_code||r.status,description:typeof d?.description==='string'?d.description.slice(0,120):''};
  }catch{return {ok:false,code:0,description:'network'};}
+ // Older clients or a bot without custom-emoji rights: send it again exactly as written.
+ if(!out.ok&&out.code===400&&body!==raw&&!/not modified/.test(out.description))return botCall(env,method,raw,fetcher,true);
+ return out;
 }
 const appUrl=env=>env.PUBLIC_ORIGIN+'/app/';
 const openKb=env=>({inline_keyboard:[[{text:'افتح فارموسيا',web_app:{url:appUrl(env)}}]]});
@@ -339,6 +365,23 @@ export async function telegramAuth(req,env,{fetcher=fetch}={}){
   st.push(q(db,"INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,'login_telegram_webapp','user',?)",crypto.randomUUID(),acct.id,acct.id));
   await db.batch(st);
   return withCookies({status:'signed_in',next:'/app/index.html#home'},200,[sessionCookie(token,SESSION)]);
+ }
+ // Inside Telegram the web view's cookies are shared by every Telegram account on the phone. When the Mini App opens,
+ // the signed launch data says which Telegram account this is; a Pharmosia session that belongs to someone else
+ // (linked to another Telegram account, or this Telegram account is linked to another Pharmosia account) is closed.
+ if(path==='/api/auth/telegram/check'){
+  const t=await req.text().catch(()=>'');let b=null;try{b=t.length<=12288?JSON.parse(t):null;}catch{b=null;}
+  const proof=await verifyMiniAppInitData(b&&b.init_data,env.TELEGRAM_BOT_TOKEN,{maxAge:300});
+  if(!proof)return withCookies({status:'unverified'},200,[]);
+  const tok=cookie(req,'__Host-pharmosia_session'),mine=await accountFor(db,proof.telegramUserId);
+  if(!tokenFormat(tok))return withCookies({status:mine?'can_sign_in':'no_session'},200,[]);
+  const th=await hash(tok),s=await q(db,"SELECT s.user_id,(SELECT telegram_user_id FROM telegram_links l WHERE l.user_id=s.user_id) AS tg FROM sessions s WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>unixepoch()",th).first();
+  if(!s)return withCookies({status:mine?'can_sign_in':'no_session'},200,[]);
+  const other=(s.tg&&s.tg!==proof.telegramUserId)||(mine&&mine.id!==s.user_id);
+  if(!other)return withCookies({status:'ok'},200,[]);
+  await db.batch([q(db,'UPDATE sessions SET revoked_at=unixepoch() WHERE token_hash=? AND revoked_at IS NULL',th),
+   q(db,"INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,'session_closed_other_telegram','user',?)",crypto.randomUUID(),s.user_id,s.user_id)]);
+  return withCookies({status:'signed_out',can_sign_in:!!mine},200,[sessionCookie('',0)]);
  }
  if(path==='/api/auth/telegram/poll'){
   const secret=cookie(req,LOGIN_COOKIE);if(!tokenFormat(secret))return withCookies({status:'expired'},410,[]);

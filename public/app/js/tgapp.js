@@ -30,4 +30,18 @@
   post('web_app_set_background_color', { color: '#081522' });
   post('web_app_set_bottom_bar_color', { color: '#081522' });
   window.PH_TGAPP = { inside: true, post: post };
+  /* The phone's Telegram keeps one set of cookies for every Telegram account on it. Make sure the Pharmosia session
+     here belongs to the Telegram account that opened the Mini App; otherwise the server closes it and we sign in again. */
+  var init = null; try { init = new URLSearchParams(sessionStorage.getItem('ph.tginit') || '').get('tgWebAppData'); } catch (e) { /* */ }
+  if (init && !/auth\.html$/.test(location.pathname)) {
+    document.documentElement.classList.add('tg-checking');
+    fetch('/api/auth/telegram/check', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ init_data: init }) })
+      .then(function (r) { return r.json(); }).then(function (d) {
+        if (d && d.status === 'signed_out') {
+          try { ['user', 'enroll', 'saved', 'notes', 'chat', 'pos', 'log'].forEach(function (k) { localStorage.removeItem('ph.' + k); }); } catch (e) { /* */ }
+          location.replace('/app/auth.html'); return;
+        }
+        document.documentElement.classList.remove('tg-checking');
+      }).catch(function () { document.documentElement.classList.remove('tg-checking'); });
+  }
 })();

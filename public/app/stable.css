@@ -169,3 +169,4 @@ html[data-theme=dark] .obtn{box-shadow:0 0 22px -8px rgba(82,229,197,.5)}
 /* While the opening plays, the moving background behind it is switched off, so the opening gets the whole GPU. */
 html.splashing .orbs{visibility:hidden}
 html.splashing .orb{animation-play-state:paused}
+html.tg-checking #app{visibility:hidden}
