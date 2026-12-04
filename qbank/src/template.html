@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#070d17">
+<title>بنك الأسئلة والحالات السريرية — Pharmosia</title>
+<style>/*fonts*/</style>
+<style>/*css*/</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/" aria-label="الرئيسية">
+    <span class="mark" aria-hidden="true">℞</span>
+    <span class="brand-text"><b>Pharmosia</b><small>بنك الأسئلة والحالات</small></span>
+  </a>
+  <nav class="top-nav" aria-label="التنقل الرئيسي">
+    <a href="#/" data-nav="home">الفصول</a>
+    <a href="#/cases" data-nav="cases">الحالات</a>
+    <a href="#/progress" data-nav="progress">تقدّمي</a>
+  </nav>
+  <div class="top-actions">
+    <button class="icon-btn" id="searchBtn" type="button" aria-label="بحث" title="بحث (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="تبديل المظهر" title="فاتح / داكن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  </div>
+</header>
+<main id="view" tabindex="-1"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"><form method="dialog" class="dlg-body"><p id="dlgText"></p><div class="dlg-actions"><button value="cancel" class="btn ghost">إلغاء</button><button value="ok" class="btn danger" id="dlgOk">تأكيد</button></div></form></dialog>
+<footer class="foot">
+  <p>المحتوى تعليمي للمراجعة ولا يغني عن المراجع المعتمدة أو الحكم السريري. كل سؤال مُوثّق بمرجعه.</p>
+  <p class="refs-line" id="refsLine"></p>
+</footer>
+<script id="qbank-data" type="application/json">/*data*/</script>
+<script>/*js*/</script>
+</body>
+</html>

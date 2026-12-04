@@ -1,0 +1,240 @@
+{
+ "id": "case.af-new",
+ "order": 1,
+ "title": "New-onset atrial fibrillation in a woman with asthma and diabetes",
+ "title_ar": "رجفان أذيني حديث لدى مريضة مصابة بالربو والسكري",
+ "system": "cardiology",
+ "system_ar": "القلب والأوعية الدموية",
+ "stage": 5,
+ "level": 2,
+ "refs": [
+  "DIP|Atrial fibrillation",
+  "BNF|Apixaban; Diltiazem hydrochloride",
+  "KAT|Ch 14"
+ ],
+ "presentation": {
+  "text": "Mrs H., a 74-year-old woman, presents to the emergency department with 2 days of palpitations and mild breathlessness on exertion. No chest pain, no syncope.\n\n**Past history:** hypertension, type 2 diabetes, mild persistent asthma (well controlled). No heart failure, no previous stroke, no vascular disease.\n\n**Social:** lives alone, independent; non-smoker; no alcohol.",
+  "vitals": [
+   [
+    "HR",
+    "132/min, irregularly irregular",
+    true
+   ],
+   [
+    "BP",
+    "138/84 mmHg"
+   ],
+   [
+    "RR",
+    "18/min"
+   ],
+   [
+    "SpO₂",
+    "97% (air)"
+   ],
+   [
+    "Temp",
+    "36.8 °C"
+   ],
+   [
+    "Weight",
+    "58 kg"
+   ]
+  ],
+  "labs": [
+   [
+    "Sodium",
+    "139 mmol/L",
+    "135–145",
+    ""
+   ],
+   [
+    "Potassium",
+    "4.3 mmol/L",
+    "3.5–5.0",
+    ""
+   ],
+   [
+    "Creatinine",
+    "98 micromol/L",
+    "45–90 (female)",
+    "H"
+   ],
+   [
+    "eGFR",
+    "50 mL/min/1.73 m²",
+    ">60",
+    "L"
+   ],
+   [
+    "TSH",
+    "1.8 mU/L",
+    "0.4–4.0",
+    ""
+   ],
+   [
+    "Haemoglobin",
+    "128 g/L",
+    "115–155",
+    ""
+   ],
+   [
+    "Platelets",
+    "230 × 10⁹/L",
+    "150–400",
+    ""
+   ],
+   [
+    "HbA1c",
+    "54 mmol/mol",
+    "<48 (non-diabetic)",
+    "H"
+   ]
+  ],
+  "meds": [
+   "Amlodipine 10 mg once daily",
+   "Metformin 1 g twice daily",
+   "Beclometasone 100 micrograms inhaler, 2 puffs twice daily",
+   "Salbutamol 100 micrograms inhaler, when required"
+  ],
+  "figures": [
+   {
+    "src": "ecg-af",
+    "caption": "Lead II rhythm strip on arrival."
+   }
+  ]
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "قراءة تخطيط القلب",
+   "points": 3,
+   "q": "What does the rhythm strip show?",
+   "options": [
+    "Atrial fibrillation with rapid ventricular response",
+    "Atrial flutter with 2:1 block",
+    "Sinus tachycardia",
+    "Ventricular tachycardia"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Irregularly irregular narrow QRS complexes with no P waves and a fibrillatory baseline at ≈130/min.",
+    "Flutter shows regular 'saw-tooth' F waves (≈300/min) and usually a regular ventricular rate of ≈150/min with 2:1 block.",
+    "Sinus tachycardia is regular with a P wave before every QRS.",
+    "VT is a regular broad-complex tachycardia; these complexes are narrow."
+   ],
+   "teach": "Always look for reversible triggers of new AF: thyrotoxicosis (TSH normal here), infection, alcohol, electrolyte disturbance, ischaemia and valvular disease.",
+   "ref": "DIP|Atrial fibrillation",
+   "reveal": {
+    "text": "Echocardiogram: LVEF 60%, no significant valve disease. She is haemodynamically stable. The team decides on a rate-control strategy and asks for your advice.",
+    "figures": [
+     {
+      "src": "ecg-sinus",
+      "caption": "Normal sinus rhythm for comparison: regular R–R, P wave before each QRS."
+     }
+    ]
+   }
+  },
+  {
+   "id": "s2",
+   "title_ar": "اختيار دواء ضبط النبض",
+   "points": 4,
+   "q": "Which rate-control drug is most appropriate for Mrs H.?",
+   "options": [
+    "Bisoprolol 2.5 mg once daily",
+    "Diltiazem (modified-release), with amlodipine stopped",
+    "Amiodarone loading as first-line rate control",
+    "Digoxin monotherapy"
+   ],
+   "answer": 1,
+   "rationale": [
+    "β-blockers are usually first-line, but she has asthma — the BNF advises avoiding β-blockers (even cardioselective) in asthma unless no alternative exists.",
+    "Correct. A rate-limiting calcium-channel blocker is appropriate with preserved LVEF and asthma. Because diltiazem also lowers BP, stop amlodipine rather than using two calcium-channel blockers together, then monitor BP and heart rate.",
+    "Amiodarone is not first-line for long-term rate control because of its toxicity.",
+    "Digoxin alone is only considered for sedentary patients; it controls rate poorly during activity, and she is independent and active."
+   ],
+   "teach": "Rate-control target: resting heart rate below 110/min (lenient) unless symptoms require tighter control. Diltiazem is a moderate CYP3A4 inhibitor — check interactions (e.g. simvastatin dose limit).",
+   "ref": "BNF|Diltiazem hydrochloride"
+  },
+  {
+   "id": "s3",
+   "title_ar": "تقدير خطر السكتة",
+   "points": 3,
+   "q": "Calculate her CHA₂DS₂-VASc score.",
+   "figure": {
+    "src": "chads-vasc",
+    "caption": "CHA₂DS₂-VASc scoring table."
+   },
+   "options": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "answer": 2,
+   "rationale": [
+    "This omits two risk factors.",
+    "This omits one risk factor — remember female sex scores 1.",
+    "Correct. Hypertension 1 + diabetes 1 + age 65–74 1 + female 1 = 4. Anticoagulation is strongly indicated (annual stroke risk ≈ 4–5% without it).",
+    "Age 74 scores 1 point, not 2 (2 points only from age 75)."
+   ],
+   "teach": "Bleeding risk (e.g. ORBIT or HAS-BLED) is assessed to identify modifiable bleeding risks — it is not a reason by itself to withhold anticoagulation.",
+   "ref": "DIP|Atrial fibrillation",
+   "keepOrder": true
+  },
+  {
+   "id": "s4",
+   "title_ar": "اختيار مضاد التخثر والجرعة",
+   "points": 4,
+   "q": "Which anticoagulant regimen is correct for her?",
+   "options": [
+    "Apixaban 2.5 mg twice daily",
+    "Apixaban 5 mg twice daily",
+    "Aspirin 75 mg once daily",
+    "Warfarin with target INR 3.5"
+   ],
+   "answer": 1,
+   "rationale": [
+    "The reduced AF dose needs at least two of: age ≥80, weight ≤60 kg, creatinine ≥133 micromol/L. She meets only one (weight 58 kg), so a reduced dose would under-treat her.",
+    "Correct. Standard AF dose. Her CrCl (Cockcroft–Gault) is about 41 mL/min — no reduction needed on that basis either.",
+    "Aspirin is not recommended for stroke prevention in AF — it is far less effective and still causes bleeding.",
+    "For non-valvular AF the INR target is 2.5 (range 2–3); 3.5 is for some mechanical valves. A DOAC is preferred here."
+   ],
+   "teach": "CrCl = (140 − 74) × 58 × 1.04 / 98 ≈ 41 mL/min. Use CrCl (Cockcroft–Gault) rather than eGFR for DOAC decisions.",
+   "ref": "BNF|Apixaban"
+  },
+  {
+   "id": "s5",
+   "title_ar": "تثقيف المريضة",
+   "points": 4,
+   "q": "Which counselling points are correct for apixaban? (Select ALL that apply.)",
+   "options": [
+    "Take it twice daily, about 12 hours apart",
+    "Avoid buying ibuprofen, naproxen or aspirin over the counter",
+    "Carry an anticoagulant alert card and report signs of bleeding",
+    "Attend weekly INR blood tests",
+    "If a dose is missed, take a double dose next time"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct. Its short half-life (≈12 h) means adherence matters — a missed day leaves her unprotected.",
+    "Correct. NSAIDs and antiplatelets increase bleeding risk; paracetamol is preferred for pain.",
+    "Correct. Black stools, blood in urine, prolonged nosebleeds, unusual bruising or severe headache must be reported.",
+    "Incorrect. DOACs do not need INR monitoring; renal function, FBC and weight are checked at least yearly (more often if CrCl is low).",
+    "Incorrect. If a dose is missed, take it as soon as remembered on the same day and continue twice daily — never double the dose."
+   ],
+   "ref": "BNF|Apixaban"
+  }
+ ],
+ "summary": [
+  "New AF: confirm on ECG, look for triggers (thyroid, infection, alcohol, electrolytes).",
+  "Rate control: β-blocker or rate-limiting CCB; in asthma with preserved LVEF, diltiazem/verapamil is preferred. Avoid two calcium-channel blockers together.",
+  "CHA₂DS₂-VASc 4 → anticoagulate. Women score 1 for sex; age 65–74 = 1, ≥75 = 2.",
+  "Apixaban AF dose reduction needs 2 of: age ≥80, weight ≤60 kg, creatinine ≥133 micromol/L.",
+  "DOAC counselling: twice-daily adherence, no OTC NSAIDs, alert card, bleeding signs, no INR testing."
+ ]
+}
