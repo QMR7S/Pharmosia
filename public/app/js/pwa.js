@@ -5,11 +5,27 @@
   var secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
   if ('serviceWorker' in navigator && secure && /\/app\//.test(location.pathname)) {
     window.addEventListener('load', function () {
+      var hadController = !!navigator.serviceWorker.controller, started = Date.now(), touched = false, reloading = false;
+      ['pointerdown', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { touched = true; }, { passive: true, capture: true }); });
+      // A new version took over: reload — at once if the app is in the background or was only just opened (nothing
+      // in use yet), otherwise the next time it is put away. Never on the very first install (no old version).
+      function freshLoad() { if (reloading) return; reloading = true; location.reload(); }
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadController) { hadController = true; return; }
+        if (document.visibilityState === 'hidden' || (!touched && Date.now() - started < 15000)) freshLoad();
+        else document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') freshLoad(); });
+      });
       navigator.serviceWorker.register('sw.js', { scope: './' }).then(function (reg) {
-        // A new version never swaps files under an open screen: it waits, and takes over once the app is put away,
-        // so the next opening is the new version — no reload, no flicker mid-use.
-        function handOver() { if (reg.waiting && document.visibilityState === 'hidden') reg.waiting.postMessage('skip-waiting'); }
-        document.addEventListener('visibilitychange', handOver);
+        // A new version never swaps files under a screen in use: it waits, and takes over once the app is put away
+        // (or right away while the app is still opening), so the latest fixes reach the phone on the next opening.
+        function handOver() { if (reg.waiting && hadController && (document.visibilityState === 'hidden' || (!touched && Date.now() - started < 15000))) reg.waiting.postMessage('skip-waiting'); }
+        function watchInstall(w) { if (w) w.addEventListener('statechange', function () { if (w.state === 'installed') handOver(); }); }
+        reg.addEventListener('updatefound', function () { watchInstall(reg.installing); });
+        handOver();
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible') reg.update().catch(function () {});   // back in the app: look for a newer version now
+          handOver();
+        });
         setInterval(function () { if (document.visibilityState === 'visible') reg.update().catch(function () {}); }, 30 * 60 * 1000);
       }).catch(function () { /* the app works without it */ });
     });
