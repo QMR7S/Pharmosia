@@ -1,0 +1,94 @@
+{
+ "id": "cf.myasthenia",
+ "order": 12,
+ "title": "Myasthenia gravis treated with pyridostigmine",
+ "title_ar": "الوهن العضلي الوبيل والعلاج بالبيريدوستيغمين",
+ "system": "autonomic",
+ "system_ar": "الجهاز العصبي الذاتي",
+ "stage": 3,
+ "level": 2,
+ "refs": [
+  "CFP|Case 2",
+  "KAT|Ch 7",
+  "BNF|Pyridostigmine bromide"
+ ],
+ "presentation": {
+  "text": "A 25-year-old woman has 3 months of drooping eyelids and double vision that worsen towards evening, and difficulty chewing at the end of meals. Acetylcholine-receptor antibodies are positive. Pyridostigmine is started."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How does pyridostigmine improve her weakness?",
+   "options": [
+    "Reversibly inhibits acetylcholinesterase, increasing ACh at the nicotinic (Nм) receptors of the neuromuscular junction",
+    "Directly stimulates nicotinic receptors",
+    "Removes the autoantibodies",
+    "Increases ACh synthesis"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. More ACh competes with the reduced number of functional receptors.",
+    "That is the action of direct agonists (e.g. nicotine, succinylcholine), not pyridostigmine.",
+    "Plasma exchange or immunoglobulin do that; immunosuppressants reduce antibody production.",
+    "No — it slows ACh breakdown."
+   ],
+   "ref": "KAT|Ch 7"
+  },
+  {
+   "id": "s2",
+   "title_ar": "آثار جانبية",
+   "points": 4,
+   "q": "Which adverse effects are expected from its muscarinic actions? (Select ALL that apply.)",
+   "options": [
+    "Abdominal cramps and diarrhoea",
+    "Increased salivation and sweating",
+    "Bradycardia",
+    "Mydriasis and dry mouth",
+    "Urinary retention"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. These are anticholinergic effects — the opposite.",
+    "Incorrect. Cholinergic stimulation promotes bladder emptying."
+   ],
+   "ref": "BNF|Pyridostigmine bromide",
+   "reveal": {
+    "text": "Weeks later she takes extra tablets and develops worsening weakness, fasciculations, sweating and excess secretions."
+   }
+  },
+  {
+   "id": "s3",
+   "title_ar": "أزمة كولينية",
+   "points": 4,
+   "q": "What is happening and how is it distinguished from a myasthenic crisis?",
+   "options": [
+    "Cholinergic crisis from excess anticholinesterase (depolarizing block + muscarinic signs); withhold pyridostigmine, support breathing, give atropine for muscarinic effects",
+    "Myasthenic crisis — double the pyridostigmine dose",
+    "Botulism — give antitoxin",
+    "Hypokalaemia — give potassium"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Edrophonium testing was historically used: weakness improves in myasthenic crisis but worsens in cholinergic crisis.",
+    "Muscarinic signs and fasciculations point to excess drug; more drug would worsen it.",
+    "No exposure history; picture fits drug excess.",
+    "Does not explain the cholinergic signs."
+   ],
+   "ref": "KAT|Ch 7"
+  }
+ ],
+ "summary": [
+  "Myasthenia gravis: autoantibodies against nicotinic ACh receptors.",
+  "Pyridostigmine (oral, long-acting) for symptoms; neostigmine also reverses non-depolarizing blockers; edrophonium very short-acting (diagnostic).",
+  "Excess → cholinergic crisis (SLUDGE + bradycardia + weakness); atropine counters muscarinic but not nicotinic effects."
+ ]
+}

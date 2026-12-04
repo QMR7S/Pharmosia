@@ -1,0 +1,85 @@
+{
+ "id": "cf.digoxin-hf",
+ "order": 20,
+ "title": "Digoxin in heart failure with AF",
+ "title_ar": "الديجوكسين في قصور القلب مع الرجفان الأذيني",
+ "system": "cardiology",
+ "system_ar": "القلب والأوعية الدموية",
+ "stage": 3,
+ "level": 2,
+ "refs": [
+  "CFP|Case 10",
+  "KAT|Ch 13",
+  "BNF|Digoxin"
+ ],
+ "presentation": {
+  "text": "A 69-year-old man with HFrEF (LVEF 25%), hypertension and diabetes remains symptomatic despite optimized ACE inhibitor, β-blocker, MRA and SGLT2 inhibitor. He is in AF with a ventricular rate of 110/min. Digoxin is added."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How does digoxin increase contractility?",
+   "options": [
+    "Inhibits Na⁺/K⁺-ATPase → ↑ intracellular Na⁺ → less Ca²⁺ extrusion by Na⁺/Ca²⁺ exchanger → ↑ SR Ca²⁺ stores",
+    "Stimulates β₁ receptors",
+    "Inhibits phosphodiesterase-3",
+    "Opens L-type calcium channels directly"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "That is dobutamine.",
+    "That is milrinone.",
+    "No."
+   ],
+   "ref": "KAT|Ch 13"
+  },
+  {
+   "id": "s2",
+   "title_ar": "ضبط النبض",
+   "points": 4,
+   "q": "Why does digoxin slow the ventricular rate in AF?",
+   "options": [
+    "Increases vagal tone and slows AV-node conduction",
+    "Blocks sodium channels in the ventricle",
+    "Converts AF to sinus rhythm",
+    "Blocks β₁ receptors"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Less effective during exercise when sympathetic tone dominates.",
+    "Class I effect — not digoxin.",
+    "Digoxin does not cardiovert.",
+    "No."
+   ],
+   "ref": "KAT|Ch 13"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الفائدة السريرية",
+   "points": 4,
+   "q": "What does digoxin achieve in HFrEF?",
+   "options": [
+    "Reduces symptoms and hospital admissions, without reducing mortality",
+    "Reduces mortality like β-blockers",
+    "Reverses cardiac remodelling",
+    "Is first-line before ACE inhibitors"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct (DIG trial).",
+    "No mortality benefit.",
+    "No.",
+    "It is add-on therapy."
+   ],
+   "ref": "KAT|Ch 13"
+  }
+ ],
+ "summary": [
+  "Digoxin: Na⁺/K⁺-ATPase inhibitor; positive inotrope, negative chronotrope (vagal).",
+  "HFrEF: reduces hospitalization, not mortality; useful in AF + HF.",
+  "Narrow therapeutic index: toxicity ↑ with hypokalaemia, renal impairment, amiodarone, verapamil."
+ ]
+}

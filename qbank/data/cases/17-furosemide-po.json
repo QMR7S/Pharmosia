@@ -1,0 +1,121 @@
+{
+ "id": "cf.furosemide-po",
+ "order": 17,
+ "title": "Acute pulmonary oedema treated with IV furosemide",
+ "title_ar": "الوذمة الرئوية الحادة والعلاج بالفيوروسيميد الوريدي",
+ "system": "cardiology",
+ "system_ar": "القلب والكلى",
+ "stage": 3,
+ "level": 2,
+ "refs": [
+  "CFP|Case 7",
+  "KAT|Ch 15",
+  "BNF|Furosemide"
+ ],
+ "presentation": {
+  "text": "A 64-year-old woman with ischaemic cardiomyopathy presents with severe breathlessness, orthopnoea and bilateral crackles. CXR shows pulmonary oedema. IV furosemide 40 mg is given.",
+  "vitals": [
+   [
+    "SpO₂",
+    "86% (air)",
+    true
+   ],
+   [
+    "RR",
+    "30/min",
+    true
+   ],
+   [
+    "BP",
+    "156/90 mmHg"
+   ]
+  ],
+  "labs": [
+   [
+    "Potassium",
+    "3.8 mmol/L",
+    "3.5–5.0",
+    ""
+   ],
+   [
+    "Creatinine",
+    "102 micromol/L",
+    "45–90",
+    "H"
+   ]
+  ]
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "سرعة المفعول",
+   "points": 4,
+   "q": "Why does she feel better within minutes, before significant diuresis?",
+   "options": [
+    "IV furosemide causes venodilation (prostaglandin-mediated), reducing preload",
+    "It is a positive inotrope",
+    "It bronchodilates",
+    "It blocks β₁ receptors"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Diuresis follows within ~30 min.",
+    "Furosemide has no inotropic effect.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 15"
+  },
+  {
+   "id": "s2",
+   "title_ar": "المراقبة",
+   "points": 4,
+   "q": "Which adverse effects must be monitored with repeated loop-diuretic dosing? (Select ALL that apply.)",
+   "options": [
+    "Hypokalaemia and hypomagnesaemia",
+    "Volume depletion, hypotension and pre-renal AKI",
+    "Ototoxicity with rapid high IV doses (worse with aminoglycosides)",
+    "Hypercalcaemia",
+    "Hypouricaemia"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. Loop diuretics INCREASE calcium excretion (thiazides retain calcium).",
+    "Incorrect. Loop diuretics cause hyperuricaemia and can precipitate gout."
+   ],
+   "ref": "BNF|Furosemide"
+  },
+  {
+   "id": "s3",
+   "title_ar": "المقاومة",
+   "points": 4,
+   "q": "Despite escalating furosemide her oedema persists. What is the rational next step?",
+   "options": [
+    "Add a thiazide (e.g. metolazone) for sequential nephron blockade, with close K⁺/Na⁺/creatinine monitoring",
+    "Add acetazolamide as monotherapy",
+    "Switch to spironolactone alone",
+    "Stop all diuretics"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Distal Na⁺ reabsorption increases when loop flow rises.",
+    "Weak diuretic; not appropriate alone.",
+    "Spironolactone is weak as monotherapy in acute oedema (useful for HFrEF prognosis).",
+    "She remains overloaded."
+   ],
+   "ref": "KAT|Ch 15"
+  }
+ ],
+ "summary": [
+  "Loop diuretics block NKCC2 in the thick ascending limb; IV dose also venodilates.",
+  "Adverse: ↓K⁺, ↓Mg²⁺, ↓Ca²⁺, hyperuricaemia, ototoxicity, volume depletion.",
+  "Diuretic resistance → add a thiazide (sequential nephron blockade)."
+ ]
+}

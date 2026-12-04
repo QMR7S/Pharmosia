@@ -1,0 +1,91 @@
+{
+ "id": "cf.ace-cough",
+ "order": 19,
+ "title": "ACE-inhibitor cough: switching to an ARB",
+ "title_ar": "سعال مثبطات ACE والتحويل إلى ARB",
+ "system": "cardiology",
+ "system_ar": "القلب والأوعية الدموية",
+ "stage": 3,
+ "level": 1,
+ "refs": [
+  "CFP|Case 9",
+  "KAT|Ch 11",
+  "BNF|Losartan potassium"
+ ],
+ "presentation": {
+  "text": "A 72-year-old man with hypertension and heart failure (LVEF 35%) has a persistent dry tickly cough 2 months after starting lisinopril. Chest examination and X-ray are normal."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "السبب",
+   "points": 4,
+   "q": "What causes the cough?",
+   "options": [
+    "ACE inhibition reduces breakdown of bradykinin and substance P in the airways",
+    "Direct β₂-receptor blockade",
+    "Angiotensin II accumulation",
+    "Hyperkalaemia"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. ACE = kininase II.",
+    "ACE inhibitors do not affect β receptors.",
+    "Angiotensin II formation is reduced.",
+    "Not a cause of cough."
+   ],
+   "ref": "KAT|Ch 11"
+  },
+  {
+   "id": "s2",
+   "title_ar": "البديل",
+   "points": 4,
+   "q": "What is the most appropriate change?",
+   "options": [
+    "Switch to an angiotensin-receptor blocker such as losartan or candesartan",
+    "Add codeine linctus and continue lisinopril",
+    "Switch to another ACE inhibitor",
+    "Stop RAAS blockade altogether"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. ARBs block AT₁ receptors without increasing bradykinin; cough is rare.",
+    "Treats the symptom, not the cause.",
+    "Cough is a class effect.",
+    "He needs RAAS inhibition for HFrEF."
+   ],
+   "ref": "BNF|Losartan potassium"
+  },
+  {
+   "id": "s3",
+   "title_ar": "المراقبة",
+   "points": 4,
+   "q": "Which monitoring and precautions apply to the ARB? (Select ALL that apply.)",
+   "options": [
+    "Check potassium and creatinine 1–2 weeks after starting and after dose changes",
+    "Contraindicated in pregnancy (fetotoxic in 2nd/3rd trimester)",
+    "Avoid combining an ACE inhibitor with an ARB",
+    "Angioedema is impossible with ARBs",
+    "Potassium supplements are routinely needed"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct. Dual blockade raises AKI and hyperkalaemia risk without benefit.",
+    "Incorrect. It is rare but reported.",
+    "Incorrect. ARBs tend to raise potassium."
+   ],
+   "ref": "BNF|Losartan potassium"
+  }
+ ],
+ "summary": [
+  "ACE inhibitors: ↓ Ang II and ↑ bradykinin → cough (10%), angioedema.",
+  "ARBs block AT₁: same indications, rarely cough; same K⁺/renal/pregnancy cautions.",
+  "Never ACE inhibitor + ARB together; sacubitril/valsartan needs a 36-h ACE-inhibitor washout."
+ ]
+}

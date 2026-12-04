@@ -1,0 +1,116 @@
+{
+ "id": "cf.anaphylaxis",
+ "order": 11,
+ "title": "Anaphylaxis after an IM penicillin injection",
+ "title_ar": "صدمة تأقية بعد حقنة بنسلين عضلية",
+ "system": "autonomic",
+ "system_ar": "الجهاز العصبي الذاتي",
+ "stage": 3,
+ "level": 1,
+ "refs": [
+  "CFP|Case 1",
+  "BNF|Anaphylaxis",
+  "KAT|Ch 9"
+ ],
+ "presentation": {
+  "text": "A 12-year-old girl (38 kg) with streptococcal pharyngitis receives IM benzathine penicillin. Five minutes later she becomes breathless and wheezy, her lips swell, and she says she feels faint.",
+  "vitals": [
+   [
+    "HR",
+    "136/min",
+    true
+   ],
+   [
+    "BP",
+    "72/40 mmHg",
+    true
+   ],
+   [
+    "RR",
+    "32/min",
+    true
+   ],
+   [
+    "SpO₂",
+    "88% (air)",
+    true
+   ]
+  ]
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الدواء الأول",
+   "points": 4,
+   "q": "What is the immediate first-line drug and route?",
+   "options": [
+    "IM adrenaline (epinephrine) 1:1000 into the anterolateral thigh — 300 micrograms (0.3 mL) for age 6–12 years, repeat after 5 minutes if no improvement",
+    "IV chlorphenamine 10 mg",
+    "IV hydrocortisone 100 mg",
+    "Nebulized salbutamol alone"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Adrenaline is the only first-line drug in anaphylaxis; IM thigh absorption is fast and safe.",
+    "Antihistamines are adjuncts for skin symptoms only — they do not treat airway oedema or shock.",
+    "Steroids act over hours; they are no longer routinely recommended in the acute phase.",
+    "Salbutamol helps wheeze but does not treat hypotension or laryngeal oedema."
+   ],
+   "ref": "BNF|Anaphylaxis"
+  },
+  {
+   "id": "s2",
+   "title_ar": "المستقبلات",
+   "points": 4,
+   "q": "Which receptor effects of adrenaline reverse her problems? (Select ALL that apply.)",
+   "options": [
+    "α₁ — vasoconstriction raises BP and reduces mucosal oedema",
+    "β₂ — bronchial smooth-muscle relaxation",
+    "β₂ — stabilizes mast cells and reduces further mediator release",
+    "M₃ — bronchodilation",
+    "α₂ — increased noradrenaline release"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct. β₂ raises cAMP in mast cells.",
+    "Incorrect. M₃ stimulation causes bronchoconstriction; adrenaline does not act on muscarinic receptors.",
+    "Incorrect. Presynaptic α₂ stimulation DEcreases noradrenaline release."
+   ],
+   "ref": "KAT|Ch 9",
+   "reveal": {
+    "text": "She recovers after two IM doses and IV fluids. Her mother asks whether she can ever have penicillin again."
+   }
+  },
+  {
+   "id": "s3",
+   "title_ar": "بعد الحادثة",
+   "points": 4,
+   "q": "What is the correct advice?",
+   "options": [
+    "Record a penicillin anaphylaxis allergy, avoid all penicillins, refer to an allergy clinic and supply/teach an adrenaline auto-injector",
+    "She can take oral amoxicillin next time because only injections cause anaphylaxis",
+    "Cefalosporins are absolutely safe in all penicillin-allergic patients",
+    "No action is needed — anaphylaxis never recurs"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Observe for biphasic reactions (often 6–12 h) before discharge.",
+    "Oral penicillins can also cause anaphylaxis.",
+    "Cross-reactivity is low (<1–2% with later generations) but cephalosporins with similar side chains should be avoided after anaphylaxis unless specialist-advised.",
+    "Re-exposure can produce a more severe reaction."
+   ],
+   "ref": "BNF|Anaphylaxis"
+  }
+ ],
+ "summary": [
+  "Anaphylaxis: IM adrenaline 1:1000 (adult 500 µg, 6–12 y 300 µg, <6 y 150 µg), repeat every 5 min if needed.",
+  "α₁ → vasoconstriction; β₁ → inotropy; β₂ → bronchodilation and mast-cell stabilization.",
+  "Antihistamines and steroids are second-line; observe for biphasic reaction; refer and provide an auto-injector."
+ ]
+}

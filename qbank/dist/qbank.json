@@ -8,7 +8,10 @@
   "DIP": "DiPiro's Pharmacotherapy: A Pathophysiologic Approach, 13th ed.",
   "DIPH": "DiPiro's Pharmacotherapy Handbook, 12th ed. (2023)",
   "BNF": "British National Formulary (BNF 85, March–September 2023)",
-  "BNFC": "BNF for Children 2022–2023"
+  "BNFC": "BNF for Children 2022–2023",
+  "CFP": "Case Files: Pharmacology, 3rd ed. (Toy et al., McGraw-Hill)",
+  "LQA": "Lippincott's Illustrated Q&A Review of Pharmacology, 1st ed. (Zaslau, 2014)",
+  "MCQCP": "MCQs in Clinical Pharmacy (Azzopardi, Pharmaceutical Press, 2007)"
  },
  "subjects": [
   {
@@ -8597,6 +8600,1885 @@
     "Check interactions: clarithromycin + simvastatin is contraindicated (withhold the statin).",
     "Confirm eradication with a urea breath or stool antigen test ≥ 4 weeks after antibiotics and ≥ 2 weeks off PPI.",
     "Osteoarthritis after an ulcer: topical NSAID/paracetamol and exercise first."
+   ]
+  },
+  {
+   "id": "cf.anaphylaxis",
+   "title": "Anaphylaxis after an IM penicillin injection",
+   "title_ar": "صدمة تأقية بعد حقنة بنسلين عضلية",
+   "system": "autonomic",
+   "system_ar": "الجهاز العصبي الذاتي",
+   "stage": 3,
+   "level": 1,
+   "refs": [
+    "CFP|Case 1",
+    "BNF|Anaphylaxis",
+    "KAT|Ch 9"
+   ],
+   "presentation": {
+    "text": "A 12-year-old girl (38 kg) with streptococcal pharyngitis receives IM benzathine penicillin. Five minutes later she becomes breathless and wheezy, her lips swell, and she says she feels faint.",
+    "vitals": [
+     [
+      "HR",
+      "136/min",
+      true
+     ],
+     [
+      "BP",
+      "72/40 mmHg",
+      true
+     ],
+     [
+      "RR",
+      "32/min",
+      true
+     ],
+     [
+      "SpO₂",
+      "88% (air)",
+      true
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الدواء الأول",
+     "points": 4,
+     "q": "What is the immediate first-line drug and route?",
+     "options": [
+      "IM adrenaline (epinephrine) 1:1000 into the anterolateral thigh — 300 micrograms (0.3 mL) for age 6–12 years, repeat after 5 minutes if no improvement",
+      "IV chlorphenamine 10 mg",
+      "Nebulized salbutamol alone",
+      "IV hydrocortisone 100 mg"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct. Adrenaline is the only first-line drug in anaphylaxis; IM thigh absorption is fast and safe.",
+      "Antihistamines are adjuncts for skin symptoms only — they do not treat airway oedema or shock.",
+      "Salbutamol helps wheeze but does not treat hypotension or laryngeal oedema.",
+      "Steroids act over hours; they are no longer routinely recommended in the acute phase."
+     ],
+     "ref": "BNF|Anaphylaxis"
+    },
+    {
+     "id": "s2",
+     "title_ar": "المستقبلات",
+     "points": 4,
+     "q": "Which receptor effects of adrenaline reverse her problems? (Select ALL that apply.)",
+     "options": [
+      "M₃ — bronchodilation",
+      "β₂ — bronchial smooth-muscle relaxation",
+      "α₂ — increased noradrenaline release",
+      "β₂ — stabilizes mast cells and reduces further mediator release",
+      "α₁ — vasoconstriction raises BP and reduces mucosal oedema"
+     ],
+     "answer": [
+      1,
+      3,
+      4
+     ],
+     "rationale": [
+      "Incorrect. M₃ stimulation causes bronchoconstriction; adrenaline does not act on muscarinic receptors.",
+      "Correct.",
+      "Incorrect. Presynaptic α₂ stimulation DEcreases noradrenaline release.",
+      "Correct. β₂ raises cAMP in mast cells.",
+      "Correct."
+     ],
+     "ref": "KAT|Ch 9",
+     "reveal": {
+      "text": "She recovers after two IM doses and IV fluids. Her mother asks whether she can ever have penicillin again."
+     }
+    },
+    {
+     "id": "s3",
+     "title_ar": "بعد الحادثة",
+     "points": 4,
+     "q": "What is the correct advice?",
+     "options": [
+      "Cefalosporins are absolutely safe in all penicillin-allergic patients",
+      "Record a penicillin anaphylaxis allergy, avoid all penicillins, refer to an allergy clinic and supply/teach an adrenaline auto-injector",
+      "She can take oral amoxicillin next time because only injections cause anaphylaxis",
+      "No action is needed — anaphylaxis never recurs"
+     ],
+     "answer": 1,
+     "rationale": [
+      "Cross-reactivity is low (<1–2% with later generations) but cephalosporins with similar side chains should be avoided after anaphylaxis unless specialist-advised.",
+      "Correct. Observe for biphasic reactions (often 6–12 h) before discharge.",
+      "Oral penicillins can also cause anaphylaxis.",
+      "Re-exposure can produce a more severe reaction."
+     ],
+     "ref": "BNF|Anaphylaxis"
+    }
+   ],
+   "summary": [
+    "Anaphylaxis: IM adrenaline 1:1000 (adult 500 µg, 6–12 y 300 µg, <6 y 150 µg), repeat every 5 min if needed.",
+    "α₁ → vasoconstriction; β₁ → inotropy; β₂ → bronchodilation and mast-cell stabilization.",
+    "Antihistamines and steroids are second-line; observe for biphasic reaction; refer and provide an auto-injector."
+   ]
+  },
+  {
+   "id": "cf.myasthenia",
+   "title": "Myasthenia gravis treated with pyridostigmine",
+   "title_ar": "الوهن العضلي الوبيل والعلاج بالبيريدوستيغمين",
+   "system": "autonomic",
+   "system_ar": "الجهاز العصبي الذاتي",
+   "stage": 3,
+   "level": 2,
+   "refs": [
+    "CFP|Case 2",
+    "KAT|Ch 7",
+    "BNF|Pyridostigmine bromide"
+   ],
+   "presentation": {
+    "text": "A 25-year-old woman has 3 months of drooping eyelids and double vision that worsen towards evening, and difficulty chewing at the end of meals. Acetylcholine-receptor antibodies are positive. Pyridostigmine is started."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How does pyridostigmine improve her weakness?",
+     "options": [
+      "Directly stimulates nicotinic receptors",
+      "Reversibly inhibits acetylcholinesterase, increasing ACh at the nicotinic (Nм) receptors of the neuromuscular junction",
+      "Increases ACh synthesis",
+      "Removes the autoantibodies"
+     ],
+     "answer": 1,
+     "rationale": [
+      "That is the action of direct agonists (e.g. nicotine, succinylcholine), not pyridostigmine.",
+      "Correct. More ACh competes with the reduced number of functional receptors.",
+      "No — it slows ACh breakdown.",
+      "Plasma exchange or immunoglobulin do that; immunosuppressants reduce antibody production."
+     ],
+     "ref": "KAT|Ch 7"
+    },
+    {
+     "id": "s2",
+     "title_ar": "آثار جانبية",
+     "points": 4,
+     "q": "Which adverse effects are expected from its muscarinic actions? (Select ALL that apply.)",
+     "options": [
+      "Urinary retention",
+      "Bradycardia",
+      "Increased salivation and sweating",
+      "Mydriasis and dry mouth",
+      "Abdominal cramps and diarrhoea"
+     ],
+     "answer": [
+      1,
+      2,
+      4
+     ],
+     "rationale": [
+      "Incorrect. Cholinergic stimulation promotes bladder emptying.",
+      "Correct.",
+      "Correct.",
+      "Incorrect. These are anticholinergic effects — the opposite.",
+      "Correct."
+     ],
+     "ref": "BNF|Pyridostigmine bromide",
+     "reveal": {
+      "text": "Weeks later she takes extra tablets and develops worsening weakness, fasciculations, sweating and excess secretions."
+     }
+    },
+    {
+     "id": "s3",
+     "title_ar": "أزمة كولينية",
+     "points": 4,
+     "q": "What is happening and how is it distinguished from a myasthenic crisis?",
+     "options": [
+      "Botulism — give antitoxin",
+      "Hypokalaemia — give potassium",
+      "Cholinergic crisis from excess anticholinesterase (depolarizing block + muscarinic signs); withhold pyridostigmine, support breathing, give atropine for muscarinic effects",
+      "Myasthenic crisis — double the pyridostigmine dose"
+     ],
+     "answer": 2,
+     "rationale": [
+      "No exposure history; picture fits drug excess.",
+      "Does not explain the cholinergic signs.",
+      "Correct. Edrophonium testing was historically used: weakness improves in myasthenic crisis but worsens in cholinergic crisis.",
+      "Muscarinic signs and fasciculations point to excess drug; more drug would worsen it."
+     ],
+     "ref": "KAT|Ch 7"
+    }
+   ],
+   "summary": [
+    "Myasthenia gravis: autoantibodies against nicotinic ACh receptors.",
+    "Pyridostigmine (oral, long-acting) for symptoms; neostigmine also reverses non-depolarizing blockers; edrophonium very short-acting (diagnostic).",
+    "Excess → cholinergic crisis (SLUDGE + bradycardia + weakness); atropine counters muscarinic but not nicotinic effects."
+   ]
+  },
+  {
+   "id": "cf.scopolamine",
+   "title": "Motion-sickness prophylaxis with transdermal hyoscine",
+   "title_ar": "الوقاية من دوار الحركة بلصقة الهيوسين",
+   "system": "autonomic",
+   "system_ar": "الجهاز العصبي الذاتي",
+   "stage": 3,
+   "level": 1,
+   "refs": [
+    "CFP|Case 3",
+    "KAT|Ch 8",
+    "BNF|Hyoscine hydrobromide"
+   ],
+   "presentation": {
+    "text": "A 53-year-old woman going on a sea cruise asks for something to prevent motion sickness. She has well-controlled hypertension only. A hyoscine (scopolamine) 1 mg/72 h patch is recommended."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How does hyoscine prevent motion sickness?",
+     "options": [
+      "Blocks 5-HT₃ receptors in the chemoreceptor trigger zone",
+      "Blocks D₂ receptors",
+      "Blocks central muscarinic receptors in the vestibular pathway/vomiting centre",
+      "Stimulates β₂ receptors"
+     ],
+     "answer": 2,
+     "rationale": [
+      "Ondansetron is poorly effective in motion sickness.",
+      "Dopamine antagonists (metoclopramide) are weak in motion sickness.",
+      "Correct. It is the most effective drug for prophylaxis of motion sickness.",
+      "Unrelated."
+     ],
+     "ref": "KAT|Ch 8"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الاستخدام",
+     "points": 4,
+     "q": "Which counselling is correct?",
+     "options": [
+      "Apply only after vomiting starts",
+      "Apply over the heart for faster absorption",
+      "Apply behind the ear 5–6 hours before travel; wash hands after handling; replace after 72 hours",
+      "Cut the patch in half for a stronger effect"
+     ],
+     "answer": 2,
+     "rationale": [
+      "Prophylaxis must start before exposure.",
+      "The post-auricular skin is used because of high permeability.",
+      "Correct. Touching the eye after handling the patch causes unilateral mydriasis and blurred vision.",
+      "Patches must not be cut."
+     ],
+     "ref": "BNF|Hyoscine hydrobromide"
+    },
+    {
+     "id": "s3",
+     "title_ar": "التحذيرات",
+     "points": 4,
+     "q": "In which patients should hyoscine be avoided or used with great caution? (Select ALL that apply.)",
+     "options": [
+      "Angle-closure glaucoma",
+      "Asthma",
+      "Bradycardia from vagal over-activity",
+      "Prostatic hypertrophy with urinary retention",
+      "Elderly people prone to confusion"
+     ],
+     "answer": [
+      0,
+      3,
+      4
+     ],
+     "rationale": [
+      "Correct. Mydriasis can precipitate acute angle closure.",
+      "Incorrect. Antimuscarinics are bronchodilators, not contraindicated in asthma.",
+      "Incorrect. Antimuscarinics INCREASE heart rate.",
+      "Correct.",
+      "Correct. Central antimuscarinic effects cause confusion and hallucinations."
+     ],
+     "ref": "BNF|Hyoscine hydrobromide"
+    }
+   ],
+   "summary": [
+    "Hyoscine: centrally acting antimuscarinic, best prophylactic for motion sickness; patch 1 mg/72 h behind the ear.",
+    "Antimuscarinic effects: dry mouth, blurred vision, mydriasis, tachycardia, urinary retention, constipation, confusion.",
+    "Avoid in angle-closure glaucoma, urinary retention, and use cautiously in the elderly."
+   ]
+  },
+  {
+   "id": "cf.malignant-hyperthermia",
+   "title": "Malignant hyperthermia during anaesthesia",
+   "title_ar": "فرط الحرارة الخبيث أثناء التخدير",
+   "system": "anaesthesia",
+   "system_ar": "التخدير والعضلات الهيكلية",
+   "stage": 3,
+   "level": 2,
+   "refs": [
+    "CFP|Case 4",
+    "KAT|Ch 27",
+    "BNF|Dantrolene sodium"
+   ],
+   "presentation": {
+    "text": "A 25-year-old man undergoing knee surgery is induced with propofol and intubated after succinylcholine; anaesthesia is maintained with sevoflurane. Within 20 minutes he develops masseter and generalized rigidity, tachycardia, rising end-tidal CO₂ and a temperature of 40.2 °C.",
+    "vitals": [
+     [
+      "HR",
+      "148/min",
+      true
+     ],
+     [
+      "Temp",
+      "40.2 °C",
+      true
+     ],
+     [
+      "EtCO₂",
+      "9.1 kPa",
+      true
+     ]
+    ],
+    "labs": [
+     [
+      "Potassium",
+      "6.2 mmol/L",
+      "3.5–5.0",
+      "H"
+     ],
+     [
+      "Creatine kinase",
+      "8,400 U/L",
+      "<200",
+      "H"
+     ],
+     [
+      "pH",
+      "7.12",
+      "7.35–7.45",
+      "L"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "التشخيص",
+     "points": 4,
+     "q": "What is the mechanism of this reaction?",
+     "options": [
+      "Dopamine D₂ blockade in the hypothalamus",
+      "Sepsis from the surgical site",
+      "Genetic ryanodine receptor (RyR1) defect → uncontrolled Ca²⁺ release from the sarcoplasmic reticulum triggered by volatile agents/succinylcholine",
+      "Excess serotonin activity"
+     ],
+     "answer": 2,
+     "rationale": [
+      "That is neuroleptic malignant syndrome.",
+      "Too rapid and with rigidity and rising EtCO₂ — classic MH.",
+      "Correct. Hypermetabolism: rigidity, hypercapnia, hyperthermia, acidosis, hyperkalaemia, rhabdomyolysis.",
+      "Serotonin syndrome follows serotonergic drugs."
+     ],
+     "ref": "KAT|Ch 27"
+    },
+    {
+     "id": "s2",
+     "title_ar": "العلاج",
+     "points": 5,
+     "q": "Which actions are required immediately? (Select ALL that apply.)",
+     "options": [
+      "Give more succinylcholine to relax the jaw",
+      "Stop the volatile agent and succinylcholine; hyperventilate with 100% oxygen",
+      "Active cooling and treatment of hyperkalaemia and acidosis",
+      "Give paracetamol alone for the fever",
+      "Give IV dantrolene 2.5 mg/kg, repeated until signs settle"
+     ],
+     "answer": [
+      1,
+      2,
+      4
+     ],
+     "rationale": [
+      "Incorrect. It is a trigger.",
+      "Correct.",
+      "Correct.",
+      "Incorrect. Fever is from muscle hypermetabolism, not a hypothalamic set-point change.",
+      "Correct. Dantrolene blocks RyR1 Ca²⁺ release."
+     ],
+     "ref": "BNF|Dantrolene sodium"
+    },
+    {
+     "id": "s3",
+     "title_ar": "للمستقبل",
+     "points": 3,
+     "q": "What advice follows recovery?",
+     "options": [
+      "He can have sevoflurane if pre-treated with paracetamol",
+      "Avoid all local anaesthetics",
+      "Label as MH-susceptible; future anaesthetics must be trigger-free (e.g. propofol TIVA, non-depolarizing relaxants); screen first-degree relatives",
+      "No further action needed"
+     ],
+     "answer": 2,
+     "rationale": [
+      "Volatile agents remain triggers.",
+      "Local anaesthetics are safe in MH.",
+      "Correct. Autosomal dominant inheritance.",
+      "Relatives share the risk."
+     ],
+     "ref": "KAT|Ch 27"
+    }
+   ],
+   "summary": [
+    "MH triggers: volatile anaesthetics and succinylcholine; RyR1 mutation.",
+    "Signs: rising EtCO₂ (earliest), rigidity, tachycardia, hyperthermia, hyperkalaemia, acidosis, ↑CK.",
+    "Dantrolene 2.5 mg/kg IV; stop triggers; cool; treat K⁺ and acidosis; trigger-free anaesthesia in future."
+   ]
+  },
+  {
+   "id": "cf.septic-shock",
+   "title": "Vasopressor choice in septic shock",
+   "title_ar": "اختيار رافع الضغط في الصدمة الإنتانية",
+   "system": "autonomic",
+   "system_ar": "الجهاز العصبي الذاتي",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 5",
+    "KAT|Ch 9",
+    "BNF|Noradrenaline/norepinephrine"
+   ],
+   "presentation": {
+    "text": "A 65-year-old woman with urosepsis remains hypotensive (MAP 55 mmHg) with poor urine output despite 30 mL/kg IV crystalloid and antibiotics.",
+    "vitals": [
+     [
+      "BP",
+      "78/42 mmHg",
+      true
+     ],
+     [
+      "HR",
+      "118/min",
+      true
+     ],
+     [
+      "Urine",
+      "10 mL/h",
+      true
+     ]
+    ],
+    "labs": [
+     [
+      "Lactate",
+      "4.8 mmol/L",
+      "<2",
+      "H"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "رافع الضغط",
+     "points": 4,
+     "q": "Which vasopressor is first-line?",
+     "options": [
+      "Noradrenaline (norepinephrine) infusion targeting MAP ≥ 65 mmHg",
+      "Isoprenaline",
+      "Phenylephrine as first choice",
+      "Low-dose dopamine for 'renal protection'"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct. Mainly α₁ (vasoconstriction) with some β₁ — first choice in septic shock (Surviving Sepsis).",
+      "Pure β agonist — vasodilates and worsens hypotension.",
+      "Pure α₁ agonist; may cause reflex bradycardia and reduced cardiac output; not first-line.",
+      "Renal-dose dopamine does not protect the kidney and causes arrhythmias."
+     ],
+     "ref": "KAT|Ch 9"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الدوبامين",
+     "points": 4,
+     "q": "Match dopamine's dose-dependent receptor effects. Which is correct?",
+     "options": [
+      "Low dose α₁ → high D₁",
+      "Low dose D₁ (renal/mesenteric vasodilation) → medium β₁ (inotropy) → high α₁ (vasoconstriction)",
+      "Dopamine acts only on D₂ receptors",
+      "Dopamine is a pure β₂ agonist"
+     ],
+     "answer": 1,
+     "rationale": [
+      "Reversed.",
+      "Correct.",
+      "Peripheral effects are D₁, β₁ and α₁.",
+      "No."
+     ],
+     "ref": "KAT|Ch 9"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الإعطاء",
+     "points": 4,
+     "q": "Which point about giving noradrenaline is correct?",
+     "options": [
+      "Give as an IM injection",
+      "Mix in sodium bicarbonate",
+      "Give through a central line where possible; extravasation causes tissue necrosis — infiltrate with phentolamine if it occurs",
+      "It cannot be combined with vasopressin"
+     ],
+     "answer": 2,
+     "rationale": [
+      "It is a continuous IV infusion.",
+      "Catecholamines are inactivated in alkaline solutions.",
+      "Correct. Phentolamine (α-blocker) reverses local vasoconstriction.",
+      "Vasopressin is added to reduce noradrenaline dose."
+     ],
+     "ref": "BNF|Noradrenaline/norepinephrine"
+    }
+   ],
+   "summary": [
+    "Septic shock: fluids + antibiotics; noradrenaline first-line vasopressor (MAP ≥ 65).",
+    "Dopamine: D₁ → β₁ → α₁ with rising dose; dobutamine β₁ inotrope for low cardiac output.",
+    "Extravasation of catecholamines → phentolamine."
+   ]
+  },
+  {
+   "id": "cf.beta-blocker-mi",
+   "title": "Beta-blocker after myocardial infarction",
+   "title_ar": "حاصرات بيتا بعد الاحتشاء القلبي",
+   "system": "cardiology",
+   "system_ar": "القلب والأوعية الدموية",
+   "stage": 3,
+   "level": 2,
+   "refs": [
+    "CFP|Case 6",
+    "KAT|Ch 10",
+    "BNF|Metoprolol tartrate"
+   ],
+   "presentation": {
+    "text": "A 70-year-old man with hypertension is recovering from an anterior STEMI treated with primary PCI. LVEF 45%. He also has COPD (non-reversible, no asthma) and type 2 diabetes on insulin. Metoprolol is to be started.",
+    "vitals": [
+     [
+      "HR",
+      "92/min"
+     ],
+     [
+      "BP",
+      "138/84 mmHg"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الفائدة",
+     "points": 4,
+     "q": "Why is a β-blocker given after MI?",
+     "options": [
+      "It dissolves the coronary thrombus",
+      "It causes coronary vasodilation via β₂ stimulation",
+      "It reduces heart rate, contractility and oxygen demand, prevents arrhythmias and reduces mortality and reinfarction",
+      "It raises HDL cholesterol"
+     ],
+     "answer": 2,
+     "rationale": [
+      "That is fibrinolysis.",
+      "β-blockers do not stimulate β₂.",
+      "Correct.",
+      "No."
+     ],
+     "ref": "KAT|Ch 10"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الانتقائية",
+     "points": 4,
+     "q": "Why is a β₁-selective agent (metoprolol, bisoprolol) chosen for him?",
+     "options": [
+      "Selective drugs have intrinsic sympathomimetic activity",
+      "Selective drugs do not lower heart rate",
+      "Less β₂ blockade → less bronchospasm risk in COPD and less masking/prolonging of hypoglycaemia",
+      "Selective drugs are α-blockers too"
+     ],
+     "answer": 2,
+     "rationale": [
+      "ISA belongs to pindolol/acebutolol, which are avoided after MI.",
+      "They do — through β₁ blockade.",
+      "Correct. Selectivity is relative and lost at high doses.",
+      "Carvedilol and labetalol block α₁ as well."
+     ],
+     "ref": "KAT|Ch 10"
+    },
+    {
+     "id": "s3",
+     "title_ar": "التثقيف",
+     "points": 4,
+     "q": "Which counselling points are correct? (Select ALL that apply.)",
+     "options": [
+      "Take two doses if one is missed",
+      "Do not stop suddenly — rebound tachycardia/angina",
+      "Tremor and palpitations of hypoglycaemia may be masked; sweating persists",
+      "It will cure his diabetes",
+      "Fatigue, cold extremities and vivid dreams can occur"
+     ],
+     "answer": [
+      1,
+      2,
+      4
+     ],
+     "rationale": [
+      "Incorrect.",
+      "Correct.",
+      "Correct.",
+      "Incorrect.",
+      "Correct."
+     ],
+     "ref": "BNF|Metoprolol tartrate"
+    }
+   ],
+   "summary": [
+    "β-blockers after MI reduce mortality; titrate to HR ~60.",
+    "β₁-selective: atenolol, bisoprolol, metoprolol, nebivolol; non-selective: propranolol, nadolol, timolol; α+β: carvedilol, labetalol.",
+    "Avoid in asthma; mask hypoglycaemia; never stop abruptly."
+   ]
+  },
+  {
+   "id": "cf.furosemide-po",
+   "title": "Acute pulmonary oedema treated with IV furosemide",
+   "title_ar": "الوذمة الرئوية الحادة والعلاج بالفيوروسيميد الوريدي",
+   "system": "cardiology",
+   "system_ar": "القلب والكلى",
+   "stage": 3,
+   "level": 2,
+   "refs": [
+    "CFP|Case 7",
+    "KAT|Ch 15",
+    "BNF|Furosemide"
+   ],
+   "presentation": {
+    "text": "A 64-year-old woman with ischaemic cardiomyopathy presents with severe breathlessness, orthopnoea and bilateral crackles. CXR shows pulmonary oedema. IV furosemide 40 mg is given.",
+    "vitals": [
+     [
+      "SpO₂",
+      "86% (air)",
+      true
+     ],
+     [
+      "RR",
+      "30/min",
+      true
+     ],
+     [
+      "BP",
+      "156/90 mmHg"
+     ]
+    ],
+    "labs": [
+     [
+      "Potassium",
+      "3.8 mmol/L",
+      "3.5–5.0",
+      ""
+     ],
+     [
+      "Creatinine",
+      "102 micromol/L",
+      "45–90",
+      "H"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "سرعة المفعول",
+     "points": 4,
+     "q": "Why does she feel better within minutes, before significant diuresis?",
+     "options": [
+      "It bronchodilates",
+      "It blocks β₁ receptors",
+      "IV furosemide causes venodilation (prostaglandin-mediated), reducing preload",
+      "It is a positive inotrope"
+     ],
+     "answer": 2,
+     "rationale": [
+      "No.",
+      "No.",
+      "Correct. Diuresis follows within ~30 min.",
+      "Furosemide has no inotropic effect."
+     ],
+     "ref": "KAT|Ch 15"
+    },
+    {
+     "id": "s2",
+     "title_ar": "المراقبة",
+     "points": 4,
+     "q": "Which adverse effects must be monitored with repeated loop-diuretic dosing? (Select ALL that apply.)",
+     "options": [
+      "Hypokalaemia and hypomagnesaemia",
+      "Volume depletion, hypotension and pre-renal AKI",
+      "Hypouricaemia",
+      "Ototoxicity with rapid high IV doses (worse with aminoglycosides)",
+      "Hypercalcaemia"
+     ],
+     "answer": [
+      0,
+      1,
+      3
+     ],
+     "rationale": [
+      "Correct.",
+      "Correct.",
+      "Incorrect. Loop diuretics cause hyperuricaemia and can precipitate gout.",
+      "Correct.",
+      "Incorrect. Loop diuretics INCREASE calcium excretion (thiazides retain calcium)."
+     ],
+     "ref": "BNF|Furosemide"
+    },
+    {
+     "id": "s3",
+     "title_ar": "المقاومة",
+     "points": 4,
+     "q": "Despite escalating furosemide her oedema persists. What is the rational next step?",
+     "options": [
+      "Add a thiazide (e.g. metolazone) for sequential nephron blockade, with close K⁺/Na⁺/creatinine monitoring",
+      "Add acetazolamide as monotherapy",
+      "Switch to spironolactone alone",
+      "Stop all diuretics"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct. Distal Na⁺ reabsorption increases when loop flow rises.",
+      "Weak diuretic; not appropriate alone.",
+      "Spironolactone is weak as monotherapy in acute oedema (useful for HFrEF prognosis).",
+      "She remains overloaded."
+     ],
+     "ref": "KAT|Ch 15"
+    }
+   ],
+   "summary": [
+    "Loop diuretics block NKCC2 in the thick ascending limb; IV dose also venodilates.",
+    "Adverse: ↓K⁺, ↓Mg²⁺, ↓Ca²⁺, hyperuricaemia, ototoxicity, volume depletion.",
+    "Diuretic resistance → add a thiazide (sequential nephron blockade)."
+   ]
+  },
+  {
+   "id": "cf.probenecid",
+   "title": "Probenecid for recurrent gout",
+   "title_ar": "البروبينسيد للنقرس المتكرر",
+   "system": "musculoskeletal",
+   "system_ar": "العضلات والمفاصل",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 8",
+    "KAT|Ch 36",
+    "BNF|Gout"
+   ],
+   "presentation": {
+    "text": "A 50-year-old man has three gout attacks a year. His urate is high and 24-hour urinary urate excretion is low (an 'under-excretor'). He is intolerant of allopurinol (rash). Probenecid is considered.",
+    "labs": [
+     [
+      "Serum urate",
+      "0.56 mmol/L",
+      "<0.36 (target)",
+      "H"
+     ],
+     [
+      "eGFR",
+      "82 mL/min/1.73 m²",
+      ">60",
+      ""
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How does probenecid lower serum urate?",
+     "options": [
+      "Converts urate to allantoin",
+      "Inhibits URAT1/OAT-mediated reabsorption of urate in the proximal tubule (uricosuric)",
+      "Inhibits xanthine oxidase",
+      "Inhibits neutrophil microtubules"
+     ],
+     "answer": 1,
+     "rationale": [
+      "That is rasburicase/pegloticase.",
+      "Correct.",
+      "That is allopurinol/febuxostat.",
+      "That is colchicine."
+     ],
+     "ref": "KAT|Ch 36"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الاحتياطات",
+     "points": 4,
+     "q": "Which precautions apply to probenecid? (Select ALL that apply.)",
+     "options": [
+      "Drink ≥ 2 L of fluid daily and consider urinary alkalinization to prevent urate stones",
+      "Low-dose aspirin enhances its effect",
+      "It is the drug of choice for urate over-producers with kidney stones",
+      "Do not start during an acute attack; give colchicine/NSAID prophylaxis when starting",
+      "Ineffective in significant renal impairment"
+     ],
+     "answer": [
+      0,
+      3,
+      4
+     ],
+     "rationale": [
+      "Correct.",
+      "Incorrect. Salicylates antagonize uricosuric action.",
+      "Incorrect. Over-producers/stone formers need xanthine-oxidase inhibitors.",
+      "Correct. Urate shifts can trigger flares.",
+      "Correct."
+     ],
+     "ref": "BNF|Gout"
+    },
+    {
+     "id": "s3",
+     "title_ar": "التداخلات",
+     "points": 4,
+     "q": "Probenecid reduces the renal tubular secretion of which drug — a property once used therapeutically?",
+     "options": [
+      "Lithium",
+      "Digoxin",
+      "Penicillin — raising and prolonging its plasma levels",
+      "Warfarin"
+     ],
+     "answer": 2,
+     "rationale": [
+      "Lithium is affected by thiazides/NSAIDs/ACE inhibitors.",
+      "Not the classic interaction.",
+      "Correct. Also methotrexate (toxicity risk) and some cephalosporins.",
+      "Not the classic interaction."
+     ],
+     "ref": "KAT|Ch 36"
+    }
+   ],
+   "summary": [
+    "Uricosurics (probenecid, sulfinpyrazone) block proximal urate reabsorption; need good renal function and fluids.",
+    "Allopurinol/febuxostat: xanthine-oxidase inhibitors; start after the flare with prophylaxis; target urate < 0.36 mmol/L.",
+    "Probenecid ↓ tubular secretion of penicillin and methotrexate; aspirin antagonizes uricosuric effect."
+   ]
+  },
+  {
+   "id": "cf.ace-cough",
+   "title": "ACE-inhibitor cough: switching to an ARB",
+   "title_ar": "سعال مثبطات ACE والتحويل إلى ARB",
+   "system": "cardiology",
+   "system_ar": "القلب والأوعية الدموية",
+   "stage": 3,
+   "level": 1,
+   "refs": [
+    "CFP|Case 9",
+    "KAT|Ch 11",
+    "BNF|Losartan potassium"
+   ],
+   "presentation": {
+    "text": "A 72-year-old man with hypertension and heart failure (LVEF 35%) has a persistent dry tickly cough 2 months after starting lisinopril. Chest examination and X-ray are normal."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "السبب",
+     "points": 4,
+     "q": "What causes the cough?",
+     "options": [
+      "ACE inhibition reduces breakdown of bradykinin and substance P in the airways",
+      "Angiotensin II accumulation",
+      "Direct β₂-receptor blockade",
+      "Hyperkalaemia"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct. ACE = kininase II.",
+      "Angiotensin II formation is reduced.",
+      "ACE inhibitors do not affect β receptors.",
+      "Not a cause of cough."
+     ],
+     "ref": "KAT|Ch 11"
+    },
+    {
+     "id": "s2",
+     "title_ar": "البديل",
+     "points": 4,
+     "q": "What is the most appropriate change?",
+     "options": [
+      "Add codeine linctus and continue lisinopril",
+      "Switch to an angiotensin-receptor blocker such as losartan or candesartan",
+      "Switch to another ACE inhibitor",
+      "Stop RAAS blockade altogether"
+     ],
+     "answer": 1,
+     "rationale": [
+      "Treats the symptom, not the cause.",
+      "Correct. ARBs block AT₁ receptors without increasing bradykinin; cough is rare.",
+      "Cough is a class effect.",
+      "He needs RAAS inhibition for HFrEF."
+     ],
+     "ref": "BNF|Losartan potassium"
+    },
+    {
+     "id": "s3",
+     "title_ar": "المراقبة",
+     "points": 4,
+     "q": "Which monitoring and precautions apply to the ARB? (Select ALL that apply.)",
+     "options": [
+      "Potassium supplements are routinely needed",
+      "Contraindicated in pregnancy (fetotoxic in 2nd/3rd trimester)",
+      "Angioedema is impossible with ARBs",
+      "Check potassium and creatinine 1–2 weeks after starting and after dose changes",
+      "Avoid combining an ACE inhibitor with an ARB"
+     ],
+     "answer": [
+      1,
+      3,
+      4
+     ],
+     "rationale": [
+      "Incorrect. ARBs tend to raise potassium.",
+      "Correct.",
+      "Incorrect. It is rare but reported.",
+      "Correct.",
+      "Correct. Dual blockade raises AKI and hyperkalaemia risk without benefit."
+     ],
+     "ref": "BNF|Losartan potassium"
+    }
+   ],
+   "summary": [
+    "ACE inhibitors: ↓ Ang II and ↑ bradykinin → cough (10%), angioedema.",
+    "ARBs block AT₁: same indications, rarely cough; same K⁺/renal/pregnancy cautions.",
+    "Never ACE inhibitor + ARB together; sacubitril/valsartan needs a 36-h ACE-inhibitor washout."
+   ]
+  },
+  {
+   "id": "cf.digoxin-hf",
+   "title": "Digoxin in heart failure with AF",
+   "title_ar": "الديجوكسين في قصور القلب مع الرجفان الأذيني",
+   "system": "cardiology",
+   "system_ar": "القلب والأوعية الدموية",
+   "stage": 3,
+   "level": 2,
+   "refs": [
+    "CFP|Case 10",
+    "KAT|Ch 13",
+    "BNF|Digoxin"
+   ],
+   "presentation": {
+    "text": "A 69-year-old man with HFrEF (LVEF 25%), hypertension and diabetes remains symptomatic despite optimized ACE inhibitor, β-blocker, MRA and SGLT2 inhibitor. He is in AF with a ventricular rate of 110/min. Digoxin is added."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How does digoxin increase contractility?",
+     "options": [
+      "Inhibits phosphodiesterase-3",
+      "Stimulates β₁ receptors",
+      "Opens L-type calcium channels directly",
+      "Inhibits Na⁺/K⁺-ATPase → ↑ intracellular Na⁺ → less Ca²⁺ extrusion by Na⁺/Ca²⁺ exchanger → ↑ SR Ca²⁺ stores"
+     ],
+     "answer": 3,
+     "rationale": [
+      "That is milrinone.",
+      "That is dobutamine.",
+      "No.",
+      "Correct."
+     ],
+     "ref": "KAT|Ch 13"
+    },
+    {
+     "id": "s2",
+     "title_ar": "ضبط النبض",
+     "points": 4,
+     "q": "Why does digoxin slow the ventricular rate in AF?",
+     "options": [
+      "Increases vagal tone and slows AV-node conduction",
+      "Blocks sodium channels in the ventricle",
+      "Blocks β₁ receptors",
+      "Converts AF to sinus rhythm"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct. Less effective during exercise when sympathetic tone dominates.",
+      "Class I effect — not digoxin.",
+      "No.",
+      "Digoxin does not cardiovert."
+     ],
+     "ref": "KAT|Ch 13"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الفائدة السريرية",
+     "points": 4,
+     "q": "What does digoxin achieve in HFrEF?",
+     "options": [
+      "Reduces symptoms and hospital admissions, without reducing mortality",
+      "Reverses cardiac remodelling",
+      "Is first-line before ACE inhibitors",
+      "Reduces mortality like β-blockers"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct (DIG trial).",
+      "No.",
+      "It is add-on therapy.",
+      "No mortality benefit."
+     ],
+     "ref": "KAT|Ch 13"
+    }
+   ],
+   "summary": [
+    "Digoxin: Na⁺/K⁺-ATPase inhibitor; positive inotrope, negative chronotrope (vagal).",
+    "HFrEF: reduces hospitalization, not mortality; useful in AF + HF.",
+    "Narrow therapeutic index: toxicity ↑ with hypokalaemia, renal impairment, amiodarone, verapamil."
+   ]
+  },
+  {
+   "id": "cf.lidocaine-vt",
+   "title": "Ventricular tachycardia after MI",
+   "title_ar": "تسرع القلب البطيني بعد الاحتشاء",
+   "system": "cardiology",
+   "system_ar": "القلب والأوعية الدموية",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 11",
+    "KAT|Ch 14",
+    "BNF|Arrhythmias"
+   ],
+   "presentation": {
+    "text": "A 62-year-old man, 2 days after an MI, develops sustained monomorphic VT at 180/min. He is conscious with BP 112/70 mmHg. Potassium is 3.3 mmol/L."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الدواء",
+     "points": 4,
+     "q": "Amiodarone is first-line for stable VT; lidocaine is an alternative. How does lidocaine work?",
+     "options": [
+      "Class IV — blocks Ca²⁺ channels",
+      "Class III — blocks K⁺ channels",
+      "Class II — β-blockade",
+      "Class IB — blocks inactivated Na⁺ channels with fast kinetics, acting mainly on ischaemic/depolarized ventricular tissue"
+     ],
+     "answer": 3,
+     "rationale": [
+      "Verapamil — contraindicated in VT.",
+      "That is amiodarone/sotalol.",
+      "No.",
+      "Correct. Shortens APD; little effect on normal tissue or atria."
+     ],
+     "ref": "KAT|Ch 14"
+    },
+    {
+     "id": "s2",
+     "title_ar": "العوامل المساعدة",
+     "points": 4,
+     "q": "Which simple correction reduces recurrence?",
+     "options": [
+      "Correct potassium (target ~4.5 mmol/L) and magnesium",
+      "Give IV calcium chloride routinely",
+      "Give furosemide",
+      "Give salbutamol"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct.",
+      "Not indicated.",
+      "Would worsen hypokalaemia.",
+      "Lowers K⁺ further."
+     ],
+     "ref": "BNF|Arrhythmias"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الأمان",
+     "points": 4,
+     "q": "Which adverse effects are associated with lidocaine toxicity? (Select ALL that apply.)",
+     "options": [
+      "Bradycardia/hypotension at high levels",
+      "Seizures",
+      "Cinchonism",
+      "Pulmonary fibrosis",
+      "Perioral numbness, tinnitus, confusion"
+     ],
+     "answer": [
+      0,
+      1,
+      4
+     ],
+     "rationale": [
+      "Correct.",
+      "Correct.",
+      "Incorrect — quinidine.",
+      "Incorrect — amiodarone.",
+      "Correct."
+     ],
+     "ref": "KAT|Ch 14"
+    }
+   ],
+   "summary": [
+    "Unstable VT → DC cardioversion; stable VT → amiodarone (lidocaine alternative).",
+    "Vaughan Williams: I Na⁺ (IA quinidine/procainamide, IB lidocaine/mexiletine, IC flecainide), II β-blockers, III K⁺ (amiodarone, sotalol, dofetilide), IV non-DHP CCB.",
+    "Lidocaine toxicity: CNS (numbness → seizures) and cardiac depression; hepatic clearance."
+   ]
+  },
+  {
+   "id": "cf.thiazide-htn",
+   "title": "Thiazide diuretic for hypertension",
+   "title_ar": "مدرات الثيازيد لارتفاع الضغط",
+   "system": "cardiology",
+   "system_ar": "القلب والأوعية الدموية",
+   "stage": 3,
+   "level": 1,
+   "refs": [
+    "CFP|Case 12",
+    "KAT|Ch 11, 15",
+    "BNF|Hypertension"
+   ],
+   "presentation": {
+    "text": "A 50-year-old Black African man has clinic BP 162/98 mmHg on two occasions, confirmed by home readings. He has no diabetes or kidney disease. Indapamide is started."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "Where and how do thiazides act?",
+     "options": [
+      "Inhibit carbonic anhydrase",
+      "Block NKCC2 in the loop of Henle",
+      "Block the Na⁺/Cl⁻ cotransporter (NCC) in the distal convoluted tubule",
+      "Antagonize aldosterone in the collecting duct"
+     ],
+     "answer": 2,
+     "rationale": [
+      "Acetazolamide.",
+      "Loop diuretics.",
+      "Correct. Long-term BP lowering is via reduced peripheral resistance.",
+      "Spironolactone/eplerenone."
+     ],
+     "ref": "KAT|Ch 15"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الآثار الأيضية",
+     "points": 4,
+     "q": "Which metabolic effects are typical of thiazides? (Select ALL that apply.)",
+     "options": [
+      "Metabolic acidosis",
+      "Hypocalcaemia",
+      "Hypokalaemia and hyponatraemia",
+      "Hyperuricaemia (may precipitate gout)",
+      "Hyperglycaemia and raised lipids"
+     ],
+     "answer": [
+      2,
+      3,
+      4
+     ],
+     "rationale": [
+      "Incorrect. Hypokalaemic metabolic alkalosis.",
+      "Incorrect. Thiazides REDUCE calcium excretion — hypercalcaemia; useful in calcium stones.",
+      "Correct.",
+      "Correct.",
+      "Correct."
+     ],
+     "ref": "KAT|Ch 15"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الاختيار",
+     "points": 4,
+     "q": "Why was a thiazide-like diuretic or CCB chosen as first-line for him?",
+     "options": [
+      "In people of Black African/Caribbean origin, CCBs or thiazide-like diuretics lower BP more effectively than ACE inhibitors alone",
+      "Thiazides are preferred when eGFR < 30",
+      "Thiazides work only in Black patients",
+      "ACE inhibitors are contraindicated in men"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct (NICE).",
+      "Thiazides lose efficacy at low GFR (except metolazone).",
+      "False.",
+      "False."
+     ],
+     "ref": "BNF|Hypertension"
+    }
+   ],
+   "summary": [
+    "Thiazides block NCC in the DCT; indapamide/chlortalidone are thiazide-like.",
+    "Adverse: ↓K⁺, ↓Na⁺, ↓Mg²⁺, ↑Ca²⁺, ↑urate, ↑glucose, ↑lipids, erectile dysfunction.",
+    "Uses: hypertension, oedema, calcium stones, nephrogenic diabetes insipidus."
+   ]
+  },
+  {
+   "id": "cf.statin",
+   "title": "Starting a statin in a high-risk patient",
+   "title_ar": "بدء الستاتين لمريض عالي الخطورة",
+   "system": "cardiology",
+   "system_ar": "القلب والأوعية الدموية",
+   "stage": 3,
+   "level": 2,
+   "refs": [
+    "CFP|Case 13",
+    "KAT|Ch 35",
+    "BNF|Atorvastatin"
+   ],
+   "presentation": {
+    "text": "A 60-year-old man with hypertension and type 2 diabetes has a 10-year cardiovascular risk of 22%. LDL is 4.1 mmol/L. He takes amlodipine and metformin. Atorvastatin 20 mg is started."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How do statins lower LDL cholesterol?",
+     "options": [
+      "Inhibit intestinal cholesterol absorption (NPC1L1)",
+      "Bind bile acids in the gut",
+      "Activate PPAR-α",
+      "Inhibit HMG-CoA reductase → ↓ hepatic cholesterol → up-regulation of hepatic LDL receptors → ↑ LDL clearance"
+     ],
+     "answer": 3,
+     "rationale": [
+      "Ezetimibe.",
+      "Colestyramine.",
+      "Fibrates.",
+      "Correct."
+     ],
+     "ref": "KAT|Ch 35"
+    },
+    {
+     "id": "s2",
+     "title_ar": "السلامة",
+     "points": 4,
+     "q": "Which statin safety points are correct? (Select ALL that apply.)",
+     "options": [
+      "Report unexplained muscle pain/weakness — check CK (risk of myopathy/rhabdomyolysis)",
+      "Check ALT at baseline and within 3 months",
+      "Statins cause hypoglycaemia",
+      "Risk of myopathy increases with CYP3A4 inhibitors (clarithromycin) and gemfibrozil",
+      "Statins are safe in pregnancy"
+     ],
+     "answer": [
+      0,
+      1,
+      3
+     ],
+     "rationale": [
+      "Correct.",
+      "Correct.",
+      "Incorrect. They slightly increase diabetes risk.",
+      "Correct.",
+      "Incorrect. Contraindicated in pregnancy."
+     ],
+     "ref": "BNF|Atorvastatin"
+    },
+    {
+     "id": "s3",
+     "title_ar": "التوقيت",
+     "points": 4,
+     "q": "Which statement about dosing time is correct?",
+     "options": [
+      "Statins must be taken with grapefruit juice",
+      "Atorvastatin must be taken on alternate days",
+      "Simvastatin (short half-life) is best taken at night; atorvastatin and rosuvastatin can be taken at any time",
+      "All statins must be taken in the morning"
+     ],
+     "answer": 2,
+     "rationale": [
+      "Grapefruit inhibits CYP3A4 and raises simvastatin/atorvastatin levels.",
+      "No.",
+      "Correct. Cholesterol synthesis peaks at night.",
+      "No."
+     ],
+     "ref": "KAT|Ch 35"
+    }
+   ],
+   "summary": [
+    "Statins inhibit HMG-CoA reductase; ↑ LDL receptors; also pleiotropic plaque stabilization.",
+    "Myopathy risk ↑ with CYP3A4 inhibitors, fibrates (gemfibrozil), hypothyroidism, renal impairment.",
+    "Contraindicated in pregnancy; simvastatin at night."
+   ]
+  },
+  {
+   "id": "cf.haloperidol",
+   "title": "Acute psychosis treated with haloperidol",
+   "title_ar": "الذهان الحاد والعلاج بالهالوبيريدول",
+   "system": "psychiatry",
+   "system_ar": "الطب النفسي",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 14",
+    "KAT|Ch 29",
+    "BNF|Haloperidol"
+   ],
+   "presentation": {
+    "text": "A 19-year-old man with a first episode of schizophrenia (auditory hallucinations, persecutory delusions) is given haloperidol. Two days later he develops a fixed upward gaze and painful neck twisting."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الآلية",
+     "points": 4,
+     "q": "How does haloperidol reduce positive symptoms?",
+     "options": [
+      "D₂-receptor blockade in the mesolimbic pathway",
+      "GABA-A potentiation",
+      "5-HT₂A agonism",
+      "Dopamine reuptake inhibition"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct.",
+      "Benzodiazepines.",
+      "Atypicals are 5-HT₂A ANTagonists.",
+      "Would worsen psychosis."
+     ],
+     "ref": "KAT|Ch 29"
+    },
+    {
+     "id": "s2",
+     "title_ar": "العرض الجديد",
+     "points": 4,
+     "q": "What is the reaction and its treatment?",
+     "options": [
+      "Tardive dyskinesia — increase haloperidol",
+      "Seizure — give phenytoin",
+      "Neuroleptic malignant syndrome — dantrolene",
+      "Acute dystonia (nigrostriatal D₂ block) — IM/IV procyclidine or benztropine"
+     ],
+     "answer": 3,
+     "rationale": [
+      "TD is late and involves orofacial movements.",
+      "Not a seizure.",
+      "NMS has fever, rigidity, autonomic instability and high CK.",
+      "Correct. Oculogyric crisis and torticollis."
+     ],
+     "ref": "BNF|Haloperidol"
+    },
+    {
+     "id": "s3",
+     "title_ar": "المضاعفات",
+     "points": 4,
+     "q": "Which statements about antipsychotic adverse effects are correct? (Select ALL that apply.)",
+     "options": [
+      "QT prolongation — check ECG with haloperidol",
+      "Akathisia — motor restlessness",
+      "Hyperprolactinaemia (tuberoinfundibular D₂ block) → galactorrhoea, amenorrhoea",
+      "Clozapine is free of serious haematological effects",
+      "Tardive dyskinesia improves with anticholinergics"
+     ],
+     "answer": [
+      0,
+      1,
+      2
+     ],
+     "rationale": [
+      "Correct.",
+      "Correct.",
+      "Correct.",
+      "Incorrect. Clozapine causes agranulocytosis — mandatory blood monitoring.",
+      "Incorrect. Anticholinergics may worsen TD."
+     ],
+     "ref": "KAT|Ch 29"
+    }
+   ],
+   "summary": [
+    "Typical antipsychotics: D₂ blockade; EPS (dystonia, akathisia, parkinsonism, TD), ↑ prolactin.",
+    "Atypicals: D₂ + 5-HT₂A; more metabolic effects (olanzapine, clozapine).",
+    "NMS: fever, rigidity, autonomic instability, ↑CK — stop drug, dantrolene/bromocriptine."
+   ]
+  },
+  {
+   "id": "cf.fluoxetine",
+   "title": "Major depression treated with fluoxetine",
+   "title_ar": "الاكتئاب الشديد والعلاج بالفلوكستين",
+   "system": "psychiatry",
+   "system_ar": "الطب النفسي",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 15",
+    "KAT|Ch 30",
+    "BNF|Fluoxetine"
+   ],
+   "presentation": {
+    "text": "A 30-year-old woman has 2 months of low mood, anhedonia, poor sleep and poor concentration. She has no suicidal plans. She takes sumatriptan for migraine occasionally. Fluoxetine 20 mg is started."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "التوقعات",
+     "points": 4,
+     "q": "What should she be told about onset of benefit?",
+     "options": [
+      "Stop as soon as she feels better",
+      "Improvement usually starts after 2–4 weeks; continue for at least 6 months after remission",
+      "If no effect in 3 days, double the dose",
+      "Mood improves within hours"
+     ],
+     "answer": 1,
+     "rationale": [
+      "Risk of relapse.",
+      "Correct.",
+      "Too early.",
+      "No."
+     ],
+     "ref": "BNF|Fluoxetine"
+    },
+    {
+     "id": "s2",
+     "title_ar": "المتلازمة السيروتونينية",
+     "points": 4,
+     "q": "Which combination raises the risk of serotonin syndrome most?",
+     "options": [
+      "Fluoxetine with amoxicillin",
+      "Fluoxetine with paracetamol",
+      "Fluoxetine with omeprazole",
+      "Fluoxetine with an MAO inhibitor (e.g. phenelzine, selegiline, linezolid)"
+     ],
+     "answer": 3,
+     "rationale": [
+      "No.",
+      "Safe.",
+      "No serotonergic interaction.",
+      "Correct. Wait 5 weeks after fluoxetine before an MAOI (long half-life of norfluoxetine)."
+     ],
+     "ref": "KAT|Ch 30"
+    },
+    {
+     "id": "s3",
+     "title_ar": "آثار جانبية",
+     "points": 4,
+     "q": "Which adverse effects are typical of SSRIs? (Select ALL that apply.)",
+     "options": [
+      "Fatal cardiotoxicity in small overdose like TCAs",
+      "Sexual dysfunction (delayed orgasm/ejaculation)",
+      "Marked anticholinergic effects like TCAs",
+      "Nausea and GI upset early in treatment",
+      "Hyponatraemia (SIADH), especially in the elderly"
+     ],
+     "answer": [
+      1,
+      3,
+      4
+     ],
+     "rationale": [
+      "Incorrect. SSRIs are relatively safe in overdose.",
+      "Correct.",
+      "Incorrect. SSRIs have minimal anticholinergic activity.",
+      "Correct.",
+      "Correct."
+     ],
+     "ref": "BNF|Fluoxetine"
+    }
+   ],
+   "summary": [
+    "SSRIs inhibit SERT; delay of 2–4 weeks; increased suicidal thoughts early in young people — monitor.",
+    "Serotonin syndrome: agitation, hyperthermia, clonus, hyperreflexia — avoid MAOIs, linezolid, tramadol, triptans with caution.",
+    "Fluoxetine is a potent CYP2D6 inhibitor with a long half-life."
+   ]
+  },
+  {
+   "id": "cf.lithium",
+   "title": "Lithium for bipolar disorder",
+   "title_ar": "الليثيوم للاضطراب ثنائي القطب",
+   "system": "psychiatry",
+   "system_ar": "الطب النفسي",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 16",
+    "KAT|Ch 29",
+    "BNF|Lithium carbonate"
+   ],
+   "presentation": {
+    "text": "A 29-year-old man with bipolar I disorder is stabilized on lithium carbonate. Three months later his GP starts bendroflumethiazide and ibuprofen. He presents with coarse tremor, vomiting, ataxia and confusion.",
+    "labs": [
+     [
+      "Lithium (12 h)",
+      "2.1 mmol/L",
+      "0.4–1.0",
+      "H"
+     ],
+     [
+      "Sodium",
+      "131 mmol/L",
+      "135–145",
+      "L"
+     ],
+     [
+      "Creatinine",
+      "128 micromol/L",
+      "60–110",
+      "H"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "السبب",
+     "points": 4,
+     "q": "Why did his lithium level rise?",
+     "options": [
+      "High sodium intake",
+      "Lithium is hepatically metabolized and ibuprofen inhibits CYP2C9",
+      "Thiazide and NSAID both reduce renal lithium clearance (thiazide-induced Na⁺ depletion increases proximal Li⁺ reabsorption)",
+      "Lithium accumulates in fat"
+     ],
+     "answer": 2,
+     "rationale": [
+      "High sodium INCREASES lithium excretion.",
+      "Lithium is not metabolized; it is renally excreted.",
+      "Correct. ACE inhibitors/ARBs do the same.",
+      "No."
+     ],
+     "ref": "BNF|Lithium carbonate"
+    },
+    {
+     "id": "s2",
+     "title_ar": "المراقبة",
+     "points": 4,
+     "q": "Which long-term monitoring is required for lithium? (Select ALL that apply.)",
+     "options": [
+      "Liver biopsy yearly",
+      "Serum lithium 12 h post-dose, every 3 months once stable",
+      "Thyroid function (hypothyroidism)",
+      "Platelet count weekly",
+      "Renal function (nephrogenic diabetes insipidus, CKD)"
+     ],
+     "answer": [
+      1,
+      2,
+      4
+     ],
+     "rationale": [
+      "Incorrect.",
+      "Correct.",
+      "Correct.",
+      "Incorrect.",
+      "Correct."
+     ],
+     "ref": "BNF|Lithium carbonate"
+    },
+    {
+     "id": "s3",
+     "title_ar": "التدبير",
+     "points": 4,
+     "q": "Management now?",
+     "options": [
+      "Stop lithium, thiazide and NSAID; IV fluids; check levels; haemodialysis if severe (neurological signs, renal failure)",
+      "Activated charcoal",
+      "Continue lithium at a lower dose and add furosemide",
+      "Give naloxone"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct. Lithium is dialysable; activated charcoal does not bind it.",
+      "Does not adsorb lithium.",
+      "Diuretics worsen retention.",
+      "Irrelevant."
+     ],
+     "ref": "BNF|Lithium carbonate"
+    }
+   ],
+   "summary": [
+    "Lithium: narrow index (0.4–1.0 mmol/L); renal excretion parallels sodium.",
+    "↑ levels: thiazides, NSAIDs, ACE inhibitors/ARBs, dehydration, low salt.",
+    "Adverse: tremor, polyuria (nephrogenic DI), hypothyroidism, weight gain; teratogenic (Ebstein anomaly)."
+   ]
+  },
+  {
+   "id": "cf.parkinson",
+   "title": "Levodopa–carbidopa for Parkinson disease",
+   "title_ar": "الليفودوبا والكاربيدوبا لمرض باركنسون",
+   "system": "neurology",
+   "system_ar": "الأعصاب",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 17",
+    "KAT|Ch 28",
+    "BNF|Co-careldopa"
+   ],
+   "presentation": {
+    "text": "A 66-year-old man has a resting pill-rolling tremor of the right hand, bradykinesia and cogwheel rigidity. Idiopathic Parkinson disease is diagnosed and co-careldopa (levodopa/carbidopa) is started."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الكاربيدوبا",
+     "points": 4,
+     "q": "Why is carbidopa added?",
+     "options": [
+      "Inhibits central COMT",
+      "It is a dopamine agonist",
+      "It inhibits MAO-B",
+      "Inhibits peripheral dopa decarboxylase (does not cross the BBB), so more levodopa reaches the brain and peripheral nausea/hypotension fall"
+     ],
+     "answer": 3,
+     "rationale": [
+      "Entacapone inhibits peripheral COMT; tolcapone also central.",
+      "No.",
+      "Selegiline/rasagiline.",
+      "Correct."
+     ],
+     "ref": "KAT|Ch 28"
+    },
+    {
+     "id": "s2",
+     "title_ar": "التداخلات",
+     "points": 4,
+     "q": "Which interactions or advice are correct? (Select ALL that apply.)",
+     "options": [
+      "Stop suddenly if nausea occurs",
+      "Non-selective MAO inhibitors can cause hypertensive crisis",
+      "High-protein meals can reduce levodopa absorption/brain uptake",
+      "Pyridoxine enhances levodopa when given with carbidopa",
+      "Avoid metoclopramide and typical antipsychotics (D₂ blockers worsen parkinsonism)"
+     ],
+     "answer": [
+      1,
+      2,
+      4
+     ],
+     "rationale": [
+      "Incorrect. Abrupt withdrawal risks a NMS-like syndrome.",
+      "Correct.",
+      "Correct. Large neutral amino acids compete for transport.",
+      "Incorrect. Pyridoxine reduces levodopa effect only WITHOUT a decarboxylase inhibitor.",
+      "Correct. Domperidone is used for nausea as it does not cross the BBB."
+     ],
+     "ref": "BNF|Co-careldopa"
+    },
+    {
+     "id": "s3",
+     "title_ar": "المضاعفات طويلة المدى",
+     "points": 4,
+     "q": "After 5 years he has 'wearing-off' and dyskinesias. Which option helps wearing-off?",
+     "options": [
+      "Add vitamin B6",
+      "Stop levodopa permanently",
+      "Add haloperidol",
+      "Add a COMT inhibitor (entacapone) or MAO-B inhibitor, or give smaller more frequent doses"
+     ],
+     "answer": 3,
+     "rationale": [
+      "No benefit.",
+      "He needs symptomatic therapy.",
+      "Worsens parkinsonism.",
+      "Correct."
+     ],
+     "ref": "KAT|Ch 28"
+    }
+   ],
+   "summary": [
+    "PD: loss of nigrostriatal dopamine; levodopa + peripheral decarboxylase inhibitor (carbidopa/benserazide).",
+    "Others: dopamine agonists (pramipexole, ropinirole — impulse control disorders), MAO-B inhibitors, COMT inhibitors, amantadine, antimuscarinics for tremor.",
+    "Avoid D₂ antagonists (metoclopramide, haloperidol); domperidone for nausea."
+   ]
+  },
+  {
+   "id": "cf.phenytoin",
+   "title": "Status epilepticus and phenytoin",
+   "title_ar": "الحالة الصرعية والفينيتوين",
+   "system": "neurology",
+   "system_ar": "الأعصاب",
+   "stage": 4,
+   "level": 2,
+   "refs": [
+    "CFP|Case 18",
+    "KAT|Ch 24",
+    "BNF|Status epilepticus"
+   ],
+   "presentation": {
+    "text": "An 18-year-old man (70 kg) has a generalized tonic–clonic seizure lasting 7 minutes that does not stop. IV access is available."
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الخط الأول",
+     "points": 4,
+     "q": "What is the first-line drug?",
+     "options": [
+      "IV lorazepam 4 mg (repeat once after 5–10 min if needed)",
+      "IV phenytoin first",
+      "IM haloperidol",
+      "Oral carbamazepine"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct. Buccal midazolam or rectal diazepam if no IV access.",
+      "Second-line after a benzodiazepine.",
+      "Lowers seizure threshold.",
+      "Not for status."
+     ],
+     "ref": "BNF|Status epilepticus"
+    },
+    {
+     "id": "s2",
+     "title_ar": "الفينيتوين الوريدي",
+     "points": 4,
+     "q": "Seizures continue; phenytoin 20 mg/kg IV is given. Which precautions apply? (Select ALL that apply.)",
+     "options": [
+      "Give in sodium chloride 0.9% only — it precipitates in glucose",
+      "Give IM for faster effect",
+      "Rate ≤ 50 mg/min with ECG and BP monitoring (arrhythmia, hypotension)",
+      "Watch for extravasation (purple glove syndrome)",
+      "No monitoring is needed"
+     ],
+     "answer": [
+      0,
+      2,
+      3
+     ],
+     "rationale": [
+      "Correct.",
+      "Incorrect. IM phenytoin is erratic and painful.",
+      "Correct.",
+      "Correct.",
+      "Incorrect."
+     ],
+     "ref": "BNF|Phenytoin"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الحرائك",
+     "points": 4,
+     "q": "Why can a small phenytoin dose increase cause a large rise in level?",
+     "options": [
+      "It has a very large volume of distribution",
+      "It is a prodrug",
+      "It is renally excreted unchanged",
+      "Saturable (zero-order, Michaelis–Menten) metabolism within the therapeutic range"
+     ],
+     "answer": 3,
+     "rationale": [
+      "Not the reason.",
+      "Fosphenytoin is the prodrug.",
+      "It is hepatically metabolized (CYP2C9/2C19).",
+      "Correct."
+     ],
+     "ref": "KAT|Ch 24"
+    }
+   ],
+   "summary": [
+    "Status: benzodiazepine → (levetiracetam/valproate/phenytoin) → anaesthesia.",
+    "Phenytoin: Na⁺-channel blocker; zero-order kinetics; enzyme inducer; highly protein-bound (correct for low albumin).",
+    "Adverse: gingival hyperplasia, hirsutism, nystagmus/ataxia, teratogenic (fetal hydantoin), SJS (HLA-B*1502)."
+   ]
+  },
+  {
+   "id": "cf.opioid-od",
+   "title": "Opioid overdose",
+   "title_ar": "التسمم بالأفيونات",
+   "system": "toxicology",
+   "system_ar": "السموم والطوارئ",
+   "stage": 3,
+   "level": 1,
+   "refs": [
+    "CFP|Case 19",
+    "KAT|Ch 31",
+    "BNF|Naloxone hydrochloride"
+   ],
+   "presentation": {
+    "text": "An 18-year-old man is found unresponsive with pinpoint pupils, RR 5/min and needle marks on both arms.",
+    "vitals": [
+     [
+      "RR",
+      "5/min",
+      true
+     ],
+     [
+      "SpO₂",
+      "78%",
+      true
+     ],
+     [
+      "GCS",
+      "6/15",
+      true
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "id": "s1",
+     "title_ar": "الترياق",
+     "points": 4,
+     "q": "What is the antidote and its mechanism?",
+     "options": [
+      "Atropine",
+      "Naloxone — competitive μ-opioid receptor antagonist; IV 400 micrograms, repeat (or titrate 100–200 µg increments in dependence)",
+      "Physostigmine",
+      "Flumazenil"
+     ],
+     "answer": 1,
+     "rationale": [
+      "For organophosphate/bradycardia.",
+      "Correct. Support ventilation first (bag-valve-mask).",
+      "For anticholinergic toxicity.",
+      "Benzodiazepine antagonist."
+     ],
+     "ref": "BNF|Naloxone hydrochloride"
+    },
+    {
+     "id": "s2",
+     "title_ar": "المتابعة",
+     "points": 4,
+     "q": "He wakes, then becomes drowsy again 45 minutes later. Why?",
+     "options": [
+      "Naloxone's duration (~1 h) is shorter than that of many opioids (e.g. methadone) — repeat doses or an infusion",
+      "Naloxone overdose",
+      "Allergy to naloxone",
+      "A new head injury is the only possibility"
+     ],
+     "answer": 0,
+     "rationale": [
+      "Correct.",
+      "Naloxone has no sedative effect.",
+      "No.",
+      "Re-sedation from the opioid is most likely."
+     ],
+     "ref": "KAT|Ch 31"
+    },
+    {
+     "id": "s3",
+     "title_ar": "الانسحاب",
+     "points": 4,
+     "q": "Which features suggest precipitated opioid withdrawal after naloxone? (Select ALL that apply.)",
+     "options": [
+      "Agitation, vomiting, diarrhoea, abdominal cramps",
+      "Pinpoint pupils",
+      "Yawning, rhinorrhoea, lacrimation",
+      "Mydriasis and piloerection",
+      "Respiratory depression"
+     ],
+     "answer": [
+      0,
+      2,
+      3
+     ],
+     "rationale": [
+      "Correct.",
+      "Incorrect — sign of opioid excess.",
+      "Correct.",
+      "Correct.",
+      "Incorrect — opioid excess."
+     ],
+     "ref": "KAT|Ch 31"
+    }
+   ],
+   "summary": [
+    "Opioid toxidrome: coma, miosis, respiratory depression.",
+    "Naloxone short-acting — watch for re-sedation; naltrexone is the oral long-acting antagonist.",
+    "Withdrawal: mydriasis, rhinorrhoea, yawning, piloerection, diarrhoea, agitation — unpleasant but rarely life-threatening."
    ]
   }
  ]
