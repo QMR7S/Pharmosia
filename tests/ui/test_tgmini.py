@@ -1,0 +1,64 @@
+"""Telegram Mini App (/app/tg.html): signed launch data signs in the linked account only; an unlinked Telegram account
+sees how to link (never someone else's data); a session left by another account is closed; dashboard, courses,
+activation, drawer and the instructor panel render; the play button asks for a private player link."""
+import hmac, hashlib, json, time, urllib.parse, subprocess, pathlib
+from harness import Check
+from test_live_engage import sql, free_port
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+BOT = '123456:' + 'A' * 35
+def init_data(user):
+    f = {'auth_date': str(int(time.time())), 'query_id': 'Q' + str(time.time_ns()), 'user': json.dumps(user, separators=(',', ':'))}
+    dcs = '\n'.join(k + '=' + f[k] for k in sorted(f))
+    secret = hmac.new(b'WebAppData', BOT.encode(), hashlib.sha256).digest()
+    f['hash'] = hmac.new(secret, dcs.encode(), hashlib.sha256).hexdigest()
+    return urllib.parse.urlencode(f, quote_via=urllib.parse.quote)
+def launch(user):
+    return '#tgWebAppData=' + urllib.parse.quote(init_data(user)) + '&tgWebAppVersion=9.0&tgWebAppPlatform=android&tgWebAppThemeParams=' + urllib.parse.quote('{"bg_color":"#000000"}')
+async def run(b, c):
+    port = free_port(); base = f'http://127.0.0.1:{port}'
+    srv = subprocess.Popen(['node', '--no-warnings', str(ROOT / 'tests/live/server.mjs'), str(port)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    try:
+        c.ok('ready' in srv.stdout.readline(), 'test server did not start')
+        sql(base, "INSERT INTO telegram_links(user_id,telegram_user_id,chat_id,username,first_name) VALUES ('s1','777','777','s1tg','S'),('teacher','888','888','ttg','T')")
+        errs = []
+        ctx = await b.new_context(viewport={'width': 390, 'height': 860}, locale='ar-IQ', has_touch=True, is_mobile=True)
+        pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
+        # 1 — Telegram account 777 (linked to Student One)
+        await pg.goto(base + '/app/tg.html' + launch({'id': 777, 'first_name': 'Ali', 'username': 'ali_tg'})); await pg.wait_for_timeout(2000)
+        c.ok('Student One' in await pg.locator('.hd').inner_text(), 'signed in as the linked account')
+        c.ok('@ali_tg' in await pg.locator('.hd').inner_text(), 'Telegram username shown')
+        c.eq(await pg.locator('.dock .dk').count(), 5, 'floating dock with five buttons')
+        await pg.screenshot(path='/tmp/tg-home.png')
+        await pg.click('.dock [data-v=courses]'); await pg.wait_for_timeout(400)
+        c.ok(await pg.locator('.crs[data-v=course]').count() >= 1, 'my courses listed')
+        await pg.click('.crs[data-v=course]'); await pg.wait_for_timeout(900)
+        c.ok(await pg.locator('.les').count() >= 2, 'lectures listed')
+        await pg.screenshot(path='/tmp/tg-course.png')
+        await pg.click('.dock [data-v=activate]'); await pg.wait_for_timeout(300)
+        c.eq(await pg.locator('#code').count(), 1, 'code box')
+        await pg.fill('#code', 'not-a-code'); await pg.click('[data-a=redeem]'); await pg.wait_for_timeout(300)
+        c.ok(await pg.locator('.toasts .al').count() >= 1, 'alert card for a malformed code')
+        await pg.click('[data-a=drawer]'); await pg.wait_for_timeout(400)
+        c.ok(await pg.locator('.drawer.open').count() == 1, 'side panel opens')
+        dt = await pg.locator('.drawer').inner_text()
+        for t in ['شروط الاستخدام', 'الخصوصية', 'تعليمات البوت', 'تثبيت التطبيق', 'الموقع الرسمي', 'دعم فارموسيا']: c.ok(t in dt, 'drawer has ' + t)
+        await pg.screenshot(path='/tmp/tg-drawer.png')
+        # 2 — another Telegram account on the same phone (same cookies): the session is closed, never shown
+        pg2 = await ctx.new_page(); pg2.on('pageerror', lambda e: errs.append(str(e)))
+        await pg2.goto(base + '/app/tg.html' + launch({'id': 999, 'first_name': 'Other'})); await pg2.wait_for_timeout(2000)
+        txt = await pg2.locator('#m').inner_text()
+        c.ok('Student One' not in txt, 'another Telegram account never sees Student One')
+        c.ok('ربط حسابك' in txt, 'unlinked account sees how to link')
+        c.eq(sql(base, "SELECT count(*) n FROM sessions WHERE user_id='s1' AND revoked_at IS NULL AND device='Telegram Mini App'")[0]['n'], 0, 'the shared session was closed')
+        await pg2.screenshot(path='/tmp/tg-link.png')
+        # 3 — the instructor's Telegram account: instructor panel in the dock
+        pg3 = await ctx.new_page(); pg3.on('pageerror', lambda e: errs.append(str(e)))
+        await pg3.goto(base + '/app/tg.html' + launch({'id': 888, 'first_name': 'T'})); await pg3.wait_for_timeout(2000)
+        c.ok('Teacher' in await pg3.locator('.hd').inner_text(), 'signed in as the instructor')
+        await pg3.click('.dock [data-v=teacher]'); await pg3.wait_for_timeout(400)
+        c.ok('طلبات الاشتراك' in await pg3.locator('main').inner_text(), 'instructor panel')
+        await pg3.screenshot(path='/tmp/tg-teacher.png', full_page=True)
+        await ctx.close()
+        c.eq(errs, [], 'no page errors')
+    finally:
+        srv.kill()

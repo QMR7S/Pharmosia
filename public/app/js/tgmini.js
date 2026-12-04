@@ -1,0 +1,315 @@
+/* Pharmosia Mini App inside Telegram (@Pharmoapp).
+   Sign-in: the signed launch data (initData) proves the Telegram account. The server first closes any Pharmosia session
+   in this web view that belongs to someone else (/api/auth/telegram/check), then signs the linked account in
+   (/api/auth/telegram/webapp). An unlinked Telegram account sees how to link — never anyone else's data.
+   Data: /api/tg/home and /api/tg/course; actions reuse the platform endpoints (codes, engage, watch, social). */
+'use strict';
+(function () {
+  var $m = document.getElementById('m'), H = document.documentElement;
+  var ic = window.ic || function () { return ''; };
+  var S = { view: 'home', stack: [], data: null, course: {}, drawer: false, busy: false, tg: {}, code: '', dur: 365, issue: null, reply: {}, err: '' };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function n(v) { return Number(v || 0).toLocaleString('ar-IQ'); }
+  function ago(t) { var m = Math.max(1, Math.round((Date.now() / 1000 - t) / 60)); return m < 60 ? 'قبل ' + n(m) + ' د' : m < 1440 ? 'قبل ' + n(Math.round(m / 60)) + ' س' : 'قبل ' + n(Math.round(m / 1440)) + ' يوم'; }
+  function days(t) { return Math.max(0, Math.ceil((t - Date.now() / 1000) / 86400)); }
+  function img(id) { return id ? '/api/img/' + encodeURIComponent(id) : ''; }
+
+  /* ---------- Telegram bridge (no external script: the strict CSP allows only our own files) ---------- */
+  var raw = location.hash.slice(1), init = '';
+  try { var hp = new URLSearchParams(raw); init = hp.get('tgWebAppData') || ''; if (init) sessionStorage.setItem('ph.tgmini', raw); else { hp = new URLSearchParams(sessionStorage.getItem('ph.tgmini') || ''); init = hp.get('tgWebAppData') || ''; }
+    var th = JSON.parse(hp.get('tgWebAppThemeParams') || '{}'); S.theme = th;
+    try { history.replaceState(null, '', location.pathname); } catch (e) { /* */ }
+    var u = new URLSearchParams(init).get('user'); S.tg = u ? JSON.parse(u) : {};
+  } catch (e) { /* not in Telegram */ }
+  function post(type, data) {
+    var d = data === undefined ? '' : JSON.stringify(data);
+    try {
+      if (window.TelegramWebviewProxy && window.TelegramWebviewProxy.postEvent) window.TelegramWebviewProxy.postEvent(type, d);
+      else if (window.external && 'notify' in window.external) window.external.notify(JSON.stringify({ eventType: type, eventData: data }));
+      else if (window.parent !== window) window.parent.postMessage(JSON.stringify({ eventType: type, eventData: data }), 'https://web.telegram.org');
+    } catch (e) { /* */ }
+  }
+  var handlers = {};
+  function receive(type, data) { (handlers[type] || []).forEach(function (f) { try { f(data || {}); } catch (e) { /* */ } }); }
+  window.Telegram = window.Telegram || {}; window.Telegram.WebView = { receiveEvent: receive }; window.TelegramGameProxy = { receiveEvent: receive };
+  window.addEventListener('message', function (e) { try { var d = JSON.parse(e.data); if (d && d.eventType) receive(d.eventType, d.eventData); } catch (x) { /* */ } });
+  function on(t, f) { (handlers[t] = handlers[t] || []).push(f); }
+  function haptic(k) { post('web_app_trigger_haptic_feedback', k === 'ok' ? { type: 'notification', notification_type: 'success' } : k === 'err' ? { type: 'notification', notification_type: 'error' } : { type: 'impact', impact_style: 'light' }); }
+  function openLink(url) { if (/^https:\/\/t\.me\//.test(url)) post('web_app_open_tg_link', { path_full: url.slice(12) }); else post('web_app_open_link', { url: url, try_instant_view: false }); }
+  var light = (S.theme && S.theme.bg_color && parseInt(String(S.theme.bg_color).slice(1, 3), 16) > 160);
+  if (light) H.classList.add('light');
+  post('web_app_ready'); post('web_app_expand');
+  post('web_app_setup_swipe_behavior', { allow_vertical_swipe: false });
+  post('web_app_set_header_color', { color: light ? '#F3F6FC' : '#070B16' }); post('web_app_set_background_color', { color: light ? '#F3F6FC' : '#070B16' });
+  post('web_app_set_bottom_bar_color', { color: light ? '#F3F6FC' : '#070B16' });
+  on('back_button_pressed', back);
+  on('settings_button_pressed', function () { S.drawer = true; render(); });
+  post('web_app_setup_settings_button', { is_visible: true });
+  on('theme_changed', function () { /* colours follow our own dark/light design */ });
+
+  /* ---------- API ---------- */
+  function call(path, body) {
+    return fetch(path, body === undefined ? { credentials: 'same-origin' } : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, data: d }; }); })
+      .catch(function () { return { ok: false, status: 0, data: {} }; });
+  }
+  function toast(k, title, text) {
+    var box = document.getElementById('toasts'), el = document.createElement('div');
+    el.className = 'al a-' + k; el.innerHTML = '<div class="tx"><b>' + esc(title) + '</b>' + (text ? '<p>' + esc(text) + '</p>' : '') + '</div>';
+    box.appendChild(el); setTimeout(function () { el.remove(); }, 4200);
+  }
+  function fail(r, what) { haptic('err'); var e = r && r.data && r.data.error; toast('red', what || 'تعذّر التنفيذ', e === 'code_unavailable' || e === 'invalid_code' ? 'الكود غير صالح: قد يكون مستخدماً أو منتهياً أو صادراً لحساب آخر.' : e === 'rate_limited' || r.status === 429 ? 'محاولات كثيرة، انتظر دقيقة.' : e === 'instructor_license_required' ? 'يلزم ترخيص أستاذ فعّال.' : e === 'not_enrolled' ? 'متاح للمشتركين فقط.' : r.status === 0 ? 'تحقّق من الاتصال بالإنترنت.' : 'حاول مرة أخرى بعد قليل.'); }
+
+  /* ---------- sign-in ---------- */
+  function boot() {
+    if (!init) return outside();
+    call('/api/auth/telegram/check', { init_data: init }).then(function (r) {
+      var st = r.data && r.data.status;
+      if (st === 'ok') return load();
+      if (st === 'unverified') return screen('expired');
+      return call('/api/auth/telegram/webapp', { init_data: init }).then(function (w) {
+        if (w.data && w.data.status === 'signed_in') return load();
+        if (w.data && w.data.status === 'not_linked') return screen('link');
+        return screen(w.status === 409 ? 'expired' : 'error');
+      });
+    });
+  }
+  function load(silent) {
+    return call('/api/tg/home').then(function (r) {
+      if (r.status === 401) return screen('expired');
+      if (!r.ok) return screen('error');
+      // the account on the server must be the Telegram account that opened us (never someone else's)
+      S.data = r.data; if (!silent) S.view = S.view || 'home'; render();
+    });
+  }
+  function screen(kind) {
+    S.data = null; post('web_app_setup_back_button', { is_visible: false });
+    var t = {
+      link: ['ربط حسابك بفارموسيا', 'حساب تيليجرام هذا غير مرتبط بحساب في فارموسيا بعد. اربطه مرة واحدة لتظهر لك كورساتك وإشعاراتك وتصلك رموز التحقق والاسترداد هنا.'],
+      expired: ['افتح التطبيق من البوت من جديد', 'انتهت صلاحية بيانات الدخول. أغلق النافذة وافتحها من زر البوت.'],
+      error: ['تعذّر التحميل', 'تحقّق من الإنترنت ثم أعد المحاولة.'],
+      outside: ['افتح من تيليجرام', 'هذه الواجهة تعمل داخل بوت فارموسيا @Pharmoapp.']
+    }[kind];
+    $m.innerHTML = '<div class="view stack"><div class="card hero stack"><img src="assets/app-icon-192.png" alt="" width="56" height="56"><h1>' + t[0] + '</h1><p class="prose">' + t[1] + '</p></div>' +
+      (kind === 'link' ? linkSteps() + '<a class="btn pri full" href="/app/index.html#account" data-out="1">' + ic('link', 's') + 'افتح فارموسيا واربط الحساب</a><button class="btn full" data-a="retry">' + ic('refresh', 's') + 'ربطت حسابي — حدّث</button>' : '<button class="btn pri full" data-a="retry">' + ic('refresh', 's') + 'إعادة المحاولة</button>') + '</div>';
+  }
+  function outside() { screen('outside'); }
+  function linkSteps() {
+    return '<div class="card stack"><h2>' + ic('link') + ' كيف أربط حسابي؟</h2><ol class="steps">' + [
+      ['افتح فارموسيا وسجّل الدخول', 'من التطبيق أو الموقع بحسابك (Google أو تيليجرام).'],
+      ['حسابي ← الحسابات المرتبطة ← تيليجرام', 'اضغط «ربط تيليجرام» فيفتح البوت تلقائياً.'],
+      ['اضغط «Start» في البوت', 'يظهر «تم ربط حسابك». بعدها تصلك هنا رموز التحقق والاسترداد والتنبيهات.'],
+      ['ارجع هنا واضغط «حدّث»', 'تظهر لوحتك فوراً.']].map(function (s, i) { return '<li class="st' + (i === 0 ? ' on' : '') + '"><span class="sn">' + n(i + 1) + '</span><div><b>' + s[0] + '</b><p>' + s[1] + '</p></div></li>'; }).join('') + '</ol></div>';
+  }
+
+  /* ---------- navigation ---------- */
+  function go(view, arg) { haptic(); if (view !== S.view || arg) { S.stack.push([S.view, S.arg]); S.view = view; S.arg = arg; } S.drawer = false; render(); window.scrollTo(0, 0); }
+  function tab(view) { haptic(); S.stack = []; S.view = view; S.arg = null; S.drawer = false; render(); window.scrollTo(0, 0); }
+  function back() { if (S.drawer) { S.drawer = false; render(); return; } var p = S.stack.pop(); if (p) { S.view = p[0]; S.arg = p[1]; render(); } else { post('web_app_close'); } }
+
+  /* ---------- pieces ---------- */
+  function avatar(cls) { var d = S.data, tp = S.tg.photo_url; var src = tp && /^https:\/\/t\.me\//.test(tp) ? tp : ''; return '<span class="av ' + (cls || '') + '">' + (src ? '<img src="' + esc(src) + '" alt="">' : esc(String((d && d.me.name) || S.tg.first_name || '؟').trim().charAt(0))) + '</span>'; }
+  function header() {
+    var d = S.data, unread = (d.notifications || []).filter(function (x) { return x.created_at > (+localStorage.getItem('ph.tgseen') || 0); }).length;
+    var role = d.me.owner ? 'المالك' : d.me.teacher ? 'أستاذ معتمد' : 'طالب';
+    return '<header class="hd"><button class="me-b" data-a="go" data-v="me">' + avatar() + '<span class="me-t"><b>' + esc(d.me.name) + '</b><span>' + (S.tg.username ? '@' + esc(S.tg.username) : role) + '</span></span></button>' +
+      '<button class="ib" data-a="go" data-v="alerts" aria-label="الإشعارات">' + ic('bell') + (unread ? '<i class="dot"></i>' : '') + '</button><button class="ib" data-a="drawer" aria-label="القائمة">' + ic('sidebar') + '</button></header>';
+  }
+  function ring(p, color) { var r = 18, c = 2 * Math.PI * r; return '<svg class="ring" viewBox="0 0 46 46"><circle class="bgc" cx="23" cy="23" r="' + r + '"/><circle cx="23" cy="23" r="' + r + '" stroke="' + color + '" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - Math.min(1, p))).toFixed(1) + '"/></svg>'; }
+  function stat(p, color, val, label) { return '<div class="stat">' + ring(p, color) + '<div><b>' + val + '</b><span>' + label + '</span></div></div>'; }
+  function pct(c) { return c.lessons ? Math.round(c.done / c.lessons * 100) : 0; }
+  function courseRow(c) {
+    var p = pct(c);
+    return '<button class="crs" data-a="go" data-v="course" data-id="' + esc(c.id) + '"><span class="cv">' + (c.cover_id ? '<img src="' + img(c.cover_id) + '" alt="" loading="lazy">' : ic('book', 'l')) + '</span><span class="grow stack"><b class="sm">' + esc(c.title) + '</b><span class="xs mut">' + esc(c.instructor) + '</span><span class="bar"><i data-w="' + p + '"></i></span><span class="row xs"><span class="mut grow">' + n(p) + '٪ · ' + n(c.done) + '/' + n(c.lessons) + '</span>' + (c.forever > 0 ? '<span class="pill p-vio">' + ic('sparkle') + 'بلا حدود</span>' : days(c.ends) <= 7 ? '<span class="pill p-red">' + ic('clock') + n(days(c.ends)) + ' يوم</span>' : '<span class="pill p-green">' + ic('checkc') + n(days(c.ends)) + ' يوم</span>') + '</span></span></button>';
+  }
+  function empty(icon, t, s, btn) { return '<div class="card empty"><span class="ti">' + ic(icon, 'l') + '</span><b>' + t + '</b><span class="sm">' + s + '</span>' + (btn || '') + '</div>'; }
+  function alertCard(x) {
+    var k = x.kind === 'request' ? 'a-green' : x.kind === 'report' ? 'a-red' : /رفض|لم يُقبل|اعتذر/.test(x.title) ? 'a-gold' : x.kind === 'nudge' ? 'a-vio' : 'a-sky';
+    return '<div class="al ' + k + '"><div class="tx"><b>' + esc(x.title) + '</b>' + (x.body ? '<p>' + esc(x.body) + '</p>' : '') + '<span class="t">' + ago(x.created_at) + '</span></div></div>';
+  }
+
+  /* ---------- views ---------- */
+  function vHome() {
+    var d = S.data, cs = d.courses || [], h = new Date().getHours(), hi = h < 12 ? 'صباح الخير' : h < 18 ? 'نهارك سعيد' : 'مساء الخير';
+    var cont = cs[0], done = cs.reduce(function (t, c) { return t + c.done; }, 0), total = cs.reduce(function (t, c) { return t + c.lessons; }, 0);
+    var out = '<section class="card hero stack"><span class="hi">' + hi + ' 👋</span><h1>' + esc(String(d.me.name).split(' ')[0]) + '</h1><span class="sm mut">' + (cs.length ? 'لديك ' + n(cs.length) + ' كورس فعّال. استمر من حيث توقفت.' : 'ابدأ بتفعيل أول كورس لك.') + '</span>' +
+      (cont ? '<button class="btn pri full" data-a="go" data-v="course" data-id="' + esc(cont.id) + '">' + ic('play', 's') + 'تابع: ' + esc(cont.title) + '</button>' : '<button class="btn pri full" data-a="tab" data-v="activate">' + ic('key', 's') + 'فعّل كورساً بالكود</button>') + '</section>';
+    out += '<div class="grid2">' + stat(total ? done / total : 0, '#52E5C5', '<bdi>' + n(total ? Math.round(done / total * 100) : 0) + '٪</bdi>', 'إنجازك الكلي') + stat(Math.min(1, cs.length / 5), '#A78BFA', n(cs.length), 'كورسات فعّالة') + '</div>';
+    var reqs = (d.requests || []).filter(function (r) { return r.status === 'issued'; });
+    if (reqs.length) out += '<div class="sec"><h2>' + ic('gift') + 'اشتراك جاهز للتفعيل</h2></div><div class="stack">' + reqs.map(function (r) { return '<div class="al a-green"><div class="tx grow"><b>' + esc(r.course) + '</b><p>أصدر الأستاذ اشتراكك. فعّله بضغطة واحدة.</p></div><button class="btn ok sm" data-a="activate-req" data-id="' + esc(r.id) + '">' + ic('unlock', 's') + 'فعّل</button></div>'; }).join('') + '</div>';
+    out += '<div class="sec"><h2>' + ic('grid') + 'اختصارات</h2></div><div class="grid2">' + [
+      ['courses', 'book', 'k-indigo', 'كورساتي', n(cs.length) + ' فعّال'], ['activate', 'key', 'k-mint', 'تفعيل كود', 'لصق وتفعيل'], ['alerts', 'bell', 'k-gold', 'الإشعارات', n((d.notifications || []).length)], ['saved', 'bookmark', 'k-rose', 'المحفوظات', n((d.saved || []).length)]].map(function (t) { return '<button class="tile" data-a="' + (t[0] === 'courses' || t[0] === 'activate' || t[0] === 'alerts' ? 'tab' : 'go') + '" data-v="' + t[0] + '"><span class="ti ' + t[2] + '">' + ic(t[1]) + '</span><b>' + t[3] + '</b><span>' + t[4] + '</span></button>'; }).join('') + '</div>';
+    if (d.teacher) { var ts = d.teacher.stats || {}; out += '<div class="sec"><h2>' + ic('teacher') + 'لوحة الأستاذ</h2><button class="link" data-a="go" data-v="teacher">فتح</button></div><div class="grid3">' + [[n(ts.students), 'مشترك', 'k-mint'], [n(d.teacher.requests.length), 'طلب', 'k-gold'], [n(d.teacher.questions.length), 'سؤال', 'k-sky']].map(function (s) { return '<button class="tile" data-a="go" data-v="teacher"><span class="ti ' + s[2] + '">' + ic(s[1] === 'مشترك' ? 'users' : s[1] === 'طلب' ? 'send' : 'help') + '</span><b>' + s[0] + '</b><span>' + s[1] + '</span></button>'; }).join('') + '</div>'; }
+    if (d.owner) { var os = d.owner.stats || {}; out += '<div class="sec"><h2>' + ic('shield') + 'لوحة المالك</h2><button class="link" data-a="go" data-v="owner">فتح</button></div><div class="grid2">' + stat(Math.min(1, (os.new7 || 0) / Math.max(1, os.users || 1)), '#38BDF8', n(os.users), 'مستخدم · +' + n(os.new7) + ' أسبوع') + stat(Math.min(1, (os.subscriptions || 0) / 50), '#F5B83D', n(os.subscriptions), 'اشتراك فعّال') + '</div>'; }
+    var last = (d.notifications || []).slice(0, 3);
+    if (last.length) out += '<div class="sec"><h2>' + ic('bell') + 'آخر التنبيهات</h2><button class="link" data-a="tab" data-v="alerts">الكل</button></div><div class="stack">' + last.map(alertCard).join('') + '</div>';
+    return out;
+  }
+  function vCourses() {
+    var cs = S.data.courses || [];
+    return '<div class="sec"><h2>' + ic('book') + 'كورساتي</h2><span class="xs mut">' + n(cs.length) + '</span></div>' + (cs.length ? '<div class="stack">' + cs.map(courseRow).join('') + '</div>' : empty('book', 'لا اشتراكات بعد', 'تصفّح الكورسات في فارموسيا، واطلب الاشتراك من الأستاذ، ثم فعّل الكود هنا.', '<button class="btn pri" data-a="tab" data-v="activate">' + ic('key', 's') + 'تفعيل كود</button>')) +
+      '<div class="sec"><h2>' + ic('bookmark') + 'المحفوظات</h2></div>' + vSavedList();
+  }
+  function vSavedList() { var s = S.data.saved || []; return s.length ? '<div class="stack">' + s.map(function (c) { return '<button class="crs" data-a="go" data-v="course" data-id="' + esc(c.id) + '"><span class="cv">' + (c.cover_id ? '<img src="' + img(c.cover_id) + '" alt="" loading="lazy">' : ic('bookmark', 'l')) + '</span><span class="grow"><b class="sm">' + esc(c.title) + '</b><span class="xs mut" data-block="1"> · ' + esc(c.instructor) + '</span></span>' + ic('chevl', 's') + '</button>'; }).join('') + '</div>' : empty('bookmark', 'لا محفوظات', 'احفظ الكورسات من صفحتها في فارموسيا لتجدها هنا.'); }
+  function vCourse(id) {
+    var c = S.course[id];
+    if (!c) { S.course[id] = { loading: true }; call('/api/tg/course?id=' + encodeURIComponent(id)).then(function (r) { S.course[id] = r.ok ? r.data : { error: true }; render(); }); return '<div class="boot"><span class="spin"></span></div>'; }
+    if (c.loading) return '<div class="boot"><span class="spin"></span></div>';
+    if (c.error) return empty('warn', 'الكورس غير متاح', 'قد يكون أُوقف أو لم يعد منشوراً.');
+    var co = c.course, ls = c.lessons || [], sec = '', out = '<section class="card hero stack">' + (co.cover_id ? '<img class="cov" src="' + img(co.cover_id) + '" alt="">' : '') + '<h1>' + esc(co.title) + '</h1><span class="row sm mut">' + ic('teacher', 's') + esc(co.instructor) + '</span>' + (co.enrolled ? '<span class="pill p-green">' + ic('checkc') + 'مشترك</span>' : '<span class="pill p-gold">' + ic('lock') + 'غير مشترك — العيّنات فقط</span>') + '</section>';
+    var links = [];
+    if (co.channel) links.push('<button class="btn sm" data-a="open" data-url="https://t.me/' + esc(co.channel) + '">' + ic('tg', 's') + 'قناة الكورس</button>');
+    if (co.teacher_tg) links.push('<button class="btn sm" data-a="open" data-url="https://t.me/' + esc(co.teacher_tg) + '">' + ic('msg', 's') + 'راسل الأستاذ</button>');
+    if (co.teacher_wa) links.push('<button class="btn sm" data-a="open" data-url="https://wa.me/' + esc(co.teacher_wa) + '">' + ic('wa', 's') + 'واتساب</button>');
+    if (links.length) out += '<div class="chips" data-gap="1">' + links.join('') + '</div>';
+    out += '<div class="sec"><h2>' + ic('video') + 'المحاضرات</h2><span class="xs mut">' + n(ls.length) + '</span></div><div class="stack">';
+    ls.forEach(function (l, i) {
+      if (l.section !== sec) { sec = l.section; out += '<div class="sec-t">' + esc(sec) + '</div>'; }
+      out += '<div class="les' + (l.done ? ' done' : '') + '"><span class="n">' + (l.done ? ic('check', 's') : n(i + 1)) + '</span><span class="grow"><b class="sm">' + esc(l.title) + '</b><span class="xs mut" data-block="1">' + (l.video ? 'فيديو' : l.kind === 'quiz' ? 'اختبار' : l.kind === 'file' ? 'ملف' : 'قراءة') + (l.files ? ' · ' + n(l.files) + ' ملف' : '') + (l.preview && !co.enrolled ? ' · عيّنة مجانية' : '') + '</span></span>' +
+        (l.video ? '<button class="pl" data-a="watch" data-id="' + esc(l.id) + '" aria-label="تشغيل">' + ic('play', 's') + '</button>' : '<button class="lk" data-a="open-app" data-v="course-' + esc(co.id) + '" aria-label="فتح">' + ic('chevl', 's') + '</button>') + '</div>';
+    });
+    out += '</div>';
+    if (!co.enrolled) out += '<div class="sec"><h2>' + ic('key') + 'الاشتراك</h2></div><div class="card stack"><p class="prose">اطلب الاشتراك من الأستاذ، ادفع له خارج المنصة، ثم فعّل الكود الذي يصلك.</p><button class="btn pri full" data-a="request" data-id="' + esc(co.id) + '">' + ic('send', 's') + 'أرسل طلب اشتراك</button><button class="btn full" data-a="tab" data-v="activate">' + ic('key', 's') + 'عندي كود</button></div>';
+    out += '<button class="btn full" data-a="open-app" data-v="course-' + esc(co.id) + '">' + ic('globe', 's') + 'صفحة الكورس الكاملة (التقييمات والنقاش)</button>';
+    return out;
+  }
+  function vActivate() {
+    var reqs = (S.data.requests || []);
+    return '<div class="sec"><h2>' + ic('key') + 'تفعيل اشتراك</h2></div><div class="card stack"><p class="prose">الصق الكود الذي أرسله لك الأستاذ. الكود خاص بحسابك، ومدة الاشتراك (محددة، سنوية، أو بلا حدود) تبدأ من لحظة التفعيل.</p>' +
+      '<label class="fld">' + ic('key') + '<input id="code" class="ltr" placeholder="الصق الكود هنا" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(S.code) + '"></label>' +
+      '<div class="row"><button class="btn sm" data-a="paste">' + ic('copy', 's') + 'لصق</button><span class="grow"></span><button class="btn pri" data-a="redeem"' + (S.busy ? ' disabled' : '') + '>' + ic('unlock', 's') + 'فعّل الآن</button></div></div>' +
+      '<div class="sec"><h2>' + ic('send') + 'طلبات اشتراكي</h2></div>' + (reqs.length ? '<div class="stack">' + reqs.map(function (r) { var st = { sent: ['p-gold', 'بانتظار الأستاذ'], accepted: ['p-sky', 'مقبول — أكمل الدفع'], issued: ['p-green', 'جاهز للتفعيل'] }[r.status] || ['p-slate', r.status]; return '<div class="card row"><span class="grow"><b class="sm">' + esc(r.course) + '</b>' + (r.note ? '<span class="xs mut" data-block="1">' + esc(r.note) + '</span>' : '') + '</span>' + (r.status === 'issued' ? '<button class="btn ok sm" data-a="activate-req" data-id="' + esc(r.id) + '">فعّل</button>' : '<span class="pill ' + st[0] + '">' + st[1] + '</span>') + '</div>'; }).join('') + '</div>' : empty('send', 'لا طلبات مفتوحة', 'أرسل طلب اشتراك من صفحة أي كورس.')) +
+      '<div class="sec"><h2>' + ic('info') + 'كيف أشترك؟</h2></div><div class="card"><ol class="steps">' + [['اختر الكورس وشاهد العيّنات', ''], ['اقرأ شروط الأستاذ وتواصل معه', 'من صفحة الكورس: تيليجرام أو واتساب أو طلب داخل التطبيق.'], ['ادفع للأستاذ خارج المنصة', 'فارموسيا لا تستلم أي مبلغ.'], ['استلم الكود وفعّله هنا', 'أو بضغطة واحدة إن وصلك كطلب جاهز.']].map(function (s, i) { return '<li class="st' + (i === 3 ? ' on' : '') + '"><span class="sn">' + n(i + 1) + '</span><div><b>' + s[0] + '</b>' + (s[1] ? '<p>' + s[1] + '</p>' : '') + '</div></li>'; }).join('') + '</ol></div>';
+  }
+  function vAlerts() {
+    var a = S.data.notifications || [];
+    try { if (a[0]) localStorage.setItem('ph.tgseen', a[0].created_at); } catch (e) { /* */ }
+    return '<div class="sec"><h2>' + ic('bell') + 'الإشعارات</h2><span class="xs mut">' + n(a.length) + '</span></div>' + (a.length ? '<div class="stack">' + a.map(alertCard).join('') + '</div>' : empty('bell', 'لا إشعارات', 'ستصلك هنا وفي البوت تنبيهات الاشتراك والردود والتقييمات.'));
+  }
+  function vMe() {
+    var d = S.data, me = d.me;
+    return '<section class="card stack" data-center="1"><div class="row">' + avatar('xl') + '<div class="grow stack" data-gap="4"><h1>' + esc(me.name) + '</h1><span class="sm mut ltr">' + (S.tg.username ? '@' + esc(S.tg.username) : '') + '</span><span class="row">' + (me.owner ? '<span class="pill p-vio">' + ic('shield') + 'المالك</span>' : '') + (me.teacher ? '<span class="pill p-sky">' + ic('teacher') + 'أستاذ معتمد</span>' : '') + '<span class="pill p-green">' + ic('user') + 'طالب</span></span></div></div></section>' +
+      '<div class="dg"><div class="di"><span class="ti k-indigo">' + ic('cap') + '</span><span class="grow">الدراسة<small>' + esc(me.college || 'غير محددة') + (me.study_year ? ' · المرحلة ' + n(me.study_year) : '') + '</small></span></div><div class="di"><span class="ti k-sky">' + ic('tg') + '</span><span class="grow">تيليجرام مرتبط<small>منذ ' + (me.linked_at ? new Date(me.linked_at * 1000).toISOString().slice(0, 10) : '—') + ' · رموز التحقق والاسترداد تصلك عبر البوت</small></span><span class="pill p-green">' + ic('checkc') + 'متزامن</span></div><div class="di"><span class="ti k-slate">' + ic('cal') + '</span><span class="grow">عضو منذ<small>' + esc(String(me.created_at || '').slice(0, 10)) + '</small></span></div></div>' +
+      '<button class="btn full" data-a="open-app" data-v="account">' + ic('edit', 's') + 'تعديل ملفي في فارموسيا</button>';
+  }
+  function vTeacher() {
+    var t = S.data.teacher; if (!t) return empty('lock', 'للأساتذة المعتمدين', '');
+    var ts = t.stats || {}, lic = ts.licence;
+    var out = '<div class="grid2">' + stat(Math.min(1, (ts.students || 0) / 100), '#52E5C5', n(ts.students), 'مشترك فعّال') + stat((ts.rating || 0) / 5, '#F5B83D', ts.rating ? ts.rating : '—', 'التقييم · ' + n(ts.reviews)) + '</div>' +
+      '<div class="al ' + (lic ? 'a-green' : 'a-red') + '"><div class="tx"><b>' + (lic ? 'الترخيص فعّال' : 'الترخيص غير مفعّل') + '</b><p>' + (lic ? (lic >= 4102444800 ? 'بلا حدود' : 'حتى ' + new Date(lic * 1000).toISOString().slice(0, 10)) : 'فعّل ترخيصك بالكود من الإدارة لتصدر أكواد الطلاب.') + '</p></div></div>';
+    out += '<div class="sec"><h2>' + ic('send') + 'طلبات الاشتراك</h2><span class="xs mut">' + n(t.requests.length) + '</span></div>' + (t.requests.length ? '<div class="stack">' + t.requests.map(function (r) {
+      var open = S.issue === r.id;
+      return '<div class="card stack"><div class="row"><span class="av">' + esc(String(r.student).charAt(0)) + '</span><span class="grow"><b class="sm">' + esc(r.student) + '</b><span class="xs mut" data-block="1">' + esc(r.course) + '</span></span><span class="pill ' + (r.status === 'sent' ? 'p-gold' : 'p-sky') + '">' + (r.status === 'sent' ? 'جديد' : 'مقبول') + '</span></div>' + (r.message ? '<p class="prose">«' + esc(r.message) + '»</p>' : '') +
+        (open ? '<div class="stack"><b class="sm">مدة الاشتراك</b><div class="chips">' + [[30, '٣٠ يوماً'], [90, '٣ أشهر'], [180, '٦ أشهر'], [365, 'سنة'], [null, 'بلا حدود']].map(function (x) { return '<button class="chip" data-a="dur" data-v="' + x[0] + '" aria-pressed="' + (S.dur === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div><button class="btn ok full" data-a="issue" data-id="' + esc(r.id) + '"' + (S.busy ? ' disabled' : '') + '>' + ic('key', 's') + 'أصدر الكود وأرسله للطالب</button><p class="xs mut">يُربط الكود بحساب الطالب ويصله إشعار ليفعّله بضغطة.</p></div>'
+          : '<div class="row">' + (r.status === 'sent' ? '<button class="btn ok sm" data-a="decide" data-v="accept" data-id="' + esc(r.id) + '">' + ic('check', 's') + 'قبول</button><button class="btn no sm" data-a="decide" data-v="decline" data-id="' + esc(r.id) + '">' + ic('x', 's') + 'اعتذار</button>' : '') + '<span class="grow"></span><button class="btn vio sm" data-a="issue-open" data-id="' + esc(r.id) + '">' + ic('key', 's') + 'إصدار كود</button></div>') + '</div>';
+    }).join('') + '</div>' : empty('send', 'لا طلبات جديدة', 'تصلك هنا وفي البوت فور وصولها.'));
+    out += '<div class="sec"><h2>' + ic('help') + 'أسئلة بانتظار ردّك</h2><span class="xs mut">' + n(t.questions.length) + '</span></div>' + (t.questions.length ? '<div class="stack">' + t.questions.map(function (q) {
+      return '<div class="card stack"><div class="row"><b class="sm grow">' + esc(q.student) + '</b><span class="xs mut">' + ago(q.created_at) + '</span></div><span class="xs mut">' + esc(q.course) + '</span><p class="prose">' + esc(q.body) + '</p><label class="fld"><textarea data-reply="' + esc(q.id) + '" rows="2" maxlength="1000" placeholder="اكتب ردّك…">' + esc(S.reply[q.id] || '') + '</textarea></label><button class="btn pri sm" data-a="answer" data-id="' + esc(q.id) + '" data-c="' + esc(q.course_id) + '">' + ic('send', 's') + 'نشر الرد</button></div>';
+    }).join('') + '</div>' : empty('help', 'لا أسئلة معلّقة', 'أحسنت! كل الأسئلة لها رد.'));
+    out += '<div class="sec"><h2>' + ic('layers') + 'كورساتي</h2></div><div class="stack">' + t.courses.map(function (c) { var st = { published: ['p-green', 'منشور'], review: ['p-gold', 'قيد المراجعة'], draft: ['p-slate', 'مسودة'], rejected: ['p-red', 'أُعيد للتعديل'] }[c.status] || ['p-slate', c.status]; return '<button class="crs" data-a="open-app" data-v="scourse-' + esc(c.id) + '"><span class="cv">' + ic('layers', 'l') + '</span><span class="grow"><b class="sm">' + esc(c.title) + '</b><span class="row xs mut">' + ic('users', 's') + n(c.students) + (c.rating ? ' · ⭐ ' + c.rating : '') + '</span></span><span class="pill ' + st[0] + '">' + st[1] + '</span></button>'; }).join('') + '</div>' +
+      '<p class="xs mut">إضافة ملف لمحاضرة: أرسله مباشرة في محادثة البوت بعد /teacher ← 📎.</p>';
+    return out;
+  }
+  function vOwner() {
+    var o = S.data.owner; if (!o) return empty('lock', 'للمالك فقط', '');
+    var s = o.stats || {};
+    var out = '<div class="grid2">' + stat(Math.min(1, (s.new7 || 0) / Math.max(1, s.users)), '#38BDF8', n(s.users), 'مستخدم · +' + n(s.new7)) + stat(Math.min(1, (s.subscriptions || 0) / 50), '#F5B83D', n(s.subscriptions), 'اشتراك فعّال') + stat(Math.min(1, (s.teachers || 0) / 20), '#52E5C5', n(s.teachers), 'أستاذ معتمد') + stat(Math.min(1, (s.published || 0) / 20), '#A78BFA', n(s.published), 'كورس منشور') + '</div>';
+    out += '<div class="stack" data-mt="1">' + [[s.applications, 'طلبات انضمام أساتذة', 'a-vio'], [s.review, 'كورسات بانتظار المراجعة', 'a-gold'], [s.reports, 'بلاغات مفتوحة', 'a-red'], [s.open_requests, 'طلبات اشتراك مفتوحة', 'a-sky'], [s.plays_today, 'تشغيل محاضرات اليوم', 'a-green'], [s.errors_today, 'أخطاء الواجهة اليوم', s.errors_today ? 'a-red' : 'a-slate']].map(function (x) { return '<div class="al ' + x[2] + '"><div class="tx row grow"><b class="grow">' + x[1] + '</b><b>' + n(x[0]) + '</b></div></div>'; }).join('') + '</div>';
+    if (o.applications.length) out += '<div class="sec"><h2>' + ic('teacher') + 'طلبات الأساتذة</h2></div><div class="stack">' + o.applications.map(function (a) { return '<div class="card"><b class="sm">' + esc(a.name) + '</b><span class="xs mut" data-block="1">' + esc(a.specialization) + (a.institution ? ' · ' + esc(a.institution) : '') + '</span></div>'; }).join('') + '</div>';
+    if (o.review.length) out += '<div class="sec"><h2>' + ic('review') + 'بانتظار المراجعة</h2></div><div class="stack">' + o.review.map(function (c) { return '<div class="card"><b class="sm">' + esc(c.title) + '</b><span class="xs mut" data-block="1">' + esc(c.teacher) + '</span></div>'; }).join('') + '</div>';
+    out += '<div class="sec"><h2>' + ic('users') + 'آخر التسجيلات</h2></div><div class="dg">' + o.signups.map(function (u) { return '<div class="di"><span class="av" data-s="1">' + esc(String(u.name).charAt(0)) + '</span><span class="grow">' + esc(u.name) + '<small>' + esc(String(u.created_at).slice(0, 16)) + '</small></span></div>'; }).join('') + '</div>';
+    out += '<div class="al a-gold" data-mt="1"><div class="tx"><b>القرارات تتم من لوحة التحكم</b><p>القبول والنشر والإعدادات وإصدار تراخيص الأساتذة تحتاج التحقق الثنائي في التطبيق، حمايةً لحسابك.</p></div></div><button class="btn vio full" data-a="open-app" data-v="home">' + ic('shield', 's') + 'فتح لوحة التحكم</button>';
+    return out;
+  }
+  var INFO = {
+    terms: ['شروط الاستخدام', '<b>فارموسيا منصة تعليمية</b> تربط الطلاب بأساتذة معتمدين. المحتوى ملك أساتذته، ولا يجوز نسخه أو تسجيله أو مشاركته.<br><br><b>الاشتراك:</b> يتم الاتفاق والدفع بين الطالب والأستاذ مباشرة، وتصدر المنصة كوداً مرتبطاً بحساب الطالب. مدة الاشتراك تبدأ من التفعيل.<br><br><b>الحساب شخصي:</b> يعمل على ٣ أجهزة كحد أقصى، والدخول من جهاز رابع يُخرج الأقدم.<br><br><b>المحتوى المخالف</b> (إساءة، تسريب أسئلة، ادعاء اعتماد غير صحيح) يُبلَّغ عنه ويُراجع ويُخفى.'],
+    privacy: ['الخصوصية', 'نحفظ فقط ما يلزم لحسابك: الاسم، الدراسة، الاشتراكات، التقدّم، وما تكتبه في النقاش.<br><br><b>تيليجرام:</b> نحفظ معرّف حسابك واسم المستخدم لربط الحساب وإرسال الرموز والتنبيهات. يمكنك فصل الربط في أي وقت بـ /unlink.<br><br><b>لا نبيع بياناتك</b> ولا نعرض رقم هاتفك للأساتذة أو الطلاب. يمكنك تنزيل بياناتك أو حذف حسابك من «حسابي».'],
+    bot: ['تعليمات البوت', '<b>/menu</b> لوحتك (كورساتك، الإشعارات، ملفك)<br><b>/courses</b> كورساتي والمحاضرات — اضغط محاضرة فيصلك رابط تشغيل خاص بك<br><b>/me</b> ملفي<br><b>/teacher</b> لوحة الأستاذ: الطلبات، الأسئلة (اكتب ردّك في المحادثة)، وإضافة ملف لمحاضرة بإرساله<br><b>/status</b> حالة الربط · <b>/unlink</b> فصل الحساب<br><br><b>رموز التحقق والاسترداد</b> تصلك هنا فقط. لا تشاركها مع أحد، ولن نطلبها منك أبداً.'],
+    link: ['ربط الحساب بتيليجرام', '']
+  };
+  function vInfo(k) { var x = INFO[k]; return '<div class="sec"><h2>' + ic('info') + x[0] + '</h2></div>' + (k === 'link' ? linkSteps() : '<div class="card prose">' + x[1] + '</div>'); }
+
+  function drawer() {
+    var d = S.data;
+    var g = function (t, items) { return '<span class="dg-t">' + t + '</span><div class="dg">' + items.map(function (x) { return '<button class="di" data-a="' + x[0] + '" data-v="' + (x[1] || '') + '"' + (x[5] ? ' data-url="' + x[5] + '"' : '') + '><span class="ti ' + x[2] + '">' + ic(x[3]) + '</span><span class="grow">' + x[4] + '</span>' + ic('chevl', 's ch') + '</button>'; }).join('') + '</div>'; };
+    return '<div class="scrim' + (S.drawer ? ' open' : '') + '" data-a="drawer"></div><aside class="drawer' + (S.drawer ? ' open' : '') + '"' + (S.drawer ? '' : ' inert') + '><div class="row">' + avatar() + '<span class="grow"><b>' + esc(d.me.name) + '</b><span class="xs mut ltr" data-block="1">' + (S.tg.username ? '@' + esc(S.tg.username) : '') + '</span></span><button class="ib" data-a="drawer" aria-label="إغلاق">' + ic('x') + '</button></div>' +
+      g('حسابي', [['go', 'me', 'k-indigo', 'user', 'ملفي الشخصي'], ['tab', 'courses', 'k-mint', 'book', 'كورساتي'], ['go', 'saved', 'k-rose', 'bookmark', 'المحفوظات'], ['open-app', 'my', 'k-sky', 'download', 'التنزيلات والملفات']].concat(d.teacher ? [['go', 'teacher', 'k-gold', 'teacher', 'لوحة الأستاذ']] : []).concat(d.owner ? [['go', 'owner', 'k-violet', 'shield', 'لوحة المالك']] : [])) +
+      g('فارموسيا', [['open', '', 'k-sky', 'globe', 'الموقع الرسمي', 'https://pharmosia.pages.dev/'], ['open', '', 'k-green', 'download', 'تثبيت التطبيق (أندرويد)', 'https://pharmosia.pages.dev/download/pharmosia.apk'], ['open-app', 'home', 'k-indigo', 'expand', 'فتح المنصة كاملة']]) +
+      g('المساعدة', [['go', 'info:bot', 'k-mint', 'help', 'تعليمات البوت'], ['go', 'info:link', 'k-sky', 'link', 'ربط الحساب والمزامنة'], ['go', 'info:terms', 'k-slate', 'review', 'شروط الاستخدام'], ['go', 'info:privacy', 'k-slate', 'shield', 'الخصوصية']]) +
+      g('التواصل والدعم', [['open', '', 'k-sky', 'tg', 'دعم فارموسيا على تيليجرام', 'https://t.me/Farmosia'], ['open', '', 'k-rose', 'mail', 'البريد: supportpharmosia@gmail.com', 'mailto:supportpharmosia@gmail.com'], ['open', '', 'k-indigo', 'msg', 'بوت فارموسيا @Pharmoapp', 'https://t.me/Pharmoapp']]) +
+      '<p class="xs mut" data-center="1">فارموسيا · الواجهة المصغّرة 1.0</p></aside>';
+  }
+  function dock() {
+    var v = S.view, unread = (S.data.notifications || []).filter(function (x) { return x.created_at > (+localStorage.getItem('ph.tgseen') || 0); }).length;
+    var items = [['home', 'home', 'الرئيسية'], ['courses', 'book', 'كورساتي'], ['activate', 'key', 'تفعيل'], ['alerts', 'bell', 'التنبيهات'], [S.data.teacher ? 'teacher' : S.data.owner ? 'owner' : 'me', S.data.teacher ? 'teacher' : S.data.owner ? 'shield' : 'user', S.data.teacher ? 'الأستاذ' : S.data.owner ? 'المالك' : 'حسابي']];
+    return '<nav class="dock">' + items.map(function (x) { return '<button class="dk' + (x[0] === 'activate' ? ' fab' : '') + '" data-a="tab" data-v="' + x[0] + '"' + (v === x[0] ? ' aria-current="page"' : '') + '><span class="dki">' + ic(x[1]) + '</span>' + (x[0] === 'activate' ? '' : x[2]) + (x[0] === 'alerts' && unread ? '<span class="badge">' + n(unread) + '</span>' : '') + '</button>'; }).join('') + '</nav>';
+  }
+  function render() {
+    if (!S.data) return;
+    post('web_app_setup_back_button', { is_visible: S.stack.length > 0 || S.drawer });
+    var v = S.view, body = v === 'courses' ? vCourses() : v === 'course' ? vCourse(S.arg) : v === 'activate' ? vActivate() : v === 'alerts' ? vAlerts() : v === 'me' ? vMe() : v === 'teacher' ? vTeacher() : v === 'owner' ? vOwner() : v === 'saved' ? '<div class="sec"><h2>' + ic('bookmark') + 'المحفوظات</h2></div>' + vSavedList() : /^info:/.test(v) ? vInfo(v.slice(5)) : vHome();
+    $m.innerHTML = header() + '<main class="view stack" data-k="' + esc(v) + '">' + body + '</main>' + drawer() + dock();
+    $m.querySelectorAll('.bar i[data-w]').forEach(function (el) { el.style.setProperty('width', el.getAttribute('data-w') + '%'); });
+  }
+
+  /* ---------- actions ---------- */
+  function openApp(route) { openLink(location.origin + '/app/index.html#' + route); }
+  document.addEventListener('input', function (e) { var t = e.target; if (t.id === 'code') S.code = t.value.trim(); else if (t.dataset.reply) S.reply[t.dataset.reply] = t.value; });
+  document.addEventListener('click', function (e) {
+    var a0 = e.target.closest('a[data-out]'); if (a0) { e.preventDefault(); openLink(location.origin + a0.getAttribute('href')); return; }
+    var b = e.target.closest('[data-a]'); if (!b) return;
+    var a = b.dataset.a, v = b.dataset.v, id = b.dataset.id;
+    if (a === 'retry') { $m.innerHTML = '<div class="boot"><span class="spin"></span></div>'; boot(); return; }
+    if (a === 'drawer') { haptic(); S.drawer = !S.drawer; render(); return; }
+    if (a === 'tab') { tab(v); return; }
+    if (a === 'go') { if (v === 'course') go('course', id); else go(v); return; }
+    if (a === 'open') { haptic(); S.drawer = false; openLink(b.dataset.url); render(); return; }
+    if (a === 'open-app') { haptic(); openApp(v); return; }
+    if (a === 'watch') {
+      haptic(); b.disabled = true;
+      call('/api/watch/link', { lesson_id: id }).then(function (r) { b.disabled = false; if (!r.ok || !r.data.url) return fail(r, 'تعذّر تشغيل المحاضرة'); openLink(r.data.url); toast('green', 'جارٍ فتح المشغّل', 'يُحفظ موضع مشاهدتك تلقائياً.'); });
+      return;
+    }
+    if (a === 'paste') { haptic(); if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function (t) { S.code = String(t || '').trim(); render(); }, function () { toast('gold', 'الصق يدوياً', 'اضغط مطولاً داخل الحقل واختر لصق.'); }); return; }
+    if (a === 'redeem') {
+      var code = (document.getElementById('code') || {}).value || S.code; code = String(code).trim();
+      if (!/^[A-Za-z0-9_-]{43}$/.test(code)) { haptic('err'); toast('gold', 'صيغة الكود غير صحيحة', 'الصقه كما وصلك تماماً.'); return; }
+      S.busy = true; render();
+      call('/api/codes/redeem', { code: code }).then(function (r) { S.busy = false; if (!r.ok) { render(); return fail(r, 'لم يُفعَّل الكود'); } S.code = ''; haptic('ok'); toast('green', 'تم التفعيل 🎉', 'الكورس متاح الآن في «كورساتي».'); load(true).then(function () { tab('courses'); }); });
+      return;
+    }
+    if (a === 'activate-req') {
+      b.disabled = true;
+      call('/api/engage/request/activate', { id: id }).then(function (r) { if (!r.ok) { b.disabled = false; return fail(r, 'لم يُفعَّل الاشتراك'); } haptic('ok'); toast('green', 'تم التفعيل 🎉', 'الكورس متاح الآن.'); load(true).then(function () { tab('courses'); }); });
+      return;
+    }
+    if (a === 'request') {
+      b.disabled = true;
+      call('/api/engage/request', { course_id: id }).then(function (r) { b.disabled = false; if (!r.ok) return fail(r, r.data && r.data.error === 'request_open' ? 'لديك طلب مفتوح لهذا الكورس' : 'تعذّر إرسال الطلب'); haptic('ok'); toast('green', 'أُرسل طلبك', 'يصلك إشعار عند ردّ الأستاذ.'); load(true); });
+      return;
+    }
+    if (a === 'decide') {
+      b.disabled = true;
+      call('/api/engage/request/decide', v === 'accept' ? { id: id, action: 'accept' } : { id: id, action: 'decline', note: 'اعتذر الأستاذ عن هذا الطلب. تواصل معه للتفاصيل.' }).then(function (r) { if (!r.ok) { b.disabled = false; return fail(r); } haptic('ok'); toast(v === 'accept' ? 'green' : 'gold', v === 'accept' ? 'قُبل الطلب' : 'تم الاعتذار', v === 'accept' ? 'بعد استلام الدفع أصدر الكود.' : ''); load(true); });
+      return;
+    }
+    if (a === 'issue-open') { haptic(); S.issue = S.issue === id ? null : id; render(); return; }
+    if (a === 'dur') { haptic(); S.dur = v === 'null' ? null : +v; render(); return; }
+    if (a === 'issue') {
+      var rq = (S.data.teacher.requests || []).find(function (x) { return x.id === id; }); if (!rq) return;
+      S.busy = true; render();
+      call('/api/codes/issue', { recipient_id: rq.student_id, course_id: rq.course_id, duration_days: S.dur, reason: 'Issued from the Telegram Mini App for a subscription request' }).then(function (r) {
+        if (!r.ok) { S.busy = false; render(); return fail(r, 'لم يُصدر الكود'); }
+        return call('/api/engage/request/link', { id: rq.id, code_id: r.data.id }).then(function (l) { S.busy = false; S.issue = null; if (!l.ok) { render(); return fail(l, 'صدر الكود لكن لم يُربط بالطلب'); } haptic('ok'); toast('green', 'صدر الكود ووصل للطالب', 'يفعّله بضغطة واحدة من حسابه.'); load(true); });
+      });
+      return;
+    }
+    if (a === 'answer') {
+      var text = String(S.reply[id] || '').trim(); if (!text) { haptic('err'); return; }
+      b.disabled = true;
+      call('/api/social/comment', { course_id: b.dataset.c, parent_id: id, body: text }).then(function (r) { if (!r.ok) { b.disabled = false; return fail(r, 'لم يُنشر الرد'); } delete S.reply[id]; haptic('ok'); toast('green', 'نُشر ردّك', 'وصل للطالب.'); load(true); });
+      return;
+    }
+  });
+  boot();
+})();

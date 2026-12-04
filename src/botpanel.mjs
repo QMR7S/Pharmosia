@@ -52,7 +52,7 @@ async function home(env,ctx,w){
   u?[btn('👤 ملفي','m:me'),btn('🔎 تصفّح الكورسات','m:browse')]:null,
   w.teacher?[btn('🧑‍🏫 لوحة الأستاذ','t:home')]:null,
   w.owner?[btn('👑 لوحة المالك','o:home')]:null,
-  [{text:'🚀 افتح فارموسيا',...app(env,'home')}]));
+  [{text:'🚀 افتح فارموسيا',web_app:{url:env.PUBLIC_ORIGIN+'/app/tg.html'}}]));
 }
 async function myCourses(env,ctx,w){
  const list=(await q(env.DB,"SELECT c.id,c.title,max(coalesce(g.ends_at,0)) AS ends,min(g.ends_at IS NULL) AS forever FROM enrollment_grants g JOIN courses c ON c.id=g.course_id WHERE g.user_id=? AND "+grantSql+" GROUP BY c.id ORDER BY c.title LIMIT 20",w.u.id).all()).results;

@@ -246,3 +246,13 @@ Preview code deployed 2026-12-02 by workflow run 46949285884 (commit a633ed5 via
 
 ## 0.16.2 — 2026-12-04 (custom emoji by message)
 - An owner (OWNER_TELEGRAM_IDS) sends Premium custom emoji to @Pharmoapp; each is stored with its ordinary emoji (migration 0037_bot_emoji, applied 2026-12-04T05:36Z, additive) and replaces it in buttons and messages. /emoji_reset restores the ordinary ones. Needs the bot owner's Telegram Premium; refused sends fall back to plain.
+
+## 0.17.0 — 2026-12-04 (Phase 4, batch 5 stage A «Telegram Mini App»)
+- New Mini App for @Pharmoapp at /app/tg.html (the bot's open buttons and menu button now point here): dark glass design, account photo + @username on the left and the side panel on the right, floating five-button dock with a centre «activate» button, glowing status pills, alert cards with a coloured bar, ring statistics, follows Telegram light/dark, Telegram back/settings buttons and haptics.
+- Sign-in from the signed launch data only: /api/auth/telegram/check closes a session left by another Telegram account, then /api/auth/telegram/webapp signs the linked account in; an unlinked Telegram account sees the linking steps, never anyone's data.
+- Student: home (continue, progress rings, shortcuts, ready-to-activate subscriptions, latest alerts), my courses and saved, course with lectures (one-tap private player link), course channel and instructor contact, send a subscription request, activate by pasting a code or one tap, notifications, profile.
+- Instructor: stats, licence, subscription requests (accept / decline / issue a code for 30 d, 3 m, 6 m, 1 y or unlimited — bound to the student and linked to the request), answer questions, courses.
+- Owner: platform figures, pending instructors, courses awaiting review, new accounts; decisions stay behind admin MFA in the app.
+- Side panel: profile, courses, saved, downloads, instructor/owner panels, official website, install the Android app, open the full platform, bot instructions, account linking, terms, privacy, support (Telegram @Farmosia, email, bot).
+- New GET /api/tg/home and /api/tg/course (src/tgmini.mjs); CSP img-src allows https://t.me (Telegram profile photos).
+- Tests: server 101/101; new UI test test_tgmini (linked sign-in, other account on the same phone, unlinked, instructor).

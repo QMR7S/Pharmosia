@@ -41,7 +41,7 @@ function fixture(){
   if(m[2]==='getMe')return ok({id:1,is_bot:true,first_name:'Pharmosia',username:'Pharmoapp',has_main_web_app:true});
   if(m[2]==='getWebhookInfo')return ok({url:webhookUrl,pending_update_count:0});
   if(m[2]==='setWebhook'){webhookUrl=b.url;assert.equal(b.secret_token,await webhookSecret(BOT));return ok(true);}
-  if(m[2]==='setMyCommands')return ok(true);
+  if(m[2]==='setMyCommands'||m[2]==='setChatMenuButton')return ok(true);
   if(m[2]==='sendMessage'){sent.push(b);return ok({message_id:sent.length});}
   if(m[2]==='answerCallbackQuery'||m[2]==='editMessageText'){sent.push({method:m[2],...b});return ok(true);}
   if(m[2]==='getFile')return ok({file_id:b.file_id,file_path:'documents/x.pdf'});

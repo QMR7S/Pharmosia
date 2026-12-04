@@ -64,7 +64,7 @@ export async function botCall(env,method,body,fetcher=fetch,plain=false){
  if(!out.ok&&out.code===400&&body!==raw&&!/not modified/.test(out.description))return botCall(env,method,raw,fetcher,true);
  return out;
 }
-const appUrl=env=>env.PUBLIC_ORIGIN+'/app/';
+const appUrl=env=>env.PUBLIC_ORIGIN+'/app/tg.html';
 const openKb=env=>({inline_keyboard:[[{text:'افتح فارموسيا',web_app:{url:appUrl(env)}}]]});
 async function send(env,chatId,text,extra={},fetcher){return botCall(env,'sendMessage',{chat_id:chatId,text,parse_mode:'HTML',disable_web_page_preview:true,...extra},fetcher);}
 
@@ -83,7 +83,7 @@ export async function botInfo(env,fetcher=fetch){
   const s=await botCall(env,'setWebhook',{url,secret_token:secret,allowed_updates:['message','my_chat_member','callback_query'],max_connections:20},fetcher);
   set=s.ok;if(s.ok){await botCall(env,'setMyCommands',{commands:COMMANDS},fetcher);wh=await botCall(env,'getWebhookInfo',{},fetcher);}
  }
- if(!CMDS_SET){const c=await botCall(env,'setMyCommands',{commands:COMMANDS},fetcher);CMDS_SET=c.ok;}
+ if(!CMDS_SET){const c=await botCall(env,'setMyCommands',{commands:COMMANDS},fetcher);CMDS_SET=c.ok;if(c.ok)await botCall(env,'setChatMenuButton',{menu_button:{type:'web_app',text:'فارموسيا',web_app:{url:appUrl(env)}}},fetcher);}
  const r=me.result,w=wh.ok?wh.result:{};
  const data={ok:true,bot:{username:r.username,name:r.first_name,has_main_web_app:r.has_main_web_app===true,inline:r.supports_inline_queries===true,groups:r.can_join_groups===true},
   webhook:{ok:w.url===url,pending:Number(w.pending_update_count)||0,last_error:w.last_error_date?{at:w.last_error_date,message:String(w.last_error_message||'').slice(0,120)}:null,just_set:set}};
