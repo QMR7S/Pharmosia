@@ -267,7 +267,7 @@ window.PH_ASSIST = function (H) {
     if (q) l = l.filter(function (c) { return (c.title + ' ' + c.msgs.map(function (m) { return m.t; }).join(' ')).toLowerCase().indexOf(q) >= 0; });
     var day = 864e5, t0 = new Date(); t0.setHours(0, 0, 0, 0); t0 = t0.getTime();
     var groups = [[L('المثبّتة', 'Pinned'), l.filter(function (c) { return c.pin; })], [L('اليوم', 'Today'), l.filter(function (c) { return !c.pin && c.up >= t0; })], [L('أمس', 'Yesterday'), l.filter(function (c) { return !c.pin && c.up < t0 && c.up >= t0 - day; })], [L('أقدم', 'Older'), l.filter(function (c) { return !c.pin && c.up < t0 - day; })]];
-    return '<aside class="as-side glass' + (st.hist ? ' open' : '') + '" data-key="as-side"><div class="as-sh"><b>' + ic('clock', 's') + L('سجل المحادثات', 'Chat history') + '</b><button type="button" class="gbtn sm" data-act="as-new">' + ic('plus', 's') + L('محادثة جديدة', 'New chat') + '</button></div>' +
+    return '<aside class="as-side glass' + (st.hist ? ' open' : '') + '" data-key="as-side"><div class="as-sh"><b>' + ic('clock', 's') + L('سجل المحادثات', 'Chat history') + '</b><button type="button" class="gbtn sm" data-act="as-new" aria-label="' + L('محادثة جديدة', 'New chat') + '">' + ic('plus', 's') + L('محادثة جديدة', 'New chat') + '</button></div>' +
       '<div class="fld sm">' + ic('search', 's') + '<input id="as-search" placeholder="' + L('ابحث في المحادثات…', 'Search chats…') + '" value="' + esc(st.q) + '" autocomplete="off"></div>' +
       '<div class="as-list">' + (l.length ? groups.filter(function (g) { return g[1].length; }).map(function (g) {
         return '<p class="as-g xs muted">' + g[0] + '</p>' + g[1].map(function (c) {
@@ -357,33 +357,81 @@ window.PH_ASSIST = function (H) {
   document.addEventListener('dragleave', function (e) { if (st.drag && !e.relatedTarget) { st.drag = false; H.render(); } });
   document.addEventListener('drop', function (e) { if (S.route.name !== 'assistant' || !e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return; e.preventDefault(); st.drag = false; addFiles(e.dataTransfer.files); });
 
+  /* Phase 4: the assistant as a full chat screen (like the big chat apps): a slim bar (history ☰ · title · voice · new),
+     the whole conversation in the middle, and one composer at the bottom — attach (+), the mode as a small drop-down,
+     mic, and «Speak» that turns into Send as soon as there is text. History, usage and the rules live in a side drawer. */
+  var PH = { explain: ['اطلب شرح أي مفهوم من محاضراتك…', 'Ask me to explain anything from your lectures…'], summary: ['ماذا تريد أن ألخّص؟', 'What should I summarise?'], quiz: ['في أي موضوع أختبرك؟', 'What should I quiz you on?'], plan: ['متى امتحانك؟ وكم وقتك يومياً؟', 'When is your exam? How much time daily?'] };
+  function usage() {
+    var u = used();
+    return unlim() ? '<div class="as2-use">' + ic('sparkle', 's') + '<span>' + L('بلا حد يومي لحسابك', 'No daily limit on your account') + '</span></div>'
+      : '<div class="as2-use"><span class="mring"><i class="' + H.w5(Math.min(100, u / LIM() * 100)) + '"></i></span><span>' + L('رسائل اليوم: ', 'Messages today: ') + '<b class="num">' + n(u) + '/' + n(LIM()) + '</b></span></div>';
+  }
+  function drawer() {
+    var info = '<div class="as2-dsec"><button type="button" class="as2-dh" data-act="as-info" aria-label="' + L('طريقة الاستخدام والشروط', 'How it works & terms') + '" aria-expanded="' + !!st.info + '">' + ic('info', 's') + '<span class="grow">' + L('طريقة الاستخدام والشروط', 'How it works & terms') + '</span>' + ic('chev', 's') + '</button>' + (st.info ? infoPanel() : '') + '</div>';
+    var side = histPanel();
+    side = side.replace('<aside class="as-side glass' + (st.hist ? ' open' : '') + '" data-key="as-side">', '<aside class="as-side as2-drawer' + (st.hist ? ' open' : '') + '" data-key="as-side" role="dialog" aria-modal="true" aria-label="' + L('سجل المحادثات', 'Chat history') + '">');
+    side = side.slice(0, side.lastIndexOf('</aside>')) + usage() + info + '</aside>';
+    return '<div class="as2-scrim' + (st.hist ? ' open' : '') + '" data-act="as-hist" aria-hidden="true"></div>' + side;
+  }
+  function empty(cx) {
+    var li = lecInfo(cx);
+    return '<div class="as2-empty" data-key="as-hero"><div class="as2-logo">' + H.orb(stateNow(), 'big', 'as-big') + '</div>' +
+      '<h2>' + L('كيف أساعدك اليوم يا ' + esc(H.firstName()) + '؟', 'How can I help, ' + esc(H.firstName()) + '?') + '</h2>' +
+      '<p class="small muted">' + L('أشرح وألخّص وأختبرك من محاضراتك — اكتب أو تكلّم.', 'I explain, summarise and quiz you from your lectures — type or talk.') + '</p>' +
+      (li ? '<span class="as-ctx">' + ic('play', 's') + L('المحاضرة ' + n(li.no) + ' · ', 'Lecture ' + li.no + ' · ') + esc(T(li.it.l.t)) + '</span>' : '') + '</div>';
+  }
   function page() {
     if (LIVE && !st.asked) { st.asked = true; AL.state().then(function () { if (S.route.name === 'assistant') H.render(); }); }
-    var c0 = cur(), msgs = c0 ? c0.msgs : [], cx = ctxOf(), li = lecInfo(cx), u = used(), sNow = stateNow();
-    var head = '<div class="as-head fixed">' + H.orb(sNow, 'hd', 'as-head-orb') + '<div class="grow"><b>' + L('مساعد فارموسيا', 'Pharmosia assistant') + '</b><span class="xs as-st">' + ({ listening: L('يستمع…', 'Listening…'), thinking: L('يفكّر…', 'Thinking…'), speaking: L('يكتب الرد…', 'Replying…'), sleepy: L('نائم… المسني لأستيقظ', 'Napping… tap me'), idle: LV() ? L('متصل · جاهز لمساعدتك', 'Online · ready to help') : LIVE && srv() ? L('وضع محلي · لا يوجد نموذج متصل', 'Local mode · no model connected') : L('معاينة · ردود محلية', 'Preview · local replies') }[sNow] || '') + '</span></div>' +
-      (unlim() ? '<span class="as-use" title="' + L('بلا حد يومي', 'No daily limit') + '"><span class="xs num">∞</span></span>' : '<span class="as-use" title="' + L('رسائل اليوم', 'Messages today') + '"><span class="mring"><i class="' + H.w5(Math.min(100, u / LIM() * 100)) + '"></i></span><span class="xs num">' + n(u) + '/' + n(LIM()) + '</span></span>') +
-      '<button type="button" class="ibtn sm as-hbtn" data-act="as-hist" aria-expanded="' + st.hist + '" aria-label="' + L('السجل', 'History') + '">' + ic('clock', 's') + '</button><button type="button" class="ibtn sm" data-act="as-new" aria-label="' + L('محادثة جديدة', 'New chat') + '">' + ic('plus', 's') + '</button><button type="button" class="ibtn sm' + (st.voice ? ' on' : '') + '" data-act="as-von" aria-label="' + L('محادثة صوتية', 'Voice chat') + '">' + ic('wave', 's') + '</button><button type="button" class="ibtn sm' + (st.info ? ' on' : '') + '" data-act="as-info" aria-expanded="' + st.info + '" aria-label="' + L('تعليمات وشروط', 'How it works & terms') + '">' + ic('info', 's') + '</button></div>';
-    var body;
-    if (st.voice) body = voicePanel();
-    else body = '<div class="as-log" id="as-log" aria-live="polite">' + (msgs.length ? (li ? '<div class="as-ctxbar"><span class="as-ctx sm">' + ic('play', 's') + L('السياق: المحاضرة ' + n(li.no) + ' · ', 'Context: lecture ' + li.no + ' · ') + esc(T(li.it.l.t)) + '</span></div>' : '') + msgs.map(function (m, k) { return msgHtml(m, k, k === msgs.length - 1); }).join('') : hero(cx)) + '</div>' +
-      (msgs.length ? '<button type="button" id="as-down" class="as-down" data-act="as-down" aria-label="' + L('إلى آخر المحادثة', 'Jump to the latest') + '">' + ic('down', 's') + '</button>' : '') +
-      '<div class="as-compose"><div class="as-modes fixed">' + MODES.map(function (m) { var on = st.mode === m[0]; return '<button type="button" class="chip sm" data-act="as-mode" data-v="' + m[0] + '" aria-pressed="' + on + '">' + ic(m[1], 's') + tx(m[2]) + '</button>'; }).join('') + '</div>' +
-      attTray() + '<div class="as-box fixed' + (st.drag ? ' drag' : '') + '"><button type="button" class="as-clip' + (st.tray ? ' on' : '') + '" data-act="as-tray" aria-expanded="' + st.tray + '" aria-label="' + L('إرفاق صورة أو ملف', 'Attach an image or file') + '">' + ic('clip') + '</button><button type="button" class="as-mic' + (st.listening ? ' on' : '') + '" data-act="as-mic" aria-pressed="' + !!st.listening + '" aria-label="' + L('إملاء صوتي', 'Dictate') + '">' + ic('mic') + '</button><textarea id="as-q" rows="1" maxlength="' + MAXC + '" placeholder="' + tx({ explain: ['اطلب شرح أي مفهوم من محاضراتك…', 'Ask me to explain anything from your lectures…'], summary: ['ماذا تريد أن ألخّص؟', 'What should I summarise?'], quiz: ['في أي موضوع أختبرك؟', 'What should I quiz you on?'], plan: ['متى امتحانك؟ وكم وقتك يومياً؟', 'When is your exam? How much time daily?'] }[st.mode]) + '" enterkeyhint="send"></textarea><span class="as-cnt xs num" id="as-cnt">0/' + MAXC + '</span>' +
-      (st.stream || st.thinking ? '<button type="button" class="as-send stop" data-act="as-stop" aria-label="' + L('إيقاف', 'Stop') + '">' + ic('hold') + '</button>' : '<button type="button" class="as-send" data-act="as-send" aria-label="' + L('إرسال', 'Send') + '">' + ic('send') + '</button>') + '</div>' +
-      '<p class="as-foot xs muted">' + ic('info', 's') + ' ' + L('للتعلّم فقط، وليس استشارة طبية. قد يخطئ — راجع المصدر وأستاذك.', 'For learning only, not medical advice. It can be wrong — check the source and your instructor.') + '</p></div>';
-    return '<div class="as fixed' + (st.hist ? ' hist' : '') + '" data-key="as">' + histPanel() + '<section class="as-main glass" data-key="as-main">' + head + infoPanel() + body + '</section></div>';
+    var c0 = cur(), msgs = c0 ? c0.msgs : [], cx = ctxOf(), li = lecInfo(cx), sNow = stateNow();
+    var mNow = MODES.find(function (m) { return m[0] === st.mode; }) || MODES[0], busy = !!(st.stream || st.thinking);
+    var status = { listening: L('يستمع…', 'Listening…'), thinking: L('يفكّر…', 'Thinking…'), speaking: L('يكتب الرد…', 'Replying…'), sleepy: L('نائم… المسني لأستيقظ', 'Napping… tap me'), idle: LV() ? L('متصل', 'Online') : L('وضع محلي', 'Local mode') }[sNow] || L('متصل', 'Online');
+    var bar = '<div class="as2-bar fixed">' +
+      '<button type="button" class="as2-ib" data-act="as-hist" aria-expanded="' + st.hist + '" aria-label="' + L('السجل والإعدادات', 'History & settings') + '">' + ic('list') + '</button>' +
+      '<div class="as2-title">' + H.orb(sNow, 'hd', 'as-head-orb') + '<span class="tt"><b>' + L('المساعد', 'Assistant') + '</b><span class="xs as-st">' + status + '</span></span></div>' +
+      '<button type="button" class="as2-ib' + (st.voice ? ' on' : '') + '" data-act="as-von" aria-pressed="' + !!st.voice + '" aria-label="' + L('محادثة صوتية', 'Voice chat') + '">' + ic('wave') + '</button>' +
+      '<button type="button" class="as2-ib" data-act="as-new" aria-label="' + L('محادثة جديدة', 'New chat') + '">' + ic('edit') + '</button></div>';
+    var log, comp = '';
+    if (st.voice) log = '<div class="as-log as2-log" id="as-log">' + voicePanel() + '</div>';
+    else {
+      log = '<div class="as-log as2-log" id="as-log" aria-live="polite">' + (msgs.length ? '<div class="as2-thread">' + (li ? '<div class="as-ctxbar"><span class="as-ctx sm">' + ic('play', 's') + L('السياق: المحاضرة ' + n(li.no) + ' · ', 'Context: lecture ' + li.no + ' · ') + esc(T(li.it.l.t)) + '</span></div>' : '') + msgs.map(function (m, k) { return msgHtml(m, k, k === msgs.length - 1); }).join('') + '</div>' : empty(cx)) + '</div>' +
+        (msgs.length ? '<button type="button" id="as-down" class="as-down" data-act="as-down" aria-label="' + L('إلى آخر المحادثة', 'Jump to the latest') + '">' + ic('down', 's') + '</button>' : '');
+      var sug = msgs.length ? '' : '<div class="as2-sug" role="list">' + suggestions(cx).map(function (s0, i) { return '<button type="button" class="as2-chip" role="listitem" data-act="as-sug" data-v="' + i + '">' + ic(MODES.find(function (m) { return m[0] === s0[0]; })[1], 's') + '<span>' + esc(s0[1]) + '</span></button>'; }).join('') + '</div>';
+      comp = '<div class="as2-comp">' + sug + attTray() +
+        '<div class="as2-box fixed' + (st.drag ? ' drag' : '') + (st.att.length || ((document.getElementById('as-q') || {}).value || '').trim() ? ' has-text' : '') + '">' +
+        '<textarea id="as-q" rows="1" maxlength="' + MAXC + '" placeholder="' + tx(PH[st.mode] || PH.explain) + '" enterkeyhint="send" aria-label="' + L('رسالتك', 'Your message') + '"></textarea>' +
+        '<div class="as2-row"><button type="button" class="as2-rb' + (st.tray ? ' on' : '') + '" data-act="as-tray" aria-expanded="' + st.tray + '" aria-label="' + L('إرفاق صورة أو ملف', 'Attach an image or file') + '">' + ic('plus') + '</button>' +
+        '<div class="as2-mode"><button type="button" class="as2-mb" data-act="as-mpick" aria-haspopup="menu" aria-expanded="' + !!st.mpick + '">' + ic(mNow[1], 's') + '<span>' + tx(mNow[2]) + '</span>' + ic('chev', 's') + '</button>' +
+          (st.mpick ? '<div class="as2-menu" role="menu">' + MODES.map(function (m) { var on = st.mode === m[0]; return '<button type="button" role="menuitemradio" aria-checked="' + on + '" class="as2-mi' + (on ? ' on' : '') + '" data-act="as-mode" data-v="' + m[0] + '"><span class="cap-ic">' + ic(m[1], 's') + '</span><span class="t"><b>' + tx(m[2]) + '</b><span>' + tx(m[3]) + '</span></span>' + (on ? ic('check', 's') : '') + '</button>'; }).join('') + '</div>' : '') + '</div>' +
+        '<span class="grow"></span><span class="as-cnt xs num" id="as-cnt">0/' + MAXC + '</span>' +
+        '<button type="button" class="as2-rb' + (st.listening ? ' on' : '') + '" data-act="as-mic" aria-pressed="' + !!st.listening + '" aria-label="' + L('إملاء صوتي', 'Dictate') + '">' + ic('mic') + '</button>' +
+        (busy ? '<button type="button" class="as2-send stop" data-act="as-stop" aria-label="' + L('إيقاف', 'Stop') + '">' + ic('hold') + '</button>'
+          : '<button type="button" class="as2-send" data-act="as-send" aria-label="' + L('إرسال', 'Send') + '">' + ic('send') + '</button><button type="button" class="as2-speak" data-act="as-von" aria-label="' + L('محادثة صوتية', 'Voice chat') + '">' + ic('wave', 's') + '<span>' + L('تحدّث', 'Speak') + '</span></button>') +
+        '</div></div><p class="as2-foot xs muted">' + L('للتعلّم فقط، وليس استشارة طبية · قد يخطئ، راجع المصدر وأستاذك.', 'For learning only, not medical advice · it can be wrong; check the source.') + '</p></div>';
+    }
+    requestAnimationFrame(fit);
+    return '<div class="as as2 fixed' + (st.hist ? ' hist' : '') + '" data-key="as">' + drawer() + '<section class="as-main as2-main" data-key="as-main">' + bar + log + comp + '</section></div>';
   }
-  function count(t) { var c = document.getElementById('as-cnt'); if (c) { c.textContent = t.value.length + '/' + MAXC; c.classList.toggle('near', t.value.length > MAXC * 0.85); } t.style.setProperty('--rows', Math.min(6, Math.max(1, t.value.split('\n').length))); t.style.height = 'auto'; t.style.height = Math.min(160, t.scrollHeight) + 'px'; var hd = document.querySelector('.as-head .aio'); if (hd && !st.stream) { hd.style.setProperty('--ey', '.8'); hd.style.setProperty('--ex', '0'); } }
+  /* the chat fills exactly the screen under the app bar, so only the conversation scrolls */
+  function fit() {
+    var a = document.querySelector('.as2'); if (!a) { document.documentElement.classList.remove('as-route'); return; }
+    if (!document.documentElement.classList.contains('as-route')) { document.documentElement.classList.add('as-route'); window.scrollTo(0, 0); }
+    var top = Math.max(0, Math.round(a.getBoundingClientRect().top + (window.scrollY || 0)));
+    a.style.setProperty('--as-top', (top + 10) + 'px');
+  }
+  window.addEventListener('resize', function () { if (S.route.name === 'assistant') fit(); });
+  function count(t) { var bx = t.closest && t.closest('.as2-box'); if (bx) bx.classList.toggle('has-text', !!(t.value.trim() || st.att.length)); var c = document.getElementById('as-cnt'); if (c) { c.textContent = t.value.length + '/' + MAXC; c.classList.toggle('near', t.value.length > MAXC * 0.85); } t.style.setProperty('--rows', Math.min(6, Math.max(1, t.value.split('\n').length))); t.style.height = 'auto'; t.style.height = Math.min(160, t.scrollHeight) + 'px'; var hd = document.querySelector('.as-head .aio'); if (hd && !st.stream) { hd.style.setProperty('--ey', '.8'); hd.style.setProperty('--ex', '0'); } }
 
   /* idle → sleepy after a while; any interaction wakes the orb */
   function wake() { if (st.sleepy) { st.sleepy = false; document.querySelectorAll('.as [data-orb]').forEach(function (o) { o.dataset.state = stateNow(); if (window.PH_REACT) PH_REACT(o, 'hop'); }); } clearTimeout(st.idleT); st.idleT = setTimeout(function () { if (S.route.name === 'assistant' && !st.stream && !st.voice) { st.sleepy = true; document.querySelectorAll('.as [data-orb]').forEach(function (o) { o.dataset.state = stateNow(); }); } }, 45000); }
   ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { if (S.route.name === 'assistant') wake(); }, { passive: true }); });
 
   function click(a, v, b) {
+    if (st.mpick && a !== 'as-mpick' && a !== 'as-mode') st.mpick = false;
     switch (a) {
       case 'as-tray': st.tray = !st.tray; H.haptic(); H.render(); return true;
       case 'as-unatt': st.att.splice(+v, 1); H.haptic(); H.render(); return true;
-      case 'as-mode': st.mode = v; S.aimode = v; H.haptic(); H.render(); var qq = document.getElementById('as-q'); if (qq && !st.voice) qq.focus(); return true;
+      case 'as-mpick': st.mpick = !st.mpick; H.haptic(); H.render(); return true;
+      case 'as-mode': st.mpick = false; st.mode = v; S.aimode = v; H.haptic(); H.render(); var qq = document.getElementById('as-q'); if (qq && !st.voice) qq.focus(); return true;
       case 'as-sug': var sg = suggestions(ctxOf())[+v]; if (sg) { st.mode = sg[0]; send(sg[1], sg[0]); } return true;
       case 'as-send': var inp = document.getElementById('as-q'); if (inp && (inp.value.trim() || st.att.length)) { var tv = inp.value; inp.value = ''; count(inp); send(tv); } else { H.haptic('err'); orbState('surprised', 700); } return true;
       case 'as-stop': if (st.thinking) { st.thinking = false; st.stream && cancelAnimationFrame(st.stream.timer); } finish(true); return true;
@@ -413,6 +461,6 @@ window.PH_ASSIST = function (H) {
   function keydown(e) { if (e.target && e.target.id === 'as-q' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); click('as-send'); return true; } return false; }
   /* open from a lecture: set the context and ask straight away */
   function fromLesson(cid, key, mode) { stopMic(); st.voice = null; st.from = 'lesson'; newConv({ cid: cid, key: key }); st.ctx = { cid: cid, key: key }; st.mode = mode === 'sum' ? 'summary' : mode === 'quiz' ? 'quiz' : 'explain'; var li = lecInfo(st.ctx); setTimeout(function () { send(st.mode === 'summary' ? L('لخّص المحاضرة ' + n(li.no) + ': ' + T(li.it.l.t), 'Summarise lecture ' + li.no + ': ' + T(li.it.l.t)) : st.mode === 'quiz' ? L('اختبرني في المحاضرة ' + n(li.no), 'Quiz me on lecture ' + li.no) : L('اشرح لي المحاضرة ' + n(li.no) + ': ' + T(li.it.l.t), 'Explain lecture ' + li.no + ': ' + T(li.it.l.t)), st.mode); }, 250); }
-  function leave() { stopMic(); if (st.voice) st.voice = null; st.from = null; st.tray = false; st.drag = false; }
+  function leave() { document.documentElement.classList.remove('as-route'); stopMic(); if (st.voice) st.voice = null; st.from = null; st.tray = false; st.drag = false; }
   return { page: page, click: click, input: input, keydown: keydown, fromLesson: fromLesson, leave: leave, state: stateNow };
 };

@@ -232,7 +232,7 @@ window.PH_BOOT = function () {
   }
   function sideLooks() {
     var look = S.themeAuto ? 'auto' : (S.palette || S.theme);
-    var L4 = [['light', 'فاتح', 'Light'], ['dark', 'داكن', 'Dark'], ['indigo', 'نيلي', 'Indigo'], ['sand', 'رملي', 'Sand']];
+    var L4 = [['light', 'فاتح', 'Light'], ['dark', 'داكن', 'Dark'], ['black', 'أسود', 'Black'], ['indigo', 'نيلي', 'Indigo'], ['sand', 'رملي', 'Sand']];
     return '<div class="side-looks fixed" role="group" aria-label="' + L('الثيم', 'Theme') + '">' + L4.map(function (o) { return '<button type="button" class="sl sl-' + o[0] + '" data-act="look" data-v="' + o[0] + '" aria-pressed="' + (look === o[0]) + '" title="' + L(o[1], o[2]) + '"><i aria-hidden="true"></i><span>' + L(o[1], o[2]) + '</span></button>'; }).join('') + '</div>';
   }
   function menuTail() {
@@ -1353,12 +1353,12 @@ window.PH_BOOT = function () {
     function tile(act, v, on, inner, label) { return '<button type="button" class="look-tile" data-act="' + act + '" data-v="' + v + '" aria-pressed="' + on + '"' + (label ? ' aria-label="' + label + '"' : '') + '>' + inner + '</button>'; }
     function prev(k) { return '<span class="lkp lkp-' + k + '" aria-hidden="true"><i class="a"></i><i class="c"></i><span class="d"><i></i><i></i><i></i></span></span>'; }
     var look = S.themeAuto ? 'auto' : (S.palette || S.theme);
-    var looks = [['light', 'فاتح', 'Light', 'هادئ ومشرق للنهار', 'Calm and bright for daytime'], ['dark', 'داكن', 'Dark', 'مريح للعين ليلاً', 'Easy on the eyes at night'], ['indigo', 'نيلي', 'Indigo', 'داكن بلمسة بنفسجية', 'Dark with a violet glow'], ['sand', 'رملي', 'Sand', 'ورقي دافئ للقراءة الطويلة', 'Warm paper for long reading'], ['auto', 'تلقائي', 'Automatic', 'يتبع وضع جهازك', 'Follows your device']];
+    var looks = [['light', 'فاتح', 'Light', 'هادئ ومشرق للنهار', 'Calm and bright for daytime'], ['dark', 'داكن', 'Dark', 'مريح للعين ليلاً', 'Easy on the eyes at night'], ['black', 'أسود', 'Black', 'أسود حقيقي يوفّر البطارية', 'True black, saves battery'], ['indigo', 'نيلي', 'Indigo', 'داكن بلمسة بنفسجية', 'Dark with a violet glow'], ['sand', 'رملي', 'Sand', 'ورقي دافئ للقراءة الطويلة', 'Warm paper for long reading'], ['auto', 'تلقائي', 'Automatic', 'يتبع وضع جهازك', 'Follows your device']];
     var fas = [['tajawal', 'تجوّل', 'Tajawal'], ['cairo', 'القاهرة', 'Cairo'], ['plex', 'بلكس', 'IBM Plex'], ['almarai', 'المراعي', 'Almarai'], ['kufi', 'كوفي', 'Noto Kufi']];
     var fes = [['inter', 'Inter'], ['manrope', 'Manrope'], ['plexen', 'IBM Plex Sans']];
     var sizes = [['s', 14], ['m', 16], ['l', 18], ['xl', 20], ['xxl', 22]];
     var sizeName = { s: L('صغير', 'Small'), m: L('عادي', 'Default'), l: L('كبير', 'Large'), xl: L('أكبر', 'Larger'), xxl: L('الأكبر', 'Largest') };
-    var sumTheme = { light: L('فاتح', 'Light'), dark: L('داكن', 'Dark'), indigo: L('نيلي', 'Indigo'), sand: L('رملي', 'Sand'), auto: L('تلقائي', 'Automatic') }[look];
+    var sumTheme = { light: L('فاتح', 'Light'), dark: L('داكن', 'Dark'), black: L('أسود', 'Black'), indigo: L('نيلي', 'Indigo'), sand: L('رملي', 'Sand'), auto: L('تلقائي', 'Automatic') }[look];
     var sumFont = (fas.find(function (o) { return o[0] === (S.fa || 'tajawal'); }) || fas[0]);
     var summary = '<span class="fold-sum">' + (S.lang === 'ar' ? 'العربية' : 'English') + ' · ' + sumTheme + ' · ' + L(sumFont[1], sumFont[2]) + ' · ' + sizeName[S.fs] + '</span>';
     return '<section class="card glass stack" data-key="look"><h2>' + ic('sun') + '<span class="fold-tt">' + L('المظهر واللغة', 'Appearance & language') + summary + '</span></h2>' +
@@ -1373,7 +1373,9 @@ window.PH_BOOT = function () {
       '<div class="look-sec"><div class="look-h"><b>' + L('الخط الإنجليزي', 'English font') + '</b><span class="xs muted">' + L('للإنجليزية والأرقام', 'For English and numbers') + '</span></div><div class="look-grid">' +
         fes.map(function (o) { return tile('fe', o[0], (S.fe || 'inter') === o[0], '<span class="ff ff-' + o[0] + '" lang="en" dir="ltr">Aa 123</span><span class="s" lang="en">' + o[1] + '</span>'); }).join('') + '</div></div>' +
       '<div class="look-sec"><div class="look-h"><b>' + L('حجم النص', 'Text size') + '</b><span class="xs muted">' + sizeName[S.fs] + '</span></div>' +
-        '<div class="fs-track" role="group" aria-label="' + L('حجم النص', 'Text size') + '">' + sizes.map(function (z) { return '<button type="button" data-act="fs" data-v="' + z[0] + '" aria-pressed="' + (S.fs === z[0]) + '" aria-label="' + sizeName[z[0]] + '"><b style-fs="' + z[1] + '">' + L('أ', 'A') + '</b><i></i></button>'; }).join('') + '</div>' +
+        (function () { var ix = Math.max(0, sizes.map(function (z) { return z[0]; }).indexOf(S.fs)); return '<div class="fs-range"><div class="ends"><b class="a1">' + L('أ', 'A') + '</b><span class="xs">' + L('اسحب لتغيير حجم النص', 'Slide to change the text size') + '</span><b class="a2">' + L('أ', 'A') + '</b></div>' +
+          '<input type="range" id="fs-range" min="0" max="4" step="1" value="' + ix + '" data-fsrange aria-label="' + L('حجم النص', 'Text size') + '" aria-valuetext="' + sizeName[S.fs] + '">' +
+          '<div class="fs-ticks" aria-hidden="true">' + sizes.map(function (z) { return '<span' + (z[0] === S.fs ? ' class="on"' : '') + '>' + sizeName[z[0]] + '</span>'; }).join('') + '</div></div>'; })() +
         '<div class="fs-sample"><b>' + L('هكذا ستبدو النصوص', 'This is how text will look') + '</b><span class="small">' + L('محاضرة الصيدلانيات — الجزء الثاني: الأشكال الصيدلانية الصلبة.', 'Pharmaceutics lecture — part two: solid dosage forms.') + '</span></div></div>' +
       (S.lang === 'ar' ? '<div class="look-sec"><div class="look-h"><b>الأرقام</b><span class="xs muted">في الأسعار والإحصائيات</span></div>' + prefSw('nums', S.nums, [['ar', '۱۲۳'], ['en', '123']], false) + '</div>' : '') +
       '</section>';
@@ -1532,7 +1534,8 @@ window.PH_BOOT = function () {
     if (user.live && window.PH_LNOTES) PH_LNOTES.apply(DB, S, user);   // live: notifications derived from server state
     var h = document.documentElement;
     h.lang = S.lang; h.dir = S.lang === 'ar' ? 'rtl' : 'ltr'; h.dataset.theme = S.theme; h.dataset.fs = S.fs; ['palette', 'fa', 'fe'].forEach(function (k) { if (S[k]) h.dataset[k] = S[k]; else delete h.dataset[k]; }); if (ACC) ACC.apply();
-    var meta = $('meta[name=theme-color]'); if (meta) meta.content = S.palette === 'indigo' ? '#0E1130' : S.palette === 'sand' ? '#F5EFE3' : S.theme === 'dark' ? '#0C1928' : '#F4F7FA';
+    requestAnimationFrame(function () { fsPaint(document.getElementById('fs-range')); });
+    var meta = $('meta[name=theme-color]'); if (meta) meta.content = S.palette === 'indigo' ? '#0E1130' : S.palette === 'black' ? '#000000' : S.palette === 'sand' ? '#F5EFE3' : S.theme === 'dark' ? '#0C1928' : '#F4F7FA';
     document.title = tx(TITLES[S.route.name] || ['فارموسيا', 'Pharmosia']) + ' · Pharmosia';
     $('.skip').textContent = L('انتقل إلى المحتوى', 'Skip to content');
     var key = S.route.name + (S.route.id ? '-' + S.route.id : '');
@@ -1644,7 +1647,7 @@ window.PH_BOOT = function () {
       case 'fold': S.fold[v] = !folded(v); lset('fold', S.fold); haptic(); render('[data-act=fold][data-v="' + v + '"]'); break;
       case 'look':
         if (v === 'auto') { try { localStorage.removeItem('ph.theme'); } catch (x) { /* */ } if (user.live && window.PH_API && PH_API.queuePref) PH_API.queuePref('theme', null); lookSet('palette', ''); S.themeAuto = true; S.palette = ''; haptic('ok'); vt('theme', 0, 0, function () { S.theme = deviceTheme(); render(); }); break; }
-        (function () { var base = v === 'indigo' ? 'dark' : v === 'sand' ? 'light' : v, pal = v === 'indigo' || v === 'sand' ? v : ''; if (['light', 'dark'].indexOf(base) < 0) return; S.themeAuto = false; rawSet('theme', base); lookSet('palette', pal); haptic(); var r = b.getBoundingClientRect(); vt('theme', r.left + r.width / 2, r.top + r.height / 2, function () { S.theme = base; S.palette = pal; render(); }); })();
+        (function () { var base = v === 'indigo' || v === 'black' ? 'dark' : v === 'sand' ? 'light' : v, pal = v === 'indigo' || v === 'sand' || v === 'black' ? v : ''; if (['light', 'dark'].indexOf(base) < 0) return; S.themeAuto = false; rawSet('theme', base); lookSet('palette', pal); haptic(); var r = b.getBoundingClientRect(); vt('theme', r.left + r.width / 2, r.top + r.height / 2, function () { S.theme = base; S.palette = pal; render(); }); })();
         break;
       case 'lang-auto': try { localStorage.removeItem('ph.lang'); } catch (x) { /* */ } if (user.live && window.PH_API && PH_API.queuePref) PH_API.queuePref('lang', null); S.langAuto = true; haptic('ok'); vt('lang', 0, 0, function () { S.lang = deviceLang(); render(); }); break;
       case 'fa': if (['tajawal', 'cairo', 'plex', 'almarai', 'kufi'].indexOf(v) >= 0) { S.fa = v === 'tajawal' ? '' : v; lookSet('fa', S.fa); haptic(); render(); } break;
@@ -1816,6 +1819,12 @@ window.PH_BOOT = function () {
   function saveRecent(q) { S.recent = [q].concat(S.recent.filter(function (x) { return x !== q; })).slice(0, 6); lset('recent', S.recent); }
   document.addEventListener('focusin', function (e) { if (e.target.id === 'q' && !S.sug) { S.sug = true; render(); } });
   document.addEventListener('focusout', function (e) { if (e.target.id === 'q') setTimeout(function () { if (document.activeElement && document.activeElement.closest && document.activeElement.closest('.search-card')) return; if (S.sug) { S.sug = false; if (S.q.trim()) saveRecent(S.q.trim()); render(); } }, 180); });
+  // text-size slider: the % fill follows the thumb; the size applies when the value changes
+  function fsPaint(r) { if (r) r.style.setProperty('--fs-p', (+r.value / 4 * 100) + '%'); }
+  document.addEventListener('input', function (e) {
+    var fr = e.target && e.target.closest && e.target.closest('[data-fsrange]');
+    if (fr) { fsPaint(fr); var nv = ['s', 'm', 'l', 'xl', 'xxl'][+fr.value] || 'm'; if (nv !== S.fs) { S.fs = nv; rawSet('fs', nv); haptic(); render('#fs-range'); fsPaint(document.getElementById('fs-range')); } return; }
+  }, true);
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (EXT && EXT.input(t)) return;

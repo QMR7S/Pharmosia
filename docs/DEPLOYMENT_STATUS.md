@@ -207,3 +207,9 @@ Preview code deployed 2026-12-02 by workflow run 46949285884 (commit a633ed5 via
 - Quick search (top bar, "/" or Ctrl/⌘+K): pages from the person's own menu, courses, instructors, settings; keyboard and back-button aware.
 - Back returns to the previous scroll position; the side panel has the four themes; loading placeholders shaped like cards (PH_SKEL).
 - UI test test_ui2. Device-kept keys now include palette/fa/fe/fold/splashAt.
+
+## 0.13.0 — 2026-12-04 (Phase 4, batch 2b «Assistant layout»)
+- Assistant redesigned as a full-height conversation: slim top bar (history · title/mode · voice · new chat), centred thread, empty state with suggestion chips, compact composer (+ attach, mode menu, mic, Talk/Send that swaps as you type). History, usage, how-it-works and terms move to a side drawer (overlay on phones, fixed column from 1100 px). Page scroll locked on the assistant route; back button closes the drawer / mode menu first.
+- Black (AMOLED) theme added next to light · dark · indigo · sand · device.
+- Text size is a draggable slider (5 steps, live sample); Arabic and English fonts are horizontal strips with previews.
+- Prefs palette accepts 'black'. No migration. Server tests 97/97; all 17 UI modules pass.

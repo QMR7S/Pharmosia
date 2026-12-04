@@ -15,7 +15,7 @@ const bool=v=>typeof v==='boolean';
 const hour=v=>Number.isInteger(v)&&v>=0&&v<=23;
 // Whitelist: anything not listed is rejected, so the stored object never grows beyond this shape.
 export const PREFS=Object.freeze({
- lang:one(['ar','en',null]),theme:one(['light','dark',null]),fs:one(['s','m','l','xl','xxl']),palette:one(['indigo','sand',null]),fa:one(['cairo','plex','almarai','kufi',null]),fe:one(['manrope','plexen',null]),nums:one(['ar','en']),
+ lang:one(['ar','en',null]),theme:one(['light','dark',null]),fs:one(['s','m','l','xl','xxl']),palette:one(['indigo','sand','black',null]),fa:one(['cairo','plex','almarai','kufi',null]),fe:one(['manrope','plexen',null]),nums:one(['ar','en']),
  goal:v=>Number.isInteger(v)&&v>=60&&v<=900,autoNext:bool,
  intent:one(['student','instructor']),
  exams:v=>Array.isArray(v)&&v.length<=8&&v.every(e=>e&&typeof e==='object'&&!Array.isArray(e)&&Object.keys(e).every(k=>k==='s'||k==='d')&&typeof e.s==='string'&&e.s.length>=1&&e.s.length<=40&&!/[\u0000-\u001f]/.test(e.s)&&typeof e.d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.d)),

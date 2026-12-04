@@ -9,18 +9,18 @@ async def run(b, c):
     await pg.goto('http://test.local/index.html#settings'); await pg.wait_for_timeout(2600)
     card = pg.locator('[data-key=look]')
     c.ok(await card.count() == 1, 'appearance card present')
-    c.eq(await pg.locator('[data-key=look] [data-act=look]').count(), 5, 'five theme choices')
+    c.eq(await pg.locator('[data-key=look] [data-act=look]').count(), 6, 'six theme choices')
     c.eq(await pg.locator('[data-key=look] [data-act=fa]').count(), 5, 'five Arabic fonts')
-    c.eq(await pg.locator('[data-key=look] [data-act=fs]').count(), 5, 'five text sizes')
+    c.eq(await pg.locator('[data-key=look] #fs-range').count(), 1, 'text size slider')
     shots = {}
-    for v, theme, pal, bg in [('indigo', 'dark', 'indigo', '#0E1130'), ('sand', 'light', 'sand', '#F5EFE3'), ('dark', 'dark', None, '#0C1928'), ('light', 'light', None, '#F4F7FA')]:
+    for v, theme, pal, bg in [('indigo', 'dark', 'indigo', '#0E1130'), ('sand', 'light', 'sand', '#F5EFE3'), ('black', 'dark', 'black', '#000000'), ('dark', 'dark', None, '#0C1928'), ('light', 'light', None, '#F4F7FA')]:
         await pg.locator(f'[data-key=look] [data-act=look][data-v={v}]').click(); await pg.wait_for_timeout(700)
         got = await pg.evaluate("[document.documentElement.dataset.theme, document.documentElement.dataset.palette||null, getComputedStyle(document.documentElement).getPropertyValue('--bg').trim().toUpperCase()]")
         c.eq(got[0], theme, f'{v}: base theme'); c.eq(got[1], pal, f'{v}: palette'); c.eq(got[2], bg, f'{v}: page colour')
         await card.screenshot(path=f'/tmp/look-{v}.png')
     await pg.locator('[data-key=look] [data-act=fa][data-v=cairo]').click(); await pg.wait_for_timeout(500)
     c.ok('Cairo' in await pg.evaluate("getComputedStyle(document.body).fontFamily"), 'Arabic font switches to Cairo')
-    await pg.locator('[data-key=look] [data-act=fs][data-v=xxl]').click(); await pg.wait_for_timeout(500)
+    await pg.locator('#fs-range').focus(); await pg.keyboard.press('End'); await pg.wait_for_timeout(500)
     c.eq(await pg.evaluate("document.documentElement.dataset.fs"), 'xxl', 'largest text size')
     await pg.locator('[data-key=look] [data-act=look][data-v=indigo]').click(); await pg.wait_for_timeout(500)
     await pg.reload(); await pg.wait_for_timeout(2600)

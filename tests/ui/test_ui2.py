@@ -41,7 +41,7 @@ async def run(b, c):
         c.ok(abs(y1 - y0) < 60, f'back returns to the same place ({y0} → {y1})')
     # side panel theme row
     await pg.click('.top [data-act=drawer]'); await pg.wait_for_timeout(500)
-    c.eq(await pg.locator('#side .side-looks .sl').count(), 4, 'four themes in the side panel')
+    c.eq(await pg.locator('#side .side-looks .sl').count(), 5, 'five themes in the side panel')
     await pg.click('#side .side-looks [data-v=indigo]'); await pg.wait_for_timeout(700)
     c.eq(await pg.evaluate("document.documentElement.dataset.palette"), 'indigo', 'side panel switches the theme')
     await pg.screenshot(path='/tmp/side-indigo.png')

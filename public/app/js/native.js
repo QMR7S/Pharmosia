@@ -51,6 +51,11 @@
   var lastBack = 0;
   on('App', 'backButton', function (d) {
     // Open sheets, viewers and pages all live in the history, so going back closes them in order.
+    // The assistant's side drawer and mode menu close first.
+    var scrim = document.querySelector('.as2-scrim.open');
+    if (scrim) { scrim.click(); return; }
+    var mp = document.querySelector('.as2-menu') && document.querySelector('[data-act="as-mpick"]');
+    if (mp) { mp.click(); return; }
     if (d.canGoBack) { history.back(); return; }
     var home = /\/auth(\.html)?$/.test(location.pathname) || !location.hash || /^#(home)?$/.test(location.hash);
     if (!home) { location.replace('#home'); return; }

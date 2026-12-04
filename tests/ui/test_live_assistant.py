@@ -32,7 +32,7 @@ async def run(b, c):
         errs = []
         # 1 — no model yet: the student's assistant says local mode and still answers locally
         st = await as_user(b, errs, base, 's1', 'assistant')
-        head = await st.locator('.as-head').inner_text()
+        head = await st.locator('.as2-bar').inner_text()
         c.ok('Local mode' in head, f'local mode is labelled ({head[:80]!r})')
         await st.context.close()
 
@@ -72,9 +72,9 @@ async def run(b, c):
 
         # 3 — the student: streamed reply with table, code, note and page link; model badge; usage 1/20
         st = await as_user(b, errs, base, 's1', 'assistant')
-        head = await st.locator('.as-head').inner_text()
+        head = await st.locator('.as2-bar').inner_text()
         c.ok('Online' in head, f'header says online ({head[:60]!r})')
-        await st.click('[data-act=as-mode][data-v=explain] >> nth=0')
+        await st.click('[data-act=as-mpick]'); await st.click('[data-act=as-mode][data-v=explain]')
         await st.fill('#as-q', 'Explain absorption'); await st.click('[data-act=as-send]')
         await st.wait_for_timeout(700)
         mid = await st.locator('.as-m.bot').last.inner_text()
@@ -86,12 +86,12 @@ async def run(b, c):
         c.ok(await last.locator('.as-via').count() == 0 and 'Mock Gemini' not in await st.locator('.as-main').inner_text(), 'the model name is not shown to users')
         c.ok(await last.locator('[data-act=as-fb] svg').count() == 2, 'modern like / dislike icons')
         c.ok(len(mid) < len(await last.inner_text()), 'reply streamed in progressively')
-        c.ok('1/20' in await st.locator('.as-use').inner_text(), 'usage counted from the server')
+        c.ok('1/20' in await st.locator('.as2-use').text_content(), 'usage counted from the server')
         c.eq(sql(base, "SELECT count FROM ai_usage WHERE user_id='s1'")[0]['count'], 1, 'usage stored on the server')
         c.ok('Student One' in get(base, '/__test/llm-last')['system'], 'the model knows who is asking')
         await st.screenshot(path='/tmp/as-live.png', full_page=False)
         # quiz card written by the model → interactive
-        await st.click('[data-act=as-mode][data-v=quiz] >> nth=-1'); await send(st, 'Quiz me', 2800)
+        await st.click('[data-act=as-mpick]'); await st.click('[data-act=as-mode][data-v=quiz]'); await send(st, 'Quiz me', 2800)
         c.ok(await st.locator('.as-m.bot').last.locator('.as-quiz .lq-o').count() == 3, 'quiz card from the model is interactive')
         c.ok('```' not in await st.locator('.as-m.bot').last.inner_text(), 'the raw quiz block is hidden')
         await st.click('.as-m.bot >> nth=-1 >> [data-act=as-ans] >> nth=1'); await st.wait_for_timeout(500)
@@ -102,7 +102,7 @@ async def run(b, c):
         c.ok(await st.locator('.as-tray .as-tr').count() == 3, 'attachment tray opens inline')
         await st.set_input_files('#as-f-img', img); await st.wait_for_timeout(800)
         c.ok(await st.locator('.as-atts.pend .as-att img').count() == 1, 'image chip with thumbnail')
-        await st.click('[data-act=as-mode][data-v=explain] >> nth=-1'); await send(st, 'What is on this slide?', 2400)
+        await st.click('[data-act=as-mpick]'); await st.click('[data-act=as-mode][data-v=explain]'); await send(st, 'What is on this slide?', 2400)
         c.ok(get(base, '/__test/llm-last')['image'] is True, 'image reached the model')
         c.ok('I can see your image' in await st.locator('.as-m.bot').last.inner_text(), 'reply about the image')
         c.ok(await st.locator('.as-m.mine').last.locator('.as-att img').count() == 1, 'sent message keeps a thumbnail')
