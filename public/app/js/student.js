@@ -24,6 +24,7 @@ window.PH_BOOT = function () {
   var user = lget('user', null);
   if (!user) { location.replace('auth.html#signup'); return; }   // no session → sign-up first
   if (!user.live && window.PH_INBOX && PH_INBOX.isOwner(user.contact)) user.role = 'owner';
+  var QB = user.live && window.PH_QB ? window.PH_QB : null;   // live question bank (server data, no localStorage)
   var RK = user.role === 'doctor' || user.role === 'owner' ? 'read.' + user.role : 'read';
   var welcome = false; try { welcome = sessionStorage.getItem('ph.welcome') === '1'; sessionStorage.removeItem('ph.welcome'); } catch (e) { /* none */ }
 
@@ -37,7 +38,7 @@ window.PH_BOOT = function () {
     q: '', disc: user.role === 'student' && user.disc ? user.disc : 'all', stage: null, price: null, sort: '0', etab: 'courses', eview: rawGet('eview') || (innerWidth < 640 ? 'list' : 'grid'),
     open: null, drawer: false, mini: rawGet('mini') === '1', dtab: 'about', mytab: 'active', ntab: 'all',
     code: '', codeErr: '', codeFor: null, notice: null, allFields: false, setupHide: lget('setupHide', false), goalSet: lget('goalSet', false) || rawGet('goal') !== null, edit: {},
-    log: lget('log', {}), qb: lget('qb', { ans: 0, cor: 0, topics: {}, sets: {} }), goal: lget('goal', 240), fs: rawGet('fs') || 'm',
+    log: lget('log', {}), qb: QB ? QB.blank() : lget('qb', { ans: 0, cor: 0, topics: {}, sets: {} }), goal: lget('goal', 240), fs: rawGet('fs') || 'm',
     qtype: 'general', qdisc: user.disc || 'all', prac: null, chat: S0chat, recent: lget('recent', []), sug: false,
     compact: false, dockAway: false, dir: '', ptab: 'notes', lq: {}, autoNext: lget('autoNext', true), dlm: null, fopen: null, ltab: null, dl: lget('dl', {}), dpage: {}, dzoom: 100, plMenu: null, qak: 'q', plu: null, req: lget('req', {}), fails: lget('fails', { n: 0, until: 0 }), devices: lget('devices', [{ id: 'd2', name: 'iPhone', place: ['بغداد', 'Baghdad'], when: ['أمس', 'Yesterday'] }]), nums: rawGet('nums') || 'en', exams: lget('exams', []), remind: lget('remind', []), groups: lget('groups', {}), quiet: lget('quiet', { on: false, from: 22, to: 7 }), pos: lget('pos', {}), notes: lget('notes', {}), qa: lget('qa', {}), aimode: 'explain', aiState: null, aiUse: lget('aiUse', null)
   };
@@ -487,30 +488,71 @@ window.PH_BOOT = function () {
   }
 
   /* ---------- question bank ---------- */
-  function qById(id) { return LEARN.questions.find(function (x) { return x.id === id; }); }
+  function qById(id) { if (QB) return QB.q(id); return LEARN.questions.find(function (x) { return x.id === id; }); }
   function dueList() { var now = Date.now(), w = S.qb.wrong || {}; return Object.keys(w).filter(function (k) { return w[k].due <= now; }); }
   function getSet(id) {
     if (id === 'mistakes') return { id: id, type: 'review', subj: ['مراجعة', 'Review'], t: ['مراجعة الأخطاء', 'Mistakes review'], qs: dueList(), lvl: 2 };
     if (id === 'saved') return { id: id, type: 'review', subj: ['محفوظة', 'Saved'], t: ['أسئلتي المحفوظة', 'My saved questions'], qs: (S.qb.marks || []).slice(), lvl: 2 };
+    if (QB) return QB.set(id);
     return LEARN.sets.find(function (x) { return x.id === id; });
   }
-  function recordAnswer(q, ok) {
+  function saveQb() { if (!QB) lset('qb', S.qb); }
+  function recordAnswer(q, ok, picks) {
+    if (QB && picks) QB.record(q, picks);
     var tp = tx(q.subj); S.qb.ans++; if (ok) S.qb.cor++;
     S.qb.topics[tp] = S.qb.topics[tp] || { a: 0, c: 0 }; S.qb.topics[tp].a++; if (ok) S.qb.topics[tp].c++;
     var w = S.qb.wrong = S.qb.wrong || {};
     if (!ok) w[q.id] = { box: 0, due: Date.now() };
     else if (w[q.id]) { w[q.id].box++; if (w[q.id].box >= 4) delete w[q.id]; else w[q.id].due = Date.now() + [1, 3, 7][w[q.id].box - 1] * 864e5; }
-    lset('qb', S.qb); logAdd(2, 0, 1);
+    saveQb(); logAdd(2, 0, 1);
+  }
+  /* ---------- live question bank helpers ---------- */
+  function qn(x) { return x.qs ? x.qs.length : x.count || 0; }
+  function exMin(x) { return x.minutes || Math.max(1, qn(x)); }
+  function noExam(x) { return !!(x && x.type === 'ministerial' && x.outdated); }   // previous curriculum: practice only
+  function qbMatch(x) { var v = S.qdisc; if (!v || v === 'all') return true; if (QB.subjects && QB.subjects[v]) return x.sub === v; if (/^st\d$/.test(v)) return x.stage === +v.slice(2); return x.disc === v; }   // a field (the student's own) shows all of its subjects
+  function qbSubjectDd() {
+    var subs = QB.cat ? QB.cat.subjects : [], cur = S.qdisc, sub = QB.subjects && QB.subjects[cur], stages = {};
+    subs.forEach(function (s) { (stages[s.stage] = stages[s.stage] || []).push(s); });
+    var whole = !sub && !/^st\d$/.test(cur || ''), label = whole ? L('كل المواد', 'All subjects') : /^st\d$/.test(cur) ? L('المرحلة ' + n(+cur.slice(2)), 'Stage ' + cur.slice(2)) : sub ? sub.name : L('كل المواد', 'All subjects');
+    return dd({ id: 'qdisc', icon: 'book', label: L('المادة', 'Subject'), value: esc(label), panel: function () {
+      return '<div class="dd-list chips-list"><button type="button" class="chip" data-act="qdisc" data-v="all" aria-pressed="' + whole + '">' + L('الكل', 'All') + '</button>' + Object.keys(stages).sort().map(function (st) {
+        return '<b class="xs muted d-block qb-stage">' + L('المرحلة ' + n(+st), 'Stage ' + st) + '</b><button type="button" class="chip" data-act="qdisc" data-v="st' + st + '" aria-pressed="' + (cur === 'st' + st) + '">' + L('كل مواد المرحلة', 'Whole stage') + '</button>' + stages[st].map(function (s) { return '<button type="button" class="chip" data-act="qdisc" data-v="' + esc(s.id) + '" aria-pressed="' + (cur === s.id) + '" dir="auto">' + esc(s.name) + '</button>'; }).join('');
+      }).join('') + '</div>';
+    } });
+  }
+  function qbLoading(msg) { return '<div class="empty glass card" data-key="qb-wait"><span class="ti">' + ic('quiz', 'xl') + '</span><h3>' + (msg || L('نحمّل الأسئلة…', 'Loading the questions…')) + '</h3></div>'; }
+  function qbError() { return '<div class="empty glass card" data-key="qb-err"><span class="ti">' + ic('warn', 'xl') + '</span><h3>' + L('تعذّر تحميل بنك الأسئلة', 'Couldn’t load the question bank') + '</h3><p class="muted small">' + L('تحقق من الاتصال ثم أعد المحاولة.', 'Check your connection and retry.') + '</p><button type="button" class="gbtn" data-act="qb-retry">' + ic('refresh', 's') + L('إعادة المحاولة', 'Retry') + '</button></div>'; }
+  function qbSync() { S.qb = QB.me || QB.blank(); }
+  /* Returns a placeholder while live data loads (and starts the load), or '' when the set can be shown. */
+  function qbWait(set) {
+    if (!QB) return '';
+    if (QB.state !== 'ok') { if (QB.state === 'error') return qbError(); QB.load().then(function () { qbSync(); render(); }); return qbLoading(); }
+    if (!set) return '';
+    if (set.locked) return '<div class="empty glass card"><span class="ti">' + ic('lock', 'xl') + '</span><h3>' + L('هذه المجموعة للمشتركين', 'This set is for subscribers') + '</h3><p class="muted small">' + L('فعّل أي كورس بكود لتفتح كل المجموعات.', 'Activate any course with a code to open every set.') + '</p><a class="gbtn" href="#qbank">' + L('بنك الأسئلة', 'Question bank') + '</a></div>';
+    if (set.live && !set.qs) { if (set.err) return qbError(); QB.loadSet(set.id).then(function () { render(); }); return qbLoading(); }
+    if (set.type === 'review') {
+      var miss = set.qs.filter(function (id) { return !QB.q(id) && !QB.gone[id]; });
+      if (miss.length) { QB.ensure(miss).then(function () { render(); }); return qbLoading(); }
+      set.qs = set.qs.filter(function (id) { return !!QB.q(id); });
+    }
+    return '';
+  }
+  function qbLive() {
+    if (QB.state !== 'ok') return qbWait(null);
+    var a = QB.cat && QB.cat.access === 'sample' && !QB.cat.unlocked ? '<div class="alert k-sky" data-key="qb-acc"><span class="ic">' + ic('gift') + '</span><span class="t small">' + L('المجموعات المجانية مفتوحة للجميع؛ الباقي يُفتح بتفعيل أي كورس.', 'Free sets are open to everyone; the rest open when you activate any course.') + '</span></div>' : '';
+    return a + (QB.list().length ? qbankPage0() : '<section class="card glass lg soon-page center stack" data-key="qb-empty"><span class="soon-orb">' + ic('quiz', 'xl') + '</span><h1>' + L('بنك الأسئلة', 'Question bank') + '</h1><p class="muted">' + L('نضيف الآن أسئلة الصيدلة: أسئلة عامة، وأسئلة بنمط الوزاري، وحالات سريرية. ستظهر هنا فور نشرها.', 'Pharmacy questions are being added now: general questions, ministerial-style papers and clinical cases. They appear here as soon as they are published.') + '</p><a class="gbtn" href="#my">' + ic('book', 's') + L('كورساتي', 'My courses') + '</a></section>');
   }
   var QTYPES = [['general', ['عامة', 'General'], 'quiz'], ['ministerial', ['بأسلوب الوزاري', 'Ministerial-style'], 'review'], ['cases', ['حالات سريرية', 'Clinical cases'], 'stethoscope']];
   var LVL = [null, ['سهل', 'Easy', 'k-green'], ['متوسط', 'Medium', 'k-gold'], ['متقدم', 'Hard', 'k-rose']];
   function qbankPage() {
+    if (QB) return qbLive();
     return '<section class="card glass lg soon-page center stack" data-key="soon"><span class="soon-orb">' + ic('quiz', 'xl') + '</span><span class="pill k-gold plain">' + ic('clock', 's') + L('قريباً', 'Coming soon') + '</span><h1>' + L('بنوك الأسئلة', 'Question banks') + '</h1><p class="muted">' + L('نجهّز بنك أسئلة عامة، وكيسات سريرية، وأسئلة وزارية مصنّفة حسب التخصص والمرحلة. سنبلغك عند الإطلاق.', 'We’re preparing a general bank, clinical cases and ministerial questions sorted by field and year. We’ll tell you at launch.') + '</p>' +
       '<div class="soon-list">' + SOON.map(function (x) { return '<div class="soon-i"><span class="tile-ic k-indigo">' + ic(x[0], 'l') + '</span><b>' + tx(x[1]) + '</b><span class="soon-pill">' + L('قريباً', 'Soon') + '</span></div>'; }).join('') + '</div>' +
       '<p class="small">' + ic('quiz', 's') + ' ' + L('حتى ذلك الحين، حلّ أسئلة كل محاضرة من تبويب «الأسئلة» تحت الفيديو.', 'Meanwhile, answer each lecture’s questions in the Questions tab under the video.') + '</p><a class="gbtn" href="#my">' + ic('book', 's') + L('كورساتي', 'My courses') + '</a></section>';
   }
   function qbankPage0() {
-    var sets = LEARN.sets.filter(function (x) { return x.type === S.qtype && (S.qdisc === 'all' || x.disc === S.qdisc || REF.groupOf[x.disc] === REF.groupOf[S.qdisc]) && (!S.qlvl || x.lvl === +S.qlvl); });
+    var sets = QB ? QB.list().filter(function (x) { return x.type === S.qtype && qbMatch(x) && (!S.qlvl || x.lvl === +S.qlvl); }) : LEARN.sets.filter(function (x) { return x.type === S.qtype && (S.qdisc === 'all' || x.disc === S.qdisc || REF.groupOf[x.disc] === REF.groupOf[S.qdisc]) && (!S.qlvl || x.lvl === +S.qlvl); });
     var d = disc(S.qdisc), due = dueList().length, wrongAll = Object.keys(S.qb.wrong || {}).length, marks = (S.qb.marks || []).length;
     var nextDue = !due && wrongAll ? Math.max(1, Math.ceil((Math.min.apply(null, Object.keys(S.qb.wrong).map(function (k) { return S.qb.wrong[k].due; })) - Date.now()) / 864e5)) : 0;
     return '<div class="grid g3 qstats" data-key="qs">' + [['quiz', n(S.qb.ans), L('سؤال محلول', 'answered'), 'k-indigo'], ['checkc', S.qb.ans ? n(accuracy()) + '%' : '—', L('الدقة', 'accuracy'), 'k-green'], ['layers', n(Object.keys(S.qb.sets).length), L('مجموعات جرّبتها', 'sets tried'), 'k-gold']].map(function (s) { return '<div class="stat glass ' + s[3] + '"><span class="si">' + ic(s[0]) + '</span><span><span class="sv">' + s[1] + '</span><span class="sl d-block">' + s[2] + '</span></span></div>'; }).join('') + '</div>' +
@@ -519,30 +561,31 @@ window.PH_BOOT = function () {
       '<a class="rv glass fixed k-gold' + (marks ? '' : ' off') + '" href="' + (marks ? '#practice-saved' : '#qbank') + '"><span class="tile-ic">' + ic('bookmark', 'l') + '</span><span class="grow"><b>' + L('أسئلتي المحفوظة', 'Saved questions') + '</b><span class="xs muted d-block">' + (marks ? L(n(marks) + ' سؤال', marks + ' questions') : L('احفظ أي سؤال بالنجمة', 'Star any question to save it')) + '</span></span></a></div>' +
       '<p class="xs muted">' + ic('info', 's') + ' ' + L('التكرار المتباعد: السؤال الذي تخطئ فيه يعود لك بعد يوم، ثم ٣ أيام، ثم أسبوع حتى يثبت.', 'Spaced repetition: a missed question comes back after 1 day, then 3, then 7, until it sticks.') + '</p>' +
       seg('qtype', S.qtype, QTYPES.map(function (q) { return [q[0], ic(q[2], 's') + tx(q[1])]; }), 'full tabs-seg') +
-      '<div class="grid g2 qfilters">' + dd({ id: 'qdisc', icon: d ? d.icon : 'cap', label: L('التخصص', 'Field'), value: d ? tx(d.name) : L('كل التخصصات', 'All fields'), panel: function () { return '<div class="dd-list chips-list"><button type="button" class="chip" data-act="qdisc" data-v="all" aria-pressed="' + (S.qdisc === 'all') + '">' + L('الكل', 'All') + '</button>' + REF.disciplines.filter(function (x) { return x.id !== 'other'; }).map(function (x) { return '<button type="button" class="chip" data-act="qdisc" data-v="' + x.id + '" aria-pressed="' + (S.qdisc === x.id) + '">' + tx(x.name) + '</button>'; }).join('') + '</div>'; } }) +
+      '<div class="grid g2 qfilters">' + (QB ? qbSubjectDd() : dd({ id: 'qdisc', icon: d ? d.icon : 'cap', label: L('التخصص', 'Field'), value: d ? tx(d.name) : L('كل التخصصات', 'All fields'), panel: function () { return '<div class="dd-list chips-list"><button type="button" class="chip" data-act="qdisc" data-v="all" aria-pressed="' + (S.qdisc === 'all') + '">' + L('الكل', 'All') + '</button>' + REF.disciplines.filter(function (x) { return x.id !== 'other'; }).map(function (x) { return '<button type="button" class="chip" data-act="qdisc" data-v="' + x.id + '" aria-pressed="' + (S.qdisc === x.id) + '">' + tx(x.name) + '</button>'; }).join('') + '</div>'; } })) +
       '<div class="chips lvl fixed">' + [['', ['كل المستويات', 'All levels']], ['1', LVL[1]], ['2', LVL[2]], ['3', LVL[3]]].map(function (l2) { return '<button type="button" class="chip" data-act="qlvl" data-v="' + l2[0] + '" aria-pressed="' + ((S.qlvl || '') === l2[0]) + '">' + tx(l2[1]) + '</button>'; }).join('') + '</div></div>' +
       (S.qtype === 'ministerial' ? '<div class="alert k-gold"><span class="ic">' + ic('info') + '</span><div class="small">' + L('نماذج تحاكي أسلوب الأسئلة الوزارية وتوقيتها. ليست أوراقاً رسمية صادرة عن الوزارة.', 'Papers that imitate ministerial exam style and timing. They are not official ministry papers.') + '</div></div>' : '') +
       '<div class="grid g2 qsets view-in" data-key="qt-' + S.qtype + S.qdisc + (S.qlvl || '') + '">' + (sets.length ? sets.map(function (x) {
         var r = S.qb.sets[x.id], lv = LVL[x.lvl];
-        return '<article class="qset glass card" data-key="qs-' + x.id + '"><span class="qset-ic ' + (x.type === 'cases' ? 'k-rose' : x.type === 'ministerial' ? 'k-gold' : 'k-indigo') + '">' + ic(QTYPES.find(function (q) { return q[0] === x.type; })[2], 'l') + '</span><div class="grow stack"><div class="row wrap"><span class="tag">' + tx(x.subj) + '</span><span class="pill ' + lv[2] + ' plain">' + tx(lv) + '</span>' + (x.year ? '<span class="tag num">' + n(x.year).replace(/[٬,]/g, '') + '</span>' : '') + '</div><h3>' + tx(x.t) + '</h3>' +
-          '<span class="xs muted">' + L(n(x.qs.length) + ' أسئلة · ' + n(x.qs.length) + ' دقيقة للامتحان', x.qs.length + ' questions · ' + x.qs.length + ' min exam') + (r ? ' · ' + L('أفضل نتيجة ', 'best ') + '<b class="num">' + n(r.best) + '%</b>' : '') + '</span>' + (r ? '<span class="bar"><i class="' + w5(r.best) + '"></i></span>' : '') +
-          '<div class="row fixed"><a class="gbtn sm" href="#practice-' + x.id + '">' + ic('play', 's') + L('تدريب', 'Practice') + '</a><a class="btn sm" href="#exam-' + x.id + '">' + ic('clock', 's') + L('امتحان', 'Exam') + '</a></div></div></article>';
-      }).join('') : '<div class="empty glass card"><span class="ti">' + ic('quiz', 'xl') + '</span><h3>' + L('لا توجد مجموعات بهذه الفلاتر', 'No sets match these filters') + '</h3><p class="muted small">' + L('سيضيف الأساتذة أسئلة جديدة باستمرار.', 'Instructors add new questions all the time.') + '</p></div>') + '</div>' +
-      '<p class="xs muted center">' + L('أسئلة نموذجية للمعاينة. بنك الأسئلة الكامل يُبنى مع الأساتذة.', 'Sample questions for the preview. The full bank is built with instructors.') + '</p>';
+        return '<article class="qset glass card" data-key="qs-' + x.id + '"><span class="qset-ic ' + (x.type === 'cases' ? 'k-rose' : x.type === 'ministerial' ? 'k-gold' : 'k-indigo') + '">' + ic(QTYPES.find(function (q) { return q[0] === x.type; })[2], 'l') + '</span><div class="grow stack"><div class="row wrap"><span class="tag">' + tx(x.subj) + '</span><span class="pill ' + lv[2] + ' plain">' + tx(lv) + '</span>' + (x.live && x.stage ? '<span class="tag">' + L('المرحلة ' + n(x.stage), 'Stage ' + x.stage) + '</span>' : '') + (x.outdated ? '<span class="pill k-slate plain" title="' + esc(x.curriculum || '') + '">' + ic('clock', 's') + L('منهج سابق', 'Previous curriculum') + '</span>' : '') + (x.year ? '<span class="tag num">' + n(x.year).replace(/[٬,]/g, '') + '</span>' : '') + '</div><h3>' + tx(x.t) + '</h3>' +
+          '<span class="xs muted">' + L(n(qn(x)) + ' أسئلة · ' + n(exMin(x)) + ' دقيقة للامتحان', qn(x) + ' questions · ' + exMin(x) + ' min exam') + (x.cases ? ' · ' + L(n(x.cases) + ' حالة', x.cases + ' case' + (x.cases > 1 ? 's' : '')) : '') + (r ? ' · ' + L('أفضل نتيجة ', 'best ') + '<b class="num">' + n(r.best) + '%</b>' : '') + '</span>' + (r ? '<span class="bar"><i class="' + w5(r.best) + '"></i></span>' : '') +
+          (x.locked ? '<div class="row fixed"><span class="pill k-gold plain">' + ic('lock', 's') + L('يحتاج اشتراكاً فعّالاً', 'Needs an active subscription') + '</span><a class="btn sm" href="#explore">' + ic('compass', 's') + L('الكورسات', 'Courses') + '</a></div>' :
+          '<div class="row fixed"><a class="gbtn sm" href="#practice-' + x.id + '">' + ic('play', 's') + L('تدريب', 'Practice') + '</a>' + (noExam(x) ? '' : '<a class="btn sm" href="#exam-' + x.id + '">' + ic('clock', 's') + L('امتحان', 'Exam') + '</a>') + '</div>') + '</div></article>';
+      }).join('') : '<div class="empty glass card"><span class="ti">' + ic('quiz', 'xl') + '</span><h3>' + L('لا توجد مجموعات بهذه الفلاتر', 'No sets match these filters') + '</h3><p class="muted small">' + (QB ? L('نضيف أسئلة جديدة باستمرار. جرّب نوعاً أو مادة أخرى.', 'New questions are added all the time. Try another type or subject.') : L('سيضيف الأساتذة أسئلة جديدة باستمرار.', 'Instructors add new questions all the time.')) + '</p></div>') + '</div>' +
+      (QB ? '' : '<p class="xs muted center">' + L('أسئلة نموذجية للمعاينة. بنك الأسئلة الكامل يُبنى مع الأساتذة.', 'Sample questions for the preview. The full bank is built with instructors.') + '</p>');
   }
   function qCard(q, answered, picked, mode) {
     var marked = (S.qb.marks || []).indexOf(q.id) >= 0;
-    return '<div class="card glass lg stack"><div class="row fixed"><h2 class="q grow">' + tx(q.q) + '</h2><button type="button" class="ibtn sm star' + (marked ? ' on' : '') + '" data-act="qmark" data-v="' + q.id + '" aria-pressed="' + marked + '" aria-label="' + L('حفظ السؤال', 'Save question') + '">' + ic('star') + '</button></div><div class="answers">' + q.o.map(function (o, k) {
+    return (q.case ? '<div class="card glass qcase stack" data-key="qc-' + esc(q.id) + '"><span class="pill k-rose plain">' + ic('stethoscope', 's') + (q.case.title ? esc(q.case.title) : L('الحالة', 'Case')) + '</span><p class="small" dir="auto">' + esc(q.case.body).replace(/\n/g, '<br>') + '</p></div>' : '') + '<div class="card glass lg stack"><div class="row fixed"><h2 class="q grow" dir="auto">' + tx(q.q) + '</h2><button type="button" class="ibtn sm star' + (marked ? ' on' : '') + '" data-act="qmark" data-v="' + q.id + '" aria-pressed="' + marked + '" aria-label="' + L('حفظ السؤال', 'Save question') + '">' + ic('star') + '</button></div><div class="answers">' + q.o.map(function (o, k) {
       var cls = mode === 'exam' ? (picked === k ? ' sel' : '') : answered ? (k === q.a ? ' right' : k === picked ? ' wrong' : ' dim') : '';
-      return '<button type="button" class="ans' + cls + '" data-act="' + (mode === 'exam' ? 'ex-pick' : 'answer') + '" data-v="' + k + '"' + (answered && mode !== 'exam' ? ' disabled' : '') + '><span class="ans-k">' + (S.lang === 'ar' ? 'أبجد' : 'ABCD').charAt(k) + '</span><span class="grow">' + tx(o) + '</span>' + (mode !== 'exam' && answered && k === q.a ? ic('checkc') : mode !== 'exam' && answered && k === picked ? ic('xc') : '') + '</button>';
+      return '<button type="button" class="ans' + cls + '" data-act="' + (mode === 'exam' ? 'ex-pick' : 'answer') + '" data-v="' + k + '"' + (answered && mode !== 'exam' ? ' disabled' : '') + '><span class="ans-k">' + (S.lang === 'ar' ? 'أبجدهو' : 'ABCDEF').charAt(k) + '</span><span class="grow" dir="auto">' + tx(o) + '</span>' + (mode !== 'exam' && answered && k === q.a ? ic('checkc') : mode !== 'exam' && answered && k === picked ? ic('xc') : '') + '</button>';
     }).join('') + '</div>';
   }
   function reportDd(q) {
-    return dd({ id: 'rep-' + q.id, icon: 'warn', k: 'k-slate', value: L('أبلغ عن خطأ في السؤال', 'Report a problem with this question'), panel: function () { return '<div class="dd-list chips-list">' + [['الإجابة خاطئة', 'Wrong answer'], ['السؤال غير واضح', 'Unclear question'], ['خطأ إملائي', 'Typo'], ['خارج المنهج', 'Out of syllabus']].map(function (r) { return '<button type="button" class="chip" data-act="qreport" data-v="' + q.id + '">' + tx(r) + '</button>'; }).join('') + '</div>'; } });
+    return dd({ id: 'rep-' + q.id, icon: 'warn', k: 'k-slate', value: L('أبلغ عن خطأ في السؤال', 'Report a problem with this question'), panel: function () { return '<div class="dd-list chips-list">' + [['الإجابة خاطئة', 'Wrong answer', 'wrong'], ['السؤال غير واضح', 'Unclear question', 'unclear'], ['خطأ إملائي', 'Typo', 'typo'], ['خارج المنهج', 'Out of syllabus', 'other']].map(function (r) { return '<button type="button" class="chip" data-act="qreport" data-v="' + q.id + '|' + r[2] + '">' + tx(r) + '</button>'; }).join('') + '</div>'; } });
   }
   function practicePage(id) {
-    var set = getSet(id); if (!set) return notFound();
-    if (!S.prac || S.prac.set !== id) S.prac = { set: id, qs: set.qs.slice(), i: 0, picked: null, right: 0 };
+    var set = getSet(id), wait = qbWait(set); if (wait) return wait; if (!set) return notFound();
+    if (!S.prac || S.prac.set !== id) S.prac = { set: id, qs: set.qs.slice(), i: 0, picked: null, right: 0, picks: {}, t0: Date.now() };
     var P = S.prac, total = P.qs.length;
     if (!total) return '<div class="empty glass card"><span class="ti">' + ic('checkc', 'xl') + '</span><h3>' + L('لا أسئلة هنا الآن', 'Nothing here right now') + '</h3><a class="gbtn" href="#qbank">' + L('بنك الأسئلة', 'Question bank') + '</a></div>';
     if (P.i >= total) {
@@ -553,14 +596,14 @@ window.PH_BOOT = function () {
     var q = qById(P.qs[P.i]), answered = P.picked !== null;
     var steps = ''; for (var j = 0; j < total; j++) steps += '<i class="' + (j < P.i ? 'on' : j === P.i ? 'now' : '') + '"></i>';
     return '<section class="prac stack" data-key="pq-' + id + '-' + P.i + '"><div class="row between"><span class="tag">' + tx(set.t) + '</span><span class="small muted num">' + n(P.i + 1) + ' / ' + n(total) + '</span></div><div class="hsteps fixed">' + steps + '</div>' + qCard(q, answered, P.picked, 'practice') +
-      (answered ? '<div class="alert ' + (P.picked === q.a ? 'k-green' : 'k-rose') + ' explain"><span class="ic">' + ic(P.picked === q.a ? 'checkc' : 'info') + '</span><div><b>' + (P.picked === q.a ? L('إجابة صحيحة', 'Correct') : L('الإجابة الصحيحة: ', 'Correct answer: ') + tx(q.o[q.a])) + '</b><p class="small">' + tx(q.why) + '</p>' + (P.picked !== q.a ? '<p class="xs muted">' + L('سيعود هذا السؤال لك غداً في «مراجعة الأخطاء».', 'This question will come back tomorrow in Mistakes review.') + '</p>' : '') + '</div></div>' +
+      (answered ? '<div class="alert ' + (P.picked === q.a ? 'k-green' : 'k-rose') + ' explain"><span class="ic">' + ic(P.picked === q.a ? 'checkc' : 'info') + '</span><div><b>' + (P.picked === q.a ? L('إجابة صحيحة', 'Correct') : L('الإجابة الصحيحة: ', 'Correct answer: ') + tx(q.o[q.a])) + '</b>' + (q.why ? '<p class="small" dir="auto">' + tx(q.why) + '</p>' : '') + (q.ref ? '<p class="xs muted" dir="auto">' + ic('book', 's') + ' ' + esc(q.ref) + '</p>' : '') + (P.picked !== q.a ? '<p class="xs muted">' + L('سيعود هذا السؤال لك غداً في «مراجعة الأخطاء».', 'This question will come back tomorrow in Mistakes review.') + '</p>' : '') + '</div></div>' +
         '<div class="row fixed"><a class="btn sm" href="#assistant" data-act="ask-ai" data-v="' + q.id + '">' + ic('sparkle', 's') + L('اشرحه لي أكثر', 'Explain more') + '</a><span class="grow"></span><button type="button" class="gbtn" data-act="next-q">' + (P.i + 1 < total ? L('السؤال التالي', 'Next question') : L('النتيجة', 'See result')) + ic('arrow', 'dir') + '</button></div>' + reportDd(q) : '') + '</div></section>';
   }
   /* timed exam: no feedback until submit, question grid, flags */
   var EX = null, exTimer = null;
   function examPage(id) {
-    var set = getSet(id); if (!set || !set.qs.length) return notFound();
-    if (!EX || EX.set !== id) { EX = { set: id, qs: set.qs.slice(), ans: {}, flags: {}, i: 0, start: Date.now(), dur: set.qs.length * 60000, done: false, confirm: false }; startExTimer(); }
+    var set = getSet(id), wait = qbWait(set); if (wait) return wait; if (!set || !set.qs.length || noExam(set)) return notFound();
+    if (!EX || EX.set !== id) { EX = { set: id, qs: set.qs.slice(), ans: {}, flags: {}, i: 0, start: Date.now(), dur: exMin(set) * 60000, done: false, confirm: false }; startExTimer(); }
     var total = EX.qs.length;
     if (EX.done) {
       var right = EX.qs.filter(function (qid) { return EX.ans[qid] === qById(qid).a; }).length, pc = Math.round(right / total * 100), used = Math.min(EX.dur, EX.end - EX.start);
@@ -580,8 +623,9 @@ window.PH_BOOT = function () {
   function startExTimer() { clearInterval(exTimer); exTimer = setInterval(function () { if (!EX || EX.done) { clearInterval(exTimer); return; } var left = EX.dur - (Date.now() - EX.start), t = $('#ex-time'); if (t) { t.textContent = clock(Math.max(0, left) / 1000); t.classList.toggle('low', left < 60000); } if (left <= 0) { submitExam(); render(); } }, 500); }
   function submitExam() {
     EX.done = true; EX.end = Date.now(); clearInterval(exTimer);
-    var right = 0; EX.qs.forEach(function (qid) { var q = qById(qid), a = EX.ans[qid], ok = a === q.a; if (ok) right++; if (a != null) recordAnswer(q, ok); });
-    var pc = Math.round(right / EX.qs.length * 100), prev = S.qb.sets[EX.set]; S.qb.sets[EX.set] = { best: Math.max(pc, prev ? prev.best : 0), last: pc }; lset('qb', S.qb); haptic('ok');
+    var right = 0, picks = {}; EX.qs.forEach(function (qid) { var q = qById(qid), a = EX.ans[qid], ok = a === q.a; if (ok) right++; if (a != null) { recordAnswer(q, ok); picks[qid] = [a]; } });
+    if (QB && QB.set(EX.set)) { var exSet = EX.set; QB.attempt(exSet, 'exam', picks, Math.min(86400, Math.round((EX.end - EX.start) / 1000))).then(function (r) { if (!r || !r.ok) say('k-gold', 'info', L('لم تُحفظ نتيجة الامتحان على الخادم (الاتصال). نتيجتك ظاهرة هنا.', 'The exam result wasn’t saved to the server (connection). It is shown here.')); }); }
+    var pc = Math.round(right / EX.qs.length * 100), prev = S.qb.sets[EX.set]; S.qb.sets[EX.set] = { best: Math.max(pc, prev ? prev.best : 0), last: pc }; saveQb(); haptic('ok');
   }
 
   /* ---------- AI assistant (interface preview) with animated orb ---------- */
@@ -614,7 +658,7 @@ window.PH_BOOT = function () {
   }
   function aiReply(text, preset, opt) {
     opt = opt || {};
-    if (opt.qid) { var q = LEARN.questions.find(function (x) { return x.id === opt.qid; }); return { t: '**' + tx(q.q) + '**\n\n' + L('الإجابة الصحيحة: ', 'Correct answer: ') + '**' + tx(q.o[q.a]) + '**\n\n' + tx(q.why) + '\n\n' + L('نصيحة: أعد حل السؤال بعد يوم واحد ليثبت في ذاكرتك — سيظهر لك تلقائياً في «مراجعة الأخطاء».', 'Tip: retry it tomorrow so it sticks — it will appear in Mistakes review.'), link: ['#qbank', ['افتح بنك الأسئلة', 'Open question bank']] }; }
+    if (opt.qid) { var q = qById(opt.qid); if (!q) return { t: '' }; return { t: '**' + tx(q.q) + '**\n\n' + L('الإجابة الصحيحة: ', 'Correct answer: ') + '**' + tx(q.o[q.a]) + '**\n\n' + tx(q.why) + '\n\n' + L('نصيحة: أعد حل السؤال بعد يوم واحد ليثبت في ذاكرتك — سيظهر لك تلقائياً في «مراجعة الأخطاء».', 'Tip: retry it tomorrow so it sticks — it will appear in Mistakes review.'), link: ['#qbank', ['افتح بنك الأسئلة', 'Open question bank']] }; }
     if (opt.lesson) { var c = course(opt.lesson.c); return { t: L('**اختبار سريع من الدرس: ' + tx(opt.lesson.t) + '**\n\nسأختار لك أسئلة من مادة ' + tx(disc(c.disc).name) + ' تناسب هذا الدرس. ابدأ التدريب وستُحفظ نتيجتك في «تقدّمي».', '**Quick quiz from: ' + tx(opt.lesson.t) + '**\n\nI picked questions from ' + tx(disc(c.disc).name) + ' that match this lesson. Start practising — your score goes to My progress.'), link: ['#practice-' + (LEARN.sets.find(function (x) { return x.disc === c.disc; }) || LEARN.sets[0]).id, ['ابدأ الاختبار', 'Start the quiz']] }; }
     if (preset != null) return { t: tx(LEARN.prompts[preset].r), link: preset === 2 ? ['#qbank', ['تدرّب في بنك الأسئلة', 'Practise in the question bank']] : preset === 3 ? ['#progress', ['أضف مواعيد امتحاناتك', 'Add your exam dates']] : null };
     var low = text.toLowerCase();
@@ -1555,6 +1599,7 @@ window.PH_BOOT = function () {
   var QS = window.PH_QS ? window.PH_QS(HAPI) : null;
   var DEV = window.PH_DEV ? window.PH_DEV(HAPI) : null;
   var ASSIST = window.PH_ASSIST ? window.PH_ASSIST(HAPI) : null; window.PH_REACT = react;
+  if (QB && !(EXT && EXT.noStudy)) QB.load().then(function () { qbSync(); if (['qbank', 'progress', 'home', 'practice', 'exam'].indexOf(S.route.name) >= 0) render(); });
   function extSync() { if (!EXT) return; EXT.refresh(); NAV = EXT.nav; Object.assign(TITLES, EXT.titles); Object.assign(SUBS, EXT.subs); Object.assign(ORDER, EXT.order); }
 
   /* ---------- render ---------- */
@@ -1584,7 +1629,7 @@ window.PH_BOOT = function () {
       r === 'qbank' ? qbankPage() : r === 'practice' ? practicePage(S.route.id) : r === 'exam' ? examPage(S.route.id) : r === 'lesson' ? lessonRoute() : r === 'assistant' ? (ASSIST ? ASSIST.page() : assistantPage()) : notFound();
     var head = ['home', 'course', 'doctor', 'practice', 'exam', 'lesson', 'assistant'].indexOf(r) >= 0 || r === 'terms' ? '' : pageHead(r);
     var aiState = window.PH_ALIVE && PH_ALIVE.cached(), aiNote = r === 'assistant' && aiState && !aiState.available;   // live: only when no model is connected
-    if (user.live && (['qbank', 'practice', 'exam'].indexOf(r) >= 0 || aiNote)) body = '<div class="alert k-gold" data-key="demo-note"><span class="ic">' + ic('info') + '</span><span class="t small">' + (r === 'assistant' ? L('لا يوجد نموذج ذكاء اصطناعي متصل الآن، فالمساعد يعمل بالوضع المحلي من محاضراتك فقط؛ تحقّق من إجاباته.', 'No AI model is connected right now, so the assistant works in local mode from your lectures only; double-check its answers.') : L('بنك الأسئلة نموذج تجريبي ولم يُربط بالخادم بعد؛ نتائجك تُحفظ على هذا الجهاز فقط.', 'The question bank is a demo and isn’t connected yet; results stay on this device.')) + '</span></div>' + body;
+    if (user.live && ((!QB && ['qbank', 'practice', 'exam'].indexOf(r) >= 0) || aiNote)) body = '<div class="alert k-gold" data-key="demo-note"><span class="ic">' + ic('info') + '</span><span class="t small">' + (r === 'assistant' ? L('لا يوجد نموذج ذكاء اصطناعي متصل الآن، فالمساعد يعمل بالوضع المحلي من محاضراتك فقط؛ تحقّق من إجاباته.', 'No AI model is connected right now, so the assistant works in local mode from your lectures only; double-check its answers.') : L('بنك الأسئلة نموذج تجريبي ولم يُربط بالخادم بعد؛ نتائجك تُحفظ على هذا الجهاز فقط.', 'The question bank is a demo and isn’t connected yet; results stay on this device.')) + '</span></div>' + body;
     return head + body;
   }
   /* one digit style everywhere: Latin by default (setting “Arabic digits” keeps ١٢٣ from n()) */
@@ -1771,17 +1816,21 @@ window.PH_BOOT = function () {
       case 'goal': S.goal = +v; lset('goal', S.goal); S.open = null; haptic('ok'); render(); break;
       case 'answer':
         var P = S.prac, q = qById(P.qs[P.i]), ok = +v === q.a;
-        P.picked = +v; if (ok) P.right++; recordAnswer(q, ok); haptic(ok ? 'ok' : 'err'); render(); break;
+        if (P.picked !== null) break;   // one answer per question (double taps)
+        P.picked = +v; if (ok) P.right++; P.picks = P.picks || {}; P.picks[q.id] = [+v]; recordAnswer(q, ok, [+v]); haptic(ok ? 'ok' : 'err'); render(); break;
       case 'next-q':
         var P2 = S.prac, set2 = { qs: P2.qs };
         P2.i++; P2.picked = null;
-        if (P2.i >= set2.qs.length) { var pc = Math.round(P2.right / set2.qs.length * 100), prev = S.qb.sets[P2.set]; S.qb.sets[P2.set] = { best: Math.max(pc, prev ? prev.best : 0), last: pc }; lset('qb', S.qb); haptic('ok'); }
+        if (P2.i >= set2.qs.length) { var pc = Math.round(P2.right / set2.qs.length * 100), prev = S.qb.sets[P2.set]; S.qb.sets[P2.set] = { best: Math.max(pc, prev ? prev.best : 0), last: pc }; saveQb(); haptic('ok'); if (QB && QB.set(P2.set)) QB.attempt(P2.set, 'practice', P2.picks || {}, Math.min(86400, Math.round((Date.now() - (P2.t0 || Date.now())) / 1000))); }
         else haptic();
         render(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
       case 'prac-again': S.prac = null; haptic(); render(); break;
       case 'qlvl': S.qlvl = v || null; haptic(); render(); break;
-      case 'qmark': var mk = S.qb.marks = S.qb.marks || [], mi = mk.indexOf(v); if (mi >= 0) mk.splice(mi, 1); else mk.push(v); lset('qb', S.qb); haptic(mi >= 0 ? null : 'ok'); render(); break;
-      case 'qreport': S.open = null; haptic('ok'); say('k-green', 'send', L('شكراً! وصل البلاغ لفريق المراجعة وصاحب السؤال.', 'Thanks! Sent to the review team and the question’s author.')); render(); break;
+      case 'qmark': var mk = S.qb.marks = S.qb.marks || [], mi = mk.indexOf(v); if (mi >= 0) mk.splice(mi, 1); else mk.push(v); saveQb(); if (QB) QB.mark(v, mi < 0).then(function (r) { if (!r || !r.ok) { var m2 = S.qb.marks, j = m2.indexOf(v); if (mi < 0 && j >= 0) m2.splice(j, 1); else if (mi >= 0 && j < 0) m2.push(v); say('k-rose', 'warn', L('تعذّر حفظ التغيير. أعد المحاولة.', 'Couldn’t save that. Please retry.')); render(); } }); haptic(mi >= 0 ? null : 'ok'); render(); break;
+      case 'qreport': S.open = null; haptic('ok');
+        if (QB) { var rp = v.split('|'); QB.report(rp[0], rp[1] || 'other').then(function (r) { if (r && r.ok) say('k-green', 'send', L('شكراً! وصل البلاغ وسيُراجع السؤال.', 'Thanks! The question will be reviewed.')); else say('k-rose', 'warn', L('تعذّر إرسال البلاغ. أعد المحاولة.', 'Couldn’t send the report. Please retry.')); render(); }); render(); break; }
+        say('k-green', 'send', L('شكراً! وصل البلاغ لفريق المراجعة وصاحب السؤال.', 'Thanks! Sent to the review team and the question’s author.')); render(); break;
+      case 'qb-retry': if (QB) { QB.state = 'idle'; Object.keys(QB.sets).forEach(function (k) { QB.sets[k].err = null; }); QB.load(true).then(function () { qbSync(); render(); }); } render(); break;
       case 'ex-pick': EX.ans[EX.qs[EX.i]] = +v; haptic(); render(); break;
       case 'ex-go': EX.i = +v; EX.confirm = false; haptic(); render(); break;
       case 'ex-flag': var fq = EX.qs[EX.i]; EX.flags[fq] = !EX.flags[fq]; haptic(); render(); break;
@@ -1789,7 +1838,7 @@ window.PH_BOOT = function () {
       case 'ex-cancel': EX.confirm = false; render(); break;
       case 'ex-submit': submitExam(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
       case 'ex-again': EX = null; haptic(); render(); break;
-      case 'ask-ai': e.preventDefault(); var qq = LEARN.questions.find(function (x) { return x.id === v; }); location.hash = '#assistant'; setTimeout(function () { aiSend(L('اشرح لي: ', 'Explain: ') + tx(qq.q), null, { qid: v }); }, 60); break;
+      case 'ask-ai': e.preventDefault(); var qq = qById(v); if (!qq) break; if (ASSIST && ASSIST.ask) { location.hash = '#assistant'; ASSIST.ask(L('اشرح لي هذا السؤال وسبب الإجابة الصحيحة: ', 'Explain this question and why the right answer is right: ') + tx(qq.q) + '\n' + qq.o.map(function (o, k) { return (S.lang === 'ar' ? 'أبجدهو' : 'ABCDEF').charAt(k) + ') ' + tx(o); }).join('\n') + '\n' + L('الإجابة الصحيحة: ', 'Correct answer: ') + tx(qq.o[qq.a])); break; } location.hash = '#assistant'; setTimeout(function () { aiSend(L('اشرح لي: ', 'Explain: ') + tx(qq.q), null, { qid: v }); }, 60); break;
       case 'ai-prompt': aiSend(tx(LEARN.prompts[+v].t), +v); break;
       case 'ai-mode': S.aimode = v; haptic(); render('#ai-q'); break;
       case 'mic': mic(); break;

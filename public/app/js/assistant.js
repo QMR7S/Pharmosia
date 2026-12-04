@@ -462,5 +462,6 @@ window.PH_ASSIST = function (H) {
   /* open from a lecture: set the context and ask straight away */
   function fromLesson(cid, key, mode) { stopMic(); st.voice = null; st.from = 'lesson'; newConv({ cid: cid, key: key }); st.ctx = { cid: cid, key: key }; st.mode = mode === 'sum' ? 'summary' : mode === 'quiz' ? 'quiz' : 'explain'; var li = lecInfo(st.ctx); setTimeout(function () { send(st.mode === 'summary' ? L('لخّص المحاضرة ' + n(li.no) + ': ' + T(li.it.l.t), 'Summarise lecture ' + li.no + ': ' + T(li.it.l.t)) : st.mode === 'quiz' ? L('اختبرني في المحاضرة ' + n(li.no), 'Quiz me on lecture ' + li.no) : L('اشرح لي المحاضرة ' + n(li.no) + ': ' + T(li.it.l.t), 'Explain lecture ' + li.no + ': ' + T(li.it.l.t)), st.mode); }, 250); }
   function leave() { document.documentElement.classList.remove('as-route'); stopMic(); if (st.voice) st.voice = null; st.from = null; st.tray = false; st.drag = false; }
-  return { page: page, click: click, input: input, keydown: keydown, fromLesson: fromLesson, leave: leave, state: stateNow };
+  function ask(text) { stopMic(); st.voice = null; st.from = 'qbank'; newConv(null); st.ctx = null; st.mode = 'explain'; setTimeout(function () { send(text, 'explain'); }, 250); }
+  return { page: page, click: click, input: input, keydown: keydown, fromLesson: fromLesson, ask: ask, leave: leave, state: stateNow };
 };

@@ -90,7 +90,7 @@ export async function finalizeDueDeletions(db,by='schedule',limit=20){
    q(db,'UPDATE enrollment_grants SET revoked_at=unixepoch() WHERE user_id=? AND revoked_at IS NULL',u),
    q(db,'DELETE FROM favorites WHERE user_id=?',u),
    q(db,'DELETE FROM progress WHERE user_id=?',u)];
-  st.push(q(db,'DELETE FROM bot_prefs WHERE telegram_user_id IN (SELECT telegram_user_id FROM telegram_links WHERE user_id=?)',u),q(db,'DELETE FROM nudges WHERE user_id=?',u),q(db,'DELETE FROM lesson_likes WHERE user_id=?',u),
+  st.push(q(db,'DELETE FROM bot_prefs WHERE telegram_user_id IN (SELECT telegram_user_id FROM telegram_links WHERE user_id=?)',u),q(db,'DELETE FROM nudges WHERE user_id=?',u),q(db,'DELETE FROM lesson_likes WHERE user_id=?',u),q(db,'DELETE FROM qb_progress WHERE user_id=?',u),q(db,'DELETE FROM qb_attempts WHERE user_id=?',u),q(db,'DELETE FROM qb_reports WHERE user_id=?',u),
    q(db,"UPDATE lesson_threads SET body='[حُذف]',hidden_at=coalesce(hidden_at,unixepoch()),hidden_by=coalesce(hidden_by,user_id) WHERE user_id=?",u),q(db,"UPDATE lesson_replies SET body='[حُذف]',hidden_at=coalesce(hidden_at,unixepoch()),hidden_by=coalesce(hidden_by,user_id) WHERE user_id=?",u));
   for(const t of ['user_profiles','user_preferences','notification_reads','lesson_notes','user_notifications','ai_usage','telegram_links','telegram_codes','telegram_link_tokens','telegram_logins'])st.push(q(db,'DELETE FROM '+t+' WHERE user_id=?',u));
   st.push(q(db,'DELETE FROM comment_likes WHERE user_id=?',u),q(db,'DELETE FROM review_likes WHERE user_id=?',u),

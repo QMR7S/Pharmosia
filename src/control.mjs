@@ -5,6 +5,7 @@ import {supportAdmin} from './support.mjs';
 import {management} from './management.mjs';
 import {platformAdmin} from './platform.mjs';
 import {aiAdmin} from './assistant.mjs';
+import {qbankAdmin} from './qbank.mjs';
 import {allowed,cookie,tokenFormat,hash,epoch,sameOrigin} from './security.mjs';
 const q=(db,sql,...params)=>db.prepare(sql).bind(...params);
 const idOk=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
@@ -40,6 +41,7 @@ export async function control(req,env,p,json){
  const managed=await management(req,env,p,mfa,json);if(managed)return managed;
  const plat=await platformAdmin(req,env,p,mfa,json);if(plat)return plat;
  const ai=await aiAdmin(req,env,p,mfa,json);if(ai)return ai;
+ const qb=await qbankAdmin(req,env,p,mfa,json);if(qb)return qb;
  if(method==='GET'&&path==='/api/control/access')return json({user:{id:p.id,display_name:p.display_name,roles:p.roles},mfa:'verified',mfa_expires_at:mfa.expires_at,mfa_expires_in:Math.max(0,mfa.expires_at-now),features:{codes:true,code_operations:codeFeatures(env),staff:env.STAFF_ENABLED==='true',support:env.SUPPORT_ENABLED==='true',...((allowed(p,['owner'])&&(env.PREVIEW_MODE==='true'&&env.CANDIDATE_ROUTES_ENABLED==='true'&&env.CANDIDATE_RATINGS_ROUTES_ENABLED==='true'&&env.RATINGS_ENABLED==='true'&&!!env.RATINGS_RATE_LIMIT))?{ratings:true}:{})}});
  if(method==='GET'&&path==='/api/control/overview'){
  const counts=await q(db,"SELECT (SELECT count(*) FROM users) AS users,(SELECT count(*) FROM instructor_applications WHERE status='pending') AS pending_applications,(SELECT count(*) FROM instructor_profiles WHERE verification_status='approved') AS approved_instructors,(SELECT count(*) FROM academies) AS academies,(SELECT count(*) FROM courses WHERE status='review') AS courses_in_review,(SELECT count(*) FROM courses WHERE status='published') AS published_courses,(SELECT count(*) FROM disciplines) AS disciplines,(SELECT count(*) FROM enrollment_grants WHERE revoked_at IS NULL AND starts_at<=? AND (ends_at IS NULL OR ends_at>?)) AS active_enrollments",now,now).first();

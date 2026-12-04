@@ -21,6 +21,7 @@ import {appHandoff,appReturn,appClaim} from './appauth.mjs';
 import {social,image} from './social.mjs';
 import {watch} from './watch.mjs';
 import {tgMini} from './tgmini.mjs';
+import {qbank} from './qbank.mjs';
 import {eveningRun,NUDGE_CRON} from './nudges.mjs';
 import {epoch,randomToken,hash,cookie,sessionCookie,stateCookie,nextCookie,tokenFormat,sameOrigin,allowed,verifyGoogleToken,previewAllowed,previewIdentityBound,fetchNoRedirect} from './security.mjs';
 const ATTEMPT=300;
@@ -105,7 +106,7 @@ export default {async scheduled(controller,env){if(controller?.cron===ACCOUNT_DE
 async function route(req,env,ctx){
  const url=new URL(req.url);
  if(url.pathname!=='/api'&&!url.pathname.startsWith('/api/')){if(env.PREVIEW_MODE==='true'){const asset=previewControlAsset(req,{fallback:!env.ASSETS||typeof env.ASSETS.fetch!=='function'});if(asset)return asset;}if(!env.ASSETS||typeof env.ASSETS.fetch!=='function')return json({error:'assets_unavailable'},503);return env.ASSETS.fetch(req);}
- if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.20.1',authentication:authReady(env)?'configured':'disabled',registration:env.REGISTRATION_ENABLED==='true'&&!!env.DB&&await platformSwitch(env.DB,'student_signup')?'open':'closed',telegram:!!env.TELEGRAM_BOT_TOKEN});
+ if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.21.0',authentication:authReady(env)?'configured':'disabled',registration:env.REGISTRATION_ENABLED==='true'&&!!env.DB&&await platformSwitch(env.DB,'student_signup')?'open':'closed',telegram:!!env.TELEGRAM_BOT_TOKEN});
  if(!authReady(env))return json({error:'authentication_unavailable'},503);
  if(url.origin!==env.PUBLIC_ORIGIN)return json({error:'host_origin_rejected'},403);
  try{
@@ -134,6 +135,7 @@ async function route(req,env,ctx){
   if(url.pathname.startsWith('/api/learn/'))return await learn(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/account/'))return await account(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/lecture/'))return await lecture(req,env,await principal(req,env.DB),json);
+  if(url.pathname.startsWith('/api/qbank/'))return await qbank(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/engage/'))return await engage(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/tg/'))return await tgMini(req,env,await principal(req,env.DB),json);
   if(url.pathname.startsWith('/api/watch/'))return await watch(req,env,url.pathname==='/api/watch/link'?await principal(req,env.DB):null,json);

@@ -1451,3 +1451,7 @@ html[data-contrast=high] .chip,html[data-contrast=high] .btn,html[data-contrast=
 .fd-send{flex:none;width:44px;padding:0}
 .fd-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px;color:var(--muted);text-align:center}
 @media (max-width:560px){.fd-reps,.fd-rbox{margin-inline-start:22px}}
+/* live question bank */
+.qcase{border-inline-start:3px solid #f43f5e}
+.qcase p{white-space:normal;line-height:1.7}
+.qb-stage{margin:8px 0 2px;width:100%}

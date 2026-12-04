@@ -17,6 +17,7 @@ import {assistant} from '../../src/assistant.mjs';
 import {social,image} from '../../src/social.mjs';
 import {watch} from '../../src/watch.mjs';
 import {tgMini} from '../../src/tgmini.mjs';
+import {qbank} from '../../src/qbank.mjs';
 import {telegramAuth} from '../../src/telegram.mjs';
 import {createHash} from 'node:crypto';
 import {hash} from '../../src/security.mjs';
@@ -101,6 +102,7 @@ async function handle(req){
  if(url.pathname.startsWith('/api/social/')){const p=principal(req);const h=new Headers(req.headers);if(p&&TOKENS[p.id])h.set('Cookie','__Host-pharmosia_session='+TOKENS[p.id]);return social(new Request(req,{headers:h}),env,p,json)}
  if(url.pathname.startsWith('/api/auth/telegram/'))return telegramAuth(req,env,{fetcher:async()=>{throw Error('offline')}});
  if(url.pathname.startsWith('/api/tg/'))return tgMini(req,env,principal(req),json);
+ if(url.pathname.startsWith('/api/qbank/'))return qbank(req,env,principal(req),json);
  if(url.pathname.startsWith('/api/watch/'))return watch(req,env,url.pathname==='/api/watch/link'?principal(req):null,json);
  if(url.pathname.startsWith('/api/img/'))return image(req,env,principal(req),json);
  if(url.pathname.startsWith('/api/assistant/'))return assistant(req,env,principal(req),json);
