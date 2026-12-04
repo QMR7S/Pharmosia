@@ -1489,3 +1489,5 @@ html[data-contrast=high] .chip,html[data-contrast=high] .btn,html[data-contrast=
 .qcode{gap:8px;align-items:stretch}
 .qcode input{letter-spacing:.06em;font-family:var(--fe),monospace}
 .qpay{white-space:pre-line}
+/* mixed Arabic/English content: each paragraph takes its own direction from its text (the .fixed rows force a direction) */
+.q,.ans .grow,.qtext,.qx>div,.qall-i,.qreveal,.qmeds li,.qfig figcaption,.qset h3,.qset .xs,.qsum li,.qtags .tag{unicode-bidi:plaintext;text-align:start}

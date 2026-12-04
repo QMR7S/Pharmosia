@@ -1,0 +1,600 @@
+{
+ "id": "clin.top-cv",
+ "title": "Top Drugs: Cardiovascular & Blood",
+ "title_ar": "الأدوية الأهم: القلب والدم",
+ "stage": 4,
+ "refs": [
+  "TOP100|Cardiovascular",
+  "BNF|Chapter 2",
+  "DIP|Cardiovascular"
+ ],
+ "topics": [
+  {
+   "id": "acei",
+   "title": "ACE inhibitors & ARBs"
+  },
+  {
+   "id": "ccb",
+   "title": "Calcium-channel blockers"
+  },
+  {
+   "id": "bb",
+   "title": "Beta-blockers"
+  },
+  {
+   "id": "statin",
+   "title": "Statins"
+  },
+  {
+   "id": "anticoag",
+   "title": "Anticoagulants"
+  },
+  {
+   "id": "antiplatelet",
+   "title": "Antiplatelets"
+  },
+  {
+   "id": "diuretic",
+   "title": "Diuretics"
+  },
+  {
+   "id": "nitrate",
+   "title": "Nitrates"
+  },
+  {
+   "id": "digoxin",
+   "title": "Digoxin"
+  },
+  {
+   "id": "amio",
+   "title": "Amiodarone"
+  },
+  {
+   "id": "lmwh",
+   "title": "Heparins"
+  },
+  {
+   "id": "hit",
+   "title": "HIT"
+  },
+  {
+   "id": "iron",
+   "title": "Iron"
+  },
+  {
+   "id": "htn",
+   "title": "Antihypertensives"
+  },
+  {
+   "id": "sglt2",
+   "title": "SGLT2 inhibitors"
+  }
+ ],
+ "questions": [
+  {
+   "id": "TD-CV-01",
+   "topic": "acei",
+   "level": 1,
+   "q": "A patient starts ramipril for hypertension. Which monitoring is most important 1–2 weeks after starting or increasing the dose?",
+   "options": [
+    "Serum potassium and creatinine (renal function)",
+    "Liver function tests",
+    "Full blood count",
+    "Serum magnesium"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. ACE inhibitors reduce aldosterone (risk of hyperkalaemia) and efferent arteriolar tone (GFR may fall, especially with renal artery stenosis). Check U&Es before starting, 1–2 weeks after each dose increase, then periodically.",
+    "Hepatotoxicity is rare with ACE inhibitors; LFTs are not the routine safety test.",
+    "Neutropenia is rare (captopril, renal/collagen disease); it is not routine monitoring.",
+    "Magnesium is not affected in a clinically important way."
+   ],
+   "pearl": "A rise in creatinine of up to ~30% (or eGFR fall ≤25%) is usually acceptable; larger rises → stop/reduce and look for renal artery stenosis or volume depletion.",
+   "ref": "TOP100|ACE inhibitors"
+  },
+  {
+   "id": "TD-CV-02",
+   "topic": "acei",
+   "level": 1,
+   "q": "A woman taking lisinopril develops a persistent dry cough. What is the best change?",
+   "options": [
+    "Switch to an angiotensin-II receptor blocker such as losartan",
+    "Add codeine linctus and continue",
+    "Switch to enalapril",
+    "Stop all antihypertensives"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Cough is due to bradykinin accumulation from ACE inhibition. ARBs do not inhibit ACE (no bradykinin rise), so they control BP without the cough.",
+    "Treating a predictable adverse effect with another drug (prescribing cascade) is poor practice.",
+    "Cough is a class effect; another ACE inhibitor will cause it too.",
+    "Her hypertension still needs treatment."
+   ],
+   "pearl": "Angioedema with an ACE inhibitor is a contraindication to all ACE inhibitors and needs caution with ARBs.",
+   "ref": "TOP100|ACE inhibitors"
+  },
+  {
+   "id": "TD-CV-03",
+   "topic": "ccb",
+   "level": 1,
+   "q": "Which adverse effect is most typical of amlodipine?",
+   "options": [
+    "Ankle (peripheral) oedema",
+    "Bradycardia and heart block",
+    "Constipation as the main effect",
+    "Dry cough"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Dihydropyridine CCBs dilate arterioles more than venules; raised capillary pressure causes ankle swelling that is not relieved by diuretics.",
+    "Rate-limiting CCBs (verapamil, diltiazem) cause bradycardia/heart block; amlodipine may cause reflex tachycardia.",
+    "Constipation is most typical of verapamil.",
+    "Cough is an ACE-inhibitor effect."
+   ],
+   "pearl": "Ankle oedema is dose-related; adding an ACE inhibitor/ARB (venodilation) can reduce it.",
+   "ref": "TOP100|Calcium-channel blockers"
+  },
+  {
+   "id": "TD-CV-04",
+   "topic": "ccb",
+   "level": 2,
+   "q": "Which combination should be avoided because of the risk of severe bradycardia and heart failure?",
+   "options": [
+    "Verapamil with a β-blocker (e.g. bisoprolol)",
+    "Amlodipine with bisoprolol",
+    "Ramipril with amlodipine",
+    "Bendroflumethiazide with amlodipine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Verapamil (and less so diltiazem) slows SA/AV conduction and is negatively inotropic; with a β-blocker this can cause asystole, AV block and heart failure.",
+    "Amlodipine + β-blocker is a common, safe combination for angina.",
+    "ACE inhibitor + CCB is a standard antihypertensive combination.",
+    "Thiazide + CCB is a recognised combination."
+   ],
+   "pearl": "Use IV verapamil never in a patient who has recently had an IV β-blocker.",
+   "ref": "BNF|Verapamil hydrochloride"
+  },
+  {
+   "id": "TD-CV-05",
+   "topic": "bb",
+   "level": 2,
+   "q": "Which condition is the strongest reason NOT to give propranolol?",
+   "options": [
+    "Asthma",
+    "Stable angina",
+    "Thyrotoxicosis symptoms",
+    "Migraine prophylaxis"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. β₂ blockade causes bronchospasm; non-selective β-blockers are contraindicated in asthma, and even cardioselective ones are avoided unless no alternative.",
+    "Angina is an indication for β-blockers.",
+    "Propranolol controls adrenergic symptoms of thyrotoxicosis.",
+    "Propranolol is used for migraine prophylaxis."
+   ],
+   "pearl": "β-blockers also mask hypoglycaemia warning signs (tremor, palpitations) — warn patients with insulin-treated diabetes.",
+   "ref": "BNF|Beta-adrenoceptor blocking drugs"
+  },
+  {
+   "id": "TD-CV-06",
+   "topic": "bb",
+   "level": 2,
+   "q": "In stable chronic heart failure with reduced ejection fraction, how should bisoprolol be started?",
+   "options": [
+    "At a low dose (1.25 mg daily) and increased slowly every 2–4 weeks",
+    "At 10 mg daily from day one",
+    "Only during an acute decompensation",
+    "Only if the ejection fraction is above 50%"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. 'Start low, go slow' avoids initial worsening of heart failure; target 10 mg daily if tolerated. β-blockers reduce mortality in HFrEF.",
+    "A full dose at start can precipitate decompensation.",
+    "Do not start during acute decompensation; start once stable.",
+    "The mortality benefit is proven in reduced, not preserved, ejection fraction."
+   ],
+   "pearl": "Licensed HF β-blockers: bisoprolol, carvedilol, nebivolol (≥70 y) and metoprolol succinate.",
+   "ref": "DIP|Heart failure with reduced EF"
+  },
+  {
+   "id": "TD-CV-07",
+   "topic": "statin",
+   "level": 1,
+   "q": "A patient on simvastatin 40 mg is prescribed clarithromycin. What is the main risk?",
+   "options": [
+    "Myopathy/rhabdomyolysis from raised statin levels (CYP3A4 inhibition)",
+    "Reduced effect of clarithromycin",
+    "Hypoglycaemia",
+    "Severe hypokalaemia"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Clarithromycin strongly inhibits CYP3A4, which metabolises simvastatin, raising its concentration and the risk of muscle toxicity. Withhold simvastatin during the course.",
+    "The interaction raises statin levels; it does not reduce clarithromycin efficacy.",
+    "Hypoglycaemia is not a recognised effect of this combination.",
+    "Hypokalaemia is not part of this interaction."
+   ],
+   "pearl": "Pravastatin and rosuvastatin are not mainly CYP3A4-metabolised; atorvastatin is (less so than simvastatin).",
+   "ref": "BNF|Simvastatin — interactions"
+  },
+  {
+   "id": "TD-CV-08",
+   "topic": "statin",
+   "level": 1,
+   "q": "What should a patient on atorvastatin report promptly?",
+   "options": [
+    "Unexplained muscle pain, tenderness or weakness",
+    "Mild flushing after meals",
+    "Increased appetite",
+    "Dark green stools"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Muscle symptoms may indicate myopathy; check creatine kinase. Stop if CK >5× ULN or symptoms are severe.",
+    "Flushing is typical of niacin, not statins.",
+    "Appetite change is not a statin warning sign.",
+    "Dark stools are typical of iron or bismuth."
+   ],
+   "pearl": "Primary prevention (QRISK ≥10%) uses atorvastatin 20 mg; secondary prevention 80 mg (NICE).",
+   "ref": "TOP100|Statins"
+  },
+  {
+   "id": "TD-CV-09",
+   "topic": "anticoag",
+   "level": 2,
+   "q": "Warfarin INR 8.2 with no bleeding. What is the appropriate management (UK guidance)?",
+   "options": [
+    "Stop warfarin and give oral vitamin K (phytomenadione) 1–5 mg; restart when INR <5",
+    "Continue warfarin and recheck in a week",
+    "Give IV vitamin K 10 mg and fresh frozen plasma",
+    "Give protamine sulfate"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. INR >8 without bleeding: stop warfarin and give oral vitamin K; recheck INR within 24 h and restart once INR <5.",
+    "INR >8 carries high bleeding risk; doing nothing is unsafe.",
+    "IV vitamin K plus prothrombin complex concentrate is for major bleeding.",
+    "Protamine reverses heparin, not warfarin."
+   ],
+   "pearl": "Major bleeding: stop warfarin, IV vitamin K 5 mg and dried prothrombin complex concentrate.",
+   "ref": "BNF|Warfarin — management of high INR"
+  },
+  {
+   "id": "TD-CV-10",
+   "topic": "anticoag",
+   "level": 2,
+   "q": "Which drug is most likely to RAISE the INR of a patient stable on warfarin?",
+   "options": [
+    "Clarithromycin",
+    "Rifampicin",
+    "Carbamazepine",
+    "St John's wort"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Clarithromycin inhibits warfarin metabolism and alters gut flora, raising the INR.",
+    "Rifampicin induces CYP enzymes and lowers the INR.",
+    "Carbamazepine is an enzyme inducer → lower INR.",
+    "St John's wort induces CYP enzymes → lower INR."
+   ],
+   "pearl": "Remember inhibitors with 'SICKFACES.COM' and inducers with 'PC BRAS'.",
+   "ref": "BNF|Warfarin — interactions"
+  },
+  {
+   "id": "TD-CV-11",
+   "topic": "anticoag",
+   "level": 2,
+   "q": "Apixaban for AF in a 72-year-old woman weighing 58 kg with creatinine 98 µmol/L. Which dose?",
+   "options": [
+    "5 mg twice daily",
+    "2.5 mg twice daily",
+    "10 mg twice daily",
+    "5 mg once daily"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Reduce to 2.5 mg BD only if ≥2 of: age ≥80 y, weight ≤60 kg, creatinine ≥133 µmol/L. She meets only one (weight), so the standard 5 mg BD applies.",
+    "Needs two of the three criteria.",
+    "10 mg BD is the initial dose for treating VTE (7 days), not AF.",
+    "Apixaban is given twice daily."
+   ],
+   "pearl": "Rivaroxaban and edoxaban are once daily for AF; apixaban and dabigatran twice daily.",
+   "ref": "BNF|Apixaban"
+  },
+  {
+   "id": "TD-CV-12",
+   "topic": "anticoag",
+   "level": 2,
+   "q": "Which reversal agent is specific for dabigatran?",
+   "options": [
+    "Idarucizumab",
+    "Andexanet alfa",
+    "Protamine sulfate",
+    "Phytomenadione"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Idarucizumab is a humanised antibody fragment that binds dabigatran.",
+    "Andexanet alfa reverses factor Xa inhibitors (apixaban, rivaroxaban).",
+    "Protamine reverses heparin (partially LMWH).",
+    "Vitamin K reverses warfarin."
+   ],
+   "pearl": "Dabigatran is renally cleared (~80%); avoid if CrCl <30 mL/min.",
+   "ref": "BNF|Dabigatran etexilate"
+  },
+  {
+   "id": "TD-CV-13",
+   "topic": "antiplatelet",
+   "level": 1,
+   "q": "After an NSTEMI, a typical dual antiplatelet regimen is aspirin 75 mg daily plus:",
+   "options": [
+    "Ticagrelor 90 mg twice daily (or clopidogrel/prasugrel) for up to 12 months",
+    "Warfarin to an INR of 2–3",
+    "Dipyridamole",
+    "No second agent is needed"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. DAPT with aspirin and a P2Y12 inhibitor reduces recurrent events after ACS, usually for 12 months.",
+    "Warfarin is not standard after ACS unless another indication (e.g. AF).",
+    "Dipyridamole is used after stroke/TIA, not ACS.",
+    "Single antiplatelet therapy is inferior after ACS."
+   ],
+   "pearl": "Ticagrelor can cause dyspnoea; clopidogrel is affected by CYP2C19 (avoid omeprazole/esomeprazole).",
+   "ref": "DIP|Acute coronary syndromes"
+  },
+  {
+   "id": "TD-CV-14",
+   "topic": "antiplatelet",
+   "level": 2,
+   "q": "Which PPI interaction reduces the antiplatelet effect of clopidogrel?",
+   "options": [
+    "Omeprazole (CYP2C19 inhibition reduces activation of clopidogrel)",
+    "Lansoprazole increases clopidogrel toxicity",
+    "Pantoprazole blocks platelet P2Y12",
+    "No PPI affects clopidogrel"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Clopidogrel is a prodrug activated by CYP2C19; omeprazole and esomeprazole inhibit it. Lansoprazole or pantoprazole are preferred.",
+    "Lansoprazole is a preferred PPI with clopidogrel.",
+    "PPIs do not block P2Y12.",
+    "Omeprazole/esomeprazole do reduce its activation."
+   ],
+   "pearl": "CYP2C19 poor metabolisers respond poorly to clopidogrel.",
+   "ref": "BNF|Clopidogrel — interactions"
+  },
+  {
+   "id": "TD-CV-15",
+   "topic": "diuretic",
+   "level": 1,
+   "q": "Which electrolyte disturbance is most typical of furosemide?",
+   "options": [
+    "Hypokalaemia",
+    "Hyperkalaemia",
+    "Hypercalcaemia",
+    "Hypermagnesaemia"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Loop diuretics block NKCC2 in the loop of Henle, increasing distal Na⁺ delivery and K⁺ secretion → hypokalaemia (also hyponatraemia, hypomagnesaemia, hypocalcaemia).",
+    "Hyperkalaemia is typical of potassium-sparing diuretics, ACE inhibitors, ARBs.",
+    "Loop diuretics increase calcium excretion (hypocalcaemia); thiazides cause hypercalcaemia.",
+    "Loop diuretics cause magnesium loss."
+   ],
+   "pearl": "High-dose IV furosemide given fast can cause ototoxicity (rate ≤4 mg/min).",
+   "ref": "TOP100|Loop diuretics"
+  },
+  {
+   "id": "TD-CV-16",
+   "topic": "diuretic",
+   "level": 2,
+   "q": "Which pair of drugs together most increases the risk of hyperkalaemia?",
+   "options": [
+    "Spironolactone and ramipril",
+    "Furosemide and bendroflumethiazide",
+    "Amlodipine and atorvastatin",
+    "Bisoprolol and aspirin 75 mg"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Both reduce aldosterone action; combined (especially with CKD or K⁺ supplements) they can cause dangerous hyperkalaemia. Monitor K⁺ and creatinine.",
+    "Both cause K⁺ loss (hypokalaemia).",
+    "No effect on potassium.",
+    "β-blockers raise K⁺ only slightly; this pair is not a major risk."
+   ],
+   "pearl": "Advise patients on these drugs to avoid potassium-containing salt substitutes.",
+   "ref": "BNF|Spironolactone"
+  },
+  {
+   "id": "TD-CV-17",
+   "topic": "nitrate",
+   "level": 1,
+   "q": "How should glyceryl trinitrate (GTN) spray be used for an angina attack?",
+   "options": [
+    "1–2 sprays under the tongue, repeat after 5 minutes; call an ambulance if pain persists 5 minutes after the second dose",
+    "Swallow 1–2 tablets with water every hour",
+    "Spray onto the skin of the chest",
+    "Use only once a day"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Sublingual GTN avoids first-pass metabolism; onset in 1–3 min. Sit down before use (postural hypotension).",
+    "GTN is extensively metabolised if swallowed.",
+    "Transdermal GTN is a patch, not a spray.",
+    "It can be repeated as needed for attacks."
+   ],
+   "pearl": "Contraindicated with PDE-5 inhibitors (sildenafil) — profound hypotension.",
+   "ref": "TOP100|Nitrates"
+  },
+  {
+   "id": "TD-CV-18",
+   "topic": "digoxin",
+   "level": 2,
+   "q": "Which electrolyte abnormality increases the risk of digoxin toxicity?",
+   "options": [
+    "Hypokalaemia",
+    "Hyperkalaemia",
+    "Hypocalcaemia",
+    "Hypernatraemia"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Digoxin and K⁺ compete for the Na⁺/K⁺-ATPase; low K⁺ increases digoxin binding and toxicity (also hypomagnesaemia, hypercalcaemia).",
+    "Hyperkalaemia is a feature of acute severe toxicity, not a risk factor.",
+    "Hypercalcaemia (not hypocalcaemia) potentiates toxicity.",
+    "Sodium does not affect digoxin binding importantly."
+   ],
+   "pearl": "Toxicity: nausea, visual disturbance (yellow-green), bradycardia, arrhythmias; antidote digoxin-specific antibody fragments.",
+   "ref": "TOP100|Digoxin"
+  },
+  {
+   "id": "TD-CV-19",
+   "topic": "amio",
+   "level": 2,
+   "q": "Which monitoring is required for long-term amiodarone?",
+   "options": [
+    "Thyroid and liver function tests every 6 months, plus chest X-ray/eye checks as indicated",
+    "Weekly INR only",
+    "Serum lithium",
+    "Blood glucose every month only"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Amiodarone contains iodine and causes hypo- and hyperthyroidism, hepatotoxicity, pulmonary fibrosis, corneal microdeposits, photosensitivity and peripheral neuropathy.",
+    "Amiodarone raises the INR of warfarin, but routine INR alone is not the drug's monitoring.",
+    "Lithium is unrelated.",
+    "Glucose is not the key concern."
+   ],
+   "pearl": "Half-life ~50 days — effects and interactions persist for months after stopping.",
+   "ref": "BNF|Amiodarone hydrochloride"
+  },
+  {
+   "id": "TD-CV-20",
+   "topic": "lmwh",
+   "level": 2,
+   "q": "Enoxaparin treatment dose for DVT in a patient with normal renal function is:",
+   "options": [
+    "1.5 mg/kg once daily (or 1 mg/kg twice daily) subcutaneously",
+    "40 mg once daily subcutaneously",
+    "5000 units IV bolus only",
+    "1.5 mg/kg intravenously every 4 hours"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Treatment dose is weight-based; 40 mg once daily is the standard prophylactic dose.",
+    "40 mg daily is prophylaxis.",
+    "Unfractionated heparin is given as IV bolus + infusion.",
+    "LMWH is given subcutaneously once or twice daily."
+   ],
+   "pearl": "Reduce dose if CrCl <30 mL/min (e.g. 1 mg/kg once daily) and monitor anti-Xa in extremes of weight/pregnancy.",
+   "ref": "BNF|Enoxaparin"
+  },
+  {
+   "id": "TD-CV-21",
+   "topic": "hit",
+   "level": 3,
+   "q": "Day 8 of LMWH, platelets fall from 250 to 90 × 10⁹/L and a new thrombosis appears. What is most likely, and what is done?",
+   "options": [
+    "Heparin-induced thrombocytopenia — stop all heparin and start a non-heparin anticoagulant (e.g. argatroban)",
+    "Dilutional thrombocytopenia — continue",
+    "Vitamin K deficiency — give vitamin K",
+    "Immune thrombocytopenic purpura — give platelets and continue heparin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. HIT is an immune (anti-PF4/heparin) reaction 5–10 days after starting heparin, causing thrombocytopenia with paradoxical thrombosis.",
+    "The timing, >50% fall and thrombosis point to HIT.",
+    "Vitamin K deficiency affects clotting factors, not platelets.",
+    "Platelet transfusion and continuing heparin worsen HIT."
+   ],
+   "pearl": "Check platelet count before and during heparin treatment when HIT risk is relevant.",
+   "ref": "BNF|Heparin — HIT"
+  },
+  {
+   "id": "TD-CV-22",
+   "topic": "iron",
+   "level": 1,
+   "q": "How should ferrous sulfate tablets be taken for best absorption?",
+   "options": [
+    "On an empty stomach (or with orange juice/vitamin C), not with tea, antacids or PPIs",
+    "With milk and antacids to reduce stomach upset",
+    "Only at night with tea",
+    "Crushed in yoghurt"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Iron is best absorbed in the ferrous form in an acidic environment; tannins (tea), calcium, antacids and PPIs reduce absorption.",
+    "Calcium and antacids reduce absorption.",
+    "Tea reduces absorption.",
+    "Dairy foods reduce absorption."
+   ],
+   "pearl": "Expected Hb rise ≈ 20 g/L in 3–4 weeks; continue ~3 months after Hb normalises to refill stores. Warn about black stools.",
+   "ref": "TOP100|Iron"
+  },
+  {
+   "id": "TD-CV-23",
+   "topic": "htn",
+   "level": 2,
+   "q": "Which antihypertensive is contraindicated in pregnancy?",
+   "options": [
+    "Ramipril (ACE inhibitor)",
+    "Labetalol",
+    "Nifedipine (modified-release)",
+    "Methyldopa"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. ACE inhibitors and ARBs are fetotoxic (renal dysgenesis, oligohydramnios, skull defects), especially in the 2nd/3rd trimesters.",
+    "Labetalol is first line in pregnancy.",
+    "Nifedipine MR is an alternative in pregnancy.",
+    "Methyldopa is a long-established option in pregnancy."
+   ],
+   "pearl": "Women of child-bearing potential on ACEi/ARB should be counselled and switched when planning pregnancy.",
+   "ref": "DIP|Hypertension in pregnancy"
+  },
+  {
+   "id": "TD-CV-24",
+   "topic": "htn",
+   "level": 2,
+   "q": "Bendroflumethiazide commonly causes all of the following EXCEPT:",
+   "options": [
+    "Hyperkalaemia",
+    "Hyponatraemia",
+    "Hyperuricaemia/gout",
+    "Hyperglycaemia"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Thiazides cause hypokalaemia (not hyperkalaemia), plus hyponatraemia, hypercalcaemia, hyperuricaemia, hyperglycaemia and erectile dysfunction.",
+    "Hyponatraemia is a common thiazide effect, especially in older adults.",
+    "Thiazides reduce urate excretion and can precipitate gout.",
+    "Thiazides can impair glucose tolerance."
+   ],
+   "pearl": "NICE prefers thiazide-like diuretics (indapamide, chlortalidone) when starting a diuretic for hypertension.",
+   "ref": "BNF|Thiazides"
+  },
+  {
+   "id": "TD-CV-25",
+   "topic": "sglt2",
+   "level": 2,
+   "q": "Dapagliflozin is now used in HFrEF. Which counselling point matters most?",
+   "options": [
+    "Sick-day rule: pause it during acute illness/dehydration because of the risk of (euglycaemic) diabetic ketoacidosis in people with diabetes",
+    "Take it only with grapefruit juice",
+    "It must be stopped if the urine contains glucose",
+    "It causes weight gain, so restrict calories"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. SGLT2 inhibitors cause glycosuria (expected) and can cause DKA with near-normal glucose, especially during illness, fasting or surgery.",
+    "No grapefruit interaction is relevant.",
+    "Glycosuria is the mechanism, not a reason to stop.",
+    "They cause modest weight loss."
+   ],
+   "pearl": "Also warn about genital mycotic infections and volume depletion.",
+   "ref": "BNF|Dapagliflozin"
+  }
+ ]
+}

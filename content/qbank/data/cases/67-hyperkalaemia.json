@@ -1,0 +1,165 @@
+{
+ "id": "case.hyperk",
+ "order": 67,
+ "title": "Severe hyperkalaemia from a drug combination",
+ "title_ar": "فرط بوتاسيوم الدم الشديد بسبب تداخل دوائي",
+ "system": "renal",
+ "system_ar": "الكلى والسوائل والأملاح",
+ "stage": 5,
+ "level": 3,
+ "refs": [
+  "BNF|Hyperkalaemia",
+  "DIP|Disorders of potassium"
+ ],
+ "presentation": {
+  "text": "Mrs A., 79 years, with heart failure and CKD stage 3, was started on **trimethoprim** for a UTI 3 days ago. She now feels weak with palpitations.\n\nECG: tall peaked T waves and a widened QRS.",
+  "vitals": [
+   [
+    "HR",
+    "48/min",
+    true
+   ],
+   [
+    "BP",
+    "110/70 mmHg"
+   ],
+   [
+    "RR",
+    "18/min"
+   ]
+  ],
+  "labs": [
+   [
+    "Potassium",
+    "6.9 mmol/L",
+    "3.5–5.3",
+    "H"
+   ],
+   [
+    "Creatinine",
+    "165 µmol/L",
+    "45–90",
+    "H"
+   ],
+   [
+    "eGFR",
+    "26 mL/min/1.73 m²",
+    ">60",
+    "L"
+   ],
+   [
+    "Glucose",
+    "6.2 mmol/L",
+    "4–7",
+    ""
+   ]
+  ],
+  "meds": [
+   "Ramipril 10 mg daily",
+   "Spironolactone 25 mg daily",
+   "Bisoprolol 5 mg daily",
+   "Trimethoprim 200 mg twice daily (day 3)"
+  ],
+  "figures": []
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الأولوية الأولى",
+   "points": 4,
+   "q": "What is the FIRST treatment?",
+   "options": [
+    "IV calcium gluconate 10% (30 mL) to stabilise the myocardium",
+    "Oral calcium resonium only",
+    "IV furosemide only",
+    "Wait for a repeat potassium level"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. ECG changes with K⁺ ≥6.5 mmol/L are an emergency: calcium protects the heart within minutes but does not lower potassium.",
+    "Binders act over hours — not the first step.",
+    "Diuretics are slow and she may not respond.",
+    "Do not delay when the ECG is abnormal."
+   ],
+   "teach": "Repeat calcium if ECG changes persist after 5–10 minutes.",
+   "ref": "BNF|Hyperkalaemia"
+  },
+  {
+   "id": "s2",
+   "title_ar": "خفض البوتاسيوم",
+   "points": 4,
+   "q": "Which treatment shifts potassium into cells?",
+   "options": [
+    "Soluble insulin 10 units with 25 g glucose IV over 15 minutes",
+    "Calcium gluconate",
+    "Sodium bicarbonate in all patients",
+    "Oral potassium citrate"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Insulin drives K⁺ into cells via Na⁺/K⁺-ATPase (onset ~15 min, lowers K⁺ by ~0.6–1 mmol/L); glucose prevents hypoglycaemia — monitor glucose for 6 h.",
+    "Calcium stabilises the membrane only.",
+    "Bicarbonate is reserved for acidosis.",
+    "Gives more potassium."
+   ],
+   "teach": "Nebulised salbutamol 10–20 mg is an adjunct.",
+   "ref": "BNF|Hyperkalaemia",
+   "reveal": {
+    "text": "Potassium falls to 5.6 mmol/L and the ECG normalises.",
+    "figures": []
+   }
+  },
+  {
+   "id": "s3",
+   "title_ar": "السبب الدوائي",
+   "points": 4,
+   "q": "Which medicines caused or worsened the hyperkalaemia? (select all that apply)",
+   "options": [
+    "Trimethoprim",
+    "Ramipril",
+    "Spironolactone",
+    "Bisoprolol is the main cause"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Trimethoprim blocks ENaC in the collecting duct (amiloride-like); with an ACE inhibitor, an aldosterone antagonist and CKD the effect is additive.",
+    "Correct — reduces aldosterone.",
+    "Correct — aldosterone antagonist.",
+    "β-blockers raise K⁺ only slightly; not the main cause."
+   ],
+   "teach": "Choose another antibiotic guided by culture; nitrofurantoin is unsuitable at eGFR 26 (avoid if eGFR <45).",
+   "ref": "BNF|Trimethoprim"
+  },
+  {
+   "id": "s4",
+   "title_ar": "الخطة بعد الاستقرار",
+   "points": 3,
+   "q": "Best ongoing plan?",
+   "options": [
+    "Stop trimethoprim, withhold spironolactone, review ramipril dose, recheck U&Es within 24–72 h",
+    "Restart all medicines tomorrow",
+    "Stop ramipril permanently",
+    "Add potassium supplement"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Remove the precipitant and reintroduce RAAS drugs cautiously with monitoring.",
+    "Risk of recurrence.",
+    "ACE inhibitors benefit HF; review rather than stop forever.",
+    "Wrong direction."
+   ],
+   "teach": "Consider a potassium binder (e.g. patiromer) to allow continued RAAS inhibition in HF.",
+   "ref": "DIP|Heart failure"
+  }
+ ],
+ "summary": [
+  "ECG changes + K⁺ ≥6.5 → IV calcium first (cardiac protection).",
+  "Insulin–glucose shifts K⁺ into cells; monitor glucose.",
+  "Trimethoprim + ACEi + spironolactone + CKD = high risk.",
+  "Remove the cause, recheck U&Es, reintroduce RAAS drugs carefully."
+ ]
+}

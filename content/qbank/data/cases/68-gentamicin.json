@@ -1,0 +1,135 @@
+{
+ "id": "case.gent",
+ "order": 68,
+ "title": "Once-daily gentamicin for pyelonephritis",
+ "title_ar": "الجنتامايسين مرة يومياً لالتهاب الحويضة والكلية",
+ "system": "infection",
+ "system_ar": "الأمراض المعدية ومراقبة المستوى",
+ "stage": 5,
+ "level": 2,
+ "refs": [
+  "ACPK|Aminoglycosides",
+  "BNF|Gentamicin"
+ ],
+ "presentation": {
+  "text": "Ms R., 34 years, 60 kg, has acute pyelonephritis with fever and loin pain. Blood cultures are taken. She cannot tolerate oral treatment.",
+  "vitals": [
+   [
+    "Temp",
+    "39.2 °C",
+    true
+   ],
+   [
+    "HR",
+    "112/min",
+    true
+   ],
+   [
+    "BP",
+    "118/74 mmHg"
+   ],
+   [
+    "Weight",
+    "60 kg"
+   ]
+  ],
+  "labs": [
+   [
+    "Creatinine",
+    "70 µmol/L",
+    "45–90",
+    ""
+   ],
+   [
+    "WBC",
+    "16 × 10⁹/L",
+    "4–11",
+    "H"
+   ],
+   [
+    "Urine",
+    "Nitrite +, leucocytes +++",
+    "",
+    ""
+   ]
+  ],
+  "meds": [
+   "Combined oral contraceptive"
+  ],
+  "figures": []
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "جرعة الجنتامايسين",
+   "points": 3,
+   "q": "Once-daily gentamicin at 7 mg/kg. Dose?",
+   "options": [
+    "420 mg IV",
+    "60 mg IV",
+    "140 mg IV",
+    "840 mg IV"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. 7 × 60 = 420 mg (normal renal function; use ideal/adjusted weight if obese).",
+    "1 mg/kg — old multiple-daily regimen.",
+    "Too low.",
+    "Double."
+   ],
+   "teach": "Max dose limits apply locally (often 560 mg).",
+   "ref": "ACPK|Aminoglycosides"
+  },
+  {
+   "id": "s2",
+   "title_ar": "تفسير المستوى",
+   "points": 4,
+   "q": "A level taken 6–14 h after the dose plots in the 'q24h' area of the Hartford nomogram. What next?",
+   "options": [
+    "Continue 7 mg/kg every 24 h",
+    "Change to every 36 h",
+    "Change to every 48 h",
+    "Stop gentamicin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. The nomogram zone sets the dosing interval.",
+    "Only if the level falls in the q36h zone.",
+    "Only for the q48h zone.",
+    "No reason to stop."
+   ],
+   "teach": "Avoid with furosemide/vancomycin where possible; ototoxicity is irreversible.",
+   "ref": "ACPK|Aminoglycosides",
+   "reveal": {
+    "text": "Culture: E. coli sensitive to co-amoxiclav and ciprofloxacin. She is afebrile after 48 h.",
+    "figures": []
+   }
+  },
+  {
+   "id": "s3",
+   "title_ar": "التحويل الفموي",
+   "points": 3,
+   "q": "Best next step?",
+   "options": [
+    "Switch to an oral agent according to sensitivities to complete the course",
+    "Continue IV gentamicin for 3 weeks",
+    "Stop all antibiotics now",
+    "Add vancomycin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. IV-to-oral switch when afebrile and improving; total 7–14 days depending on agent.",
+    "Prolonged aminoglycoside raises toxicity.",
+    "Course incomplete.",
+    "No Gram-positive indication."
+   ],
+   "teach": "Ciprofloxacin 7 days or co-amoxiclav 7–10 days per local guidance.",
+   "ref": "BNF|Urinary-tract infections"
+  }
+ ],
+ "summary": [
+  "Once-daily gentamicin 7 mg/kg; interval from a nomogram (e.g. Hartford).",
+  "Aminoglycosides: nephro- and ototoxic — avoid long courses and interacting drugs.",
+  "IV-to-oral switch guided by culture once improving."
+ ]
+}

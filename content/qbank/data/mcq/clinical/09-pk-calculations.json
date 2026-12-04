@@ -1,0 +1,478 @@
+{
+ "id": "clin.pk",
+ "title": "Clinical Pharmacokinetics, TDM & Calculations",
+ "title_ar": "الحرائك السريرية ومراقبة المستوى والحسابات",
+ "stage": 4,
+ "refs": [
+  "ACPK|Applied Clinical Pharmacokinetics",
+  "BNF|Calculations"
+ ],
+ "topics": [
+  {
+   "id": "renal",
+   "title": "Renal function"
+  },
+  {
+   "id": "basics",
+   "title": "PK basics"
+  },
+  {
+   "id": "loading",
+   "title": "Loading doses"
+  },
+  {
+   "id": "maintenance",
+   "title": "Maintenance doses"
+  },
+  {
+   "id": "mm",
+   "title": "Michaelis–Menten"
+  },
+  {
+   "id": "albumin",
+   "title": "Albumin correction"
+  },
+  {
+   "id": "aminoglycoside",
+   "title": "Aminoglycosides"
+  },
+  {
+   "id": "vanco",
+   "title": "Vancomycin"
+  },
+  {
+   "id": "tdm",
+   "title": "TDM"
+  },
+  {
+   "id": "calc",
+   "title": "Dose calculations"
+  },
+  {
+   "id": "opioid-conv",
+   "title": "Opioid conversion"
+  }
+ ],
+ "questions": [
+  {
+   "id": "PK-01",
+   "topic": "renal",
+   "level": 2,
+   "q": "Cockcroft–Gault: man, 70 years, 70 kg, serum creatinine 120 µmol/L. Estimated creatinine clearance?",
+   "options": [
+    "≈ 50 mL/min",
+    "≈ 25 mL/min",
+    "≈ 85 mL/min",
+    "≈ 120 mL/min"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. CrCl = (140 − age) × weight × 1.23 / SCr = 70 × 70 × 1.23 / 120 ≈ **50 mL/min** (use 1.04 for women).",
+    "Halves the true result — check the constant 1.23.",
+    "Too high — the age term (140 − 70) was not applied.",
+    "That is the creatinine value, not a clearance."
+   ],
+   "pearl": "BNF renal dose adjustments are based on CrCl (Cockcroft–Gault) for drugs with narrow therapeutic index; use actual body weight unless obese.",
+   "ref": "ACPK|Estimating creatinine clearance"
+  },
+  {
+   "id": "PK-02",
+   "topic": "renal",
+   "level": 2,
+   "q": "Cockcroft–Gault: woman, 60 years, 60 kg, serum creatinine 90 µmol/L. CrCl is about:",
+   "options": [
+    "55 mL/min",
+    "35 mL/min",
+    "80 mL/min",
+    "105 mL/min"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. (140 − 60) × 60 × 1.04 / 90 = **55 mL/min**.",
+    "Too low.",
+    "Uses the male constant 1.23 incorrectly and rounds up.",
+    "Far too high."
+   ],
+   "pearl": "Female constant 1.04; male 1.23 (µmol/L units).",
+   "ref": "ACPK|Estimating creatinine clearance"
+  },
+  {
+   "id": "PK-03",
+   "topic": "basics",
+   "level": 1,
+   "q": "A drug has a half-life of 8 hours. How long until steady state on regular dosing?",
+   "options": [
+    "About 4–5 half-lives ≈ 32–40 hours",
+    "8 hours",
+    "1 half-life ≈ 8 hours, regardless of dosing interval",
+    "2 weeks"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. After n half-lives, (1 − 0.5ⁿ) of steady state is reached: 3 → 87.5%, 4 → 93.8%, 5 → 96.9%.",
+    "That is one half-life (50%).",
+    "One half-life only reaches 50%.",
+    "Far too long for an 8-h half-life."
+   ],
+   "pearl": "A loading dose reaches the target concentration immediately, independent of half-life.",
+   "ref": "ACPK|Basic pharmacokinetic concepts"
+  },
+  {
+   "id": "PK-04",
+   "topic": "basics",
+   "level": 2,
+   "q": "Volume of distribution: 500 mg IV bolus gives an initial plasma concentration of 25 mg/L. Vd is:",
+   "options": [
+    "20 L",
+    "12.5 L",
+    "200 L",
+    "0.05 L"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Vd = Dose / C₀ = 500 / 25 = **20 L**.",
+    "500 ÷ 40 — wrong concentration used.",
+    "Ten-fold error.",
+    "Concentration ÷ dose — the ratio is inverted."
+   ],
+   "pearl": "A large Vd (e.g. digoxin, amiodarone) means extensive tissue binding — dialysis removes little drug.",
+   "ref": "ACPK|Volume of distribution"
+  },
+  {
+   "id": "PK-05",
+   "topic": "loading",
+   "level": 2,
+   "q": "Digoxin loading: target 1.5 micrograms/L, Vd 7 L/kg, weight 70 kg, oral bioavailability 0.7. Oral loading dose?",
+   "options": [
+    "≈ 1 mg (1.05 mg), usually split into divided doses",
+    "≈ 0.25 mg",
+    "≈ 5 mg",
+    "≈ 0.07 mg"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. LD = Cp × Vd / F = 1.5 µg/L × (7 × 70 L) / 0.7 = 735 / 0.7 ≈ **1050 micrograms**.",
+    "Maintenance-type dose, not loading.",
+    "Units error (×5).",
+    "Forgot Vd scaling."
+   ],
+   "pearl": "Reduce Vd/dose in renal impairment and older adults; check K⁺ first.",
+   "ref": "ACPK|Digoxin"
+  },
+  {
+   "id": "PK-06",
+   "topic": "maintenance",
+   "level": 3,
+   "q": "Theophylline: clearance 3 L/h, target 10 mg/L. Daily maintenance dose of aminophylline (salt factor S = 0.8, F = 1)?",
+   "options": [
+    "900 mg/day",
+    "720 mg/day",
+    "300 mg/day",
+    "2400 mg/day"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Dose rate = Cl × Css / (S × F) = 3 × 10 × 24 / 0.8 = 720 / 0.8 = **900 mg/day**.",
+    "That is theophylline (S = 1), not aminophylline.",
+    "Ignores the 24-h day.",
+    "Wrong arithmetic."
+   ],
+   "pearl": "Smoking induces theophylline metabolism; ciprofloxacin, clarithromycin and erythromycin inhibit it.",
+   "ref": "ACPK|Theophylline"
+  },
+  {
+   "id": "PK-07",
+   "topic": "mm",
+   "level": 3,
+   "q": "Phenytoin 300 mg/day gives Css 8 mg/L (Km 4 mg/L). Dose for a target of 15 mg/L?",
+   "options": [
+    "≈ 350 mg/day (Michaelis–Menten)",
+    "≈ 560 mg/day (linear)",
+    "≈ 160 mg/day",
+    "≈ 600 mg/day"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Vmax = Dose × (Km + C)/C = 300 × 12/8 = 450 mg/day. New dose = Vmax × C/(Km + C) = 450 × 15/19 ≈ **355 mg/day**.",
+    "Linear scaling overshoots dangerously because phenytoin is saturable.",
+    "Lowers the dose for a higher target.",
+    "Far too high."
+   ],
+   "pearl": "Adjust phenytoin in small steps (25–50 mg) and correct the level for low albumin.",
+   "ref": "ACPK|Phenytoin"
+  },
+  {
+   "id": "PK-08",
+   "topic": "mm",
+   "level": 2,
+   "q": "Why does a small phenytoin dose increase cause a large rise in plasma level?",
+   "options": [
+    "Its metabolism is saturable (zero-order at therapeutic levels)",
+    "It is renally excreted",
+    "It has a very large Vd",
+    "It is a prodrug"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Near Vmax, clearance falls as concentration rises (Michaelis–Menten kinetics).",
+    "Mostly hepatically metabolised.",
+    "Vd ~0.7 L/kg; not the reason.",
+    "Phenytoin is active itself (fosphenytoin is the prodrug)."
+   ],
+   "pearl": "Therapeutic range ~10–20 mg/L (total); toxicity: nystagmus, ataxia, confusion.",
+   "ref": "ACPK|Phenytoin"
+  },
+  {
+   "id": "PK-09",
+   "topic": "albumin",
+   "level": 3,
+   "q": "Phenytoin total level 8 mg/L, albumin 25 g/L (normal renal function). Corrected level (Winter–Tozer)?",
+   "options": [
+    "≈ 13 mg/L",
+    "8 mg/L",
+    "4 mg/L",
+    "≈ 32 mg/L"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. C_corr = C / (0.2 × Alb + 0.1) = 8 / (0.2 × 2.5 + 0.1) = 8 / 0.6 ≈ **13.3 mg/L** — within range, not low.",
+    "Ignores reduced protein binding.",
+    "Wrong direction.",
+    "Over-corrected."
+   ],
+   "pearl": "Albumin in g/dL in the formula (2.5 g/dL here). In ESRD use 0.1 × Alb + 0.1.",
+   "ref": "ACPK|Phenytoin"
+  },
+  {
+   "id": "PK-10",
+   "topic": "aminoglycoside",
+   "level": 2,
+   "q": "Gentamicin once-daily extended-interval dose (7 mg/kg) for an 80-kg patient with normal renal function:",
+   "options": [
+    "560 mg",
+    "80 mg",
+    "240 mg",
+    "1120 mg"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. 7 × 80 = **560 mg** once daily (adjust interval using a nomogram, e.g. Hartford).",
+    "Old 1 mg/kg 8-hourly regimen.",
+    "3 mg/kg.",
+    "Double."
+   ],
+   "pearl": "Use ideal or adjusted body weight if obese; monitor levels and renal function; ototoxicity and nephrotoxicity.",
+   "ref": "ACPK|Aminoglycosides"
+  },
+  {
+   "id": "PK-11",
+   "topic": "vanco",
+   "level": 2,
+   "q": "Vancomycin: why is a loading dose (e.g. 25 mg/kg) used in serious infections?",
+   "options": [
+    "To reach therapeutic levels quickly because of its long half-life",
+    "To reduce nephrotoxicity",
+    "Because it is a prodrug",
+    "To avoid red-man syndrome"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Without a load, therapeutic levels take several half-lives (days in renal impairment).",
+    "Loading does not reduce nephrotoxicity.",
+    "Vancomycin is active.",
+    "Red-man syndrome is avoided by slow infusion (≤10 mg/min)."
+   ],
+   "pearl": "Target trough 10–20 mg/L (15–20 for serious infections) or AUC-guided dosing.",
+   "ref": "ACPK|Vancomycin"
+  },
+  {
+   "id": "PK-12",
+   "topic": "vanco",
+   "level": 1,
+   "q": "Flushing and rash over the upper body during a fast vancomycin infusion is:",
+   "options": [
+    "Vancomycin infusion reaction (red-man syndrome) — slow the infusion",
+    "Anaphylaxis — never use again",
+    "Stevens–Johnson syndrome",
+    "Expected therapeutic effect"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Histamine release related to infusion rate; infuse at ≤10 mg/min (1 g over ≥100 min).",
+    "Usually not IgE-mediated anaphylaxis.",
+    "Not SJS.",
+    "Not an effect of therapy."
+   ],
+   "pearl": "Antihistamine pre-treatment can help.",
+   "ref": "BNF|Vancomycin"
+  },
+  {
+   "id": "PK-13",
+   "topic": "tdm",
+   "level": 2,
+   "q": "For which drug is therapeutic drug monitoring essential because of a narrow therapeutic index?",
+   "options": [
+    "Lithium",
+    "Amoxicillin",
+    "Paracetamol at therapeutic doses",
+    "Omeprazole"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Lithium therapeutic range 0.4–1.0 mmol/L; toxicity near the range.",
+    "Wide therapeutic index.",
+    "Levels only in overdose.",
+    "No TDM."
+   ],
+   "pearl": "Other TDM drugs: digoxin, phenytoin, aminoglycosides, vancomycin, ciclosporin, tacrolimus, theophylline.",
+   "ref": "ACPK|Therapeutic drug monitoring"
+  },
+  {
+   "id": "PK-14",
+   "topic": "tdm",
+   "level": 2,
+   "q": "When should a lithium level be taken?",
+   "options": [
+    "12 hours after the dose",
+    "Immediately after the dose",
+    "Any random time",
+    "1 week after stopping"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Standardised 12-h post-dose sampling.",
+    "Peak levels mislead.",
+    "Random times are uninterpretable.",
+    "Meaningless."
+   ],
+   "pearl": "Check 1 week after starting/dose change, then every 3 months.",
+   "ref": "BNF|Lithium"
+  },
+  {
+   "id": "PK-15",
+   "topic": "calc",
+   "level": 1,
+   "q": "Child 20 kg prescribed paracetamol 15 mg/kg per dose. Dose?",
+   "options": [
+    "300 mg",
+    "150 mg",
+    "200 mg",
+    "600 mg"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. 15 × 20 = **300 mg** (max 4 doses/24 h).",
+    "7.5 mg/kg — half the intended dose.",
+    "10 mg/kg — under-dose.",
+    "30 mg/kg per dose — double, risks toxicity."
+   ],
+   "pearl": "Paracetamol oral suspension 120 mg/5 mL → 12.5 mL; 250 mg/5 mL → 6 mL.",
+   "ref": "BNFC|Paracetamol"
+  },
+  {
+   "id": "PK-16",
+   "topic": "calc",
+   "level": 1,
+   "q": "1000 mL IV fluid over 8 hours. Pump rate?",
+   "options": [
+    "125 mL/h",
+    "80 mL/h",
+    "250 mL/h",
+    "8 mL/h"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. 1000 / 8 = **125 mL/h**.",
+    "1000 ÷ 12.5 — wrong division.",
+    "Would finish in 4 h (double rate).",
+    "Confuses hours with mL/h."
+   ],
+   "pearl": "Gravity set (20 drops/mL): 1000 × 20 / 480 ≈ 42 drops/min.",
+   "ref": "BNF|Calculations"
+  },
+  {
+   "id": "PK-17",
+   "topic": "calc",
+   "level": 2,
+   "q": "Heparin infusion 18 units/kg/h for an 80-kg patient. Rate?",
+   "options": [
+    "1440 units/h",
+    "180 units/h",
+    "800 units/h",
+    "18 000 units/h"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. 18 × 80 = **1440 units/h**; adjust by APTT ratio.",
+    "Missing the weight multiplication (×80 → ×10).",
+    "Not derived from 18 units/kg/h.",
+    "A ten-fold error — a classic serious heparin incident."
+   ],
+   "pearl": "Ten-fold errors with heparin and insulin are classic serious incidents — double-check.",
+   "ref": "BNF|Heparin"
+  },
+  {
+   "id": "PK-18",
+   "topic": "opioid-conv",
+   "level": 2,
+   "q": "Oral morphine MR 60 mg twice daily (120 mg/day) to subcutaneous continuous infusion over 24 h:",
+   "options": [
+    "Morphine 60 mg SC over 24 h",
+    "Morphine 120 mg SC over 24 h",
+    "Morphine 240 mg SC over 24 h",
+    "Morphine 20 mg SC over 24 h"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Oral : SC morphine ≈ 2 : 1.",
+    "Same as oral — overdose.",
+    "Far too high.",
+    "Too low."
+   ],
+   "pearl": "Breakthrough dose ≈ 1/6–1/10 of the 24-h dose.",
+   "ref": "BNF|Prescribing in palliative care"
+  },
+  {
+   "id": "PK-19",
+   "topic": "opioid-conv",
+   "level": 2,
+   "q": "Oral morphine 120 mg/day to oral oxycodone (approximately):",
+   "options": [
+    "60 mg/day oxycodone",
+    "120 mg/day",
+    "240 mg/day",
+    "20 mg/day"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Oxycodone is ~2× as potent as oral morphine.",
+    "Same — overdose.",
+    "Far too high.",
+    "Too low."
+   ],
+   "pearl": "When switching opioids, reduce the calculated dose by 25–50% for incomplete cross-tolerance in practice.",
+   "ref": "BNF|Oxycodone"
+  },
+  {
+   "id": "PK-20",
+   "topic": "basics",
+   "level": 2,
+   "q": "Which change raises the steady-state concentration of a drug given at a fixed dose rate?",
+   "options": [
+    "Reduced clearance",
+    "Increased volume of distribution only",
+    "Shorter dosing interval with same daily dose",
+    "Increased clearance"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Css(average) = F × Dose rate / Cl. Vd affects half-life and fluctuations, not average Css.",
+    "Vd alone does not change average Css.",
+    "Changes fluctuation, not average.",
+    "Lowers Css."
+   ],
+   "pearl": "Renal or hepatic impairment lowers clearance → accumulation.",
+   "ref": "ACPK|Basic concepts"
+  }
+ ]
+}

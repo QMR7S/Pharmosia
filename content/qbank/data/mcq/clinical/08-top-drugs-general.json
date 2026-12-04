@@ -1,0 +1,603 @@
+{
+ "id": "clin.top-general",
+ "title": "Top Drugs: Diabetes, Endocrine, Respiratory, Infection, Pain & CNS",
+ "title_ar": "الأدوية الأهم: السكري والغدد والتنفس والمضادات والألم والأعصاب",
+ "stage": 4,
+ "refs": [
+  "TOP100|Top 100 drugs",
+  "BNF|Monographs"
+ ],
+ "topics": [
+  {
+   "id": "metformin",
+   "title": "Metformin"
+  },
+  {
+   "id": "sulfonylurea",
+   "title": "Sulfonylureas"
+  },
+  {
+   "id": "insulin",
+   "title": "Insulin"
+  },
+  {
+   "id": "thyroid",
+   "title": "Levothyroxine"
+  },
+  {
+   "id": "steroid",
+   "title": "Corticosteroids"
+  },
+  {
+   "id": "ppi",
+   "title": "PPIs"
+  },
+  {
+   "id": "resp",
+   "title": "Inhalers"
+  },
+  {
+   "id": "abx",
+   "title": "Antibiotics"
+  },
+  {
+   "id": "analgesic",
+   "title": "Analgesics"
+  },
+  {
+   "id": "opioid",
+   "title": "Opioids"
+  },
+  {
+   "id": "psych",
+   "title": "Antidepressants"
+  },
+  {
+   "id": "epilepsy",
+   "title": "Antiepileptics"
+  },
+  {
+   "id": "gout",
+   "title": "Gout"
+  },
+  {
+   "id": "bone",
+   "title": "Bisphosphonates"
+  },
+  {
+   "id": "lithium",
+   "title": "Lithium"
+  },
+  {
+   "id": "anaphylaxis",
+   "title": "Anaphylaxis"
+  }
+ ],
+ "questions": [
+  {
+   "id": "TD-GEN-01",
+   "topic": "metformin",
+   "level": 1,
+   "q": "Metformin should be withheld temporarily in which situation?",
+   "options": [
+    "Dehydrating illness (vomiting/diarrhoea) or before iodinated contrast with impaired renal function",
+    "Mild upper respiratory infection without dehydration",
+    "Starting atorvastatin",
+    "Taking it with food"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Risk of lactic acidosis rises when renal clearance falls acutely (dehydration, contrast nephropathy). Restart once well and renal function is stable.",
+    "A minor illness without dehydration is not a reason to stop.",
+    "No interaction with statins.",
+    "It should be taken with or after food to reduce GI effects."
+   ],
+   "pearl": "Review the dose if eGFR <45 and stop if eGFR <30 mL/min/1.73 m².",
+   "ref": "TOP100|Metformin"
+  },
+  {
+   "id": "TD-GEN-02",
+   "topic": "metformin",
+   "level": 1,
+   "q": "Which adverse effect of metformin is most common at the start of treatment?",
+   "options": [
+    "Gastrointestinal upset (diarrhoea, nausea)",
+    "Hypoglycaemia when used alone",
+    "Weight gain",
+    "Fluid retention"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. GI effects are common; start low (500 mg daily) and titrate, or use modified-release.",
+    "Metformin alone rarely causes hypoglycaemia.",
+    "It is weight-neutral or causes slight loss.",
+    "Fluid retention is typical of pioglitazone."
+   ],
+   "pearl": "Long-term use can lower vitamin B12 — check if neuropathy or anaemia.",
+   "ref": "TOP100|Metformin"
+  },
+  {
+   "id": "TD-GEN-03",
+   "topic": "sulfonylurea",
+   "level": 1,
+   "q": "Which drug for type 2 diabetes most commonly causes hypoglycaemia?",
+   "options": [
+    "Gliclazide",
+    "Metformin",
+    "Sitagliptin",
+    "Dapagliflozin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Sulfonylureas stimulate insulin release regardless of glucose, so hypoglycaemia (and weight gain) are typical.",
+    "Metformin alone rarely causes hypoglycaemia (it does not increase insulin secretion).",
+    "DPP-4 inhibitors increase insulin in a glucose-dependent way; low risk alone.",
+    "SGLT2 inhibitors have a low hypoglycaemia risk alone."
+   ],
+   "pearl": "Warn drivers; check glucose before driving (DVLA).",
+   "ref": "TOP100|Sulfonylureas"
+  },
+  {
+   "id": "TD-GEN-04",
+   "topic": "insulin",
+   "level": 2,
+   "q": "A patient on basal-bolus insulin is unwell and not eating. What is correct advice?",
+   "options": [
+    "Continue basal (long-acting) insulin, monitor glucose and ketones often, adjust rapid-acting doses",
+    "Stop all insulin until eating normally",
+    "Double all insulin doses",
+    "Switch to oral gliclazide"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Illness raises counter-regulatory hormones; omitting insulin risks DKA. Keep basal insulin and monitor (sick-day rules).",
+    "Stopping insulin can precipitate DKA in type 1 diabetes.",
+    "Doubling everything risks hypoglycaemia; adjust to readings.",
+    "Type 1 diabetes needs insulin."
+   ],
+   "pearl": "Seek help if ketones are high, vomiting persists or glucose stays high.",
+   "ref": "DIP|Diabetes mellitus"
+  },
+  {
+   "id": "TD-GEN-05",
+   "topic": "thyroid",
+   "level": 1,
+   "q": "How should levothyroxine be taken?",
+   "options": [
+    "On an empty stomach, 30–60 minutes before breakfast, apart from iron, calcium and antacids",
+    "With calcium carbonate to reduce side effects",
+    "Only when symptoms recur",
+    "Twice daily with meals"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Absorption is reduced by food, iron, calcium and antacids (separate by ≥4 h). Check TSH 6–8 weeks after dose changes.",
+    "Calcium reduces absorption.",
+    "It is continuous replacement therapy.",
+    "Once daily is standard (long half-life ~7 days)."
+   ],
+   "pearl": "In older adults or ischaemic heart disease start low (25 micrograms daily) and increase slowly.",
+   "ref": "TOP100|Levothyroxine"
+  },
+  {
+   "id": "TD-GEN-06",
+   "topic": "steroid",
+   "level": 2,
+   "q": "A patient has taken prednisolone 40 mg daily for 6 weeks. How should it be stopped?",
+   "options": [
+    "Taper gradually because of adrenal suppression",
+    "Stop abruptly",
+    "Switch to the same dose every other week",
+    "Stop once symptoms resolve, no plan needed"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Courses >3 weeks or doses >40 mg can suppress the HPA axis; abrupt withdrawal risks adrenal crisis. Give a steroid card.",
+    "Abrupt cessation can cause adrenal insufficiency.",
+    "Not a recognised regimen.",
+    "A taper plan is required."
+   ],
+   "pearl": "Long-term: bone protection (bisphosphonate), glucose/BP monitoring, PPI if GI risk.",
+   "ref": "TOP100|Corticosteroids"
+  },
+  {
+   "id": "TD-GEN-07",
+   "topic": "ppi",
+   "level": 1,
+   "q": "Which risk is associated with long-term PPI therapy?",
+   "options": [
+    "Hypomagnesaemia, C. difficile infection and fractures",
+    "Hyperkalaemia",
+    "Hepatic failure in most users",
+    "Hypercalcaemia"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Long-term PPIs reduce Mg²⁺ absorption, raise C. difficile risk and are linked to osteoporotic fractures and B12 deficiency. Review the need regularly.",
+    "Not a PPI effect.",
+    "Hepatotoxicity is rare.",
+    "PPIs may reduce calcium absorption."
+   ],
+   "pearl": "Check magnesium if on PPI plus digoxin or diuretics.",
+   "ref": "TOP100|Proton pump inhibitors"
+  },
+  {
+   "id": "TD-GEN-08",
+   "topic": "resp",
+   "level": 1,
+   "q": "A patient uses salbutamol more than 3 times a week and wakes at night with asthma. What is the next step?",
+   "options": [
+    "Start or step up regular inhaled corticosteroid preventer therapy",
+    "Increase salbutamol to 4-hourly regularly",
+    "Add oral montelukast alone and stop ICS",
+    "Give antibiotics"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Poor control on a reliever alone means preventer therapy (ICS, or ICS-formoterol per newer guidance) is needed.",
+    "Regular SABA overuse is linked to asthma deaths.",
+    "Montelukast is an add-on, not a replacement for ICS.",
+    "Asthma exacerbations are rarely bacterial."
+   ],
+   "pearl": "Check inhaler technique and adherence before stepping up.",
+   "ref": "BNF|Asthma"
+  },
+  {
+   "id": "TD-GEN-09",
+   "topic": "resp",
+   "level": 1,
+   "q": "Which counselling point reduces oral candidiasis from beclometasone inhaler?",
+   "options": [
+    "Rinse the mouth and use a spacer",
+    "Use the inhaler only at night",
+    "Stop when symptoms improve",
+    "Take with antacids"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Rinsing and spacers reduce oropharyngeal deposition (thrush, dysphonia).",
+    "Timing does not reduce deposition.",
+    "ICS is a regular preventer.",
+    "Antacids are irrelevant."
+   ],
+   "pearl": "Clinically important ICS doses may need a steroid card.",
+   "ref": "TOP100|Inhaled corticosteroids"
+  },
+  {
+   "id": "TD-GEN-10",
+   "topic": "abx",
+   "level": 1,
+   "q": "A patient with a true penicillin allergy (anaphylaxis) needs treatment for a chest infection. Which antibiotic is appropriate?",
+   "options": [
+    "Doxycycline or clarithromycin",
+    "Amoxicillin",
+    "Co-amoxiclav",
+    "Flucloxacillin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Avoid all penicillins after anaphylaxis; macrolides or tetracyclines are alternatives.",
+    "Amoxicillin is a penicillin.",
+    "Contains amoxicillin.",
+    "Flucloxacillin is a penicillin."
+   ],
+   "pearl": "Cephalosporins carry a small cross-reactivity risk; avoid after penicillin anaphylaxis.",
+   "ref": "BNF|Respiratory tract infections"
+  },
+  {
+   "id": "TD-GEN-11",
+   "topic": "abx",
+   "level": 2,
+   "q": "Counselling for doxycycline should include:",
+   "options": [
+    "Swallow whole with plenty of water while upright, avoid milk/antacids/iron around the dose, and use sun protection",
+    "Take lying down at bedtime",
+    "Take with milk to protect the stomach",
+    "It is safe in children under 8"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Doxycycline can cause oesophageal ulceration, chelates with divalent cations and causes photosensitivity.",
+    "Lying down increases oesophageal injury.",
+    "Milk reduces absorption.",
+    "Tetracyclines stain developing teeth; avoid under 12 y (UK) and in pregnancy."
+   ],
+   "pearl": "Avoid in pregnancy and breastfeeding.",
+   "ref": "BNF|Doxycycline"
+  },
+  {
+   "id": "TD-GEN-12",
+   "topic": "abx",
+   "level": 2,
+   "q": "Nitrofurantoin for a lower UTI should be avoided when:",
+   "options": [
+    "eGFR is below 45 mL/min/1.73 m² (unless benefits outweigh risks)",
+    "The patient is a woman aged 25",
+    "The organism is E. coli",
+    "Taken with food"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Poor renal function reduces urinary concentration (ineffective) and increases toxicity (neuropathy).",
+    "Young women are typical patients.",
+    "E. coli is usually sensitive.",
+    "It should be taken with food."
+   ],
+   "pearl": "Avoid at term in pregnancy (neonatal haemolysis); urine may turn brown.",
+   "ref": "BNF|Nitrofurantoin"
+  },
+  {
+   "id": "TD-GEN-13",
+   "topic": "abx",
+   "level": 2,
+   "q": "Trimethoprim should be avoided in the first trimester because:",
+   "options": [
+    "It is a folate antagonist (neural tube defect risk)",
+    "It is nephrotoxic",
+    "It causes tooth staining",
+    "It causes grey baby syndrome"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Trimethoprim inhibits dihydrofolate reductase.",
+    "Trimethoprim may raise serum creatinine (reduced secretion) but is not classically nephrotoxic.",
+    "Tooth staining is a tetracycline effect.",
+    "Grey baby syndrome is caused by chloramphenicol."
+   ],
+   "pearl": "Trimethoprim can raise potassium and creatinine.",
+   "ref": "BNF|Trimethoprim"
+  },
+  {
+   "id": "TD-GEN-14",
+   "topic": "analgesic",
+   "level": 1,
+   "q": "Maximum paracetamol dose for an adult weighing over 50 kg with no risk factors:",
+   "options": [
+    "1 g every 4–6 hours, maximum 4 g in 24 hours",
+    "2 g every 4 hours",
+    "500 mg once daily only",
+    "6 g in 24 hours"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Higher doses risk hepatotoxicity.",
+    "Exceeds the maximum single dose.",
+    "Under-dosing.",
+    "Exceeds the 4 g maximum."
+   ],
+   "pearl": "Use ≤3 g/day (or 15 mg/kg) if weight <50 kg, hepatotoxicity risk, alcohol dependence or malnutrition.",
+   "ref": "BNF|Paracetamol"
+  },
+  {
+   "id": "TD-GEN-15",
+   "topic": "analgesic",
+   "level": 2,
+   "q": "Which patient is at greatest risk from regular ibuprofen?",
+   "options": [
+    "A 78-year-old taking ramipril and furosemide",
+    "A 25-year-old with an ankle sprain",
+    "A 30-year-old with dysmenorrhoea",
+    "A child with fever"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. 'Triple whammy': NSAID + ACE inhibitor + diuretic can cause acute kidney injury; older age also increases GI bleeding risk.",
+    "Short courses are reasonable.",
+    "NSAIDs are first line for dysmenorrhoea.",
+    "Ibuprofen is used for fever in children."
+   ],
+   "pearl": "Use the lowest dose for the shortest time; add a PPI if GI risk.",
+   "ref": "TOP100|NSAIDs"
+  },
+  {
+   "id": "TD-GEN-16",
+   "topic": "opioid",
+   "level": 2,
+   "q": "Codeine should be avoided in which group?",
+   "options": [
+    "Children under 12 and breastfeeding mothers (ultra-rapid CYP2D6 metabolisers risk morphine toxicity)",
+    "Adults with mild pain",
+    "Patients with a cough",
+    "Adults who take paracetamol"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Codeine is converted to morphine by CYP2D6; ultra-rapid metabolisers produce dangerous morphine levels.",
+    "Codeine is used for mild-moderate pain in adults.",
+    "Codeine is an antitussive.",
+    "Co-codamol is common."
+   ],
+   "pearl": "Codeine causes constipation; prescribe a laxative with regular use.",
+   "ref": "BNF|Codeine phosphate"
+  },
+  {
+   "id": "TD-GEN-17",
+   "topic": "opioid",
+   "level": 2,
+   "q": "Every patient started on regular morphine should also be prescribed:",
+   "options": [
+    "A laxative (stimulant ± softener)",
+    "An antiemetic for life",
+    "Naloxone regularly",
+    "Furosemide"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Tolerance does not develop to opioid-induced constipation.",
+    "Nausea usually settles within days; give an antiemetic as needed rather than for life.",
+    "Naloxone reverses opioid overdose; it is not routine co-prescription.",
+    "A diuretic has no role here."
+   ],
+   "pearl": "Oral to SC morphine: divide by 2.",
+   "ref": "BNF|Morphine"
+  },
+  {
+   "id": "TD-GEN-18",
+   "topic": "psych",
+   "level": 2,
+   "q": "An older patient starts sertraline. Which adverse effect needs early monitoring?",
+   "options": [
+    "Hyponatraemia (SIADH)",
+    "Hyperkalaemia",
+    "Hypoglycaemia",
+    "Hypercalcaemia"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. SSRIs cause hyponatraemia, especially in older people and with diuretics.",
+    "Potassium is not usually affected by SSRIs; hyperkalaemia points to ACE inhibitors, ARBs or K-sparing diuretics.",
+    "SSRIs do not typically cause hypoglycaemia in people without diabetes.",
+    "Hypercalcaemia is linked with thiazides and lithium, not SSRIs."
+   ],
+   "pearl": "SSRIs increase bleeding risk with NSAIDs, aspirin and anticoagulants.",
+   "ref": "BNF|SSRIs"
+  },
+  {
+   "id": "TD-GEN-19",
+   "topic": "psych",
+   "level": 3,
+   "q": "Fever, agitation, tremor, clonus and diarrhoea after adding tramadol to fluoxetine suggest:",
+   "options": [
+    "Serotonin syndrome",
+    "Neuroleptic malignant syndrome",
+    "Anticholinergic toxicity",
+    "Opioid withdrawal"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Serotonergic combination → autonomic instability, neuromuscular hyperactivity (clonus) and altered mental state.",
+    "NMS: rigidity, bradykinesia, slow onset with antipsychotics.",
+    "Anticholinergic: dry skin, urinary retention, reduced bowel sounds.",
+    "Not a withdrawal picture."
+   ],
+   "pearl": "Stop serotonergic drugs; benzodiazepines; cyproheptadine in moderate-severe cases.",
+   "ref": "TOX|Serotonin syndrome"
+  },
+  {
+   "id": "TD-GEN-20",
+   "topic": "psych",
+   "level": 2,
+   "q": "Amitriptyline overdose is particularly dangerous because of:",
+   "options": [
+    "Cardiac arrhythmias (QRS prolongation) and seizures",
+    "Hepatic failure on day 3",
+    "Pulmonary fibrosis",
+    "Renal stones"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. TCAs block fast sodium channels → wide QRS, arrhythmias, plus anticholinergic effects and seizures. IV sodium bicarbonate is used for QRS widening.",
+    "Delayed hepatotoxicity (day 2–4) is typical of paracetamol.",
+    "Pulmonary fibrosis is linked to amiodarone, nitrofurantoin, bleomycin, methotrexate.",
+    "Renal stones are not a TCA toxicity."
+   ],
+   "pearl": "Prescribe small quantities in patients at risk of overdose.",
+   "ref": "TOX|Tricyclic antidepressants"
+  },
+  {
+   "id": "TD-GEN-21",
+   "topic": "epilepsy",
+   "level": 2,
+   "q": "Which antiepileptic should NOT be used in women of child-bearing potential unless a pregnancy prevention programme is in place?",
+   "options": [
+    "Sodium valproate",
+    "Levetiracetam",
+    "Lamotrigine",
+    "Gabapentin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Valproate is highly teratogenic (neural tube defects, neurodevelopmental disorders).",
+    "Levetiracetam has a lower risk.",
+    "Lamotrigine is a preferred option in women.",
+    "Gabapentin is not the concern."
+   ],
+   "pearl": "Carbamazepine and phenytoin are enzyme inducers that reduce efficacy of hormonal contraception.",
+   "ref": "BNF|Sodium valproate"
+  },
+  {
+   "id": "TD-GEN-22",
+   "topic": "gout",
+   "level": 2,
+   "q": "A patient starting allopurinol for recurrent gout should also receive:",
+   "options": [
+    "Colchicine or an NSAID prophylaxis for the first months",
+    "High-dose aspirin",
+    "Thiazide diuretic",
+    "Azathioprine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Starting urate-lowering therapy can mobilise urate crystals and provoke flares.",
+    "Aspirin raises urate.",
+    "Thiazides raise urate.",
+    "Allopurinol + azathioprine is a dangerous interaction (marrow toxicity)."
+   ],
+   "pearl": "Titrate allopurinol to a serum urate <300–360 µmol/L.",
+   "ref": "BNF|Allopurinol"
+  },
+  {
+   "id": "TD-GEN-23",
+   "topic": "bone",
+   "level": 1,
+   "q": "How should alendronic acid 70 mg weekly be taken?",
+   "options": [
+    "With a full glass of water, on an empty stomach, sitting upright for 30 minutes before food or other drugs",
+    "With breakfast and milk",
+    "Lying down after taking",
+    "Crushed in juice"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Bisphosphonates are poorly absorbed and can cause oesophagitis.",
+    "Food and calcium block absorption.",
+    "Lying down increases oesophageal injury.",
+    "Must be swallowed whole."
+   ],
+   "pearl": "Rare: osteonecrosis of the jaw and atypical femoral fractures; ensure calcium/vitamin D.",
+   "ref": "BNF|Alendronic acid"
+  },
+  {
+   "id": "TD-GEN-24",
+   "topic": "lithium",
+   "level": 3,
+   "q": "Lithium level 1.9 mmol/L with coarse tremor, vomiting and confusion after starting bendroflumethiazide. What happened?",
+   "options": [
+    "Thiazide reduced lithium clearance → toxicity",
+    "Lithium was under-dosed",
+    "Hyperthyroidism from lithium",
+    "Expected therapeutic level"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Thiazides, ACE inhibitors and NSAIDs reduce renal lithium clearance; therapeutic range 0.4–1.0 mmol/L.",
+    "1.9 mmol/L is above range — not under-dosing.",
+    "Lithium causes hypothyroidism, not hyperthyroidism, and this picture is acute toxicity.",
+    "The usual range is 0.4–1.0 mmol/L; 1.9 with these symptoms is toxicity."
+   ],
+   "pearl": "Check levels 12 h post-dose; monitor renal and thyroid function and calcium.",
+   "ref": "BNF|Lithium"
+  },
+  {
+   "id": "TD-GEN-25",
+   "topic": "anaphylaxis",
+   "level": 2,
+   "q": "Adult anaphylaxis — first drug and route:",
+   "options": [
+    "Adrenaline 500 micrograms IM (0.5 mL of 1 mg/mL) into the anterolateral thigh, repeat after 5 minutes if needed",
+    "Chlorphenamine IV as first drug",
+    "Adrenaline 1 mg IV push in a conscious patient",
+    "Hydrocortisone orally"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. IM adrenaline is first-line; IV adrenaline only by experienced specialists.",
+    "Antihistamines treat skin symptoms only; they do not reverse airway or circulatory compromise.",
+    "IV adrenaline boluses can cause dangerous arrhythmias and are reserved for experienced specialists with monitoring.",
+    "Corticosteroids act too slowly and are no longer routine in initial anaphylaxis treatment."
+   ],
+   "pearl": "Child doses (IM): <6 y 150 micrograms; 6–12 y 300 micrograms; >12 y 500 micrograms.",
+   "ref": "BNF|Anaphylaxis"
+  }
+ ]
+}

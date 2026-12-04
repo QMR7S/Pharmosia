@@ -1,0 +1,123 @@
+{
+ "id": "case.phenytoin",
+ "order": 69,
+ "title": "Phenytoin toxicity hidden by low albumin",
+ "title_ar": "سمية الفينيتوين المخفية بانخفاض الألبومين",
+ "system": "neurology",
+ "system_ar": "الجهاز العصبي",
+ "stage": 4,
+ "level": 3,
+ "refs": [
+  "ACPK|Phenytoin",
+  "BNF|Phenytoin"
+ ],
+ "presentation": {
+  "text": "Mr D., 70 years, has epilepsy on phenytoin 300 mg daily. Admitted with pneumonia and poor nutrition, he becomes unsteady with nystagmus. The ward doctor sees a 'normal' level and plans to increase the dose.",
+  "vitals": [
+   [
+    "Temp",
+    "37.6 °C"
+   ],
+   [
+    "Gait",
+    "Ataxic",
+    true
+   ]
+  ],
+  "labs": [
+   [
+    "Phenytoin (total)",
+    "14 mg/L",
+    "10–20",
+    ""
+   ],
+   [
+    "Albumin",
+    "22 g/L",
+    "35–50",
+    "L"
+   ],
+   [
+    "Creatinine",
+    "80 µmol/L",
+    "60–110",
+    ""
+   ]
+  ],
+  "meds": [
+   "Phenytoin 300 mg daily",
+   "Clarithromycin 500 mg twice daily (started day 1)"
+  ],
+  "figures": []
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "تصحيح المستوى",
+   "points": 4,
+   "q": "Corrected phenytoin level (Winter–Tozer)?",
+   "options": [
+    "≈ 26 mg/L — toxic",
+    "14 mg/L — therapeutic",
+    "≈ 7 mg/L — low",
+    "≈ 40 mg/L"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. C_corr = 14 / (0.2 × 2.2 + 0.1) = 14 / 0.54 ≈ 26 mg/L: free fraction is high because of low albumin.",
+    "Ignores albumin.",
+    "Wrong direction.",
+    "Over-corrected."
+   ],
+   "teach": "Measure free phenytoin if available (target ~1–2 mg/L).",
+   "ref": "ACPK|Phenytoin"
+  },
+  {
+   "id": "s2",
+   "title_ar": "التداخل الدوائي",
+   "points": 3,
+   "q": "Which new medicine may have raised phenytoin levels?",
+   "options": [
+    "Clarithromycin (enzyme inhibition)",
+    "None — antibiotics never interact",
+    "Paracetamol",
+    "Phenytoin auto-induction"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Clarithromycin inhibits CYP3A4 and may raise phenytoin levels; with saturable kinetics small changes matter.",
+    "Many antibiotics interact.",
+    "No important effect.",
+    "Phenytoin does not auto-induce like carbamazepine."
+   ],
+   "teach": "Phenytoin is itself an enzyme inducer (lowers levels of many drugs).",
+   "ref": "BNF|Phenytoin — interactions"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الإجراء",
+   "points": 3,
+   "q": "Best action?",
+   "options": [
+    "Withhold phenytoin and recheck the level, then restart at a lower dose",
+    "Increase the dose as planned",
+    "Continue and add carbamazepine",
+    "Give IV loading dose"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Symptoms + corrected level confirm toxicity.",
+    "Would worsen toxicity.",
+    "Not indicated.",
+    "Dangerous."
+   ],
+   "teach": "Small dose steps (25–50 mg) because of Michaelis–Menten kinetics.",
+   "ref": "ACPK|Phenytoin"
+  }
+ ],
+ "summary": [
+  "Low albumin → total phenytoin underestimates the active (free) level.",
+  "Correct with Winter–Tozer or measure free levels.",
+  "Saturable kinetics: small dose changes → large level changes."
+ ]
+}

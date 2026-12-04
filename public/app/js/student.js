@@ -622,7 +622,7 @@ window.PH_BOOT = function () {
   /* after answering: why the pick was wrong, why the answer is right, the key point, every option, the source */
   function explainBlock(q, picked) {
     var ans = ansOf(q), ok = samePicks(picked, ans), rat = q.rat, out = '';
-    var head = ok ? L('إجابة صحيحة', 'Correct') : L('الإجابة الصحيحة: ', 'Correct answer: ') + ans.map(function (k) { return LET(k) + ') ' + tx(q.o[k]); }).join(' · ');
+    var head = ok ? L('إجابة صحيحة', 'Correct') : L('الإجابة الصحيحة: ', 'Correct answer: ') + ans.map(function (k) { return '<bdi>' + LET(k) + ') ' + esc(tx(q.o[k])) + '</bdi>'; }).join(' · ');
     if (!ok && rat) picked.filter(function (k) { return ans.indexOf(k) < 0 && rat[k]; }).forEach(function (k) { out += '<div class="qx bad"><b class="small">' + L('لماذا «' + LET(k) + '» خطأ', 'Why “' + LET(k) + '” is wrong') + '</b><div class="small" dir="auto">' + qmd(rat[k]) + '</div></div>'; });
     var why = rat ? ans.map(function (k) { return rat[k]; }).filter(Boolean).join('\n') : (q.why ? tx(q.why) : '');
     if (why) out += '<div class="qx good"><b class="small">' + L('شرح الإجابة الصحيحة', 'Why the answer is right') + '</b><div class="small" dir="auto">' + qmd(why) + '</div></div>';
@@ -630,7 +630,7 @@ window.PH_BOOT = function () {
     if (rat && rat.length) out += dd({ id: 'qall-' + q.id, icon: 'list', k: 'k-slate', value: L('شرح كل الخيارات', 'Every option explained'), panel: function () { return '<div class="stack qall">' + q.o.map(function (o, k) { return '<div class="qall-i' + (ans.indexOf(k) >= 0 ? ' ok' : '') + '"><b class="small" dir="auto">' + LET(k) + ') ' + tx(o) + '</b>' + (rat[k] ? '<div class="xs" dir="auto">' + qmd(rat[k]) + '</div>' : '') + '</div>'; }).join('') + '</div>'; } });
     if (q.ref) out += '<p class="xs muted" dir="auto">' + ic('book', 's') + ' ' + esc(q.ref) + '</p>';
     if (!ok) out += '<p class="xs muted">' + L('سيعود هذا السؤال لك غداً في «مراجعة الأخطاء».', 'This question will come back tomorrow in Mistakes review.') + '</p>';
-    return '<div class="alert ' + (ok ? 'k-green' : 'k-rose') + ' explain"><span class="ic">' + ic(ok ? 'checkc' : 'info') + '</span><div class="grow stack"><b dir="auto">' + head + '</b>' + out + '</div></div>';
+    return '<div class="alert ' + (ok ? 'k-green' : 'k-rose') + ' explain"><span class="ic">' + ic(ok ? 'checkc' : 'info') + '</span><div class="grow stack"><b>' + head + '</b>' + out + '</div></div>';
   }
   function grade(pc) { return pc >= 90 ? L('ممتاز', 'Excellent') : pc >= 80 ? L('جيد جداً', 'Very good') : pc >= 70 ? L('جيد', 'Good') : pc >= 50 ? L('مقبول', 'Pass') : L('يحتاج مراجعة', 'Needs review'); }
   function reportDd(q) {
@@ -648,8 +648,8 @@ window.PH_BOOT = function () {
         (summ.length ? '<section class="card glass stack" data-key="res-sum"><h2>' + ic('book') + L('خلاصة الحالة', 'Case summary') + '</h2><ul class="qsum">' + summ.map(function (x) { return '<li dir="auto">' + qmd(x) + '</li>'; }).join('') + '</ul></section>' : '');
     }
     var q = qById(P.qs[P.i]), answered = P.picked !== null;
-    var steps = ''; for (var j = 0; j < total; j++) steps += '<i class="' + (j < P.i ? 'on' : j === P.i ? 'now' : '') + '"></i>';
-    return '<section class="prac stack" data-key="pq-' + id + '-' + P.i + '"><div class="row between"><span class="tag" dir="auto">' + tx(set.t) + '</span><span class="small muted num">' + (isCase ? L('الدفعة ', 'Step ') : '') + n(P.i + 1) + ' / ' + n(total) + (isCase && P.max ? ' · ' + n(P.pts) + '/' + n(P.max) + L(' نقطة', ' pts') : '') + '</span></div><div class="hsteps fixed">' + steps + '</div>' +
+    var steps = ''; if (total <= 20) { for (var j = 0; j < total; j++) steps += '<i class="' + (j < P.i ? 'on' : j === P.i ? 'now' : '') + '"></i>'; }
+    return '<section class="prac stack" data-key="pq-' + id + '-' + P.i + '"><div class="row between"><span class="tag" dir="auto">' + tx(set.t) + '</span><span class="small muted num">' + (isCase ? L('الدفعة ', 'Step ') : '') + n(P.i + 1) + ' / ' + n(total) + (isCase && P.max ? ' · ' + n(P.pts) + '/' + n(P.max) + L(' نقطة', ' pts') : '') + '</span></div>' + (steps ? '<div class="hsteps fixed">' + steps + '</div>' : '<span class="bar" role="progressbar" aria-valuenow="' + (P.i + 1) + '" aria-valuemax="' + total + '"><i class="' + w5(Math.round(P.i / total * 100)) + '"></i></span>') +
       (q.case ? caseBlock(q, P.qs, P.i) : '') + qCard(q, answered, P.picked, 'practice', P.sel) +
       (answered ? explainBlock(q, P.picked) +
         '<div class="row fixed"><a class="btn sm" href="#assistant" data-act="ask-ai" data-v="' + q.id + '">' + ic('sparkle', 's') + L('اشرحه لي أكثر', 'Explain more') + '</a><span class="grow"></span><button type="button" class="gbtn" data-act="next-q">' + (P.i + 1 < total ? (isCase ? L('الدفعة التالية', 'Next step') : L('السؤال التالي', 'Next question')) : L('النتيجة', 'See result')) + ic('arrow', 'dir') + '</button></div>' + reportDd(q) : '') + '</section>';

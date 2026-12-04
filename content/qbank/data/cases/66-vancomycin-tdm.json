@@ -1,0 +1,200 @@
+{
+ "id": "case.vanco-tdm",
+ "order": 66,
+ "title": "Vancomycin levels rising in acute kidney injury",
+ "title_ar": "ارتفاع مستوى الفانكومايسين مع قصور كلوي حاد",
+ "system": "infection",
+ "system_ar": "الأمراض المعدية ومراقبة المستوى",
+ "stage": 5,
+ "level": 3,
+ "refs": [
+  "ACPK|Vancomycin",
+  "BNF|Vancomycin"
+ ],
+ "presentation": {
+  "text": "Mr K., 67 years, 82 kg, is treated for MRSA cellulitis of the leg with IV vancomycin **1 g every 12 hours** (after a 2 g loading dose). On day 3 he is drowsy, drinking little and his urine output has fallen.\n\n**Other medicines:** ramipril, furosemide, ibuprofen bought over the counter for leg pain.",
+  "vitals": [
+   [
+    "Temp",
+    "37.9 °C"
+   ],
+   [
+    "BP",
+    "104/62 mmHg",
+    true
+   ],
+   [
+    "HR",
+    "96/min"
+   ],
+   [
+    "Urine output",
+    "0.3 mL/kg/h (6 h)",
+    true
+   ],
+   [
+    "Weight",
+    "82 kg"
+   ]
+  ],
+  "labs": [
+   [
+    "Creatinine (day 1)",
+    "92 µmol/L",
+    "60–110",
+    ""
+   ],
+   [
+    "Creatinine (day 3)",
+    "188 µmol/L",
+    "60–110",
+    "H"
+   ],
+   [
+    "Urea",
+    "14.2 mmol/L",
+    "2.5–7.8",
+    "H"
+   ],
+   [
+    "Potassium",
+    "5.4 mmol/L",
+    "3.5–5.3",
+    "H"
+   ],
+   [
+    "Vancomycin trough (before 5th dose)",
+    "23 mg/L",
+    "15–20 (target)",
+    "H"
+   ],
+   [
+    "CRP",
+    "96 mg/L",
+    "<5",
+    "H"
+   ]
+  ],
+  "meds": [
+   "Vancomycin 1 g IV every 12 h",
+   "Ramipril 10 mg daily",
+   "Furosemide 40 mg daily",
+   "Ibuprofen 400 mg three times daily (self-purchased)"
+  ],
+  "figures": [
+   {
+    "src": "vanco-levels",
+    "caption": "Vancomycin levels on 1 g every 12 h with reduced renal function."
+   }
+  ]
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "تفسير منحنى المستوى",
+   "points": 3,
+   "q": "What does the level chart show?",
+   "options": [
+    "Accumulation: troughs rise with each dose because vancomycin clearance has fallen",
+    "Steady state was reached after the first dose",
+    "The level is falling, so the dose is too low",
+    "The trough was taken at the wrong time, so it can be ignored"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Vancomycin is renally cleared; as creatinine clearance falls, half-life lengthens and each trough is higher until a new, higher steady state.",
+    "Steady state needs ~4–5 half-lives.",
+    "Troughs are rising, not falling.",
+    "A correctly timed pre-dose trough (just before the 5th dose) is valid."
+   ],
+   "teach": "Take vancomycin troughs just before the 3rd or 4th dose (or as local protocol) and repeat when renal function changes.",
+   "ref": "ACPK|Vancomycin",
+   "reveal": {
+    "text": "The team asks which of his medicines are contributing to the kidney injury.",
+    "figures": []
+   }
+  },
+  {
+   "id": "s2",
+   "title_ar": "أدوية تؤذي الكلية",
+   "points": 4,
+   "q": "Which medicines should be withheld now? (select all that apply)",
+   "options": [
+    "Ramipril",
+    "Ibuprofen",
+    "Furosemide (while he is hypovolaemic)",
+    "Vancomycin should simply be stopped with no alternative"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "ACE inhibitor (reduces efferent tone), NSAID (reduces afferent prostaglandin dilation) and diuretic (volume depletion) together are the 'triple whammy'. Withhold all three during AKI.",
+    "Correct — NSAIDs reduce renal blood flow; stop.",
+    "Correct — he is hypovolaemic and oliguric; withhold.",
+    "MRSA cellulitis still needs treatment; adjust the dose or interval guided by levels rather than stopping without an alternative."
+   ],
+   "teach": "'Sick-day rules' (SADMANS): sulfonylureas, ACE inhibitors, diuretics, metformin, ARBs, NSAIDs, SGLT2 inhibitors.",
+   "ref": "DIP|Acute kidney injury"
+  },
+  {
+   "id": "s3",
+   "title_ar": "تعديل جرعة الفانكومايسين",
+   "points": 4,
+   "q": "Trough 23 mg/L with worsening renal function. Best action?",
+   "options": [
+    "Withhold the next dose, recheck the level and renal function, then restart at a longer interval (e.g. every 24 h) guided by levels",
+    "Continue 1 g every 12 h and recheck in a week",
+    "Double the dose to overcome the infection",
+    "Switch to gentamicin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. High troughs increase nephrotoxicity; extend the interval and re-dose when the level falls into range.",
+    "Continuing risks further AKI and toxicity.",
+    "Doubling is dangerous.",
+    "Gentamicin is also nephrotoxic and not an MRSA cellulitis choice."
+   ],
+   "teach": "AUC/MIC-guided dosing (AUC 400–600) is increasingly used instead of troughs alone.",
+   "ref": "ACPK|Vancomycin",
+   "reveal": {
+    "text": "Fluids are given. Two days later creatinine is 120 µmol/L and the trough is 14 mg/L on 1 g every 24 h.",
+    "figures": [
+     {
+      "src": "vanco-levels",
+      "caption": "Example: troughs accumulate on 12-hourly dosing when clearance falls."
+     }
+    ]
+   }
+  },
+  {
+   "id": "s4",
+   "title_ar": "المتابعة",
+   "points": 3,
+   "q": "Which plan is most appropriate now?",
+   "options": [
+    "Monitor levels and creatinine at least twice weekly, aim trough 15–20 mg/L, review the ACE inhibitor restart once renal function is stable",
+    "Stop monitoring because the level is in range",
+    "Restart ibuprofen for leg pain",
+    "Restart all medicines immediately"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Renal function is recovering, so clearance will change — continue monitoring and restart nephrotoxic/antihypertensive drugs carefully.",
+    "Levels change as kidneys recover.",
+    "Use paracetamol; avoid NSAIDs.",
+    "Restart stepwise once stable."
+   ],
+   "teach": "Educate the patient to avoid OTC NSAIDs.",
+   "ref": "BNF|Vancomycin"
+  }
+ ],
+ "summary": [
+  "Vancomycin is renally cleared: falling CrCl → rising troughs (accumulation).",
+  "Withhold ACE inhibitor, NSAID and diuretic in AKI (triple whammy).",
+  "High trough → withhold, recheck, extend the interval; monitor as renal function changes.",
+  "Target trough 15–20 mg/L for serious infections (or AUC-guided)."
+ ]
+}

@@ -1,0 +1,112 @@
+{
+ "id": "case.opioid-conv",
+ "order": 70,
+ "title": "Converting oral morphine to a syringe driver",
+ "title_ar": "تحويل المورفين الفموي إلى مضخة تحت الجلد",
+ "system": "pain",
+ "system_ar": "الألم والرعاية التلطيفية",
+ "stage": 5,
+ "level": 2,
+ "refs": [
+  "BNF|Prescribing in palliative care",
+  "TOP100|Morphine"
+ ],
+ "presentation": {
+  "text": "Mrs S., 64 years, with metastatic breast cancer, takes morphine MR 60 mg twice daily with oral morphine solution 20 mg for breakthrough pain (2 doses/day). She can no longer swallow.",
+  "vitals": [
+   [
+    "Pain score",
+    "3/10 at rest"
+   ],
+   [
+    "Bowels",
+    "Last opened 4 days ago",
+    true
+   ]
+  ],
+  "labs": [
+   [
+    "Creatinine",
+    "78 µmol/L",
+    "45–90",
+    ""
+   ]
+  ],
+  "meds": [
+   "Morphine MR 60 mg twice daily",
+   "Morphine oral solution 20 mg when required",
+   "Paracetamol 1 g four times daily"
+  ],
+  "figures": []
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الجرعة اليومية",
+   "points": 3,
+   "q": "Total oral morphine in 24 h (regular + breakthrough)?",
+   "options": [
+    "160 mg",
+    "120 mg",
+    "60 mg",
+    "200 mg"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. 120 mg regular + 2 × 20 mg = 160 mg.",
+    "Excludes breakthrough.",
+    "Single dose.",
+    "Over-counted."
+   ],
+   "teach": "Review breakthrough use: frequent use → increase background dose.",
+   "ref": "BNF|Prescribing in palliative care"
+  },
+  {
+   "id": "s2",
+   "title_ar": "تحت الجلد",
+   "points": 4,
+   "q": "Equivalent SC morphine over 24 h in a syringe driver?",
+   "options": [
+    "≈ 80 mg SC/24 h",
+    "160 mg SC/24 h",
+    "320 mg",
+    "40 mg"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Oral : SC morphine ≈ 2 : 1 → 160/2 = 80 mg.",
+    "Same as oral — overdose.",
+    "Wrong direction.",
+    "Too low."
+   ],
+   "teach": "Breakthrough SC dose ≈ 1/6 of 24-h SC dose (≈ 10–15 mg).",
+   "ref": "BNF|Morphine"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الإمساك",
+   "points": 3,
+   "q": "Most appropriate for constipation now?",
+   "options": [
+    "Add a laxative regimen (rectal measures if needed); assess for impaction",
+    "Stop morphine",
+    "Restrict fluids",
+    "Increase morphine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Opioid-induced constipation is persistent; treat proactively.",
+    "Pain would return.",
+    "Worsens constipation.",
+    "Irrelevant."
+   ],
+   "teach": "Methylnaltrexone SC if laxatives fail.",
+   "ref": "BNF|Constipation in palliative care"
+  }
+ ],
+ "summary": [
+  "Add regular and breakthrough doses to get the 24-h total.",
+  "Oral → SC morphine: divide by 2; breakthrough ≈ 1/6 of 24-h dose.",
+  "Always manage opioid-induced constipation."
+ ]
+}
