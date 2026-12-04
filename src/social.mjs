@@ -91,7 +91,7 @@ export async function social(req,env,p,json){
   for(const r of reviews)r.replies=by['r:'+r.id]||[];
   const own=reviews.find(r=>r.mine)||null;
   return json({course_id:cid,summary:{count:sum.n||0,average:sum.avg||null,dist:[sum.s5||0,sum.s4||0,sum.s3||0,sum.s2||0,sum.s1||0]},mine:own?{id:own.id,stars:own.stars,body:own.body,hidden:!!own.hidden_at}:null,reviews,threads,
-   can:{review:access&&!mine,comment:!!c.live||mine,moderate:staff,instructor:mine}});
+   can:{review:access&&!mine,comment:(!!c.live&&access)||mine||staff,moderate:staff,instructor:mine,subscribed:access}});
  }
 
  /* ---------- public instructor page ---------- */
@@ -197,6 +197,8 @@ export async function social(req,env,p,json){
   const kind=b.kind==='question'?'question':'comment',parent=b.parent_id||null,review=b.review_id||null;
   if((parent&&!idOk(parent))||(review&&!idOk(review))||(parent&&review))return bad();
   const c=await seeCourse(cid);if(!c||!(c.live||c.owner_id===uid))return none();
+  // Comments and questions are for subscribers (current access), the course's instructor and the platform team.
+  if(c.owner_id!==uid&&!staff&&!(await q(db,"SELECT 1 AS x FROM courses c WHERE c.id=? AND "+grant,cid,uid).first()))return json({error:'not_enrolled'},403);
   const id=crypto.randomUUID();
   try{await q(db,'INSERT INTO course_comments(id,course_id,user_id,parent_id,review_id,kind,body) VALUES (?,?,?,?,?,?,?)',id,cid,uid,parent,review,parent||review?'comment':kind,text).run()}
   catch(e){if(/comment_denied|FOREIGN KEY/.test(String(e)))return none();throw e}

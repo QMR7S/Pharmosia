@@ -39,6 +39,10 @@ async def run(b, c):
         await s1.click('[data-act=ctab][data-v=reviews]'); await s1.wait_for_timeout(700)
         await s1.click('[data-act=sc-star][data-v="c1:4"]'); await s1.fill('[data-sc="rv:c1"]', 'Clear and well organised.')
         await s1.click('[data-act=sc-rv-send]'); await s1.wait_for_timeout(1200)
+        await s1.click('[data-act=ctab][data-v=discuss]'); await s1.wait_for_timeout(700)
+        await s1.fill('[data-sc="new:c1"]', 'Does it cover chapter 3?'); await s1.click('[data-act=sc-post]'); await s1.wait_for_timeout(1000)
+        c.eq(sql(base, "SELECT kind,body FROM course_comments WHERE user_id='s1'"), [{'kind': 'question', 'body': 'Does it cover chapter 3?'}], 'question saved')
+        await s1.click('[data-act=ctab][data-v=reviews]'); await s1.wait_for_timeout(500)
         c.eq(sql(base, "SELECT stars,body FROM course_reviews WHERE user_id='s1'"), [{'stars': 4, 'body': 'Clear and well organised.'}], 'review saved')
         c.ok(await s1.locator('.sc-score b').inner_text() == '4.0', 'summary shows the average')
         await s1.context.close()
@@ -47,8 +51,8 @@ async def run(b, c):
         await s9.click('[data-act=ctab][data-v=reviews]'); await s9.wait_for_timeout(700)
         c.eq(await s9.locator('[data-act=sc-star]').count(), 0, 'no review form without access')
         await s9.click('[data-act=ctab][data-v=discuss]'); await s9.wait_for_timeout(700)
-        await s9.fill('[data-sc="new:c1"]', 'Does it cover chapter 3?'); await s9.click('[data-act=sc-post]'); await s9.wait_for_timeout(1000)
-        c.eq(sql(base, "SELECT kind,body FROM course_comments WHERE user_id='s9'"), [{'kind': 'question', 'body': 'Does it cover chapter 3?'}], 'question saved')
+        c.eq(await s9.locator('[data-sc="new:c1"]').count(), 0, 'no question box without a subscription')
+        c.eq(await s9.locator('.sc-lock').count(), 1, 'discussion shows it is for subscribers')
         # subscribe steps: contacts only after accepting the terms
         await s9.click('[data-act=ctab][data-v=join]'); await s9.wait_for_timeout(500)
         c.eq(await s9.locator('.sc-step a.tgbtn:visible').count(), 0, 'contacts hidden before accepting the terms')
@@ -70,7 +74,7 @@ async def run(b, c):
         c.eq(await s9.locator('.sc-ans').count(), 1, 'question marked answered')
         await s9.click('.sc-item.reply [data-act=sc-like]'); await s9.wait_for_timeout(700)
         c.eq(sql(base, "SELECT count(*) n FROM comment_likes WHERE user_id='s9'")[0]['n'], 1, 'like saved')
-        c.ok(any('Yes' in x['body'] for x in sql(base, "SELECT n.body FROM user_notifications n WHERE n.user_id='s9'")), 'student notified of the answer')
+        c.ok(any('Yes' in x['body'] for x in sql(base, "SELECT n.body FROM user_notifications n WHERE n.user_id='s1'")), 'student notified of the answer')
         # instructor page
         await s9.evaluate("location.hash='#doctor-li-teacher'"); await s9.wait_for_timeout(1500)
         c.ok(await s9.locator('.sc-prof .sc-pcover img').count() == 1, 'instructor cover shown')
@@ -100,6 +104,25 @@ async def run(b, c):
         c.ok(await s9.locator('.pl-stuck a[href*="youtube.com/watch?v=dQw4w9WgXcQ"]').count() == 1, 'fallback to open in YouTube')
         await s9.screenshot(path='/tmp/sc-yt.png')
         await s9.context.close()
+        # 6 — inside Telegram / the Android app the play button opens the Pharmosia player page with a ticket
+        ctx = await b.new_context(viewport={'width': 390, 'height': 860}, locale='ar-IQ', has_touch=True, is_mobile=True)
+        await ctx.add_init_script("try{sessionStorage.setItem('ph.tgapp','1');window.__opened=[];}catch(e){}")
+        tg = await ctx.new_page(); tg.on('pageerror', lambda e: errs.append(str(e)))
+        await tg.goto(f'{base}/__test/login?u=s9&to=lesson-c1-0-0'); await tg.wait_for_timeout(3500)
+        await tg.evaluate("window.PH_TGAPP.post=function(t,d){window.__opened.push([t,d])}")
+        c.ok('مشغّل فارموسيا' in await tg.locator('.yt-chip').inner_text(), 'Telegram shows the Pharmosia player chip')
+        await tg.click('[data-act=yt-start]'); await tg.wait_for_timeout(1200)
+        op = [x for x in await tg.evaluate('window.__opened') if x and x[0] == 'web_app_open_link']
+        c.ok(len(op) == 1 and '/learn/watch.html#t=' in op[0][1]['url'], 'opens the ticketed player link')
+        c.eq(await tg.locator('#yt-frame').count(), 0, 'no embedded player in Telegram')
+        url = op[0][1]['url'] if op else base + '#t=' + 'x' * 43
+        wp = await ctx.new_page(); wp.on('pageerror', lambda e: errs.append(str(e)))
+        await wp.goto(base + '/learn/watch.html#t=' + url.split('#t=')[1]); await wp.wait_for_timeout(1500)
+        c.ok('youtube.com/embed/dQw4w9WgXcQ' in (await wp.locator('#w-yt').get_attribute('src') or ''), 'player page embeds the lesson')
+        c.eq(await wp.locator('#w-lesson').inner_text(), 'Intro · Teacher', 'player page shows the lesson')
+        c.ok('#' not in wp.url.split('watch.html')[1], 'ticket removed from the address bar')
+        await wp.screenshot(path='/tmp/sc-watch.png')
+        await ctx.close()
         bad = [e for e in errs if 'ERR_TUNNEL' not in e and 'ERR_' not in e and '400' not in e]
         c.eq(bad, [], 'no page errors')
     finally:

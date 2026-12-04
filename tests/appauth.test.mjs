@@ -31,7 +31,7 @@ function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'aa-')),file=join(dir,'db.sqlite');
  const exec=o=>{const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,...o}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)};
  const run=(kind,sql,params=[])=>exec({kind,sql,params});
- for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0028_session_devices.sql','0032_app_handoff.sql','0034_showcase_social.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
+ for(const n of ['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0028_session_devices.sql','0032_app_handoff.sql','0034_showcase_social.sql','0035_watch_tickets.sql'])run('script',readFileSync(new URL('../database/migrations/'+n,import.meta.url),'utf8'));
  run('script',"INSERT INTO users(id,display_name,status) VALUES ('u1','One','active'),('u2','Gone','suspended');");
  const st=(sql,params)=>({sql,params,bind(...p){return st(sql,p)},first:async()=>run('query',sql,params||[]).results[0]||null,all:async()=>run('query',sql,params||[]),run:async()=>run('query',sql,params||[])});
  const DB={prepare:sql=>st(sql,[]),async batch(list){const r=exec({kind:'batch',stmts:list.map(s=>({sql:s.sql,params:s.params||[]}))});if(!r.ok)throw Error(r.error);return []}};

@@ -29,7 +29,7 @@ else:
  print(json.dumps({'results':rows,'meta':{'changes':max(0,cur.rowcount)}}))
 con.commit()
 `;
-const MIGRATIONS=['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql','0013_access_codes.sql','0014_code_renewals.sql','0015_application_workflow.sql','0016_code_policy_control.sql','0017_course_review_audit.sql','0018_account_profile.sql','0027_profile_photo.sql','0028_session_devices.sql','0029_lesson_media.sql','0030_client_errors.sql','0031_course_publish.sql','0033_publish_activates_academy.sql','0019_lecture_layer.sql','0020_engagement.sql','0034_showcase_social.sql'];
+const MIGRATIONS=['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql','0013_access_codes.sql','0014_code_renewals.sql','0015_application_workflow.sql','0016_code_policy_control.sql','0017_course_review_audit.sql','0018_account_profile.sql','0027_profile_photo.sql','0028_session_devices.sql','0029_lesson_media.sql','0030_client_errors.sql','0031_course_publish.sql','0033_publish_activates_academy.sql','0019_lecture_layer.sql','0020_engagement.sql','0034_showcase_social.sql','0035_watch_tickets.sql'];
 async function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'social-')),file=join(dir,'db.sqlite');
  function exec(o){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,...o}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
@@ -74,7 +74,7 @@ const JPEG='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD'+'A'.repeat(200);
 test('real SQLite showcase and social layer: reviews need access, threaded comments, likes, moderation, public instructor page, pictures',async()=>{const f=await fixture();try{
  let r=await f.call('course?id=c1',null);assert.equal(r.status,401);
  r=await f.call('course?id=c2','s9');assert.equal(r.status,404);                       // drafts are not visible
- r=await f.call('course?id=c1','s9');assert.equal(r.status,200);assert.equal(r.data.can.review,false);assert.equal(r.data.can.comment,true);assert.equal(r.data.summary.count,0);
+ r=await f.call('course?id=c1','s9');assert.equal(r.status,200);assert.equal(r.data.can.review,false);assert.equal(r.data.can.comment,false);assert.equal(r.data.summary.count,0);
  // reviews: only with current access, one per student (updates in place), never the instructor
  r=await f.call('review','s9','POST',{course_id:'c1',stars:5});assert.equal(r.status,403);assert.equal(r.data.error,'not_enrolled');
  r=await f.call('review','s2','POST',{course_id:'c1',stars:5});assert.equal(r.status,403);    // expired access
@@ -89,9 +89,11 @@ test('real SQLite showcase and social layer: reviews need access, threaded comme
  const lr=await learn(new Request('https://example.test/api/learn/catalog',{headers:{}}),f.env,{id:'s9',status:'active',roles:['student']},f.json);const cat=await lr.json();
  assert.equal(cat.courses[0].rating,3.5);assert.equal(cat.courses[0].rating_count,2);assert.equal(cat.courses[0].instructor_id,'teacher');
  // comments, questions and Facebook-style replies (one level), under comments and under reviews
- r=await f.call('comment','s9','POST',{course_id:'c1',body:'هل الكورس يشمل الفصل الثالث؟',kind:'question'});assert.equal(r.status,201);const q1=r.data.id;
- r=await f.call('comment','s9','POST',{course_id:'c2',body:'x'});assert.equal(r.status,404);
- r=await f.call('comment','s9','POST',{course_id:'c1',body:'   '});assert.equal(r.status,400);
+ r=await f.call('comment','s9','POST',{course_id:'c1',body:'سؤال بدون اشتراك',kind:'question'});assert.equal(r.status,403);assert.equal(r.data.error,'not_enrolled');   // subscribers only
+ r=await f.call('comment','s2','POST',{course_id:'c1',body:'expired access'});assert.equal(r.status,403);
+ r=await f.call('comment','s3','POST',{course_id:'c1',body:'هل الكورس يشمل الفصل الثالث؟',kind:'question'});assert.equal(r.status,201);const q1=r.data.id;
+ r=await f.call('comment','s3','POST',{course_id:'c2',body:'x'});assert.equal(r.status,404);
+ r=await f.call('comment','s3','POST',{course_id:'c1',body:'   '});assert.equal(r.status,400);
  r=await f.call('comment','teacher','POST',{course_id:'c1',body:'نعم، كاملاً',parent_id:q1});assert.equal(r.status,201);const a1=r.data.id;
  r=await f.call('comment','s1','POST',{course_id:'c1',body:'reply to a reply',parent_id:a1});assert.equal(r.status,404);  // one level only
  r=await f.call('comment','teacher','POST',{course_id:'c1',body:'شكراً لتقييمك',review_id:rv});assert.equal(r.status,201);
@@ -99,11 +101,11 @@ test('real SQLite showcase and social layer: reviews need access, threaded comme
  r=await f.call('course?id=c1','s9');const th=r.data.threads.find(t=>t.id===q1);assert.equal(th.kind,'question');assert.equal(th.replies.length,1);assert.equal(th.replies[0].by_instructor,1);
  assert.equal(r.data.reviews.find(x=>x.id===rv).replies[0].body,'شكراً لتقييمك');
  // notifications: the student hears about the instructor's answer, the instructor about the question and the reviews
- let n=f.run('query',"SELECT title,link FROM user_notifications WHERE user_id='s9'").results;assert.ok(n.some(x=>/ردّ الأستاذ/.test(x.title)&&x.link==='#course-c1'));
+ let n=f.run('query',"SELECT title,link FROM user_notifications WHERE user_id='s3'").results;assert.ok(n.some(x=>/ردّ الأستاذ/.test(x.title)&&x.link==='#course-c1'));
  n=f.run('query',"SELECT title FROM user_notifications WHERE user_id='teacher'").results;assert.ok(n.some(x=>/سؤال جديد/.test(x.title)));assert.ok(n.some(x=>/تقييم جديد/.test(x.title)));
  // edit / delete own only
  r=await f.call('comment/edit','s1','POST',{id:q1,body:'hijack'});assert.equal(r.status,404);
- r=await f.call('comment/edit','s9','POST',{id:q1,body:'هل يشمل الفصل الثالث والرابع؟'});assert.equal(r.status,200);
+ r=await f.call('comment/edit','s3','POST',{id:q1,body:'هل يشمل الفصل الثالث والرابع؟'});assert.equal(r.status,200);
  // likes
  r=await f.call('like','s1','POST',{target:'comment',id:a1,on:true});assert.equal(r.data.likes,1);
  r=await f.call('like','s1','POST',{target:'comment',id:a1,on:true});assert.equal(r.data.likes,1);
@@ -145,4 +147,29 @@ test('real SQLite showcase and social layer: reviews need access, threaded comme
  // public instructor page
  r=await f.call('instructor?id=teacher','s9');assert.equal(r.status,200);assert.equal(r.data.instructor.headline,'أستاذ الصيدلة السريرية');assert.equal(r.data.courses.length,1);assert.equal(r.data.stats.reviews,2);
  r=await f.call('instructor?id=s1','s9');assert.equal(r.status,404);
+}finally{f.close()}});
+
+test('real SQLite watch tickets: one-tap player outside the web view, access checked on every call',async()=>{const f=await fixture();try{
+ const {watch}=await import('../src/watch.mjs');
+ f.run('script',"INSERT INTO lesson_media(lesson_id,youtube_id,updated_by) VALUES ('l1','dQw4w9WgXcQ','teacher'),('l2','abcdefghijk','teacher')");
+ const W=async(path,p,body,o='https://example.test')=>{const r=await watch(new Request('https://example.test/api/watch/'+path,{method:'POST',headers:{Origin:o,'CF-Connecting-IP':'192.0.2.9','Content-Type':'application/json'},body:JSON.stringify(body)}),f.env,p,f.json);return {status:r.status,data:await r.json()}};
+ const P=id=>({id,status:'active',roles:['student']});
+ let r=await W('link',null,{lesson_id:'l1'});assert.equal(r.status,401);
+ r=await W('link',P('s9'),{lesson_id:'l2'});assert.equal(r.status,404);              // not a preview, no access
+ r=await W('link',P('s9'),{lesson_id:'l1'},'https://evil.test');assert.equal(r.status,403);
+ r=await W('link',P('s9'),{lesson_id:'l1'});assert.equal(r.status,201);assert.match(r.data.url,/^https:\/\/example\.test\/learn\/watch\.html#t=[A-Za-z0-9_-]{43}$/);
+ const t=r.data.url.split('#t=')[1];
+ assert.equal(f.run('query','SELECT count(*) n FROM watch_tickets').results[0].n,1);
+ r=await W('open',null,{t});assert.equal(r.status,200);assert.equal(r.data.youtube,'dQw4w9WgXcQ');assert.equal(r.data.viewer,'Student 9');assert.equal(r.data.app,'/app/index.html#course-c1');
+ r=await W('progress',null,{t,position:120,duration:600});assert.equal(r.status,200);
+ assert.equal(f.run('query',"SELECT position_seconds p FROM lesson_watch WHERE user_id='s9' AND lesson_id='l1'").results[0].p,120);
+ r=await W('open',null,{t:'x'.repeat(43)});assert.equal(r.status,410);
+ // a subscriber's ticket stops working when access ends
+ r=await W('link',P('s1'),{lesson_id:'l2'});assert.equal(r.status,201);const t2=r.data.url.split('#t=')[1];
+ r=await W('open',null,{t:t2});assert.equal(r.status,200);
+ f.run('script',"UPDATE enrollment_grants SET revoked_at=unixepoch() WHERE user_id='s1'");
+ r=await W('open',null,{t:t2});assert.equal(r.status,403);assert.equal(r.data.error,'no_access');
+ // expired ticket
+ f.run('script','UPDATE watch_tickets SET created_at=created_at-20000,expires_at=unixepoch()-1');
+ r=await W('open',null,{t});assert.equal(r.status,410);
 }finally{f.close()}});

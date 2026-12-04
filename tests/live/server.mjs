@@ -15,6 +15,7 @@ import {control} from '../../src/control.mjs';
 import {platformPublic} from '../../src/platform.mjs';
 import {assistant} from '../../src/assistant.mjs';
 import {social,image} from '../../src/social.mjs';
+import {watch} from '../../src/watch.mjs';
 import {hash} from '../../src/security.mjs';
 import {readdirSync} from 'node:fs';
 const root=new URL('../../',import.meta.url),port=+process.argv[2]||8788,origin='http://127.0.0.1:'+port;
@@ -93,6 +94,7 @@ async function handle(req){
  if(url.pathname.startsWith('/api/engage/')){const p=principal(req);const h=new Headers(req.headers);if(p&&TOKENS[p.id])h.set('Cookie','__Host-pharmosia_session='+TOKENS[p.id]);return engage(new Request(req,{headers:h}),env,p,json)}
  if(url.pathname.startsWith('/api/codes/')){const p=principal(req);const h=new Headers(req.headers);if(p&&TOKENS[p.id])h.set('Cookie','__Host-pharmosia_session='+TOKENS[p.id]);return codes(new Request(req,{headers:h}),env,p,json)}
  if(url.pathname.startsWith('/api/social/')){const p=principal(req);const h=new Headers(req.headers);if(p&&TOKENS[p.id])h.set('Cookie','__Host-pharmosia_session='+TOKENS[p.id]);return social(new Request(req,{headers:h}),env,p,json)}
+ if(url.pathname.startsWith('/api/watch/'))return watch(req,env,url.pathname==='/api/watch/link'?principal(req):null,json);
  if(url.pathname.startsWith('/api/img/'))return image(req,env,principal(req),json);
  if(url.pathname.startsWith('/api/assistant/'))return assistant(req,env,principal(req),json);
  if(url.pathname.startsWith('/api/'))return json({error:'not_found'},404);

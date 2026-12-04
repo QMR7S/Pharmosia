@@ -746,7 +746,8 @@ window.PH_BOOT = function () {
   var PL = { playing: false, t: 0, dur: 0, key: null, speed: +S.prefs.playSpeed || 1, timer: null, acc: 0, vol: 1, muted: false, q: S.prefs.playQual ? String(S.prefs.playQual) : 'auto', cc: 'off', mini: false, ended: false };
   function lessonPage(cid, key) {
     var c = course(cid), html = lessonPage0(cid, key), ij = String(key).split('-'), l0 = c && c.curr[+ij[0]] && c.curr[+ij[0]].l[+ij[1]];
-    var hasMedia = l0 && (ytOf(l0) || (l0.files && l0.files.length) || l0.k !== 'video');
+    var ls0 = l0 && l0.lid && window.PH_LLEC ? PH_LLEC.state[l0.lid] : null;
+    var hasMedia = !l0 || !ls0 || typeof ls0 !== 'object' || ytOf(l0) || (l0.files && l0.files.length) || l0.k !== 'video';
     return c && c.srv && c.detail && !hasMedia ? '<div class="alert k-gold" data-key="srvnote"><span class="ic">' + ic('video') + '</span><div class="small">' + L('عرض الفيديو والملفات يُفعَّل مع خدمة البث الآمن في مرحلة لاحقة. تقدّمك وعلامة «مكتمل» تُحفظ على الخادم الآن.', 'Video and file delivery switch on with secure streaming in a later stage. Your progress and “done” marks are saved on the server now.') + '</div></div>' + html : html;
   }
   /* ---------- lesson page (Stage 5) ---------- */
@@ -817,7 +818,7 @@ window.PH_BOOT = function () {
       [['speed', 'bolt', L('السرعة', 'Speed'), spdLabel(PL.speed)], ['qual', 'sliders', L('الجودة', 'Quality'), yt ? L('تلقائي', 'Auto') : qualLabel()], ['cc', 'text', L('الترجمة', 'Subtitles'), l.cc ? ((PL.cc || 'off') === 'off' ? L('إيقاف', 'Off') : PL.cc === 'ar' ? 'العربية' : 'English') : L('غير متوفرة', 'None')]].map(function (r) { return '<button type="button" class="ps-r" data-act="pl-menu" data-v="' + r[0] + '">' + ic(r[1], 's') + '<span class="grow">' + r[2] + '</span><span class="ps-v">' + r[3] + '</span>' + ic(S.lang === 'ar' ? 'chevl' : 'chevr', 's') + '</button>'; }).join('') +
       '<label class="ps-r sw-in">' + ic('play', 's') + '<span class="grow">' + L('تشغيل المحاضرة التالية تلقائياً', 'Autoplay next lecture') + '</span><span class="sw"><input type="checkbox" id="pl-auto"' + (S.autoNext ? ' checked' : '') + '><span class="tr"></span></span></label>' +
       '<button type="button" class="ps-r" data-act="pl-menu" data-v="keys">' + ic('grid', 's') + '<span class="grow">' + L('اختصارات لوحة المفاتيح', 'Keyboard shortcuts') + '</span>' + ic(S.lang === 'ar' ? 'chevl' : 'chevr', 's') + '</button>';
-    return '<div class="pl-set open" data-key="pset" role="dialog" aria-label="' + L('إعدادات المشغّل', 'Player settings') + '"><div class="ps-in">' + body + '</div></div>';
+    return '<div class="pl-set open" data-key="pset" role="dialog" aria-label="' + L('إعدادات المشغّل', 'Player settings') + '"><button type="button" class="ps-x" data-act="pl-menu-x" aria-label="' + L('إغلاق', 'Close') + '">' + ic('x', 's') + '</button><div class="ps-in">' + body + '</div></div>';
   }
   function plControls(yt) {
     var vol = PL.muted ? 0 : PL.vol;
@@ -855,12 +856,32 @@ window.PH_BOOT = function () {
     var code = PL.ytStuck, embedOff = code === 101 || code === 150 || code === 153;
     return '<div class="pl-stuck" data-key="pstuck"><span class="ic">' + ic('warn') + '</span><b>' + (embedOff ? L('صاحب الفيديو لا يسمح بتشغيله خارج يوتيوب', 'The owner doesn’t allow this video outside YouTube') : L('لم يبدأ الفيديو', 'The video didn’t start')) + '</b><span class="xs">' + (embedOff ? L('افتحه في تطبيق يوتيوب، أو اطلب من الأستاذ تفعيل «السماح بالتضمين».', 'Open it in the YouTube app, or ask the instructor to allow embedding.') : L('تحقّق من الإنترنت ثم أعد المحاولة، أو افتحه في تطبيق يوتيوب.', 'Check your connection and retry, or open it in the YouTube app.')) + '</span><div class="pe-acts">' + (embedOff ? '' : '<button type="button" class="gbtn" data-act="yt-retry">' + ic('refresh', 's') + L('إعادة المحاولة', 'Retry') + '</button>') + '<a class="btn ghost-w" href="https://www.youtube.com/watch?v=' + encodeURIComponent(yt) + '&t=' + Math.floor(PL.t || 0) + 's" target="_blank" rel="noopener noreferrer">' + ic('yt', 's') + L('افتح في يوتيوب', 'Open in YouTube') + '</a></div></div>';
   }
+  /* In the Android app and in Telegram, YouTube's embedded player asks "sign in to confirm you're not a bot" (app web
+     views have no YouTube sign-in). One tap opens the lesson in the phone's Chrome engine inside the app instead
+     (/learn/watch.html with a 4-hour ticket), where it plays; the X returns here and the position comes back. */
+  function outPlayer() { return !!((window.PH_NATIVE && PH_NATIVE.app && PH_NATIVE.has && PH_NATIVE.has('Browser')) || window.PH_TGAPP); }
+  function openWatch(lid) {
+    if (!lid || !window.PH_API || PL.opening) return;
+    PL.opening = true; haptic(); render();
+    PH_API.call('/api/watch/link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lesson_id: lid }) }).then(function (r) {
+      PL.opening = false; render();
+      if (!r.ok || !r.data || !r.data.url) { haptic('err'); say('k-red', 'warn', r.status === 404 ? L('هذه المحاضرة متاحة للمشتركين، أو لم يُضف لها فيديو بعد.', 'This lecture is for subscribers, or has no video yet.') : L('تعذّر فتح المشغّل. تحقّق من الإنترنت وأعد المحاولة.', 'Couldn’t open the player. Check your connection and retry.')); return; }
+      PL.outLid = lid;
+      if (window.PH_NATIVE && PH_NATIVE.app) PH_NATIVE.call('Browser', 'open', { url: r.data.url, toolbarColor: '#081522', presentationStyle: 'popover' }).catch(function () { location.assign(r.data.url); });
+      else if (window.PH_TGAPP) PH_TGAPP.post('web_app_open_link', { url: r.data.url, try_instant_view: false });
+      else window.open(r.data.url, '_blank', 'noopener');
+    }, function () { PL.opening = false; render(); haptic('err'); say('k-red', 'warn', L('تعذّر الاتصال.', 'Connection failed.')); });
+  }
+  /* back from the player: reload this lesson so the saved position and the "completed" mark show */
+  function watchBack() { var lid = PL.outLid; if (!lid) return; PL.outLid = null; if (window.PH_LLEC && PH_LLEC.state[lid]) delete PH_LLEC.state[lid]; setTimeout(render, 400); }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') watchBack(); });
+  if (window.PH_NATIVE && PH_NATIVE.on) PH_NATIVE.on('Browser', 'browserFinished', watchBack);
   function ytWatch() { clearTimeout(PL.ytW); PL.ytOk = false; PL.ytStuck = 0; PL.ytW = setTimeout(function () { if (PL.yt && !PL.ytOk && !PL.ended) { PL.ytStuck = -1; PL.playing = false; render(); } }, 9000); }
   function videoMedia(c, l, lk, yt, cid, key) {
     var wm = '<span class="wm" id="wm">' + esc(user.name) + ' · ' + esc(user.contact || '') + '</span>';
     var cls = 'player cover ' + c.cover + (PL.playing ? ' playing' : '') + (PL.ui ? ' ui' : '') + (PL.mini ? ' mini' : '') + (S.plMenu ? ' menu' : '') + (yt ? ' yt' : '') + (PL.ask && !PL.playing && !PL.ended ? ' asking' : '');
     var cc = PL.cc && PL.cc !== 'off' && l.cc ? '<span class="pl-cc">' + esc(T(l.cc[PL.cc] || '')) + '</span>' : '';
-    if (yt && PL.yt !== lk) return '<div class="' + cls + '" id="player" data-key="pl-' + lk + '">' + wm + (PL.ask ? '<span class="yt-resume xs">' + ic('clock', 's') + L('ستتابع من ', 'Resumes at ') + '<bdi dir="ltr">' + clock(PL.t) + '</bdi></span>' : '') + '<img class="yt-thumb" src="https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><button type="button" class="pl-big" data-act="yt-start" aria-label="' + L('تشغيل', 'Play') + '">' + ic('play', 'xl') + '</button><span class="yt-chip">' + ic('play', 's') + L('من يوتيوب · يُشغَّل داخل فارموسيا', 'YouTube · plays inside Pharmosia') + '</span></div>';
+    if (yt && PL.yt !== lk) return '<div class="' + cls + '" id="player" data-key="pl-' + lk + '">' + wm + (PL.ask ? '<span class="yt-resume xs">' + ic('clock', 's') + L('ستتابع من ', 'Resumes at ') + '<bdi dir="ltr">' + clock(PL.t) + '</bdi></span>' : '') + '<img class="yt-thumb" src="https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><button type="button" class="pl-big' + (PL.opening ? ' busy' : '') + '" data-act="yt-start" data-v="' + esc(l.lid || '') + '" aria-label="' + L('تشغيل', 'Play') + '">' + ic(PL.opening ? 'refresh' : 'play', 'xl') + '</button><span class="yt-chip">' + ic('play', 's') + (outPlayer() ? L('اضغط للتشغيل · مشغّل فارموسيا', 'Tap to play · Pharmosia player') : L('من يوتيوب · يُشغَّل داخل فارموسيا', 'YouTube · plays inside Pharmosia')) + '</span></div>';
     return '<div class="' + cls + '" id="player" data-key="pl-' + lk + (yt ? '-on' : '') + '">' + wm +
       (yt ? '<iframe id="yt-frame" class="yt-frame" title="' + esc(T(l.t)) + '" src="' + YT_HOST + '/embed/' + yt + '?enablejsapi=1&rel=0&modestbranding=1&playsinline=1&controls=0&disablekb=1&iv_load_policy=3&fs=0&autoplay=1&start=' + (PL.ytStart || 0) + '&origin=' + encodeURIComponent(location.origin) + '&widget_referrer=' + encodeURIComponent(location.origin) + '" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>' : '') +
       tapZones() + cc + (yt && PL.ytStuck ? ytStuck(yt) : '') + (PL.ended ? '' : PL.ask && !PL.playing ? '<div class="pl-resume" data-key="pres"><span class="xs">' + L('توقفت عند', 'You stopped at') + '</span><b class="num" dir="ltr">' + clock(PL.t) + '</b>' + (PL.chs && PL.chs.length && chAt(PL.chs, PL.t) >= 0 ? '<span class="xs pr-ch">' + esc(T(PL.chs[chAt(PL.chs, PL.t)].t)) + '</span>' : '') + '<div class="pe-acts"><button type="button" class="gbtn" data-act="pl-resume">' + ic('play', 's') + L('تابع المشاهدة', 'Resume') + '</button><button type="button" class="btn ghost-w" data-act="pl-restart">' + ic('refresh', 's') + L('من البداية', 'Start over') + '</button></div></div>' : '<button type="button" class="pl-big" data-act="pl-toggle" aria-label="' + L('تشغيل', 'Play') + '">' + ic(PL.playing ? 'hold' : 'play', 'xl') + '</button>') +
@@ -1619,6 +1640,7 @@ window.PH_BOOT = function () {
   function plToggle() { S.plMenu = null; if (PL.ended && !PL.yt) { PL.t = 0; PL.ended = false; } if (PL.yt) { ytCmd(PL.playing ? 'pauseVideo' : 'playVideo'); PL.playing = !PL.playing; render(); } else if (PL.playing) { pause(); render(); } else play(); }
   var tapLast = { side: 0, t: 0, n: 0 }, tapTimer;
   document.addEventListener('click', function (e) {
+    if (S.plMenu && e.target.closest && !e.target.closest('.pl-set') && !e.target.closest('[data-act=pl-menu]')) { e.stopPropagation(); e.preventDefault(); S.plMenu = null; haptic(); render(); plPoke(); return; }
     var z = e.target.closest && e.target.closest('[data-zone]'); if (!z) return;
     PL.uiWas = PL.uiPrev;
     e.stopPropagation();
@@ -1784,7 +1806,8 @@ window.PH_BOOT = function () {
       case 'dl-menu': S.dlm = S.dlm === PL.key ? null : PL.key; haptic(); render(); break;
       case 'pl-sp': PL.speed = +v; S.plMenu = null; if (PL.yt) ytCmd('setPlaybackRate', [PL.speed]); haptic(); say('k-sky', 'bolt', L('سرعة التشغيل: ', 'Speed: ') + '<b dir="ltr">' + PL.speed + '×</b>', 2200); render(); break;
       case 'pl-q': PL.q = v; S.plMenu = null; haptic(); say('k-sky', 'settings', L('جودة الفيديو: ', 'Quality: ') + '<b>' + qualLabel() + '</b>' + (v === 'auto' ? ' — ' + L('حسب سرعة الإنترنت', 'based on your connection') : ''), 2600); render(); break;
-      case 'yt-start': PL.yt = PL.key; PL.ytStart = Math.floor(PL.t); PL.playing = true; PL.ask = false; haptic(); ytWatch(); render(); plPoke(); break;
+      case 'pl-menu-x': S.plMenu = null; haptic(); render(); plPoke(); break;
+      case 'yt-start': if (outPlayer()) { openWatch(v || PL.lid); break; } PL.yt = PL.key; PL.ytStart = Math.floor(PL.t); PL.playing = true; PL.ask = false; haptic(); ytWatch(); render(); plPoke(); break;
       case 'yt-retry': PL.ytStart = Math.floor(PL.t); PL.ytStuck = 0; PL.playing = true; var yf = $('#yt-frame'); if (yf) { var src0 = yf.src.replace(/([?&]start=)\d+/, '$1' + PL.ytStart); yf.src = 'about:blank'; setTimeout(function () { var y2 = $('#yt-frame'); if (y2) y2.src = src0; }, 60); } haptic(); ytWatch(); render(); break;
       case 'pl-resume': PL.ask = false; haptic(); play(); break;
       case 'pl-restart': PL.ask = false; PL.t = 0; S.pos[PL.key] = 0; lset('pos', S.pos); haptic(); play(); break;
