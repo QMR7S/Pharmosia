@@ -195,3 +195,8 @@ Preview code deployed 2026-12-02 by workflow run 46949285884 (commit a633ed5 via
 - Signed release `android-v1.0.0` published (GitHub release, asset `pharmosia.apk`, release key SHA-256 0A:98:…:24:1E); website card «فارموسيا لأندرويد» links to releases/latest; assetlinks.json live.
 - Stability: the app rebuilds its screen if the page renderer dies (instead of closing); the opening paints dark from the first frame (no light flash).
 - Emulator check (Android 14): dark start → opening → sign-in, bridge OK, hand-back link OK, back = «press again» then minimise, no crash/ANR.
+
+## 0.10.1 → 0.11.0 — 2026-12-04 (Phase 4, fixes + batch 1 «Appearance»)
+- 0.10.1: per-account device data (no chats from another account), approving a course activates the teacher's draft academy (0033, applied; restore point 2026-12-04T00:40:51Z), playable YouTube preview in the studio.
+- 0.10.2: no live blur on touch devices, filter-free background orbs, opening 3.8 s once a day / 1.5 s otherwise (the "once a day" store was commented out), APK on the official website (/download, /android).
+- 0.11.0: Appearance card — language (Arabic / English / device), themes light · dark · indigo · sand · device, 5 Arabic fonts (Tajawal, Cairo, IBM Plex Sans Arabic, Almarai, Noto Kufi) and 3 English fonts (Inter, Manrope, IBM Plex Sans) self-hosted and loaded only when chosen, 5 text sizes with a live sample; synced per account (prefs palette/fa/fe, fs s–xxl). New UI test test_look.

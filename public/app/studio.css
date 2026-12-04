@@ -91,7 +91,7 @@ svg.up{transform:rotate(180deg)}
 .cdrow{gap:10px;flex-wrap:wrap}
 .cdrow .t{flex:1;min-width:150px;display:flex;flex-direction:column}
 .cdrow .t span{font-size:12px;color:var(--muted)}
-.code.sm{font-size:14px;letter-spacing:.06em;direction:ltr;unicode-bidi:isolate;font-family:'Inter',monospace;font-weight:800;color:var(--link)}
+.code.sm{font-size:14px;letter-spacing:.06em;direction:ltr;unicode-bidi:isolate;font-family:var(--fe),monospace;font-weight:800;color:var(--link)}
 .funnel{display:flex;flex-direction:column;gap:10px}
 .fn{display:grid;grid-template-columns:90px 1fr 36px;align-items:center;gap:10px}
 .fn .bar{height:10px}
@@ -123,7 +123,7 @@ svg.up{transform:rotate(180deg)}
 .rpcard .ic{width:30px;height:30px;border-radius:10px}
 /* live: account-bound codes */
 .acct-id{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:16px;background:var(--field);border:1px dashed var(--bd)}
-.acct-id code{font-size:12.5px;word-break:break-all;font-family:'Inter',monospace;direction:ltr}
+.acct-id code{font-size:12.5px;word-break:break-all;font-family:var(--fe),monospace;direction:ltr}
 .live-steps .step .sc span{font-size:12.5px}
 
 /* 4.4 — student-code duration (set days · annual · unlimited) */

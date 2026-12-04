@@ -15,7 +15,8 @@ window.PH_BOOT = function () {
   function lget(k, d) { try { var v = localStorage.getItem('ph.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
   function lset(k, v) { try { localStorage.setItem('ph.' + k, JSON.stringify(v)); } catch (e) { /* unavailable */ } if (k === 'user' && v && v.live && window.PH_API) window.PH_API.saveProfile(v); if (user && user.live && window.PH_API && PH_API.queuePref && ['prefs', 'goal', 'autoNext', 'quiet', 'exams'].indexOf(k) >= 0) PH_API.queuePref(k, v); }
   function rawGet(k) { try { return localStorage.getItem('ph.' + k); } catch (e) { return null; } }
-  function rawSet(k, v) { try { localStorage.setItem('ph.' + k, v); } catch (e) { /* unavailable */ } if (user.live && window.PH_API && PH_API.queuePref && ['lang', 'theme', 'fs', 'nums'].indexOf(k) >= 0) PH_API.queuePref(k, v); }
+  function rawSet(k, v) { try { localStorage.setItem('ph.' + k, v); } catch (e) { /* unavailable */ } if (user.live && window.PH_API && PH_API.queuePref && ['lang', 'theme', 'fs', 'nums', 'palette', 'fa', 'fe'].indexOf(k) >= 0) PH_API.queuePref(k, v); }
+  function lookSet(k, v) { if (v) rawSet(k, v); else { try { localStorage.removeItem('ph.' + k); } catch (e) { /* */ } if (user.live && window.PH_API && PH_API.queuePref) PH_API.queuePref(k, null); } }
   var mqDark = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
   function deviceLang() { var l = (navigator.languages && navigator.languages[0]) || navigator.language || 'ar'; return /^(ar|ku|ckb|fa)/i.test(l) ? 'ar' : (/^en/i.test(l) ? 'en' : 'ar'); }
   function deviceTheme() { return mqDark && mqDark.matches ? 'dark' : 'light'; }
@@ -29,7 +30,7 @@ window.PH_BOOT = function () {
   var S0chat = lget('chat', []).map(function (m) { if (m.who === 'me') m.who = 'mine'; return m; });
   var S = {
     lang: rawGet('lang') || deviceLang(), langAuto: !rawGet('lang'),
-    theme: rawGet('theme') || deviceTheme(), themeAuto: !rawGet('theme'),
+    theme: rawGet('theme') || deviceTheme(), themeAuto: !rawGet('theme'), palette: rawGet('palette') || '', fa: rawGet('fa') || '', fe: rawGet('fe') || '',
     route: { name: 'home', id: null }, prevRoute: null,
     enroll: LV && LV.ready ? LV.state.enroll : lget('enroll', {}), saved: LV && LV.ready ? LV.state.saved : lget('saved', []), read: lget(RK, []),
     prefs: lget('prefs', { newCourses: true, live: true, expiry: true, offers: !!user.news, showName: true, visible: true }),
@@ -1341,14 +1342,36 @@ window.PH_BOOT = function () {
     if (!user.live || EXT || (user.roles || []).some(function (r) { return r === 'instructor' || r === 'owner' || r === 'admin'; })) return '';
     return '<section class="card glass stack apply-card" data-key="apply"><div class="row top-al"><span class="ic k-gold">' + ic('teacher') + '</span><div class="grow"><b>' + L('هل أنت أستاذ؟', 'Are you an instructor?') + '</b><span class="small muted d-block">' + L('قدّم طلب الانضمام وانشر كورساتك على فارموسيا. يبقى حسابك طالباً حتى قبول الطلب.', 'Apply to join and publish your courses on Pharmosia. Your account stays a student account until approval.') + '</span></div></div><button type="button" class="btn" data-act="apply-teach">' + ic('send', 's') + L('ابدأ طلب الانضمام', 'Start the join application') + '</button></section>';
   }
+  /* Batch 1 · Appearance: language, theme (4 looks + device), fonts, text size, numbers — every choice previews itself. */
+  function lookCard() {
+    function tile(act, v, on, inner, label) { return '<button type="button" class="look-tile" data-act="' + act + '" data-v="' + v + '" aria-pressed="' + on + '"' + (label ? ' aria-label="' + label + '"' : '') + '>' + inner + '</button>'; }
+    function prev(k) { return '<span class="lkp lkp-' + k + '" aria-hidden="true"><i class="a"></i><i class="c"></i><span class="d"><i></i><i></i><i></i></span></span>'; }
+    var look = S.themeAuto ? 'auto' : (S.palette || S.theme);
+    var looks = [['light', 'فاتح', 'Light', 'هادئ ومشرق للنهار', 'Calm and bright for daytime'], ['dark', 'داكن', 'Dark', 'مريح للعين ليلاً', 'Easy on the eyes at night'], ['indigo', 'نيلي', 'Indigo', 'داكن بلمسة بنفسجية', 'Dark with a violet glow'], ['sand', 'رملي', 'Sand', 'ورقي دافئ للقراءة الطويلة', 'Warm paper for long reading'], ['auto', 'تلقائي', 'Automatic', 'يتبع وضع جهازك', 'Follows your device']];
+    var fas = [['tajawal', 'تجوّل', 'Tajawal'], ['cairo', 'القاهرة', 'Cairo'], ['plex', 'بلكس', 'IBM Plex'], ['almarai', 'المراعي', 'Almarai'], ['kufi', 'كوفي', 'Noto Kufi']];
+    var fes = [['inter', 'Inter'], ['manrope', 'Manrope'], ['plexen', 'IBM Plex Sans']];
+    var sizes = [['s', 14], ['m', 16], ['l', 18], ['xl', 20], ['xxl', 22]];
+    var sizeName = { s: L('صغير', 'Small'), m: L('عادي', 'Default'), l: L('كبير', 'Large'), xl: L('أكبر', 'Larger'), xxl: L('الأكبر', 'Largest') };
+    return '<section class="card glass stack" data-key="look"><h2>' + ic('sun') + L('المظهر واللغة', 'Appearance & language') + '</h2>' +
+      '<div class="look-sec"><div class="look-h"><b>' + L('اللغة', 'Language') + '</b><span class="xs muted">' + (S.langAuto ? L('تتبع لغة جهازك', 'Following your device') : L('اخترتها يدوياً', 'Chosen manually')) + '</span></div><div class="look-lang">' +
+        tile('lang', 'ar', !S.langAuto && S.lang === 'ar', '<span class="big" lang="ar">ع</span><span class="t" lang="ar">العربية</span>') +
+        tile('lang', 'en', !S.langAuto && S.lang === 'en', '<span class="big" lang="en">Aa</span><span class="t" lang="en">English</span>') +
+        tile('lang-auto', '1', !!S.langAuto, '<span class="big">' + ic('phone', 's') + '</span><span class="t">' + L('لغة الجهاز', 'Device') + '</span>') + '</div></div>' +
+      '<div class="look-sec"><div class="look-h"><b>' + L('الثيم', 'Theme') + '</b><span class="xs muted">' + L('يُطبَّق على كل الصفحات فوراً', 'Applies to every screen at once') + '</span></div><div class="look-grid">' +
+        looks.map(function (o) { return tile('look', o[0], look === o[0], prev(o[0]) + '<span class="t">' + L(o[1], o[2]) + '</span><span class="s">' + L(o[3], o[4]) + '</span>'); }).join('') + '</div></div>' +
+      '<div class="look-sec"><div class="look-h"><b>' + L('الخط العربي', 'Arabic font') + '</b><span class="xs muted">' + L('للنصوص العربية', 'For Arabic text') + '</span></div><div class="look-grid">' +
+        fas.map(function (o) { return tile('fa', o[0], (S.fa || 'tajawal') === o[0], '<span class="ff ff-' + o[0] + '" lang="ar">فارموسيا</span><span class="s">' + L(o[1], o[2]) + '</span>'); }).join('') + '</div></div>' +
+      '<div class="look-sec"><div class="look-h"><b>' + L('الخط الإنجليزي', 'English font') + '</b><span class="xs muted">' + L('للإنجليزية والأرقام', 'For English and numbers') + '</span></div><div class="look-grid">' +
+        fes.map(function (o) { return tile('fe', o[0], (S.fe || 'inter') === o[0], '<span class="ff ff-' + o[0] + '" lang="en" dir="ltr">Aa 123</span><span class="s" lang="en">' + o[1] + '</span>'); }).join('') + '</div></div>' +
+      '<div class="look-sec"><div class="look-h"><b>' + L('حجم النص', 'Text size') + '</b><span class="xs muted">' + sizeName[S.fs] + '</span></div>' +
+        '<div class="fs-track" role="group" aria-label="' + L('حجم النص', 'Text size') + '">' + sizes.map(function (z) { return '<button type="button" data-act="fs" data-v="' + z[0] + '" aria-pressed="' + (S.fs === z[0]) + '" aria-label="' + sizeName[z[0]] + '"><b style-fs="' + z[1] + '">' + L('أ', 'A') + '</b><i></i></button>'; }).join('') + '</div>' +
+        '<div class="fs-sample"><b>' + L('هكذا ستبدو النصوص', 'This is how text will look') + '</b><span class="small">' + L('محاضرة الصيدلانيات — الجزء الثاني: الأشكال الصيدلانية الصلبة.', 'Pharmaceutics lecture — part two: solid dosage forms.') + '</span></div></div>' +
+      (S.lang === 'ar' ? '<div class="look-sec"><div class="look-h"><b>الأرقام</b><span class="xs muted">في الأسعار والإحصائيات</span></div>' + prefSw('nums', S.nums, [['ar', '۱۲۳'], ['en', '123']], false) + '</div>' : '') +
+      '</section>';
+  }
   function settingsPage() {
     function tg(k, t, s) { return '<label class="sw-row"><span class="grow"><b>' + t + '</b>' + (s ? '<span class="xs muted d-block">' + s + '</span>' : '') + '</span><span class="sw"><input type="checkbox" data-pref="' + k + '"' + (S.prefs[k] ? ' checked' : '') + '><span class="tr"></span></span></label>'; }
-    return (ACC ? ACC.nav() : '') + '<section class="card glass stack" data-key="look"><h2>' + ic('sun') + L('اللغة والمظهر', 'Language & appearance') + '</h2>' +
-      '<div class="set-row"><span class="grow"><b>' + L('اللغة', 'Language') + '</b><span class="xs muted d-block">' + (S.langAuto ? L('تتبع لغة جهازك الآن', 'Following your device now') : L('اخترتها يدوياً', 'Chosen manually')) + '</span></span>' + prefSw('lang', S.lang, [['ar', 'العربية', 'ar'], ['en', 'English', 'en']], false) + '</div>' +
-      '<div class="set-row"><span class="grow"><b>' + L('المظهر', 'Appearance') + '</b><span class="xs muted d-block">' + (S.themeAuto ? L('يتبع جهازك الآن', 'Following your device now') : L('اخترته يدوياً', 'Chosen manually')) + '</span></span>' + prefSw('theme', S.theme, [['light', ic('sun')], ['dark', ic('moon')]], false) + '</div>' +
-      (S.lang === 'ar' ? '<div class="set-row"><span class="grow"><b>الأرقام</b><span class="xs muted d-block">في الأسعار والإحصائيات</span></span>' + prefSw('nums', S.nums, [['ar', '۱۲۳'], ['en', '123']], false) + '</div>' : '') +
-      '<div class="set-row"><span class="grow"><b>' + L('حجم الخط', 'Text size') + '</b><span class="xs muted d-block">' + L('لقراءة أريح', 'For easier reading') + '</span></span>' + prefSw('fs', S.fs, [['m', '<span class="fs-a">' + L('أ', 'A') + '</span>'], ['l', '<span class="fs-a l">' + L('أ', 'A') + '</span>'], ['xl', '<span class="fs-a xl">' + L('أ', 'A') + '</span>']], false) + '</div>' +
-      ((!S.langAuto || !S.themeAuto) ? '<button type="button" class="linkbtn small" data-act="auto">' + ic('refresh', 's') + L('العودة لإعدادات الجهاز', 'Follow my device again') + '</button>' : '') + '</section>' +
+    return (ACC ? ACC.nav() : '') + lookCard() +
       '<section class="card glass install fixed" data-key="inst"><img src="assets/app-icon-192.png" alt="" width="64" height="64"><div class="grow"><b>' + L('ثبّت فارموسيا كتطبيق', 'Install Pharmosia as an app') + '</b><span class="xs muted d-block">' + (standalone() ? L('التطبيق مثبّت على هذا الجهاز ✓', 'Installed on this device ✓') : /iPhone|iPad/.test(navigator.userAgent) ? L('في Safari: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».', 'In Safari: Share, then “Add to Home Screen”.') : L('يفتح بملء الشاشة ومن الشاشة الرئيسية مباشرة.', 'Opens full screen, straight from your home screen.')) + '</span></div>' + (standalone() || /iPhone|iPad/.test(navigator.userAgent) ? '' : '<button type="button" class="gbtn sm" data-act="install">' + ic('download', 's') + L('تثبيت', 'Install') + '</button>') + '</section>' +
       (ACC ? ACC.learn() + ACC.ai() + ACC.a11y() : '') +
       '<section class="card glass stack" data-key="notif"><h2>' + ic('bell') + L('الإشعارات', 'Notifications') + '</h2>' + tg('newCourses', L('كورسات جديدة في تخصصي', 'New courses in my field')) + tg('live', L('تذكير الدروس المباشرة', 'Live lesson reminders')) + tg('expiry', L('قرب انتهاء الاشتراك', 'Subscription ending soon'), L('قبل ١٤ يوماً و٣ أيام', '14 and 3 days before')) + tg('offers', L('العروض والأخبار', 'Offers & news')) +
@@ -1487,8 +1510,8 @@ window.PH_BOOT = function () {
     extSync(); syncReqs(); syncDisc(); syncBcast();
     if (user.live && window.PH_LNOTES) PH_LNOTES.apply(DB, S, user);   // live: notifications derived from server state
     var h = document.documentElement;
-    h.lang = S.lang; h.dir = S.lang === 'ar' ? 'rtl' : 'ltr'; h.dataset.theme = S.theme; h.dataset.fs = S.fs; if (ACC) ACC.apply();
-    var meta = $('meta[name=theme-color]'); if (meta) meta.content = S.theme === 'dark' ? '#0C1928' : '#F4F7FA';
+    h.lang = S.lang; h.dir = S.lang === 'ar' ? 'rtl' : 'ltr'; h.dataset.theme = S.theme; h.dataset.fs = S.fs; ['palette', 'fa', 'fe'].forEach(function (k) { if (S[k]) h.dataset[k] = S[k]; else delete h.dataset[k]; }); if (ACC) ACC.apply();
+    var meta = $('meta[name=theme-color]'); if (meta) meta.content = S.palette === 'indigo' ? '#0E1130' : S.palette === 'sand' ? '#F5EFE3' : S.theme === 'dark' ? '#0C1928' : '#F4F7FA';
     document.title = tx(TITLES[S.route.name] || ['فارموسيا', 'Pharmosia']) + ' · Pharmosia';
     $('.skip').textContent = L('انتقل إلى المحتوى', 'Skip to content');
     var key = S.route.name + (S.route.id ? '-' + S.route.id : '');
@@ -1588,8 +1611,15 @@ window.PH_BOOT = function () {
       case 'drawer': S.drawer = !S.drawer; haptic(); render(S.drawer ? '#side .me' : '.menu-btn'); break;
       case 'mini': S.mini = !S.mini; rawSet('mini', S.mini ? '1' : '0'); haptic(); render(); break;
       case 'lang': if (v !== S.lang || S.langAuto) { haptic(); S.langAuto = false; rawSet('lang', v); vt('lang', 0, 0, function () { S.lang = v; render(); }); } break;
-      case 'theme': if (v !== S.theme || S.themeAuto) { haptic(); S.themeAuto = false; rawSet('theme', v); var r = b.getBoundingClientRect(); vt('theme', r.left + r.width / 2, r.top + r.height / 2, function () { S.theme = v; render(); }); } break;
-      case 'fs': if (v !== S.fs) { rawSet('fs', v); haptic(); vt('fs', 0, 0, function () { S.fs = v; render(); }); } break;
+      case 'theme': if (v !== S.theme || S.themeAuto || S.palette) { haptic(); S.themeAuto = false; rawSet('theme', v); S.palette = ''; lookSet('palette', ''); var r = b.getBoundingClientRect(); vt('theme', r.left + r.width / 2, r.top + r.height / 2, function () { S.theme = v; render(); }); } break;
+      case 'look':
+        if (v === 'auto') { try { localStorage.removeItem('ph.theme'); } catch (x) { /* */ } if (user.live && window.PH_API && PH_API.queuePref) PH_API.queuePref('theme', null); lookSet('palette', ''); S.themeAuto = true; S.palette = ''; haptic('ok'); vt('theme', 0, 0, function () { S.theme = deviceTheme(); render(); }); break; }
+        (function () { var base = v === 'indigo' ? 'dark' : v === 'sand' ? 'light' : v, pal = v === 'indigo' || v === 'sand' ? v : ''; if (['light', 'dark'].indexOf(base) < 0) return; S.themeAuto = false; rawSet('theme', base); lookSet('palette', pal); haptic(); var r = b.getBoundingClientRect(); vt('theme', r.left + r.width / 2, r.top + r.height / 2, function () { S.theme = base; S.palette = pal; render(); }); })();
+        break;
+      case 'lang-auto': try { localStorage.removeItem('ph.lang'); } catch (x) { /* */ } if (user.live && window.PH_API && PH_API.queuePref) PH_API.queuePref('lang', null); S.langAuto = true; haptic('ok'); vt('lang', 0, 0, function () { S.lang = deviceLang(); render(); }); break;
+      case 'fa': if (['tajawal', 'cairo', 'plex', 'almarai', 'kufi'].indexOf(v) >= 0) { S.fa = v === 'tajawal' ? '' : v; lookSet('fa', S.fa); haptic(); render(); } break;
+      case 'fe': if (['inter', 'manrope', 'plexen'].indexOf(v) >= 0) { S.fe = v === 'inter' ? '' : v; lookSet('fe', S.fe); haptic(); render(); } break;
+      case 'fs': if (['s', 'm', 'l', 'xl', 'xxl'].indexOf(v) >= 0 && v !== S.fs) { rawSet('fs', v); haptic(); vt('fs', 0, 0, function () { S.fs = v; render(); }); } break;
       case 'auto': try { localStorage.removeItem('ph.lang'); localStorage.removeItem('ph.theme'); } catch (x) { /* */ } if (user.live && window.PH_API && PH_API.queuePref) { PH_API.queuePref('lang', null); PH_API.queuePref('theme', null); } S.langAuto = S.themeAuto = true; S.lang = deviceLang(); S.theme = deviceTheme(); haptic('ok'); render(); break;
       case 'dd': S.open = S.open === v ? null : v; haptic(); render(); break;
       case 'pick':

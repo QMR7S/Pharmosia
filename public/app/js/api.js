@@ -31,6 +31,8 @@
     } catch (e) { /* storage unavailable */ }
   }
   claimDevice();
+  // Appearance chosen on this device (theme palette, fonts, text size) applies before anything is drawn, on every page.
+  try { ['palette', 'fa', 'fe', 'fs'].forEach(function (k) { var v = localStorage.getItem('ph.' + k); if (v && /^[a-z]{1,10}$/.test(v)) document.documentElement.dataset[k] = v; }); } catch (e) { /* */ }
   window.PH_CLAIM_DEVICE = claimDevice;
   window.PH_CLEAR_PERSONAL = clearPersonal;
   function call(path, opt) {
@@ -165,7 +167,7 @@
     },
     /* server → local keys the app already reads at start-up */
     applyPrefs: function (p) {
-      var raw = { lang: 'lang', theme: 'theme', fs: 'fs', nums: 'nums' }, json = { goal: 'goal', autoNext: 'autoNext', quiet: 'quiet', exams: 'exams' }, local = lget('prefs') || {};
+      var raw = { lang: 'lang', theme: 'theme', fs: 'fs', nums: 'nums', palette: 'palette', fa: 'fa', fe: 'fe' }, json = { goal: 'goal', autoNext: 'autoNext', quiet: 'quiet', exams: 'exams' }, local = lget('prefs') || {};
       Object.keys(p).forEach(function (k) {
         try {
           if (raw[k]) { if (p[k] === null) localStorage.removeItem('ph.' + k); else localStorage.setItem('ph.' + k, p[k]); }

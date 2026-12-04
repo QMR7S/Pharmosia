@@ -9,9 +9,9 @@ svg.i.dir{transform:scaleX(-1)}
 .center{text-align:center}
 
 /* device-aware preference buttons */
-.pref{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:0 12px;border-radius:18px;color:var(--ink);font-weight:700;font-size:15px;font-family:'Inter','Tajawal',sans-serif}
+.pref{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:0 12px;border-radius:18px;color:var(--ink);font-weight:700;font-size:15px;font-family:var(--fe),var(--fa),sans-serif}
 .pref .pv{font-size:16px}
-.pref .auto{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;padding:0 6px;border-radius:999px;background:var(--accent);color:var(--accentInk);line-height:16px;font-family:'Tajawal',sans-serif;white-space:nowrap}
+.pref .auto{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;padding:0 6px;border-radius:999px;background:var(--accent);color:var(--accentInk);line-height:16px;font-family:var(--fa),sans-serif;white-space:nowrap}
 
 /* drop-down (inline, pushes content down) */
 .dd{border-radius:20px;border:1px solid var(--bd);background:var(--field);transition:border-color .25s,box-shadow .25s,background-color .25s}
@@ -113,10 +113,10 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 /* language & theme switches */
 .prefs{gap:10px}
 .pref-sw{display:inline-flex;padding:4px;border-radius:999px;gap:2px}
-.pref-sw button{border:0;background:transparent;min-width:46px;min-height:42px;padding:0 12px;border-radius:999px;font-weight:700;font-size:15px;color:var(--muted);display:flex;align-items:center;justify-content:center;font-family:'Inter','Tajawal',sans-serif;transition:color .3s}
-.pref-sw button[lang=ar]{font-family:'Tajawal',sans-serif;font-size:17px}
+.pref-sw button{border:0;background:transparent;min-width:46px;min-height:42px;padding:0 12px;border-radius:999px;font-weight:700;font-size:15px;color:var(--muted);display:flex;align-items:center;justify-content:center;font-family:var(--fe),var(--fa),sans-serif;transition:color .3s}
+.pref-sw button[lang=ar]{font-family:var(--fa),sans-serif;font-size:17px}
 .pref-sw button[aria-pressed=true]{color:#0C1928}
-.pref-sw .auto{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;padding:0 7px;border-radius:999px;line-height:16px;background:var(--menu);color:var(--link);border:1px solid color-mix(in srgb,var(--accent) 60%,var(--bd));white-space:nowrap;font-family:'Tajawal','Inter',sans-serif}
+.pref-sw .auto{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;padding:0 7px;border-radius:999px;line-height:16px;background:var(--menu);color:var(--link);border:1px solid color-mix(in srgb,var(--accent) 60%,var(--bd));white-space:nowrap;font-family:var(--fa),var(--fe),sans-serif}
 
 /* drop-down opens and closes by height */
 .dd-body{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .42s var(--ease),opacity .3s}
@@ -236,7 +236,7 @@ html[data-theme=dark] .logo::after{opacity:1;transform:none;filter:drop-shadow(0
 /* Year list: compact grid that follows the field (5, 6 … + graduate) */
 .stage-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stage-list>.opt{direction:var(--tdir);flex-direction:column;justify-content:center;gap:6px;min-height:78px;padding:10px 6px;border:1.5px solid var(--bd);border-radius:18px;background:var(--field);text-align:center;font-size:13px}
-.stage-list .num{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 14px 'Inter',sans-serif;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--ink)}
+.stage-list .num{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 14px var(--fe),sans-serif;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--ink)}
 .stage-list .grad{border-color:color-mix(in srgb,#D8B477 70%,var(--bd))}
 .stage-list .grad .num{background:color-mix(in srgb,#D8B477 35%,transparent)}
 .stage-list>.opt[aria-selected=true]{border-color:var(--accent2,#159D89);box-shadow:0 0 0 3px rgba(82,229,197,.25)}
