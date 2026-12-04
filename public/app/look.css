@@ -209,3 +209,39 @@ html[dir=ltr] .fs-range{--fs-dir:right}
 .font-strip{display:flex!important;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px 2px 4px;margin-inline:-2px}
 .font-strip::-webkit-scrollbar{display:none}
 .font-strip .look-tile{flex:0 0 132px;scroll-snap-align:start}
+
+/* ---------- design style: «متقدم» advanced (glass, the default) · «عادي» simple ----------
+   html[data-style=simple]: solid surfaces, no transparency, no blur, a still background. Every palette works with it. */
+html[data-style=simple]{--surf:#FFFFFF;--glass:var(--surf);--menu:#FFFFFF}
+html[data-style=simple][data-theme=dark]{--bg:#0B1724;--surf:#13253A;--menu:#13253A}
+html[data-style=simple][data-palette=black]{--bg:#000;--surf:#121214;--menu:#121214}
+html[data-style=simple][data-palette=indigo]{--bg:#0E1130;--surf:#191D4A;--menu:#191D4A}
+html[data-style=simple][data-palette=sand]{--bg:#F3ECDF;--surf:#FFFBF3;--menu:#FFFBF3}
+html[data-style=simple] .orbs,html[data-style=simple] body::before,html[data-style=simple] body::after{display:none!important}
+html[data-style=simple] body{background:var(--bg)!important}
+html[data-style=simple] *,html[data-style=simple] *::before,html[data-style=simple] *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-style=simple] :is(.glass,.top,.dock,.side,.tst,.cta-bar,.sendbar,.ps-in,.sheet,.dd-menu,.dd.open,.combo-pop){background-color:var(--surf)!important;background-image:none!important}
+html[data-style=simple] .glass{box-shadow:0 1px 2px rgba(12,25,40,.06),0 6px 18px rgba(12,25,40,.05)}
+html[data-style=simple][data-theme=dark] .glass{box-shadow:0 1px 2px rgba(0,0,0,.4)}
+html[data-style=simple] .auth-card::before{display:none}
+html[data-style=simple] .scrim{background:rgba(0,0,0,.45)!important}
+
+/* ---------- drawer: compact appearance block ---------- */
+.side-look{display:grid;gap:8px;margin:12px 0 6px;padding:10px;border-radius:18px;background:var(--field);border:1px solid var(--bd)}
+.side-look .sk-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px}
+.side-look .sk-h b{font-size:13px}
+.side-look .sk-h span{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-look .sk-row{display:flex;gap:6px;align-items:center}
+.side-look .sk-mode{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:12px;background:var(--bg);border:1px solid var(--bd)}
+.side-look .sk-mode button,.side-look .sk-lang button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;min-height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;padding:0 8px}
+.side-look .sk-mode button[aria-pressed=true],.side-look .sk-lang button[aria-pressed=true]{background:var(--accent,#52E5C5);color:var(--accentInk,#0C1928)}
+.side-look .sk-lang{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--bg);border:1px solid var(--bd)}
+.side-look .sk-lang button{min-width:40px}
+.side-look .sk-lang button[lang=ar]{font-family:var(--fa),sans-serif}
+.side-look .side-looks{margin:0;grid-template-columns:repeat(5,1fr);gap:4px}
+.side-look .side-looks .sl{min-height:40px;padding:4px 0;gap:0;background:transparent;align-content:center}
+.side-look .side-looks .sl i{width:26px;height:26px}
+.side-look .side-looks .sl span{display:none}
+.side-look .side-looks .sl[aria-pressed=true]{border-color:var(--ring);background:var(--bg)}
+.side.mini .side-look .sk-h,.side.mini .side-look .sk-row{display:none}
+.side.mini .side-look{padding:6px}

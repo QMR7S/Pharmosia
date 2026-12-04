@@ -45,4 +45,11 @@ async def run(b, c):
     await pg.click('#side .side-looks [data-v=indigo]'); await pg.wait_for_timeout(700)
     c.eq(await pg.evaluate("document.documentElement.dataset.palette"), 'indigo', 'side panel switches the theme')
     await pg.screenshot(path='/tmp/side-indigo.png')
+    # design style: simple = solid surfaces, kept across reloads; no tap ripple layer is ever added
+    await pg.click('#side [data-act=style][data-v=simple]'); await pg.wait_for_timeout(700)
+    c.eq(await pg.evaluate("[document.documentElement.dataset.style, localStorage.getItem('ph.style'), getComputedStyle(document.querySelector('.glass')).backdropFilter]"), ['simple', 'simple', 'none'], 'simple style applied and saved')
+    c.eq(await pg.locator('.rip-box, .rip').count(), 0, 'no ripple overlay after taps')
+    await pg.reload(); await pg.wait_for_timeout(1500)
+    c.eq(await pg.evaluate("document.documentElement.dataset.style"), 'simple', 'simple style survives a reload')
+    await pg.evaluate("localStorage.removeItem('ph.style')")
     c.eq([e for e in errs], [], 'no console errors')

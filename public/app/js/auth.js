@@ -46,21 +46,13 @@
   function $(s, r) { return (r || document).querySelector(s); }
 
   /* ---------- touch feedback ---------- */
+  var hapAt = 0;
   function haptic(kind) {
     if (!navigator.vibrate) return;
-    try { navigator.vibrate(kind === 'err' ? [28, 50, 28] : kind === 'ok' ? [14, 40, 22] : 9); } catch (e) { /* not allowed */ }
+    var t = Date.now(); if (t - hapAt < (kind ? 120 : 70)) return; hapAt = t;
+    try { navigator.vibrate(kind === 'err' ? [22, 60, 22] : kind === 'ok' ? [12, 50, 16] : 8); } catch (e) { /* not allowed */ }
   }
-  /* ripple drawn in an overlay so the pressed element itself is never modified (keeps taps reliable) */
-  document.addEventListener('pointerdown', function (e) {
-    var b = e.target.closest('button, .chk, .opt');
-    if (!b || b.disabled) return;
-    var r = b.getBoundingClientRect(), cs = getComputedStyle(b), d = Math.max(r.width, r.height) * 2.2;
-    var box = document.createElement('span'), s = document.createElement('span');
-    box.className = 'rip-box'; box.style.left = r.left + 'px'; box.style.top = r.top + 'px'; box.style.width = r.width + 'px'; box.style.height = r.height + 'px'; box.style.borderRadius = cs.borderRadius; box.style.color = cs.color;
-    s.className = 'rip'; s.style.width = s.style.height = d + 'px'; s.style.left = (e.clientX - r.left - d / 2) + 'px'; s.style.top = (e.clientY - r.top - d / 2) + 'px';
-    box.appendChild(s); document.body.appendChild(box);
-    setTimeout(function () { box.remove(); }, 650);
-  }, { passive: true });
+  /* no tap ripple: pressed state comes from CSS (:active) only, so feedback is always exactly under the finger */
 
   var GMARK = '<svg class="gmark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.6l-7.9-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
 
@@ -513,18 +505,21 @@
   window.addEventListener('resize', placeIndicators);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeIndicators);
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* one short cross-fade; CSS transitions frozen during the swap (ui.css html[data-vt]) so nothing tears */
+  var vtBusy = false;
   function transition(kind, x, y, fn) {
-    if (!document.startViewTransition || reduced) { fn(); return; }
     var h = document.documentElement;
-    h.style.setProperty('--vx', x + 'px'); h.style.setProperty('--vy', y + 'px'); h.dataset.vt = kind;
-    var t = document.startViewTransition(fn);
-    t.finished.then(function () { delete h.dataset.vt; }, function () { delete h.dataset.vt; });
+    function settle() { requestAnimationFrame(function () { requestAnimationFrame(function () { delete h.dataset.vt; vtBusy = false; }); }); }
+    if (vtBusy || !document.startViewTransition || reduced) { h.dataset.vt = kind; fn(); settle(); return; }
+    vtBusy = true; h.dataset.vt = kind;
+    try { var t = document.startViewTransition(fn); t.finished.then(settle, settle); } catch (e) { fn(); settle(); }
   }
 
   /* ---------- render ---------- */
   function render(focusSel) {
     var h = document.documentElement;
     h.lang = S.lang; h.dir = S.lang === 'ar' ? 'rtl' : 'ltr'; h.dataset.theme = S.theme;
+    try { if (localStorage.getItem('ph.style') === 'simple') h.dataset.style = 'simple'; else delete h.dataset.style; } catch (e) { /* */ }
     var meta = $('meta[name=theme-color]'); if (meta) meta.content = S.theme === 'dark' ? '#0C1928' : '#F4F7FA';
     document.title = (S.mode === 'login' ? L('تسجيل الدخول', 'Sign in') : L('إنشاء حساب', 'Create account')) + ' | Pharmosia فارموسيا';
     $('.skip').textContent = L('انتقل إلى نموذج التسجيل', 'Skip to the form');

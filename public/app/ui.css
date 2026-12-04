@@ -134,15 +134,13 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 @keyframes viewIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 .step-body{transition:none}
 
-/* theme: circular reveal from the switch · language: soft cross-fade */
-::view-transition-old(root),::view-transition-new(root){animation-duration:.55s;mix-blend-mode:normal}
-html[data-vt=theme]::view-transition-old(root){animation:none;z-index:1}
-html[data-vt=theme]::view-transition-new(root){z-index:2;animation:reveal .65s cubic-bezier(.4,0,.2,1)}
-@keyframes reveal{from{clip-path:circle(0 at var(--vx) var(--vy))}to{clip-path:circle(150vmax at var(--vx) var(--vy))}}
-html[data-vt=lang]::view-transition-old(root){animation:langOut .22s ease-in both}
-html[data-vt=lang]::view-transition-new(root){animation:langIn .38s var(--ease) both}
-@keyframes langOut{to{opacity:0;filter:blur(6px)}}
-@keyframes langIn{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
+/* theme · language · style: one short opacity-only cross-fade (GPU composited; no blur, no clip-path — those stuttered on phones) */
+::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal}
+html[data-vt]::view-transition-old(root){animation:vtFadeOut .16s ease-in both}
+html[data-vt]::view-transition-new(root){animation:vtFadeIn .22s ease-out both}
+@keyframes vtFadeOut{to{opacity:0}}
+@keyframes vtFadeIn{from{opacity:0}}
+html[data-vt] *,html[data-vt] *::before,html[data-vt] *::after{transition:none!important}
 
 /* press feel: every tappable thing gives way under the finger */
 button,.chk,.opt,.dd-head{-webkit-user-select:none;user-select:none}
@@ -310,3 +308,16 @@ html[data-theme=dark] .dd-sub{color:var(--accent)}
 .soc-tile.t-sup{--a:#5CEBCB;--b:#159D89}
 .soc-tile.t-ig{--b:#C1358A;background:radial-gradient(circle at 30% 107%,#FDF497 0%,#FDF497 5%,#FD5949 45%,#D6249F 60%,#285AEB 90%)}
 .soc-tile.t-yt{--a:#FF5A4F;--b:#E1140A}
+
+/* ---------- performance base shared with the sign-in page (the app adds more in stable.css) ---------- */
+/* background orbs: radial gradients instead of 90px blur filters; only transform animates (composited) */
+.orb{filter:none!important;will-change:transform;contain:strict}
+.orb.o1{background:radial-gradient(closest-side,color-mix(in srgb,var(--o1) 90%,transparent),transparent)}
+.orb.o2{background:radial-gradient(closest-side,color-mix(in srgb,var(--o2) 90%,transparent),transparent)}
+.orb.o3{background:radial-gradient(closest-side,color-mix(in srgb,var(--o3) 90%,transparent),transparent)}
+@media (hover:none),(max-width:900px){
+  .orb{animation-duration:28s}
+  .auth-card.glass,.auth .glass{-webkit-backdrop-filter:none;backdrop-filter:none}
+  html[data-theme=light] .auth-card.glass{background-color:rgba(255,255,255,.82)}
+  html[data-theme=dark] .auth-card.glass{background-color:rgba(18,36,54,.86)}
+}

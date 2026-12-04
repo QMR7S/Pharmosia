@@ -50,22 +50,15 @@ html[dir=rtl] .top .top-brand{--brand-origin:right}
 
 /* ---------- route changes: one short, GPU-only entrance ---------- */
 .view{animation:none!important}
-.view.slide-f{animation:stIn .32s cubic-bezier(.2,.8,.2,1) both!important}
-.view.slide-b{animation:stInB .32s cubic-bezier(.2,.8,.2,1) both!important}
-@keyframes stIn{from{opacity:.001;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
-@keyframes stInB{from{opacity:.001;transform:translate3d(0,-8px,0)}to{opacity:1;transform:none}}
+.view.slide-f{animation:stIn .24s cubic-bezier(.2,.8,.2,1) both!important}
+.view.slide-b{animation:stInB .24s cubic-bezier(.2,.8,.2,1) both!important}
+@keyframes stIn{from{opacity:.001;transform:translate3d(0,6px,0)}to{opacity:1;transform:none}}
+@keyframes stInB{from{opacity:.001;transform:translate3d(0,-5px,0)}to{opacity:1;transform:none}}
 
 /* ---------- theme / language / text size: no tearing ---------- */
 /* while the browser swaps snapshots nothing else may animate, or each card would fade on its own (the half-dark frame) */
 html[data-vt] *,html[data-vt] *::before,html[data-vt] *::after{transition:none!important}
-html[data-vt=fs]::view-transition-old(root){animation:vtOut .16s ease-in both}
-html[data-vt=fs]::view-transition-new(root){animation:vtIn .26s ease-out both}
-@media (hover:none),(max-width:900px){
-  html[data-vt=theme]::view-transition-old(root){animation:vtOut .24s ease-in both;z-index:1}
-  html[data-vt=theme]::view-transition-new(root){animation:vtIn .34s ease-out both;z-index:2}
-}
-@keyframes vtOut{to{opacity:0}}
-@keyframes vtIn{from{opacity:0}}
+/* (the cross-fade itself lives in ui.css so the sign-in page shares it) */
 body{transition:none}
 
 /* ---------- dropdowns: glass panel + real option rows (were unstyled grey buttons) ---------- */

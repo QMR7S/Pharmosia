@@ -7,3 +7,5 @@
     else localStorage.setItem(K, String(now));
   } catch (e) { /* private mode: full opening */ }
 })();
+/* design style (advanced glass / simple solid) before the first paint, so nothing flashes */
+(function () { try { if (localStorage.getItem('ph.style') === 'simple') document.documentElement.dataset.style = 'simple'; } catch (e) { /* */ } })();

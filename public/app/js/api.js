@@ -14,7 +14,7 @@
      saved items, progress…) belongs to the account that wrote it. When a different account signs in on the same
      device — or someone signs out — that data is cleared, so no one ever sees another person's chats.
      Device settings (language, theme, text size, numbers) stay. */
-  var KEEP = /^ph\.(lang|theme|fs|nums|palette|fa|fe|fold|font|ui|motion|contrast|a11y|live|owner|user|splashAt)$/;
+  var KEEP = /^ph\.(lang|theme|fs|nums|palette|style|fa|fe|fold|font|ui|motion|contrast|a11y|live|owner|user|splashAt)$/;
   function clearPersonal(keepUser) {
     try {
       var ks = [];

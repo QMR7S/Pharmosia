@@ -31,7 +31,7 @@ window.PH_BOOT = function () {
   var S0chat = lget('chat', []).map(function (m) { if (m.who === 'me') m.who = 'mine'; return m; });
   var S = {
     lang: rawGet('lang') || deviceLang(), langAuto: !rawGet('lang'),
-    theme: rawGet('theme') || deviceTheme(), themeAuto: !rawGet('theme'), palette: rawGet('palette') || '', fa: rawGet('fa') || '', fe: rawGet('fe') || '', fold: lget('fold', {}),
+    theme: rawGet('theme') || deviceTheme(), themeAuto: !rawGet('theme'), palette: rawGet('palette') || '', style: rawGet('style') === 'simple' ? 'simple' : '', fa: rawGet('fa') || '', fe: rawGet('fe') || '', fold: lget('fold', {}),
     route: { name: 'home', id: null }, prevRoute: null,
     enroll: LV && LV.ready ? LV.state.enroll : lget('enroll', {}), saved: LV && LV.ready ? LV.state.saved : lget('saved', []), read: lget(RK, []),
     prefs: lget('prefs', { newCourses: true, live: true, expiry: true, offers: !!user.news, showName: true, visible: true }),
@@ -56,16 +56,9 @@ window.PH_BOOT = function () {
   function firstName() { var nm = (user.name || '').replace(/^(د\.|م\.)\s*/, ''); return nm.split(/\s+/)[0] || L('صديقنا', 'there'); }
 
   /* ---------- feedback ---------- */
-  function haptic(kind) { if (!navigator.vibrate || S.prefs.haptics === false) return; try { navigator.vibrate(kind === 'err' ? [28, 50, 28] : kind === 'ok' ? [14, 40, 22] : 9); } catch (e) { /* not allowed */ } }
-  document.addEventListener('pointerdown', function (e) {
-    var b = e.target.closest('button, .chk, a.cc, a.dc, a.nav, .dock a');
-    if (!b || b.disabled) return;
-    var r = b.getBoundingClientRect(), cs = getComputedStyle(b), d = Math.max(r.width, r.height) * 2.2;
-    var box = document.createElement('span'), s = document.createElement('span');
-    box.className = 'rip-box'; box.style.left = r.left + 'px'; box.style.top = r.top + 'px'; box.style.width = r.width + 'px'; box.style.height = r.height + 'px'; box.style.borderRadius = cs.borderRadius; box.style.color = cs.color;
-    s.className = 'rip'; s.style.width = s.style.height = d + 'px'; s.style.left = (e.clientX - r.left - d / 2) + 'px'; s.style.top = (e.clientY - r.top - d / 2) + 'px';
-    box.appendChild(s); document.body.appendChild(box); setTimeout(function () { box.remove(); }, 650);
-  }, { passive: true });
+  var hapAt = 0;
+  function haptic(kind) { if (!navigator.vibrate || S.prefs.haptics === false) return; var t = Date.now(); if (t - hapAt < (kind ? 120 : 70)) return; hapAt = t; try { navigator.vibrate(kind === 'err' ? [22, 60, 22] : kind === 'ok' ? [12, 50, 16] : 8); } catch (e) { /* not allowed */ } }
+  /* no tap ripple: the pressed state comes from CSS (:active) only, so feedback is always exactly under the finger */
 
   /* ---------- morphing render ---------- */
   function keyOf(x) { return x.nodeType === 1 ? (x.getAttribute('data-key') || x.id || '') : ''; }
@@ -98,10 +91,14 @@ window.PH_BOOT = function () {
   window.addEventListener('resize', placeIndicators);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeIndicators);
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* theme / language / style / text size: one cross-fade; every CSS transition is frozen during the swap so nothing tears */
+  var vtBusy = false;
   function vt(kind, x, y, fn) {
-    if (!document.startViewTransition || reduced) { fn(); return; }
-    var h = document.documentElement; h.style.setProperty('--vx', x + 'px'); h.style.setProperty('--vy', y + 'px'); h.dataset.vt = kind;
-    var t = document.startViewTransition(fn); t.finished.then(function () { delete h.dataset.vt; }, function () { delete h.dataset.vt; });
+    var h = document.documentElement;
+    function settle() { requestAnimationFrame(function () { requestAnimationFrame(function () { delete h.dataset.vt; vtBusy = false; }); }); }
+    if (vtBusy || !document.startViewTransition || reduced) { h.dataset.vt = kind; fn(); settle(); return; }
+    vtBusy = true; h.dataset.vt = kind;
+    try { var t = document.startViewTransition(fn); t.finished.then(settle, settle); } catch (e) { fn(); settle(); }
   }
 
   /* ---------- small components ---------- */
@@ -213,6 +210,12 @@ window.PH_BOOT = function () {
   /* the general question banks are on the way: listed, but marked "soon" */
   var SOON = [['quiz', ['بنك الأسئلة العامة', 'General question bank']], ['stethoscope', ['الكيسات', 'Clinical cases']], ['cert', ['الأسئلة الوزارية', 'Ministerial questions']]];
   function soonNav() { return SOON.map(function (x) { return '<a class="nav soon" href="#qbank" aria-disabled="true"><span class="nav-ic k-slate">' + ic(x[0]) + '</span><span class="lbl">' + tx(x[1]) + '</span><span class="soon-pill">' + L('قريباً', 'Soon') + '</span></a>'; }).join(''); }
+  function qbNav() {
+    return [['general', 'quiz', ['بنك الأسئلة العامة', 'General question bank']], ['cases', 'stethoscope', ['الكيسات', 'Clinical cases']], ['ministerial', 'cert', ['الأسئلة الوزارية', 'Ministerial questions']]].map(function (x) {
+      var on = (S.route.name === 'qbank' || S.route.name === 'practice' || S.route.name === 'exam') && S.qtype === x[0];
+      return '<a class="nav" href="#qbank" data-act="qbtype" data-v="' + x[0] + '"' + (on ? ' aria-current="page"' : '') + '><span class="nav-ic">' + ic(x[1]) + '</span><span class="lbl">' + tx(x[2]) + '</span></a>';
+    }).join('');
+  }
   function navItem(id, icon, label, count, k) {
     var r = S.route.name, on = r === id || (id === 'explore' && (r === 'course' || r === 'doctor')) || (id === 'qbank' && r === 'practice');
     return '<a class="nav" href="#' + id + '"' + (on ? ' aria-current="page"' : '') + '><span class="nav-ic' + (k ? ' ' + k : '') + '">' + ic(icon) + '</span><span class="lbl">' + tx(label) + '</span>' + (count ? '<span class="cnt hot num">' + count + '</span>' : '') + '</a>';
@@ -224,22 +227,25 @@ window.PH_BOOT = function () {
     return sideTop() +
       '<a class="me glass" href="#account">' + avatarImg('s40') + '<span class="me-t"><b>' + esc(user.name) + '</b><span>' + esc(tx(disc(user.disc) && disc(user.disc).name)) + ' · ' + esc(uniName(user.uni)) + '</span></span><span class="me-go">' + L('حسابي', 'Account') + ic('chev', 'dir-chev s') + '</span></a>' +
       grp('learn', L('التعلّم', 'Learning'), navItem('home', 'home', NAV[0][2]) + navItem('explore', 'compass', NAV[1][2]) + navItem('my', 'book', ['كورساتي', 'My courses'], myCount) + navItem('saved', 'bookmark', ['المحفوظات', 'Saved'], S.saved.length) + (window.PH_OFFLINE && window.caches ? navItem('downloads', 'download', ['تنزيلاتي', 'My downloads'], PH_OFFLINE.list().length) : '')) +
-      grp('smart', L('الدراسة الذكية', 'Smart study'), navItem('assistant', 'sparkle', ['المساعد الذكي', 'AI assistant'], 0, 'k-violet') + soonNav() + navItem('progress', 'chart', ['تقدّمي وتحليلاتي', 'My progress'], 0, 'k-mint')) +
+      grp('smart', L('الدراسة الذكية', 'Smart study'), navItem('assistant', 'sparkle', ['المساعد الذكي', 'AI assistant'], 0, 'k-violet') + (QB ? qbNav() : soonNav()) + navItem('progress', 'chart', ['تقدّمي وتحليلاتي', 'My progress'], 0, 'k-mint')) +
       menuTail();
   }
   function sideTop() {
     return '<div class="side-top"><a class="brand" href="#home" aria-label="Pharmosia — ' + L('الرئيسية', 'Home') + '"><span class="logo" aria-hidden="true"></span><span class="brand-t"><b>Pharmosia</b><b>فارموسيا</b></span></a>' +
       '<button type="button" class="ibtn sm hide-m" data-act="mini" aria-label="' + L('طي القائمة', 'Collapse menu') + '">' + ic('sidebar') + '</button><button type="button" class="ibtn sm show-m" data-act="drawer" aria-label="' + L('إغلاق القائمة', 'Close menu') + '">' + ic('x') + '</button></div>' + sidePv();
   }
+  var LOOKS = [['light', 'فاتح', 'Light'], ['dark', 'داكن', 'Dark'], ['black', 'أسود', 'Black'], ['indigo', 'نيلي', 'Indigo'], ['sand', 'رملي', 'Sand']];
   function sideLooks() {
-    var look = S.themeAuto ? 'auto' : (S.palette || S.theme);
-    var L4 = [['light', 'فاتح', 'Light'], ['dark', 'داكن', 'Dark'], ['black', 'أسود', 'Black'], ['indigo', 'نيلي', 'Indigo'], ['sand', 'رملي', 'Sand']];
-    return '<div class="side-looks fixed" role="group" aria-label="' + L('الثيم', 'Theme') + '">' + L4.map(function (o) { return '<button type="button" class="sl sl-' + o[0] + '" data-act="look" data-v="' + o[0] + '" aria-pressed="' + (look === o[0]) + '" title="' + L(o[1], o[2]) + '"><i aria-hidden="true"></i><span>' + L(o[1], o[2]) + '</span></button>'; }).join('') + '</div>';
+    var look = S.themeAuto ? 'auto' : (S.palette || S.theme), cur = LOOKS.find(function (o) { return o[0] === look; });
+    return '<div class="side-look" data-key="side-look"><div class="sk-h"><b>' + L('المظهر', 'Appearance') + '</b><span>' + (cur ? L(cur[1], cur[2]) : L('تلقائي', 'Auto')) + '</span></div>' +
+      '<div class="sk-row fixed"><div class="sk-mode" role="group" aria-label="' + L('نمط التصميم', 'Design style') + '"><button type="button" data-act="style" data-v="" aria-pressed="' + (S.style !== 'simple') + '">' + ic('sparkle', 's') + L('متقدم', 'Advanced') + '</button><button type="button" data-act="style" data-v="simple" aria-pressed="' + (S.style === 'simple') + '">' + ic('grid', 's') + L('عادي', 'Simple') + '</button></div>' +
+      '<div class="sk-lang" role="group" aria-label="' + L('اللغة', 'Language') + '"><button type="button" data-act="lang" data-v="ar" lang="ar" aria-pressed="' + (S.lang === 'ar') + '">عربي</button><button type="button" data-act="lang" data-v="en" lang="en" aria-pressed="' + (S.lang === 'en') + '">EN</button></div></div>' +
+      '<div class="side-looks fixed" role="group" aria-label="' + L('الثيم', 'Theme') + '">' + LOOKS.map(function (o) { return '<button type="button" class="sl sl-' + o[0] + '" data-act="look" data-v="' + o[0] + '" aria-pressed="' + (look === o[0]) + '" aria-label="' + L(o[1], o[2]) + '" title="' + L(o[1], o[2]) + '"><i aria-hidden="true"></i><span>' + L(o[1], o[2]) + '</span></button>'; }).join('') + '</div></div>';
   }
   function menuTail() {
     return grp('acct', L('الحساب', 'Account'), navItem('notifications', 'bell', ['الإشعارات', 'Notifications'], unread()) + navItem('account', 'user', ['حسابي', 'My account']) + navItem('settings', 'settings', ['الإعدادات', 'Settings'])) +
       grp('help', L('الدعم', 'Support'), navItem('terms', 'review', ['الشروط والتعليمات', 'Terms & instructions']) + navItem('help', 'help', ['المساعدة والأسئلة', 'Help & FAQ'])) +
-      '<div class="side-prefs fixed">' + prefSw('lang', S.lang, [['ar', 'ع', 'ar'], ['en', 'EN', 'en']], S.langAuto) + '</div>' + sideLooks() +
+      sideLooks() +
       '<button type="button" class="nav danger" data-act="logout"><span class="nav-ic">' + ic('logout') + '</span><span class="lbl">' + L('تسجيل الخروج', 'Sign out') + '</span></button>';
   }
   function prefSw(act, cur, list, auto) {
@@ -1468,6 +1474,9 @@ window.PH_BOOT = function () {
         tile('lang', 'ar', !S.langAuto && S.lang === 'ar', '<span class="big" lang="ar">ع</span><span class="t" lang="ar">العربية</span>') +
         tile('lang', 'en', !S.langAuto && S.lang === 'en', '<span class="big" lang="en">Aa</span><span class="t" lang="en">English</span>') +
         tile('lang-auto', '1', !!S.langAuto, '<span class="big">' + ic('phone', 's') + '</span><span class="t">' + L('لغة الجهاز', 'Device') + '</span>') + '</div></div>' +
+      '<div class="look-sec"><div class="look-h"><b>' + L('نمط التصميم', 'Design style') + '</b><span class="xs muted">' + L('يعمل مع كل الثيمات', 'Works with every theme') + '</span></div><div class="look-grid">' +
+        tile('style', '', S.style !== 'simple', '<span class="big">' + ic('sparkle', 's') + '</span><span class="t">' + L('متقدم', 'Advanced') + '</span><span class="s">' + L('زجاجي بخلفية حيّة وتأثيرات', 'Glass, living background and effects') + '</span>') +
+        tile('style', 'simple', S.style === 'simple', '<span class="big">' + ic('grid', 's') + '</span><span class="t">' + L('عادي', 'Simple') + '</span><span class="s">' + L('ألوان ثابتة بلا شفافية — أخف وأسرع', 'Solid colours, no transparency — lighter and faster') + '</span>') + '</div></div>' +
       '<div class="look-sec"><div class="look-h"><b>' + L('الثيم', 'Theme') + '</b><span class="xs muted">' + L('يُطبَّق على كل الصفحات فوراً', 'Applies to every screen at once') + '</span></div><div class="look-grid">' +
         looks.map(function (o) { return tile('look', o[0], look === o[0], prev(o[0]) + '<span class="t">' + L(o[1], o[2]) + '</span><span class="s">' + L(o[3], o[4]) + '</span>'); }).join('') + '</div></div>' +
       '<div class="look-sec"><div class="look-h"><b>' + L('الخط العربي', 'Arabic font') + '</b><span class="xs muted">' + L('للنصوص العربية', 'For Arabic text') + '</span></div><div class="look-grid">' +
@@ -1638,7 +1647,7 @@ window.PH_BOOT = function () {
     extSync(); syncReqs(); syncDisc(); syncBcast();
     if (user.live && window.PH_LNOTES) PH_LNOTES.apply(DB, S, user);   // live: notifications derived from server state
     var h = document.documentElement;
-    h.lang = S.lang; h.dir = S.lang === 'ar' ? 'rtl' : 'ltr'; h.dataset.theme = S.theme; h.dataset.fs = S.fs; ['palette', 'fa', 'fe'].forEach(function (k) { if (S[k]) h.dataset[k] = S[k]; else delete h.dataset[k]; }); if (ACC) ACC.apply();
+    h.lang = S.lang; h.dir = S.lang === 'ar' ? 'rtl' : 'ltr'; h.dataset.theme = S.theme; h.dataset.fs = S.fs; ['palette', 'fa', 'fe', 'style'].forEach(function (k) { if (S[k]) h.dataset[k] = S[k]; else delete h.dataset[k]; }); if (ACC) ACC.apply();
     requestAnimationFrame(function () { fsPaint(document.getElementById('fs-range')); });
     var meta = $('meta[name=theme-color]'); if (meta) meta.content = S.palette === 'indigo' ? '#0E1130' : S.palette === 'black' ? '#000000' : S.palette === 'sand' ? '#F5EFE3' : S.theme === 'dark' ? '#0C1928' : '#F4F7FA';
     document.title = tx(TITLES[S.route.name] || ['فارموسيا', 'Pharmosia']) + ' · Pharmosia';
@@ -1765,6 +1774,7 @@ window.PH_BOOT = function () {
       case 'theme': if (v !== S.theme || S.themeAuto || S.palette) { haptic(); S.themeAuto = false; rawSet('theme', v); S.palette = ''; lookSet('palette', ''); var r = b.getBoundingClientRect(); vt('theme', r.left + r.width / 2, r.top + r.height / 2, function () { S.theme = v; render(); }); } break;
       case 'qs': if (QS) { haptic(); QS.open(); } break;
       case 'fold': S.fold[v] = !folded(v); lset('fold', S.fold); haptic(); render('[data-act=fold][data-v="' + v + '"]'); break;
+      case 'style': var sv = v === 'simple' ? 'simple' : ''; if (sv !== S.style) { haptic(); lookSet('style', sv); vt('theme', 0, 0, function () { S.style = sv; render(); }); } break;
       case 'look':
         if (v === 'auto') { try { localStorage.removeItem('ph.theme'); } catch (x) { /* */ } if (user.live && window.PH_API && PH_API.queuePref) PH_API.queuePref('theme', null); lookSet('palette', ''); S.themeAuto = true; S.palette = ''; haptic('ok'); vt('theme', 0, 0, function () { S.theme = deviceTheme(); render(); }); break; }
         (function () { var base = v === 'indigo' || v === 'black' ? 'dark' : v === 'sand' ? 'light' : v, pal = v === 'indigo' || v === 'sand' || v === 'black' ? v : ''; if (['light', 'dark'].indexOf(base) < 0) return; S.themeAuto = false; rawSet('theme', base); lookSet('palette', pal); haptic(); var r = b.getBoundingClientRect(); vt('theme', r.left + r.width / 2, r.top + r.height / 2, function () { S.theme = base; S.palette = pal; render(); }); })();
@@ -1812,6 +1822,7 @@ window.PH_BOOT = function () {
       case 'etab': S.etab = v; haptic(); render(); break;
       case 'ntab': S.ntab = v; haptic(); render(); break;
       case 'qtype': S.qtype = v; haptic(); render(); break;
+      case 'qbtype': e.preventDefault(); S.qtype = v; S.drawer = false; haptic(); if (location.hash === '#qbank') render(); else location.hash = '#qbank'; break;
       case 'qdisc': S.qdisc = v; S.open = null; haptic(); render(); break;
       case 'goal': S.goal = +v; lset('goal', S.goal); S.open = null; haptic('ok'); render(); break;
       case 'answer':
