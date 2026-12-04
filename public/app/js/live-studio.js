@@ -87,6 +87,7 @@
     var COVERS = ['cv-mint', 'cv-indigo', 'cv-sky', 'cv-gold', 'cv-rose', 'cv-green', 'cv-slate'];
     var KINDS = [['video', 'video', ['فيديو', 'Video']], ['file', 'file', ['ملف', 'File']], ['quiz', 'quiz', ['اختبار', 'Quiz']], ['text', 'text', ['ملاحظة مكتوبة', 'Written note']]];
     var AU = window.PH_LAUTH ? window.PH_LAUTH(H) : null;
+    var OG = window.PH_LORG ? window.PH_LORG(H, LS) : null;
     var f = { academy: '', title: '', desc: '', price: '', disc: null, aId: null, sec: '', les: '', lk: 'video', lp: false, lsec: null, rights: false, code: { course: null, rid: '', mode: 'year', cdays: '', reason: '' } }, busy = false, err = '', open = { newc: false }, codes = { tab: '', list: null, counts: null };
     function hash(s) { var h = 0; s = String(s || ''); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
     function ov() { return LS.overview || { academies: [], courses: [], disciplines: [] }; }
@@ -149,11 +150,11 @@
         H.seg('ls-lk', f.lk, KINDS.map(function (k) { return [k[0], ic(k[1], 's') + tx(k[2])]; })) +
         '<div class="fld">' + ic('book') + '<input id="ls-les" data-ls="les" value="' + esc(f.les) + '" maxlength="200" placeholder="' + L('عنوان الدرس', 'Lesson title') + '"></div>' +
         '<label class="chk np"><input type="checkbox" data-lsp="1"' + (f.lp ? ' checked' : '') + '><span class="box">' + ic('check', 's') + '</span><span class="t small">' + L('معاينة مجانية قبل الاشتراك', 'Free preview before subscribing') + '</span></label>' +
-        '<button type="button" class="gbtn" data-act="ls-les">' + ic('plus', 's') + L('أضف الدرس', 'Add lesson') + '</button><p class="xs muted">' + L('ترتيب الدروس وحذفها ورفع الملفات تأتي لاحقاً مع تحديثات الخادم.', 'Reordering, deleting and uploading come later with backend updates.') + '</p></div>' : '';
+        '<button type="button" class="gbtn" data-act="ls-les">' + ic('plus', 's') + L('أضف الدرس', 'Add lesson') + '</button><p class="xs muted">' + L('للترتيب وإعادة التسمية والحذف: زر «تنظيم» أعلى القائمة. الفيديو والملفات من داخل كل درس.', 'To reorder, rename or delete: the “Organise” button above the list. Video and files are inside each lesson.') + '</p></div>' : '';
       var submit = ed ? '<section class="card glass lg stack" data-key="lsub"><h2>' + ic('send') + L('إرسال للمراجعة', 'Send for review') + '</h2><ul class="cklist"><li class="' + (rv.description_present ? 'ok' : 'need') + '"><span class="ic">' + ic(rv.description_present ? 'checkc' : 'warn', 's') + '</span><span class="grow">' + L('وصف الكورس', 'Course description') + '</span></li><li class="' + (rv.lesson_count ? 'ok' : 'need') + '"><span class="ic">' + ic(rv.lesson_count ? 'checkc' : 'warn', 's') + '</span><span class="grow">' + L('درس واحد على الأقل', 'At least one lesson') + '</span></li></ul>' +
         '<label class="chk"><input type="checkbox" data-lsr="1"' + (f.rights ? ' checked' : '') + '><span class="box">' + ic('check', 's') + '</span><span class="t small">' + L('أؤكد أن المحتوى من إعدادي أو أملك حق نشره، وسأقدّم ما يثبت ذلك قبل النشر عند الطلب.', 'I confirm the content is mine or I have the right to publish it, and I’ll provide evidence before publication if asked.') + '</span></label>' + errP() +
         '<button type="button" class="' + (rv.metadata_submission_ready && f.rights ? 'gbtn' : 'btn') + ' full lg" data-act="ls-submit"' + (rv.metadata_submission_ready && f.rights ? '' : ' aria-disabled="true"') + '>' + ic('send', 's') + L('أرسل للإدارة', 'Send to the team') + '</button></section>' : '';
-      return head + banner + '<div class="cols wide-side fixed" data-la-cid="' + esc(co.id) + '"><div class="stack">' + details + (H.SOC && co.status !== 'archived' ? H.SOC.courseShowcase(co.id) : '') + '<section class="card glass lg stack" data-key="lsc"><h2>' + L('الوحدات والدروس', 'Units & lessons') + '</h2>' + (secs || '<p class="small muted">' + L('ابدأ بإضافة وحدة.', 'Start by adding a unit.') + '</p>') + addS + addL + (ed ? '' : '') + '</section></div><aside class="stack sticky">' + submit + (AU ? AU.tools(co.id) : '') + '</aside></div>';
+      return head + banner + '<div class="cols wide-side fixed" data-la-cid="' + esc(co.id) + '"><div class="stack">' + details + (H.SOC && co.status !== 'archived' ? H.SOC.courseShowcase(co.id) : '') + '<section class="card glass lg stack" data-key="lsc"><div class="sec-h"><h2>' + L('الوحدات والدروس', 'Units & lessons') + '</h2>' + (OG && !OG.active(co.id) && c.sections.length ? OG.block(c) : '') + '</div>' + (OG && OG.active(co.id) ? OG.block(c) : (secs || '<p class="small muted">' + L('ابدأ بإضافة وحدة.', 'Start by adding a unit.') + '</p>') + addS + addL) + '</section></div><aside class="stack sticky">' + submit + (AU ? AU.tools(co.id) : '') + '</aside></div>';
     }
     /* student-code duration: a specific number of days, annual, or unlimited (server policy permitting) */
     function durField(lim) {
@@ -194,6 +195,7 @@
     }
     function click(a, v, b) {
       if (AU && /^la-/.test(a)) return AU.click(a, v, b);
+      if (OG && OG.click(a, v)) return true;
       switch (a) {
         case 'ls-acad': if (f.academy.trim().length < 2) { err = L('اكتب اسماً للأكاديمية', 'Enter an academy name'); H.render(); return true; } run(LS.createAcademy(f.academy.trim()), function () { f.academy = ''; H.say('k-green', 'building', L('أُنشئت الأكاديمية.', 'Academy created.')); }); return true;
         case 'ls-newc-o': open.newc = true; err = ''; f.title = ''; f.desc = ''; f.price = ''; f.disc = null; H.haptic(); H.render('#ls-t'); return true;
@@ -227,6 +229,7 @@
     }
     function input(t) {
       if (AU && AU.input(t)) return true;
+      if (OG && OG.input(t)) return true;
       if (t.dataset.ls) { var k = t.dataset.ls; if (k === 'price') { var d = digits(t.value).slice(0, 9); if (d !== t.value) t.value = d; } f[k] = t.value; return true; }
       if (t.dataset.lc) { if (t.dataset.lc === 'cdays') { var dd = digits(t.value).slice(0, 4); if (dd !== t.value) t.value = dd; f.code.cdays = dd; return true; } f.code[t.dataset.lc] = t.value; return true; }
       return false;

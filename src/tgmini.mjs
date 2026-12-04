@@ -3,17 +3,29 @@
 // GET /api/tg/course?id=    one course the person may open: lectures with video/progress flags, channel, instructor contact
 // Actions reuse the platform's own endpoints (codes, engage, watch, social), so every rule stays in one place.
 import {visible,joins} from './learn.mjs';
+import {sameOrigin} from './security.mjs';
+import {setBotLang} from './botlang.mjs';
 const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
 const idOk=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const G="g.revoked_at IS NULL AND g.starts_at<=unixepoch() AND (g.ends_at IS NULL OR g.ends_at>unixepoch())";
 export async function tgMini(req,env,p,json){
  if(!p||p.status!=='active')return json({error:'unauthenticated'},401);
- if(req.method!=='GET')return json({error:'method'},405);
  const url=new URL(req.url),db=env.DB,uid=p.id,roles=p.roles||[];
+ // The language chosen in the Mini App becomes the account's language, so the bot (and the app) follow it.
+ if(url.pathname==='/api/tg/lang'&&req.method==='POST'){
+  if(!sameOrigin(req,env.PUBLIC_ORIGIN))return json({error:'request_origin_rejected'},403);
+  let b=null;try{const t=await req.text();if(t.length<200)b=JSON.parse(t)}catch{}
+  const lang=b&&(b.lang==='ar'||b.lang==='en')?b.lang:null;if(!lang)return json({error:'invalid_input'},400);
+  const l=await q(db,'SELECT telegram_user_id FROM telegram_links WHERE user_id=?',uid).first();
+  if(l)await setBotLang(db,l.telegram_user_id,lang,uid);
+  else await q(db,"UPDATE users SET locale=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='active'",lang,uid).run();
+  return json({lang});
+ }
+ if(req.method!=='GET')return json({error:'method'},405);
  const teacher=roles.includes('instructor')&&!!(await q(db,"SELECT 1 AS x FROM instructor_profiles WHERE user_id=? AND verification_status='approved'",uid).first());
  const owner=roles.includes('owner')||roles.includes('admin');
  if(url.pathname==='/api/tg/home'){
-  const me=await q(db,"SELECT u.id,u.display_name AS name,u.created_at,pr.photo,pr.college,pr.study_year,l.username AS tg_username,l.linked_at FROM users u LEFT JOIN user_profiles pr ON pr.user_id=u.id LEFT JOIN telegram_links l ON l.user_id=u.id WHERE u.id=?",uid).first();
+  const me=await q(db,"SELECT u.id,u.display_name AS name,u.locale AS lang,u.created_at,pr.photo,pr.college,pr.study_year,l.username AS tg_username,l.linked_at FROM users u LEFT JOIN user_profiles pr ON pr.user_id=u.id LEFT JOIN telegram_links l ON l.user_id=u.id WHERE u.id=?",uid).first();
   const courses=(await q(db,`SELECT c.id,c.title,teacher.display_name AS instructor,cs.cover_id,cs.telegram_channel AS channel,ish.telegram AS teacher_tg,ish.whatsapp AS teacher_wa,
     max(coalesce(g.ends_at,0)) AS ends,sum(g.ends_at IS NULL) AS forever,
     (SELECT count(*) FROM lessons l WHERE l.course_id=c.id) AS lessons,

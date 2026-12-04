@@ -13,6 +13,7 @@ import {platformSwitch} from './platform.mjs';
 import {verifyMiniAppInitData} from './connect-telegram.mjs';
 import {openSession,SESSION_TTL,deviceLabel} from './sessions.mjs';
 import {panelMessage,panelCallback,PANEL_COMMANDS} from './botpanel.mjs';
+import {langFetch,botLang,localize} from './botlang.mjs';
 const enc=new TextEncoder();
 const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
 const TOKEN_RX=/^[0-9]{1,20}:[A-Za-z0-9_-]{20,128}$/;
@@ -51,6 +52,8 @@ export function decorate(env,markup){
   return o}))}
 }
 export async function botCall(env,method,body,fetcher=fetch,plain=false){
+ // English reader: translate first, so custom emoji are matched on the final text
+ if(fetcher&&fetcher.lang==='en'){body=localize(body);fetcher=fetcher.raw}
  const raw=body;
  if(!plain&&body&&body.reply_markup&&body.reply_markup.inline_keyboard)body={...body,reply_markup:decorate(env,body.reply_markup)};
  if(!plain&&body&&body.parse_mode==='HTML'&&typeof body.text==='string'){const map=emojiMap(env),ks=Object.keys(map);if(ks.length){let t=body.text;for(const k of ks)t=t.split(k).join('<tg-emoji emoji-id="'+map[k]+'">'+k+'</tg-emoji>');body={...body,text:t}}}
@@ -71,7 +74,8 @@ async function send(env,chatId,text,extra={},fetcher){return botCall(env,'sendMe
 /* ---------- identity cache + webhook upkeep (per isolate) ---------- */
 let INFO={at:0,data:null};
 export function _resetInfoCache(){INFO={at:0,data:null};}
-const COMMANDS=[{command:'menu',description:'لوحتي في فارموسيا'},{command:'courses',description:'كورساتي'},{command:'me',description:'ملفي'},{command:'teacher',description:'لوحة الأستاذ'},{command:'start',description:'البداية وفتح فارموسيا'},{command:'status',description:'حالة ربط حسابك'},{command:'unlink',description:'فصل حسابك عن تيليجرام'},{command:'help',description:'المساعدة'}];
+const COMMANDS=[{command:'menu',description:'لوحتي في فارموسيا'},{command:'courses',description:'كورساتي'},{command:'me',description:'ملفي'},{command:'teacher',description:'لوحة الأستاذ'},{command:'lang',description:'English / العربية'},{command:'start',description:'البداية وفتح فارموسيا'},{command:'status',description:'حالة ربط حسابك'},{command:'unlink',description:'فصل حسابك عن تيليجرام'},{command:'help',description:'المساعدة'}];
+const COMMANDS_EN=[{command:'menu',description:'My Pharmosia dashboard'},{command:'courses',description:'My courses'},{command:'me',description:'My profile'},{command:'teacher',description:'Instructor dashboard'},{command:'lang',description:'العربية / English'},{command:'start',description:'Start and open Pharmosia'},{command:'status',description:'Your account link status'},{command:'unlink',description:'Unlink your account from Telegram'},{command:'help',description:'Help'}];
 let CMDS_SET=false;
 export async function botInfo(env,fetcher=fetch){
  if(INFO.data&&Date.now()-INFO.at<600000)return INFO.data;
@@ -83,7 +87,7 @@ export async function botInfo(env,fetcher=fetch){
   const s=await botCall(env,'setWebhook',{url,secret_token:secret,allowed_updates:['message','my_chat_member','callback_query'],max_connections:20},fetcher);
   set=s.ok;if(s.ok){await botCall(env,'setMyCommands',{commands:COMMANDS},fetcher);wh=await botCall(env,'getWebhookInfo',{},fetcher);}
  }
- if(!CMDS_SET){const c=await botCall(env,'setMyCommands',{commands:COMMANDS},fetcher);CMDS_SET=c.ok;if(c.ok)await botCall(env,'setChatMenuButton',{menu_button:{type:'web_app',text:'فارموسيا',web_app:{url:appUrl(env)}}},fetcher);}
+ if(!CMDS_SET){const c=await botCall(env,'setMyCommands',{commands:COMMANDS},fetcher);CMDS_SET=c.ok;if(c.ok)await botCall(env,'setMyCommands',{commands:COMMANDS_EN,language_code:'en'},fetcher);if(c.ok)await botCall(env,'setChatMenuButton',{menu_button:{type:'web_app',text:'فارموسيا',web_app:{url:appUrl(env)}}},fetcher);}
  const r=me.result,w=wh.ok?wh.result:{};
  const data={ok:true,bot:{username:r.username,name:r.first_name,has_main_web_app:r.has_main_web_app===true,inline:r.supports_inline_queries===true,groups:r.can_join_groups===true},
   webhook:{ok:w.url===url,pending:Number(w.pending_update_count)||0,last_error:w.last_error_date?{at:w.last_error_date,message:String(w.last_error_message||'').slice(0,120)}:null,just_set:set}};
@@ -147,7 +151,7 @@ export async function verifyTelegramCode(env,userId,purpose,code){
 }
 
 /* ---------- webhook ---------- */
-const HELP='<b>بوت فارموسيا الرسمي</b>\n\nأربط حسابك من داخل التطبيق: <b>حسابي ← الحسابات المرتبطة ← تيليجرام</b>.\nبعد الربط تصلك هنا رموز التحقق وتنبيهات حسابك ولوحتك.\n\n/menu لوحتي\n/courses كورساتي\n/me ملفي\n/teacher لوحة الأستاذ\n/status حالة الربط\n/unlink فصل الحساب\n\nالدعم: @Farmosia';
+const HELP='<b>بوت فارموسيا الرسمي</b>\n\nأربط حسابك من داخل التطبيق: <b>حسابي ← الحسابات المرتبطة ← تيليجرام</b>.\nبعد الربط تصلك هنا رموز التحقق وتنبيهات حسابك ولوحتك.\n\n/menu لوحتي\n/courses كورساتي\n/me ملفي\n/teacher لوحة الأستاذ\n/lang English / العربية\n/status حالة الربط\n/unlink فصل الحساب\n\nالدعم: @Farmosia';
 async function onStart(env,msg,payload,fetcher){
  const db=env.DB,from=msg.from,chat=String(msg.chat.id),tgid=String(from.id);
  const lg=/^login_([A-Za-z0-9_-]{43})$/.exec(payload||'');
@@ -177,6 +181,9 @@ export async function handleUpdate(env,u,fetcher=fetch){
  const fresh=await q(db,'INSERT OR IGNORE INTO telegram_updates(update_id) VALUES (?)',u.update_id).run();
  if(!fresh.meta||fresh.meta.changes!==1)return;
  if(u.update_id%50===0)await q(db,'DELETE FROM telegram_updates WHERE received_at<unixepoch()-259200').run();
+ // Everything the bot sends in reply speaks this reader's language (see botlang.mjs).
+ const from=u.callback_query?.from||u.message?.from;
+ if(from&&from.id)fetcher=langFetch(fetcher,await botLang(db,String(from.id),from.language_code));
  const cm=u.my_chat_member;
  if(cm&&cm.chat&&cm.chat.type==='private'&&cm.new_chat_member){
   const st=cm.new_chat_member.status;

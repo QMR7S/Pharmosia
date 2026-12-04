@@ -124,3 +124,61 @@ test('Telegram panels: student courses and one-tap lecture link, instructor requ
  // /cancel clears a waiting step
  await f.hook(cbq(18,'t:qr:q1',202));await f.hook(msg(19,'/cancel',202));assert.equal(f.run('query','SELECT count(*) n FROM bot_state').results[0].n,0);
 }finally{f.close()}});
+
+test('Telegram bot language: follows the account language, the 🌐 button and /lang; notifications use the reader’s language',async()=>{_resetInfoCache();const f=fixture();await f.init();try{
+ f.run('script',`INSERT INTO telegram_links(user_id,telegram_user_id,chat_id,username,first_name) VALUES ('s1','101','101','s1tg','S'),('s2','303','303','s2tg','S2');UPDATE users SET locale='en' WHERE id='s1';`);
+ // account language English → the panel, its buttons and the numbers are English
+ await f.hook(msg(1,'/menu',101));let m=last(f);
+ assert.match(m.text,/Your Pharmosia dashboard/);assert.match(m.text,/Your active courses: <b>0<\/b>/);assert.doesNotMatch(m.text,/لوحتك|[٠-٩]/);
+ assert.match(keys(m),/My courses/);assert.match(keys(m),/🌐 العربية/);assert.match(keys(m),/"m:lang"/);
+ // the user's own Arabic name is never touched
+ f.run('script',"UPDATE users SET display_name='أبو طالب' WHERE id='s1'");await f.hook(msg(2,'/menu',101));m=last(f);assert.match(m.text,/أبو طالب/);
+ // 🌐 switches to Arabic, for the account too (the app and the Mini App follow)
+ await f.hook(cbq(3,'m:lang',101));m=last(f,x=>x.method==='editMessageText');assert.match(m.text,/لوحتك في فارموسيا/);assert.match(keys(m),/🌐 English/);
+ assert.equal(f.run('query',"SELECT locale FROM users WHERE id='s1'").results[0].locale,'ar');
+ // /lang flips it back
+ await f.hook(msg(4,'/lang',101));m=last(f,x=>!x.method);assert.match(m.text,/Your Pharmosia dashboard/);
+ // an unlinked Telegram user with an English phone: English, and the choice is kept in the bot
+ await f.hook({update_id:5,message:{message_id:5,chat:{id:404,type:'private'},from:{id:404,is_bot:false,first_name:'Z',language_code:'en'},text:'/menu'}});m=last(f);assert.match(m.text,/Welcome to Pharmosia/);
+ await f.hook({update_id:6,callback_query:{id:'cb6',data:'m:lang',from:{id:404,language_code:'en'},message:{message_id:9,chat:{id:404,type:'private'}}}});m=last(f,x=>x.method==='editMessageText');assert.match(m.text,/أهلاً بك في فارموسيا/);
+ assert.equal(f.run('query',"SELECT lang FROM bot_prefs WHERE telegram_user_id='404'").results[0].lang,'ar');
+ // a notification goes out in each reader's language
+ const {pushTelegram}=await import('../src/notify.mjs');
+ const orig=globalThis.fetch;const out=[];globalThis.fetch=async(u,i)=>{out.push(JSON.parse(i.body));return new Response(JSON.stringify({ok:true,result:{}}))};
+ try{await pushTelegram(f.env,['s1','s2'],'❓ <b>سؤال جديد</b> على «Pharmacology»:\nhi','course-c1')}finally{globalThis.fetch=orig}
+ const en=out.find(x=>x.chat_id==='101'),ar=out.find(x=>x.chat_id==='303');
+ assert.match(en.text,/New question/);assert.match(JSON.stringify(en.reply_markup),/Open Pharmosia/);assert.match(ar.text,/سؤال جديد/);
+}finally{f.close()}});
+
+test('Bot reminders: one nudge per quiet spell for inactive subscribers, weekly instructor report on Thursdays',async()=>{_resetInfoCache();const f=fixture();await f.init();try{
+ const now=Math.floor(Date.now()/1000);
+ f.run('script',`INSERT INTO users(id,display_name,status,locale) VALUES ('t','Dr Teacher','active','en'),('rev','Owner','active','ar'),('s3','Fresh','active','ar');
+ INSERT INTO user_roles(user_id,role_code) VALUES ('t','instructor'),('rev','owner'),('s3','student');
+ INSERT INTO instructor_profiles(user_id,verification_status,reviewed_by,reviewed_at) VALUES ('t','approved','rev',CURRENT_TIMESTAMP);
+ INSERT INTO disciplines VALUES ('pharm','pharm','الصيدلة','Pharmacy');
+ INSERT INTO academies(id,owner_id,slug,name,status) VALUES ('a','t','a','Academy','active');
+ INSERT INTO courses(id,academy_id,discipline_id,slug,title,price_iqd,status,reviewed_by,reviewed_at) VALUES ('c1','a','pharm','c1','Pharmacology',25000,'published','rev',CURRENT_TIMESTAMP);
+ INSERT INTO sections(id,course_id,title,position) VALUES ('sec','c1','Unit',0);
+ INSERT INTO lessons(id,course_id,section_id,title,position,kind,preview) VALUES ('l1','c1','sec','Intro',0,'video',0),('l2','c1','sec','Receptors',1,'video',0);
+ INSERT INTO lesson_media(lesson_id,youtube_id,updated_by) VALUES ('l2','dQw4w9WgXcQ','t');
+ INSERT INTO progress(user_id,course_id,lesson_id,completed,updated_at) VALUES ('s1','c1','l1',1,datetime(${now}-4*86400,'unixepoch'));
+ INSERT INTO enrollment_grants(id,user_id,course_id,source,source_ref,starts_at,ends_at) VALUES ('g1','s1','c1','manual','g1',${now}-10*86400,${now}+864000),('g3','s3','c1','manual','g3',${now}-3600,NULL),('g2','s2','c1','manual','g2',${now}-3*86400,NULL);
+ INSERT INTO course_comments(id,course_id,user_id,kind,body) VALUES ('q1','c1','s1','question','Chapter 3?');
+ INSERT INTO telegram_links(user_id,telegram_user_id,chat_id,username,first_name) VALUES ('s1','101','101','a','S'),('s3','103','103','c','F'),('t','202','202','t','T');`);
+ const {nudgeInactive,weeklyReports,eveningRun}=await import('../src/nudges.mjs');
+ const out=[];const fetcher=async(u,i)=>{out.push(JSON.parse(i.body));return new Response(JSON.stringify({ok:true,result:{}}))};
+ assert.equal(await nudgeInactive(f.env,fetcher,now),1,'only the quiet, linked subscriber');   // s3 just subscribed, s2 not linked
+ let m=out.find(x=>x.chat_id==='101');assert.match(m.text,/اشتقنا لك/);assert.match(m.text,/٥٠٪/);assert.match(m.text,/Receptors/);assert.equal(m.reply_markup.inline_keyboard[0][0].callback_data,'w:l2');
+ assert.equal(await nudgeInactive(f.env,fetcher,now+86400),0,'not again during the same quiet spell');
+ // back to studying, then quiet again → one new reminder
+ f.run('script',`INSERT INTO lesson_watch(user_id,lesson_id,course_id,position_seconds,max_seconds,duration_seconds,slices,updated_at) VALUES ('s1','l2','c1',30,30,600,'10000000000000000000',datetime(${now}+2*86400,'unixepoch'))`);
+ out.length=0;await nudgeInactive(f.env,fetcher,now+3*86400);assert.deepEqual(out.map(x=>x.chat_id),['103'],'s1 studied a day ago; the new subscriber has been quiet 3 days');
+ out.length=0;await nudgeInactive(f.env,fetcher,now+5*86400);assert.deepEqual(out.map(x=>x.chat_id),['101']);
+ // weekly report: in the instructor's language, once a week
+ out.length=0;assert.equal(await weeklyReports(f.env,fetcher,now),1);m=out[0];
+ assert.equal(m.chat_id,'202');assert.match(m.text,/Your weekly Pharmosia report/);assert.match(m.text,/Awaiting your reply: <b>1<\/b>/);assert.match(JSON.stringify(m.reply_markup),/t:qs/);
+ assert.equal(await weeklyReports(f.env,fetcher,now+86400),0,'once a week');
+ // the evening run sends the report only on Thursday (Baghdad)
+ let d=now;while(new Date((d+3*3600)*1000).getUTCDay()!==3)d+=86400;
+ assert.equal((await eveningRun(f.env,fetcher,d+7*86400)).reports,0,'Wednesday: no report');assert.equal((await eveningRun(f.env,fetcher,d+8*86400)).reports,1,'Thursday: the report');
+}finally{f.close()}});

@@ -123,6 +123,18 @@ export async function lecture(req,env,p,json){
   const obj=await env.FILES.get(f.kv_key,{type:'stream'});if(!obj)return none();
   return new Response(obj,{headers:{'Content-Type':f.mime,'Content-Disposition':"inline; filename*=UTF-8''"+encodeURIComponent(f.name),'Cache-Control':'private, max-age=600','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox",'Cross-Origin-Resource-Policy':'same-origin'}});
  }
+ // «My downloads»: which saved lecture files this person may still open (an ended subscription removes them from the phone)
+ if(get&&path==='/api/lecture/files/check'){
+  const ids=String(url.searchParams.get('ids')||'').split(',').filter(Boolean);if(!ids.length||ids.length>100||!ids.every(idOk))return bad();
+  const ok=[];
+  for(const fid of ids){
+   const f=await q(db,'SELECT lesson_id FROM lesson_files WHERE id=?',fid).first();if(!f)continue;
+   let a=await asStudent(f.lesson_id);if(a&&!a.preview&&!a.enrolled)a=null;if(a&&!tools(a).files)a=null;
+   if(!a)a=await q(db,"SELECT l.id FROM lessons l JOIN courses c ON c.id=l.course_id JOIN academies ac ON ac.id=c.academy_id WHERE l.id=? AND ac.owner_id=?",f.lesson_id,uid).first();
+   if(a)ok.push(fid);
+  }
+  return json({ok});
+ }
  // the lesson's video (an unlisted YouTube video) — set or cleared by the course owner
  if(!get&&path==='/api/lecture/media'){
   const b=await body(req,2048);if(!b||!idOk(b.lesson_id))return bad();

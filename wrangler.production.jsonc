@@ -72,7 +72,7 @@
   // Lecture files (PDF and images up to 20 MB each), Workers KV: free, no payment card. Read only through /api/lecture/file.
   // Daily at 02:23 UTC (05:23 Baghdad): due account deletions (after the 14-day grace) and the owners' summary.
   "triggers": {
-    "crons": ["23 2 * * *"]
+    "crons": ["23 2 * * *", "41 14 * * *"]
   },
   "kv_namespaces": [
     {

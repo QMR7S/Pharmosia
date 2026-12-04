@@ -22,6 +22,8 @@
       ks.forEach(function (k) { localStorage.removeItem(k); });
       if (!keepUser) { localStorage.removeItem('ph.user'); localStorage.removeItem('ph.owner'); }
     } catch (e) { /* storage unavailable */ }
+    // lecture files kept for offline reading go with the account's other data on this device
+    try { if (window.caches) caches.keys().then(function (ks) { ks.forEach(function (k) { if (/^phx-dl-/.test(k)) caches.delete(k); }); }).catch(function () {}); } catch (e) { /* */ }
   }
   function claimDevice() {
     try {

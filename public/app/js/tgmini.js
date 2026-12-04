@@ -85,7 +85,10 @@
       if (r.status === 401) return screen('expired');
       if (!r.ok) return screen('error');
       // the account on the server must be the Telegram account that opened us (never someone else's)
-      S.data = r.data; if (!silent) S.view = S.view || 'home'; render();
+      S.data = r.data; if (!silent) S.view = S.view || 'home';
+      // one language everywhere: the account's language (also changed from the bot or the app) wins
+      var sl = r.data && r.data.me && r.data.me.lang; if ((sl === 'ar' || sl === 'en') && sl !== S.lang) { S.lang = sl; lset('ph.tglang', sl); applyLook(); }
+      render();
     });
   }
   function screen(kind) {
@@ -325,7 +328,7 @@
     var a = b.dataset.a, v = b.dataset.v, id = b.dataset.id;
     if (a === 'retry') { $m.innerHTML = '<div class="boot"><span class="spin"></span></div>'; boot(); return; }
     if (a === 'drawer') { haptic(); S.drawer = !S.drawer; render(); return; }
-    if (a === 'lang') { haptic(); S.lang = v; lset('ph.tglang', v); applyLook(); render(); return; }
+    if (a === 'lang') { haptic(); S.lang = v; lset('ph.tglang', v); applyLook(); render(); if (S.data && S.data.me) { S.data.me.lang = v; call('/api/tg/lang', { lang: v }); } return; }
     if (a === 'look') { haptic(); S.themeMode = v; lset('ph.tgtheme', v); applyLook(); render(); return; }
     if (a === 'ai-mode') { haptic(); S.ai.mode = v; render(); return; }
     if (a === 'ai-new') { haptic(); S.ai.msgs = []; render(); return; }

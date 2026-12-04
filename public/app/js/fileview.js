@@ -35,13 +35,24 @@
     var img = new Image(); img.alt = f.name; img.draggable = false;
     img.onload = function () { var p = el && el.querySelector('.fv-load'); if (p) p.remove(); };
     img.onerror = function () { failed(); };
-    img.src = f.url; box.appendChild(img); box.appendChild(mark(wm)); pages.appendChild(box);
+    box.appendChild(mark(wm)); pages.appendChild(box);
+    if (f.blob && window.createImageBitmap) {   // the copy on this device: drawn on a canvas (the page allows no blob: URLs)
+      createImageBitmap(f.blob).then(function (bm) {
+        var cv = document.createElement('canvas'); cv.width = bm.width; cv.height = bm.height; cv.className = 'fv-img'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', f.name);
+        cv.style.setProperty('aspect-ratio', bm.width + ' / ' + bm.height); cv.getContext('2d').drawImage(bm, 0, 0); box.insertBefore(cv, box.firstChild);
+        var p = el && el.querySelector('.fv-load'); if (p) p.remove();
+      }).catch(function () { failed(); });
+      return;
+    }
+    img.src = f.url; box.insertBefore(img, box.firstChild);
   }
   function openPdf(f, wm) {
     import('/app/vendor/pdfjs/pdf.min.mjs').then(function (lib) {
       if (!el) return;
       lib.GlobalWorkerOptions.workerSrc = '/app/vendor/pdfjs/pdf.worker.min.mjs';
-      task = lib.getDocument({ url: f.url, withCredentials: true, isEvalSupported: false, disableAutoFetch: false });
+      return (f.blob ? f.blob.arrayBuffer() : Promise.resolve(null)).then(function (data) {
+      if (!el) return;
+      task = lib.getDocument(data ? { data: new Uint8Array(data), isEvalSupported: false } : { url: f.url, withCredentials: true, isEvalSupported: false, disableAutoFetch: false });
       return task.promise.then(function (pdf) {
         if (!el) return; doc = pdf;
         var pages = el.querySelector('.fv-pages'), label = el.querySelector('.fv-p'), total = pdf.numPages, made = 0, shown = 0;
@@ -71,6 +82,7 @@
         }
         if (!io) { var more = 3; pages.addEventListener('scroll', function () { while (more < total && pages.scrollTop + pages.clientHeight * 2 > pages.scrollHeight * more / total) draw(++more); }); }
       });
+      });
     }).catch(function () { failed(); });
   }
   /* f = { id, name, mime } ; who = text for the watermark */
@@ -79,7 +91,11 @@
       if (el) close();
       var file = { name: f.name, mime: f.mime, url: '/api/lecture/file?id=' + encodeURIComponent(f.id) };
       shell(file);
-      if (/^image\//.test(f.mime)) openImage(file, who); else openPdf(file, who);
+      var go = function () { if (!el) return; if (/^image\//.test(f.mime)) openImage(file, who); else openPdf(file, who); };
+      // saved in «My downloads»: open the copy on this device (works without internet)
+      if (window.PH_OFFLINE && PH_OFFLINE.has(f.id)) PH_OFFLINE.blob(f.id).then(function (b) { if (b) file.blob = b; go(); });
+      else if (navigator.onLine === false) failed(L('أنت دون اتصال، وهذا الملف غير محفوظ على الجهاز. احفظه من زر ⬇ بجانبه حين يعود الاتصال.', 'You’re offline and this file isn’t saved on the device. Save it with the ⬇ button next to it when you’re back online.'));
+      else go();
     },
     close: close
   };

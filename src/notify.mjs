@@ -2,6 +2,7 @@
 // After an action succeeds, the people it concerns get a short Telegram message if their account is linked to Telegram
 // and they have not stopped the bot. Nothing is sent to anyone who did not link Telegram; nothing here can fail a request.
 import {tgReady,botCall} from './telegram.mjs';
+import {langFetch} from './botlang.mjs';
 const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // POST paths whose success is worth telling someone about (the body is read before the request is handled).
@@ -15,10 +16,10 @@ export async function notePre(req,principalFn){
 async function sendTo(env,userIds,text,route){
  if(!tgReady(env)||!userIds.length)return 0;
  const ids=[...new Set(userIds.filter(Boolean))];
- const rows=(await q(env.DB,'SELECT chat_id FROM telegram_links WHERE blocked_at IS NULL AND user_id IN ('+ids.map(()=>'?').join(',')+')',...ids).all()).results;
+ const rows=(await q(env.DB,'SELECT l.chat_id,u.locale FROM telegram_links l JOIN users u ON u.id=l.user_id WHERE l.blocked_at IS NULL AND l.user_id IN ('+ids.map(()=>'?').join(',')+')',...ids).all()).results;
  const url=env.PUBLIC_ORIGIN+'/app/'+(route?'#'+route:'');
  let n=0;
- for(const r of rows){const s=await botCall(env,'sendMessage',{chat_id:r.chat_id,text,parse_mode:'HTML',disable_web_page_preview:true,reply_markup:{inline_keyboard:[[{text:'افتح فارموسيا',web_app:{url}}]]}});if(s.ok)n++;else if(s.code===403)await q(env.DB,'UPDATE telegram_links SET blocked_at=unixepoch() WHERE chat_id=?',r.chat_id).run();}
+ for(const r of rows){const s=await botCall(env,'sendMessage',{chat_id:r.chat_id,text,parse_mode:'HTML',disable_web_page_preview:true,reply_markup:{inline_keyboard:[[{text:'افتح فارموسيا',web_app:{url}}]]}},langFetch(fetch,r.locale));if(s.ok)n++;else if(s.code===403)await q(env.DB,'UPDATE telegram_links SET blocked_at=unixepoch() WHERE chat_id=?',r.chat_id).run();}
  return n;
 }
 async function owners(db){return (await q(db,"SELECT DISTINCT user_id FROM user_roles WHERE role_code IN ('owner','admin')").all()).results.map(r=>r.user_id);}

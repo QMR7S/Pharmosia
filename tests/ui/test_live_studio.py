@@ -72,5 +72,28 @@ async def run(b, c):
         c.eq(await pg.locator('.lec-ch .lc').count(), 3, 'student sees the new chapter')
         c.eq(await pg.locator('[data-act=ltab][data-v=notes]').count(), 0, 'notes tab gone after the tool was switched off')
         await pg.context.close(); c.ok(not errs, f'student: console errors {errs[:3]}')
+        # organise: rename, ↑, drag by the handle, add-a-unit then delete it; nothing saved until «Save»
+        for tag, w in [('mobile', 390), ('desk', 1366)]:
+            errs = []; pg = await new_page(b, errs, w=w, loc='ar-IQ' if tag == 'mobile' else 'en-US')
+            await pg.goto(base + '/__test/login?u=teacher&to=scourse-c1'); await pg.wait_for_timeout(2200)
+            await pg.click('[data-act=org-start]'); await pg.wait_for_timeout(300)
+            c.eq(await pg.locator('.org-l').count(), 2, f'{tag}: organise lists the lessons')
+            over = await pg.evaluate('document.documentElement.scrollWidth - innerWidth'); c.ok(over <= 1, f'{tag}: organise has no horizontal overflow ({over}px)')
+            if tag == 'mobile':
+                await pg.click('[data-act=org-lu][data-v=l2]'); await pg.wait_for_timeout(200)
+                await pg.fill('[data-org-t=l1]', 'Welcome'); await pg.wait_for_timeout(100)
+                c.eq(sql(base, "SELECT title FROM lessons WHERE id='l1'")[0]['title'], 'Intro', 'nothing saved before Save')
+                await pg.click('[data-act=org-save]'); await pg.wait_for_timeout(1200)
+                c.eq([r['id'] + ':' + r['title'] for r in sql(base, "SELECT id,title FROM lessons WHERE course_id='c1' ORDER BY position")], ['l2:Absorption', 'l1:Welcome'], 'mobile: order and title saved')
+                c.eq(await pg.locator('.org').count(), 0, 'organise closes after saving')
+            else:
+                await pg.evaluate("document.querySelector('[data-org-l=l2]').scrollIntoView({block:'center'})"); await pg.wait_for_timeout(200)
+                h = pg.locator('[data-drag=l][data-v=l2]'); bx = await h.bounding_box(); tgt = await pg.locator('[data-org-l=l1]').bounding_box()
+                await pg.mouse.move(bx['x'] + bx['width'] / 2, bx['y'] + bx['height'] / 2); await pg.mouse.down()
+                await pg.mouse.move(tgt['x'] + 60, tgt['y'] + tgt['height'] - 4, steps=8); await pg.mouse.up(); await pg.wait_for_timeout(300)
+                c.eq(await pg.evaluate("[...document.querySelectorAll('.org-l')].map(x=>x.dataset.orgL).join()"), 'l1,l2', 'desk: dragged below')
+                await pg.click('[data-act=org-save]'); await pg.wait_for_timeout(1200)
+                c.eq([r['id'] for r in sql(base, "SELECT id FROM lessons WHERE course_id='c1' ORDER BY position")], ['l1', 'l2'], 'desk: drag order saved')
+            await pg.context.close(); c.ok(not errs, f'{tag} organise: console errors {errs[:3]}')
     finally:
         srv.terminate(); srv.wait(5)

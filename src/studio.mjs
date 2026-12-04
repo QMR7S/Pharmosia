@@ -6,11 +6,11 @@ const idOk=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const str=(x,min,max)=>typeof x==='string'&&x.trim().length>=min&&x.trim().length<=max;
 const priceOk=x=>Number.isSafeInteger(x)&&x>=0&&x<=100000000;
 export const ownership="a.owner_id=? AND a.status IN ('draft','active') AND EXISTS(SELECT 1 FROM instructor_profiles ip JOIN users u ON u.id=ip.user_id JOIN user_roles ur ON ur.user_id=u.id AND ur.role_code='instructor' WHERE ip.user_id=a.owner_id AND ip.verification_status='approved' AND u.status='active')";
-async function body(req){
+async function body(req,max=16384){
  if(!(req.headers.get('Content-Type')||'').toLowerCase().startsWith('application/json'))return null;
  const reader=req.body?.getReader();if(!reader)return null;
  const chunks=[];let size=0;
- try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>16384){await reader.cancel();return null}chunks.push(value)}const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}const o=JSON.parse(new TextDecoder().decode(bytes));return o&&typeof o==='object'&&!Array.isArray(o)?o:null}catch{return null}
+ try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>max){await reader.cancel();return null}chunks.push(value)}const bytes=new Uint8Array(size);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.length}const o=JSON.parse(new TextDecoder().decode(bytes));return o&&typeof o==='object'&&!Array.isArray(o)?o:null}catch{return null}
 }
 export async function studio(req,env,p,json){
  if(!p||p.status!=='active')return json({error:'unauthenticated'},401);
@@ -77,6 +77,49 @@ export async function studio(req,env,p,json){
  if(!get&&path==='/api/studio/lesson'){
  const b=await body(req);if(!idOk(b?.section_id)||!str(b.title,1,200)||!['video','file','text','quiz'].includes(b.kind)||typeof b.preview!=='boolean')return invalid();const id=crypto.randomUUID();
  const r=await q(db,"INSERT INTO lessons(id,course_id,section_id,title,position,kind,preview) SELECT ?,c.id,s.id,?,COALESCE((SELECT max(position)+1 FROM lessons WHERE section_id=s.id),0),?,? FROM sections s JOIN courses c ON c.id=s.course_id JOIN academies a ON a.id=c.academy_id WHERE "+own+" AND s.id=? AND c.status='draft' AND (SELECT count(*) FROM lessons WHERE course_id=c.id)<500",id,b.title.trim(),b.kind,b.preview?1:0,uid,b.section_id).run();return r.meta?.changes?json({id},201):blocked();
+ }
+ // Organise a course in one save: order of units and lessons (lessons may move between units), new titles, the free-preview
+ // flag, and deleting units/lessons. Draft and published courses (not while in review). A lesson students have used
+ // (progress, watching, answers, notes, discussion) is never deleted; a published course keeps at least one lesson.
+ if(!get&&path==='/api/studio/structure'){
+  const b=await body(req,65536);if(!b||!idOk(b.course_id)||!Array.isArray(b.order)||b.order.length>100)return invalid();
+  const dS=Array.isArray(b.delete_sections)?b.delete_sections:[],dL=Array.isArray(b.delete_lessons)?b.delete_lessons:[];
+  const titles=b.titles&&typeof b.titles==='object'&&!Array.isArray(b.titles)?b.titles:{},prev=b.preview&&typeof b.preview==='object'&&!Array.isArray(b.preview)?b.preview:{};
+  if(![...dS,...dL].every(idOk)||Object.keys(titles).length>600||!Object.entries(titles).every(([k,v])=>idOk(k)&&str(v,1,200))||!Object.entries(prev).every(([k,v])=>idOk(k)&&typeof v==='boolean'))return invalid();
+  if(!b.order.every(x=>x&&idOk(x.id)&&Array.isArray(x.lessons)&&x.lessons.length<=500&&x.lessons.every(idOk)))return invalid();
+  const c=await q(db,"SELECT c.id,c.status FROM courses c JOIN academies a ON a.id=c.academy_id WHERE c.id=? AND c.status IN ('draft','published') AND "+own,b.course_id,uid).first();if(!c)return blocked();
+  const secs=(await q(db,'SELECT id FROM sections WHERE course_id=?',c.id).all()).results.map(r=>r.id),les=(await q(db,'SELECT id FROM lessons WHERE course_id=?',c.id).all()).results.map(r=>r.id);
+  const same=(a,b2)=>a.length===b2.length&&new Set(a).size===a.length&&a.every(x=>b2.includes(x));
+  const keepS=b.order.map(x=>x.id),keepL=b.order.flatMap(x=>x.lessons);
+  // every unit and lesson is either kept (once) or deleted — nothing lost, nothing from another course
+  if(!same([...keepS,...dS],secs)||!same([...keepL,...dL],les))return json({error:'structure_changed'},409);
+  if(Object.keys(titles).some(k=>!secs.includes(k)&&!les.includes(k))||Object.keys(prev).some(k=>!les.includes(k)))return invalid();
+  if(c.status==='published'&&!keepL.length)return json({error:'published_needs_a_lesson'},409);
+  if(dL.length){
+   const ph=dL.map(()=>'?').join(',');
+   const used=await q(db,`SELECT l.title FROM lessons l WHERE l.id IN (${ph}) AND (
+     EXISTS(SELECT 1 FROM progress x WHERE x.lesson_id=l.id AND x.user_id!=?) OR EXISTS(SELECT 1 FROM lesson_watch x WHERE x.lesson_id=l.id AND x.user_id!=?)
+     OR EXISTS(SELECT 1 FROM lesson_notes x WHERE x.lesson_id=l.id AND x.user_id!=?) OR EXISTS(SELECT 1 FROM lesson_threads x WHERE x.lesson_id=l.id)
+     OR EXISTS(SELECT 1 FROM lesson_answers x JOIN lesson_questions qq ON qq.id=x.question_id WHERE qq.lesson_id=l.id AND x.user_id!=?)) LIMIT 1`,...dL,uid,uid,uid,uid).first();
+   if(used)return json({error:'lesson_has_activity',lesson:used.title},409);
+  }
+  const st=[];
+  // deleted lessons take their own pieces with them (files are also removed from storage below)
+  const files=dL.length?(await q(db,`SELECT kv_key FROM lesson_files WHERE lesson_id IN (${dL.map(()=>'?').join(',')})`,...dL).all()).results.map(r=>r.kv_key):[];
+  for(const id of dL){
+   st.push(q(db,'DELETE FROM lesson_answers WHERE question_id IN (SELECT id FROM lesson_questions WHERE lesson_id=?)',id));
+   for(const t of ['lesson_questions','lesson_chapters','lesson_notes','lesson_watch','progress','watch_tickets','lesson_files','lesson_media','assets'])st.push(q(db,'DELETE FROM '+t+' WHERE lesson_id=?',id));
+   st.push(q(db,'DELETE FROM lessons WHERE id=? AND course_id=?',id,c.id));
+  }
+  // positions: first out of the way (unique per unit/course), then the final order
+  b.order.forEach((x,i)=>{st.push(q(db,'UPDATE sections SET position=? WHERE id=? AND course_id=?',100000+i,x.id,c.id));x.lessons.forEach((l,j)=>st.push(q(db,'UPDATE lessons SET position=? WHERE id=? AND course_id=?',100000+i*1000+j,l,c.id)))});
+  b.order.forEach((x,i)=>{st.push(q(db,'UPDATE sections SET position=?'+(titles[x.id]?',title=?':'')+' WHERE id=? AND course_id=?',...[i,...(titles[x.id]?[titles[x.id].trim()]:[]),x.id,c.id]));
+   x.lessons.forEach((l,j)=>{const t=titles[l],pv=prev[l];st.push(q(db,'UPDATE lessons SET section_id=?,position=?'+(t?',title=?':'')+(typeof pv==='boolean'?',preview=?':'')+' WHERE id=? AND course_id=?',...[x.id,j,...(t?[t.trim()]:[]),...(typeof pv==='boolean'?[pv?1:0]:[]),l,c.id]))})});
+  for(const id of dS)st.push(q(db,'DELETE FROM sections WHERE id=? AND course_id=?',id,c.id));
+  st.push(q(db,'INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,?,?,?)',crypto.randomUUID(),uid,'course_structure_saved','course',c.id));
+  await db.batch(st);
+  if(env.FILES)for(const k of files)await env.FILES.delete(k).catch(()=>{});
+  return json({saved:true,sections:keepS.length,lessons:keepL.length,deleted:{sections:dS.length,lessons:dL.length}});
  }
  if(!get&&path==='/api/studio/course/submit'){
  const b=await body(req);if(!idOk(b?.course_id))return invalid();if(b.rights_confirmed!==true)return json({error:'rights_confirmation_required'},400);

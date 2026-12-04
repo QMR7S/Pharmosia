@@ -1380,3 +1380,14 @@ html[data-contrast=high] .chip,html[data-contrast=high] .btn,html[data-contrast=
 .ps-x svg{width:14px;height:14px}
 .ps-in{padding-top:6px}
 .pl-big.busy svg{animation:sc-spin 1s linear infinite}
+/* My downloads (offline.js) */
+.lf-w{display:flex;align-items:center;gap:6px}
+.lf-w .lf{flex:1;min-width:0}
+.lf-dl{flex:none}
+.dl-use .meter{height:8px;border-radius:99px;background:var(--field);overflow:hidden;margin:10px 0 6px}
+.dl-fill{display:block;height:100%;width:0;border-radius:inherit;background:var(--accent);transition:width .5s var(--ease)}
+.dl-row{display:flex;align-items:center;gap:8px}
+.dl-open{display:flex;align-items:center;gap:10px;text-align:start;background:none;border:0;color:inherit;padding:0;min-width:0;font:inherit;cursor:pointer}
+.dl-open .t{display:flex;flex-direction:column;min-width:0}
+.dl-open .t b,.dl-open .t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dl-row .ft,.lf .ft{flex:none}

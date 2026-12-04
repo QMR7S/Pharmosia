@@ -37,6 +37,21 @@ async def run(b, c):
         c.eq(await pg.locator('.fv a[download], .fv [href]').count(), 0, 'no download link in the viewer')
         await pg.go_back(); await pg.wait_for_timeout(500)
         c.eq(await pg.locator('.fv').count(), 0, 'back closes the viewer')
+        # My downloads: keep the file on the device, read it with no connection, lose it when access ends
+        await pg.click('[data-act=dl-save]'); await pg.wait_for_timeout(1500)
+        c.eq(await pg.evaluate('PH_OFFLINE.list().length'), 1, 'file kept on the device')
+        c.eq(await pg.locator('[data-act=dl-save][aria-pressed=true]').count(), 1, 'save button shows it is kept')
+        await pg.evaluate("location.hash='#downloads'"); await pg.wait_for_timeout(900)
+        c.eq(await pg.locator('.dl-row').count(), 1, 'listed in My downloads')
+        await pg.context.set_offline(True); await pg.wait_for_timeout(200)
+        await pg.click('[data-act=dl-open]'); await pg.wait_for_timeout(2500)
+        c.ok(await pg.locator('.fv-page canvas').count() >= 1, 'opens with no connection, drawn from the device copy')
+        c.ok('Student One' in (await pg.locator('.fv-wm').first.inner_text()), 'offline copy still watermarked')
+        await pg.go_back(); await pg.wait_for_timeout(400); await pg.context.set_offline(False)
+        sql(base, "UPDATE enrollment_grants SET revoked_at=unixepoch() WHERE user_id='s1'")
+        c.eq(await pg.evaluate('PH_OFFLINE.sync(true)'), 1, 'access ended: the device copy is removed')
+        c.eq(await pg.evaluate("PH_OFFLINE.list().length + ':' + 0"), '0:0', 'nothing left in My downloads')
+        sql(base, "UPDATE enrollment_grants SET revoked_at=NULL WHERE user_id='s1'")
         await pg.context.close(); c.ok(not errs, f'student console errors {errs[:3]}')
         # an expired student gets nothing
         fid = sql(base, "SELECT id FROM lesson_files WHERE lesson_id='l2'")[0]['id']

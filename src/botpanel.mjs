@@ -9,6 +9,7 @@
 //             read-only view — to those ids even before linking.
 // Every action re-checks the linked account and its rights in SQL; callback data carries ids only.
 import {botCall} from './telegram.mjs';
+import {langFetch,botLang,setBotLang,userLang} from './botlang.mjs';
 import {hash,randomToken} from './security.mjs';
 import {visible,joins} from './learn.mjs';
 import {ownership} from './studio.mjs';
@@ -37,10 +38,18 @@ async function show(env,ctx,text,kb){
  return botCall(env,'sendMessage',{chat_id:ctx.chat,...body},ctx.f);
 }
 const back=(to='m:home')=>[btn('↩️ رجوع',to)];
+// shows the other language in its own words, so it reads right whichever language the panel is in
+const langBtn=ctx=>btn(ctx.f&&ctx.f.lang==='en'?'🌐 العربية':'🌐 English','m:lang');
+async function switchLang(env,ctx,w,tgid,code){
+ const now=await botLang(env.DB,tgid,code),next=now==='en'?'ar':'en';
+ await setBotLang(env.DB,tgid,next,w.u?.id);
+ ctx.f=langFetch(ctx.f,next);
+ return next;
+}
 
 /* ---------- menus ---------- */
 async function home(env,ctx,w){
- if(!w.u&&!w.owner)return show(env,ctx,'👋 <b>أهلاً بك في فارموسيا</b>\n\nلتظهر لك لوحتك هنا (كورساتك، إشعاراتك، ملفك) اربط حسابك:\n<b>حسابي ← الحسابات المرتبطة ← تيليجرام</b> داخل التطبيق.',rows([{text:'🚀 افتح فارموسيا',...app(env,'account')}]));
+ if(!w.u&&!w.owner)return show(env,ctx,'👋 <b>أهلاً بك في فارموسيا</b>\n\nلتظهر لك لوحتك هنا (كورساتك، إشعاراتك، ملفك) اربط حسابك:\n<b>حسابي ← الحسابات المرتبطة ← تيليجرام</b> داخل التطبيق.',rows([{text:'🚀 افتح فارموسيا',...app(env,'account')}],[langBtn(ctx)]));
  const db=env.DB,u=w.u;
  let head='🏠 <b>لوحتك في فارموسيا</b>';
  if(u){
@@ -52,7 +61,8 @@ async function home(env,ctx,w){
   u?[btn('👤 ملفي','m:me'),btn('🔎 تصفّح الكورسات','m:browse')]:null,
   w.teacher?[btn('🧑‍🏫 لوحة الأستاذ','t:home')]:null,
   w.owner?[btn('👑 لوحة المالك','o:home')]:null,
-  [{text:'🚀 افتح فارموسيا',web_app:{url:env.PUBLIC_ORIGIN+'/app/tg.html'}}]));
+  [{text:'🚀 افتح فارموسيا',web_app:{url:env.PUBLIC_ORIGIN+'/app/tg.html'}}],
+  [langBtn(ctx)]));
 }
 async function myCourses(env,ctx,w){
  const list=(await q(env.DB,"SELECT c.id,c.title,max(coalesce(g.ends_at,0)) AS ends,min(g.ends_at IS NULL) AS forever FROM enrollment_grants g JOIN courses c ON c.id=g.course_id WHERE g.user_id=? AND "+grantSql+" GROUP BY c.id ORDER BY c.title LIMIT 20",w.u.id).all()).results;
@@ -142,7 +152,7 @@ async function tDecide(env,ctx,w,id,accept){
  await db.batch([q(db,"UPDATE subscription_requests SET status=?,note=?,decided_at=unixepoch() WHERE id=? AND status='sent'",accept?'accepted':'declined',note,r.id),
   q(db,"INSERT INTO user_notifications(id,user_id,actor_id,kind,title,body,link) VALUES (?,?,?,'request',?,?,'#subs')",crypto.randomUUID(),r.student_id,w.u.id,accept?'قُبل طلب اشتراكك · Your request was accepted':'لم يُقبل طلب اشتراكك · Your request was declined',r.title+(note?' — '+note:''))]);
  const link=await q(db,'SELECT chat_id FROM telegram_links WHERE user_id=? AND blocked_at IS NULL',r.student_id).first();
- if(link)await botCall(env,'sendMessage',{chat_id:link.chat_id,text:accept?'✅ <b>قبل الأستاذ طلب اشتراكك</b>\nفي «'+esc(r.title)+'». أكمل الدفع حسب تعليماته، وسيصلك الكود.':'ℹ️ <b>اعتذر الأستاذ عن طلب اشتراكك</b>\nفي «'+esc(r.title)+'».',parse_mode:'HTML',reply_markup:rows([{text:'افتح فارموسيا',...app(env,'subs')}])},ctx.f);
+ if(link)await botCall(env,'sendMessage',{chat_id:link.chat_id,text:accept?'✅ <b>قبل الأستاذ طلب اشتراكك</b>\nفي «'+esc(r.title)+'». أكمل الدفع حسب تعليماته، وسيصلك الكود.':'ℹ️ <b>اعتذر الأستاذ عن طلب اشتراكك</b>\nفي «'+esc(r.title)+'».',parse_mode:'HTML',reply_markup:rows([{text:'افتح فارموسيا',...app(env,'subs')}])},langFetch(ctx.f,await userLang(db,r.student_id)));
  return {toast:accept?'تم القبول ✅':'تم الاعتذار'};
 }
 async function tQuestions(env,ctx,w){
@@ -219,7 +229,7 @@ async function saveReply(env,ctx,w,st,text){
  await db.batch([q(db,'INSERT INTO course_comments(id,course_id,user_id,parent_id,kind,body) VALUES (?,?,?,?,?,?)',crypto.randomUUID(),k.course_id,w.u.id,k.id,'comment',body),
   q(db,"INSERT INTO user_notifications(id,user_id,actor_id,kind,title,body,link) VALUES (?,?,?,'system',?,?,?)",crypto.randomUUID(),k.user_id,w.u.id,('ردّ الأستاذ على تعليقك — '+k.title).slice(0,120),body.slice(0,500),'#course-'+k.course_id)]);
  const link=await q(db,'SELECT chat_id FROM telegram_links WHERE user_id=? AND blocked_at IS NULL',k.user_id).first();
- if(link)await botCall(env,'sendMessage',{chat_id:link.chat_id,text:'💬 <b>ردّ الأستاذ على سؤالك</b> في «'+esc(k.title)+'»:\n\n'+esc(cut(body,500)),parse_mode:'HTML',reply_markup:rows([{text:'📖 افتح النقاش',...app(env,'course-'+k.course_id)}])},ctx.f);
+ if(link)await botCall(env,'sendMessage',{chat_id:link.chat_id,text:'💬 <b>ردّ الأستاذ على سؤالك</b> في «'+esc(k.title)+'»:\n\n'+esc(cut(body,500)),parse_mode:'HTML',reply_markup:rows([{text:'📖 افتح النقاش',...app(env,'course-'+k.course_id)}])},langFetch(ctx.f,await userLang(db,k.user_id)));
  return botCall(env,'sendMessage',{chat_id:ctx.chat,text:'✅ نُشر ردّك تحت السؤال ووصل للطالب.',reply_markup:rows([btn('❓ بقية الأسئلة','t:qs'),btn('🧑‍🏫 لوحة الأستاذ','t:home')])},ctx.f);
 }
 async function saveFile(env,ctx,w,st,msg){
@@ -250,7 +260,7 @@ async function saveFile(env,ctx,w,st,msg){
 }
 
 /* ---------- entry points (called from telegram.mjs) ---------- */
-export const PANEL_COMMANDS=['/menu','/courses','/me','/teacher','/owner','/cancel','/emoji_reset'];
+export const PANEL_COMMANDS=['/menu','/courses','/me','/teacher','/owner','/cancel','/emoji_reset','/lang'];
 export async function panelMessage(env,msg,fetcher){
  const chat=String(msg.chat.id),tgid=String(msg.from.id),ctx={chat,f:fetcher},w=await who(env,tgid);
  const text=typeof msg.text==='string'?msg.text.trim():'',c=text.split(/\s+/)[0].replace(/@\w+$/,'').toLowerCase();
@@ -270,6 +280,7 @@ export async function panelMessage(env,msg,fetcher){
   if(st.kind==='file'&&w.teacher&&(msg.document||msg.photo))return saveFile(env,ctx,w,st,msg);
  }
  if(msg.document||msg.photo)return w.teacher?botCall(env,'sendMessage',{chat_id:chat,text:'لإضافة ملف لمحاضرة: لوحة الأستاذ ← 📎 إضافة ملف، ثم اختر المحاضرة وأرسل الملف.',reply_markup:rows([btn('📎 إضافة ملف لمحاضرة','t:files')])},fetcher):null;
+ if(c==='/lang'){await switchLang(env,ctx,w,tgid,msg.from.language_code);return home(env,ctx,w)}
  if(c==='/courses'&&w.u)return myCourses(env,ctx,w);
  if(c==='/me'&&w.u)return profile(env,ctx,w);
  if(c==='/teacher'&&w.teacher)return tHome(env,ctx,w);
@@ -284,6 +295,7 @@ export async function panelCallback(env,cb,fetcher){
  const m=/^([mtwo]):([a-z]+)(?::([A-Za-z0-9_-]{1,40}))?$/.exec(data)||/^(w):([A-Za-z0-9_-]{1,40})$/.exec(data);
  if(!m)return answer('');
  const [_,area,a,id]=m;
+ if(area==='m'&&a==='lang'){const l=await switchLang(env,ctx,w,tgid,cb.from?.language_code);await botCall(env,'answerCallbackQuery',{callback_query_id:cb.id,text:l==='en'?'🌐 English':'🌐 العربية'},ctx.f);return home(env,ctx,w)}
  if(area==='o'){if(!w.owner)return answer('غير مسموح');await answer();return a==='home'?oHome(env,ctx):oList(env,ctx,a)}
  if(!w.u){await answer();return home(env,ctx,w)}
  if(area==='w'){await answer('جارٍ تجهيز الرابط…');return watchLink(env,ctx,w,a)}
