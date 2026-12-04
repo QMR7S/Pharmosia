@@ -3,168 +3,1262 @@
  "title": "Chemotherapy of Infections: Antibacterial, Antimycobacterial, Antifungal & Antiviral Drugs",
  "title_ar": "المضادات الحيوية ومضادات السل والفطريات والفيروسات",
  "stage": 4,
- "refs": ["KAT|Ch 43–51", "LIP|Ch 28–35", "BNF|Ch 5"],
+ "refs": [
+  "KAT|Ch 43–51",
+  "LIP|Ch 28–35",
+  "BNF|Ch 5"
+ ],
  "topics": [
-  {"id": "cell-wall", "title": "β-lactams & glycopeptides"},
-  {"id": "protein-synthesis", "title": "Protein-synthesis inhibitors"},
-  {"id": "nucleic-acid", "title": "Quinolones, folate antagonists, nitrofurantoin & metronidazole"},
-  {"id": "tb", "title": "Antituberculosis drugs"},
-  {"id": "antifungals", "title": "Antifungals"},
-  {"id": "antivirals", "title": "Antivirals"}
+  {
+   "id": "cell-wall",
+   "title": "β-lactams & glycopeptides"
+  },
+  {
+   "id": "protein-synthesis",
+   "title": "Protein-synthesis inhibitors"
+  },
+  {
+   "id": "nucleic-acid",
+   "title": "Quinolones, folate antagonists, nitrofurantoin & metronidazole"
+  },
+  {
+   "id": "tb",
+   "title": "Antituberculosis drugs"
+  },
+  {
+   "id": "antifungals",
+   "title": "Antifungals"
+  },
+  {
+   "id": "antivirals",
+   "title": "Antivirals"
+  },
+  {
+   "id": "antiparasitic",
+   "title": "Antimalarial, anthelmintic & antiprotozoal drugs"
+  }
  ],
  "questions": [
-  {"id": "AM-01", "topic": "cell-wall", "level": 1,
+  {
+   "id": "AM-01",
+   "topic": "cell-wall",
+   "level": 1,
    "q": "β-lactam antibiotics kill bacteria by:",
-   "options": ["Binding penicillin-binding proteins (transpeptidases), inhibiting peptidoglycan cross-linking", "Binding D-Ala-D-Ala terminus of peptidoglycan precursors", "Inhibiting the 30S ribosomal subunit", "Inhibiting DNA gyrase"],
+   "options": [
+    "Binding penicillin-binding proteins (transpeptidases), inhibiting peptidoglycan cross-linking",
+    "Binding D-Ala-D-Ala terminus of peptidoglycan precursors",
+    "Inhibiting the 30S ribosomal subunit",
+    "Inhibiting DNA gyrase"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Inhibition of transpeptidation weakens the cell wall; autolysins then cause lysis. They are bactericidal and time-dependent (efficacy relates to time above MIC).", "D-Ala-D-Ala binding is the mechanism of vancomycin.", "30S inhibition is the action of aminoglycosides and tetracyclines.", "DNA gyrase is the target of fluoroquinolones."],
-   "ref": "KAT|Ch 43"},
-  {"id": "AM-02", "topic": "cell-wall", "level": 1,
+   "rationale": [
+    "Correct. Inhibition of transpeptidation weakens the cell wall; autolysins then cause lysis. They are bactericidal and time-dependent (efficacy relates to time above MIC).",
+    "D-Ala-D-Ala binding is the mechanism of vancomycin.",
+    "30S inhibition is the action of aminoglycosides and tetracyclines.",
+    "DNA gyrase is the target of fluoroquinolones."
+   ],
+   "ref": "KAT|Ch 43"
+  },
+  {
+   "id": "AM-02",
+   "topic": "cell-wall",
+   "level": 1,
    "q": "MRSA is resistant to flucloxacillin because of:",
-   "options": ["β-lactamase production only", "An altered penicillin-binding protein (PBP2a, encoded by mecA) with low affinity for β-lactams", "Efflux pumps", "Decreased porin channels"],
+   "options": [
+    "β-lactamase production only",
+    "An altered penicillin-binding protein (PBP2a, encoded by mecA) with low affinity for β-lactams",
+    "Efflux pumps",
+    "Decreased porin channels"
+   ],
    "answer": 1,
-   "rationale": ["Flucloxacillin is β-lactamase-stable, so β-lactamase alone does not explain MRSA.", "Correct. PBP2a continues cross-linking despite β-lactams; treat serious MRSA infection with vancomycin, teicoplanin, linezolid or daptomycin.", "Efflux is not the main mechanism of methicillin resistance.", "Porin loss is a Gram-negative resistance mechanism."],
-   "ref": "KAT|Ch 43"},
-  {"id": "AM-03", "topic": "cell-wall", "level": 2,
+   "rationale": [
+    "Flucloxacillin is β-lactamase-stable, so β-lactamase alone does not explain MRSA.",
+    "Correct. PBP2a continues cross-linking despite β-lactams; treat serious MRSA infection with vancomycin, teicoplanin, linezolid or daptomycin.",
+    "Efflux is not the main mechanism of methicillin resistance.",
+    "Porin loss is a Gram-negative resistance mechanism."
+   ],
+   "ref": "KAT|Ch 43"
+  },
+  {
+   "id": "AM-03",
+   "topic": "cell-wall",
+   "level": 2,
    "q": "During rapid IV vancomycin infusion a patient develops flushing and an erythematous rash of the face, neck and upper trunk, with hypotension. What is the most appropriate response?",
-   "options": ["This is IgE-mediated anaphylaxis; never use vancomycin again", "Infusion-related reaction ('red man syndrome') from histamine release; stop, then restart at a slower rate (over at least 60 min, or ≤10 mg/min) ± antihistamine", "Hepatotoxicity; check LFTs", "Switch to oral vancomycin for the systemic infection"],
+   "options": [
+    "This is IgE-mediated anaphylaxis; never use vancomycin again",
+    "Infusion-related reaction ('red man syndrome') from histamine release; stop, then restart at a slower rate (over at least 60 min, or ≤10 mg/min) ± antihistamine",
+    "Hepatotoxicity; check LFTs",
+    "Switch to oral vancomycin for the systemic infection"
+   ],
    "answer": 1,
-   "rationale": ["This is usually a non-IgE, rate-related mast-cell histamine release, not true allergy.", "Correct. Slowing the infusion prevents recurrence in most cases.", "The reaction is not hepatic.", "Oral vancomycin is not absorbed and is used only for C. difficile infection."],
+   "rationale": [
+    "This is usually a non-IgE, rate-related mast-cell histamine release, not true allergy.",
+    "Correct. Slowing the infusion prevents recurrence in most cases.",
+    "The reaction is not hepatic.",
+    "Oral vancomycin is not absorbed and is used only for C. difficile infection."
+   ],
    "pearl": "Vancomycin monitoring: trough levels (or AUC-guided dosing) and renal function; nephrotoxicity increases with aminoglycosides and piperacillin–tazobactam.",
-   "ref": "BNF|Vancomycin"},
-  {"id": "AM-04", "topic": "cell-wall", "level": 2,
+   "ref": "BNF|Vancomycin"
+  },
+  {
+   "id": "AM-04",
+   "topic": "cell-wall",
+   "level": 2,
    "q": "Which statement about co-amoxiclav is correct?",
-   "options": ["Clavulanic acid has strong antibacterial activity alone", "Clavulanic acid inhibits many β-lactamases, extending amoxicillin's spectrum; cholestatic jaundice is a recognized adverse effect", "It is effective against MRSA", "It is the drug of choice for atypical pneumonia"],
+   "options": [
+    "Clavulanic acid has strong antibacterial activity alone",
+    "Clavulanic acid inhibits many β-lactamases, extending amoxicillin's spectrum; cholestatic jaundice is a recognized adverse effect",
+    "It is effective against MRSA",
+    "It is the drug of choice for atypical pneumonia"
+   ],
    "answer": 1,
-   "rationale": ["Clavulanate has little intrinsic antibacterial activity.", "Correct. Co-amoxiclav covers β-lactamase-producing H. influenzae, M. catarrhalis, S. aureus (MSSA) and anaerobes. Cholestatic jaundice is more common in older men and with courses over 14 days.", "β-lactamase inhibitors do not overcome PBP2a.", "Atypical organisms (Mycoplasma, Legionella) lack a cell wall target — macrolides or doxycycline are used."],
-   "ref": "BNF|Co-amoxiclav"},
-  {"id": "AM-05", "topic": "protein-synthesis", "level": 1,
+   "rationale": [
+    "Clavulanate has little intrinsic antibacterial activity.",
+    "Correct. Co-amoxiclav covers β-lactamase-producing H. influenzae, M. catarrhalis, S. aureus (MSSA) and anaerobes. Cholestatic jaundice is more common in older men and with courses over 14 days.",
+    "β-lactamase inhibitors do not overcome PBP2a.",
+    "Atypical organisms (Mycoplasma, Legionella) lack a cell wall target — macrolides or doxycycline are used."
+   ],
+   "ref": "BNF|Co-amoxiclav"
+  },
+  {
+   "id": "AM-05",
+   "topic": "protein-synthesis",
+   "level": 1,
    "q": "Aminoglycosides such as gentamicin are ineffective against anaerobic bacteria because:",
-   "options": ["Anaerobes lack ribosomes", "Their uptake into bacteria is oxygen-dependent", "Anaerobes produce aminoglycoside-specific β-lactamases", "They are inactivated in acidic urine"],
+   "options": [
+    "Anaerobes lack ribosomes",
+    "Their uptake into bacteria is oxygen-dependent",
+    "Anaerobes produce aminoglycoside-specific β-lactamases",
+    "They are inactivated in acidic urine"
+   ],
    "answer": 1,
-   "rationale": ["All bacteria have ribosomes.", "Correct. Active transport of aminoglycosides across the cytoplasmic membrane requires an oxygen-dependent electrochemical gradient.", "β-lactamases do not inactivate aminoglycosides (modifying enzymes do).", "Acidic pH reduces aminoglycoside activity but is not why anaerobes are resistant."],
+   "rationale": [
+    "All bacteria have ribosomes.",
+    "Correct. Active transport of aminoglycosides across the cytoplasmic membrane requires an oxygen-dependent electrochemical gradient.",
+    "β-lactamases do not inactivate aminoglycosides (modifying enzymes do).",
+    "Acidic pH reduces aminoglycoside activity but is not why anaerobes are resistant."
+   ],
    "pearl": "Aminoglycosides show concentration-dependent killing and a post-antibiotic effect → once-daily (extended-interval) dosing. Toxicity: nephrotoxicity (reversible) and ototoxicity (irreversible, vestibular and cochlear).",
-   "ref": "KAT|Ch 45"},
-  {"id": "AM-06", "topic": "protein-synthesis", "level": 1,
+   "ref": "KAT|Ch 45"
+  },
+  {
+   "id": "AM-06",
+   "topic": "protein-synthesis",
+   "level": 1,
    "q": "Tetracyclines should be avoided in children under 12 years and in pregnancy because they:",
-   "options": ["Cause grey baby syndrome", "Bind to calcium in developing teeth and bone, causing permanent discolouration and enamel hypoplasia", "Cause kernicterus", "Cause cartilage damage in weight-bearing joints"],
+   "options": [
+    "Cause grey baby syndrome",
+    "Bind to calcium in developing teeth and bone, causing permanent discolouration and enamel hypoplasia",
+    "Cause kernicterus",
+    "Cause cartilage damage in weight-bearing joints"
+   ],
    "answer": 1,
-   "rationale": ["Grey baby syndrome is caused by chloramphenicol.", "Correct. Tetracyclines chelate calcium and deposit in teeth and bones. They also chelate iron, calcium, magnesium and aluminium in the gut — separate from antacids and dairy.", "Kernicterus is associated with sulfonamides in neonates.", "Arthropathy in animal studies is the concern with fluoroquinolones."],
+   "rationale": [
+    "Grey baby syndrome is caused by chloramphenicol.",
+    "Correct. Tetracyclines chelate calcium and deposit in teeth and bones. They also chelate iron, calcium, magnesium and aluminium in the gut — separate from antacids and dairy.",
+    "Kernicterus is associated with sulfonamides in neonates.",
+    "Arthropathy in animal studies is the concern with fluoroquinolones."
+   ],
    "pearl": "Doxycycline: take with plenty of water while upright (oesophageal ulceration), and warn about photosensitivity.",
-   "ref": "BNF|Tetracyclines"},
-  {"id": "AM-07", "topic": "protein-synthesis", "level": 2,
+   "ref": "BNF|Tetracyclines"
+  },
+  {
+   "id": "AM-07",
+   "topic": "protein-synthesis",
+   "level": 2,
    "q": "Which macrolide is a strong CYP3A4 inhibitor and frequently causes clinically important drug interactions?",
-   "options": ["Azithromycin", "Clarithromycin", "Both equally", "Neither"],
+   "options": [
+    "Azithromycin",
+    "Clarithromycin",
+    "Both equally",
+    "Neither"
+   ],
    "answer": 1,
    "keepOrder": true,
-   "rationale": ["Azithromycin has minimal CYP3A4 inhibition, so it is preferred when interactions are a concern.", "Correct. Clarithromycin (and erythromycin) inhibit CYP3A4 and P-gp, raising levels of simvastatin, colchicine, ciclosporin, apixaban, digoxin and others. All macrolides can prolong QT.", "Their interaction potentials differ markedly.", "Clarithromycin is a strong CYP3A4 inhibitor."],
-   "ref": "BNF|Clarithromycin"},
-  {"id": "AM-08", "topic": "protein-synthesis", "level": 2,
+   "rationale": [
+    "Azithromycin has minimal CYP3A4 inhibition, so it is preferred when interactions are a concern.",
+    "Correct. Clarithromycin (and erythromycin) inhibit CYP3A4 and P-gp, raising levels of simvastatin, colchicine, ciclosporin, apixaban, digoxin and others. All macrolides can prolong QT.",
+    "Their interaction potentials differ markedly.",
+    "Clarithromycin is a strong CYP3A4 inhibitor."
+   ],
+   "ref": "BNF|Clarithromycin"
+  },
+  {
+   "id": "AM-08",
+   "topic": "protein-synthesis",
+   "level": 2,
    "q": "Linezolid carries a risk of serotonin syndrome with SSRIs and hypertensive reactions with tyramine-rich foods because it:",
-   "options": ["Is a weak, reversible, non-selective MAO inhibitor", "Releases noradrenaline from nerve terminals", "Blocks serotonin receptors", "Inhibits CYP2D6"],
+   "options": [
+    "Is a weak, reversible, non-selective MAO inhibitor",
+    "Releases noradrenaline from nerve terminals",
+    "Blocks serotonin receptors",
+    "Inhibits CYP2D6"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Linezolid inhibits MAO; it also causes myelosuppression (especially thrombocytopenia) with courses over 2 weeks — weekly FBC — and peripheral/optic neuropathy.", "It is not a releasing agent.", "Blocking serotonin receptors would not cause serotonin syndrome.", "Linezolid is not a significant CYP inhibitor."],
-   "ref": "BNF|Linezolid"},
-  {"id": "AM-09", "topic": "protein-synthesis", "level": 2,
+   "rationale": [
+    "Correct. Linezolid inhibits MAO; it also causes myelosuppression (especially thrombocytopenia) with courses over 2 weeks — weekly FBC — and peripheral/optic neuropathy.",
+    "It is not a releasing agent.",
+    "Blocking serotonin receptors would not cause serotonin syndrome.",
+    "Linezolid is not a significant CYP inhibitor."
+   ],
+   "ref": "BNF|Linezolid"
+  },
+  {
+   "id": "AM-09",
+   "topic": "protein-synthesis",
+   "level": 2,
    "q": "Which antibiotic is most strongly associated with Clostridioides difficile infection?",
-   "options": ["Nitrofurantoin", "Clindamycin", "Doxycycline", "Trimethoprim"],
+   "options": [
+    "Nitrofurantoin",
+    "Clindamycin",
+    "Doxycycline",
+    "Trimethoprim"
+   ],
    "answer": 1,
-   "rationale": ["Nitrofurantoin has a low risk of C. difficile.", "Correct. Clindamycin (and cephalosporins, co-amoxiclav and quinolones — the '4C' antibiotics) disrupts gut flora strongly. Treat C. difficile with oral vancomycin or fidaxomicin.", "Doxycycline has a relatively low risk.", "Trimethoprim has a low risk."],
-   "ref": "BNF|Clostridioides difficile infection"},
-  {"id": "AM-10", "topic": "nucleic-acid", "level": 1,
+   "rationale": [
+    "Nitrofurantoin has a low risk of C. difficile.",
+    "Correct. Clindamycin (and cephalosporins, co-amoxiclav and quinolones — the '4C' antibiotics) disrupts gut flora strongly. Treat C. difficile with oral vancomycin or fidaxomicin.",
+    "Doxycycline has a relatively low risk.",
+    "Trimethoprim has a low risk."
+   ],
+   "ref": "BNF|Clostridioides difficile infection"
+  },
+  {
+   "id": "AM-10",
+   "topic": "nucleic-acid",
+   "level": 1,
    "q": "Fluoroquinolones (e.g. ciprofloxacin) act by inhibiting:",
-   "options": ["DNA gyrase (topoisomerase II) and topoisomerase IV", "RNA polymerase", "Dihydrofolate reductase", "Cell-wall synthesis"],
+   "options": [
+    "DNA gyrase (topoisomerase II) and topoisomerase IV",
+    "RNA polymerase",
+    "Dihydrofolate reductase",
+    "Cell-wall synthesis"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Gyrase is the main target in Gram-negatives and topoisomerase IV in Gram-positives.", "DNA-dependent RNA polymerase is inhibited by rifampicin.", "DHFR is inhibited by trimethoprim.", "Cell-wall synthesis is inhibited by β-lactams and glycopeptides."],
-   "ref": "KAT|Ch 46"},
-  {"id": "AM-11", "topic": "nucleic-acid", "level": 2,
+   "rationale": [
+    "Correct. Gyrase is the main target in Gram-negatives and topoisomerase IV in Gram-positives.",
+    "DNA-dependent RNA polymerase is inhibited by rifampicin.",
+    "DHFR is inhibited by trimethoprim.",
+    "Cell-wall synthesis is inhibited by β-lactams and glycopeptides."
+   ],
+   "ref": "KAT|Ch 46"
+  },
+  {
+   "id": "AM-11",
+   "topic": "nucleic-acid",
+   "level": 2,
    "q": "Which adverse effect led to MHRA restrictions on fluoroquinolone use?",
-   "options": ["Tendinitis and tendon rupture, aortic aneurysm, and long-lasting disabling neuromuscular and psychiatric effects", "Red man syndrome", "Gingival hyperplasia", "Disulfiram-like reaction"],
+   "options": [
+    "Tendinitis and tendon rupture, aortic aneurysm, and long-lasting disabling neuromuscular and psychiatric effects",
+    "Red man syndrome",
+    "Gingival hyperplasia",
+    "Disulfiram-like reaction"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Risk of tendon rupture is higher in those over 60, with corticosteroids and after transplantation. Quinolones also prolong QT, lower seizure threshold and cause dysglycaemia.", "Red man syndrome is caused by vancomycin.", "Gingival hyperplasia is caused by phenytoin, ciclosporin and nifedipine.", "Disulfiram-like reactions occur with metronidazole."],
-   "ref": "BNF|Quinolones — MHRA advice"},
-  {"id": "AM-12", "topic": "nucleic-acid", "level": 1,
+   "rationale": [
+    "Correct. Risk of tendon rupture is higher in those over 60, with corticosteroids and after transplantation. Quinolones also prolong QT, lower seizure threshold and cause dysglycaemia.",
+    "Red man syndrome is caused by vancomycin.",
+    "Gingival hyperplasia is caused by phenytoin, ciclosporin and nifedipine.",
+    "Disulfiram-like reactions occur with metronidazole."
+   ],
+   "ref": "BNF|Quinolones — MHRA advice"
+  },
+  {
+   "id": "AM-12",
+   "topic": "nucleic-acid",
+   "level": 1,
    "q": "A patient on metronidazole should be advised to avoid alcohol during treatment and for 48 hours afterwards because:",
-   "options": ["Alcohol inactivates metronidazole", "A disulfiram-like reaction (flushing, vomiting, tachycardia) may occur", "Alcohol causes hepatotoxicity only with metronidazole", "Metronidazole causes hypoglycaemia with alcohol"],
+   "options": [
+    "Alcohol inactivates metronidazole",
+    "A disulfiram-like reaction (flushing, vomiting, tachycardia) may occur",
+    "Alcohol causes hepatotoxicity only with metronidazole",
+    "Metronidazole causes hypoglycaemia with alcohol"
+   ],
    "answer": 1,
-   "rationale": ["Alcohol does not inactivate metronidazole.", "Correct. Metronidazole inhibits aldehyde dehydrogenase-like activity, causing acetaldehyde accumulation. It also gives a metallic taste and can cause peripheral neuropathy with prolonged use.", "Hepatotoxicity is not the main concern.", "Hypoglycaemia is not the typical interaction."],
+   "rationale": [
+    "Alcohol does not inactivate metronidazole.",
+    "Correct. Metronidazole inhibits aldehyde dehydrogenase-like activity, causing acetaldehyde accumulation. It also gives a metallic taste and can cause peripheral neuropathy with prolonged use.",
+    "Hepatotoxicity is not the main concern.",
+    "Hypoglycaemia is not the typical interaction."
+   ],
    "pearl": "Metronidazole covers anaerobes and protozoa (Trichomonas, Giardia, Entamoeba); it inhibits CYP2C9 and raises INR with warfarin.",
-   "ref": "BNF|Metronidazole"},
-  {"id": "AM-13", "topic": "nucleic-acid", "level": 2,
+   "ref": "BNF|Metronidazole"
+  },
+  {
+   "id": "AM-13",
+   "topic": "nucleic-acid",
+   "level": 2,
    "q": "Trimethoprim can cause hyperkalaemia because it:",
-   "options": ["Blocks epithelial sodium channels (ENaC) in the collecting duct, like amiloride", "Inhibits aldosterone synthesis", "Causes rhabdomyolysis", "Stimulates insulin release"],
+   "options": [
+    "Blocks epithelial sodium channels (ENaC) in the collecting duct, like amiloride",
+    "Inhibits aldosterone synthesis",
+    "Causes rhabdomyolysis",
+    "Stimulates insulin release"
+   ],
    "answer": 0,
-   "rationale": ["Correct. This is clinically significant with ACE inhibitors, ARBs, spironolactone or renal impairment. It also competitively reduces creatinine secretion (a small rise in creatinine without a fall in GFR).", "Trimethoprim does not inhibit aldosterone synthesis.", "Rhabdomyolysis is not the mechanism.", "Insulin release would lower potassium."],
+   "rationale": [
+    "Correct. This is clinically significant with ACE inhibitors, ARBs, spironolactone or renal impairment. It also competitively reduces creatinine secretion (a small rise in creatinine without a fall in GFR).",
+    "Trimethoprim does not inhibit aldosterone synthesis.",
+    "Rhabdomyolysis is not the mechanism.",
+    "Insulin release would lower potassium."
+   ],
    "pearl": "Avoid trimethoprim in the first trimester (folate antagonist).",
-   "ref": "BNF|Trimethoprim"},
-  {"id": "AM-14", "topic": "nucleic-acid", "level": 2,
+   "ref": "BNF|Trimethoprim"
+  },
+  {
+   "id": "AM-14",
+   "topic": "nucleic-acid",
+   "level": 2,
    "q": "Nitrofurantoin for lower urinary tract infection should be avoided when:",
-   "options": ["eGFR is below 45 mL/min/1.73 m^{2} (may be used with caution 30–44 for short courses if benefit outweighs risk)", "The patient is in the second trimester of pregnancy", "The infection is caused by E. coli", "The patient is under 65"],
+   "options": [
+    "eGFR is below 45 mL/min/1.73 m^{2} (may be used with caution 30–44 for short courses if benefit outweighs risk)",
+    "The patient is in the second trimester of pregnancy",
+    "The infection is caused by E. coli",
+    "The patient is under 65"
+   ],
    "answer": 0,
-   "rationale": ["Correct. In renal impairment urinary levels are inadequate and toxic systemic levels accumulate (peripheral neuropathy, pulmonary reactions). Also avoid at term (neonatal haemolysis) and in G6PD deficiency.", "It may be used in the second trimester; avoid at term.", "E. coli is usually susceptible.", "Age under 65 is not a contraindication."],
+   "rationale": [
+    "Correct. In renal impairment urinary levels are inadequate and toxic systemic levels accumulate (peripheral neuropathy, pulmonary reactions). Also avoid at term (neonatal haemolysis) and in G6PD deficiency.",
+    "It may be used in the second trimester; avoid at term.",
+    "E. coli is usually susceptible.",
+    "Age under 65 is not a contraindication."
+   ],
    "pearl": "Long-term nitrofurantoin can cause pulmonary fibrosis and hepatotoxicity — monitor if used for prophylaxis.",
-   "ref": "BNF|Nitrofurantoin"},
-  {"id": "AM-15", "topic": "tb", "level": 1,
+   "ref": "BNF|Nitrofurantoin"
+  },
+  {
+   "id": "AM-15",
+   "topic": "tb",
+   "level": 1,
    "q": "Pyridoxine (vitamin B6) is co-prescribed with isoniazid to prevent:",
-   "options": ["Optic neuritis", "Peripheral neuropathy", "Hepatitis", "Gout"],
+   "options": [
+    "Optic neuritis",
+    "Peripheral neuropathy",
+    "Hepatitis",
+    "Gout"
+   ],
    "answer": 1,
-   "rationale": ["Optic neuritis is caused by ethambutol.", "Correct. Isoniazid increases pyridoxine excretion; risk is greater in slow acetylators, diabetes, alcohol use, malnutrition, HIV and pregnancy.", "Pyridoxine does not prevent isoniazid hepatitis.", "Hyperuricaemia and gout are caused by pyrazinamide."],
-   "ref": "BNF|Isoniazid"},
-  {"id": "AM-16", "topic": "tb", "level": 1,
+   "rationale": [
+    "Optic neuritis is caused by ethambutol.",
+    "Correct. Isoniazid increases pyridoxine excretion; risk is greater in slow acetylators, diabetes, alcohol use, malnutrition, HIV and pregnancy.",
+    "Pyridoxine does not prevent isoniazid hepatitis.",
+    "Hyperuricaemia and gout are caused by pyrazinamide."
+   ],
+   "ref": "BNF|Isoniazid"
+  },
+  {
+   "id": "AM-16",
+   "topic": "tb",
+   "level": 1,
    "q": "Before starting ethambutol, which baseline assessment is required?",
-   "options": ["Audiometry", "Visual acuity and colour vision", "Pulmonary function tests", "Thyroid function tests"],
+   "options": [
+    "Audiometry",
+    "Visual acuity and colour vision",
+    "Pulmonary function tests",
+    "Thyroid function tests"
+   ],
    "answer": 1,
-   "rationale": ["Audiometry is needed for streptomycin/aminoglycosides.", "Correct. Ethambutol causes dose-related optic neuritis (reduced acuity, red–green colour blindness); patients should stop and report visual changes. Use with caution in renal impairment and in young children who cannot report symptoms.", "Pulmonary function tests are not required.", "Thyroid tests are not required."],
-   "ref": "BNF|Ethambutol hydrochloride"},
-  {"id": "AM-17", "topic": "tb", "level": 1,
+   "rationale": [
+    "Audiometry is needed for streptomycin/aminoglycosides.",
+    "Correct. Ethambutol causes dose-related optic neuritis (reduced acuity, red–green colour blindness); patients should stop and report visual changes. Use with caution in renal impairment and in young children who cannot report symptoms.",
+    "Pulmonary function tests are not required.",
+    "Thyroid tests are not required."
+   ],
+   "ref": "BNF|Ethambutol hydrochloride"
+  },
+  {
+   "id": "AM-17",
+   "topic": "tb",
+   "level": 1,
    "q": "Patients starting rifampicin should be warned that:",
-   "options": ["It colours urine, tears, sweat and soft contact lenses orange-red, and reduces the efficacy of hormonal contraceptives", "It causes blue-green urine", "It must be taken with a high-fat meal", "It has no drug interactions"],
+   "options": [
+    "It colours urine, tears, sweat and soft contact lenses orange-red, and reduces the efficacy of hormonal contraceptives",
+    "It causes blue-green urine",
+    "It must be taken with a high-fat meal",
+    "It has no drug interactions"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Rifampicin is a powerful enzyme inducer (CYP3A4, 2C9, P-gp) — it reduces levels of oral contraceptives, warfarin, DOACs, antiretrovirals, ciclosporin and many others.", "Blue-green urine is associated with methylene blue and propofol.", "Rifampicin is best taken on an empty stomach.", "Rifampicin has many important interactions."],
-   "ref": "BNF|Rifampicin"},
-  {"id": "AM-18", "topic": "tb", "level": 2,
+   "rationale": [
+    "Correct. Rifampicin is a powerful enzyme inducer (CYP3A4, 2C9, P-gp) — it reduces levels of oral contraceptives, warfarin, DOACs, antiretrovirals, ciclosporin and many others.",
+    "Blue-green urine is associated with methylene blue and propofol.",
+    "Rifampicin is best taken on an empty stomach.",
+    "Rifampicin has many important interactions."
+   ],
+   "ref": "BNF|Rifampicin"
+  },
+  {
+   "id": "AM-18",
+   "topic": "tb",
+   "level": 2,
    "q": "Standard treatment of drug-sensitive pulmonary tuberculosis consists of:",
-   "options": ["Isoniazid alone for 6 months", "Rifampicin + isoniazid + pyrazinamide + ethambutol for 2 months, then rifampicin + isoniazid for 4 months", "Streptomycin + isoniazid for 12 months", "Rifampicin + pyrazinamide for 2 months"],
+   "options": [
+    "Isoniazid alone for 6 months",
+    "Rifampicin + isoniazid + pyrazinamide + ethambutol for 2 months, then rifampicin + isoniazid for 4 months",
+    "Streptomycin + isoniazid for 12 months",
+    "Rifampicin + pyrazinamide for 2 months"
+   ],
    "answer": 1,
-   "rationale": ["Monotherapy rapidly selects resistance; isoniazid alone is used only for latent TB.", "Correct. Initial (intensive) phase with four drugs, then a continuation phase with two (longer for CNS TB: 12 months total).", "This is an outdated regimen.", "This 2-month regimen was abandoned for latent TB because of severe hepatotoxicity."],
-   "ref": "BNF|Tuberculosis"},
-  {"id": "AM-19", "topic": "antifungals", "level": 1,
+   "rationale": [
+    "Monotherapy rapidly selects resistance; isoniazid alone is used only for latent TB.",
+    "Correct. Initial (intensive) phase with four drugs, then a continuation phase with two (longer for CNS TB: 12 months total).",
+    "This is an outdated regimen.",
+    "This 2-month regimen was abandoned for latent TB because of severe hepatotoxicity."
+   ],
+   "ref": "BNF|Tuberculosis"
+  },
+  {
+   "id": "AM-19",
+   "topic": "antifungals",
+   "level": 1,
    "q": "Azole antifungals (e.g. fluconazole) inhibit:",
-   "options": ["Fungal lanosterol 14α-demethylase (CYP51), blocking ergosterol synthesis", "β-1,3-glucan synthase", "Squalene epoxidase", "Fungal microtubules"],
+   "options": [
+    "Fungal lanosterol 14α-demethylase (CYP51), blocking ergosterol synthesis",
+    "β-1,3-glucan synthase",
+    "Squalene epoxidase",
+    "Fungal microtubules"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Because they also inhibit human CYP enzymes, azoles cause many interactions (fluconazole: CYP2C9/3A4; itraconazole, voriconazole and posaconazole: strong CYP3A4).", "Glucan synthase is inhibited by echinocandins (caspofungin).", "Squalene epoxidase is inhibited by terbinafine.", "Griseofulvin disrupts fungal microtubules."],
-   "ref": "KAT|Ch 48"},
-  {"id": "AM-20", "topic": "antifungals", "level": 2,
+   "rationale": [
+    "Correct. Because they also inhibit human CYP enzymes, azoles cause many interactions (fluconazole: CYP2C9/3A4; itraconazole, voriconazole and posaconazole: strong CYP3A4).",
+    "Glucan synthase is inhibited by echinocandins (caspofungin).",
+    "Squalene epoxidase is inhibited by terbinafine.",
+    "Griseofulvin disrupts fungal microtubules."
+   ],
+   "ref": "KAT|Ch 48"
+  },
+  {
+   "id": "AM-20",
+   "topic": "antifungals",
+   "level": 2,
    "q": "The major dose-limiting toxicity of amphotericin B is:",
-   "options": ["Nephrotoxicity (with hypokalaemia and hypomagnesaemia)", "Ototoxicity", "Hepatotoxicity only", "Pulmonary fibrosis"],
+   "options": [
+    "Nephrotoxicity (with hypokalaemia and hypomagnesaemia)",
+    "Ototoxicity",
+    "Hepatotoxicity only",
+    "Pulmonary fibrosis"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Amphotericin binds ergosterol (and to some extent cholesterol), forming pores; renal toxicity is reduced by lipid formulations and saline loading. Infusion reactions (fever, rigors) are common.", "Ototoxicity is not typical.", "Hepatotoxicity is not its main toxicity.", "Pulmonary fibrosis is not a feature."],
+   "rationale": [
+    "Correct. Amphotericin binds ergosterol (and to some extent cholesterol), forming pores; renal toxicity is reduced by lipid formulations and saline loading. Infusion reactions (fever, rigors) are common.",
+    "Ototoxicity is not typical.",
+    "Hepatotoxicity is not its main toxicity.",
+    "Pulmonary fibrosis is not a feature."
+   ],
    "pearl": "Lipid and conventional amphotericin formulations are not interchangeable in dose — prescribe by brand.",
-   "ref": "BNF|Amphotericin B"},
-  {"id": "AM-21", "topic": "antivirals", "level": 1,
+   "ref": "BNF|Amphotericin B"
+  },
+  {
+   "id": "AM-21",
+   "topic": "antivirals",
+   "level": 1,
    "q": "Aciclovir is selectively toxic to herpes-infected cells because:",
-   "options": ["It is activated first by viral thymidine kinase", "It inhibits neuraminidase", "It blocks viral uncoating", "It inhibits viral reverse transcriptase only"],
+   "options": [
+    "It is activated first by viral thymidine kinase",
+    "It inhibits neuraminidase",
+    "It blocks viral uncoating",
+    "It inhibits viral reverse transcriptase only"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Viral TK monophosphorylates aciclovir; host kinases then form the triphosphate, which inhibits viral DNA polymerase and terminates the chain. TK-deficient viruses are resistant (use foscarnet).", "Neuraminidase inhibitors are oseltamivir and zanamivir (influenza).", "Uncoating is blocked by amantadine (influenza A).", "Reverse transcriptase inhibitors are HIV/HBV drugs."],
+   "rationale": [
+    "Correct. Viral TK monophosphorylates aciclovir; host kinases then form the triphosphate, which inhibits viral DNA polymerase and terminates the chain. TK-deficient viruses are resistant (use foscarnet).",
+    "Neuraminidase inhibitors are oseltamivir and zanamivir (influenza).",
+    "Uncoating is blocked by amantadine (influenza A).",
+    "Reverse transcriptase inhibitors are HIV/HBV drugs."
+   ],
    "pearl": "IV aciclovir: ensure good hydration — it can crystallize in renal tubules (crystal nephropathy). Reduce the dose in renal impairment.",
-   "ref": "KAT|Ch 49"},
-  {"id": "AM-22", "topic": "antivirals", "level": 2,
+   "ref": "KAT|Ch 49"
+  },
+  {
+   "id": "AM-22",
+   "topic": "antivirals",
+   "level": 2,
    "q": "Before starting abacavir for HIV, which test is mandatory?",
-   "options": ["HLA-B*57:01 genotyping", "CYP2D6 genotyping", "G6PD level", "TPMT activity"],
+   "options": [
+    "HLA-B*57:01 genotyping",
+    "CYP2D6 genotyping",
+    "G6PD level",
+    "TPMT activity"
+   ],
    "answer": 0,
-   "rationale": ["Correct. HLA-B*57:01 carriers have a high risk of a potentially fatal hypersensitivity reaction; abacavir must not be used, and never re-challenged after a reaction.", "CYP2D6 is relevant to codeine and tamoxifen.", "G6PD is relevant to oxidant drugs.", "TPMT is relevant to thiopurines."],
-   "ref": "BNF|Abacavir"},
-  {"id": "AM-23", "topic": "antivirals", "level": 2,
+   "rationale": [
+    "Correct. HLA-B*57:01 carriers have a high risk of a potentially fatal hypersensitivity reaction; abacavir must not be used, and never re-challenged after a reaction.",
+    "CYP2D6 is relevant to codeine and tamoxifen.",
+    "G6PD is relevant to oxidant drugs.",
+    "TPMT is relevant to thiopurines."
+   ],
+   "ref": "BNF|Abacavir"
+  },
+  {
+   "id": "AM-23",
+   "topic": "antivirals",
+   "level": 2,
    "q": "Oseltamivir for influenza is most effective when:",
-   "options": ["Started within 48 hours of symptom onset", "Started after 7 days of symptoms", "Given only as a single dose", "Used for bacterial superinfection"],
+   "options": [
+    "Started within 48 hours of symptom onset",
+    "Started after 7 days of symptoms",
+    "Given only as a single dose",
+    "Used for bacterial superinfection"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Neuraminidase inhibition prevents release of new virions; benefit is greatest when started early (within 48 h; within 36 h for zanamivir).", "Late treatment has little benefit (except in severely ill hospitalized patients).", "Treatment is twice daily for 5 days.", "It has no antibacterial activity."],
-   "ref": "BNF|Oseltamivir"},
-  {"id": "AM-24", "topic": "cell-wall", "level": 2,
+   "rationale": [
+    "Correct. Neuraminidase inhibition prevents release of new virions; benefit is greatest when started early (within 48 h; within 36 h for zanamivir).",
+    "Late treatment has little benefit (except in severely ill hospitalized patients).",
+    "Treatment is twice daily for 5 days.",
+    "It has no antibacterial activity."
+   ],
+   "ref": "BNF|Oseltamivir"
+  },
+  {
+   "id": "AM-24",
+   "topic": "cell-wall",
+   "level": 2,
    "q": "A patient reports a non-urticarial, delayed maculopapular rash with amoxicillin while being treated for a sore throat that turned out to be infectious mononucleosis. Which statement is correct?",
-   "options": ["This proves IgE-mediated penicillin allergy and all β-lactams must be avoided for life", "Amoxicillin commonly causes a maculopapular rash in EBV infection; this is not necessarily a true penicillin allergy", "The rash is due to the virus only and amoxicillin is never involved", "Amoxicillin is first-line for infectious mononucleosis"],
+   "options": [
+    "This proves IgE-mediated penicillin allergy and all β-lactams must be avoided for life",
+    "Amoxicillin commonly causes a maculopapular rash in EBV infection; this is not necessarily a true penicillin allergy",
+    "The rash is due to the virus only and amoxicillin is never involved",
+    "Amoxicillin is first-line for infectious mononucleosis"
+   ],
    "answer": 1,
-   "rationale": ["A delayed rash in EBV infection is not evidence of IgE-mediated allergy; mislabelling leads to broader-spectrum antibiotic use.", "Correct. Up to 90% of patients with EBV develop a rash with ampicillin/amoxicillin; it does not usually recur. Document accurately and consider formal allergy assessment.", "The drug-virus interaction is well established.", "Antibiotics are not indicated for infectious mononucleosis."],
-   "ref": "BNF|Amoxicillin"}
+   "rationale": [
+    "A delayed rash in EBV infection is not evidence of IgE-mediated allergy; mislabelling leads to broader-spectrum antibiotic use.",
+    "Correct. Up to 90% of patients with EBV develop a rash with ampicillin/amoxicillin; it does not usually recur. Document accurately and consider formal allergy assessment.",
+    "The drug-virus interaction is well established.",
+    "Antibiotics are not indicated for infectious mononucleosis."
+   ],
+   "ref": "BNF|Amoxicillin"
+  },
+  {
+   "id": "AMX-01",
+   "topic": "cell-wall",
+   "level": 2,
+   "q": "MRSA is resistant to all β-lactams (except ceftaroline) because it:",
+   "options": [
+    "Expresses an altered penicillin-binding protein (PBP2a, mecA gene) with low β-lactam affinity",
+    "Produces a β-lactamase only",
+    "Lacks a cell wall",
+    "Has efflux pumps for β-lactams"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Treat with vancomycin, linezolid, daptomycin, etc.",
+    "That alone is overcome by flucloxacillin/inhibitors.",
+    "Mycoplasma.",
+    "Not the main mechanism."
+   ],
+   "ref": "KAT|Ch 43"
+  },
+  {
+   "id": "AMX-02",
+   "topic": "cell-wall",
+   "level": 2,
+   "q": "Vancomycin resistance in enterococci (VRE) arises from:",
+   "options": [
+    "Replacement of the terminal D-Ala-D-Ala with D-Ala-D-Lac",
+    "β-lactamase production",
+    "Altered ribosomes",
+    "Mutated DNA gyrase"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Reduces vancomycin binding.",
+    "No.",
+    "No.",
+    "Quinolones."
+   ],
+   "ref": "KAT|Ch 43"
+  },
+  {
+   "id": "AMX-03",
+   "topic": "cell-wall",
+   "level": 2,
+   "q": "Rapid vancomycin infusion causes flushing of the upper body. This is managed by:",
+   "options": [
+    "Slowing the infusion (≥ 60–120 min) ± antihistamine — histamine release, not allergy",
+    "Stopping vancomycin permanently",
+    "Giving adrenaline",
+    "Switching to oral vancomycin for systemic infection"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. 'Vancomycin infusion reaction' (red man).",
+    "Not a true allergy.",
+    "Not anaphylaxis.",
+    "Oral is not absorbed."
+   ],
+   "ref": "KAT|Ch 43"
+  },
+  {
+   "id": "AMX-04",
+   "topic": "cell-wall",
+   "level": 2,
+   "q": "Imipenem is co-administered with cilastatin because cilastatin:",
+   "options": [
+    "Inhibits renal dehydropeptidase I, preventing imipenem breakdown and nephrotoxic metabolites",
+    "Inhibits β-lactamases",
+    "Increases CNS penetration",
+    "Prevents allergy"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Seizure risk with imipenem.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 43"
+  },
+  {
+   "id": "AMX-05",
+   "topic": "cell-wall",
+   "level": 2,
+   "q": "Which cephalosporin has activity against Pseudomonas aeruginosa?",
+   "options": [
+    "Ceftazidime (and cefepime)",
+    "Ceftriaxone",
+    "Cefalexin",
+    "Cefuroxime"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Ceftriaxone lacks reliable antipseudomonal activity.",
+    "No reliable antipseudomonal activity.",
+    "First generation.",
+    "Second generation."
+   ],
+   "ref": "KAT|Ch 43"
+  },
+  {
+   "id": "AMX-06",
+   "topic": "cell-wall",
+   "level": 2,
+   "q": "Ceftriaxone is avoided in neonates receiving IV calcium and in hyperbilirubinaemic neonates because:",
+   "options": [
+    "Calcium–ceftriaxone precipitates and bilirubin displacement (kernicterus)",
+    "It causes grey baby syndrome",
+    "It causes tooth discoloration",
+    "It is ototoxic"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Use cefotaxime instead.",
+    "Chloramphenicol.",
+    "Tetracyclines.",
+    "Aminoglycosides."
+   ],
+   "ref": "KAT|Ch 43"
+  },
+  {
+   "id": "AMX-07",
+   "topic": "protein-synthesis",
+   "level": 2,
+   "q": "Aminoglycosides are given once daily because of:",
+   "options": [
+    "Concentration-dependent killing and a post-antibiotic effect, with lower toxicity from less trough exposure",
+    "Time-dependent killing",
+    "Long half-life",
+    "Oral absorption"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Monitor levels.",
+    "β-lactams.",
+    "Short half-life.",
+    "Not absorbed orally."
+   ],
+   "ref": "KAT|Ch 45"
+  },
+  {
+   "id": "AMX-08",
+   "topic": "protein-synthesis",
+   "level": 2,
+   "q": "Which aminoglycoside toxicity is irreversible?",
+   "options": [
+    "Ototoxicity (cochlear/vestibular hair-cell damage)",
+    "Nephrotoxicity",
+    "Neuromuscular blockade",
+    "Rash"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Worse with loop diuretics; nephrotoxicity is usually reversible.",
+    "Usually reversible.",
+    "Reversible.",
+    "Not characteristic."
+   ],
+   "ref": "KAT|Ch 45"
+  },
+  {
+   "id": "AMX-09",
+   "topic": "protein-synthesis",
+   "level": 2,
+   "q": "Tetracyclines should not be taken with milk, antacids or iron because:",
+   "options": [
+    "They chelate divalent/trivalent cations, reducing absorption",
+    "They precipitate in the kidney",
+    "Milk increases toxicity",
+    "They need acid for activation"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Also avoid in children < 12 and pregnancy (teeth/bone).",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 44"
+  },
+  {
+   "id": "AMX-10",
+   "topic": "protein-synthesis",
+   "level": 2,
+   "q": "Chloramphenicol's most serious (idiosyncratic) toxicity is:",
+   "options": [
+    "Aplastic anaemia",
+    "Ototoxicity",
+    "Tendon rupture",
+    "Hepatitis"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Dose-related marrow suppression is separate; grey baby syndrome in neonates.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 44"
+  },
+  {
+   "id": "AMX-11",
+   "topic": "protein-synthesis",
+   "level": 2,
+   "q": "Linezolid can cause serotonin syndrome with SSRIs because it:",
+   "options": [
+    "Is a weak non-selective MAO inhibitor",
+    "Inhibits SERT",
+    "Is a 5-HT agonist",
+    "Induces CYP2D6"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Also thrombocytopenia with > 2 weeks' use.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 44"
+  },
+  {
+   "id": "AMX-12",
+   "topic": "protein-synthesis",
+   "level": 2,
+   "q": "Clarithromycin interacts with many drugs because it:",
+   "options": [
+    "Inhibits CYP3A4 (e.g. statins, colchicine, ergotamine, warfarin) and prolongs QT",
+    "Induces CYP3A4",
+    "Binds albumin strongly",
+    "Is renally secreted"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Azithromycin has fewer CYP interactions.",
+    "Rifampicin.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 44"
+  },
+  {
+   "id": "AMX-13",
+   "topic": "protein-synthesis",
+   "level": 2,
+   "q": "Clindamycin is particularly associated with:",
+   "options": [
+    "C. difficile colitis",
+    "Ototoxicity",
+    "Nephrotoxicity",
+    "Photosensitivity"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Good anaerobic and Gram-positive coverage; bone penetration.",
+    "No.",
+    "No.",
+    "Tetracyclines."
+   ],
+   "ref": "KAT|Ch 44"
+  },
+  {
+   "id": "AMX-14",
+   "topic": "nucleic-acid",
+   "level": 2,
+   "q": "Fluoroquinolones carry warnings about which adverse effects? (Select ALL that apply.)",
+   "options": [
+    "Tendinitis/tendon rupture (worse with steroids and age > 60)",
+    "QT prolongation and aortic aneurysm/dissection",
+    "Seizures and peripheral neuropathy",
+    "Grey baby syndrome",
+    "Red man syndrome"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect.",
+    "Incorrect."
+   ],
+   "ref": "KAT|Ch 46"
+  },
+  {
+   "id": "AMX-15",
+   "topic": "nucleic-acid",
+   "level": 2,
+   "q": "Sulfonamides given to neonates can cause:",
+   "options": [
+    "Kernicterus (displace bilirubin from albumin)",
+    "Grey baby syndrome",
+    "Tooth discoloration",
+    "Ototoxicity"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Avoid near term and in neonates.",
+    "Chloramphenicol.",
+    "Tetracyclines.",
+    "Aminoglycosides."
+   ],
+   "ref": "KAT|Ch 46"
+  },
+  {
+   "id": "AMX-16",
+   "topic": "nucleic-acid",
+   "level": 2,
+   "q": "Trimethoprim can raise serum potassium because it:",
+   "options": [
+    "Blocks ENaC in the collecting duct (amiloride-like)",
+    "Releases K⁺ from cells",
+    "Increases aldosterone",
+    "Is a potassium salt"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Caution with ACE inhibitors/spironolactone.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 46"
+  },
+  {
+   "id": "AMX-17",
+   "topic": "nucleic-acid",
+   "level": 2,
+   "q": "Metronidazole is effective against which organisms? (Select ALL that apply.)",
+   "options": [
+    "Anaerobic bacteria (Bacteroides, C. difficile)",
+    "Trichomonas vaginalis",
+    "Giardia and Entamoeba histolytica",
+    "Mycoplasma pneumoniae",
+    "MRSA"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect.",
+    "Incorrect."
+   ],
+   "ref": "KAT|Ch 52"
+  },
+  {
+   "id": "AMX-18",
+   "topic": "nucleic-acid",
+   "level": 2,
+   "q": "Nitrofurantoin is avoided when eGFR < 45 because:",
+   "options": [
+    "Urinary concentrations are inadequate and toxicity (neuropathy) increases",
+    "It is nephrotoxic",
+    "It causes hyperkalaemia",
+    "It is metabolized faster"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Also pulmonary reactions long-term.",
+    "Not the main reason.",
+    "Trimethoprim.",
+    "No."
+   ],
+   "ref": "BNF|Nitrofurantoin"
+  },
+  {
+   "id": "AMX-19",
+   "topic": "tb",
+   "level": 2,
+   "q": "Isoniazid causes peripheral neuropathy that is prevented by:",
+   "options": [
+    "Pyridoxine (vitamin B₆)",
+    "Folic acid",
+    "Vitamin B₁₂",
+    "Thiamine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Especially in slow acetylators, diabetes, alcohol, HIV, pregnancy.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 47"
+  },
+  {
+   "id": "AMX-20",
+   "topic": "tb",
+   "level": 2,
+   "q": "Which antituberculous drug causes optic neuritis (red–green colour blindness)?",
+   "options": [
+    "Ethambutol",
+    "Rifampicin",
+    "Pyrazinamide",
+    "Isoniazid"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Check visual acuity at baseline.",
+    "Orange secretions, enzyme induction.",
+    "Hepatotoxicity, hyperuricaemia.",
+    "Neuropathy, hepatitis."
+   ],
+   "ref": "KAT|Ch 47"
+  },
+  {
+   "id": "AMX-21",
+   "topic": "tb",
+   "level": 2,
+   "q": "Isoniazid resistance in M. tuberculosis commonly results from mutation of:",
+   "options": [
+    "katG (catalase-peroxidase needed to activate isoniazid)",
+    "rpoB",
+    "embB",
+    "gyrA"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Also inhA.",
+    "Rifampicin resistance.",
+    "Ethambutol.",
+    "Quinolones."
+   ],
+   "ref": "KAT|Ch 47"
+  },
+  {
+   "id": "AMX-22",
+   "topic": "tb",
+   "level": 2,
+   "q": "Rifabutin is preferred to rifampicin in some HIV patients because:",
+   "options": [
+    "It is a weaker CYP3A4 inducer, with fewer interactions with protease inhibitors",
+    "It is more potent",
+    "It is not hepatotoxic",
+    "It does not colour secretions"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Can cause uveitis.",
+    "No.",
+    "No.",
+    "It can."
+   ],
+   "ref": "KAT|Ch 47"
+  },
+  {
+   "id": "AMX-23",
+   "topic": "antifungals",
+   "level": 2,
+   "q": "Amphotericin B's main dose-limiting toxicity is:",
+   "options": [
+    "Nephrotoxicity with hypokalaemia/hypomagnesaemia (reduced with lipid formulations)",
+    "Hepatotoxicity",
+    "Ototoxicity",
+    "Neutropenia"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Infusion reactions also common.",
+    "Not main.",
+    "No.",
+    "Flucytosine."
+   ],
+   "ref": "KAT|Ch 48"
+  },
+  {
+   "id": "AMX-24",
+   "topic": "antifungals",
+   "level": 2,
+   "q": "Ketoconazole is no longer used orally for fungal infections mainly because of:",
+   "options": [
+    "Hepatotoxicity and strong CYP3A4 inhibition; it also inhibits steroid synthesis",
+    "Nephrotoxicity",
+    "Poor absorption",
+    "Ototoxicity"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Still used topically.",
+    "No.",
+    "Needs acid but not the main reason.",
+    "No."
+   ],
+   "ref": "KAT|Ch 48"
+  },
+  {
+   "id": "AMX-25",
+   "topic": "antifungals",
+   "level": 2,
+   "q": "Caspofungin acts by:",
+   "options": [
+    "Inhibiting β-1,3-glucan synthesis in the fungal cell wall",
+    "Binding ergosterol",
+    "Inhibiting 14α-demethylase",
+    "Inhibiting DNA synthesis"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Echinocandin; used for invasive candidiasis/aspergillosis.",
+    "Polyenes.",
+    "Azoles.",
+    "Flucytosine."
+   ],
+   "ref": "KAT|Ch 48"
+  },
+  {
+   "id": "AMX-26",
+   "topic": "antivirals",
+   "level": 2,
+   "q": "Oseltamivir works against influenza by:",
+   "options": [
+    "Inhibiting neuraminidase, preventing release of new virions",
+    "Blocking M2 ion channel",
+    "Inhibiting viral DNA polymerase",
+    "Inhibiting reverse transcriptase"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Start within 48 h.",
+    "Amantadine (resistance widespread).",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 49"
+  },
+  {
+   "id": "AMX-27",
+   "topic": "antivirals",
+   "level": 2,
+   "q": "Ganciclovir is used for CMV; its main toxicity is:",
+   "options": [
+    "Bone-marrow suppression (neutropenia)",
+    "Nephrotoxicity",
+    "Lactic acidosis",
+    "Hyperglycaemia"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Valganciclovir is the oral prodrug.",
+    "Foscarnet/cidofovir.",
+    "NRTIs.",
+    "No."
+   ],
+   "ref": "KAT|Ch 49"
+  },
+  {
+   "id": "AMX-28",
+   "topic": "antivirals",
+   "level": 2,
+   "q": "Ritonavir is added in low dose to other HIV protease inhibitors because it:",
+   "options": [
+    "Strongly inhibits CYP3A4, 'boosting' their levels",
+    "Induces CYP3A4",
+    "Is the most potent PI alone",
+    "Blocks CCR5"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Many drug interactions.",
+    "No.",
+    "No.",
+    "Maraviroc."
+   ],
+   "ref": "KAT|Ch 49"
+  },
+  {
+   "id": "AMX-29",
+   "topic": "antivirals",
+   "level": 2,
+   "q": "Which HIV drug class is matched with its mechanism correctly?",
+   "options": [
+    "Integrase inhibitors (dolutegravir, raltegravir) — block integration of viral DNA into host DNA",
+    "Maraviroc — fusion inhibitor binding gp41",
+    "Efavirenz — nucleoside RT inhibitor",
+    "Zidovudine — protease inhibitor"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Maraviroc is a CCR5 antagonist; enfuvirtide binds gp41.",
+    "Non-nucleoside RT inhibitor.",
+    "NRTI; causes anaemia."
+   ],
+   "ref": "KAT|Ch 49"
+  },
+  {
+   "id": "AMX-30",
+   "topic": "antivirals",
+   "level": 2,
+   "q": "Abacavir must not be started before testing for:",
+   "options": [
+    "HLA-B*57:01 (hypersensitivity reaction)",
+    "HLA-B*15:02",
+    "TPMT",
+    "G6PD"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Re-challenge after reaction can be fatal.",
+    "Carbamazepine.",
+    "Azathioprine.",
+    "Dapsone/primaquine."
+   ],
+   "ref": "KAT|Ch 49"
+  },
+  {
+   "id": "AMX-31",
+   "topic": "antivirals",
+   "level": 2,
+   "q": "Tenofovir disoproxil requires monitoring of:",
+   "options": [
+    "Renal function (proximal tubulopathy) and bone density",
+    "Visual fields",
+    "Hearing",
+    "ECG only"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Tenofovir alafenamide has less renal/bone toxicity.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 49"
+  },
+  {
+   "id": "AMX-32",
+   "topic": "antiparasitic",
+   "level": 2,
+   "q": "Primaquine is given after chloroquine in P. vivax/ovale malaria to:",
+   "options": [
+    "Eradicate dormant liver hypnozoites (radical cure) — test G6PD first",
+    "Kill blood schizonts faster",
+    "Prevent hypoglycaemia",
+    "Treat cerebral malaria"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Prevents relapse.",
+    "No.",
+    "No.",
+    "IV artesunate."
+   ],
+   "ref": "KAT|Ch 52"
+  },
+  {
+   "id": "AMX-33",
+   "topic": "antiparasitic",
+   "level": 2,
+   "q": "Mefloquine prophylaxis is avoided in travellers with:",
+   "options": [
+    "History of psychiatric disorders or seizures (neuropsychiatric adverse effects)",
+    "Asthma",
+    "Diabetes",
+    "Hypertension"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Atovaquone–proguanil or doxycycline are alternatives.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 52"
+  },
+  {
+   "id": "AMX-34",
+   "topic": "antiparasitic",
+   "level": 2,
+   "q": "Albendazole and mebendazole kill helminths by:",
+   "options": [
+    "Binding β-tubulin and inhibiting microtubule polymerization (impairs glucose uptake)",
+    "Increasing Ca²⁺ permeability causing spastic paralysis",
+    "Nicotinic agonism causing spastic paralysis",
+    "Glutamate-gated Cl⁻ channel activation"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Avoid in pregnancy.",
+    "Praziquantel (schistosomes, tapeworms).",
+    "Pyrantel.",
+    "Ivermectin."
+   ],
+   "ref": "KAT|Ch 53"
+  },
+  {
+   "id": "AMX-35",
+   "topic": "antiparasitic",
+   "level": 2,
+   "q": "Which drug is first-line for schistosomiasis?",
+   "options": [
+    "Praziquantel",
+    "Mebendazole",
+    "Ivermectin",
+    "Diethylcarbamazine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Increases Ca²⁺ permeability → contraction/paralysis.",
+    "Intestinal nematodes.",
+    "Onchocerciasis, strongyloidiasis, scabies.",
+    "Filariasis."
+   ],
+   "ref": "KAT|Ch 53"
+  },
+  {
+   "id": "AMX-36",
+   "topic": "antiparasitic",
+   "level": 2,
+   "q": "Permethrin is used topically for:",
+   "options": [
+    "Scabies and head lice (Na⁺-channel neurotoxin in arthropods)",
+    "Tinea",
+    "Acne",
+    "Psoriasis"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Apply to whole body for scabies; treat contacts.",
+    "Antifungals.",
+    "No.",
+    "No."
+   ],
+   "ref": "BNF|Scabies"
+  }
  ]
 }

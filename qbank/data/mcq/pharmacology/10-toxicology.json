@@ -3,98 +3,613 @@
  "title": "Clinical Toxicology & Antidotes",
  "title_ar": "السموم السريرية والترياقات",
  "stage": 5,
- "refs": ["KAT|Ch 57–58", "LIP|Ch 47", "BNF|Emergency treatment of poisoning"],
+ "refs": [
+  "KAT|Ch 57–58",
+  "LIP|Ch 47",
+  "BNF|Emergency treatment of poisoning"
+ ],
  "topics": [
-  {"id": "antidotes", "title": "Specific antidotes"},
-  {"id": "toxidromes", "title": "Toxidromes & assessment"},
-  {"id": "decontamination", "title": "Decontamination & enhanced elimination"}
+  {
+   "id": "antidotes",
+   "title": "Specific antidotes"
+  },
+  {
+   "id": "toxidromes",
+   "title": "Toxidromes & assessment"
+  },
+  {
+   "id": "decontamination",
+   "title": "Decontamination & enhanced elimination"
+  }
  ],
  "questions": [
-  {"id": "TX-01", "topic": "antidotes", "level": 1,
+  {
+   "id": "TX-01",
+   "topic": "antidotes",
+   "level": 1,
    "q": "Match the poison with its antidote: methanol or ethylene glycol poisoning.",
-   "options": ["Fomepizole (or ethanol)", "Deferoxamine", "Methylene blue", "Physostigmine"],
+   "options": [
+    "Fomepizole (or ethanol)",
+    "Deferoxamine",
+    "Methylene blue",
+    "Physostigmine"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Fomepizole inhibits alcohol dehydrogenase, preventing formation of toxic formic acid (methanol — blindness) and glycolic/oxalic acids (ethylene glycol — renal failure). Haemodialysis removes both parent and metabolites.", "Deferoxamine chelates iron.", "Methylene blue treats methaemoglobinaemia.", "Physostigmine treats anticholinergic toxicity."],
-   "ref": "KAT|Ch 58"},
-  {"id": "TX-02", "topic": "antidotes", "level": 1,
+   "rationale": [
+    "Correct. Fomepizole inhibits alcohol dehydrogenase, preventing formation of toxic formic acid (methanol — blindness) and glycolic/oxalic acids (ethylene glycol — renal failure). Haemodialysis removes both parent and metabolites.",
+    "Deferoxamine chelates iron.",
+    "Methylene blue treats methaemoglobinaemia.",
+    "Physostigmine treats anticholinergic toxicity."
+   ],
+   "ref": "KAT|Ch 58"
+  },
+  {
+   "id": "TX-02",
+   "topic": "antidotes",
+   "level": 1,
    "q": "Which antidote is used for severe iron poisoning?",
-   "options": ["Deferoxamine (desferrioxamine) IV", "Dimercaprol", "Penicillamine", "Activated charcoal"],
+   "options": [
+    "Deferoxamine (desferrioxamine) IV",
+    "Dimercaprol",
+    "Penicillamine",
+    "Activated charcoal"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Deferoxamine chelates free iron; urine may turn 'vin rosé' colour. Activated charcoal does not bind iron.", "Dimercaprol (BAL) is used for arsenic, mercury and lead.", "Penicillamine is used for copper (Wilson's disease) and lead.", "Charcoal does not adsorb iron, lithium, alcohols or metals."],
-   "ref": "BNF|Iron salts — overdose"},
-  {"id": "TX-03", "topic": "antidotes", "level": 2,
+   "rationale": [
+    "Correct. Deferoxamine chelates free iron; urine may turn 'vin rosé' colour. Activated charcoal does not bind iron.",
+    "Dimercaprol (BAL) is used for arsenic, mercury and lead.",
+    "Penicillamine is used for copper (Wilson's disease) and lead.",
+    "Charcoal does not adsorb iron, lithium, alcohols or metals."
+   ],
+   "ref": "BNF|Iron salts — overdose"
+  },
+  {
+   "id": "TX-03",
+   "topic": "antidotes",
+   "level": 2,
    "q": "Severe β-blocker overdose with bradycardia and hypotension unresponsive to atropine may be treated with:",
-   "options": ["Glucagon (and high-dose insulin euglycaemic therapy)", "Flumazenil", "Naloxone", "Protamine"],
+   "options": [
+    "Glucagon (and high-dose insulin euglycaemic therapy)",
+    "Flumazenil",
+    "Naloxone",
+    "Protamine"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Glucagon activates adenylyl cyclase through its own receptor, bypassing the β-receptor; high-dose insulin improves myocardial energy use. Calcium and vasopressors may also be needed.", "Flumazenil is for benzodiazepines.", "Naloxone is for opioids.", "Protamine reverses heparin."],
-   "ref": "KAT|Ch 58"},
-  {"id": "TX-04", "topic": "antidotes", "level": 2,
+   "rationale": [
+    "Correct. Glucagon activates adenylyl cyclase through its own receptor, bypassing the β-receptor; high-dose insulin improves myocardial energy use. Calcium and vasopressors may also be needed.",
+    "Flumazenil is for benzodiazepines.",
+    "Naloxone is for opioids.",
+    "Protamine reverses heparin."
+   ],
+   "ref": "KAT|Ch 58"
+  },
+  {
+   "id": "TX-04",
+   "topic": "antidotes",
+   "level": 2,
    "q": "A patient develops cyanosis unresponsive to oxygen and 'chocolate-brown' blood after a large dose of dapsone. Treatment is:",
-   "options": ["Methylene blue IV (unless G6PD deficient)", "Hydroxocobalamin", "Sodium bicarbonate", "Vitamin K"],
+   "options": [
+    "Methylene blue IV (unless G6PD deficient)",
+    "Hydroxocobalamin",
+    "Sodium bicarbonate",
+    "Vitamin K"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Methaemoglobinaemia (Fe^{3+}) is reduced back to Fe^{2+} by methylene blue via NADPH-methaemoglobin reductase. In G6PD deficiency it is ineffective and causes haemolysis — consider ascorbic acid or exchange transfusion. Other causes: nitrites, local anaesthetics (benzocaine, prilocaine), primaquine.", "Hydroxocobalamin treats cyanide poisoning.", "Bicarbonate treats TCA cardiotoxicity and salicylate poisoning.", "Vitamin K reverses warfarin."],
-   "ref": "KAT|Ch 58"},
-  {"id": "TX-05", "topic": "antidotes", "level": 2,
+   "rationale": [
+    "Correct. Methaemoglobinaemia (Fe^{3+}) is reduced back to Fe^{2+} by methylene blue via NADPH-methaemoglobin reductase. In G6PD deficiency it is ineffective and causes haemolysis — consider ascorbic acid or exchange transfusion. Other causes: nitrites, local anaesthetics (benzocaine, prilocaine), primaquine.",
+    "Hydroxocobalamin treats cyanide poisoning.",
+    "Bicarbonate treats TCA cardiotoxicity and salicylate poisoning.",
+    "Vitamin K reverses warfarin."
+   ],
+   "ref": "KAT|Ch 58"
+  },
+  {
+   "id": "TX-05",
+   "topic": "antidotes",
+   "level": 2,
    "q": "A fire victim has decreased consciousness, severe lactic acidosis and cardiovascular instability despite normal oxygen saturation. Which antidote should be given?",
-   "options": ["Hydroxocobalamin (for cyanide)", "Naloxone", "Atropine", "Flumazenil"],
+   "options": [
+    "Hydroxocobalamin (for cyanide)",
+    "Naloxone",
+    "Atropine",
+    "Flumazenil"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Burning plastics release hydrogen cyanide, which blocks cytochrome oxidase. Hydroxocobalamin binds cyanide to form cyanocobalamin (excreted; turns skin and urine red). 100% oxygen is also given for co-existing carbon monoxide.", "Naloxone treats opioid toxicity.", "Atropine treats cholinergic toxicity.", "Flumazenil treats benzodiazepine toxicity."],
-   "ref": "KAT|Ch 58"},
-  {"id": "TX-06", "topic": "antidotes", "level": 1,
+   "rationale": [
+    "Correct. Burning plastics release hydrogen cyanide, which blocks cytochrome oxidase. Hydroxocobalamin binds cyanide to form cyanocobalamin (excreted; turns skin and urine red). 100% oxygen is also given for co-existing carbon monoxide.",
+    "Naloxone treats opioid toxicity.",
+    "Atropine treats cholinergic toxicity.",
+    "Flumazenil treats benzodiazepine toxicity."
+   ],
+   "ref": "KAT|Ch 58"
+  },
+  {
+   "id": "TX-06",
+   "topic": "antidotes",
+   "level": 1,
    "q": "Carbon monoxide poisoning is treated primarily with:",
-   "options": ["100% oxygen via a tight-fitting non-rebreather mask (± hyperbaric oxygen in selected cases)", "Methylene blue", "Sodium thiosulfate", "Activated charcoal"],
+   "options": [
+    "100% oxygen via a tight-fitting non-rebreather mask (± hyperbaric oxygen in selected cases)",
+    "Methylene blue",
+    "Sodium thiosulfate",
+    "Activated charcoal"
+   ],
    "answer": 0,
-   "rationale": ["Correct. High-flow oxygen reduces the half-life of carboxyhaemoglobin from ≈ 4–5 hours (room air) to ≈ 1 hour. Pulse oximetry falsely reads normal — use co-oximetry.", "Methylene blue treats methaemoglobinaemia.", "Thiosulfate treats cyanide.", "Charcoal is irrelevant for inhaled gases."],
-   "ref": "KAT|Ch 56"},
-  {"id": "TX-07", "topic": "antidotes", "level": 2,
+   "rationale": [
+    "Correct. High-flow oxygen reduces the half-life of carboxyhaemoglobin from ≈ 4–5 hours (room air) to ≈ 1 hour. Pulse oximetry falsely reads normal — use co-oximetry.",
+    "Methylene blue treats methaemoglobinaemia.",
+    "Thiosulfate treats cyanide.",
+    "Charcoal is irrelevant for inhaled gases."
+   ],
+   "ref": "KAT|Ch 56"
+  },
+  {
+   "id": "TX-07",
+   "topic": "antidotes",
+   "level": 2,
    "q": "Lipid emulsion (20%) is indicated for:",
-   "options": ["Local anaesthetic systemic toxicity (e.g. bupivacaine) with cardiovascular collapse", "Methanol poisoning", "Paracetamol overdose", "Lithium toxicity"],
+   "options": [
+    "Local anaesthetic systemic toxicity (e.g. bupivacaine) with cardiovascular collapse",
+    "Methanol poisoning",
+    "Paracetamol overdose",
+    "Lithium toxicity"
+   ],
    "answer": 0,
-   "rationale": ["Correct. A 'lipid sink' draws the lipophilic drug from tissues; also considered for other lipophilic cardiotoxins.", "Methanol is treated with fomepizole and dialysis.", "Paracetamol is treated with acetylcysteine.", "Lithium toxicity is treated with fluids and haemodialysis."],
-   "ref": "KAT|Ch 26"},
-  {"id": "TX-08", "topic": "antidotes", "level": 2,
+   "rationale": [
+    "Correct. A 'lipid sink' draws the lipophilic drug from tissues; also considered for other lipophilic cardiotoxins.",
+    "Methanol is treated with fomepizole and dialysis.",
+    "Paracetamol is treated with acetylcysteine.",
+    "Lithium toxicity is treated with fluids and haemodialysis."
+   ],
+   "ref": "KAT|Ch 26"
+  },
+  {
+   "id": "TX-08",
+   "topic": "antidotes",
+   "level": 2,
    "q": "Which digoxin-toxicity scenario is an indication for digoxin-specific antibody fragments (Fab)?",
-   "options": ["Life-threatening arrhythmias or hyperkalaemia > 5 mmol/L (in acute toxicity) or haemodynamic instability", "Mild nausea with a level slightly above range", "Any patient on digoxin with AF", "Hypokalaemia alone"],
+   "options": [
+    "Life-threatening arrhythmias or hyperkalaemia > 5 mmol/L (in acute toxicity) or haemodynamic instability",
+    "Mild nausea with a level slightly above range",
+    "Any patient on digoxin with AF",
+    "Hypokalaemia alone"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Fab binds digoxin and is renally cleared; after Fab, plasma digoxin assays are unreliable.", "Mild toxicity is managed by withholding digoxin and correcting electrolytes.", "Not an indication.", "Hypokalaemia should be corrected but is not on its own an indication for Fab."],
-   "ref": "BNF|Digoxin-specific antibody"},
-  {"id": "TX-09", "topic": "toxidromes", "level": 1,
+   "rationale": [
+    "Correct. Fab binds digoxin and is renally cleared; after Fab, plasma digoxin assays are unreliable.",
+    "Mild toxicity is managed by withholding digoxin and correcting electrolytes.",
+    "Not an indication.",
+    "Hypokalaemia should be corrected but is not on its own an indication for Fab."
+   ],
+   "ref": "BNF|Digoxin-specific antibody"
+  },
+  {
+   "id": "TX-09",
+   "topic": "toxidromes",
+   "level": 1,
    "q": "Pinpoint pupils, sweating, salivation, bronchorrhoea, bradycardia and diarrhoea indicate which toxidrome?",
-   "options": ["Cholinergic (e.g. organophosphate insecticides)", "Anticholinergic", "Sympathomimetic", "Opioid"],
+   "options": [
+    "Cholinergic (e.g. organophosphate insecticides)",
+    "Anticholinergic",
+    "Sympathomimetic",
+    "Opioid"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Mnemonic DUMBELS/SLUDGE + killer Bs (bradycardia, bronchorrhoea, bronchospasm). Treat with atropine ± pralidoxime.", "Anticholinergic toxicity gives dry skin, mydriasis and tachycardia.", "Sympathomimetics (cocaine, amphetamines) cause mydriasis, sweating, tachycardia and hypertension.", "Opioids cause miosis and respiratory depression but not secretions or diarrhoea."],
-   "ref": "KAT|Ch 58"},
-  {"id": "TX-10", "topic": "toxidromes", "level": 2,
+   "rationale": [
+    "Correct. Mnemonic DUMBELS/SLUDGE + killer Bs (bradycardia, bronchorrhoea, bronchospasm). Treat with atropine ± pralidoxime.",
+    "Anticholinergic toxicity gives dry skin, mydriasis and tachycardia.",
+    "Sympathomimetics (cocaine, amphetamines) cause mydriasis, sweating, tachycardia and hypertension.",
+    "Opioids cause miosis and respiratory depression but not secretions or diarrhoea."
+   ],
+   "ref": "KAT|Ch 58"
+  },
+  {
+   "id": "TX-10",
+   "topic": "toxidromes",
+   "level": 2,
    "q": "A patient ingested a large amount of aspirin 6 hours ago. Which acid–base pattern is classical in adults?",
-   "options": ["Early respiratory alkalosis followed by a high anion-gap metabolic acidosis", "Pure respiratory acidosis", "Metabolic alkalosis", "Normal anion-gap metabolic acidosis"],
+   "options": [
+    "Early respiratory alkalosis followed by a high anion-gap metabolic acidosis",
+    "Pure respiratory acidosis",
+    "Metabolic alkalosis",
+    "Normal anion-gap metabolic acidosis"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Salicylate directly stimulates the respiratory centre (hyperventilation), then uncouples oxidative phosphorylation, producing lactic and keto-acids. Tinnitus, vomiting and hyperthermia are common.", "Respiratory acidosis occurs late (with CNS depression or co-ingestants).", "Metabolic alkalosis is not characteristic.", "The acidosis has a high anion gap."],
+   "rationale": [
+    "Correct. Salicylate directly stimulates the respiratory centre (hyperventilation), then uncouples oxidative phosphorylation, producing lactic and keto-acids. Tinnitus, vomiting and hyperthermia are common.",
+    "Respiratory acidosis occurs late (with CNS depression or co-ingestants).",
+    "Metabolic alkalosis is not characteristic.",
+    "The acidosis has a high anion gap."
+   ],
    "pearl": "Management: activated charcoal if within 1 hour, IV sodium bicarbonate to alkalinize urine (target urine pH 7.5–8.5), haemodialysis for severe toxicity (e.g. level >700 mg/L, renal failure, refractory acidosis, CNS features).",
-   "ref": "BNF|Aspirin — overdose"},
-  {"id": "TX-11", "topic": "decontamination", "level": 2,
+   "ref": "BNF|Aspirin — overdose"
+  },
+  {
+   "id": "TX-11",
+   "topic": "decontamination",
+   "level": 2,
    "q": "Activated charcoal is NOT effective for which poisoning?",
-   "options": ["Lithium", "Carbamazepine", "Theophylline", "Phenobarbital"],
+   "options": [
+    "Lithium",
+    "Carbamazepine",
+    "Theophylline",
+    "Phenobarbital"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Charcoal does not adsorb lithium, iron, alcohols, acids/alkalis or other metals. Severe lithium toxicity requires haemodialysis.", "Carbamazepine is adsorbed (multiple-dose charcoal enhances elimination).", "Theophylline is adsorbed (multiple-dose charcoal enhances elimination).", "Phenobarbital is adsorbed (multiple-dose charcoal enhances elimination)."],
+   "rationale": [
+    "Correct. Charcoal does not adsorb lithium, iron, alcohols, acids/alkalis or other metals. Severe lithium toxicity requires haemodialysis.",
+    "Carbamazepine is adsorbed (multiple-dose charcoal enhances elimination).",
+    "Theophylline is adsorbed (multiple-dose charcoal enhances elimination).",
+    "Phenobarbital is adsorbed (multiple-dose charcoal enhances elimination)."
+   ],
    "pearl": "Single-dose charcoal is most useful within 1 hour of ingestion. Multiple doses ('gut dialysis') help for carbamazepine, dapsone, phenobarbital, quinine and theophylline.",
-   "ref": "BNF|Emergency treatment of poisoning"},
-  {"id": "TX-12", "topic": "decontamination", "level": 2,
+   "ref": "BNF|Emergency treatment of poisoning"
+  },
+  {
+   "id": "TX-12",
+   "topic": "decontamination",
+   "level": 2,
    "q": "Which feature makes a drug most suitable for removal by haemodialysis?",
-   "options": ["Low molecular weight, low protein binding and small volume of distribution (water-soluble)", "High lipid solubility and large Vd", "High protein binding", "Extensive tissue binding (e.g. digoxin)"],
+   "options": [
+    "Low molecular weight, low protein binding and small volume of distribution (water-soluble)",
+    "High lipid solubility and large Vd",
+    "High protein binding",
+    "Extensive tissue binding (e.g. digoxin)"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Examples: lithium, salicylate, methanol, ethylene glycol, metformin, valproate (at toxic levels when binding is saturated).", "Large Vd means little drug is in plasma to be removed.", "Protein-bound drug does not cross dialysis membranes.", "Digoxin (Vd ≈ 7 L/kg) is not dialysable."],
-   "ref": "KAT|Ch 58"},
-  {"id": "TX-13", "topic": "toxidromes", "level": 2,
+   "rationale": [
+    "Correct. Examples: lithium, salicylate, methanol, ethylene glycol, metformin, valproate (at toxic levels when binding is saturated).",
+    "Large Vd means little drug is in plasma to be removed.",
+    "Protein-bound drug does not cross dialysis membranes.",
+    "Digoxin (Vd ≈ 7 L/kg) is not dialysable."
+   ],
+   "ref": "KAT|Ch 58"
+  },
+  {
+   "id": "TX-13",
+   "topic": "toxidromes",
+   "level": 2,
    "q": "Which drug overdose classically causes hypoglycaemia that may recur for many hours, requiring prolonged glucose infusion (and octreotide)?",
-   "options": ["Sulfonylurea (e.g. gliclazide, glibenclamide)", "Metformin", "Sitagliptin", "Empagliflozin"],
+   "options": [
+    "Sulfonylurea (e.g. gliclazide, glibenclamide)",
+    "Metformin",
+    "Sitagliptin",
+    "Empagliflozin"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Sulfonylureas cause sustained insulin secretion; glucose infusion can further stimulate insulin release, and octreotide suppresses it. Observe for at least 24 hours.", "Metformin overdose causes lactic acidosis rather than hypoglycaemia.", "DPP-4 inhibitors rarely cause hypoglycaemia alone.", "SGLT2 inhibitors rarely cause hypoglycaemia alone."],
-   "ref": "KAT|Ch 41"},
-  {"id": "TX-14", "topic": "antidotes", "level": 1,
+   "rationale": [
+    "Correct. Sulfonylureas cause sustained insulin secretion; glucose infusion can further stimulate insulin release, and octreotide suppresses it. Observe for at least 24 hours.",
+    "Metformin overdose causes lactic acidosis rather than hypoglycaemia.",
+    "DPP-4 inhibitors rarely cause hypoglycaemia alone.",
+    "SGLT2 inhibitors rarely cause hypoglycaemia alone."
+   ],
+   "ref": "KAT|Ch 41"
+  },
+  {
+   "id": "TX-14",
+   "topic": "antidotes",
+   "level": 1,
    "q": "Which antidote–poison pair is INCORRECT?",
-   "options": ["Benzodiazepines — flumazenil", "Heparin — protamine sulfate", "Isoniazid seizures — pyridoxine", "Organophosphates — naloxone"],
+   "options": [
+    "Benzodiazepines — flumazenil",
+    "Heparin — protamine sulfate",
+    "Isoniazid seizures — pyridoxine",
+    "Organophosphates — naloxone"
+   ],
    "answer": 3,
-   "rationale": ["Correct pair (use cautiously because of seizure risk).", "Correct pair.", "Correct pair (isoniazid depletes pyridoxine, reducing GABA synthesis).", "Incorrect pair — the answer. Organophosphates are treated with atropine and pralidoxime; naloxone reverses opioids."],
-   "ref": "BNF|Emergency treatment of poisoning"}
+   "rationale": [
+    "Correct pair (use cautiously because of seizure risk).",
+    "Correct pair.",
+    "Correct pair (isoniazid depletes pyridoxine, reducing GABA synthesis).",
+    "Incorrect pair — the answer. Organophosphates are treated with atropine and pralidoxime; naloxone reverses opioids."
+   ],
+   "ref": "BNF|Emergency treatment of poisoning"
+  },
+  {
+   "id": "TXX-01",
+   "topic": "antidotes",
+   "level": 2,
+   "q": "Iron overdose is treated with:",
+   "options": [
+    "Desferrioxamine (deferoxamine) IV for severe toxicity",
+    "Dimercaprol",
+    "Penicillamine",
+    "Activated charcoal (very effective)"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Urine turns 'vin rosé'.",
+    "Arsenic, mercury, lead.",
+    "Copper.",
+    "Charcoal does not bind iron."
+   ],
+   "ref": "KAT|Ch 57"
+  },
+  {
+   "id": "TXX-02",
+   "topic": "antidotes",
+   "level": 2,
+   "q": "Methaemoglobinaemia (e.g. from dapsone, nitrites, local anaesthetics) is treated with:",
+   "options": [
+    "Methylthioninium chloride (methylene blue) — not in G6PD deficiency",
+    "Hydroxocobalamin",
+    "Atropine",
+    "Naloxone"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Oxygen saturation by pulse oximetry is unreliable (~85%).",
+    "Cyanide.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 58"
+  },
+  {
+   "id": "TXX-03",
+   "topic": "antidotes",
+   "level": 2,
+   "q": "Cyanide poisoning is treated with:",
+   "options": [
+    "Hydroxocobalamin (forms cyanocobalamin) or sodium nitrite + sodium thiosulfate",
+    "Methylene blue",
+    "Fomepizole",
+    "Flumazenil"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Nitrites induce methaemoglobin which binds cyanide.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 58"
+  },
+  {
+   "id": "TXX-04",
+   "topic": "antidotes",
+   "level": 2,
+   "q": "Digoxin toxicity with life-threatening arrhythmia is treated with:",
+   "options": [
+    "Digoxin-specific antibody fragments (Fab)",
+    "Protamine",
+    "Calcium chloride routinely",
+    "Vitamin K"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct K⁺/Mg²⁺.",
+    "Heparin.",
+    "Avoided traditionally.",
+    "Warfarin."
+   ],
+   "ref": "KAT|Ch 13"
+  },
+  {
+   "id": "TXX-05",
+   "topic": "antidotes",
+   "level": 2,
+   "q": "Warfarin-associated major bleeding is reversed most rapidly with:",
+   "options": [
+    "Prothrombin complex concentrate + IV vitamin K",
+    "Protamine",
+    "Idarucizumab",
+    "Tranexamic acid alone"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. FFP is slower and needs larger volume.",
+    "Heparin.",
+    "Dabigatran.",
+    "Insufficient."
+   ],
+   "ref": "BNF|Warfarin sodium"
+  },
+  {
+   "id": "TXX-06",
+   "topic": "antidotes",
+   "level": 2,
+   "q": "β-blocker overdose with bradycardia and hypotension unresponsive to atropine is treated with:",
+   "options": [
+    "High-dose glucagon (bypasses β receptors to raise cAMP) and high-dose insulin–euglycaemia therapy",
+    "Flumazenil",
+    "Naloxone",
+    "Fomepizole"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Pacing/vasopressors as needed.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 58"
+  },
+  {
+   "id": "TXX-07",
+   "topic": "antidotes",
+   "level": 2,
+   "q": "Tricyclic antidepressant overdose with QRS widening is treated with:",
+   "options": [
+    "IV sodium bicarbonate (alkalinization and sodium load overcome Na⁺-channel block)",
+    "Flumazenil",
+    "Physostigmine",
+    "Amiodarone"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Avoid flumazenil and physostigmine.",
+    "Seizure risk.",
+    "Asystole risk in TCA overdose.",
+    "No."
+   ],
+   "ref": "KAT|Ch 58"
+  },
+  {
+   "id": "TXX-08",
+   "topic": "antidotes",
+   "level": 2,
+   "q": "Fomepizole is the antidote for:",
+   "options": [
+    "Methanol and ethylene glycol (inhibits alcohol dehydrogenase)",
+    "Paracetamol",
+    "Cyanide",
+    "Organophosphates"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Ethanol is an alternative.",
+    "Acetylcysteine.",
+    "Hydroxocobalamin.",
+    "Atropine + pralidoxime."
+   ],
+   "ref": "KAT|Ch 58"
+  },
+  {
+   "id": "TXX-09",
+   "topic": "toxidromes",
+   "level": 2,
+   "q": "Carbon monoxide poisoning causes tissue hypoxia because CO:",
+   "options": [
+    "Binds haemoglobin with ~250× the affinity of O₂ and shifts the O₂ dissociation curve left",
+    "Oxidizes Fe²⁺ to Fe³⁺",
+    "Blocks complex I",
+    "Causes bronchospasm"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Treat with 100% oxygen (hyperbaric in severe cases); SpO₂ is falsely normal.",
+    "Methaemoglobin.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 57"
+  },
+  {
+   "id": "TXX-10",
+   "topic": "toxidromes",
+   "level": 2,
+   "q": "Which features suggest serotonin syndrome rather than neuroleptic malignant syndrome?",
+   "options": [
+    "Rapid onset (hours), clonus/hyperreflexia, mydriasis, diarrhoea",
+    "Slow onset over days with lead-pipe rigidity",
+    "Bradyreflexia",
+    "Recent haloperidol only"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. NMS: slow onset (days), 'lead-pipe' rigidity, bradyreflexia.",
+    "NMS.",
+    "NMS.",
+    "NMS."
+   ],
+   "ref": "KAT|Ch 16"
+  },
+  {
+   "id": "TXX-11",
+   "topic": "toxidromes",
+   "level": 2,
+   "q": "Phencyclidine (PCP) intoxication is characterized by:",
+   "options": [
+    "Agitation, violence, vertical/horizontal nystagmus, hypertension, analgesia (NMDA antagonist)",
+    "Pinpoint pupils and respiratory depression",
+    "Bradycardia and salivation",
+    "Hypothermia and hypoglycaemia"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Benzodiazepines for agitation.",
+    "Opioids.",
+    "Cholinergic.",
+    "No."
+   ],
+   "ref": "KAT|Ch 32"
+  },
+  {
+   "id": "TXX-12",
+   "topic": "toxidromes",
+   "level": 2,
+   "q": "Cocaine toxicity with chest pain is managed first with:",
+   "options": [
+    "Benzodiazepines (± nitrates, CCB); avoid β-blockers (unopposed α vasoconstriction)",
+    "Propranolol",
+    "Haloperidol",
+    "Naloxone"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Aspirin for ischaemia.",
+    "Unopposed α.",
+    "Lowers seizure threshold, impairs heat loss.",
+    "No."
+   ],
+   "ref": "KAT|Ch 32"
+  },
+  {
+   "id": "TXX-13",
+   "topic": "toxidromes",
+   "level": 2,
+   "q": "Chronic benzene exposure (industrial solvent) is associated with:",
+   "options": [
+    "Aplastic anaemia and acute myeloid leukaemia",
+    "Peripheral neuropathy only",
+    "Renal stones",
+    "Pulmonary fibrosis"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Bone-marrow toxin.",
+    "n-Hexane.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 56"
+  },
+  {
+   "id": "TXX-14",
+   "topic": "decontamination",
+   "level": 2,
+   "q": "Activated charcoal does NOT effectively bind:",
+   "options": [
+    "Iron, lithium, alcohols, acids/alkalis, and heavy metals",
+    "Paracetamol",
+    "Aspirin",
+    "Carbamazepine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Charcoal is most useful within 1 h of ingestion.",
+    "Binds.",
+    "Binds.",
+    "Binds (multiple doses enhance elimination)."
+   ],
+   "ref": "KAT|Ch 58"
+  },
+  {
+   "id": "TXX-15",
+   "topic": "decontamination",
+   "level": 2,
+   "q": "Which poisons are removed effectively by haemodialysis? (Select ALL that apply.)",
+   "options": [
+    "Lithium",
+    "Salicylates",
+    "Methanol/ethylene glycol",
+    "Digoxin",
+    "Tricyclic antidepressants"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. Large Vd.",
+    "Incorrect. Large Vd, protein-bound."
+   ],
+   "ref": "KAT|Ch 58"
+  }
  ]
 }

@@ -3,104 +3,670 @@
  "title": "Anticancer Drugs & Immunopharmacology",
  "title_ar": "أدوية الأورام والأدوية المثبطة للمناعة",
  "stage": 4,
- "refs": ["KAT|Ch 54–55", "LIP|Ch 41–42", "BNF|Ch 8"],
+ "refs": [
+  "KAT|Ch 54–55",
+  "LIP|Ch 41–42",
+  "BNF|Ch 8"
+ ],
  "topics": [
-  {"id": "cytotoxics", "title": "Cytotoxic drugs & their toxicities"},
-  {"id": "targeted", "title": "Targeted & hormonal anticancer therapy"},
-  {"id": "supportive", "title": "Supportive care in oncology"},
-  {"id": "immunosuppressants", "title": "Immunosuppressants"}
+  {
+   "id": "cytotoxics",
+   "title": "Cytotoxic drugs & their toxicities"
+  },
+  {
+   "id": "targeted",
+   "title": "Targeted & hormonal anticancer therapy"
+  },
+  {
+   "id": "supportive",
+   "title": "Supportive care in oncology"
+  },
+  {
+   "id": "immunosuppressants",
+   "title": "Immunosuppressants"
+  }
  ],
  "questions": [
-  {"id": "ON-01", "topic": "cytotoxics", "level": 1,
+  {
+   "id": "ON-01",
+   "topic": "cytotoxics",
+   "level": 1,
    "q": "Mesna is given with cyclophosphamide or ifosfamide to prevent:",
-   "options": ["Haemorrhagic cystitis", "Cardiotoxicity", "Nephrotoxicity from crystal formation", "Pulmonary fibrosis"],
+   "options": [
+    "Haemorrhagic cystitis",
+    "Cardiotoxicity",
+    "Nephrotoxicity from crystal formation",
+    "Pulmonary fibrosis"
+   ],
    "answer": 0,
-   "rationale": ["Correct. The metabolite acrolein damages bladder epithelium; mesna binds acrolein in urine. Hydration and frequent voiding also help.", "Cardiotoxicity is prevented with dexrazoxane for anthracyclines.", "Crystal nephropathy (e.g. methotrexate) is prevented by hydration and alkalinization.", "Pulmonary fibrosis is associated with bleomycin and busulfan."],
-   "ref": "KAT|Ch 54"},
-  {"id": "ON-02", "topic": "cytotoxics", "level": 1,
+   "rationale": [
+    "Correct. The metabolite acrolein damages bladder epithelium; mesna binds acrolein in urine. Hydration and frequent voiding also help.",
+    "Cardiotoxicity is prevented with dexrazoxane for anthracyclines.",
+    "Crystal nephropathy (e.g. methotrexate) is prevented by hydration and alkalinization.",
+    "Pulmonary fibrosis is associated with bleomycin and busulfan."
+   ],
+   "ref": "KAT|Ch 54"
+  },
+  {
+   "id": "ON-02",
+   "topic": "cytotoxics",
+   "level": 1,
    "q": "The dose-limiting chronic toxicity of doxorubicin is:",
-   "options": ["Cumulative dose-dependent cardiomyopathy", "Haemorrhagic cystitis", "Peripheral neuropathy", "Ototoxicity"],
+   "options": [
+    "Cumulative dose-dependent cardiomyopathy",
+    "Haemorrhagic cystitis",
+    "Peripheral neuropathy",
+    "Ototoxicity"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Anthracycline cardiotoxicity rises with cumulative dose (keep within lifetime maximum, ≈ 450–550 mg/m^{2}); monitor LVEF (echo/MUGA). Also red urine and severe tissue necrosis if extravasated.", "Haemorrhagic cystitis is caused by cyclophosphamide/ifosfamide.", "Peripheral neuropathy is caused by vincristine, taxanes and platinum drugs.", "Ototoxicity is caused by cisplatin."],
-   "ref": "KAT|Ch 54"},
-  {"id": "ON-03", "topic": "cytotoxics", "level": 2,
+   "rationale": [
+    "Correct. Anthracycline cardiotoxicity rises with cumulative dose (keep within lifetime maximum, ≈ 450–550 mg/m^{2}); monitor LVEF (echo/MUGA). Also red urine and severe tissue necrosis if extravasated.",
+    "Haemorrhagic cystitis is caused by cyclophosphamide/ifosfamide.",
+    "Peripheral neuropathy is caused by vincristine, taxanes and platinum drugs.",
+    "Ototoxicity is caused by cisplatin."
+   ],
+   "ref": "KAT|Ch 54"
+  },
+  {
+   "id": "ON-03",
+   "topic": "cytotoxics",
+   "level": 2,
    "q": "Which statement about vincristine is correct?",
-   "options": ["Its main toxicity is myelosuppression", "It is fatal if given intrathecally; its dose-limiting toxicity is peripheral neuropathy (and constipation/ileus)", "It causes haemorrhagic cystitis", "It is given orally"],
+   "options": [
+    "Its main toxicity is myelosuppression",
+    "It is fatal if given intrathecally; its dose-limiting toxicity is peripheral neuropathy (and constipation/ileus)",
+    "It causes haemorrhagic cystitis",
+    "It is given orally"
+   ],
    "answer": 1,
-   "rationale": ["Vincristine is relatively marrow-sparing (vinblastine is more myelosuppressive).", "Correct. Vinca alkaloids inhibit microtubule assembly. Inadvertent intrathecal administration causes ascending paralysis and death; it must be dispensed in mini-bags with warning labels ('for intravenous use only — fatal if given by other routes').", "Haemorrhagic cystitis is caused by oxazaphosphorines.", "It is given IV."],
-   "ref": "BNF|Vincristine sulfate"},
-  {"id": "ON-04", "topic": "cytotoxics", "level": 2,
+   "rationale": [
+    "Vincristine is relatively marrow-sparing (vinblastine is more myelosuppressive).",
+    "Correct. Vinca alkaloids inhibit microtubule assembly. Inadvertent intrathecal administration causes ascending paralysis and death; it must be dispensed in mini-bags with warning labels ('for intravenous use only — fatal if given by other routes').",
+    "Haemorrhagic cystitis is caused by oxazaphosphorines.",
+    "It is given IV."
+   ],
+   "ref": "BNF|Vincristine sulfate"
+  },
+  {
+   "id": "ON-04",
+   "topic": "cytotoxics",
+   "level": 2,
    "q": "Which cytotoxic drug requires vigorous IV hydration because of nephrotoxicity and also causes ototoxicity and severe nausea?",
-   "options": ["Cisplatin", "Bleomycin", "Vincristine", "Busulfan"],
+   "options": [
+    "Cisplatin",
+    "Bleomycin",
+    "Vincristine",
+    "Busulfan"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Cisplatin forms DNA cross-links; also causes hypomagnesaemia, peripheral neuropathy and highly emetogenic nausea (needs 5-HT_{3} + NK_{1} antagonists + dexamethasone). Carboplatin is less nephrotoxic but more myelosuppressive.", "Bleomycin's main toxicity is pulmonary fibrosis.", "Vincristine causes neuropathy.", "Busulfan causes myelosuppression and pulmonary fibrosis."],
-   "ref": "KAT|Ch 54"},
-  {"id": "ON-05", "topic": "cytotoxics", "level": 2,
+   "rationale": [
+    "Correct. Cisplatin forms DNA cross-links; also causes hypomagnesaemia, peripheral neuropathy and highly emetogenic nausea (needs 5-HT_{3} + NK_{1} antagonists + dexamethasone). Carboplatin is less nephrotoxic but more myelosuppressive.",
+    "Bleomycin's main toxicity is pulmonary fibrosis.",
+    "Vincristine causes neuropathy.",
+    "Busulfan causes myelosuppression and pulmonary fibrosis."
+   ],
+   "ref": "KAT|Ch 54"
+  },
+  {
+   "id": "ON-05",
+   "topic": "cytotoxics",
+   "level": 2,
    "q": "Oral methotrexate for rheumatoid arthritis is taken:",
-   "options": ["Once daily", "Once WEEKLY on the same day, with folic acid on a different day", "Twice daily", "Only during flares"],
+   "options": [
+    "Once daily",
+    "Once WEEKLY on the same day, with folic acid on a different day",
+    "Twice daily",
+    "Only during flares"
+   ],
    "answer": 1,
-   "rationale": ["Daily dosing errors have caused fatal toxicity (marrow suppression, mucositis).", "Correct. Prescribe and dispense only one tablet strength (usually 2.5 mg), state the day of the week, and counsel on signs of toxicity (sore throat, bruising, mouth ulcers). Monitor FBC, LFTs and renal function.", "Methotrexate for RA is never given twice daily.", "It is a regular disease-modifying drug."],
+   "rationale": [
+    "Daily dosing errors have caused fatal toxicity (marrow suppression, mucositis).",
+    "Correct. Prescribe and dispense only one tablet strength (usually 2.5 mg), state the day of the week, and counsel on signs of toxicity (sore throat, bruising, mouth ulcers). Monitor FBC, LFTs and renal function.",
+    "Methotrexate for RA is never given twice daily.",
+    "It is a regular disease-modifying drug."
+   ],
    "pearl": "Avoid trimethoprim/co-trimoxazole with methotrexate (additive antifolate effect — marrow aplasia). NSAIDs and PPIs may reduce methotrexate excretion.",
-   "ref": "BNF|Methotrexate — MHRA advice"},
-  {"id": "ON-06", "topic": "cytotoxics", "level": 3,
+   "ref": "BNF|Methotrexate — MHRA advice"
+  },
+  {
+   "id": "ON-06",
+   "topic": "cytotoxics",
+   "level": 3,
    "q": "Before fluorouracil or capecitabine, testing for deficiency of which enzyme is recommended to prevent severe toxicity?",
-   "options": ["Dihydropyrimidine dehydrogenase (DPD)", "Thiopurine methyltransferase (TPMT)", "Glucose-6-phosphate dehydrogenase", "UDP-glucuronosyltransferase 1A1 only"],
+   "options": [
+    "Dihydropyrimidine dehydrogenase (DPD)",
+    "Thiopurine methyltransferase (TPMT)",
+    "Glucose-6-phosphate dehydrogenase",
+    "UDP-glucuronosyltransferase 1A1 only"
+   ],
    "answer": 0,
-   "rationale": ["Correct. DPD inactivates >80% of fluorouracil; deficiency causes severe or fatal mucositis, diarrhoea, neutropenia and neurotoxicity (MHRA 2020).", "TPMT is relevant to azathioprine and mercaptopurine.", "G6PD is relevant to oxidant drugs like rasburicase.", "UGT1A1 deficiency predicts irinotecan toxicity."],
-   "ref": "BNF|Fluorouracil"},
-  {"id": "ON-07", "topic": "targeted", "level": 1,
+   "rationale": [
+    "Correct. DPD inactivates >80% of fluorouracil; deficiency causes severe or fatal mucositis, diarrhoea, neutropenia and neurotoxicity (MHRA 2020).",
+    "TPMT is relevant to azathioprine and mercaptopurine.",
+    "G6PD is relevant to oxidant drugs like rasburicase.",
+    "UGT1A1 deficiency predicts irinotecan toxicity."
+   ],
+   "ref": "BNF|Fluorouracil"
+  },
+  {
+   "id": "ON-07",
+   "topic": "targeted",
+   "level": 1,
    "q": "Imatinib is effective in chronic myeloid leukaemia because it inhibits:",
-   "options": ["The BCR-ABL tyrosine kinase produced by the Philadelphia chromosome", "HER2", "VEGF", "Topoisomerase I"],
+   "options": [
+    "The BCR-ABL tyrosine kinase produced by the Philadelphia chromosome",
+    "HER2",
+    "VEGF",
+    "Topoisomerase I"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Imatinib also inhibits c-KIT (GIST) and PDGFR. It is a CYP3A4 substrate. Side effects: oedema, muscle cramps, rash.", "HER2 is targeted by trastuzumab.", "VEGF is targeted by bevacizumab.", "Topoisomerase I is targeted by irinotecan and topotecan."],
-   "ref": "KAT|Ch 54"},
-  {"id": "ON-08", "topic": "targeted", "level": 2,
+   "rationale": [
+    "Correct. Imatinib also inhibits c-KIT (GIST) and PDGFR. It is a CYP3A4 substrate. Side effects: oedema, muscle cramps, rash.",
+    "HER2 is targeted by trastuzumab.",
+    "VEGF is targeted by bevacizumab.",
+    "Topoisomerase I is targeted by irinotecan and topotecan."
+   ],
+   "ref": "KAT|Ch 54"
+  },
+  {
+   "id": "ON-08",
+   "topic": "targeted",
+   "level": 2,
    "q": "Before and during trastuzumab therapy for HER2-positive breast cancer, which monitoring is required?",
-   "options": ["Cardiac function (LVEF) at baseline and every 3 months", "Audiometry", "Pulmonary function tests every week", "Visual fields"],
+   "options": [
+    "Cardiac function (LVEF) at baseline and every 3 months",
+    "Audiometry",
+    "Pulmonary function tests every week",
+    "Visual fields"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Trastuzumab causes (mostly reversible) cardiac dysfunction, increased with anthracyclines.", "Audiometry is for cisplatin.", "Weekly PFTs are not needed.", "Visual fields are not needed."],
-   "ref": "BNF|Trastuzumab"},
-  {"id": "ON-09", "topic": "targeted", "level": 2,
+   "rationale": [
+    "Correct. Trastuzumab causes (mostly reversible) cardiac dysfunction, increased with anthracyclines.",
+    "Audiometry is for cisplatin.",
+    "Weekly PFTs are not needed.",
+    "Visual fields are not needed."
+   ],
+   "ref": "BNF|Trastuzumab"
+  },
+  {
+   "id": "ON-09",
+   "topic": "targeted",
+   "level": 2,
    "q": "Letrozole and anastrozole are used in postmenopausal women with hormone receptor–positive breast cancer. Their mechanism and a key adverse effect are:",
-   "options": ["Aromatase inhibition; bone loss (osteoporosis) and arthralgia", "Oestrogen receptor agonism; endometrial cancer", "GnRH agonism; tumour flare", "Androgen receptor antagonism; gynaecomastia"],
+   "options": [
+    "Aromatase inhibition; bone loss (osteoporosis) and arthralgia",
+    "Oestrogen receptor agonism; endometrial cancer",
+    "GnRH agonism; tumour flare",
+    "Androgen receptor antagonism; gynaecomastia"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Aromatase inhibitors block peripheral conversion of androgens to oestrogen; they are ineffective as monotherapy in premenopausal women with functioning ovaries. Monitor bone density.", "Endometrial risk is associated with tamoxifen (partial agonist).", "Tumour flare occurs with GnRH agonists (goserelin) in prostate cancer.", "Anti-androgens (bicalutamide) cause gynaecomastia."],
-   "ref": "KAT|Ch 54"},
-  {"id": "ON-10", "topic": "supportive", "level": 2,
+   "rationale": [
+    "Correct. Aromatase inhibitors block peripheral conversion of androgens to oestrogen; they are ineffective as monotherapy in premenopausal women with functioning ovaries. Monitor bone density.",
+    "Endometrial risk is associated with tamoxifen (partial agonist).",
+    "Tumour flare occurs with GnRH agonists (goserelin) in prostate cancer.",
+    "Anti-androgens (bicalutamide) cause gynaecomastia."
+   ],
+   "ref": "KAT|Ch 54"
+  },
+  {
+   "id": "ON-10",
+   "topic": "supportive",
+   "level": 2,
    "q": "A patient with high-grade lymphoma will start chemotherapy. Which drug best prevents tumour lysis syndrome–related hyperuricaemia in a high-risk patient, and what must be checked first?",
-   "options": ["Rasburicase; G6PD status", "Allopurinol; TPMT activity", "Febuxostat; HLA-B*15:02", "Probenecid; urine pH"],
+   "options": [
+    "Rasburicase; G6PD status",
+    "Allopurinol; TPMT activity",
+    "Febuxostat; HLA-B*15:02",
+    "Probenecid; urine pH"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Rasburicase (recombinant urate oxidase) converts uric acid to allantoin, producing H_{2}O_{2} — which causes haemolysis and methaemoglobinaemia in G6PD deficiency. Allopurinol with hydration is used for intermediate risk.", "Allopurinol is used for lower-risk patients; TPMT is not relevant to it.", "HLA-B*15:02 relates to carbamazepine (HLA-B*58:01 relates to allopurinol).", "Uricosurics are contraindicated in tumour lysis — they increase urate nephropathy."],
-   "ref": "BNF|Rasburicase"},
-  {"id": "ON-11", "topic": "supportive", "level": 2,
+   "rationale": [
+    "Correct. Rasburicase (recombinant urate oxidase) converts uric acid to allantoin, producing H_{2}O_{2} — which causes haemolysis and methaemoglobinaemia in G6PD deficiency. Allopurinol with hydration is used for intermediate risk.",
+    "Allopurinol is used for lower-risk patients; TPMT is not relevant to it.",
+    "HLA-B*15:02 relates to carbamazepine (HLA-B*58:01 relates to allopurinol).",
+    "Uricosurics are contraindicated in tumour lysis — they increase urate nephropathy."
+   ],
+   "ref": "BNF|Rasburicase"
+  },
+  {
+   "id": "ON-11",
+   "topic": "supportive",
+   "level": 2,
    "q": "A patient 10 days after chemotherapy has a temperature of 38.5 °C and neutrophils 0.3 × 10^{9}/L. What is the correct immediate management?",
-   "options": ["Wait for culture results before giving antibiotics", "Start broad-spectrum IV antibiotics (e.g. piperacillin–tazobactam) within 1 hour after cultures", "Give paracetamol and review tomorrow", "Give G-CSF only"],
+   "options": [
+    "Wait for culture results before giving antibiotics",
+    "Start broad-spectrum IV antibiotics (e.g. piperacillin–tazobactam) within 1 hour after cultures",
+    "Give paracetamol and review tomorrow",
+    "Give G-CSF only"
+   ],
    "answer": 1,
-   "rationale": ["Delay increases mortality in neutropenic sepsis.", "Correct. Neutropenic sepsis is a medical emergency; empirical antipseudomonal β-lactam within 1 hour ('door-to-needle').", "Masking fever and delaying treatment is dangerous.", "G-CSF is not a substitute for antibiotics in established neutropenic sepsis."],
-   "ref": "BNF|Neutropenic sepsis"},
-  {"id": "ON-12", "topic": "immunosuppressants", "level": 2,
+   "rationale": [
+    "Delay increases mortality in neutropenic sepsis.",
+    "Correct. Neutropenic sepsis is a medical emergency; empirical antipseudomonal β-lactam within 1 hour ('door-to-needle').",
+    "Masking fever and delaying treatment is dangerous.",
+    "G-CSF is not a substitute for antibiotics in established neutropenic sepsis."
+   ],
+   "ref": "BNF|Neutropenic sepsis"
+  },
+  {
+   "id": "ON-12",
+   "topic": "immunosuppressants",
+   "level": 2,
    "q": "Tacrolimus and ciclosporin share which mechanism and major toxicity?",
-   "options": ["Calcineurin inhibition; nephrotoxicity", "mTOR inhibition; impaired wound healing", "Purine synthesis inhibition; teratogenicity", "Anti-CD20; infusion reactions"],
+   "options": [
+    "Calcineurin inhibition; nephrotoxicity",
+    "mTOR inhibition; impaired wound healing",
+    "Purine synthesis inhibition; teratogenicity",
+    "Anti-CD20; infusion reactions"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Both block calcineurin → reduce IL-2 transcription in T cells. They are CYP3A4/P-gp substrates (many interactions); TDM (trough levels) is required. Also hypertension, hyperkalaemia, hypomagnesaemia, neurotoxicity; tacrolimus causes diabetes, ciclosporin gingival hyperplasia and hirsutism.", "mTOR inhibitors are sirolimus and everolimus.", "Mycophenolate inhibits purine synthesis (IMP dehydrogenase) and is teratogenic.", "Anti-CD20 is rituximab."],
-   "ref": "KAT|Ch 55"},
-  {"id": "ON-13", "topic": "immunosuppressants", "level": 2,
+   "rationale": [
+    "Correct. Both block calcineurin → reduce IL-2 transcription in T cells. They are CYP3A4/P-gp substrates (many interactions); TDM (trough levels) is required. Also hypertension, hyperkalaemia, hypomagnesaemia, neurotoxicity; tacrolimus causes diabetes, ciclosporin gingival hyperplasia and hirsutism.",
+    "mTOR inhibitors are sirolimus and everolimus.",
+    "Mycophenolate inhibits purine synthesis (IMP dehydrogenase) and is teratogenic.",
+    "Anti-CD20 is rituximab."
+   ],
+   "ref": "KAT|Ch 55"
+  },
+  {
+   "id": "ON-13",
+   "topic": "immunosuppressants",
+   "level": 2,
    "q": "Before starting azathioprine, which test predicts the risk of severe myelosuppression?",
-   "options": ["TPMT activity (thiopurine methyltransferase)", "DPD activity", "HLA-B*57:01", "Serum ACE level"],
+   "options": [
+    "TPMT activity (thiopurine methyltransferase)",
+    "DPD activity",
+    "HLA-B*57:01",
+    "Serum ACE level"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Low or absent TPMT activity leads to accumulation of cytotoxic thioguanine nucleotides; reduce the dose or avoid. FBC monitoring is still required.", "DPD relates to fluoropyrimidines.", "HLA-B*57:01 relates to abacavir.", "Serum ACE is a sarcoidosis marker."],
-   "ref": "BNF|Azathioprine"},
-  {"id": "ON-14", "topic": "immunosuppressants", "level": 2,
+   "rationale": [
+    "Correct. Low or absent TPMT activity leads to accumulation of cytotoxic thioguanine nucleotides; reduce the dose or avoid. FBC monitoring is still required.",
+    "DPD relates to fluoropyrimidines.",
+    "HLA-B*57:01 relates to abacavir.",
+    "Serum ACE is a sarcoidosis marker."
+   ],
+   "ref": "BNF|Azathioprine"
+  },
+  {
+   "id": "ON-14",
+   "topic": "immunosuppressants",
+   "level": 2,
    "q": "Mycophenolate mofetil requires a pregnancy prevention programme because it:",
-   "options": ["Is a major human teratogen (miscarriage and congenital malformations)", "Causes ovarian failure", "Is excreted only in breast milk", "Causes hyperemesis gravidarum"],
+   "options": [
+    "Is a major human teratogen (miscarriage and congenital malformations)",
+    "Causes ovarian failure",
+    "Is excreted only in breast milk",
+    "Causes hyperemesis gravidarum"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Women need two forms of contraception and pregnancy tests; men should use condoms during and for 90 days after treatment (MHRA advice updated 2018/2023).", "Ovarian failure is associated with cyclophosphamide.", "This is incorrect.", "This is incorrect."],
-   "ref": "BNF|Mycophenolate mofetil"},
-  {"id": "ON-15", "topic": "supportive", "level": 1,
+   "rationale": [
+    "Correct. Women need two forms of contraception and pregnancy tests; men should use condoms during and for 90 days after treatment (MHRA advice updated 2018/2023).",
+    "Ovarian failure is associated with cyclophosphamide.",
+    "This is incorrect.",
+    "This is incorrect."
+   ],
+   "ref": "BNF|Mycophenolate mofetil"
+  },
+  {
+   "id": "ON-15",
+   "topic": "supportive",
+   "level": 1,
    "q": "Which regimen is recommended to prevent acute nausea with highly emetogenic chemotherapy (e.g. cisplatin)?",
-   "options": ["NK_{1} antagonist (aprepitant) + 5-HT_{3} antagonist + dexamethasone (± olanzapine)", "Metoclopramide alone", "Cyclizine alone", "Loperamide"],
+   "options": [
+    "NK_{1} antagonist (aprepitant) + 5-HT_{3} antagonist + dexamethasone (± olanzapine)",
+    "Metoclopramide alone",
+    "Cyclizine alone",
+    "Loperamide"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Triple (or quadruple with olanzapine) prophylaxis is standard for highly emetogenic regimens. Aprepitant moderately inhibits CYP3A4 — reduce the dexamethasone dose.", "Metoclopramide alone is inadequate.", "Cyclizine alone is inadequate.", "Loperamide is an antidiarrhoeal."],
-   "ref": "KAT|Ch 62"}
+   "rationale": [
+    "Correct. Triple (or quadruple with olanzapine) prophylaxis is standard for highly emetogenic regimens. Aprepitant moderately inhibits CYP3A4 — reduce the dexamethasone dose.",
+    "Metoclopramide alone is inadequate.",
+    "Cyclizine alone is inadequate.",
+    "Loperamide is an antidiarrhoeal."
+   ],
+   "ref": "KAT|Ch 62"
+  },
+  {
+   "id": "ONX-01",
+   "topic": "cytotoxics",
+   "level": 2,
+   "q": "Cyclophosphamide's haemorrhagic cystitis is prevented by:",
+   "options": [
+    "Mesna (binds acrolein) and hydration",
+    "Leucovorin",
+    "Dexrazoxane",
+    "Amifostine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Also with ifosfamide.",
+    "Methotrexate rescue.",
+    "Doxorubicin cardioprotection.",
+    "Cisplatin nephroprotection."
+   ],
+   "ref": "KAT|Ch 54"
+  },
+  {
+   "id": "ONX-02",
+   "topic": "cytotoxics",
+   "level": 2,
+   "q": "Doxorubicin's dose-limiting cumulative toxicity is:",
+   "options": [
+    "Cardiomyopathy (free radicals) — monitor LVEF; dexrazoxane protects",
+    "Pulmonary fibrosis",
+    "Nephrotoxicity",
+    "Neuropathy"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Red urine; vesicant.",
+    "Bleomycin.",
+    "Cisplatin.",
+    "Vincristine."
+   ],
+   "ref": "KAT|Ch 54"
+  },
+  {
+   "id": "ONX-03",
+   "topic": "cytotoxics",
+   "level": 2,
+   "q": "Leucovorin (folinic acid) rescue after high-dose methotrexate works because:",
+   "options": [
+    "It supplies reduced folate downstream of the blocked dihydrofolate reductase",
+    "It inhibits methotrexate uptake",
+    "It increases methotrexate excretion",
+    "It is an antioxidant"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Glucarpidase degrades methotrexate in renal failure.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 54"
+  },
+  {
+   "id": "ONX-04",
+   "topic": "cytotoxics",
+   "level": 2,
+   "q": "Irinotecan's major toxicities are:",
+   "options": [
+    "Severe diarrhoea (early cholinergic and late) and neutropenia; UGT1A1*28 increases risk",
+    "Cardiotoxicity",
+    "Pulmonary fibrosis",
+    "Haemorrhagic cystitis"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Topoisomerase I inhibitor.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 54"
+  },
+  {
+   "id": "ONX-05",
+   "topic": "cytotoxics",
+   "level": 2,
+   "q": "Mercaptopurine dose must be greatly reduced with allopurinol because:",
+   "options": [
+    "Xanthine oxidase metabolizes mercaptopurine; inhibition raises its levels (myelosuppression)",
+    "Allopurinol increases its absorption",
+    "Both cause hyperuricaemia",
+    "Allopurinol inhibits TPMT"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. TPMT status also matters.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 54"
+  },
+  {
+   "id": "ONX-06",
+   "topic": "cytotoxics",
+   "level": 2,
+   "q": "Cytarabine is a:",
+   "options": [
+    "Pyrimidine analogue (S-phase) used in AML; high doses cause cerebellar toxicity and conjunctivitis",
+    "Alkylating agent",
+    "Microtubule inhibitor",
+    "Topoisomerase II inhibitor"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Inhibits DNA polymerase.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 54"
+  },
+  {
+   "id": "ONX-07",
+   "topic": "cytotoxics",
+   "level": 2,
+   "q": "Bleomycin is notable for:",
+   "options": [
+    "Pulmonary fibrosis with minimal myelosuppression",
+    "Cardiotoxicity",
+    "Severe myelosuppression",
+    "Ototoxicity"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. G₂-phase specific; DNA strand breaks via free radicals.",
+    "Doxorubicin.",
+    "Minimal.",
+    "Cisplatin."
+   ],
+   "ref": "KAT|Ch 54"
+  },
+  {
+   "id": "ONX-08",
+   "topic": "targeted",
+   "level": 2,
+   "q": "Imatinib treats chronic myeloid leukaemia by inhibiting:",
+   "options": [
+    "BCR-ABL tyrosine kinase (also c-KIT in GIST)",
+    "HER2",
+    "EGFR",
+    "VEGF"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Fluid retention, myelosuppression.",
+    "Trastuzumab.",
+    "Erlotinib, gefitinib.",
+    "Bevacizumab."
+   ],
+   "ref": "KAT|Ch 55"
+  },
+  {
+   "id": "ONX-09",
+   "topic": "targeted",
+   "level": 2,
+   "q": "Trastuzumab requires cardiac monitoring because it can cause:",
+   "options": [
+    "Reversible cardiomyopathy (↓ LVEF), especially with anthracyclines",
+    "Pulmonary fibrosis",
+    "Hepatitis",
+    "Nephrotoxicity"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Target: HER2.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 55"
+  },
+  {
+   "id": "ONX-10",
+   "topic": "targeted",
+   "level": 2,
+   "q": "Bevacizumab (anti-VEGF) adverse effects include:",
+   "options": [
+    "Hypertension, proteinuria, impaired wound healing, bleeding and GI perforation",
+    "Hypotension",
+    "Hyperkalaemia",
+    "Alopecia predominantly"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Stop before surgery.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 55"
+  },
+  {
+   "id": "ONX-11",
+   "topic": "targeted",
+   "level": 2,
+   "q": "Checkpoint inhibitors (pembrolizumab, nivolumab) cause adverse effects mainly through:",
+   "options": [
+    "Immune-related inflammation (colitis, hepatitis, pneumonitis, endocrinopathies) — treated with corticosteroids",
+    "Direct DNA damage",
+    "Myelosuppression mainly",
+    "Microtubule toxicity"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. They block PD-1/PD-L1 or CTLA-4.",
+    "No.",
+    "Not typical.",
+    "No."
+   ],
+   "ref": "KAT|Ch 55"
+  },
+  {
+   "id": "ONX-12",
+   "topic": "supportive",
+   "level": 2,
+   "q": "Oprelvekin (IL-11) and romiplostim are used to:",
+   "options": [
+    "Raise platelet counts",
+    "Raise neutrophils",
+    "Raise haemoglobin",
+    "Prevent vomiting"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Thrombopoietic.",
+    "Filgrastim.",
+    "Epoetin.",
+    "No."
+   ],
+   "ref": "KAT|Ch 33"
+  },
+  {
+   "id": "ONX-13",
+   "topic": "immunosuppressants",
+   "level": 2,
+   "q": "Ciclosporin and tacrolimus suppress T cells by:",
+   "options": [
+    "Inhibiting calcineurin, preventing IL-2 transcription",
+    "Inhibiting mTOR",
+    "Inhibiting purine synthesis",
+    "Binding CD3"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Nephrotoxicity; CYP3A4 interactions.",
+    "Sirolimus/everolimus.",
+    "Azathioprine, mycophenolate.",
+    "Muromonab."
+   ],
+   "ref": "KAT|Ch 55"
+  },
+  {
+   "id": "ONX-14",
+   "topic": "immunosuppressants",
+   "level": 2,
+   "q": "Which is a key difference of sirolimus compared with calcineurin inhibitors?",
+   "options": [
+    "Inhibits mTOR (blocks response to IL-2); less nephrotoxic but causes hyperlipidaemia and impaired wound healing",
+    "More nephrotoxic",
+    "Inhibits calcineurin",
+    "Has no drug interactions"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Used on drug-eluting stents.",
+    "Less.",
+    "No.",
+    "CYP3A4 substrate."
+   ],
+   "ref": "KAT|Ch 55"
+  },
+  {
+   "id": "ONX-15",
+   "topic": "immunosuppressants",
+   "level": 2,
+   "q": "Before starting an anti-TNF agent (infliximab, adalimumab, etanercept), screen for:",
+   "options": [
+    "Latent tuberculosis and hepatitis B",
+    "G6PD",
+    "HLA-B*57:01",
+    "TPMT"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Risk of reactivation.",
+    "No.",
+    "Abacavir.",
+    "Azathioprine."
+   ],
+   "ref": "KAT|Ch 55"
+  },
+  {
+   "id": "ONX-16",
+   "topic": "immunosuppressants",
+   "level": 2,
+   "q": "Anakinra treats rheumatoid arthritis and autoinflammatory diseases by:",
+   "options": [
+    "Blocking the IL-1 receptor",
+    "Blocking TNF",
+    "Blocking IL-6 receptor",
+    "Depleting B cells"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Injection-site reactions common.",
+    "No.",
+    "Tocilizumab.",
+    "Rituximab."
+   ],
+   "ref": "KAT|Ch 55"
+  },
+  {
+   "id": "ONX-17",
+   "topic": "immunosuppressants",
+   "level": 2,
+   "q": "Mycophenolate mofetil acts by:",
+   "options": [
+    "Inhibiting inosine monophosphate dehydrogenase, reducing guanine nucleotides in lymphocytes",
+    "Inhibiting calcineurin",
+    "Blocking IL-2 receptor",
+    "Alkylating DNA"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Teratogenic; GI upset; leukopenia.",
+    "No.",
+    "Basiliximab.",
+    "No."
+   ],
+   "ref": "KAT|Ch 55"
+  }
  ]
 }

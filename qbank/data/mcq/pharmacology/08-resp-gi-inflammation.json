@@ -3,150 +3,1000 @@
  "title": "Respiratory, Gastrointestinal & Anti-inflammatory Drugs",
  "title_ar": "أدوية الجهاز التنفسي والهضمي ومضادات الالتهاب والنقرس",
  "stage": 4,
- "refs": ["KAT|Ch 16, 20, 36, 62", "LIP|Ch 36–40", "BNF|Ch 1, 3, 10"],
+ "refs": [
+  "KAT|Ch 16, 20, 36, 62",
+  "LIP|Ch 36–40",
+  "BNF|Ch 1, 3, 10"
+ ],
  "topics": [
-  {"id": "asthma-copd", "title": "Asthma & COPD drugs"},
-  {"id": "acid", "title": "Acid suppression & H. pylori"},
-  {"id": "gi-motility", "title": "Antiemetics, laxatives & IBD"},
-  {"id": "nsaids", "title": "NSAIDs & paracetamol"},
-  {"id": "gout", "title": "Gout"},
-  {"id": "antihistamines", "title": "Histamine & antihistamines"}
+  {
+   "id": "asthma-copd",
+   "title": "Asthma & COPD drugs"
+  },
+  {
+   "id": "acid",
+   "title": "Acid suppression & H. pylori"
+  },
+  {
+   "id": "gi-motility",
+   "title": "Antiemetics, laxatives & IBD"
+  },
+  {
+   "id": "nsaids",
+   "title": "NSAIDs & paracetamol"
+  },
+  {
+   "id": "gout",
+   "title": "Gout"
+  },
+  {
+   "id": "antihistamines",
+   "title": "Histamine & antihistamines"
+  }
  ],
  "questions": [
-  {"id": "RG-01", "topic": "asthma-copd", "level": 1,
+  {
+   "id": "RG-01",
+   "topic": "asthma-copd",
+   "level": 1,
    "q": "A patient using a beclometasone inhaler develops oral thrush. What advice prevents this?",
-   "options": ["Stop the inhaled steroid", "Rinse the mouth with water (and spit) after each dose and use a spacer with MDIs", "Take the inhaler with food", "Use the inhaler only when wheezy"],
+   "options": [
+    "Stop the inhaled steroid",
+    "Rinse the mouth with water (and spit) after each dose and use a spacer with MDIs",
+    "Take the inhaler with food",
+    "Use the inhaler only when wheezy"
+   ],
    "answer": 1,
-   "rationale": ["ICS are the cornerstone of asthma control; stopping increases exacerbation risk.", "Correct. Oropharyngeal deposition causes candidiasis and dysphonia; a spacer reduces deposition and improves lung delivery.", "Food has no effect on oral deposition.", "ICS must be used regularly; using them only for symptoms leaves inflammation untreated."],
-   "ref": "BNF|Corticosteroids (inhaled)"},
-  {"id": "RG-02", "topic": "asthma-copd", "level": 2,
+   "rationale": [
+    "ICS are the cornerstone of asthma control; stopping increases exacerbation risk.",
+    "Correct. Oropharyngeal deposition causes candidiasis and dysphonia; a spacer reduces deposition and improves lung delivery.",
+    "Food has no effect on oral deposition.",
+    "ICS must be used regularly; using them only for symptoms leaves inflammation untreated."
+   ],
+   "ref": "BNF|Corticosteroids (inhaled)"
+  },
+  {
+   "id": "RG-02",
+   "topic": "asthma-copd",
+   "level": 2,
    "q": "Why must a long-acting β_{2} agonist (e.g. salmeterol) never be used as monotherapy in asthma?",
-   "options": ["It is ineffective as a bronchodilator", "LABA without inhaled corticosteroid is associated with increased asthma-related deaths and severe exacerbations", "It causes oral thrush", "It is only licensed for COPD"],
+   "options": [
+    "It is ineffective as a bronchodilator",
+    "LABA without inhaled corticosteroid is associated with increased asthma-related deaths and severe exacerbations",
+    "It causes oral thrush",
+    "It is only licensed for COPD"
+   ],
    "answer": 1,
-   "rationale": ["LABAs are effective bronchodilators — the issue is masking of uncontrolled inflammation.", "Correct. Always combine with ICS, ideally in a single inhaler.", "Oral thrush is an ICS effect.", "LABAs are licensed in asthma combined with ICS."],
-   "ref": "BNF|Asthma"},
-  {"id": "RG-03", "topic": "asthma-copd", "level": 2,
+   "rationale": [
+    "LABAs are effective bronchodilators — the issue is masking of uncontrolled inflammation.",
+    "Correct. Always combine with ICS, ideally in a single inhaler.",
+    "Oral thrush is an ICS effect.",
+    "LABAs are licensed in asthma combined with ICS."
+   ],
+   "ref": "BNF|Asthma"
+  },
+  {
+   "id": "RG-03",
+   "topic": "asthma-copd",
+   "level": 2,
    "q": "A patient stable on theophylline starts ciprofloxacin and develops nausea, tachycardia and a seizure. What happened?",
-   "options": ["Ciprofloxacin induced theophylline metabolism, causing withdrawal", "Ciprofloxacin inhibited CYP1A2, raising theophylline to toxic levels", "Ciprofloxacin and theophylline precipitate in the gut", "Theophylline reduced ciprofloxacin efficacy"],
+   "options": [
+    "Ciprofloxacin induced theophylline metabolism, causing withdrawal",
+    "Ciprofloxacin inhibited CYP1A2, raising theophylline to toxic levels",
+    "Ciprofloxacin and theophylline precipitate in the gut",
+    "Theophylline reduced ciprofloxacin efficacy"
+   ],
    "answer": 1,
-   "rationale": ["Induction would lower levels; theophylline withdrawal does not cause seizures.", "Correct. Theophylline has a narrow range (10–20 mg/L) and is metabolized by CYP1A2. Inhibitors include ciprofloxacin, erythromycin/clarithromycin and fluvoxamine; smoking induces CYP1A2 (stopping smoking raises levels).", "There is no such precipitation.", "That would not explain the toxicity."],
-   "ref": "BNF|Theophylline"},
-  {"id": "RG-04", "topic": "asthma-copd", "level": 2,
+   "rationale": [
+    "Induction would lower levels; theophylline withdrawal does not cause seizures.",
+    "Correct. Theophylline has a narrow range (10–20 mg/L) and is metabolized by CYP1A2. Inhibitors include ciprofloxacin, erythromycin/clarithromycin and fluvoxamine; smoking induces CYP1A2 (stopping smoking raises levels).",
+    "There is no such precipitation.",
+    "That would not explain the toxicity."
+   ],
+   "ref": "BNF|Theophylline"
+  },
+  {
+   "id": "RG-04",
+   "topic": "asthma-copd",
+   "level": 2,
    "q": "High-dose nebulized salbutamol in acute severe asthma can cause which electrolyte disturbance?",
-   "options": ["Hyperkalaemia", "Hypokalaemia", "Hypernatraemia", "Hypercalcaemia"],
+   "options": [
+    "Hyperkalaemia",
+    "Hypokalaemia",
+    "Hypernatraemia",
+    "Hypercalcaemia"
+   ],
    "answer": 1,
-   "rationale": ["β_{2} agonists lower, not raise, potassium (they are even used to treat hyperkalaemia).", "Correct. β_{2} stimulation activates Na^{+}/K^{+}-ATPase, shifting K^{+} into cells; risk increases with steroids, theophylline and diuretics — monitor K^{+} in severe asthma.", "Sodium is not significantly affected.", "Calcium is not significantly affected."],
-   "ref": "BNF|Salbutamol"},
-  {"id": "RG-05", "topic": "asthma-copd", "level": 2,
+   "rationale": [
+    "β_{2} agonists lower, not raise, potassium (they are even used to treat hyperkalaemia).",
+    "Correct. β_{2} stimulation activates Na^{+}/K^{+}-ATPase, shifting K^{+} into cells; risk increases with steroids, theophylline and diuretics — monitor K^{+} in severe asthma.",
+    "Sodium is not significantly affected.",
+    "Calcium is not significantly affected."
+   ],
+   "ref": "BNF|Salbutamol"
+  },
+  {
+   "id": "RG-05",
+   "topic": "asthma-copd",
+   "level": 2,
    "q": "Montelukast carries an MHRA warning regarding:",
-   "options": ["Neuropsychiatric reactions (sleep disturbance, depression, agitation, suicidal thoughts)", "Hypokalaemia", "Tendon rupture", "Agranulocytosis"],
+   "options": [
+    "Neuropsychiatric reactions (sleep disturbance, depression, agitation, suicidal thoughts)",
+    "Hypokalaemia",
+    "Tendon rupture",
+    "Agranulocytosis"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Patients and carers should be told to report mood or behaviour changes. Montelukast is a cysteinyl leukotriene (CysLT1) receptor antagonist, useful in exercise- and aspirin-exacerbated asthma.", "Hypokalaemia is associated with β_{2} agonists.", "Tendon rupture is associated with fluoroquinolones.", "Agranulocytosis is not a recognized warning for montelukast."],
-   "ref": "BNF|Montelukast"},
-  {"id": "RG-06", "topic": "acid", "level": 1,
+   "rationale": [
+    "Correct. Patients and carers should be told to report mood or behaviour changes. Montelukast is a cysteinyl leukotriene (CysLT1) receptor antagonist, useful in exercise- and aspirin-exacerbated asthma.",
+    "Hypokalaemia is associated with β_{2} agonists.",
+    "Tendon rupture is associated with fluoroquinolones.",
+    "Agranulocytosis is not a recognized warning for montelukast."
+   ],
+   "ref": "BNF|Montelukast"
+  },
+  {
+   "id": "RG-06",
+   "topic": "acid",
+   "level": 1,
    "q": "Proton-pump inhibitors are most effective when taken:",
-   "options": ["30–60 minutes before the first meal of the day", "Immediately after a large meal", "At bedtime only, on an empty stomach", "With antacids at the same time"],
+   "options": [
+    "30–60 minutes before the first meal of the day",
+    "Immediately after a large meal",
+    "At bedtime only, on an empty stomach",
+    "With antacids at the same time"
+   ],
    "answer": 0,
-   "rationale": ["Correct. PPIs are prodrugs activated in the acidic canaliculus and bind irreversibly only to actively secreting H^{+}/K^{+}-ATPase pumps, which are stimulated by meals.", "Taken after meals, fewer active pumps are inhibited.", "Bedtime dosing is less effective unless a second dose is needed.", "Antacids raise pH and may reduce PPI activation."],
+   "rationale": [
+    "Correct. PPIs are prodrugs activated in the acidic canaliculus and bind irreversibly only to actively secreting H^{+}/K^{+}-ATPase pumps, which are stimulated by meals.",
+    "Taken after meals, fewer active pumps are inhibited.",
+    "Bedtime dosing is less effective unless a second dose is needed.",
+    "Antacids raise pH and may reduce PPI activation."
+   ],
    "pearl": "Long-term PPI risks: C. difficile, hypomagnesaemia, fractures, B12 deficiency, pneumonia; review the indication regularly and deprescribe when possible.",
-   "ref": "KAT|Ch 62"},
-  {"id": "RG-07", "topic": "acid", "level": 2,
+   "ref": "KAT|Ch 62"
+  },
+  {
+   "id": "RG-07",
+   "topic": "acid",
+   "level": 2,
    "q": "Which H_{2}-receptor antagonist inhibits several CYP enzymes and can cause gynaecomastia?",
-   "options": ["Famotidine", "Cimetidine", "Nizatidine", "Ranitidine"],
+   "options": [
+    "Famotidine",
+    "Cimetidine",
+    "Nizatidine",
+    "Ranitidine"
+   ],
    "answer": 1,
-   "rationale": ["Famotidine does not significantly inhibit CYP enzymes or cause gynaecomastia.", "Correct. Cimetidine inhibits CYP1A2, 2C9, 2D6 and 3A4 (raising warfarin, theophylline, phenytoin) and has anti-androgenic effects.", "Nizatidine has few interactions.", "Ranitidine had few interactions (it was withdrawn due to NDMA contamination)."],
-   "ref": "KAT|Ch 62"},
-  {"id": "RG-08", "topic": "acid", "level": 2,
+   "rationale": [
+    "Famotidine does not significantly inhibit CYP enzymes or cause gynaecomastia.",
+    "Correct. Cimetidine inhibits CYP1A2, 2C9, 2D6 and 3A4 (raising warfarin, theophylline, phenytoin) and has anti-androgenic effects.",
+    "Nizatidine has few interactions.",
+    "Ranitidine had few interactions (it was withdrawn due to NDMA contamination)."
+   ],
+   "ref": "KAT|Ch 62"
+  },
+  {
+   "id": "RG-08",
+   "topic": "acid",
+   "level": 2,
    "q": "First-line H. pylori eradication for a patient without penicillin allergy (BNF, 7 days) is:",
-   "options": ["PPI + amoxicillin + clarithromycin or metronidazole, twice daily", "PPI alone", "Bismuth alone for 1 day", "Amoxicillin + metronidazole without a PPI"],
+   "options": [
+    "PPI + amoxicillin + clarithromycin or metronidazole, twice daily",
+    "PPI alone",
+    "Bismuth alone for 1 day",
+    "Amoxicillin + metronidazole without a PPI"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Triple therapy for 7 days (14 days in some guidelines or where clarithromycin resistance is high); choose metronidazole if clarithromycin was used recently for any infection.", "A PPI alone does not eradicate H. pylori.", "Bismuth is used in quadruple regimens, not alone.", "Acid suppression is essential for antibiotic stability and efficacy."],
+   "rationale": [
+    "Correct. Triple therapy for 7 days (14 days in some guidelines or where clarithromycin resistance is high); choose metronidazole if clarithromycin was used recently for any infection.",
+    "A PPI alone does not eradicate H. pylori.",
+    "Bismuth is used in quadruple regimens, not alone.",
+    "Acid suppression is essential for antibiotic stability and efficacy."
+   ],
    "pearl": "Penicillin allergy: PPI + clarithromycin + metronidazole. Test for eradication with urea breath test at least 4 weeks after antibiotics and 2 weeks after stopping the PPI.",
-   "ref": "BNF|Helicobacter pylori infection"},
-  {"id": "RG-09", "topic": "acid", "level": 1,
+   "ref": "BNF|Helicobacter pylori infection"
+  },
+  {
+   "id": "RG-09",
+   "topic": "acid",
+   "level": 1,
    "q": "Misoprostol is used to prevent NSAID-induced ulcers. It is contraindicated in:",
-   "options": ["Elderly men", "Pregnancy", "Hypertension", "Diabetes"],
+   "options": [
+    "Elderly men",
+    "Pregnancy",
+    "Hypertension",
+    "Diabetes"
+   ],
    "answer": 1,
-   "rationale": ["Elderly men can use it.", "Correct. Misoprostol is a PGE_{1} analogue that causes uterine contractions — abortion and birth defects. Diarrhoea is common.", "Hypertension is not a contraindication.", "Diabetes is not a contraindication."],
-   "ref": "KAT|Ch 62"},
-  {"id": "RG-10", "topic": "gi-motility", "level": 1,
+   "rationale": [
+    "Elderly men can use it.",
+    "Correct. Misoprostol is a PGE_{1} analogue that causes uterine contractions — abortion and birth defects. Diarrhoea is common.",
+    "Hypertension is not a contraindication.",
+    "Diabetes is not a contraindication."
+   ],
+   "ref": "KAT|Ch 62"
+  },
+  {
+   "id": "RG-10",
+   "topic": "gi-motility",
+   "level": 1,
    "q": "Ondansetron prevents chemotherapy-induced nausea by:",
-   "options": ["Blocking 5-HT_{3} receptors on vagal afferents and in the chemoreceptor trigger zone", "Blocking D_{2} receptors", "Blocking NK_{1} receptors", "Blocking H_{1} receptors in the vestibular system"],
+   "options": [
+    "Blocking 5-HT_{3} receptors on vagal afferents and in the chemoreceptor trigger zone",
+    "Blocking D_{2} receptors",
+    "Blocking NK_{1} receptors",
+    "Blocking H_{1} receptors in the vestibular system"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Side effects: constipation, headache and dose-dependent QT prolongation (max 16 mg single IV dose).", "D_{2} antagonists are metoclopramide, domperidone and prochlorperazine.", "NK_{1} antagonists are aprepitant and fosaprepitant.", "H_{1} antagonists (cyclizine, promethazine) are used for motion sickness and vestibular nausea."],
-   "ref": "KAT|Ch 62"},
-  {"id": "RG-11", "topic": "gi-motility", "level": 2,
+   "rationale": [
+    "Correct. Side effects: constipation, headache and dose-dependent QT prolongation (max 16 mg single IV dose).",
+    "D_{2} antagonists are metoclopramide, domperidone and prochlorperazine.",
+    "NK_{1} antagonists are aprepitant and fosaprepitant.",
+    "H_{1} antagonists (cyclizine, promethazine) are used for motion sickness and vestibular nausea."
+   ],
+   "ref": "KAT|Ch 62"
+  },
+  {
+   "id": "RG-11",
+   "topic": "gi-motility",
+   "level": 2,
    "q": "Metoclopramide use is restricted to short-term (up to 5 days) because of the risk of:",
-   "options": ["Extrapyramidal effects and tardive dyskinesia, particularly in young people", "Hepatotoxicity", "Ototoxicity", "Peptic ulceration"],
+   "options": [
+    "Extrapyramidal effects and tardive dyskinesia, particularly in young people",
+    "Hepatotoxicity",
+    "Ototoxicity",
+    "Peptic ulceration"
+   ],
    "answer": 0,
-   "rationale": ["Correct. D_{2} blockade in the basal ganglia causes acute dystonia (especially in young women and children) and tardive dyskinesia; max 30 mg/day (0.5 mg/kg/day).", "Metoclopramide is not hepatotoxic.", "It is not ototoxic.", "It does not cause peptic ulceration."],
-   "ref": "BNF|Metoclopramide — MHRA advice"},
-  {"id": "RG-12", "topic": "gi-motility", "level": 2,
+   "rationale": [
+    "Correct. D_{2} blockade in the basal ganglia causes acute dystonia (especially in young women and children) and tardive dyskinesia; max 30 mg/day (0.5 mg/kg/day).",
+    "Metoclopramide is not hepatotoxic.",
+    "It is not ototoxic.",
+    "It does not cause peptic ulceration."
+   ],
+   "ref": "BNF|Metoclopramide — MHRA advice"
+  },
+  {
+   "id": "RG-12",
+   "topic": "gi-motility",
+   "level": 2,
    "q": "Lactulose is used in hepatic encephalopathy because it:",
-   "options": ["Is a stimulant laxative that increases peristalsis only", "Is fermented by colonic bacteria to acids that trap ammonia as ammonium (NH_{4}^{+}) and promotes its excretion", "Binds bile acids", "Kills ammonia-producing bacteria directly"],
+   "options": [
+    "Is a stimulant laxative that increases peristalsis only",
+    "Is fermented by colonic bacteria to acids that trap ammonia as ammonium (NH_{4}^{+}) and promotes its excretion",
+    "Binds bile acids",
+    "Kills ammonia-producing bacteria directly"
+   ],
    "answer": 1,
-   "rationale": ["Lactulose is an osmotic laxative.", "Correct. Colonic acidification converts NH_{3} to non-absorbable NH_{4}^{+}; titrate to 2–3 soft stools daily. Rifaximin reduces ammonia-producing bacteria.", "Colestyramine binds bile acids.", "Rifaximin, not lactulose, is the antibacterial."],
-   "ref": "BNF|Lactulose"},
-  {"id": "RG-13", "topic": "gi-motility", "level": 2,
+   "rationale": [
+    "Lactulose is an osmotic laxative.",
+    "Correct. Colonic acidification converts NH_{3} to non-absorbable NH_{4}^{+}; titrate to 2–3 soft stools daily. Rifaximin reduces ammonia-producing bacteria.",
+    "Colestyramine binds bile acids.",
+    "Rifaximin, not lactulose, is the antibacterial."
+   ],
+   "ref": "BNF|Lactulose"
+  },
+  {
+   "id": "RG-13",
+   "topic": "gi-motility",
+   "level": 2,
    "q": "Before starting infliximab for Crohn's disease, the patient must be screened for:",
-   "options": ["Latent tuberculosis (and hepatitis B)", "G6PD deficiency", "HLA-B*15:02", "Thyroid function"],
+   "options": [
+    "Latent tuberculosis (and hepatitis B)",
+    "G6PD deficiency",
+    "HLA-B*15:02",
+    "Thyroid function"
+   ],
    "answer": 0,
-   "rationale": ["Correct. TNF-α is essential for granuloma maintenance; anti-TNF therapy can reactivate latent TB and HBV.", "G6PD is not relevant to infliximab.", "HLA-B*15:02 is relevant to carbamazepine.", "Thyroid function is not a specific pre-infliximab screen."],
-   "ref": "KAT|Ch 55"},
-  {"id": "RG-14", "topic": "nsaids", "level": 1,
+   "rationale": [
+    "Correct. TNF-α is essential for granuloma maintenance; anti-TNF therapy can reactivate latent TB and HBV.",
+    "G6PD is not relevant to infliximab.",
+    "HLA-B*15:02 is relevant to carbamazepine.",
+    "Thyroid function is not a specific pre-infliximab screen."
+   ],
+   "ref": "KAT|Ch 55"
+  },
+  {
+   "id": "RG-14",
+   "topic": "nsaids",
+   "level": 1,
    "q": "Aspirin should not be given to children under 16 years for fever or pain because of the risk of:",
-   "options": ["Reye's syndrome", "Grey baby syndrome", "Kernicterus", "Tooth discolouration"],
+   "options": [
+    "Reye's syndrome",
+    "Grey baby syndrome",
+    "Kernicterus",
+    "Tooth discolouration"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Reye's syndrome (acute encephalopathy with fatty liver) is associated with aspirin given during viral illnesses. Kawasaki disease is a specialist exception.", "Grey baby syndrome is caused by chloramphenicol.", "Kernicterus is linked to sulfonamides in neonates.", "Tooth discolouration is caused by tetracyclines."],
-   "ref": "BNF|Aspirin"},
-  {"id": "RG-15", "topic": "nsaids", "level": 2,
+   "rationale": [
+    "Correct. Reye's syndrome (acute encephalopathy with fatty liver) is associated with aspirin given during viral illnesses. Kawasaki disease is a specialist exception.",
+    "Grey baby syndrome is caused by chloramphenicol.",
+    "Kernicterus is linked to sulfonamides in neonates.",
+    "Tooth discolouration is caused by tetracyclines."
+   ],
+   "ref": "BNF|Aspirin"
+  },
+  {
+   "id": "RG-15",
+   "topic": "nsaids",
+   "level": 2,
    "q": "Which combination ('triple whammy') markedly increases the risk of acute kidney injury?",
-   "options": ["NSAID + ACE inhibitor (or ARB) + diuretic", "Paracetamol + codeine + laxative", "Statin + aspirin + PPI", "Metformin + SGLT2 inhibitor + DPP-4 inhibitor"],
+   "options": [
+    "NSAID + ACE inhibitor (or ARB) + diuretic",
+    "Paracetamol + codeine + laxative",
+    "Statin + aspirin + PPI",
+    "Metformin + SGLT2 inhibitor + DPP-4 inhibitor"
+   ],
    "answer": 0,
-   "rationale": ["Correct. NSAIDs constrict the afferent arteriole (prostaglandin inhibition), ACE inhibitors dilate the efferent arteriole and diuretics reduce volume — GFR falls, especially during dehydration.", "This combination does not threaten renal perfusion.", "This combination does not cause the triple-whammy effect.", "This is not the classic AKI combination (though SGLT2 inhibitors should be paused during dehydrating illness)."],
-   "ref": "BNF|NSAIDs"},
-  {"id": "RG-16", "topic": "nsaids", "level": 2,
+   "rationale": [
+    "Correct. NSAIDs constrict the afferent arteriole (prostaglandin inhibition), ACE inhibitors dilate the efferent arteriole and diuretics reduce volume — GFR falls, especially during dehydration.",
+    "This combination does not threaten renal perfusion.",
+    "This combination does not cause the triple-whammy effect.",
+    "This is not the classic AKI combination (though SGLT2 inhibitors should be paused during dehydrating illness)."
+   ],
+   "ref": "BNF|NSAIDs"
+  },
+  {
+   "id": "RG-16",
+   "topic": "nsaids",
+   "level": 2,
    "q": "In paracetamol overdose, the hepatotoxic metabolite and the mechanism of the antidote are:",
-   "options": ["NAPQI; acetylcysteine replenishes glutathione", "Salicylate; bicarbonate alkalinizes urine", "Morphine; naloxone blocks μ receptors", "Formic acid; fomepizole blocks alcohol dehydrogenase"],
+   "options": [
+    "NAPQI; acetylcysteine replenishes glutathione",
+    "Salicylate; bicarbonate alkalinizes urine",
+    "Morphine; naloxone blocks μ receptors",
+    "Formic acid; fomepizole blocks alcohol dehydrogenase"
+   ],
    "answer": 0,
-   "rationale": ["Correct. In overdose glucuronidation and sulfation are saturated, more paracetamol goes through CYP2E1 to NAPQI, glutathione is depleted and NAPQI binds hepatocyte proteins. Acetylcysteine is a glutathione precursor and is most effective within 8 hours.", "This describes salicylate management.", "This describes opioid reversal.", "This describes methanol poisoning."],
-   "ref": "KAT|Ch 36"},
-  {"id": "RG-17", "topic": "gout", "level": 1,
+   "rationale": [
+    "Correct. In overdose glucuronidation and sulfation are saturated, more paracetamol goes through CYP2E1 to NAPQI, glutathione is depleted and NAPQI binds hepatocyte proteins. Acetylcysteine is a glutathione precursor and is most effective within 8 hours.",
+    "This describes salicylate management.",
+    "This describes opioid reversal.",
+    "This describes methanol poisoning."
+   ],
+   "ref": "KAT|Ch 36"
+  },
+  {
+   "id": "RG-17",
+   "topic": "gout",
+   "level": 1,
    "q": "Allopurinol lowers serum urate by inhibiting:",
-   "options": ["Xanthine oxidase", "Urate transporter URAT1", "Microtubule polymerization", "Cyclo-oxygenase"],
+   "options": [
+    "Xanthine oxidase",
+    "Urate transporter URAT1",
+    "Microtubule polymerization",
+    "Cyclo-oxygenase"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Allopurinol (and its active metabolite oxipurinol) inhibits xanthine oxidase; febuxostat is a non-purine inhibitor.", "URAT1 is inhibited by uricosurics (probenecid, lesinurad, benzbromarone).", "Colchicine inhibits microtubule polymerization in neutrophils.", "NSAIDs inhibit COX."],
-   "ref": "KAT|Ch 36"},
-  {"id": "RG-18", "topic": "gout", "level": 2,
+   "rationale": [
+    "Correct. Allopurinol (and its active metabolite oxipurinol) inhibits xanthine oxidase; febuxostat is a non-purine inhibitor.",
+    "URAT1 is inhibited by uricosurics (probenecid, lesinurad, benzbromarone).",
+    "Colchicine inhibits microtubule polymerization in neutrophils.",
+    "NSAIDs inhibit COX."
+   ],
+   "ref": "KAT|Ch 36"
+  },
+  {
+   "id": "RG-18",
+   "topic": "gout",
+   "level": 2,
    "q": "A patient on azathioprine is prescribed allopurinol. What is the main concern?",
-   "options": ["Allopurinol reduces azathioprine efficacy", "Allopurinol inhibits xanthine oxidase metabolism of 6-mercaptopurine, causing life-threatening bone-marrow suppression", "The combination causes hyperuricaemia", "No interaction exists"],
+   "options": [
+    "Allopurinol reduces azathioprine efficacy",
+    "Allopurinol inhibits xanthine oxidase metabolism of 6-mercaptopurine, causing life-threatening bone-marrow suppression",
+    "The combination causes hyperuricaemia",
+    "No interaction exists"
+   ],
    "answer": 1,
-   "rationale": ["The interaction increases, not reduces, azathioprine effect.", "Correct. Avoid the combination, or reduce the azathioprine/mercaptopurine dose to one-quarter with close FBC monitoring.", "Allopurinol lowers uric acid.", "This is a serious, well-known interaction."],
-   "ref": "BNF|Interactions: azathioprine"},
-  {"id": "RG-19", "topic": "gout", "level": 2,
+   "rationale": [
+    "The interaction increases, not reduces, azathioprine effect.",
+    "Correct. Avoid the combination, or reduce the azathioprine/mercaptopurine dose to one-quarter with close FBC monitoring.",
+    "Allopurinol lowers uric acid.",
+    "This is a serious, well-known interaction."
+   ],
+   "ref": "BNF|Interactions: azathioprine"
+  },
+  {
+   "id": "RG-19",
+   "topic": "gout",
+   "level": 2,
    "q": "Which drug is appropriate for an acute gout flare in a patient with CKD (eGFR 25) and a history of peptic ulcer?",
-   "options": ["High-dose naproxen", "Short course of oral prednisolone (or intra-articular steroid)", "Starting allopurinol 300 mg immediately", "High-dose colchicine 1 mg every hour until diarrhoea"],
+   "options": [
+    "High-dose naproxen",
+    "Short course of oral prednisolone (or intra-articular steroid)",
+    "Starting allopurinol 300 mg immediately",
+    "High-dose colchicine 1 mg every hour until diarrhoea"
+   ],
    "answer": 1,
-   "rationale": ["NSAIDs are inappropriate with CKD and previous peptic ulcer.", "Correct. Corticosteroids are effective when NSAIDs and colchicine are unsuitable.", "Urate-lowering therapy does not treat an acute flare; allopurinol needs low starting doses in CKD.", "This outdated regimen causes severe toxicity; in CKD colchicine needs dose reduction or avoidance."],
+   "rationale": [
+    "NSAIDs are inappropriate with CKD and previous peptic ulcer.",
+    "Correct. Corticosteroids are effective when NSAIDs and colchicine are unsuitable.",
+    "Urate-lowering therapy does not treat an acute flare; allopurinol needs low starting doses in CKD.",
+    "This outdated regimen causes severe toxicity; in CKD colchicine needs dose reduction or avoidance."
+   ],
    "pearl": "BNF colchicine dose for acute gout: 500 micrograms 2–4 times daily until symptoms relieved, max 6 mg per course; do not repeat within 3 days.",
-   "ref": "BNF|Gout"},
-  {"id": "RG-20", "topic": "antihistamines", "level": 1,
+   "ref": "BNF|Gout"
+  },
+  {
+   "id": "RG-20",
+   "topic": "antihistamines",
+   "level": 1,
    "q": "Compared with chlorphenamine, cetirizine and loratadine:",
-   "options": ["Cause more sedation because they cross the BBB more readily", "Cause less sedation and fewer antimuscarinic effects because they penetrate the CNS poorly", "Are more effective for motion sickness", "Are H_{2} antagonists"],
+   "options": [
+    "Cause more sedation because they cross the BBB more readily",
+    "Cause less sedation and fewer antimuscarinic effects because they penetrate the CNS poorly",
+    "Are more effective for motion sickness",
+    "Are H_{2} antagonists"
+   ],
    "answer": 1,
-   "rationale": ["Second-generation antihistamines are less lipophilic and are P-gp substrates — less sedation.", "Correct. They are preferred for allergic rhinitis and urticaria in people who drive or operate machinery.", "First-generation agents (cyclizine, promethazine) are used for motion sickness because of central and antimuscarinic actions.", "They are H_{1} antagonists."],
-   "ref": "KAT|Ch 16"},
-  {"id": "RG-21", "topic": "nsaids", "level": 2,
+   "rationale": [
+    "Second-generation antihistamines are less lipophilic and are P-gp substrates — less sedation.",
+    "Correct. They are preferred for allergic rhinitis and urticaria in people who drive or operate machinery.",
+    "First-generation agents (cyclizine, promethazine) are used for motion sickness because of central and antimuscarinic actions.",
+    "They are H_{1} antagonists."
+   ],
+   "ref": "KAT|Ch 16"
+  },
+  {
+   "id": "RG-21",
+   "topic": "nsaids",
+   "level": 2,
    "q": "Selective COX-2 inhibitors (e.g. celecoxib), compared with non-selective NSAIDs, are associated with:",
-   "options": ["Lower GI-ulcer risk but increased thrombotic cardiovascular risk", "No renal adverse effects", "Increased antiplatelet effect", "Higher risk of Reye's syndrome"],
+   "options": [
+    "Lower GI-ulcer risk but increased thrombotic cardiovascular risk",
+    "No renal adverse effects",
+    "Increased antiplatelet effect",
+    "Higher risk of Reye's syndrome"
+   ],
    "answer": 0,
-   "rationale": ["Correct. Sparing COX-1 protects gastric mucosa, but reduced endothelial prostacyclin with unaffected platelet TXA_{2} favours thrombosis. Avoid in ischaemic heart disease, cerebrovascular disease and peripheral arterial disease.", "COX-2 is important in renal function; renal effects are similar to other NSAIDs.", "They lack antiplatelet activity (platelets express only COX-1).", "Reye's syndrome is associated with aspirin."],
-   "ref": "KAT|Ch 36"},
-  {"id": "RG-22", "topic": "gi-motility", "level": 1,
+   "rationale": [
+    "Correct. Sparing COX-1 protects gastric mucosa, but reduced endothelial prostacyclin with unaffected platelet TXA_{2} favours thrombosis. Avoid in ischaemic heart disease, cerebrovascular disease and peripheral arterial disease.",
+    "COX-2 is important in renal function; renal effects are similar to other NSAIDs.",
+    "They lack antiplatelet activity (platelets express only COX-1).",
+    "Reye's syndrome is associated with aspirin."
+   ],
+   "ref": "KAT|Ch 36"
+  },
+  {
+   "id": "RG-22",
+   "topic": "gi-motility",
+   "level": 1,
    "q": "Loperamide relieves diarrhoea by:",
-   "options": ["Stimulating 5-HT_{4} receptors", "Acting on μ-opioid receptors in the gut wall to slow transit, with negligible CNS effects at normal doses", "Binding toxins in the gut", "Inhibiting chloride secretion via CFTR"],
+   "options": [
+    "Stimulating 5-HT_{4} receptors",
+    "Acting on μ-opioid receptors in the gut wall to slow transit, with negligible CNS effects at normal doses",
+    "Binding toxins in the gut",
+    "Inhibiting chloride secretion via CFTR"
+   ],
    "answer": 1,
-   "rationale": ["5-HT_{4} agonists (prucalopride) increase motility.", "Correct. P-glycoprotein keeps it out of the brain; very high doses (misuse) cause serious cardiac arrhythmias. Avoid in bloody diarrhoea or suspected C. difficile.", "Loperamide does not bind toxins.", "CFTR inhibition is not its mechanism."],
-   "ref": "BNF|Loperamide hydrochloride"}
+   "rationale": [
+    "5-HT_{4} agonists (prucalopride) increase motility.",
+    "Correct. P-glycoprotein keeps it out of the brain; very high doses (misuse) cause serious cardiac arrhythmias. Avoid in bloody diarrhoea or suspected C. difficile.",
+    "Loperamide does not bind toxins.",
+    "CFTR inhibition is not its mechanism."
+   ],
+   "ref": "BNF|Loperamide hydrochloride"
+  },
+  {
+   "id": "RGX-01",
+   "topic": "asthma-copd",
+   "level": 2,
+   "q": "Montelukast acts by:",
+   "options": [
+    "Blocking CysLT₁ leukotriene receptors",
+    "Inhibiting 5-lipoxygenase",
+    "Stabilizing mast cells",
+    "Blocking M₃ receptors"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Useful in aspirin-exacerbated and exercise-induced asthma; neuropsychiatric warnings.",
+    "Zileuton.",
+    "Cromoglicate.",
+    "Tiotropium."
+   ],
+   "ref": "KAT|Ch 20"
+  },
+  {
+   "id": "RGX-02",
+   "topic": "asthma-copd",
+   "level": 2,
+   "q": "Sodium cromoglicate prevents asthma symptoms by:",
+   "options": [
+    "Stabilizing mast cells, preventing mediator release (prophylactic only)",
+    "β₂ agonism",
+    "Leukotriene receptor block",
+    "PDE inhibition"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. No bronchodilator effect.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 20"
+  },
+  {
+   "id": "RGX-03",
+   "topic": "asthma-copd",
+   "level": 2,
+   "q": "Theophylline toxicity is increased by which drug?",
+   "options": [
+    "Ciprofloxacin or erythromycin/clarithromycin (CYP1A2/3A4 inhibition)",
+    "Rifampicin",
+    "Smoking",
+    "Phenytoin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Narrow therapeutic index; seizures and arrhythmias.",
+    "Reduces levels.",
+    "Induces CYP1A2 — reduces levels.",
+    "Reduces levels."
+   ],
+   "ref": "KAT|Ch 20"
+  },
+  {
+   "id": "RGX-04",
+   "topic": "asthma-copd",
+   "level": 2,
+   "q": "Roflumilast is used in severe COPD as a:",
+   "options": [
+    "Selective PDE4 inhibitor (anti-inflammatory); weight loss and GI effects",
+    "LAMA",
+    "Leukotriene antagonist",
+    "Mast-cell stabilizer"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Not a bronchodilator acutely.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 20"
+  },
+  {
+   "id": "RGX-05",
+   "topic": "asthma-copd",
+   "level": 2,
+   "q": "Omalizumab treats severe allergic asthma by:",
+   "options": [
+    "Binding free IgE, preventing it from binding mast-cell FcεRI",
+    "Blocking IL-5",
+    "Blocking leukotrienes",
+    "Blocking TNF"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Anti-IL-5 (mepolizumab) for eosinophilic asthma.",
+    "Mepolizumab.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 20"
+  },
+  {
+   "id": "RGX-06",
+   "topic": "asthma-copd",
+   "level": 2,
+   "q": "Dornase alfa is used in cystic fibrosis to:",
+   "options": [
+    "Cleave extracellular DNA in sputum, reducing viscosity",
+    "Kill Pseudomonas",
+    "Correct CFTR",
+    "Bronchodilate"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Mucolytic.",
+    "Tobramycin inhaled.",
+    "Ivacaftor (potentiator).",
+    "No."
+   ],
+   "ref": "KAT|Ch 20"
+  },
+  {
+   "id": "RGX-07",
+   "topic": "asthma-copd",
+   "level": 2,
+   "q": "Dextromethorphan suppresses cough by acting:",
+   "options": [
+    "Centrally on the medullary cough centre (NMDA antagonism, σ receptors), without significant analgesia",
+    "On peripheral stretch receptors only",
+    "As a μ agonist with analgesia",
+    "As an expectorant"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Serotonin syndrome with MAOIs.",
+    "Benzonatate.",
+    "Codeine.",
+    "Guaifenesin."
+   ],
+   "ref": "KAT|Ch 20"
+  },
+  {
+   "id": "RGX-08",
+   "topic": "acid",
+   "level": 2,
+   "q": "Cimetidine is less used than other H₂ antagonists because it:",
+   "options": [
+    "Inhibits several CYP enzymes and has anti-androgen effects (gynaecomastia)",
+    "Is not absorbed",
+    "Is a PPI",
+    "Increases acid secretion"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Famotidine has fewer interactions.",
+    "Well absorbed.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 62"
+  },
+  {
+   "id": "RGX-09",
+   "topic": "acid",
+   "level": 2,
+   "q": "Misoprostol prevents NSAID ulcers but is contraindicated in pregnancy because it:",
+   "options": [
+    "Is a PGE₁ analogue that causes uterine contractions (abortifacient)",
+    "Is teratogenic via folate antagonism",
+    "Causes hypertension",
+    "Causes ductus closure"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Also causes diarrhoea.",
+    "No.",
+    "No.",
+    "NSAIDs."
+   ],
+   "ref": "KAT|Ch 62"
+  },
+  {
+   "id": "RGX-10",
+   "topic": "acid",
+   "level": 2,
+   "q": "Sucralfate protects ulcers by:",
+   "options": [
+    "Forming a viscous polymer that binds the ulcer base in acid (needs acid; separate from PPIs/other drugs)",
+    "Neutralizing acid strongly",
+    "Blocking H⁺/K⁺-ATPase",
+    "Killing H. pylori"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Contains aluminium — avoid in renal failure.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 62"
+  },
+  {
+   "id": "RGX-11",
+   "topic": "acid",
+   "level": 1,
+   "q": "Which antacid tends to cause diarrhoea?",
+   "options": [
+    "Magnesium hydroxide",
+    "Aluminium hydroxide",
+    "Calcium carbonate",
+    "Sodium bicarbonate"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Aluminium hydroxide causes constipation — often combined.",
+    "Constipation.",
+    "Constipation, milk-alkali syndrome.",
+    "Systemic alkalosis, sodium load."
+   ],
+   "ref": "KAT|Ch 62"
+  },
+  {
+   "id": "RGX-12",
+   "topic": "gi-motility",
+   "level": 2,
+   "q": "Loperamide controls diarrhoea by:",
+   "options": [
+    "Acting on gut μ-opioid receptors to slow peristalsis (minimal CNS entry because of P-gp)",
+    "Adsorbing toxins",
+    "Blocking 5-HT₃",
+    "Antimuscarinic action only"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Avoid in bloody/infective diarrhoea and colitis.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 62"
+  },
+  {
+   "id": "RGX-13",
+   "topic": "gi-motility",
+   "level": 2,
+   "q": "Which laxative acts by osmotic retention of water and is used in hepatic encephalopathy?",
+   "options": [
+    "Lactulose",
+    "Senna",
+    "Ispaghula",
+    "Docusate"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Also acidifies colon (NH₃ → NH₄⁺).",
+    "Stimulant.",
+    "Bulk-forming.",
+    "Softener."
+   ],
+   "ref": "KAT|Ch 62"
+  },
+  {
+   "id": "RGX-14",
+   "topic": "gi-motility",
+   "level": 2,
+   "q": "Bulk-forming laxatives (ispaghula) work by:",
+   "options": [
+    "Absorbing water to form a gel that increases stool bulk — take with plenty of fluid",
+    "Stimulating the myenteric plexus",
+    "Chloride channel activation",
+    "Opioid antagonism"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Slow onset (days).",
+    "Stimulants (senna, bisacodyl).",
+    "Lubiprostone.",
+    "Methylnaltrexone."
+   ],
+   "ref": "KAT|Ch 62"
+  },
+  {
+   "id": "RGX-15",
+   "topic": "gi-motility",
+   "level": 2,
+   "q": "Methylnaltrexone and naloxegol are used for:",
+   "options": [
+    "Opioid-induced constipation (peripheral μ antagonists that do not cross the BBB)",
+    "Opioid overdose",
+    "Diarrhoea",
+    "Nausea"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Analgesia preserved.",
+    "Naloxone.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 62"
+  },
+  {
+   "id": "RGX-16",
+   "topic": "gi-motility",
+   "level": 2,
+   "q": "Olsalazine and balsalazide differ from sulfasalazine because:",
+   "options": [
+    "They deliver 5-ASA without the sulfapyridine carrier (fewer sulfa side effects)",
+    "They are steroids",
+    "They are absorbed in the stomach",
+    "They are TNF blockers"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Olsalazine can cause watery diarrhoea.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 62"
+  },
+  {
+   "id": "RGX-17",
+   "topic": "nsaids",
+   "level": 2,
+   "q": "Low-dose aspirin is used for cardioprotection because it:",
+   "options": [
+    "Irreversibly inhibits platelet COX-1 → ↓ thromboxane A₂",
+    "Inhibits COX-2 selectively",
+    "Blocks P2Y₁₂",
+    "Inhibits vitamin K"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Higher doses also inhibit endothelial prostacyclin.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 36"
+  },
+  {
+   "id": "RGX-18",
+   "topic": "nsaids",
+   "level": 2,
+   "q": "Aspirin should be avoided in children with viral illness because of:",
+   "options": [
+    "Reye syndrome (hepatic failure and encephalopathy)",
+    "Kernicterus",
+    "Grey baby syndrome",
+    "Tooth staining"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Except Kawasaki disease under specialist care.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 36"
+  },
+  {
+   "id": "RGX-19",
+   "topic": "nsaids",
+   "level": 3,
+   "q": "Salicylate overdose classically produces:",
+   "options": [
+    "Initial respiratory alkalosis then mixed high-anion-gap metabolic acidosis; tinnitus, hyperthermia (uncoupled oxidative phosphorylation)",
+    "Pinpoint pupils and coma",
+    "Isolated metabolic alkalosis",
+    "Bradycardia"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Treat with bicarbonate (urinary alkalinization), dialysis if severe.",
+    "Opioids.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 58"
+  },
+  {
+   "id": "RGX-20",
+   "topic": "nsaids",
+   "level": 2,
+   "q": "Ketorolac is restricted to short-term use (≤ 5 days) because of:",
+   "options": [
+    "High risk of GI bleeding and renal toxicity",
+    "Addiction",
+    "Respiratory depression",
+    "Hepatotoxicity only"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Potent parenteral NSAID analgesic.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 36"
+  },
+  {
+   "id": "RGX-21",
+   "topic": "nsaids",
+   "level": 2,
+   "q": "Celecoxib has less GI toxicity than naproxen because it:",
+   "options": [
+    "Selectively inhibits COX-2, sparing gastroprotective COX-1",
+    "Is not absorbed",
+    "Is a prodrug",
+    "Inhibits leukotrienes"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. But increased CV thrombotic risk; sulfonamide allergy caution.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 36"
+  },
+  {
+   "id": "RGX-22",
+   "topic": "nsaids",
+   "level": 2,
+   "q": "Paracetamol differs from NSAIDs because it:",
+   "options": [
+    "Has analgesic/antipyretic but minimal peripheral anti-inflammatory activity and no antiplatelet effect",
+    "Inhibits platelet aggregation",
+    "Causes peptic ulcers",
+    "Is a strong anti-inflammatory"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Hepatotoxic in overdose.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 36"
+  },
+  {
+   "id": "RGX-23",
+   "topic": "gout",
+   "level": 2,
+   "q": "Colchicine acts in acute gout by:",
+   "options": [
+    "Binding tubulin and inhibiting microtubule polymerization → ↓ neutrophil migration",
+    "Inhibiting xanthine oxidase",
+    "Uricosuria",
+    "Breaking down urate"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Toxicity: diarrhoea; interactions with clarithromycin.",
+    "Allopurinol.",
+    "Probenecid.",
+    "Rasburicase."
+   ],
+   "ref": "KAT|Ch 36"
+  },
+  {
+   "id": "RGX-24",
+   "topic": "gout",
+   "level": 2,
+   "q": "Rasburicase is used to prevent tumour lysis syndrome; it is contraindicated in:",
+   "options": [
+    "G6PD deficiency (haemolysis, methaemoglobinaemia from H₂O₂ production)",
+    "Renal impairment",
+    "Diabetes",
+    "Asthma"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. It converts urate to allantoin.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 54"
+  },
+  {
+   "id": "RGX-25",
+   "topic": "antihistamines",
+   "level": 2,
+   "q": "Which H₁ antihistamine is used for motion sickness and vertigo?",
+   "options": [
+    "Cyclizine or meclizine (cinnarizine, promethazine)",
+    "Fexofenadine",
+    "Ranitidine",
+    "Ondansetron"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Antimuscarinic + antihistamine.",
+    "Non-sedating, not useful for motion sickness.",
+    "H₂.",
+    "5-HT₃."
+   ],
+   "ref": "KAT|Ch 16"
+  },
+  {
+   "id": "RGX-26",
+   "topic": "antihistamines",
+   "level": 2,
+   "q": "Cyproheptadine is used to treat:",
+   "options": [
+    "Serotonin syndrome (5-HT₂ antagonist) and as an appetite stimulant",
+    "Migraine attacks acutely",
+    "Anaphylaxis",
+    "Peptic ulcer"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Also H₁ antagonist.",
+    "Triptans.",
+    "Adrenaline.",
+    "No."
+   ],
+   "ref": "KAT|Ch 16"
+  }
  ]
 }

@@ -5622,6 +5622,126 @@
           "Correct. Up to 90% of patients with EBV develop a rash with ampicillin/amoxicillin; it does not usually recur. Document accurately and consider formal allergy assessment."
          ],
          "ref": "BNF|Amoxicillin"
+        },
+        {
+         "id": "AMX-01",
+         "topic": "cell-wall",
+         "level": 2,
+         "q": "MRSA is resistant to all β-lactams (except ceftaroline) because it:",
+         "options": [
+          "Lacks a cell wall",
+          "Has efflux pumps for β-lactams",
+          "Expresses an altered penicillin-binding protein (PBP2a, mecA gene) with low β-lactam affinity",
+          "Produces a β-lactamase only"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Mycoplasma.",
+          "Not the main mechanism.",
+          "Correct. Treat with vancomycin, linezolid, daptomycin, etc.",
+          "That alone is overcome by flucloxacillin/inhibitors."
+         ],
+         "ref": "KAT|Ch 43"
+        },
+        {
+         "id": "AMX-02",
+         "topic": "cell-wall",
+         "level": 2,
+         "q": "Vancomycin resistance in enterococci (VRE) arises from:",
+         "options": [
+          "Mutated DNA gyrase",
+          "Altered ribosomes",
+          "Replacement of the terminal D-Ala-D-Ala with D-Ala-D-Lac",
+          "β-lactamase production"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Quinolones.",
+          "No.",
+          "Correct. Reduces vancomycin binding.",
+          "No."
+         ],
+         "ref": "KAT|Ch 43"
+        },
+        {
+         "id": "AMX-03",
+         "topic": "cell-wall",
+         "level": 2,
+         "q": "Rapid vancomycin infusion causes flushing of the upper body. This is managed by:",
+         "options": [
+          "Slowing the infusion (≥ 60–120 min) ± antihistamine — histamine release, not allergy",
+          "Switching to oral vancomycin for systemic infection",
+          "Stopping vancomycin permanently",
+          "Giving adrenaline"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. 'Vancomycin infusion reaction' (red man).",
+          "Oral is not absorbed.",
+          "Not a true allergy.",
+          "Not anaphylaxis."
+         ],
+         "ref": "KAT|Ch 43"
+        },
+        {
+         "id": "AMX-04",
+         "topic": "cell-wall",
+         "level": 2,
+         "q": "Imipenem is co-administered with cilastatin because cilastatin:",
+         "options": [
+          "Increases CNS penetration",
+          "Inhibits renal dehydropeptidase I, preventing imipenem breakdown and nephrotoxic metabolites",
+          "Prevents allergy",
+          "Inhibits β-lactamases"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Seizure risk with imipenem.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 43"
+        },
+        {
+         "id": "AMX-05",
+         "topic": "cell-wall",
+         "level": 2,
+         "q": "Which cephalosporin has activity against Pseudomonas aeruginosa?",
+         "options": [
+          "Ceftriaxone",
+          "Cefuroxime",
+          "Cefalexin",
+          "Ceftazidime (and cefepime)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No reliable antipseudomonal activity.",
+          "Second generation.",
+          "First generation.",
+          "Correct. Ceftriaxone lacks reliable antipseudomonal activity."
+         ],
+         "ref": "KAT|Ch 43"
+        },
+        {
+         "id": "AMX-06",
+         "topic": "cell-wall",
+         "level": 2,
+         "q": "Ceftriaxone is avoided in neonates receiving IV calcium and in hyperbilirubinaemic neonates because:",
+         "options": [
+          "It is ototoxic",
+          "It causes grey baby syndrome",
+          "Calcium–ceftriaxone precipitates and bilirubin displacement (kernicterus)",
+          "It causes tooth discoloration"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Aminoglycosides.",
+          "Chloramphenicol.",
+          "Correct. Use cefotaxime instead.",
+          "Tetracyclines."
+         ],
+         "ref": "KAT|Ch 43"
         }
        ]
       },
@@ -5731,6 +5851,146 @@
           "Doxycycline has a relatively low risk."
          ],
          "ref": "BNF|Clostridioides difficile infection"
+        },
+        {
+         "id": "AMX-07",
+         "topic": "protein-synthesis",
+         "level": 2,
+         "q": "Aminoglycosides are given once daily because of:",
+         "options": [
+          "Oral absorption",
+          "Concentration-dependent killing and a post-antibiotic effect, with lower toxicity from less trough exposure",
+          "Time-dependent killing",
+          "Long half-life"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Not absorbed orally.",
+          "Correct. Monitor levels.",
+          "β-lactams.",
+          "Short half-life."
+         ],
+         "ref": "KAT|Ch 45"
+        },
+        {
+         "id": "AMX-08",
+         "topic": "protein-synthesis",
+         "level": 2,
+         "q": "Which aminoglycoside toxicity is irreversible?",
+         "options": [
+          "Neuromuscular blockade",
+          "Ototoxicity (cochlear/vestibular hair-cell damage)",
+          "Nephrotoxicity",
+          "Rash"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Reversible.",
+          "Correct. Worse with loop diuretics; nephrotoxicity is usually reversible.",
+          "Usually reversible.",
+          "Not characteristic."
+         ],
+         "ref": "KAT|Ch 45"
+        },
+        {
+         "id": "AMX-09",
+         "topic": "protein-synthesis",
+         "level": 2,
+         "q": "Tetracyclines should not be taken with milk, antacids or iron because:",
+         "options": [
+          "They need acid for activation",
+          "They chelate divalent/trivalent cations, reducing absorption",
+          "Milk increases toxicity",
+          "They precipitate in the kidney"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Also avoid in children < 12 and pregnancy (teeth/bone).",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 44"
+        },
+        {
+         "id": "AMX-10",
+         "topic": "protein-synthesis",
+         "level": 2,
+         "q": "Chloramphenicol's most serious (idiosyncratic) toxicity is:",
+         "options": [
+          "Tendon rupture",
+          "Hepatitis",
+          "Ototoxicity",
+          "Aplastic anaemia"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "No.",
+          "No.",
+          "Correct. Dose-related marrow suppression is separate; grey baby syndrome in neonates."
+         ],
+         "ref": "KAT|Ch 44"
+        },
+        {
+         "id": "AMX-11",
+         "topic": "protein-synthesis",
+         "level": 2,
+         "q": "Linezolid can cause serotonin syndrome with SSRIs because it:",
+         "options": [
+          "Inhibits SERT",
+          "Is a 5-HT agonist",
+          "Is a weak non-selective MAO inhibitor",
+          "Induces CYP2D6"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "No.",
+          "Correct. Also thrombocytopenia with > 2 weeks' use.",
+          "No."
+         ],
+         "ref": "KAT|Ch 44"
+        },
+        {
+         "id": "AMX-12",
+         "topic": "protein-synthesis",
+         "level": 2,
+         "q": "Clarithromycin interacts with many drugs because it:",
+         "options": [
+          "Induces CYP3A4",
+          "Inhibits CYP3A4 (e.g. statins, colchicine, ergotamine, warfarin) and prolongs QT",
+          "Is renally secreted",
+          "Binds albumin strongly"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Rifampicin.",
+          "Correct. Azithromycin has fewer CYP interactions.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 44"
+        },
+        {
+         "id": "AMX-13",
+         "topic": "protein-synthesis",
+         "level": 2,
+         "q": "Clindamycin is particularly associated with:",
+         "options": [
+          "C. difficile colitis",
+          "Ototoxicity",
+          "Nephrotoxicity",
+          "Photosensitivity"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Good anaerobic and Gram-positive coverage; bone penetration.",
+          "No.",
+          "No.",
+          "Tetracyclines."
+         ],
+         "ref": "KAT|Ch 44"
         }
        ]
       },
@@ -5840,6 +6100,118 @@
          ],
          "pearl": "Long-term nitrofurantoin can cause pulmonary fibrosis and hepatotoxicity — monitor if used for prophylaxis.",
          "ref": "BNF|Nitrofurantoin"
+        },
+        {
+         "id": "AMX-14",
+         "topic": "nucleic-acid",
+         "level": 2,
+         "q": "Fluoroquinolones carry warnings about which adverse effects? (Select ALL that apply.)",
+         "options": [
+          "Red man syndrome",
+          "QT prolongation and aortic aneurysm/dissection",
+          "Grey baby syndrome",
+          "Tendinitis/tendon rupture (worse with steroids and age > 60)",
+          "Seizures and peripheral neuropathy"
+         ],
+         "answer": [
+          1,
+          3,
+          4
+         ],
+         "rationale": [
+          "Incorrect.",
+          "Correct.",
+          "Incorrect.",
+          "Correct.",
+          "Correct."
+         ],
+         "ref": "KAT|Ch 46"
+        },
+        {
+         "id": "AMX-15",
+         "topic": "nucleic-acid",
+         "level": 2,
+         "q": "Sulfonamides given to neonates can cause:",
+         "options": [
+          "Tooth discoloration",
+          "Grey baby syndrome",
+          "Ototoxicity",
+          "Kernicterus (displace bilirubin from albumin)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Tetracyclines.",
+          "Chloramphenicol.",
+          "Aminoglycosides.",
+          "Correct. Avoid near term and in neonates."
+         ],
+         "ref": "KAT|Ch 46"
+        },
+        {
+         "id": "AMX-16",
+         "topic": "nucleic-acid",
+         "level": 2,
+         "q": "Trimethoprim can raise serum potassium because it:",
+         "options": [
+          "Increases aldosterone",
+          "Is a potassium salt",
+          "Releases K⁺ from cells",
+          "Blocks ENaC in the collecting duct (amiloride-like)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "No.",
+          "No.",
+          "Correct. Caution with ACE inhibitors/spironolactone."
+         ],
+         "ref": "KAT|Ch 46"
+        },
+        {
+         "id": "AMX-17",
+         "topic": "nucleic-acid",
+         "level": 2,
+         "q": "Metronidazole is effective against which organisms? (Select ALL that apply.)",
+         "options": [
+          "Anaerobic bacteria (Bacteroides, C. difficile)",
+          "Giardia and Entamoeba histolytica",
+          "Trichomonas vaginalis",
+          "MRSA",
+          "Mycoplasma pneumoniae"
+         ],
+         "answer": [
+          0,
+          1,
+          2
+         ],
+         "rationale": [
+          "Correct.",
+          "Correct.",
+          "Correct.",
+          "Incorrect.",
+          "Incorrect."
+         ],
+         "ref": "KAT|Ch 52"
+        },
+        {
+         "id": "AMX-18",
+         "topic": "nucleic-acid",
+         "level": 2,
+         "q": "Nitrofurantoin is avoided when eGFR < 45 because:",
+         "options": [
+          "It is metabolized faster",
+          "Urinary concentrations are inadequate and toxicity (neuropathy) increases",
+          "It causes hyperkalaemia",
+          "It is nephrotoxic"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Also pulmonary reactions long-term.",
+          "Trimethoprim.",
+          "Not the main reason."
+         ],
+         "ref": "BNF|Nitrofurantoin"
         }
        ]
       },
@@ -5926,6 +6298,86 @@
           "Correct. Initial (intensive) phase with four drugs, then a continuation phase with two (longer for CNS TB: 12 months total)."
          ],
          "ref": "BNF|Tuberculosis"
+        },
+        {
+         "id": "AMX-19",
+         "topic": "tb",
+         "level": 2,
+         "q": "Isoniazid causes peripheral neuropathy that is prevented by:",
+         "options": [
+          "Folic acid",
+          "Thiamine",
+          "Pyridoxine (vitamin B₆)",
+          "Vitamin B₁₂"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "No.",
+          "Correct. Especially in slow acetylators, diabetes, alcohol, HIV, pregnancy.",
+          "No."
+         ],
+         "ref": "KAT|Ch 47"
+        },
+        {
+         "id": "AMX-20",
+         "topic": "tb",
+         "level": 2,
+         "q": "Which antituberculous drug causes optic neuritis (red–green colour blindness)?",
+         "options": [
+          "Pyrazinamide",
+          "Isoniazid",
+          "Ethambutol",
+          "Rifampicin"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Hepatotoxicity, hyperuricaemia.",
+          "Neuropathy, hepatitis.",
+          "Correct. Check visual acuity at baseline.",
+          "Orange secretions, enzyme induction."
+         ],
+         "ref": "KAT|Ch 47"
+        },
+        {
+         "id": "AMX-21",
+         "topic": "tb",
+         "level": 2,
+         "q": "Isoniazid resistance in M. tuberculosis commonly results from mutation of:",
+         "options": [
+          "embB",
+          "gyrA",
+          "katG (catalase-peroxidase needed to activate isoniazid)",
+          "rpoB"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Ethambutol.",
+          "Quinolones.",
+          "Correct. Also inhA.",
+          "Rifampicin resistance."
+         ],
+         "ref": "KAT|Ch 47"
+        },
+        {
+         "id": "AMX-22",
+         "topic": "tb",
+         "level": 2,
+         "q": "Rifabutin is preferred to rifampicin in some HIV patients because:",
+         "options": [
+          "It is more potent",
+          "It is not hepatotoxic",
+          "It is a weaker CYP3A4 inducer, with fewer interactions with protease inhibitors",
+          "It does not colour secretions"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "No.",
+          "Correct. Can cause uveitis.",
+          "It can."
+         ],
+         "ref": "KAT|Ch 47"
         }
        ]
       },
@@ -5973,6 +6425,66 @@
          ],
          "pearl": "Lipid and conventional amphotericin formulations are not interchangeable in dose — prescribe by brand.",
          "ref": "BNF|Amphotericin B"
+        },
+        {
+         "id": "AMX-23",
+         "topic": "antifungals",
+         "level": 2,
+         "q": "Amphotericin B's main dose-limiting toxicity is:",
+         "options": [
+          "Ototoxicity",
+          "Hepatotoxicity",
+          "Nephrotoxicity with hypokalaemia/hypomagnesaemia (reduced with lipid formulations)",
+          "Neutropenia"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "Not main.",
+          "Correct. Infusion reactions also common.",
+          "Flucytosine."
+         ],
+         "ref": "KAT|Ch 48"
+        },
+        {
+         "id": "AMX-24",
+         "topic": "antifungals",
+         "level": 2,
+         "q": "Ketoconazole is no longer used orally for fungal infections mainly because of:",
+         "options": [
+          "Poor absorption",
+          "Hepatotoxicity and strong CYP3A4 inhibition; it also inhibits steroid synthesis",
+          "Ototoxicity",
+          "Nephrotoxicity"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Needs acid but not the main reason.",
+          "Correct. Still used topically.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 48"
+        },
+        {
+         "id": "AMX-25",
+         "topic": "antifungals",
+         "level": 2,
+         "q": "Caspofungin acts by:",
+         "options": [
+          "Inhibiting β-1,3-glucan synthesis in the fungal cell wall",
+          "Binding ergosterol",
+          "Inhibiting DNA synthesis",
+          "Inhibiting 14α-demethylase"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Echinocandin; used for invasive candidiasis/aspergillosis.",
+          "Polyenes.",
+          "Flucytosine.",
+          "Azoles."
+         ],
+         "ref": "KAT|Ch 48"
         }
        ]
       },
@@ -6040,6 +6552,232 @@
           "Treatment is twice daily for 5 days."
          ],
          "ref": "BNF|Oseltamivir"
+        },
+        {
+         "id": "AMX-26",
+         "topic": "antivirals",
+         "level": 2,
+         "q": "Oseltamivir works against influenza by:",
+         "options": [
+          "Inhibiting neuraminidase, preventing release of new virions",
+          "Blocking M2 ion channel",
+          "Inhibiting reverse transcriptase",
+          "Inhibiting viral DNA polymerase"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Start within 48 h.",
+          "Amantadine (resistance widespread).",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 49"
+        },
+        {
+         "id": "AMX-27",
+         "topic": "antivirals",
+         "level": 2,
+         "q": "Ganciclovir is used for CMV; its main toxicity is:",
+         "options": [
+          "Lactic acidosis",
+          "Hyperglycaemia",
+          "Nephrotoxicity",
+          "Bone-marrow suppression (neutropenia)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "NRTIs.",
+          "No.",
+          "Foscarnet/cidofovir.",
+          "Correct. Valganciclovir is the oral prodrug."
+         ],
+         "ref": "KAT|Ch 49"
+        },
+        {
+         "id": "AMX-28",
+         "topic": "antivirals",
+         "level": 2,
+         "q": "Ritonavir is added in low dose to other HIV protease inhibitors because it:",
+         "options": [
+          "Blocks CCR5",
+          "Strongly inhibits CYP3A4, 'boosting' their levels",
+          "Induces CYP3A4",
+          "Is the most potent PI alone"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Maraviroc.",
+          "Correct. Many drug interactions.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 49"
+        },
+        {
+         "id": "AMX-29",
+         "topic": "antivirals",
+         "level": 2,
+         "q": "Which HIV drug class is matched with its mechanism correctly?",
+         "options": [
+          "Maraviroc — fusion inhibitor binding gp41",
+          "Efavirenz — nucleoside RT inhibitor",
+          "Zidovudine — protease inhibitor",
+          "Integrase inhibitors (dolutegravir, raltegravir) — block integration of viral DNA into host DNA"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Maraviroc is a CCR5 antagonist; enfuvirtide binds gp41.",
+          "Non-nucleoside RT inhibitor.",
+          "NRTI; causes anaemia.",
+          "Correct."
+         ],
+         "ref": "KAT|Ch 49"
+        },
+        {
+         "id": "AMX-30",
+         "topic": "antivirals",
+         "level": 2,
+         "q": "Abacavir must not be started before testing for:",
+         "options": [
+          "G6PD",
+          "HLA-B*15:02",
+          "HLA-B*57:01 (hypersensitivity reaction)",
+          "TPMT"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Dapsone/primaquine.",
+          "Carbamazepine.",
+          "Correct. Re-challenge after reaction can be fatal.",
+          "Azathioprine."
+         ],
+         "ref": "KAT|Ch 49"
+        },
+        {
+         "id": "AMX-31",
+         "topic": "antivirals",
+         "level": 2,
+         "q": "Tenofovir disoproxil requires monitoring of:",
+         "options": [
+          "ECG only",
+          "Visual fields",
+          "Renal function (proximal tubulopathy) and bone density",
+          "Hearing"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "No.",
+          "Correct. Tenofovir alafenamide has less renal/bone toxicity.",
+          "No."
+         ],
+         "ref": "KAT|Ch 49"
+        }
+       ]
+      },
+      {
+       "id": "antiparasitic",
+       "title": "Antimalarial, anthelmintic & antiprotozoal drugs",
+       "questions": [
+        {
+         "id": "AMX-32",
+         "topic": "antiparasitic",
+         "level": 2,
+         "q": "Primaquine is given after chloroquine in P. vivax/ovale malaria to:",
+         "options": [
+          "Prevent hypoglycaemia",
+          "Kill blood schizonts faster",
+          "Eradicate dormant liver hypnozoites (radical cure) — test G6PD first",
+          "Treat cerebral malaria"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "No.",
+          "Correct. Prevents relapse.",
+          "IV artesunate."
+         ],
+         "ref": "KAT|Ch 52"
+        },
+        {
+         "id": "AMX-33",
+         "topic": "antiparasitic",
+         "level": 2,
+         "q": "Mefloquine prophylaxis is avoided in travellers with:",
+         "options": [
+          "Hypertension",
+          "History of psychiatric disorders or seizures (neuropsychiatric adverse effects)",
+          "Asthma",
+          "Diabetes"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Atovaquone–proguanil or doxycycline are alternatives.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 52"
+        },
+        {
+         "id": "AMX-34",
+         "topic": "antiparasitic",
+         "level": 2,
+         "q": "Albendazole and mebendazole kill helminths by:",
+         "options": [
+          "Nicotinic agonism causing spastic paralysis",
+          "Increasing Ca²⁺ permeability causing spastic paralysis",
+          "Binding β-tubulin and inhibiting microtubule polymerization (impairs glucose uptake)",
+          "Glutamate-gated Cl⁻ channel activation"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Pyrantel.",
+          "Praziquantel (schistosomes, tapeworms).",
+          "Correct. Avoid in pregnancy.",
+          "Ivermectin."
+         ],
+         "ref": "KAT|Ch 53"
+        },
+        {
+         "id": "AMX-35",
+         "topic": "antiparasitic",
+         "level": 2,
+         "q": "Which drug is first-line for schistosomiasis?",
+         "options": [
+          "Mebendazole",
+          "Praziquantel",
+          "Ivermectin",
+          "Diethylcarbamazine"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Intestinal nematodes.",
+          "Correct. Increases Ca²⁺ permeability → contraction/paralysis.",
+          "Onchocerciasis, strongyloidiasis, scabies.",
+          "Filariasis."
+         ],
+         "ref": "KAT|Ch 53"
+        },
+        {
+         "id": "AMX-36",
+         "topic": "antiparasitic",
+         "level": 2,
+         "q": "Permethrin is used topically for:",
+         "options": [
+          "Tinea",
+          "Acne",
+          "Psoriasis",
+          "Scabies and head lice (Na⁺-channel neurotoxin in arthropods)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Antifungals.",
+          "No.",
+          "No.",
+          "Correct. Apply to whole body for scabies; treat contacts."
+         ],
+         "ref": "BNF|Scabies"
         }
        ]
       }
@@ -6141,6 +6879,66 @@
           "Thiazides raise glucose; carbamazepine is an inducer."
          ],
          "ref": "BNF|Interactions: gliclazide"
+        },
+        {
+         "id": "ENX-01",
+         "topic": "insulin",
+         "level": 2,
+         "q": "Which insulin is a long-acting basal analogue with no pronounced peak?",
+         "options": [
+          "Regular (soluble) insulin",
+          "Insulin lispro",
+          "Insulin glargine (also detemir, degludec)",
+          "NPH (isophane)"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Short-acting; IV use.",
+          "Rapid-acting.",
+          "Correct. Precipitates at tissue pH → slow release; cannot be mixed.",
+          "Intermediate with a peak."
+         ],
+         "ref": "KAT|Ch 41"
+        },
+        {
+         "id": "ENX-02",
+         "topic": "insulin",
+         "level": 2,
+         "q": "Which insulin can be given intravenously in DKA?",
+         "options": [
+          "Isophane (NPH)",
+          "Glargine",
+          "Degludec",
+          "Soluble (regular) human insulin"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Suspension — never IV.",
+          "No.",
+          "No.",
+          "Correct. Also rapid analogues in some protocols; never glargine IV."
+         ],
+         "ref": "KAT|Ch 41"
+        },
+        {
+         "id": "ENX-03",
+         "topic": "insulin",
+         "level": 2,
+         "q": "Pramlintide (amylin analogue) lowers post-meal glucose by:",
+         "options": [
+          "Slowing gastric emptying, suppressing glucagon and increasing satiety",
+          "Inhibiting SGLT2",
+          "Increasing insulin secretion",
+          "Inhibiting α-glucosidase"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Risk of hypoglycaemia with insulin.",
+          "No.",
+          "No.",
+          "Acarbose."
+         ],
+         "ref": "KAT|Ch 41"
         }
        ]
       },
@@ -6268,6 +7066,112 @@
           "Acarbose has no proven cardiorenal benefit."
          ],
          "ref": "DIP|Diabetes mellitus"
+        },
+        {
+         "id": "ENX-04",
+         "topic": "oral-antidiabetics",
+         "level": 2,
+         "q": "Sulfonylureas (glipizide, gliclazide) increase insulin release by:",
+         "options": [
+          "Closing ATP-sensitive K⁺ channels on β-cells → depolarization → Ca²⁺ influx",
+          "Activating GLP-1 receptors",
+          "Inhibiting DPP-4",
+          "Activating PPAR-γ"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Hypoglycaemia and weight gain.",
+          "No.",
+          "Gliptins.",
+          "Glitazones."
+         ],
+         "ref": "KAT|Ch 41"
+        },
+        {
+         "id": "ENX-05",
+         "topic": "oral-antidiabetics",
+         "level": 2,
+         "q": "Pioglitazone is contraindicated in:",
+         "options": [
+          "Renal impairment only",
+          "Hypertension",
+          "Obesity",
+          "Heart failure (fluid retention) and history of bladder cancer"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Not the main contraindication.",
+          "No.",
+          "No.",
+          "Correct. Also fractures and weight gain."
+         ],
+         "ref": "KAT|Ch 41"
+        },
+        {
+         "id": "ENX-06",
+         "topic": "oral-antidiabetics",
+         "level": 2,
+         "q": "Acarbose causes flatulence because it:",
+         "options": [
+          "Inhibits lipase",
+          "Inhibits intestinal α-glucosidase, so undigested carbohydrate is fermented in the colon",
+          "Increases GLP-1",
+          "Is a fibre supplement"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Orlistat.",
+          "Correct. Treat its hypoglycaemia with glucose, not sucrose.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 41"
+        },
+        {
+         "id": "ENX-07",
+         "topic": "oral-antidiabetics",
+         "level": 2,
+         "q": "Exenatide/liraglutide (GLP-1 RAs) lower glucose by:",
+         "options": [
+          "Closing K-ATP channels",
+          "Glucose-dependent insulin release, glucagon suppression, slowed gastric emptying and satiety",
+          "Decreasing insulin resistance via PPAR-γ",
+          "Blocking glucose reabsorption"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Sulfonylureas.",
+          "Correct. Weight loss; nausea; pancreatitis risk.",
+          "Glitazones.",
+          "SGLT2 inhibitors."
+         ],
+         "ref": "KAT|Ch 41"
+        },
+        {
+         "id": "ENX-08",
+         "topic": "oral-antidiabetics",
+         "level": 2,
+         "q": "SGLT2 inhibitors can cause which adverse effects? (Select ALL that apply.)",
+         "options": [
+          "Severe weight gain",
+          "Volume depletion",
+          "Genital mycotic infections",
+          "Hypoglycaemia as monotherapy as a major problem",
+          "Euglycaemic diabetic ketoacidosis (stop during acute illness/surgery)"
+         ],
+         "answer": [
+          1,
+          2,
+          4
+         ],
+         "rationale": [
+          "Incorrect.",
+          "Correct.",
+          "Correct.",
+          "Incorrect.",
+          "Correct."
+         ],
+         "ref": "KAT|Ch 41"
         }
        ]
       },
@@ -6334,6 +7238,86 @@
           "Radioactive iodine acts over weeks to months and is not used in thyroid storm.",
           "Correct. PTU inhibits thyroid peroxidase and type 1 deiodinase. Propranolol, glucocorticoids and iodine also reduce T4 → T3 conversion or release.",
           "Carbimazole (via methimazole) inhibits thyroid peroxidase but not peripheral deiodination."
+         ],
+         "ref": "KAT|Ch 38"
+        },
+        {
+         "id": "ENX-09",
+         "topic": "thyroid",
+         "level": 2,
+         "q": "Propylthiouracil is preferred over carbimazole in which situation?",
+         "options": [
+          "Children",
+          "First trimester of pregnancy (carbimazole embryopathy) and thyroid storm",
+          "Agranulocytosis history",
+          "Long-term maintenance in men"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Hepatotoxicity concern.",
+          "Correct. PTU is hepatotoxic; also inhibits peripheral T4→T3.",
+          "Both can cause it.",
+          "Carbimazole preferred."
+         ],
+         "ref": "KAT|Ch 38"
+        },
+        {
+         "id": "ENX-10",
+         "topic": "thyroid",
+         "level": 2,
+         "q": "A patient on carbimazole develops a sore throat and fever. What should happen?",
+         "options": [
+          "Continue and take paracetamol",
+          "Stop the drug and check a full blood count urgently (agranulocytosis)",
+          "Double the dose",
+          "Start levothyroxine"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Dangerous.",
+          "Correct. Counsel all patients about this.",
+          "No.",
+          "No."
+         ],
+         "ref": "BNF|Carbimazole"
+        },
+        {
+         "id": "ENX-11",
+         "topic": "thyroid",
+         "level": 2,
+         "q": "Iodide (Lugol's solution) is given before thyroid surgery to:",
+         "options": [
+          "Destroy thyroid tissue",
+          "Inhibit hormone release and reduce gland vascularity (Wolff–Chaikoff effect)",
+          "Increase T4 synthesis",
+          "Block peripheral conversion only"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Radioactive iodine.",
+          "Correct. Effect is transient.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 38"
+        },
+        {
+         "id": "ENX-12",
+         "topic": "thyroid",
+         "level": 2,
+         "q": "Amiodarone can cause thyroid dysfunction because it:",
+         "options": [
+          "Contains large amounts of iodine and inhibits deiodinase",
+          "Is a TSH agonist",
+          "Blocks TSH receptors",
+          "Destroys the pituitary"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Both hypo- and hyperthyroidism.",
+          "No.",
+          "No.",
+          "No."
          ],
          "ref": "KAT|Ch 38"
         }
@@ -6403,6 +7387,66 @@
           "Mineralocorticoid effects cause Na^{+} and fluid retention."
          ],
          "ref": "KAT|Ch 39"
+        },
+        {
+         "id": "ENX-13",
+         "topic": "corticosteroids",
+         "level": 2,
+         "q": "Which corticosteroid has the strongest mineralocorticoid activity?",
+         "options": [
+          "Fludrocortisone",
+          "Dexamethasone",
+          "Prednisolone",
+          "Betamethasone"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Used in Addison disease/postural hypotension.",
+          "Negligible mineralocorticoid effect.",
+          "Weak.",
+          "Negligible."
+         ],
+         "ref": "KAT|Ch 39"
+        },
+        {
+         "id": "ENX-14",
+         "topic": "corticosteroids",
+         "level": 2,
+         "q": "Glucocorticoids reduce prostaglandin and leukotriene synthesis by:",
+         "options": [
+          "Inhibiting 5-lipoxygenase",
+          "Inducing annexin-1 (lipocortin), which inhibits phospholipase A₂, and suppressing COX-2 expression",
+          "Directly inhibiting COX-1",
+          "Blocking leukotriene receptors"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Zileuton.",
+          "Correct. Also reduce cytokines.",
+          "NSAIDs.",
+          "Montelukast."
+         ],
+         "ref": "KAT|Ch 39"
+        },
+        {
+         "id": "ENX-15",
+         "topic": "corticosteroids",
+         "level": 3,
+         "q": "Adrenal crisis after abrupt steroid withdrawal presents with:",
+         "options": [
+          "Hypotension/shock, hyponatraemia, hyperkalaemia, hypoglycaemia — treat with IV hydrocortisone and fluids",
+          "Hyperglycaemia",
+          "Weight gain",
+          "Hypertension and hypokalaemia"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Life-threatening.",
+          "No.",
+          "No.",
+          "Cushing/hyperaldosteronism."
+         ],
+         "ref": "KAT|Ch 39"
         }
        ]
       },
@@ -6450,6 +7494,126 @@
          ],
          "pearl": "Tamoxifen is activated by CYP2D6 to endoxifen; strong CYP2D6 inhibitors (paroxetine, fluoxetine) may reduce efficacy.",
          "ref": "KAT|Ch 40"
+        },
+        {
+         "id": "ENX-16",
+         "topic": "reproductive",
+         "level": 2,
+         "q": "Finasteride treats BPH and male-pattern baldness by:",
+         "options": [
+          "Inhibiting aromatase",
+          "Blocking α₁ receptors",
+          "Blocking androgen receptors",
+          "Inhibiting 5α-reductase type 2, reducing dihydrotestosterone (DHT)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Letrozole.",
+          "Tamsulosin.",
+          "Flutamide/bicalutamide.",
+          "Correct. Takes months; lowers PSA ~50%; teratogenic to male fetus (handling)."
+         ],
+         "ref": "KAT|Ch 40"
+        },
+        {
+         "id": "ENX-17",
+         "topic": "reproductive",
+         "level": 2,
+         "q": "Progestogen-only contraceptives mainly prevent pregnancy by:",
+         "options": [
+          "Inducing menstruation",
+          "Thickening cervical mucus (some also inhibit ovulation, e.g. desogestrel)",
+          "Blocking oestrogen receptors",
+          "Killing sperm"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Strict timing for traditional POPs.",
+          "No.",
+          "Spermicides."
+         ],
+         "ref": "KAT|Ch 40"
+        },
+        {
+         "id": "ENX-18",
+         "topic": "reproductive",
+         "level": 2,
+         "q": "Which serious risk increases with combined oral contraceptives?",
+         "options": [
+          "Ovarian cancer",
+          "Osteoporosis",
+          "Venous thromboembolism (and stroke in migraine with aura/smokers > 35)",
+          "Endometrial cancer"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Decreased.",
+          "No.",
+          "Correct. Reduced ovarian and endometrial cancer risk.",
+          "Decreased."
+         ],
+         "ref": "KAT|Ch 40"
+        },
+        {
+         "id": "ENX-19",
+         "topic": "reproductive",
+         "level": 2,
+         "q": "Unopposed oestrogen HRT in a woman with a uterus increases the risk of:",
+         "options": [
+          "Hypoglycaemia",
+          "Osteoporosis",
+          "Endometrial hyperplasia and cancer — add a progestogen",
+          "Ovarian failure"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "HRT protects bone.",
+          "Correct. Women without a uterus can take oestrogen alone.",
+          "No."
+         ],
+         "ref": "KAT|Ch 40"
+        },
+        {
+         "id": "ENX-20",
+         "topic": "reproductive",
+         "level": 2,
+         "q": "Sildenafil causes which visual adverse effect?",
+         "options": [
+          "Corneal deposits",
+          "Red–green colour blindness",
+          "Blue-tinged vision (PDE6 inhibition in the retina)",
+          "Yellow vision"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Amiodarone.",
+          "Ethambutol.",
+          "Correct. Contraindicated with nitrates.",
+          "Digoxin."
+         ],
+         "ref": "KAT|Ch 12"
+        },
+        {
+         "id": "ENX-21",
+         "topic": "reproductive",
+         "level": 2,
+         "q": "Anabolic steroid abuse in adolescents can cause:",
+         "options": [
+          "Testicular enlargement",
+          "Low haematocrit",
+          "Increased final height",
+          "Premature epiphyseal closure (short stature), acne, testicular atrophy, aggression, liver disease"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Atrophy.",
+          "Polycythaemia.",
+          "No.",
+          "Correct. Also dyslipidaemia."
+         ],
+         "ref": "KAT|Ch 40"
         }
        ]
       },
@@ -6495,6 +7659,112 @@
           "Desmopressin does not lower potassium.",
           "Correct. Desmopressin is a V_{2}-selective vasopressin analogue. Main risk: hyponatraemia (fluid restriction around dosing for enuresis).",
           "SIADH is treated with fluid restriction, tolvaptan (V_{2} antagonist) or demeclocycline — desmopressin would worsen it."
+         ],
+         "ref": "KAT|Ch 37"
+        },
+        {
+         "id": "ENX-22",
+         "topic": "bone",
+         "level": 2,
+         "q": "Calcitonin lowers serum calcium by:",
+         "options": [
+          "Chelating calcium",
+          "Increasing renal calcium reabsorption",
+          "Inhibiting osteoclast bone resorption",
+          "Increasing gut calcium absorption"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "PTH.",
+          "Correct. Short-term use in hypercalcaemia; tachyphylaxis.",
+          "Vitamin D."
+         ],
+         "ref": "KAT|Ch 42"
+        },
+        {
+         "id": "ENX-23",
+         "topic": "bone",
+         "level": 2,
+         "q": "Cinacalcet treats secondary hyperparathyroidism by:",
+         "options": [
+          "Blocking PTH receptors",
+          "Binding phosphate",
+          "Replacing vitamin D",
+          "Increasing the sensitivity of the parathyroid calcium-sensing receptor (calcimimetic) → ↓ PTH"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "Sevelamer.",
+          "Calcitriol.",
+          "Correct. Hypocalcaemia risk."
+         ],
+         "ref": "KAT|Ch 42"
+        }
+       ]
+      },
+      {
+       "id": "pituitary",
+       "title": "Hypothalamic & pituitary drugs",
+       "questions": [
+        {
+         "id": "ENX-24",
+         "topic": "pituitary",
+         "level": 2,
+         "q": "Octreotide is used in acromegaly and carcinoid syndrome because it:",
+         "options": [
+          "Is a dopamine agonist",
+          "Is a GH receptor antagonist",
+          "Is a GnRH agonist",
+          "Is a somatostatin analogue suppressing GH and GI hormone secretion"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Cabergoline, bromocriptine.",
+          "Pegvisomant.",
+          "Leuprorelin.",
+          "Correct. Also variceal bleeding; causes gallstones."
+         ],
+         "ref": "KAT|Ch 37"
+        },
+        {
+         "id": "ENX-25",
+         "topic": "pituitary",
+         "level": 2,
+         "q": "Desmopressin is preferred to vasopressin for cranial diabetes insipidus because it:",
+         "options": [
+          "Is a V₁ agonist",
+          "Is given only IV",
+          "Is a selective V₂ agonist with longer action and little pressor (V₁) effect",
+          "Is an ADH antagonist"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "Oral, nasal and parenteral.",
+          "Correct. Risk of hyponatraemia.",
+          "Tolvaptan."
+         ],
+         "ref": "KAT|Ch 37"
+        },
+        {
+         "id": "ENX-26",
+         "topic": "pituitary",
+         "level": 2,
+         "q": "Cabergoline treats hyperprolactinaemia by:",
+         "options": [
+          "Blocking D₂ receptors",
+          "Inhibiting TSH",
+          "Blocking oxytocin",
+          "Stimulating D₂ receptors on lactotrophs, inhibiting prolactin"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Raises prolactin.",
+          "No.",
+          "No.",
+          "Correct. Valvular fibrosis at high doses."
          ],
          "ref": "KAT|Ch 37"
         }
@@ -6617,6 +7887,146 @@
           "Tendon rupture is associated with fluoroquinolones."
          ],
          "ref": "BNF|Montelukast"
+        },
+        {
+         "id": "RGX-01",
+         "topic": "asthma-copd",
+         "level": 2,
+         "q": "Montelukast acts by:",
+         "options": [
+          "Blocking CysLT₁ leukotriene receptors",
+          "Inhibiting 5-lipoxygenase",
+          "Stabilizing mast cells",
+          "Blocking M₃ receptors"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Useful in aspirin-exacerbated and exercise-induced asthma; neuropsychiatric warnings.",
+          "Zileuton.",
+          "Cromoglicate.",
+          "Tiotropium."
+         ],
+         "ref": "KAT|Ch 20"
+        },
+        {
+         "id": "RGX-02",
+         "topic": "asthma-copd",
+         "level": 2,
+         "q": "Sodium cromoglicate prevents asthma symptoms by:",
+         "options": [
+          "Leukotriene receptor block",
+          "PDE inhibition",
+          "Stabilizing mast cells, preventing mediator release (prophylactic only)",
+          "β₂ agonism"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "No.",
+          "Correct. No bronchodilator effect.",
+          "No."
+         ],
+         "ref": "KAT|Ch 20"
+        },
+        {
+         "id": "RGX-03",
+         "topic": "asthma-copd",
+         "level": 2,
+         "q": "Theophylline toxicity is increased by which drug?",
+         "options": [
+          "Smoking",
+          "Ciprofloxacin or erythromycin/clarithromycin (CYP1A2/3A4 inhibition)",
+          "Phenytoin",
+          "Rifampicin"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Induces CYP1A2 — reduces levels.",
+          "Correct. Narrow therapeutic index; seizures and arrhythmias.",
+          "Reduces levels.",
+          "Reduces levels."
+         ],
+         "ref": "KAT|Ch 20"
+        },
+        {
+         "id": "RGX-04",
+         "topic": "asthma-copd",
+         "level": 2,
+         "q": "Roflumilast is used in severe COPD as a:",
+         "options": [
+          "Selective PDE4 inhibitor (anti-inflammatory); weight loss and GI effects",
+          "Mast-cell stabilizer",
+          "LAMA",
+          "Leukotriene antagonist"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Not a bronchodilator acutely.",
+          "No.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 20"
+        },
+        {
+         "id": "RGX-05",
+         "topic": "asthma-copd",
+         "level": 2,
+         "q": "Omalizumab treats severe allergic asthma by:",
+         "options": [
+          "Binding free IgE, preventing it from binding mast-cell FcεRI",
+          "Blocking TNF",
+          "Blocking IL-5",
+          "Blocking leukotrienes"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Anti-IL-5 (mepolizumab) for eosinophilic asthma.",
+          "No.",
+          "Mepolizumab.",
+          "No."
+         ],
+         "ref": "KAT|Ch 20"
+        },
+        {
+         "id": "RGX-06",
+         "topic": "asthma-copd",
+         "level": 2,
+         "q": "Dornase alfa is used in cystic fibrosis to:",
+         "options": [
+          "Bronchodilate",
+          "Correct CFTR",
+          "Kill Pseudomonas",
+          "Cleave extracellular DNA in sputum, reducing viscosity"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "Ivacaftor (potentiator).",
+          "Tobramycin inhaled.",
+          "Correct. Mucolytic."
+         ],
+         "ref": "KAT|Ch 20"
+        },
+        {
+         "id": "RGX-07",
+         "topic": "asthma-copd",
+         "level": 2,
+         "q": "Dextromethorphan suppresses cough by acting:",
+         "options": [
+          "As an expectorant",
+          "On peripheral stretch receptors only",
+          "As a μ agonist with analgesia",
+          "Centrally on the medullary cough centre (NMDA antagonism, σ receptors), without significant analgesia"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Guaifenesin.",
+          "Benzonatate.",
+          "Codeine.",
+          "Correct. Serotonin syndrome with MAOIs."
+         ],
+         "ref": "KAT|Ch 20"
         }
        ]
       },
@@ -6703,6 +8113,86 @@
           "Correct. Misoprostol is a PGE_{1} analogue that causes uterine contractions — abortion and birth defects. Diarrhoea is common.",
           "Elderly men can use it.",
           "Diabetes is not a contraindication."
+         ],
+         "ref": "KAT|Ch 62"
+        },
+        {
+         "id": "RGX-08",
+         "topic": "acid",
+         "level": 2,
+         "q": "Cimetidine is less used than other H₂ antagonists because it:",
+         "options": [
+          "Is not absorbed",
+          "Is a PPI",
+          "Increases acid secretion",
+          "Inhibits several CYP enzymes and has anti-androgen effects (gynaecomastia)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Well absorbed.",
+          "No.",
+          "No.",
+          "Correct. Famotidine has fewer interactions."
+         ],
+         "ref": "KAT|Ch 62"
+        },
+        {
+         "id": "RGX-09",
+         "topic": "acid",
+         "level": 2,
+         "q": "Misoprostol prevents NSAID ulcers but is contraindicated in pregnancy because it:",
+         "options": [
+          "Causes ductus closure",
+          "Is a PGE₁ analogue that causes uterine contractions (abortifacient)",
+          "Is teratogenic via folate antagonism",
+          "Causes hypertension"
+         ],
+         "answer": 1,
+         "rationale": [
+          "NSAIDs.",
+          "Correct. Also causes diarrhoea.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 62"
+        },
+        {
+         "id": "RGX-10",
+         "topic": "acid",
+         "level": 2,
+         "q": "Sucralfate protects ulcers by:",
+         "options": [
+          "Neutralizing acid strongly",
+          "Blocking H⁺/K⁺-ATPase",
+          "Forming a viscous polymer that binds the ulcer base in acid (needs acid; separate from PPIs/other drugs)",
+          "Killing H. pylori"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "No.",
+          "Correct. Contains aluminium — avoid in renal failure.",
+          "No."
+         ],
+         "ref": "KAT|Ch 62"
+        },
+        {
+         "id": "RGX-11",
+         "topic": "acid",
+         "level": 1,
+         "q": "Which antacid tends to cause diarrhoea?",
+         "options": [
+          "Aluminium hydroxide",
+          "Calcium carbonate",
+          "Sodium bicarbonate",
+          "Magnesium hydroxide"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Constipation.",
+          "Constipation, milk-alkali syndrome.",
+          "Systemic alkalosis, sodium load.",
+          "Correct. Aluminium hydroxide causes constipation — often combined."
          ],
          "ref": "KAT|Ch 62"
         }
@@ -6811,6 +8301,106 @@
           "5-HT_{4} agonists (prucalopride) increase motility."
          ],
          "ref": "BNF|Loperamide hydrochloride"
+        },
+        {
+         "id": "RGX-12",
+         "topic": "gi-motility",
+         "level": 2,
+         "q": "Loperamide controls diarrhoea by:",
+         "options": [
+          "Acting on gut μ-opioid receptors to slow peristalsis (minimal CNS entry because of P-gp)",
+          "Antimuscarinic action only",
+          "Blocking 5-HT₃",
+          "Adsorbing toxins"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Avoid in bloody/infective diarrhoea and colitis.",
+          "No.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 62"
+        },
+        {
+         "id": "RGX-13",
+         "topic": "gi-motility",
+         "level": 2,
+         "q": "Which laxative acts by osmotic retention of water and is used in hepatic encephalopathy?",
+         "options": [
+          "Senna",
+          "Docusate",
+          "Lactulose",
+          "Ispaghula"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Stimulant.",
+          "Softener.",
+          "Correct. Also acidifies colon (NH₃ → NH₄⁺).",
+          "Bulk-forming."
+         ],
+         "ref": "KAT|Ch 62"
+        },
+        {
+         "id": "RGX-14",
+         "topic": "gi-motility",
+         "level": 2,
+         "q": "Bulk-forming laxatives (ispaghula) work by:",
+         "options": [
+          "Opioid antagonism",
+          "Stimulating the myenteric plexus",
+          "Chloride channel activation",
+          "Absorbing water to form a gel that increases stool bulk — take with plenty of fluid"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Methylnaltrexone.",
+          "Stimulants (senna, bisacodyl).",
+          "Lubiprostone.",
+          "Correct. Slow onset (days)."
+         ],
+         "ref": "KAT|Ch 62"
+        },
+        {
+         "id": "RGX-15",
+         "topic": "gi-motility",
+         "level": 2,
+         "q": "Methylnaltrexone and naloxegol are used for:",
+         "options": [
+          "Nausea",
+          "Diarrhoea",
+          "Opioid overdose",
+          "Opioid-induced constipation (peripheral μ antagonists that do not cross the BBB)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "No.",
+          "Naloxone.",
+          "Correct. Analgesia preserved."
+         ],
+         "ref": "KAT|Ch 62"
+        },
+        {
+         "id": "RGX-16",
+         "topic": "gi-motility",
+         "level": 2,
+         "q": "Olsalazine and balsalazide differ from sulfasalazine because:",
+         "options": [
+          "They are steroids",
+          "They deliver 5-ASA without the sulfapyridine carrier (fewer sulfa side effects)",
+          "They are TNF blockers",
+          "They are absorbed in the stomach"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Olsalazine can cause watery diarrhoea.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 62"
         }
        ]
       },
@@ -6897,6 +8487,126 @@
           "Reye's syndrome is associated with aspirin."
          ],
          "ref": "KAT|Ch 36"
+        },
+        {
+         "id": "RGX-17",
+         "topic": "nsaids",
+         "level": 2,
+         "q": "Low-dose aspirin is used for cardioprotection because it:",
+         "options": [
+          "Blocks P2Y₁₂",
+          "Inhibits vitamin K",
+          "Irreversibly inhibits platelet COX-1 → ↓ thromboxane A₂",
+          "Inhibits COX-2 selectively"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "No.",
+          "Correct. Higher doses also inhibit endothelial prostacyclin.",
+          "No."
+         ],
+         "ref": "KAT|Ch 36"
+        },
+        {
+         "id": "RGX-18",
+         "topic": "nsaids",
+         "level": 2,
+         "q": "Aspirin should be avoided in children with viral illness because of:",
+         "options": [
+          "Kernicterus",
+          "Grey baby syndrome",
+          "Tooth staining",
+          "Reye syndrome (hepatic failure and encephalopathy)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "No.",
+          "No.",
+          "Correct. Except Kawasaki disease under specialist care."
+         ],
+         "ref": "KAT|Ch 36"
+        },
+        {
+         "id": "RGX-19",
+         "topic": "nsaids",
+         "level": 3,
+         "q": "Salicylate overdose classically produces:",
+         "options": [
+          "Isolated metabolic alkalosis",
+          "Pinpoint pupils and coma",
+          "Bradycardia",
+          "Initial respiratory alkalosis then mixed high-anion-gap metabolic acidosis; tinnitus, hyperthermia (uncoupled oxidative phosphorylation)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "Opioids.",
+          "No.",
+          "Correct. Treat with bicarbonate (urinary alkalinization), dialysis if severe."
+         ],
+         "ref": "KAT|Ch 58"
+        },
+        {
+         "id": "RGX-20",
+         "topic": "nsaids",
+         "level": 2,
+         "q": "Ketorolac is restricted to short-term use (≤ 5 days) because of:",
+         "options": [
+          "Hepatotoxicity only",
+          "High risk of GI bleeding and renal toxicity",
+          "Respiratory depression",
+          "Addiction"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Potent parenteral NSAID analgesic.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 36"
+        },
+        {
+         "id": "RGX-21",
+         "topic": "nsaids",
+         "level": 2,
+         "q": "Celecoxib has less GI toxicity than naproxen because it:",
+         "options": [
+          "Is not absorbed",
+          "Inhibits leukotrienes",
+          "Is a prodrug",
+          "Selectively inhibits COX-2, sparing gastroprotective COX-1"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "No.",
+          "No.",
+          "Correct. But increased CV thrombotic risk; sulfonamide allergy caution."
+         ],
+         "ref": "KAT|Ch 36"
+        },
+        {
+         "id": "RGX-22",
+         "topic": "nsaids",
+         "level": 2,
+         "q": "Paracetamol differs from NSAIDs because it:",
+         "options": [
+          "Causes peptic ulcers",
+          "Is a strong anti-inflammatory",
+          "Inhibits platelet aggregation",
+          "Has analgesic/antipyretic but minimal peripheral anti-inflammatory activity and no antiplatelet effect"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "No.",
+          "No.",
+          "Correct. Hepatotoxic in overdose."
+         ],
+         "ref": "KAT|Ch 36"
         }
        ]
       },
@@ -6964,6 +8674,46 @@
          ],
          "pearl": "BNF colchicine dose for acute gout: 500 micrograms 2–4 times daily until symptoms relieved, max 6 mg per course; do not repeat within 3 days.",
          "ref": "BNF|Gout"
+        },
+        {
+         "id": "RGX-23",
+         "topic": "gout",
+         "level": 2,
+         "q": "Colchicine acts in acute gout by:",
+         "options": [
+          "Breaking down urate",
+          "Uricosuria",
+          "Binding tubulin and inhibiting microtubule polymerization → ↓ neutrophil migration",
+          "Inhibiting xanthine oxidase"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Rasburicase.",
+          "Probenecid.",
+          "Correct. Toxicity: diarrhoea; interactions with clarithromycin.",
+          "Allopurinol."
+         ],
+         "ref": "KAT|Ch 36"
+        },
+        {
+         "id": "RGX-24",
+         "topic": "gout",
+         "level": 2,
+         "q": "Rasburicase is used to prevent tumour lysis syndrome; it is contraindicated in:",
+         "options": [
+          "Asthma",
+          "Diabetes",
+          "Renal impairment",
+          "G6PD deficiency (haemolysis, methaemoglobinaemia from H₂O₂ production)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "No.",
+          "No.",
+          "Correct. It converts urate to allantoin."
+         ],
+         "ref": "KAT|Ch 54"
         }
        ]
       },
@@ -6988,6 +8738,46 @@
           "Correct. They are preferred for allergic rhinitis and urticaria in people who drive or operate machinery.",
           "They are H_{1} antagonists.",
           "Second-generation antihistamines are less lipophilic and are P-gp substrates — less sedation."
+         ],
+         "ref": "KAT|Ch 16"
+        },
+        {
+         "id": "RGX-25",
+         "topic": "antihistamines",
+         "level": 2,
+         "q": "Which H₁ antihistamine is used for motion sickness and vertigo?",
+         "options": [
+          "Ondansetron",
+          "Cyclizine or meclizine (cinnarizine, promethazine)",
+          "Ranitidine",
+          "Fexofenadine"
+         ],
+         "answer": 1,
+         "rationale": [
+          "5-HT₃.",
+          "Correct. Antimuscarinic + antihistamine.",
+          "H₂.",
+          "Non-sedating, not useful for motion sickness."
+         ],
+         "ref": "KAT|Ch 16"
+        },
+        {
+         "id": "RGX-26",
+         "topic": "antihistamines",
+         "level": 2,
+         "q": "Cyproheptadine is used to treat:",
+         "options": [
+          "Anaphylaxis",
+          "Peptic ulcer",
+          "Migraine attacks acutely",
+          "Serotonin syndrome (5-HT₂ antagonist) and as an appetite stimulant"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Adrenaline.",
+          "No.",
+          "Triptans.",
+          "Correct. Also H₁ antagonist."
          ],
          "ref": "KAT|Ch 16"
         }
@@ -7131,6 +8921,146 @@
           "UGT1A1 deficiency predicts irinotecan toxicity."
          ],
          "ref": "BNF|Fluorouracil"
+        },
+        {
+         "id": "ONX-01",
+         "topic": "cytotoxics",
+         "level": 2,
+         "q": "Cyclophosphamide's haemorrhagic cystitis is prevented by:",
+         "options": [
+          "Amifostine",
+          "Mesna (binds acrolein) and hydration",
+          "Dexrazoxane",
+          "Leucovorin"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Cisplatin nephroprotection.",
+          "Correct. Also with ifosfamide.",
+          "Doxorubicin cardioprotection.",
+          "Methotrexate rescue."
+         ],
+         "ref": "KAT|Ch 54"
+        },
+        {
+         "id": "ONX-02",
+         "topic": "cytotoxics",
+         "level": 2,
+         "q": "Doxorubicin's dose-limiting cumulative toxicity is:",
+         "options": [
+          "Nephrotoxicity",
+          "Neuropathy",
+          "Cardiomyopathy (free radicals) — monitor LVEF; dexrazoxane protects",
+          "Pulmonary fibrosis"
+         ],
+         "answer": 2,
+         "rationale": [
+          "Cisplatin.",
+          "Vincristine.",
+          "Correct. Red urine; vesicant.",
+          "Bleomycin."
+         ],
+         "ref": "KAT|Ch 54"
+        },
+        {
+         "id": "ONX-03",
+         "topic": "cytotoxics",
+         "level": 2,
+         "q": "Leucovorin (folinic acid) rescue after high-dose methotrexate works because:",
+         "options": [
+          "It increases methotrexate excretion",
+          "It is an antioxidant",
+          "It inhibits methotrexate uptake",
+          "It supplies reduced folate downstream of the blocked dihydrofolate reductase"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "No.",
+          "No.",
+          "Correct. Glucarpidase degrades methotrexate in renal failure."
+         ],
+         "ref": "KAT|Ch 54"
+        },
+        {
+         "id": "ONX-04",
+         "topic": "cytotoxics",
+         "level": 2,
+         "q": "Irinotecan's major toxicities are:",
+         "options": [
+          "Pulmonary fibrosis",
+          "Severe diarrhoea (early cholinergic and late) and neutropenia; UGT1A1*28 increases risk",
+          "Cardiotoxicity",
+          "Haemorrhagic cystitis"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Topoisomerase I inhibitor.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 54"
+        },
+        {
+         "id": "ONX-05",
+         "topic": "cytotoxics",
+         "level": 2,
+         "q": "Mercaptopurine dose must be greatly reduced with allopurinol because:",
+         "options": [
+          "Allopurinol increases its absorption",
+          "Allopurinol inhibits TPMT",
+          "Xanthine oxidase metabolizes mercaptopurine; inhibition raises its levels (myelosuppression)",
+          "Both cause hyperuricaemia"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "No.",
+          "Correct. TPMT status also matters.",
+          "No."
+         ],
+         "ref": "KAT|Ch 54"
+        },
+        {
+         "id": "ONX-06",
+         "topic": "cytotoxics",
+         "level": 2,
+         "q": "Cytarabine is a:",
+         "options": [
+          "Alkylating agent",
+          "Pyrimidine analogue (S-phase) used in AML; high doses cause cerebellar toxicity and conjunctivitis",
+          "Topoisomerase II inhibitor",
+          "Microtubule inhibitor"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Inhibits DNA polymerase.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 54"
+        },
+        {
+         "id": "ONX-07",
+         "topic": "cytotoxics",
+         "level": 2,
+         "q": "Bleomycin is notable for:",
+         "options": [
+          "Cardiotoxicity",
+          "Pulmonary fibrosis with minimal myelosuppression",
+          "Severe myelosuppression",
+          "Ototoxicity"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Doxorubicin.",
+          "Correct. G₂-phase specific; DNA strand breaks via free radicals.",
+          "Minimal.",
+          "Cisplatin."
+         ],
+         "ref": "KAT|Ch 54"
         }
        ]
       },
@@ -7197,6 +9127,86 @@
           "Anti-androgens (bicalutamide) cause gynaecomastia."
          ],
          "ref": "KAT|Ch 54"
+        },
+        {
+         "id": "ONX-08",
+         "topic": "targeted",
+         "level": 2,
+         "q": "Imatinib treats chronic myeloid leukaemia by inhibiting:",
+         "options": [
+          "VEGF",
+          "EGFR",
+          "HER2",
+          "BCR-ABL tyrosine kinase (also c-KIT in GIST)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Bevacizumab.",
+          "Erlotinib, gefitinib.",
+          "Trastuzumab.",
+          "Correct. Fluid retention, myelosuppression."
+         ],
+         "ref": "KAT|Ch 55"
+        },
+        {
+         "id": "ONX-09",
+         "topic": "targeted",
+         "level": 2,
+         "q": "Trastuzumab requires cardiac monitoring because it can cause:",
+         "options": [
+          "Reversible cardiomyopathy (↓ LVEF), especially with anthracyclines",
+          "Nephrotoxicity",
+          "Pulmonary fibrosis",
+          "Hepatitis"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Target: HER2.",
+          "No.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 55"
+        },
+        {
+         "id": "ONX-10",
+         "topic": "targeted",
+         "level": 2,
+         "q": "Bevacizumab (anti-VEGF) adverse effects include:",
+         "options": [
+          "Hyperkalaemia",
+          "Alopecia predominantly",
+          "Hypotension",
+          "Hypertension, proteinuria, impaired wound healing, bleeding and GI perforation"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "No.",
+          "No.",
+          "Correct. Stop before surgery."
+         ],
+         "ref": "KAT|Ch 55"
+        },
+        {
+         "id": "ONX-11",
+         "topic": "targeted",
+         "level": 2,
+         "q": "Checkpoint inhibitors (pembrolizumab, nivolumab) cause adverse effects mainly through:",
+         "options": [
+          "Direct DNA damage",
+          "Myelosuppression mainly",
+          "Immune-related inflammation (colitis, hepatitis, pneumonitis, endocrinopathies) — treated with corticosteroids",
+          "Microtubule toxicity"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "Not typical.",
+          "Correct. They block PD-1/PD-L1 or CTLA-4.",
+          "No."
+         ],
+         "ref": "KAT|Ch 55"
         }
        ]
       },
@@ -7263,6 +9273,26 @@
           "Correct. Triple (or quadruple with olanzapine) prophylaxis is standard for highly emetogenic regimens. Aprepitant moderately inhibits CYP3A4 — reduce the dexamethasone dose."
          ],
          "ref": "KAT|Ch 62"
+        },
+        {
+         "id": "ONX-12",
+         "topic": "supportive",
+         "level": 2,
+         "q": "Oprelvekin (IL-11) and romiplostim are used to:",
+         "options": [
+          "Raise haemoglobin",
+          "Raise platelet counts",
+          "Raise neutrophils",
+          "Prevent vomiting"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Epoetin.",
+          "Correct. Thrombopoietic.",
+          "Filgrastim.",
+          "No."
+         ],
+         "ref": "KAT|Ch 33"
         }
        ]
       },
@@ -7329,6 +9359,106 @@
           "Correct. Women need two forms of contraception and pregnancy tests; men should use condoms during and for 90 days after treatment (MHRA advice updated 2018/2023)."
          ],
          "ref": "BNF|Mycophenolate mofetil"
+        },
+        {
+         "id": "ONX-13",
+         "topic": "immunosuppressants",
+         "level": 2,
+         "q": "Ciclosporin and tacrolimus suppress T cells by:",
+         "options": [
+          "Inhibiting mTOR",
+          "Inhibiting purine synthesis",
+          "Binding CD3",
+          "Inhibiting calcineurin, preventing IL-2 transcription"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Sirolimus/everolimus.",
+          "Azathioprine, mycophenolate.",
+          "Muromonab.",
+          "Correct. Nephrotoxicity; CYP3A4 interactions."
+         ],
+         "ref": "KAT|Ch 55"
+        },
+        {
+         "id": "ONX-14",
+         "topic": "immunosuppressants",
+         "level": 2,
+         "q": "Which is a key difference of sirolimus compared with calcineurin inhibitors?",
+         "options": [
+          "Inhibits calcineurin",
+          "Has no drug interactions",
+          "More nephrotoxic",
+          "Inhibits mTOR (blocks response to IL-2); less nephrotoxic but causes hyperlipidaemia and impaired wound healing"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "CYP3A4 substrate.",
+          "Less.",
+          "Correct. Used on drug-eluting stents."
+         ],
+         "ref": "KAT|Ch 55"
+        },
+        {
+         "id": "ONX-15",
+         "topic": "immunosuppressants",
+         "level": 2,
+         "q": "Before starting an anti-TNF agent (infliximab, adalimumab, etanercept), screen for:",
+         "options": [
+          "G6PD",
+          "HLA-B*57:01",
+          "Latent tuberculosis and hepatitis B",
+          "TPMT"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "Abacavir.",
+          "Correct. Risk of reactivation.",
+          "Azathioprine."
+         ],
+         "ref": "KAT|Ch 55"
+        },
+        {
+         "id": "ONX-16",
+         "topic": "immunosuppressants",
+         "level": 2,
+         "q": "Anakinra treats rheumatoid arthritis and autoinflammatory diseases by:",
+         "options": [
+          "Blocking IL-6 receptor",
+          "Blocking the IL-1 receptor",
+          "Blocking TNF",
+          "Depleting B cells"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Tocilizumab.",
+          "Correct. Injection-site reactions common.",
+          "No.",
+          "Rituximab."
+         ],
+         "ref": "KAT|Ch 55"
+        },
+        {
+         "id": "ONX-17",
+         "topic": "immunosuppressants",
+         "level": 2,
+         "q": "Mycophenolate mofetil acts by:",
+         "options": [
+          "Blocking IL-2 receptor",
+          "Inhibiting inosine monophosphate dehydrogenase, reducing guanine nucleotides in lymphocytes",
+          "Alkylating DNA",
+          "Inhibiting calcineurin"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Basiliximab.",
+          "Correct. Teratogenic; GI upset; leukopenia.",
+          "No.",
+          "No."
+         ],
+         "ref": "KAT|Ch 55"
         }
        ]
       }
@@ -7529,6 +9659,166 @@
           "Correct pair (use cautiously because of seizure risk)."
          ],
          "ref": "BNF|Emergency treatment of poisoning"
+        },
+        {
+         "id": "TXX-01",
+         "topic": "antidotes",
+         "level": 2,
+         "q": "Iron overdose is treated with:",
+         "options": [
+          "Desferrioxamine (deferoxamine) IV for severe toxicity",
+          "Dimercaprol",
+          "Activated charcoal (very effective)",
+          "Penicillamine"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Urine turns 'vin rosé'.",
+          "Arsenic, mercury, lead.",
+          "Charcoal does not bind iron.",
+          "Copper."
+         ],
+         "ref": "KAT|Ch 57"
+        },
+        {
+         "id": "TXX-02",
+         "topic": "antidotes",
+         "level": 2,
+         "q": "Methaemoglobinaemia (e.g. from dapsone, nitrites, local anaesthetics) is treated with:",
+         "options": [
+          "Atropine",
+          "Methylthioninium chloride (methylene blue) — not in G6PD deficiency",
+          "Naloxone",
+          "Hydroxocobalamin"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Oxygen saturation by pulse oximetry is unreliable (~85%).",
+          "No.",
+          "Cyanide."
+         ],
+         "ref": "KAT|Ch 58"
+        },
+        {
+         "id": "TXX-03",
+         "topic": "antidotes",
+         "level": 2,
+         "q": "Cyanide poisoning is treated with:",
+         "options": [
+          "Fomepizole",
+          "Methylene blue",
+          "Hydroxocobalamin (forms cyanocobalamin) or sodium nitrite + sodium thiosulfate",
+          "Flumazenil"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "No.",
+          "Correct. Nitrites induce methaemoglobin which binds cyanide.",
+          "No."
+         ],
+         "ref": "KAT|Ch 58"
+        },
+        {
+         "id": "TXX-04",
+         "topic": "antidotes",
+         "level": 2,
+         "q": "Digoxin toxicity with life-threatening arrhythmia is treated with:",
+         "options": [
+          "Vitamin K",
+          "Digoxin-specific antibody fragments (Fab)",
+          "Calcium chloride routinely",
+          "Protamine"
+         ],
+         "answer": 1,
+         "rationale": [
+          "Warfarin.",
+          "Correct K⁺/Mg²⁺.",
+          "Avoided traditionally.",
+          "Heparin."
+         ],
+         "ref": "KAT|Ch 13"
+        },
+        {
+         "id": "TXX-05",
+         "topic": "antidotes",
+         "level": 2,
+         "q": "Warfarin-associated major bleeding is reversed most rapidly with:",
+         "options": [
+          "Prothrombin complex concentrate + IV vitamin K",
+          "Protamine",
+          "Idarucizumab",
+          "Tranexamic acid alone"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. FFP is slower and needs larger volume.",
+          "Heparin.",
+          "Dabigatran.",
+          "Insufficient."
+         ],
+         "ref": "BNF|Warfarin sodium"
+        },
+        {
+         "id": "TXX-06",
+         "topic": "antidotes",
+         "level": 2,
+         "q": "β-blocker overdose with bradycardia and hypotension unresponsive to atropine is treated with:",
+         "options": [
+          "Flumazenil",
+          "Naloxone",
+          "High-dose glucagon (bypasses β receptors to raise cAMP) and high-dose insulin–euglycaemia therapy",
+          "Fomepizole"
+         ],
+         "answer": 2,
+         "rationale": [
+          "No.",
+          "No.",
+          "Correct. Pacing/vasopressors as needed.",
+          "No."
+         ],
+         "ref": "KAT|Ch 58"
+        },
+        {
+         "id": "TXX-07",
+         "topic": "antidotes",
+         "level": 2,
+         "q": "Tricyclic antidepressant overdose with QRS widening is treated with:",
+         "options": [
+          "Amiodarone",
+          "Physostigmine",
+          "Flumazenil",
+          "IV sodium bicarbonate (alkalinization and sodium load overcome Na⁺-channel block)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "Asystole risk in TCA overdose.",
+          "Seizure risk.",
+          "Correct. Avoid flumazenil and physostigmine."
+         ],
+         "ref": "KAT|Ch 58"
+        },
+        {
+         "id": "TXX-08",
+         "topic": "antidotes",
+         "level": 2,
+         "q": "Fomepizole is the antidote for:",
+         "options": [
+          "Methanol and ethylene glycol (inhibits alcohol dehydrogenase)",
+          "Cyanide",
+          "Organophosphates",
+          "Paracetamol"
+         ],
+         "answer": 0,
+         "rationale": [
+          "Correct. Ethanol is an alternative.",
+          "Hydroxocobalamin.",
+          "Atropine + pralidoxime.",
+          "Acetylcysteine."
+         ],
+         "ref": "KAT|Ch 58"
         }
        ]
       },
@@ -7596,6 +9886,106 @@
           "DPP-4 inhibitors rarely cause hypoglycaemia alone."
          ],
          "ref": "KAT|Ch 41"
+        },
+        {
+         "id": "TXX-09",
+         "topic": "toxidromes",
+         "level": 2,
+         "q": "Carbon monoxide poisoning causes tissue hypoxia because CO:",
+         "options": [
+          "Blocks complex I",
+          "Causes bronchospasm",
+          "Oxidizes Fe²⁺ to Fe³⁺",
+          "Binds haemoglobin with ~250× the affinity of O₂ and shifts the O₂ dissociation curve left"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "No.",
+          "Methaemoglobin.",
+          "Correct. Treat with 100% oxygen (hyperbaric in severe cases); SpO₂ is falsely normal."
+         ],
+         "ref": "KAT|Ch 57"
+        },
+        {
+         "id": "TXX-10",
+         "topic": "toxidromes",
+         "level": 2,
+         "q": "Which features suggest serotonin syndrome rather than neuroleptic malignant syndrome?",
+         "options": [
+          "Slow onset over days with lead-pipe rigidity",
+          "Recent haloperidol only",
+          "Rapid onset (hours), clonus/hyperreflexia, mydriasis, diarrhoea",
+          "Bradyreflexia"
+         ],
+         "answer": 2,
+         "rationale": [
+          "NMS.",
+          "NMS.",
+          "Correct. NMS: slow onset (days), 'lead-pipe' rigidity, bradyreflexia.",
+          "NMS."
+         ],
+         "ref": "KAT|Ch 16"
+        },
+        {
+         "id": "TXX-11",
+         "topic": "toxidromes",
+         "level": 2,
+         "q": "Phencyclidine (PCP) intoxication is characterized by:",
+         "options": [
+          "Hypothermia and hypoglycaemia",
+          "Pinpoint pupils and respiratory depression",
+          "Bradycardia and salivation",
+          "Agitation, violence, vertical/horizontal nystagmus, hypertension, analgesia (NMDA antagonist)"
+         ],
+         "answer": 3,
+         "rationale": [
+          "No.",
+          "Opioids.",
+          "Cholinergic.",
+          "Correct. Benzodiazepines for agitation."
+         ],
+         "ref": "KAT|Ch 32"
+        },
+        {
+         "id": "TXX-12",
+         "topic": "toxidromes",
+         "level": 2,
+         "q": "Cocaine toxicity with chest pain is managed first with:",
+         "options": [
+          "Naloxone",
+          "Benzodiazepines (± nitrates, CCB); avoid β-blockers (unopposed α vasoconstriction)",
+          "Propranolol",
+          "Haloperidol"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Aspirin for ischaemia.",
+          "Unopposed α.",
+          "Lowers seizure threshold, impairs heat loss."
+         ],
+         "ref": "KAT|Ch 32"
+        },
+        {
+         "id": "TXX-13",
+         "topic": "toxidromes",
+         "level": 2,
+         "q": "Chronic benzene exposure (industrial solvent) is associated with:",
+         "options": [
+          "Pulmonary fibrosis",
+          "Aplastic anaemia and acute myeloid leukaemia",
+          "Peripheral neuropathy only",
+          "Renal stones"
+         ],
+         "answer": 1,
+         "rationale": [
+          "No.",
+          "Correct. Bone-marrow toxin.",
+          "n-Hexane.",
+          "No."
+         ],
+         "ref": "KAT|Ch 56"
         }
        ]
       },
@@ -7641,6 +10031,52 @@
           "Protein-bound drug does not cross dialysis membranes.",
           "Correct. Examples: lithium, salicylate, methanol, ethylene glycol, metformin, valproate (at toxic levels when binding is saturated).",
           "Digoxin (Vd ≈ 7 L/kg) is not dialysable."
+         ],
+         "ref": "KAT|Ch 58"
+        },
+        {
+         "id": "TXX-14",
+         "topic": "decontamination",
+         "level": 2,
+         "q": "Activated charcoal does NOT effectively bind:",
+         "options": [
+          "Aspirin",
+          "Carbamazepine",
+          "Paracetamol",
+          "Iron, lithium, alcohols, acids/alkalis, and heavy metals"
+         ],
+         "answer": 3,
+         "rationale": [
+          "Binds.",
+          "Binds (multiple doses enhance elimination).",
+          "Binds.",
+          "Correct. Charcoal is most useful within 1 h of ingestion."
+         ],
+         "ref": "KAT|Ch 58"
+        },
+        {
+         "id": "TXX-15",
+         "topic": "decontamination",
+         "level": 2,
+         "q": "Which poisons are removed effectively by haemodialysis? (Select ALL that apply.)",
+         "options": [
+          "Tricyclic antidepressants",
+          "Salicylates",
+          "Lithium",
+          "Digoxin",
+          "Methanol/ethylene glycol"
+         ],
+         "answer": [
+          1,
+          2,
+          4
+         ],
+         "rationale": [
+          "Incorrect. Large Vd, protein-bound.",
+          "Correct.",
+          "Correct.",
+          "Incorrect. Large Vd.",
+          "Correct."
          ],
          "ref": "KAT|Ch 58"
         }
