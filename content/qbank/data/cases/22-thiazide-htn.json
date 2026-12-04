@@ -1,0 +1,91 @@
+{
+ "id": "cf.thiazide-htn",
+ "order": 22,
+ "title": "Thiazide diuretic for hypertension",
+ "title_ar": "مدرات الثيازيد لارتفاع الضغط",
+ "system": "cardiology",
+ "system_ar": "القلب والأوعية الدموية",
+ "stage": 3,
+ "level": 1,
+ "refs": [
+  "CFP|Case 12",
+  "KAT|Ch 11, 15",
+  "BNF|Hypertension"
+ ],
+ "presentation": {
+  "text": "A 50-year-old Black African man has clinic BP 162/98 mmHg on two occasions, confirmed by home readings. He has no diabetes or kidney disease. Indapamide is started."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "Where and how do thiazides act?",
+   "options": [
+    "Block the Na⁺/Cl⁻ cotransporter (NCC) in the distal convoluted tubule",
+    "Block NKCC2 in the loop of Henle",
+    "Antagonize aldosterone in the collecting duct",
+    "Inhibit carbonic anhydrase"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Long-term BP lowering is via reduced peripheral resistance.",
+    "Loop diuretics.",
+    "Spironolactone/eplerenone.",
+    "Acetazolamide."
+   ],
+   "ref": "KAT|Ch 15"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الآثار الأيضية",
+   "points": 4,
+   "q": "Which metabolic effects are typical of thiazides? (Select ALL that apply.)",
+   "options": [
+    "Hypokalaemia and hyponatraemia",
+    "Hyperuricaemia (may precipitate gout)",
+    "Hyperglycaemia and raised lipids",
+    "Hypocalcaemia",
+    "Metabolic acidosis"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. Thiazides REDUCE calcium excretion — hypercalcaemia; useful in calcium stones.",
+    "Incorrect. Hypokalaemic metabolic alkalosis."
+   ],
+   "ref": "KAT|Ch 15"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الاختيار",
+   "points": 4,
+   "q": "Why was a thiazide-like diuretic or CCB chosen as first-line for him?",
+   "options": [
+    "In people of Black African/Caribbean origin, CCBs or thiazide-like diuretics lower BP more effectively than ACE inhibitors alone",
+    "ACE inhibitors are contraindicated in men",
+    "Thiazides work only in Black patients",
+    "Thiazides are preferred when eGFR < 30"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct (NICE).",
+    "False.",
+    "False.",
+    "Thiazides lose efficacy at low GFR (except metolazone)."
+   ],
+   "ref": "BNF|Hypertension"
+  }
+ ],
+ "summary": [
+  "Thiazides block NCC in the DCT; indapamide/chlortalidone are thiazide-like.",
+  "Adverse: ↓K⁺, ↓Na⁺, ↓Mg²⁺, ↑Ca²⁺, ↑urate, ↑glucose, ↑lipids, erectile dysfunction.",
+  "Uses: hypertension, oedema, calcium stones, nephrogenic diabetes insipidus."
+ ]
+}

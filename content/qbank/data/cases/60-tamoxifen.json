@@ -1,0 +1,91 @@
+{
+ "id": "cf.tamoxifen",
+ "order": 60,
+ "title": "Tamoxifen in ER-positive breast cancer",
+ "title_ar": "التاموكسيفين في سرطان الثدي الإيجابي لمستقبلات الإستروجين",
+ "system": "oncology",
+ "system_ar": "الأورام",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 51",
+  "KAT|Ch 40, 54",
+  "BNF|Tamoxifen"
+ ],
+ "presentation": {
+  "text": "A 45-year-old premenopausal woman with ER-positive breast cancer begins adjuvant tamoxifen after surgery. She takes paroxetine for hot flushes and depression."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "Tamoxifen is a SERM. Which tissue effects are correct?",
+   "options": [
+    "Antagonist in breast; partial agonist in endometrium and bone",
+    "Agonist in breast; antagonist in bone",
+    "Pure antagonist everywhere",
+    "Aromatase inhibitor"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Hence endometrial cancer risk and bone preservation in postmenopausal women.",
+    "Reversed.",
+    "That is fulvestrant (SERD).",
+    "Letrozole/anastrozole — for postmenopausal women."
+   ],
+   "ref": "KAT|Ch 40"
+  },
+  {
+   "id": "s2",
+   "title_ar": "التداخل",
+   "points": 4,
+   "q": "Why should paroxetine be changed?",
+   "options": [
+    "Paroxetine strongly inhibits CYP2D6, reducing conversion of tamoxifen to its active metabolite endoxifen",
+    "Paroxetine increases tamoxifen toxicity",
+    "Paroxetine causes endometrial cancer",
+    "No interaction exists"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Prefer venlafaxine or citalopram.",
+    "It reduces efficacy.",
+    "No.",
+    "Clinically relevant interaction."
+   ],
+   "ref": "BNF|Tamoxifen"
+  },
+  {
+   "id": "s3",
+   "title_ar": "المخاطر",
+   "points": 4,
+   "q": "Which risks should she be warned about? (Select ALL that apply.)",
+   "options": [
+    "Venous thromboembolism",
+    "Endometrial cancer — report abnormal vaginal bleeding",
+    "Hot flushes",
+    "Osteoporosis in postmenopausal women as its main toxicity",
+    "Hyperkalaemia"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. Aromatase inhibitors cause bone loss; tamoxifen preserves bone after menopause.",
+    "Incorrect."
+   ],
+   "ref": "BNF|Tamoxifen"
+  }
+ ],
+ "summary": [
+  "Tamoxifen (SERM): breast antagonist, endometrial/bone agonist; active metabolite via CYP2D6.",
+  "Risks: VTE, endometrial cancer, hot flushes; avoid strong CYP2D6 inhibitors.",
+  "Aromatase inhibitors (postmenopausal): arthralgia, osteoporosis."
+ ]
+}

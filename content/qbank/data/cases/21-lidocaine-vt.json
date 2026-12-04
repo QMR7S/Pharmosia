@@ -1,0 +1,91 @@
+{
+ "id": "cf.lidocaine-vt",
+ "order": 21,
+ "title": "Ventricular tachycardia after MI",
+ "title_ar": "تسرع القلب البطيني بعد الاحتشاء",
+ "system": "cardiology",
+ "system_ar": "القلب والأوعية الدموية",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 11",
+  "KAT|Ch 14",
+  "BNF|Arrhythmias"
+ ],
+ "presentation": {
+  "text": "A 62-year-old man, 2 days after an MI, develops sustained monomorphic VT at 180/min. He is conscious with BP 112/70 mmHg. Potassium is 3.3 mmol/L."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الدواء",
+   "points": 4,
+   "q": "Amiodarone is first-line for stable VT; lidocaine is an alternative. How does lidocaine work?",
+   "options": [
+    "Class IB — blocks inactivated Na⁺ channels with fast kinetics, acting mainly on ischaemic/depolarized ventricular tissue",
+    "Class III — blocks K⁺ channels",
+    "Class IV — blocks Ca²⁺ channels",
+    "Class II — β-blockade"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Shortens APD; little effect on normal tissue or atria.",
+    "That is amiodarone/sotalol.",
+    "Verapamil — contraindicated in VT.",
+    "No."
+   ],
+   "ref": "KAT|Ch 14"
+  },
+  {
+   "id": "s2",
+   "title_ar": "العوامل المساعدة",
+   "points": 4,
+   "q": "Which simple correction reduces recurrence?",
+   "options": [
+    "Correct potassium (target ~4.5 mmol/L) and magnesium",
+    "Give IV calcium chloride routinely",
+    "Give furosemide",
+    "Give salbutamol"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Not indicated.",
+    "Would worsen hypokalaemia.",
+    "Lowers K⁺ further."
+   ],
+   "ref": "BNF|Arrhythmias"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الأمان",
+   "points": 4,
+   "q": "Which adverse effects are associated with lidocaine toxicity? (Select ALL that apply.)",
+   "options": [
+    "Perioral numbness, tinnitus, confusion",
+    "Seizures",
+    "Bradycardia/hypotension at high levels",
+    "Pulmonary fibrosis",
+    "Cinchonism"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect — amiodarone.",
+    "Incorrect — quinidine."
+   ],
+   "ref": "KAT|Ch 14"
+  }
+ ],
+ "summary": [
+  "Unstable VT → DC cardioversion; stable VT → amiodarone (lidocaine alternative).",
+  "Vaughan Williams: I Na⁺ (IA quinidine/procainamide, IB lidocaine/mexiletine, IC flecainide), II β-blockers, III K⁺ (amiodarone, sotalol, dofetilide), IV non-DHP CCB.",
+  "Lidocaine toxicity: CNS (numbness → seizures) and cardiac depression; hepatic clearance."
+ ]
+}

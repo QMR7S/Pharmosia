@@ -1,0 +1,91 @@
+{
+ "id": "cf.scopolamine",
+ "order": 13,
+ "title": "Motion-sickness prophylaxis with transdermal hyoscine",
+ "title_ar": "الوقاية من دوار الحركة بلصقة الهيوسين",
+ "system": "autonomic",
+ "system_ar": "الجهاز العصبي الذاتي",
+ "stage": 3,
+ "level": 1,
+ "refs": [
+  "CFP|Case 3",
+  "KAT|Ch 8",
+  "BNF|Hyoscine hydrobromide"
+ ],
+ "presentation": {
+  "text": "A 53-year-old woman going on a sea cruise asks for something to prevent motion sickness. She has well-controlled hypertension only. A hyoscine (scopolamine) 1 mg/72 h patch is recommended."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How does hyoscine prevent motion sickness?",
+   "options": [
+    "Blocks central muscarinic receptors in the vestibular pathway/vomiting centre",
+    "Blocks 5-HT₃ receptors in the chemoreceptor trigger zone",
+    "Blocks D₂ receptors",
+    "Stimulates β₂ receptors"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. It is the most effective drug for prophylaxis of motion sickness.",
+    "Ondansetron is poorly effective in motion sickness.",
+    "Dopamine antagonists (metoclopramide) are weak in motion sickness.",
+    "Unrelated."
+   ],
+   "ref": "KAT|Ch 8"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الاستخدام",
+   "points": 4,
+   "q": "Which counselling is correct?",
+   "options": [
+    "Apply behind the ear 5–6 hours before travel; wash hands after handling; replace after 72 hours",
+    "Apply only after vomiting starts",
+    "Apply over the heart for faster absorption",
+    "Cut the patch in half for a stronger effect"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Touching the eye after handling the patch causes unilateral mydriasis and blurred vision.",
+    "Prophylaxis must start before exposure.",
+    "The post-auricular skin is used because of high permeability.",
+    "Patches must not be cut."
+   ],
+   "ref": "BNF|Hyoscine hydrobromide"
+  },
+  {
+   "id": "s3",
+   "title_ar": "التحذيرات",
+   "points": 4,
+   "q": "In which patients should hyoscine be avoided or used with great caution? (Select ALL that apply.)",
+   "options": [
+    "Angle-closure glaucoma",
+    "Prostatic hypertrophy with urinary retention",
+    "Elderly people prone to confusion",
+    "Bradycardia from vagal over-activity",
+    "Asthma"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct. Mydriasis can precipitate acute angle closure.",
+    "Correct.",
+    "Correct. Central antimuscarinic effects cause confusion and hallucinations.",
+    "Incorrect. Antimuscarinics INCREASE heart rate.",
+    "Incorrect. Antimuscarinics are bronchodilators, not contraindicated in asthma."
+   ],
+   "ref": "BNF|Hyoscine hydrobromide"
+  }
+ ],
+ "summary": [
+  "Hyoscine: centrally acting antimuscarinic, best prophylactic for motion sickness; patch 1 mg/72 h behind the ear.",
+  "Antimuscarinic effects: dry mouth, blurred vision, mydriasis, tachycardia, urinary retention, constipation, confusion.",
+  "Avoid in angle-closure glaucoma, urinary retention, and use cautiously in the elderly."
+ ]
+}

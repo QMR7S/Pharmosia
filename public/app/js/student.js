@@ -515,7 +515,7 @@ window.PH_BOOT = function () {
   /* ---------- live question bank helpers ---------- */
   function qn(x) { return x.qs ? x.qs.length : x.count || 0; }
   function exMin(x) { return x.minutes || Math.max(1, qn(x)); }
-  function noExam(x) { return !!(x && x.type === 'ministerial' && x.outdated); }   // previous curriculum: practice only
+  function noExam(x) { return !!(x && (x.type === 'cases' || (x.type === 'ministerial' && x.outdated))); }   // staged cases and previous-curriculum papers: practice only
   function qbMatch(x) { var v = S.qdisc; if (!v || v === 'all') return true; if (QB.subjects && QB.subjects[v]) return x.sub === v; if (/^st\d$/.test(v)) return x.stage === +v.slice(2); return x.disc === v; }   // a field (the student's own) shows all of its subjects
   function qbSubjectDd() {
     var subs = QB.cat ? QB.cat.subjects : [], cur = S.qdisc, sub = QB.subjects && QB.subjects[cur], stages = {};
@@ -535,7 +535,7 @@ window.PH_BOOT = function () {
     if (!QB) return '';
     if (QB.state !== 'ok') { if (QB.state === 'error') return qbError(); QB.load().then(function () { qbSync(); render(); }); return qbLoading(); }
     if (!set) return '';
-    if (set.locked) return '<div class="empty glass card"><span class="ti">' + ic('lock', 'xl') + '</span><h3>' + L('هذه المجموعة للمشتركين', 'This set is for subscribers') + '</h3><p class="muted small">' + L('فعّل أي كورس بكود لتفتح كل المجموعات.', 'Activate any course with a code to open every set.') + '</p><a class="gbtn" href="#qbank">' + L('بنك الأسئلة', 'Question bank') + '</a></div>';
+    if (set.locked) return '<div class="empty glass card"><span class="ti">' + ic('lock', 'xl') + '</span><h3>' + L('هذه المجموعة للمشتركين', 'This set is for subscribers') + '</h3><p class="muted small">' + L('فعّل اشتراك بنك الأسئلة بكود لتفتح كل المجموعات.', 'Activate the question-bank subscription with a code to open every set.') + '</p><a class="gbtn" href="#qbank">' + ic('key', 's') + L('صفحة الاشتراك', 'Subscription') + '</a></div>';
     if (set.live && !set.qs) { if (set.err) return qbError(); QB.loadSet(set.id).then(function () { render(); }); return qbLoading(); }
     if (set.type === 'review') {
       var miss = set.qs.filter(function (id) { return !QB.q(id) && !QB.gone[id]; });
@@ -544,9 +544,20 @@ window.PH_BOOT = function () {
     }
     return '';
   }
+  /* question-bank subscription: one code (paid outside the platform) opens every locked set, with no time limit */
+  function qbSubCard() {
+    var c = QB.cat || {}, locked = QB.list().filter(function (x) { return x.locked; }).length;
+    if (c.unlocked) return '<div class="alert k-green" data-key="qb-acc"><span class="ic">' + ic('checkc') + '</span><span class="t small">' + L('اشتراكك في بنك الأسئلة مفعّل: كل المجموعات والحالات مفتوحة لك.', 'Your question-bank subscription is active: every set and case is open to you.') + '</span></div>';
+    if (!locked) return '';
+    return '<section class="card glass stack qsub" id="qb-sub" data-key="qb-sub"><div class="row between wrap"><h2>' + ic('lock') + L('اشتراك بنك الأسئلة', 'Question-bank subscription') + '</h2>' + (c.price_text ? '<span class="pill k-gold plain" dir="auto">' + esc(c.price_text) + '</span>' : '') + '</div>' +
+      '<p class="small muted">' + L(n(locked) + ' مجموعة مقفلة. اشتراك واحد يفتح كل البنك بلا مدة.', locked + ' locked sets. One subscription opens the whole bank, with no time limit.') + '</p>' +
+      (c.pay_note ? '<p class="small qpay" dir="auto">' + ic('info', 's') + ' ' + esc(c.pay_note) + '</p>' : '') +
+      '<div class="row fixed qcode"><div class="fld grow"><input id="qb-code" value="' + esc(S.qbCode || '') + '" placeholder="PQB-XXXX-XXXX-XXXX-XXXX" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"></div><button type="button" class="gbtn" data-act="qb-redeem"' + (S.qbBusy ? ' disabled' : '') + '>' + ic('key', 's') + L('تفعيل', 'Activate') + '</button></div>' +
+      (S.qbErr ? '<p class="err small" role="alert">' + ic('warn', 's') + esc(S.qbErr) + '</p>' : '') + '</section>';
+  }
   function qbLive() {
     if (QB.state !== 'ok') return qbWait(null);
-    var a = QB.cat && QB.cat.access === 'sample' && !QB.cat.unlocked ? '<div class="alert k-sky" data-key="qb-acc"><span class="ic">' + ic('gift') + '</span><span class="t small">' + L('المجموعات المجانية مفتوحة للجميع؛ الباقي يُفتح بتفعيل أي كورس.', 'Free sets are open to everyone; the rest open when you activate any course.') + '</span></div>' : '';
+    var a = qbSubCard();
     return a + (QB.list().length ? qbankPage0() : '<section class="card glass lg soon-page center stack" data-key="qb-empty"><span class="soon-orb">' + ic('quiz', 'xl') + '</span><h1>' + L('بنك الأسئلة', 'Question bank') + '</h1><p class="muted">' + L('نضيف الآن أسئلة الصيدلة: أسئلة عامة، وأسئلة بنمط الوزاري، وحالات سريرية. ستظهر هنا فور نشرها.', 'Pharmacy questions are being added now: general questions, ministerial-style papers and clinical cases. They appear here as soon as they are published.') + '</p><a class="gbtn" href="#my">' + ic('book', 's') + L('كورساتي', 'My courses') + '</a></section>');
   }
   var QTYPES = [['general', ['عامة', 'General'], 'quiz'], ['ministerial', ['بأسلوب الوزاري', 'Ministerial-style'], 'review'], ['cases', ['حالات سريرية', 'Clinical cases'], 'stethoscope']];
@@ -572,38 +583,76 @@ window.PH_BOOT = function () {
       (S.qtype === 'ministerial' ? '<div class="alert k-gold"><span class="ic">' + ic('info') + '</span><div class="small">' + L('نماذج تحاكي أسلوب الأسئلة الوزارية وتوقيتها. ليست أوراقاً رسمية صادرة عن الوزارة.', 'Papers that imitate ministerial exam style and timing. They are not official ministry papers.') + '</div></div>' : '') +
       '<div class="grid g2 qsets view-in" data-key="qt-' + S.qtype + S.qdisc + (S.qlvl || '') + '">' + (sets.length ? sets.map(function (x) {
         var r = S.qb.sets[x.id], lv = LVL[x.lvl];
-        return '<article class="qset glass card" data-key="qs-' + x.id + '"><span class="qset-ic ' + (x.type === 'cases' ? 'k-rose' : x.type === 'ministerial' ? 'k-gold' : 'k-indigo') + '">' + ic(QTYPES.find(function (q) { return q[0] === x.type; })[2], 'l') + '</span><div class="grow stack"><div class="row wrap"><span class="tag">' + tx(x.subj) + '</span><span class="pill ' + lv[2] + ' plain">' + tx(lv) + '</span>' + (x.live && x.stage ? '<span class="tag">' + L('المرحلة ' + n(x.stage), 'Stage ' + x.stage) + '</span>' : '') + (x.outdated ? '<span class="pill k-slate plain" title="' + esc(x.curriculum || '') + '">' + ic('clock', 's') + L('منهج سابق', 'Previous curriculum') + '</span>' : '') + (x.year ? '<span class="tag num">' + n(x.year).replace(/[٬,]/g, '') + '</span>' : '') + '</div><h3>' + tx(x.t) + '</h3>' +
+        return '<article class="qset glass card" data-key="qs-' + x.id + '"><span class="qset-ic ' + (x.type === 'cases' ? 'k-rose' : x.type === 'ministerial' ? 'k-gold' : 'k-indigo') + '">' + ic(QTYPES.find(function (q) { return q[0] === x.type; })[2], 'l') + '</span><div class="grow stack"><div class="row wrap"><span class="tag">' + tx(x.subj) + '</span><span class="pill ' + lv[2] + ' plain">' + tx(lv) + '</span>' + (x.live && x.stage ? '<span class="tag">' + L('المرحلة ' + n(x.stage), 'Stage ' + x.stage) + '</span>' : '') + (x.outdated ? '<span class="pill k-slate plain" title="' + esc(x.curriculum || '') + '">' + ic('clock', 's') + L('منهج سابق', 'Previous curriculum') + '</span>' : '') + (x.year ? '<span class="tag num">' + n(x.year).replace(/[٬,]/g, '') + '</span>' : '') + '</div><h3 dir="auto">' + tx(x.t) + '</h3>' + (x.desc ? '<span class="xs muted d-block" dir="auto">' + esc(x.desc) + '</span>' : '') +
           '<span class="xs muted">' + L(n(qn(x)) + ' أسئلة · ' + n(exMin(x)) + ' دقيقة للامتحان', qn(x) + ' questions · ' + exMin(x) + ' min exam') + (x.cases ? ' · ' + L(n(x.cases) + ' حالة', x.cases + ' case' + (x.cases > 1 ? 's' : '')) : '') + (r ? ' · ' + L('أفضل نتيجة ', 'best ') + '<b class="num">' + n(r.best) + '%</b>' : '') + '</span>' + (r ? '<span class="bar"><i class="' + w5(r.best) + '"></i></span>' : '') +
-          (x.locked ? '<div class="row fixed"><span class="pill k-gold plain">' + ic('lock', 's') + L('يحتاج اشتراكاً فعّالاً', 'Needs an active subscription') + '</span><a class="btn sm" href="#explore">' + ic('compass', 's') + L('الكورسات', 'Courses') + '</a></div>' :
+          (x.locked ? '<div class="row fixed"><span class="pill k-gold plain">' + ic('lock', 's') + L('للمشتركين', 'Subscribers') + '</span><button type="button" class="btn sm" data-act="qb-sub">' + ic('key', 's') + L('فعّل الاشتراك', 'Subscribe') + '</button></div>' :
           '<div class="row fixed"><a class="gbtn sm" href="#practice-' + x.id + '">' + ic('play', 's') + L('تدريب', 'Practice') + '</a>' + (noExam(x) ? '' : '<a class="btn sm" href="#exam-' + x.id + '">' + ic('clock', 's') + L('امتحان', 'Exam') + '</a>') + '</div>') + '</div></article>';
       }).join('') : '<div class="empty glass card"><span class="ti">' + ic('quiz', 'xl') + '</span><h3>' + L('لا توجد مجموعات بهذه الفلاتر', 'No sets match these filters') + '</h3><p class="muted small">' + (QB ? L('نضيف أسئلة جديدة باستمرار. جرّب نوعاً أو مادة أخرى.', 'New questions are added all the time. Try another type or subject.') : L('سيضيف الأساتذة أسئلة جديدة باستمرار.', 'Instructors add new questions all the time.')) + '</p></div>') + '</div>' +
       (QB ? '' : '<p class="xs muted center">' + L('أسئلة نموذجية للمعاينة. بنك الأسئلة الكامل يُبنى مع الأساتذة.', 'Sample questions for the preview. The full bank is built with instructors.') + '</p>');
   }
-  function qCard(q, answered, picked, mode) {
-    var marked = (S.qb.marks || []).indexOf(q.id) >= 0;
-    return (q.case ? '<div class="card glass qcase stack" data-key="qc-' + esc(q.id) + '"><span class="pill k-rose plain">' + ic('stethoscope', 's') + (q.case.title ? esc(q.case.title) : L('الحالة', 'Case')) + '</span><p class="small" dir="auto">' + esc(q.case.body).replace(/\n/g, '<br>') + '</p></div>' : '') + '<div class="card glass lg stack"><div class="row fixed"><h2 class="q grow" dir="auto">' + tx(q.q) + '</h2><button type="button" class="ibtn sm star' + (marked ? ' on' : '') + '" data-act="qmark" data-v="' + q.id + '" aria-pressed="' + marked + '" aria-label="' + L('حفظ السؤال', 'Save question') + '">' + ic('star') + '</button></div><div class="answers">' + q.o.map(function (o, k) {
-      var cls = mode === 'exam' ? (picked === k ? ' sel' : '') : answered ? (k === q.a ? ' right' : k === picked ? ' wrong' : ' dim') : '';
-      return '<button type="button" class="ans' + cls + '" data-act="' + (mode === 'exam' ? 'ex-pick' : 'answer') + '" data-v="' + k + '"' + (answered && mode !== 'exam' ? ' disabled' : '') + '><span class="ans-k">' + (S.lang === 'ar' ? 'أبجدهو' : 'ABCDEF').charAt(k) + '</span><span class="grow" dir="auto">' + tx(o) + '</span>' + (mode !== 'exam' && answered && k === q.a ? ic('checkc') : mode !== 'exam' && answered && k === picked ? ic('xc') : '') + '</button>';
-    }).join('') + '</div>';
+  /* ---------- question card (single, true/false and select-all), staged clinical cases ---------- */
+  var LET = function (k) { return (S.lang === 'ar' ? 'أبجدهوز' : 'ABCDEFG').charAt(k); };
+  function ansOf(q) { return q.answer || [q.a]; }
+  function isMulti(q) { return q.kind === 'multi'; }
+  function samePicks(a, b) { if (!a || !b || a.length !== b.length) return false; var x = a.slice().sort(), y = b.slice().sort(); return x.every(function (v, i) { return v === y[i]; }); }
+  function qmd(t) { return md(String(t || '')); }
+  function figHtml(f) { return f && f.src ? '<figure class="qfig"><button type="button" class="qfig-b" data-act="qfig" aria-label="' + L('تكبير الصورة', 'Enlarge figure') + '"><img src="/api/qbank/figure?id=' + encodeURIComponent(f.src) + '" alt="' + esc(f.caption || '') + '" loading="lazy" decoding="async"></button>' + (f.caption ? '<figcaption class="xs muted" dir="auto">' + esc(f.caption) + '</figcaption>' : '') + '</figure>' : ''; }
+  /* the case as the student sees it at this step: presentation, then everything revealed by earlier steps */
+  function caseBlock(q, setQs, upto) {
+    var c = q.case, d = c.data || {}, out = '<section class="card glass qcase stack" data-key="qc-' + esc(c.id || q.id) + '"><div class="row between wrap"><span class="pill k-rose plain">' + ic('stethoscope', 's') + L('الحالة', 'Case') + '</span>' + (d.system ? '<span class="tag">' + esc(d.system) + '</span>' : '') + '</div>' +
+      '<div class="small qtext" dir="auto">' + qmd(c.body) + '</div>';
+    if (d.vitals && d.vitals.length) out += '<div class="qvit fixed">' + d.vitals.map(function (v) { return '<span class="qv' + (v[2] ? ' hot' : '') + '"><b>' + esc(v[0]) + '</b><bdi>' + esc(v[1]) + '</bdi></span>'; }).join('') + '</div>';
+    if (d.labs && d.labs.length) out += '<div class="qlabs" role="table" aria-label="' + L('التحاليل', 'Labs') + '"><div class="ql h" role="row"><span>' + L('التحليل', 'Test') + '</span><span>' + L('النتيجة', 'Result') + '</span><span>' + L('الطبيعي', 'Normal') + '</span></div>' + d.labs.map(function (r) { var fl = r[3] === 'H' ? ' hi' : r[3] === 'L' ? ' lo' : ''; return '<div class="ql' + fl + '" role="row"><span>' + esc(r[0]) + '</span><span><bdi>' + esc(r[1]) + '</bdi>' + (fl ? ' <b class="flag">' + (r[3] === 'H' ? '↑' : '↓') + '</b>' : '') + '</span><span class="muted"><bdi>' + esc(r[2] || '') + '</bdi></span></div>'; }).join('') + '</div>';
+    if (d.meds && d.meds.length) out += '<div class="qmeds"><b class="small">' + ic('pill', 's') + L('أدوية المريض', 'Current medicines') + '</b><ul>' + d.meds.map(function (m) { return '<li dir="auto">' + esc(m) + '</li>'; }).join('') + '</ul></div>';
+    (d.figures || []).forEach(function (f) { out += figHtml(f); });
+    for (var k = 0; k < upto; k++) { var p = qById(setQs[k]), rv = p && p.step && p.step.reveal; if (rv && (rv.text || (rv.figures || []).length)) out += '<div class="qreveal stack"><span class="pill k-sky plain">' + ic('info', 's') + L('معلومات جديدة', 'New information') + '</span>' + (rv.text ? '<div class="small qtext" dir="auto">' + qmd(rv.text) + '</div>' : '') + (rv.figures || []).map(figHtml).join('') + '</div>'; }
+    return out + '</section>';
   }
+  function qCard(q, answered, picked, mode, sel) {
+    var marked = (S.qb.marks || []).indexOf(q.id) >= 0, ans = ansOf(q), multi = isMulti(q), cur = mode === 'exam' ? (picked || []) : (sel || []);
+    var tags = (q.step && q.step.title ? '<span class="tag k-rose"><bdi>' + esc(q.step.title) + '</bdi>' + (q.step.points ? ' · <bdi>' + L(n(q.step.points) + ' نقاط', q.step.points + ' pts') + '</bdi>' : '') + '</span>' : q.topic ? '<span class="tag" dir="auto">' + esc(q.topic) + '</span>' : '') + (q.lvl && LVL[q.lvl] ? '<span class="pill ' + LVL[q.lvl][2] + ' plain">' + tx(LVL[q.lvl]) + '</span>' : '');
+    return '<div class="card glass lg stack">' + (tags ? '<div class="row wrap qtags">' + tags + '</div>' : '') + '<div class="row fixed top-al"><h2 class="q grow" dir="auto">' + tx(q.q) + '</h2><button type="button" class="ibtn sm star' + (marked ? ' on' : '') + '" data-act="qmark" data-v="' + q.id + '" aria-pressed="' + marked + '" aria-label="' + L('حفظ السؤال', 'Save question') + '">' + ic('star') + '</button></div>' +
+      (multi && !answered ? '<p class="xs muted">' + ic('checkc', 's') + L('اختر كل الإجابات الصحيحة ثم اضغط «تحقّق».', 'Select every correct answer, then tap “Check”.') + '</p>' : '') + (q.step && q.step.figure ? figHtml(q.step.figure) : '') +
+      '<div class="answers' + (multi ? ' multi' : '') + '">' + q.o.map(function (o, k) {
+        var on = cur.indexOf(k) >= 0, right = ans.indexOf(k) >= 0, mine = answered && picked && picked.indexOf(k) >= 0;
+        var cls = mode === 'exam' ? (on ? ' sel' : '') : answered ? (right ? ' right' : mine ? ' wrong' : ' dim') : on ? ' sel' : '';
+        return '<button type="button" class="ans' + cls + '" data-act="' + (mode === 'exam' ? 'ex-pick' : 'answer') + '" data-v="' + k + '"' + (answered && mode !== 'exam' ? ' disabled' : '') + (multi ? ' aria-pressed="' + (answered ? !!mine : on) + '"' : '') + '><span class="ans-k">' + (multi && on && !answered ? ic('check', 's') : LET(k)) + '</span><span class="grow" dir="auto">' + tx(o) + '</span>' + (mode !== 'exam' && answered && right ? ic('checkc') : mode !== 'exam' && mine ? ic('xc') : '') + '</button>';
+      }).join('') + '</div>' + (multi && !answered && mode !== 'exam' ? '<button type="button" class="gbtn full" data-act="answer-check"' + (cur.length ? '' : ' disabled') + '>' + ic('checkc', 's') + L('تحقّق', 'Check') + '</button>' : '') + '</div>';
+  }
+  /* after answering: why the pick was wrong, why the answer is right, the key point, every option, the source */
+  function explainBlock(q, picked) {
+    var ans = ansOf(q), ok = samePicks(picked, ans), rat = q.rat, out = '';
+    var head = ok ? L('إجابة صحيحة', 'Correct') : L('الإجابة الصحيحة: ', 'Correct answer: ') + ans.map(function (k) { return LET(k) + ') ' + tx(q.o[k]); }).join(' · ');
+    if (!ok && rat) picked.filter(function (k) { return ans.indexOf(k) < 0 && rat[k]; }).forEach(function (k) { out += '<div class="qx bad"><b class="small">' + L('لماذا «' + LET(k) + '» خطأ', 'Why “' + LET(k) + '” is wrong') + '</b><div class="small" dir="auto">' + qmd(rat[k]) + '</div></div>'; });
+    var why = rat ? ans.map(function (k) { return rat[k]; }).filter(Boolean).join('\n') : (q.why ? tx(q.why) : '');
+    if (why) out += '<div class="qx good"><b class="small">' + L('شرح الإجابة الصحيحة', 'Why the answer is right') + '</b><div class="small" dir="auto">' + qmd(why) + '</div></div>';
+    if (q.pearl) out += '<div class="qx pearl"><b class="small">' + ic('sparkle', 's') + L('معلومة مهمة', 'Key point') + '</b><div class="small" dir="auto">' + qmd(q.pearl) + '</div></div>';
+    if (rat && rat.length) out += dd({ id: 'qall-' + q.id, icon: 'list', k: 'k-slate', value: L('شرح كل الخيارات', 'Every option explained'), panel: function () { return '<div class="stack qall">' + q.o.map(function (o, k) { return '<div class="qall-i' + (ans.indexOf(k) >= 0 ? ' ok' : '') + '"><b class="small" dir="auto">' + LET(k) + ') ' + tx(o) + '</b>' + (rat[k] ? '<div class="xs" dir="auto">' + qmd(rat[k]) + '</div>' : '') + '</div>'; }).join('') + '</div>'; } });
+    if (q.ref) out += '<p class="xs muted" dir="auto">' + ic('book', 's') + ' ' + esc(q.ref) + '</p>';
+    if (!ok) out += '<p class="xs muted">' + L('سيعود هذا السؤال لك غداً في «مراجعة الأخطاء».', 'This question will come back tomorrow in Mistakes review.') + '</p>';
+    return '<div class="alert ' + (ok ? 'k-green' : 'k-rose') + ' explain"><span class="ic">' + ic(ok ? 'checkc' : 'info') + '</span><div class="grow stack"><b dir="auto">' + head + '</b>' + out + '</div></div>';
+  }
+  function grade(pc) { return pc >= 90 ? L('ممتاز', 'Excellent') : pc >= 80 ? L('جيد جداً', 'Very good') : pc >= 70 ? L('جيد', 'Good') : pc >= 50 ? L('مقبول', 'Pass') : L('يحتاج مراجعة', 'Needs review'); }
   function reportDd(q) {
     return dd({ id: 'rep-' + q.id, icon: 'warn', k: 'k-slate', value: L('أبلغ عن خطأ في السؤال', 'Report a problem with this question'), panel: function () { return '<div class="dd-list chips-list">' + [['الإجابة خاطئة', 'Wrong answer', 'wrong'], ['السؤال غير واضح', 'Unclear question', 'unclear'], ['خطأ إملائي', 'Typo', 'typo'], ['خارج المنهج', 'Out of syllabus', 'other']].map(function (r) { return '<button type="button" class="chip" data-act="qreport" data-v="' + q.id + '|' + r[2] + '">' + tx(r) + '</button>'; }).join('') + '</div>'; } });
   }
   function practicePage(id) {
     var set = getSet(id), wait = qbWait(set); if (wait) return wait; if (!set) return notFound();
-    if (!S.prac || S.prac.set !== id) S.prac = { set: id, qs: set.qs.slice(), i: 0, picked: null, right: 0, picks: {}, t0: Date.now() };
-    var P = S.prac, total = P.qs.length;
+    if (!S.prac || S.prac.set !== id) S.prac = { set: id, qs: set.qs.slice(), i: 0, picked: null, sel: [], right: 0, pts: 0, max: 0, picks: {}, t0: Date.now() };
+    var P = S.prac, total = P.qs.length, isCase = set.type === 'cases';
     if (!total) return '<div class="empty glass card"><span class="ti">' + ic('checkc', 'xl') + '</span><h3>' + L('لا أسئلة هنا الآن', 'Nothing here right now') + '</h3><a class="gbtn" href="#qbank">' + L('بنك الأسئلة', 'Question bank') + '</a></div>';
     if (P.i >= total) {
-      var pc = Math.round(P.right / total * 100);
-      return '<section class="card glass lg result center stack" data-key="res-' + id + '">' + orb(pc >= 80 ? 'happy' : pc >= 50 ? 'idle' : 'surprised', 'res-orb', 'res-orb') + ring(pc, 120) + '<h1>' + (pc >= 80 ? L('ممتاز!', 'Excellent!') : pc >= 50 ? L('جيد، واصل', 'Good — keep going') : L('تحتاج مراجعة', 'Needs review')) + '</h1><p class="muted">' + L('أجبت ' + n(P.right) + ' من ' + n(total) + ' إجابة صحيحة.', P.right + ' of ' + total + ' correct.') + '</p>' +
-        '<div class="row fixed center-row"><button type="button" class="btn" data-act="prac-again">' + ic('refresh', 's') + L('أعد المحاولة', 'Try again') + '</button><a class="gbtn" href="#progress">' + ic('chart', 's') + L('شاهد تقدّمي', 'See my progress') + '</a></div><a class="linkbtn small" href="#qbank">' + L('العودة لبنك الأسئلة', 'Back to the question bank') + '</a></section>';
+      var pc = isCase && P.max ? Math.round(P.pts / P.max * 100) : Math.round(P.right / total * 100), first = qById(P.qs[0]), summ = isCase && first && first.case && first.case.data && first.case.data.summary || [];
+      return '<section class="card glass lg result center stack" data-key="res-' + id + '">' + orb(pc >= 80 ? 'happy' : pc >= 50 ? 'idle' : 'surprised', 'res-orb', 'res-orb') + ring(pc, 120) + '<h1>' + grade(pc) + '</h1><p class="muted">' + (isCase && P.max ? L('النقاط ', 'Points ') + '<bdi class="num">' + n(P.pts) + ' / ' + n(P.max) + '</bdi> · ' : '') + L(n(P.right) + ' من ' + n(total) + ' إجابة صحيحة', P.right + ' of ' + total + ' correct') + '</p>' +
+        '<div class="row fixed center-row"><button type="button" class="btn" data-act="prac-again">' + ic('refresh', 's') + L('أعد من البداية', 'Start again') + '</button><a class="gbtn" href="#qbank">' + ic('quiz', 's') + L('بنك الأسئلة', 'Question bank') + '</a></div></section>' +
+        (summ.length ? '<section class="card glass stack" data-key="res-sum"><h2>' + ic('book') + L('خلاصة الحالة', 'Case summary') + '</h2><ul class="qsum">' + summ.map(function (x) { return '<li dir="auto">' + qmd(x) + '</li>'; }).join('') + '</ul></section>' : '');
     }
     var q = qById(P.qs[P.i]), answered = P.picked !== null;
     var steps = ''; for (var j = 0; j < total; j++) steps += '<i class="' + (j < P.i ? 'on' : j === P.i ? 'now' : '') + '"></i>';
-    return '<section class="prac stack" data-key="pq-' + id + '-' + P.i + '"><div class="row between"><span class="tag">' + tx(set.t) + '</span><span class="small muted num">' + n(P.i + 1) + ' / ' + n(total) + '</span></div><div class="hsteps fixed">' + steps + '</div>' + qCard(q, answered, P.picked, 'practice') +
-      (answered ? '<div class="alert ' + (P.picked === q.a ? 'k-green' : 'k-rose') + ' explain"><span class="ic">' + ic(P.picked === q.a ? 'checkc' : 'info') + '</span><div><b>' + (P.picked === q.a ? L('إجابة صحيحة', 'Correct') : L('الإجابة الصحيحة: ', 'Correct answer: ') + tx(q.o[q.a])) + '</b>' + (q.why ? '<p class="small" dir="auto">' + tx(q.why) + '</p>' : '') + (q.ref ? '<p class="xs muted" dir="auto">' + ic('book', 's') + ' ' + esc(q.ref) + '</p>' : '') + (P.picked !== q.a ? '<p class="xs muted">' + L('سيعود هذا السؤال لك غداً في «مراجعة الأخطاء».', 'This question will come back tomorrow in Mistakes review.') + '</p>' : '') + '</div></div>' +
-        '<div class="row fixed"><a class="btn sm" href="#assistant" data-act="ask-ai" data-v="' + q.id + '">' + ic('sparkle', 's') + L('اشرحه لي أكثر', 'Explain more') + '</a><span class="grow"></span><button type="button" class="gbtn" data-act="next-q">' + (P.i + 1 < total ? L('السؤال التالي', 'Next question') : L('النتيجة', 'See result')) + ic('arrow', 'dir') + '</button></div>' + reportDd(q) : '') + '</div></section>';
+    return '<section class="prac stack" data-key="pq-' + id + '-' + P.i + '"><div class="row between"><span class="tag" dir="auto">' + tx(set.t) + '</span><span class="small muted num">' + (isCase ? L('الدفعة ', 'Step ') : '') + n(P.i + 1) + ' / ' + n(total) + (isCase && P.max ? ' · ' + n(P.pts) + '/' + n(P.max) + L(' نقطة', ' pts') : '') + '</span></div><div class="hsteps fixed">' + steps + '</div>' +
+      (q.case ? caseBlock(q, P.qs, P.i) : '') + qCard(q, answered, P.picked, 'practice', P.sel) +
+      (answered ? explainBlock(q, P.picked) +
+        '<div class="row fixed"><a class="btn sm" href="#assistant" data-act="ask-ai" data-v="' + q.id + '">' + ic('sparkle', 's') + L('اشرحه لي أكثر', 'Explain more') + '</a><span class="grow"></span><button type="button" class="gbtn" data-act="next-q">' + (P.i + 1 < total ? (isCase ? L('الدفعة التالية', 'Next step') : L('السؤال التالي', 'Next question')) : L('النتيجة', 'See result')) + ic('arrow', 'dir') + '</button></div>' + reportDd(q) : '') + '</section>';
   }
   /* timed exam: no feedback until submit, question grid, flags */
   var EX = null, exTimer = null;
@@ -612,13 +661,13 @@ window.PH_BOOT = function () {
     if (!EX || EX.set !== id) { EX = { set: id, qs: set.qs.slice(), ans: {}, flags: {}, i: 0, start: Date.now(), dur: exMin(set) * 60000, done: false, confirm: false }; startExTimer(); }
     var total = EX.qs.length;
     if (EX.done) {
-      var right = EX.qs.filter(function (qid) { return EX.ans[qid] === qById(qid).a; }).length, pc = Math.round(right / total * 100), used = Math.min(EX.dur, EX.end - EX.start);
+      var right = EX.qs.filter(function (qid) { return samePicks(EX.ans[qid], ansOf(qById(qid))); }).length, pc = Math.round(right / total * 100), used = Math.min(EX.dur, EX.end - EX.start);
       return '<section class="card glass lg result center stack" data-key="exr-' + id + '">' + ring(pc, 120) + '<h1>' + L('نتيجة الامتحان', 'Exam result') + '</h1><p class="muted">' + L(n(right) + ' من ' + n(total) + ' · الوقت ' + clock(used / 1000), right + ' of ' + total + ' · time ' + clock(used / 1000)) + '</p><div class="row fixed center-row"><a class="btn" href="#qbank">' + L('بنك الأسئلة', 'Question bank') + '</a><button type="button" class="gbtn" data-act="ex-again">' + ic('refresh', 's') + L('امتحان جديد', 'New attempt') + '</button></div></section>' +
-        '<section class="stack" data-key="exrev"><h2>' + L('مراجعة الإجابات', 'Review answers') + '</h2>' + EX.qs.map(function (qid, k) { var q = qById(qid), a = EX.ans[qid], ok = a === q.a; return dd({ id: 'exr-' + k, icon: ok ? 'checkc' : 'xc', k: ok ? 'k-green' : 'k-rose', label: L('السؤال ', 'Question ') + n(k + 1), value: tx(q.q), panel: function () { return '<p class="small"><b>' + L('إجابتك: ', 'Your answer: ') + '</b>' + (a == null ? L('لم تُجب', 'Not answered') : tx(q.o[a])) + '</p><p class="small"><b>' + L('الصحيحة: ', 'Correct: ') + '</b>' + tx(q.o[q.a]) + '</p><p class="small muted">' + tx(q.why) + '</p>'; } }); }).join('') + '</section>';
+        '<section class="stack" data-key="exrev"><h2>' + L('مراجعة الإجابات', 'Review answers') + '</h2>' + EX.qs.map(function (qid, k) { var q = qById(qid), a = EX.ans[qid], ok = samePicks(a, ansOf(q)); return dd({ id: 'exr-' + k, icon: ok ? 'checkc' : 'xc', k: ok ? 'k-green' : 'k-rose', label: L('السؤال ', 'Question ') + n(k + 1), value: tx(q.q), panel: function () { return '<p class="small" dir="auto"><b>' + L('إجابتك: ', 'Your answer: ') + '</b>' + (!a || !a.length ? L('لم تُجب', 'Not answered') : a.map(function (x) { return LET(x) + ') ' + tx(q.o[x]); }).join(' · ')) + '</p>' + explainBlock(q, a || []); } }); }).join('') + '</section>';
     }
-    var q = qById(EX.qs[EX.i]), left = Math.max(0, EX.dur - (Date.now() - EX.start)), answeredN = Object.keys(EX.ans).length;
+    var q = qById(EX.qs[EX.i]), left = Math.max(0, EX.dur - (Date.now() - EX.start)), answeredN = Object.keys(EX.ans).filter(function (k) { return EX.ans[k] && EX.ans[k].length; }).length;
     return '<section class="exam stack" data-key="ex-' + id + '"><div class="exbar glass fixed"><span class="grow"><b class="small d-block">' + tx(set.t) + '</b><span class="xs muted">' + L('أجبت ' + n(answeredN) + ' من ' + n(total), answeredN + ' of ' + total + ' answered') + '</span></span><span class="extime num' + (left < 60000 ? ' low' : '') + '" id="ex-time">' + clock(left / 1000) + '</span></div>' +
-      '<div class="exgrid fixed">' + EX.qs.map(function (qid, k) { return '<button type="button" class="exn num' + (k === EX.i ? ' now' : '') + (EX.ans[qid] != null ? ' ans' : '') + (EX.flags[qid] ? ' flag' : '') + '" data-act="ex-go" data-v="' + k + '" aria-label="' + L('السؤال ', 'Question ') + (k + 1) + '">' + n(k + 1) + '</button>'; }).join('') + '</div>' +
+      '<div class="exgrid fixed">' + EX.qs.map(function (qid, k) { return '<button type="button" class="exn num' + (k === EX.i ? ' now' : '') + (EX.ans[qid] && EX.ans[qid].length ? ' ans' : '') + (EX.flags[qid] ? ' flag' : '') + '" data-act="ex-go" data-v="' + k + '" aria-label="' + L('السؤال ', 'Question ') + (k + 1) + '">' + n(k + 1) + '</button>'; }).join('') + '</div>' +
       '<div data-key="exq-' + EX.i + '" class="view-in">' + qCard(q, false, EX.ans[q.id], 'exam') + '</div>' +
       '<div class="row fixed"><button type="button" class="btn sm' + (EX.flags[q.id] ? ' on-flag' : '') + '" data-act="ex-flag" aria-pressed="' + !!EX.flags[q.id] + '">' + ic('pin', 's') + L('للمراجعة', 'Flag') + '</button><span class="grow"></span>' +
       (EX.i > 0 ? '<button type="button" class="btn sm" data-act="ex-go" data-v="' + (EX.i - 1) + '">' + ic('back', 'dir s') + L('السابق', 'Prev') + '</button>' : '') +
@@ -629,7 +678,7 @@ window.PH_BOOT = function () {
   function startExTimer() { clearInterval(exTimer); exTimer = setInterval(function () { if (!EX || EX.done) { clearInterval(exTimer); return; } var left = EX.dur - (Date.now() - EX.start), t = $('#ex-time'); if (t) { t.textContent = clock(Math.max(0, left) / 1000); t.classList.toggle('low', left < 60000); } if (left <= 0) { submitExam(); render(); } }, 500); }
   function submitExam() {
     EX.done = true; EX.end = Date.now(); clearInterval(exTimer);
-    var right = 0, picks = {}; EX.qs.forEach(function (qid) { var q = qById(qid), a = EX.ans[qid], ok = a === q.a; if (ok) right++; if (a != null) { recordAnswer(q, ok); picks[qid] = [a]; } });
+    var right = 0, picks = {}; EX.qs.forEach(function (qid) { var q = qById(qid), a = EX.ans[qid], ok = samePicks(a, ansOf(q)); if (ok) right++; if (a && a.length) { recordAnswer(q, ok); picks[qid] = a.slice(); } });
     if (QB && QB.set(EX.set)) { var exSet = EX.set; QB.attempt(exSet, 'exam', picks, Math.min(86400, Math.round((EX.end - EX.start) / 1000))).then(function (r) { if (!r || !r.ok) say('k-gold', 'info', L('لم تُحفظ نتيجة الامتحان على الخادم (الاتصال). نتيجتك ظاهرة هنا.', 'The exam result wasn’t saved to the server (connection). It is shown here.')); }); }
     var pc = Math.round(right / EX.qs.length * 100), prev = S.qb.sets[EX.set]; S.qb.sets[EX.set] = { best: Math.max(pc, prev ? prev.best : 0), last: pc }; saveQb(); haptic('ok');
   }
@@ -1826,12 +1875,17 @@ window.PH_BOOT = function () {
       case 'qdisc': S.qdisc = v; S.open = null; haptic(); render(); break;
       case 'goal': S.goal = +v; lset('goal', S.goal); S.open = null; haptic('ok'); render(); break;
       case 'answer':
-        var P = S.prac, q = qById(P.qs[P.i]), ok = +v === q.a;
-        if (P.picked !== null) break;   // one answer per question (double taps)
-        P.picked = +v; if (ok) P.right++; P.picks = P.picks || {}; P.picks[q.id] = [+v]; recordAnswer(q, ok, [+v]); haptic(ok ? 'ok' : 'err'); render(); break;
+        var P = S.prac, q = qById(P.qs[P.i]);
+        if (!q || P.picked !== null) break;   // one answer per question (double taps)
+        if (isMulti(q)) { var si = P.sel.indexOf(+v); if (si >= 0) P.sel.splice(si, 1); else P.sel.push(+v); haptic(); render(); break; }
+        P.sel = [+v]; /* falls through to grading */
+      case 'answer-check':
+        var P1 = S.prac, q1 = qById(P1.qs[P1.i]); if (!q1 || P1.picked !== null || !P1.sel.length) break;
+        var pk = P1.sel.slice(), ok1 = samePicks(pk, ansOf(q1)), pts = q1.step && q1.step.points || 0;
+        P1.picked = pk; P1.sel = []; if (ok1) { P1.right++; P1.pts += pts; } P1.max += pts; P1.picks = P1.picks || {}; P1.picks[q1.id] = pk; recordAnswer(q1, ok1, pk); haptic(ok1 ? 'ok' : 'err'); render(); break;
       case 'next-q':
         var P2 = S.prac, set2 = { qs: P2.qs };
-        P2.i++; P2.picked = null;
+        P2.i++; P2.picked = null; P2.sel = [];
         if (P2.i >= set2.qs.length) { var pc = Math.round(P2.right / set2.qs.length * 100), prev = S.qb.sets[P2.set]; S.qb.sets[P2.set] = { best: Math.max(pc, prev ? prev.best : 0), last: pc }; saveQb(); haptic('ok'); if (QB && QB.set(P2.set)) QB.attempt(P2.set, 'practice', P2.picks || {}, Math.min(86400, Math.round((Date.now() - (P2.t0 || Date.now())) / 1000))); }
         else haptic();
         render(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
@@ -1841,15 +1895,27 @@ window.PH_BOOT = function () {
       case 'qreport': S.open = null; haptic('ok');
         if (QB) { var rp = v.split('|'); QB.report(rp[0], rp[1] || 'other').then(function (r) { if (r && r.ok) say('k-green', 'send', L('شكراً! وصل البلاغ وسيُراجع السؤال.', 'Thanks! The question will be reviewed.')); else say('k-rose', 'warn', L('تعذّر إرسال البلاغ. أعد المحاولة.', 'Couldn’t send the report. Please retry.')); render(); }); render(); break; }
         say('k-green', 'send', L('شكراً! وصل البلاغ لفريق المراجعة وصاحب السؤال.', 'Thanks! Sent to the review team and the question’s author.')); render(); break;
+      case 'qb-sub': var sc = document.getElementById('qb-sub'); if (sc) { sc.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { var ci = document.getElementById('qb-code'); if (ci) ci.focus({ preventScroll: true }); }, 350); } haptic(); break;
+      case 'qb-redeem':
+        if (!QB || S.qbBusy) break; var code = String(S.qbCode || '').toUpperCase().replace(/[\s-]/g, '');
+        if (!/^PQB[A-Z2-9]{16}$/.test(code)) { S.qbErr = L('اكتب الكود كما وصلك: يبدأ بـ PQB ويتكوّن من 19 حرفاً ورقماً.', 'Type the code as you received it: it starts with PQB and has 19 letters and digits.'); haptic('err'); render('#qb-code'); break; }
+        S.qbBusy = true; S.qbErr = ''; render();
+        QB.redeem(code).then(function (r) {
+          S.qbBusy = false;
+          if (r && r.ok) { S.qbCode = ''; qbSync(); haptic('ok'); say('k-green', 'checkc', L('فُعّل اشتراكك. كل بنك الأسئلة مفتوح لك الآن.', 'Subscription active. The whole bank is open to you now.')); }
+          else { var er = r && r.data && r.data.error; S.qbErr = er === 'code_used' ? L('هذا الكود مستخدم من قبل.', 'This code was already used.') : er === 'too_many_attempts' ? L('محاولات كثيرة اليوم. حاول غداً أو راسل الدعم.', 'Too many attempts today. Try tomorrow or contact support.') : r && r.status === 0 ? L('تعذّر الاتصال. أعد المحاولة.', 'Connection failed. Please retry.') : L('الكود غير صحيح.', 'That code isn’t valid.'); haptic('err'); }
+          render();
+        }); break;
       case 'qb-retry': if (QB) { QB.state = 'idle'; Object.keys(QB.sets).forEach(function (k) { QB.sets[k].err = null; }); QB.load(true).then(function () { qbSync(); render(); }); } render(); break;
-      case 'ex-pick': EX.ans[EX.qs[EX.i]] = +v; haptic(); render(); break;
+      case 'ex-pick': var eq = qById(EX.qs[EX.i]), ea = EX.ans[eq.id] || []; if (isMulti(eq)) { var ei = ea.indexOf(+v); if (ei >= 0) ea.splice(ei, 1); else ea.push(+v); EX.ans[eq.id] = ea; } else EX.ans[eq.id] = [+v]; haptic(); render(); break;
+      case 'qfig': var fb = b.closest('.qfig'); if (fb) { fb.classList.toggle('zoom'); haptic(); } break;
       case 'ex-go': EX.i = +v; EX.confirm = false; haptic(); render(); break;
       case 'ex-flag': var fq = EX.qs[EX.i]; EX.flags[fq] = !EX.flags[fq]; haptic(); render(); break;
       case 'ex-confirm': EX.confirm = true; haptic(); render(); break;
       case 'ex-cancel': EX.confirm = false; render(); break;
       case 'ex-submit': submitExam(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
       case 'ex-again': EX = null; haptic(); render(); break;
-      case 'ask-ai': e.preventDefault(); var qq = qById(v); if (!qq) break; if (ASSIST && ASSIST.ask) { location.hash = '#assistant'; ASSIST.ask(L('اشرح لي هذا السؤال وسبب الإجابة الصحيحة: ', 'Explain this question and why the right answer is right: ') + tx(qq.q) + '\n' + qq.o.map(function (o, k) { return (S.lang === 'ar' ? 'أبجدهو' : 'ABCDEF').charAt(k) + ') ' + tx(o); }).join('\n') + '\n' + L('الإجابة الصحيحة: ', 'Correct answer: ') + tx(qq.o[qq.a])); break; } location.hash = '#assistant'; setTimeout(function () { aiSend(L('اشرح لي: ', 'Explain: ') + tx(qq.q), null, { qid: v }); }, 60); break;
+      case 'ask-ai': e.preventDefault(); var qq = qById(v); if (!qq) break; if (ASSIST && ASSIST.ask) { location.hash = '#assistant'; var mine = S.prac && S.prac.picks && S.prac.picks[v]; ASSIST.ask(L('اشرح لي هذا السؤال خطوة بخطوة ولماذا الإجابة الصحيحة صحيحة', 'Explain this question step by step and why the right answer is right') + (mine && !samePicks(mine, ansOf(qq)) ? L(' ولماذا إجابتي (' + mine.map(LET).join('، ') + ') خطأ', ', and why my answer (' + mine.map(LET).join(', ') + ') is wrong') : '') + ':\n' + tx(qq.q) + '\n' + qq.o.map(function (o, k) { return LET(k) + ') ' + tx(o); }).join('\n'), qq.live ? qq.id : null); break; } location.hash = '#assistant'; setTimeout(function () { aiSend(L('اشرح لي: ', 'Explain: ') + tx(qq.q), null, { qid: v }); }, 60); break;
       case 'ai-prompt': aiSend(tx(LEARN.prompts[+v].t), +v); break;
       case 'ai-mode': S.aimode = v; haptic(); render('#ai-q'); break;
       case 'mic': mic(); break;
@@ -1969,6 +2035,7 @@ window.PH_BOOT = function () {
     if (HAPI.FEED && HAPI.FEED.input(t)) return;
     if (SOC && SOC.input(t)) return;
     if (EXT && EXT.input(t)) return;
+    if (t.id === 'qb-code') { S.qbCode = t.value; if (S.qbErr) { S.qbErr = ''; } return; }
     if (ASSIST && (t.id === 'as-q' || t.id === 'as-search') && ASSIST.input(t)) return;
     if (ACC && ACC.input(t)) return;
     if (TG && TG.input(t)) return;

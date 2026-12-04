@@ -1,0 +1,91 @@
+{
+ "id": "cf.fluoxetine",
+ "order": 25,
+ "title": "Major depression treated with fluoxetine",
+ "title_ar": "الاكتئاب الشديد والعلاج بالفلوكستين",
+ "system": "psychiatry",
+ "system_ar": "الطب النفسي",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 15",
+  "KAT|Ch 30",
+  "BNF|Fluoxetine"
+ ],
+ "presentation": {
+  "text": "A 30-year-old woman has 2 months of low mood, anhedonia, poor sleep and poor concentration. She has no suicidal plans. She takes sumatriptan for migraine occasionally. Fluoxetine 20 mg is started."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "التوقعات",
+   "points": 4,
+   "q": "What should she be told about onset of benefit?",
+   "options": [
+    "Improvement usually starts after 2–4 weeks; continue for at least 6 months after remission",
+    "Mood improves within hours",
+    "Stop as soon as she feels better",
+    "If no effect in 3 days, double the dose"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "No.",
+    "Risk of relapse.",
+    "Too early."
+   ],
+   "ref": "BNF|Fluoxetine"
+  },
+  {
+   "id": "s2",
+   "title_ar": "المتلازمة السيروتونينية",
+   "points": 4,
+   "q": "Which combination raises the risk of serotonin syndrome most?",
+   "options": [
+    "Fluoxetine with an MAO inhibitor (e.g. phenelzine, selegiline, linezolid)",
+    "Fluoxetine with paracetamol",
+    "Fluoxetine with omeprazole",
+    "Fluoxetine with amoxicillin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Wait 5 weeks after fluoxetine before an MAOI (long half-life of norfluoxetine).",
+    "Safe.",
+    "No serotonergic interaction.",
+    "No."
+   ],
+   "ref": "KAT|Ch 30"
+  },
+  {
+   "id": "s3",
+   "title_ar": "آثار جانبية",
+   "points": 4,
+   "q": "Which adverse effects are typical of SSRIs? (Select ALL that apply.)",
+   "options": [
+    "Nausea and GI upset early in treatment",
+    "Sexual dysfunction (delayed orgasm/ejaculation)",
+    "Hyponatraemia (SIADH), especially in the elderly",
+    "Marked anticholinergic effects like TCAs",
+    "Fatal cardiotoxicity in small overdose like TCAs"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. SSRIs have minimal anticholinergic activity.",
+    "Incorrect. SSRIs are relatively safe in overdose."
+   ],
+   "ref": "BNF|Fluoxetine"
+  }
+ ],
+ "summary": [
+  "SSRIs inhibit SERT; delay of 2–4 weeks; increased suicidal thoughts early in young people — monitor.",
+  "Serotonin syndrome: agitation, hyperthermia, clonus, hyperreflexia — avoid MAOIs, linezolid, tramadol, triptans with caution.",
+  "Fluoxetine is a potent CYP2D6 inhibitor with a long half-life."
+ ]
+}

@@ -1,0 +1,135 @@
+{
+ "id": "cf.dka",
+ "order": 52,
+ "title": "Diabetic ketoacidosis in a child",
+ "title_ar": "الحماض الكيتوني السكري لدى طفل",
+ "system": "endocrine",
+ "system_ar": "الغدد الصم",
+ "stage": 5,
+ "level": 3,
+ "refs": [
+  "CFP|Case 43",
+  "KAT|Ch 41",
+  "BNFC|Diabetic ketoacidosis"
+ ],
+ "presentation": {
+  "text": "A 12-year-old (40 kg) presents with 2 weeks of polyuria, polydipsia and weight loss, now vomiting with abdominal pain and deep sighing respirations.",
+  "vitals": [
+   [
+    "HR",
+    "128/min",
+    true
+   ],
+   [
+    "RR",
+    "30/min (Kussmaul)",
+    true
+   ]
+  ],
+  "labs": [
+   [
+    "Glucose",
+    "28 mmol/L",
+    "4–7",
+    "H"
+   ],
+   [
+    "pH",
+    "7.08",
+    "7.35–7.45",
+    "L"
+   ],
+   [
+    "Bicarbonate",
+    "7 mmol/L",
+    "22–29",
+    "L"
+   ],
+   [
+    "Ketones (blood)",
+    "5.8 mmol/L",
+    "<0.6",
+    "H"
+   ],
+   [
+    "Potassium",
+    "5.4 mmol/L",
+    "3.5–5.5",
+    ""
+   ]
+  ]
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الأولوية",
+   "points": 4,
+   "q": "What is the correct order of initial management?",
+   "options": [
+    "Cautious IV 0.9% saline rehydration, then fixed-rate IV insulin infusion (0.05–0.1 unit/kg/h) started 1–2 h after fluids in children, with K⁺ added to fluids",
+    "IV insulin bolus immediately before fluids",
+    "IV sodium bicarbonate first",
+    "Subcutaneous long-acting insulin only"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct (paediatric DKA guidance).",
+    "Bolus insulin increases cerebral oedema risk in children.",
+    "Not routine; may worsen outcomes.",
+    "Not for DKA."
+   ],
+   "ref": "BNFC|Diabetic ketoacidosis"
+  },
+  {
+   "id": "s2",
+   "title_ar": "البوتاسيوم",
+   "points": 4,
+   "q": "Why must potassium be added even though K⁺ is 5.4 mmol/L?",
+   "options": [
+    "Total body K⁺ is depleted; insulin drives K⁺ into cells and levels fall rapidly",
+    "Potassium lowers glucose",
+    "The lab value is falsely high from haemolysis only",
+    "Potassium prevents cerebral oedema"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "No.",
+    "Not the reason.",
+    "No."
+   ],
+   "ref": "KAT|Ch 41"
+  },
+  {
+   "id": "s3",
+   "title_ar": "المضاعفات",
+   "points": 4,
+   "q": "Which signs suggest cerebral oedema during treatment? (Select ALL that apply.)",
+   "options": [
+    "Headache and falling level of consciousness",
+    "Bradycardia with rising BP",
+    "Irritability, vomiting, abnormal pupils",
+    "Gradual fall of glucose by 3 mmol/L/h",
+    "Improving pH"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct. Treat with mannitol or hypertonic saline.",
+    "Incorrect. That is an appropriate rate.",
+    "Incorrect."
+   ],
+   "ref": "BNFC|Diabetic ketoacidosis"
+  }
+ ],
+ "summary": [
+  "DKA: hyperglycaemia + ketonaemia + acidosis (pH < 7.3 or HCO₃⁻ < 15).",
+  "Fluids → fixed-rate insulin (no bolus in children) → add K⁺ → add glucose when < 14 mmol/L.",
+  "Watch for cerebral oedema, hypokalaemia, hypoglycaemia."
+ ]
+}

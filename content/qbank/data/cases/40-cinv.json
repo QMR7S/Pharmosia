@@ -1,0 +1,91 @@
+{
+ "id": "cf.cinv",
+ "order": 40,
+ "title": "Chemotherapy-induced nausea and vomiting",
+ "title_ar": "الغثيان والتقيؤ المرتبط بالعلاج الكيميائي",
+ "system": "oncology",
+ "system_ar": "الأورام",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 31",
+  "KAT|Ch 62",
+  "BNF|Nausea and vomiting"
+ ],
+ "presentation": {
+  "text": "A 67-year-old woman is about to receive highly emetogenic cisplatin-based chemotherapy. She vomited repeatedly with a previous course."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الخطة",
+   "points": 4,
+   "q": "Which prophylactic regimen is most appropriate for highly emetogenic chemotherapy?",
+   "options": [
+    "5-HT₃ antagonist (ondansetron) + dexamethasone + NK₁ antagonist (aprepitant) ± olanzapine",
+    "Metoclopramide alone when she vomits",
+    "Cyclizine alone",
+    "Hyoscine patch alone"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Inadequate and reactive.",
+    "Weak for chemotherapy.",
+    "For motion sickness."
+   ],
+   "ref": "BNF|Nausea and vomiting"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الآليات",
+   "points": 4,
+   "q": "Match the drug to its mechanism. Which is correct?",
+   "options": [
+    "Aprepitant blocks substance P at NK₁ receptors — particularly effective for delayed emesis",
+    "Ondansetron blocks D₂ receptors",
+    "Metoclopramide blocks 5-HT₃ only",
+    "Dexamethasone blocks muscarinic receptors"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "5-HT₃.",
+    "Mainly D₂ (with 5-HT₄ agonism).",
+    "Mechanism uncertain; not antimuscarinic."
+   ],
+   "ref": "KAT|Ch 62"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الآثار",
+   "points": 4,
+   "q": "Which adverse effects are linked correctly? (Select ALL that apply.)",
+   "options": [
+    "Ondansetron — constipation, headache, QT prolongation",
+    "Metoclopramide — acute dystonia, especially in young women",
+    "Aprepitant — CYP3A4 interactions (e.g. reduces contraceptive efficacy)",
+    "Ondansetron — severe extrapyramidal reactions are its main problem",
+    "Dexamethasone — hypoglycaemia"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct. Limit to 5 days.",
+    "Correct.",
+    "Incorrect.",
+    "Incorrect. Hyperglycaemia."
+   ],
+   "ref": "BNF|Nausea and vomiting"
+  }
+ ],
+ "summary": [
+  "CINV: acute (<24 h, 5-HT₃) and delayed (NK₁).",
+  "HEC: 5-HT₃ antagonist + dexamethasone + NK₁ antagonist (± olanzapine).",
+  "D₂ antagonists (metoclopramide, prochlorperazine) — EPS; domperidone does not cross BBB."
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "id": "cf.malignant-hyperthermia",
+ "order": 14,
+ "title": "Malignant hyperthermia during anaesthesia",
+ "title_ar": "فرط الحرارة الخبيث أثناء التخدير",
+ "system": "anaesthesia",
+ "system_ar": "التخدير والعضلات الهيكلية",
+ "stage": 3,
+ "level": 2,
+ "refs": [
+  "CFP|Case 4",
+  "KAT|Ch 27",
+  "BNF|Dantrolene sodium"
+ ],
+ "presentation": {
+  "text": "A 25-year-old man undergoing knee surgery is induced with propofol and intubated after succinylcholine; anaesthesia is maintained with sevoflurane. Within 20 minutes he develops masseter and generalized rigidity, tachycardia, rising end-tidal CO₂ and a temperature of 40.2 °C.",
+  "vitals": [
+   [
+    "HR",
+    "148/min",
+    true
+   ],
+   [
+    "Temp",
+    "40.2 °C",
+    true
+   ],
+   [
+    "EtCO₂",
+    "9.1 kPa",
+    true
+   ]
+  ],
+  "labs": [
+   [
+    "Potassium",
+    "6.2 mmol/L",
+    "3.5–5.0",
+    "H"
+   ],
+   [
+    "Creatine kinase",
+    "8,400 U/L",
+    "<200",
+    "H"
+   ],
+   [
+    "pH",
+    "7.12",
+    "7.35–7.45",
+    "L"
+   ]
+  ]
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "التشخيص",
+   "points": 4,
+   "q": "What is the mechanism of this reaction?",
+   "options": [
+    "Genetic ryanodine receptor (RyR1) defect → uncontrolled Ca²⁺ release from the sarcoplasmic reticulum triggered by volatile agents/succinylcholine",
+    "Dopamine D₂ blockade in the hypothalamus",
+    "Excess serotonin activity",
+    "Sepsis from the surgical site"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Hypermetabolism: rigidity, hypercapnia, hyperthermia, acidosis, hyperkalaemia, rhabdomyolysis.",
+    "That is neuroleptic malignant syndrome.",
+    "Serotonin syndrome follows serotonergic drugs.",
+    "Too rapid and with rigidity and rising EtCO₂ — classic MH."
+   ],
+   "ref": "KAT|Ch 27"
+  },
+  {
+   "id": "s2",
+   "title_ar": "العلاج",
+   "points": 5,
+   "q": "Which actions are required immediately? (Select ALL that apply.)",
+   "options": [
+    "Stop the volatile agent and succinylcholine; hyperventilate with 100% oxygen",
+    "Give IV dantrolene 2.5 mg/kg, repeated until signs settle",
+    "Active cooling and treatment of hyperkalaemia and acidosis",
+    "Give more succinylcholine to relax the jaw",
+    "Give paracetamol alone for the fever"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct. Dantrolene blocks RyR1 Ca²⁺ release.",
+    "Correct.",
+    "Incorrect. It is a trigger.",
+    "Incorrect. Fever is from muscle hypermetabolism, not a hypothalamic set-point change."
+   ],
+   "ref": "BNF|Dantrolene sodium"
+  },
+  {
+   "id": "s3",
+   "title_ar": "للمستقبل",
+   "points": 3,
+   "q": "What advice follows recovery?",
+   "options": [
+    "Label as MH-susceptible; future anaesthetics must be trigger-free (e.g. propofol TIVA, non-depolarizing relaxants); screen first-degree relatives",
+    "Avoid all local anaesthetics",
+    "He can have sevoflurane if pre-treated with paracetamol",
+    "No further action needed"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Autosomal dominant inheritance.",
+    "Local anaesthetics are safe in MH.",
+    "Volatile agents remain triggers.",
+    "Relatives share the risk."
+   ],
+   "ref": "KAT|Ch 27"
+  }
+ ],
+ "summary": [
+  "MH triggers: volatile anaesthetics and succinylcholine; RyR1 mutation.",
+  "Signs: rising EtCO₂ (earliest), rigidity, tachycardia, hyperthermia, hyperkalaemia, acidosis, ↑CK.",
+  "Dantrolene 2.5 mg/kg IV; stop triggers; cool; treat K⁺ and acidosis; trigger-free anaesthesia in future."
+ ]
+}

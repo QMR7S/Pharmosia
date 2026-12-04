@@ -1,0 +1,91 @@
+{
+ "id": "cf.paeds-asthma",
+ "order": 46,
+ "title": "Childhood asthma and reliever inhalers",
+ "title_ar": "ربو الأطفال وبخاخات الإسعاف",
+ "system": "respiratory",
+ "system_ar": "الجهاز التنفسي",
+ "stage": 3,
+ "level": 1,
+ "refs": [
+  "CFP|Case 37",
+  "KAT|Ch 20",
+  "BNFC|Asthma"
+ ],
+ "presentation": {
+  "text": "An 8-year-old boy has wheeze and cough with exercise and at night three times a week. He uses a salbutamol MDI with poor technique and no spacer."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How does salbutamol relieve bronchospasm?",
+   "options": [
+    "β₂ agonist → ↑ cAMP in bronchial smooth muscle → relaxation",
+    "Blocks leukotriene receptors",
+    "Anti-inflammatory gene suppression",
+    "Blocks M₃ receptors"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Montelukast.",
+    "Corticosteroids.",
+    "Ipratropium/tiotropium."
+   ],
+   "ref": "KAT|Ch 20"
+  },
+  {
+   "id": "s2",
+   "title_ar": "السيطرة",
+   "points": 4,
+   "q": "What is the most appropriate change?",
+   "options": [
+    "Add a regular low-dose inhaled corticosteroid, use a spacer, check inhaler technique",
+    "Add a long-acting β₂ agonist alone",
+    "Oral prednisolone daily",
+    "Stop salbutamol"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Symptoms ≥ 3 times/week or night waking indicate need for preventer.",
+    "LABA monotherapy is unsafe in asthma.",
+    "Not for maintenance in mild asthma.",
+    "He needs a reliever."
+   ],
+   "ref": "BNFC|Asthma"
+  },
+  {
+   "id": "s3",
+   "title_ar": "آثار الأدوية",
+   "points": 4,
+   "q": "Which adverse effects are linked correctly? (Select ALL that apply.)",
+   "options": [
+    "Salbutamol — tremor, tachycardia, hypokalaemia at high doses",
+    "Inhaled corticosteroid — oral candidiasis and hoarseness (rinse mouth)",
+    "Montelukast — neuropsychiatric effects (nightmares, mood changes)",
+    "Inhaled corticosteroids — severe hyperkalaemia",
+    "Salbutamol — bradycardia"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect.",
+    "Incorrect."
+   ],
+   "ref": "BNFC|Asthma"
+  }
+ ],
+ "summary": [
+  "SABA reliever; ICS is the cornerstone preventer; LABA never without ICS.",
+  "Spacer and technique checks for children.",
+  "Adverse: β₂ (tremor, tachycardia, ↓K⁺); ICS (thrush, dysphonia, growth velocity at high dose)."
+ ]
+}

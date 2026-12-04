@@ -1,0 +1,91 @@
+{
+ "id": "cf.gallstones",
+ "order": 42,
+ "title": "Ursodeoxycholic acid for gallstones",
+ "title_ar": "حمض الأورسوديوكسيكوليك لحصى المرارة",
+ "system": "gastroenterology",
+ "system_ar": "الجهاز الهضمي",
+ "stage": 4,
+ "level": 1,
+ "refs": [
+  "CFP|Case 33",
+  "KAT|Ch 62",
+  "BNF|Ursodeoxycholic acid"
+ ],
+ "presentation": {
+  "text": "A 48-year-old woman with mild biliary colic has small radiolucent cholesterol stones in a functioning gallbladder. She declines surgery. Ursodeoxycholic acid is prescribed."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How does ursodeoxycholic acid dissolve gallstones?",
+   "options": [
+    "Reduces biliary cholesterol secretion and saturation, allowing cholesterol stones to dissolve",
+    "Breaks down calcium bilirubinate pigment stones",
+    "Increases gallbladder contraction to expel stones",
+    "Lyses stones with enzymes"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Pigment/calcified stones do not dissolve.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 62"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الاختيار",
+   "points": 4,
+   "q": "Which stones are suitable? (Select ALL that apply.)",
+   "options": [
+    "Small (< 15 mm) radiolucent cholesterol stones",
+    "Functioning gallbladder with patent cystic duct",
+    "Patient unwilling/unsuitable for surgery",
+    "Radio-opaque calcified stones",
+    "Pigment stones in haemolytic anaemia"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect.",
+    "Incorrect."
+   ],
+   "ref": "BNF|Ursodeoxycholic acid"
+  },
+  {
+   "id": "s3",
+   "title_ar": "التثقيف",
+   "points": 4,
+   "q": "Which counselling is correct?",
+   "options": [
+    "Treatment takes months (often up to 2 years) with ultrasound monitoring; stones may recur after stopping",
+    "Stones dissolve within a week",
+    "Take with oestrogen-containing pills to speed effect",
+    "Antacids containing aluminium improve absorption"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "No.",
+    "Oestrogens increase biliary cholesterol.",
+    "They bind bile acids and reduce absorption."
+   ],
+   "ref": "BNF|Ursodeoxycholic acid"
+  }
+ ],
+ "summary": [
+  "UDCA: ↓ cholesterol saturation of bile; for small radiolucent cholesterol stones; months–years.",
+  "Also used in primary biliary cholangitis.",
+  "Avoid with bile-acid sequestrants/antacids (separate doses) and oestrogens."
+ ]
+}

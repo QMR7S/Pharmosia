@@ -15,7 +15,11 @@ Pharmosia does not claim any official accreditation or partnership. Online payme
 - [الإشعارات / Notifications](#notifications): instructor replies, request updates, announcements.
 - [حسابي / Account](#account): profile (field, university, study year), learning and accessibility preferences, data export, account deletion.
 - [الإعدادات / Settings](#settings): language (Arabic/English), light/dark theme, notifications.
+- [بنك الأسئلة / Question bank](#qbank): pharmacy question bank — general MCQs by subject and chapter (pharmacology, clinical pharmacy), staged clinical cases (الكيسات) with labs, ECG/charts and points, and ministerial-style papers when published. Practice mode explains every option (why a pick is wrong, why the answer is right, a key point, the reference); exam mode is timed and graded at the end; "مراجعة الأخطاء / Mistakes review" brings missed questions back after 1, 3 and 7 days; questions can be saved (star) and reported.
+- [تنزيلاتي / My downloads](#downloads): lecture files saved on the device for offline reading.
 - [المساعدة / Help](#help) and [الشروط / Terms](#terms).
+- The side menu also has Appearance: style «متقدم / Advanced» (glass, living background) or «عادي / Simple» (solid colours, lighter), five themes (light, dark, black, indigo, sand) and Arabic/English.
+- Telegram: the @Pharmoapp bot and its Mini App show the same account (study reminders, notifications, quick access).
 
 ## Subscribing to a course
 1. Open the course from Explore and press "طلب اشتراك / Request access". The request goes to the instructor.
@@ -23,6 +27,11 @@ Pharmosia does not claim any official accreditation or partnership. Online payme
    and can activate in one tap, or type the code in the course page ("لدي كود / I have a code").
 3. A code works only for the account it was issued to and expires; access lasts the number of days the instructor set.
 Payment happens directly between the student and the instructor outside the platform for now.
+
+## Question-bank subscription
+Most of the bank is free. Sets the owner locks show a lock; one subscription code opens every locked set with no time
+limit. The price and how to pay are shown on the Question bank page (payment happens outside the platform); the student
+then types the code (starts with PQB) in the subscription box on that page. One code works for one account.
 
 ## Inside a lecture
 Video player (speed, captions where available, chapters, resume where you stopped), lecture questions (multiple choice,

@@ -87,8 +87,8 @@ function request(row,key,input,env){
   return {url:base+'/messages',init:{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:row.model,system:input.system,messages,stream:true,temperature:Math.min(1,input.temperature),max_tokens:input.max_tokens})}};
  }
  if(row.kind==='gemini'){
-  const contents=msgs.map(m=>({role:m.role==='assistant'?'model':'user',parts:(m.parts||[]).map(p=>({inline_data:{mime_type:p.mime,data:p.data}})).concat([{text:m.text}])}));
-  return {url:base+'/models/'+row.model+':streamGenerateContent?alt=sse',init:{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:input.system}]},contents,generationConfig:/^gemini-3/.test(row.model)?{temperature:input.temperature,maxOutputTokens:input.max_tokens+4096,thinkingConfig:{thinkingLevel:'low'}}:{temperature:input.temperature,maxOutputTokens:input.max_tokens}})}};
+  const contents=msgs.map((m,i)=>({role:m.role==='assistant'?'model':'user',parts:(input.video&&i===msgs.length-1&&m.role==='user'?[{file_data:{file_uri:'https://www.youtube.com/watch?v='+input.video}}]:[]).concat((m.parts||[]).map(p=>({inline_data:{mime_type:p.mime,data:p.data}}))).concat([{text:m.text}])}));
+  return {url:base+'/models/'+row.model+':streamGenerateContent?alt=sse',init:{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:input.system}]},contents,generationConfig:Object.assign(/^gemini-3/.test(row.model)?{temperature:input.temperature,maxOutputTokens:input.max_tokens+4096,thinkingConfig:{thinkingLevel:'low'}}:{temperature:input.temperature,maxOutputTokens:input.max_tokens},input.video?{mediaResolution:'MEDIA_RESOLUTION_LOW'}:{})})}};
  }
  return null;
 }
@@ -161,11 +161,11 @@ async function healthOrder(db,list){
  return list.filter(x=>!sick.has(x.id)).concat(list.filter(x=>sick.has(x.id)));
 }
 // open a reply and make sure the first words actually arrive before committing to this provider
-async function openChecked(env,row,input,signal){
+async function openChecked(env,row,input,signal,wait=30000){
  const r=await open(env,row,input,signal);if(!r.ok)return r;
  const it=r.stream[Symbol.asyncIterator]();let tm;
  try{
-  const first=await Promise.race([it.next(),new Promise((_,no)=>{tm=setTimeout(()=>no(Error('first_token_timeout')),30000)})]);
+  const first=await Promise.race([it.next(),new Promise((_,no)=>{tm=setTimeout(()=>no(Error('first_token_timeout')),wait)})]);
   if(first.done||!first.value)return {ok:false,error:'empty_reply'};
   return {ok:true,first:first.value,it};
  }catch(e){try{it.return?.()}catch{}return {ok:false,error:e?.message==='first_token_timeout'?'timeout':'interrupted'}}
@@ -194,7 +194,8 @@ function systemPrompt(ctx){
  'MODE: '+(MODE[ctx.mode]||MODE.free),
  '\n'+PLATFORM_GUIDE,
  '\n# The user\n'+ctx.user,
- ctx.lecture?'\n# Lecture the user is studying (from the platform)\n'+ctx.lecture:'',
+ ctx.lecture?'\n# Lecture the user is studying (from the platform)\n'+ctx.lecture+(ctx.watching?'\nThe lecture video is attached: watch it and base the explanation, summary or quiz on what is actually said and shown, citing minutes (mm:ss) where useful.':'\nYou cannot watch the video itself: work from the titles, chapters and questions above, say so briefly if asked about exact content, and suggest the student shares a screenshot or the slide.'):'',
+ ctx.question?'\n# Question-bank question the student is asking about (they have already answered it)\n'+ctx.question+'\nExplain it like a tutor: the concept behind it, why the right option is right, why each wrong option is wrong (especially the student\'s pick if they name it), and one memorable tip. Stay consistent with the bank\'s answer; if you believe the bank is wrong, say so carefully and suggest reporting the question.':'',
  ctx.notice?'\n# Current platform notice\n'+ctx.notice:''
  ].filter(Boolean).join('\n');
 }
@@ -209,9 +210,34 @@ async function userContext(db,p,page){
   prof?'Profile: '+[prof.field,prof.university,prof.study_year?'year '+prof.study_year:null,prof.college].filter(Boolean).map(x=>clip(x,60)).join(' · '):'',
   'Active courses: '+(mine.results.map(r=>clip(r.title,80)).join(' | ')||'none'),
   taught.results.length?'Courses they teach: '+taught.results.map(r=>clip(r.title,80)+' ('+r.status+')').join(' | '):'',
-  page?'Currently on page: #'+page:''].filter(Boolean).join('\n');
+  page?'Currently on page: #'+page:'',await qbankStats(db,p.id)].filter(Boolean).join('\n');
 }
-async function lectureContext(db,uid,course,lesson){
+// YouTube's public oEmbed gives a video's title (no key needed); short timeout, never blocks the reply
+async function ytTitle(id){
+ try{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),2500);const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id),{signal:ctl.signal});clearTimeout(t);if(!r.ok)return null;const j=await r.json();return typeof j.title==='string'?j.title.slice(0,160):null}catch{return null}
+}
+const WANTS_VIDEO=/محاضر|فيديو|الفيديو|الدرس|المقطع|لخص|لخّص|اشرح|ملخص|اختبرني|lecture|video|lesson|summar|explain|quiz/i;
+async function questionContext(db,uid,qid){
+ if(typeof qid!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(qid))return null;
+ const r=await q(db,"SELECT x.*,s.title AS set_title,s.free,sub.name AS subject,c.title AS case_title,c.body AS case_body,c.data AS case_data FROM qb_questions x JOIN qb_sets s ON s.id=x.set_id JOIN qb_subjects sub ON sub.id=s.subject_id LEFT JOIN qb_cases c ON c.id=x.case_id WHERE x.id=? AND x.status='active' AND s.status='published' AND sub.active=1",qid).first().catch(()=>null);
+ if(!r)return null;
+ if(r.free!==1&&!await q(db,'SELECT 1 FROM qb_access WHERE user_id=?',uid).first())return null;
+ const P=x=>{try{return JSON.parse(x)}catch{return null}},opts=P(r.options)||[],ans=P(r.answer)||[],rat=P(r.rationale),cd=P(r.case_data),L='ABCDEFG';
+ const out=['Subject: '+clip(r.subject,80)+' — set: '+clip(r.set_title,120)+(r.topic?' — topic: '+clip(r.topic,120):'')];
+ if(r.case_body){out.push('Clinical case: '+clip(r.case_body,1500));if(cd){if(cd.vitals?.length)out.push('Vitals: '+cd.vitals.map(v=>v[0]+' '+v[1]).join('; '));if(cd.labs?.length)out.push('Labs: '+cd.labs.map(v=>v[0]+' '+v[1]+(v[3]?' ('+v[3]+')':'')+' [normal '+v[2]+']').join('; '));if(cd.meds?.length)out.push('Medicines: '+cd.meds.join('; '))}}
+ out.push('Question: '+clip(r.stem,1500),...opts.map((o,i)=>L[i]+') '+clip(o,400)),'Correct answer(s): '+ans.map(i=>L[i]).join(', '));
+ if(rat)out.push('Explanation of each option from the bank: '+rat.map((t,i)=>L[i]+': '+clip(t,500)).join(' | '));
+ else if(r.explanation)out.push('Explanation from the bank: '+clip(r.explanation,1500));
+ if(r.pearl)out.push('Key point: '+clip(r.pearl,600));if(r.reference)out.push('Reference: '+clip(r.reference,200));
+ return out.join('\n');
+}
+async function qbankStats(db,uid){
+ const r=await q(db,"SELECT sub.name AS subject,sum(g.tries) AS a,sum(g.correct) AS c FROM qb_progress g JOIN qb_questions x ON x.id=g.question_id JOIN qb_sets s ON s.id=x.set_id JOIN qb_subjects sub ON sub.id=s.subject_id WHERE g.user_id=? AND g.tries>0 GROUP BY sub.id LIMIT 20",uid).all().catch(()=>({results:[]}));
+ if(!r.results.length)return '';
+ const due=await q(db,"SELECT count(*) AS n FROM qb_progress WHERE user_id=? AND box IS NOT NULL AND due_at<=unixepoch()",uid).first().catch(()=>null);
+ return 'Question bank: '+r.results.map(x=>clip(x.subject,60)+' '+x.a+' answered, '+Math.round(x.c*100/x.a)+'% right').join(' | ')+(due?.n?' · '+due.n+' mistakes due for review':'');
+}
+async function lectureContext(db,uid,course,lesson,vidOut={}){
  if(!idOk(course))return null;
  const access="(("+visible+" AND ("+(lesson?"l.preview=1 OR ":"")+grant+")) OR a.owner_id=?)";
  const c=await q(db,"SELECT c.id,c.title,c.description,d.name_en,teacher.display_name AS instructor "+joins+" WHERE c.id=? AND "+(lesson?"EXISTS(SELECT 1 FROM lessons l WHERE l.id=? AND l.course_id=c.id AND "+access+")":access),...(lesson?[course,lesson,uid,uid]:[course,uid,uid])).first();
@@ -221,6 +247,15 @@ async function lectureContext(db,uid,course,lesson){
   'Outline: '+outline.results.map((r,i)=>(i+1)+'. '+clip(r.title,90)+(r.id===lesson?' ← current':'')).join(' | ')];
  if(lesson){
   const l=outline.results.find(r=>r.id===lesson);if(l)out.push('Current lecture: '+clip(l.title,200)+' (section: '+clip(l.section,100)+', '+l.kind+')');
+  let vids=(await q(db,'SELECT youtube_id,title FROM lesson_videos WHERE lesson_id=? ORDER BY position LIMIT 8',lesson).all().catch(()=>({results:[]}))).results;
+  if(!vids.length){const m=await q(db,'SELECT youtube_id FROM lesson_media WHERE lesson_id=?',lesson).first().catch(()=>null);if(m&&m.youtube_id)vids=[{youtube_id:m.youtube_id,title:null}]}
+  if(vids.length){
+   const named=await Promise.all(vids.slice(0,4).map(async v=>({...v,yt:v.title?null:await ytTitle(v.youtube_id)})));
+   out.push('Videos of this lecture: '+named.map((v,i)=>'part '+(i+1)+': '+clip(v.title||v.yt||'untitled',140)).join(' | '));
+   vidOut.ids=vids.map(v=>v.youtube_id);
+  }
+  const files=await q(db,'SELECT name FROM lesson_files WHERE lesson_id=? ORDER BY position LIMIT 12',lesson).all().catch(()=>({results:[]}));
+  if(files.results.length)out.push('Lecture files: '+files.results.map(r=>clip(r.name,80)).join(' | '));
   const ch=await q(db,'SELECT at_seconds,title FROM lesson_chapters WHERE lesson_id=? ORDER BY position LIMIT 30',lesson).all();
   if(ch.results.length)out.push('Chapters: '+ch.results.map(r=>Math.floor(r.at_seconds/60)+':'+String(r.at_seconds%60).padStart(2,'0')+' '+clip(r.title,100)).join(' | '));
   const qs=await q(db,'SELECT prompt FROM lesson_questions WHERE lesson_id=? AND removed_at IS NULL ORDER BY position LIMIT 12',lesson).all();
@@ -255,9 +290,9 @@ export function validChat(b){
  if(bytes>7000000)return null;
  const last=kept[kept.length-1];if(texts.length)last.text=texts.join('\n\n')+'\n\n'+last.text;if(parts.length)last.parts=parts;
  const ctx=b.context||{};
- if(ctx.course_id!=null&&!idOk(ctx.course_id))return null;if(ctx.lesson_id!=null&&!idOk(ctx.lesson_id))return null;
+ if(ctx.course_id!=null&&!idOk(ctx.course_id))return null;if(ctx.lesson_id!=null&&!idOk(ctx.lesson_id))return null;if(ctx.question_id!=null&&!idOk(ctx.question_id))return null;
  const mode=MODE[b.mode]?b.mode:'free',lang=b.lang==='en'?'en':'ar',page=typeof b.page==='string'&&/^[a-z][a-z0-9-]{0,31}$/.test(b.page)?b.page:null;
- return {messages:kept,mode,lang,page,course:ctx.course_id||null,lesson:ctx.lesson_id||null,images:parts.some(p=>p.kind==='image'),pdf:parts.some(p=>p.kind==='pdf'),attachments:files.length};
+ return {messages:kept,mode,lang,page,course:ctx.course_id||null,lesson:ctx.lesson_id||null,question:ctx.question_id||null,images:parts.some(p=>p.kind==='image'),pdf:parts.some(p=>p.kind==='pdf'),attachments:files.length};
 }
 async function limitFor(db,p){
  if(allowed(p,['owner']))return null;   // the owner tests freely
@@ -296,13 +331,20 @@ export async function assistant(req,env,p,json){
  }
  const refund=()=>limit===null?null:q(db,'UPDATE ai_usage SET count=max(0,count-1) WHERE user_id=? AND day=?',uid,day).run().catch(()=>{});
  const notice=await q(db,'SELECT notice_on,notice_text FROM platform_settings WHERE singleton=1').first().catch(()=>null);
- const input={system:systemPrompt({lang:chat.lang,mode:chat.mode,user:await userContext(db,p,chat.page),lecture:chat.course?await lectureContext(db,uid,chat.course,chat.lesson).catch(()=>null):null,notice:notice?.notice_on?notice.notice_text:null}),messages:chat.messages};
- const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),90000);
+ const vidOut={},lecture=chat.course?await lectureContext(db,uid,chat.course,chat.lesson,vidOut).catch(()=>null):null,question=chat.question?await questionContext(db,uid,chat.question):null;
+ const lastUser=[...chat.messages].reverse().find(m=>m.role==='user'),video=lecture&&chat.lesson&&vidOut.ids&&vidOut.ids.length&&lastUser&&WANTS_VIDEO.test(lastUser.text)?vidOut.ids[0]:null;
+ const sys=w=>systemPrompt({lang:chat.lang,mode:chat.mode,user:userCtx,lecture,watching:w,question,notice:notice?.notice_on?notice.notice_text:null});
+ const userCtx=await userContext(db,p,chat.page);
+ const input={system:sys(false),messages:chat.messages};
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),video?150000:90000);
  let got=null,used=null,t0=0;
  for(const row of (await healthOrder(db,able)).slice(0,4)){
   if(ctl.signal.aborted)break;
-  t0=Date.now();const inp={...input,temperature:row.temperature,max_tokens:row.max_tokens};
-  let r=await openChecked(env,row,inp,ctl.signal);
+  t0=Date.now();let inp={...input,temperature:row.temperature,max_tokens:row.max_tokens};
+  // Gemini can watch the lecture's YouTube video; if that fails (private/unlisted video, quota) ask again without it
+  let r;
+  if(video&&row.kind==='gemini'){r=await openChecked(env,row,{...inp,system:sys(true),video},ctl.signal,100000);if(!r.ok&&r.error!=='auth'&&r.error!=='key_missing'&&!ctl.signal.aborted){await event(db,uid,row.id,'chat',false,Date.now()-t0,0,chat.attachments,'video:'+r.error);t0=Date.now();r=await openChecked(env,row,inp,ctl.signal)}}
+  else r=await openChecked(env,row,inp,ctl.signal);
   if(!r.ok&&r.error==='model_not_found'){
    // the model was retired or renamed: find the provider's closest current model, use it and remember it
    const lm=await listModels(env,row,ctl.signal).catch(()=>null),next=lm?.ok?closestModel(row.model,lm.models):null;

@@ -1,0 +1,91 @@
+{
+ "id": "cf.migraine",
+ "order": 35,
+ "title": "Triptans for acute migraine",
+ "title_ar": "التريبتانات لنوبة الشقيقة",
+ "system": "neurology",
+ "system_ar": "الأعصاب",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 25",
+  "KAT|Ch 16",
+  "BNF|Migraine"
+ ],
+ "presentation": {
+  "text": "A 40-year-old woman has throbbing unilateral headaches with nausea and photophobia, 3–4 times a month, lasting a day. Ibuprofen helps only partly. She has no cardiovascular disease."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How does sumatriptan relieve migraine?",
+   "options": [
+    "5-HT₁B/1D agonist — cranial vasoconstriction and inhibition of trigeminal CGRP release",
+    "5-HT₃ antagonist",
+    "5-HT₂ antagonist",
+    "D₂ antagonist"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Ondansetron.",
+    "Pizotifen, cyproheptadine.",
+    "Metoclopramide, used as an adjunct for nausea."
+   ],
+   "ref": "KAT|Ch 16"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الموانع",
+   "points": 4,
+   "q": "In which situations are triptans contraindicated? (Select ALL that apply.)",
+   "options": [
+    "Ischaemic heart disease or previous MI",
+    "Uncontrolled hypertension",
+    "Peripheral vascular disease or previous stroke",
+    "Mild asthma",
+    "Taking paracetamol"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct. Coronary vasoconstriction.",
+    "Correct.",
+    "Correct.",
+    "Incorrect.",
+    "Incorrect."
+   ],
+   "ref": "BNF|Migraine"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الوقاية",
+   "points": 4,
+   "q": "Her attacks become frequent. Which preventive drug is appropriate?",
+   "options": [
+    "Propranolol (or topiramate/amitriptyline)",
+    "Daily sumatriptan",
+    "Ergotamine daily",
+    "Codeine daily"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Avoid topiramate in pregnancy and with hormonal contraception concerns.",
+    "Causes medication-overuse headache.",
+    "Ergotism and overuse headache.",
+    "Medication-overuse headache."
+   ],
+   "ref": "BNF|Migraine"
+  }
+ ],
+ "summary": [
+  "Acute: NSAID/paracetamol ± antiemetic; triptan (take at onset of headache).",
+  "Triptans contraindicated in coronary/cerebrovascular disease and uncontrolled hypertension; caution with SSRIs.",
+  "Prophylaxis: propranolol, topiramate, amitriptyline; CGRP monoclonals in refractory cases."
+ ]
+}

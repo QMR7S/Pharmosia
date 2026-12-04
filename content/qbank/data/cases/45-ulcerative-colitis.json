@@ -1,0 +1,91 @@
+{
+ "id": "cf.ulcerative-colitis",
+ "order": 45,
+ "title": "Ulcerative colitis: aminosalicylates and steroids",
+ "title_ar": "التهاب القولون التقرحي: الأمينوساليسيلات والستيرويدات",
+ "system": "gastroenterology",
+ "system_ar": "الجهاز الهضمي",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 36",
+  "KAT|Ch 62",
+  "BNF|Ulcerative colitis"
+ ],
+ "presentation": {
+  "text": "A 22-year-old man has bloody diarrhoea 6 times a day for 3 weeks. Colonoscopy shows continuous left-sided colitis. He is given a short course of oral prednisolone and starts mesalazine."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "السلفاسالازين",
+   "points": 4,
+   "q": "Sulfasalazine is an alternative. How does it reach the colon?",
+   "options": [
+    "An azo bond links 5-ASA to sulfapyridine; colonic bacteria cleave it, releasing 5-ASA locally",
+    "It is absorbed in the stomach and secreted into the colon",
+    "It is injected rectally only",
+    "It is a prodrug activated by the liver"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Sulfapyridine causes most side effects (and is useful in RA).",
+    "No.",
+    "Oral.",
+    "No."
+   ],
+   "ref": "KAT|Ch 62"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الآثار الجانبية",
+   "points": 4,
+   "q": "Which adverse effects are linked to sulfasalazine/5-ASA? (Select ALL that apply.)",
+   "options": [
+    "Blood dyscrasias — report sore throat, fever, bruising",
+    "Reversible oligospermia (sulfasalazine)",
+    "Orange discoloration of urine/tears (may stain contact lenses)",
+    "Ototoxicity",
+    "Hyperglycaemia"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect.",
+    "Incorrect."
+   ],
+   "ref": "BNF|Ulcerative colitis"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الشدة",
+   "points": 4,
+   "q": "He returns with 10 bloody stools/day, fever and tachycardia. What is the appropriate management?",
+   "options": [
+    "Admit for IV corticosteroids (hydrocortisone), VTE prophylaxis, and rescue ciclosporin/infliximab if no response",
+    "Loperamide to reduce stool frequency",
+    "Increase mesalazine only",
+    "Oral antibiotics alone"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Acute severe colitis (Truelove–Witts).",
+    "Antimotility drugs risk toxic megacolon.",
+    "Inadequate.",
+    "Not the treatment."
+   ],
+   "ref": "BNF|Ulcerative colitis"
+  }
+ ],
+ "summary": [
+  "UC: 5-ASA (mesalazine) for induction/maintenance; steroids for flares (not maintenance).",
+  "Steroid-sparing: azathioprine (check TPMT), biologics (infliximab, vedolizumab).",
+  "Avoid antimotility drugs and opioids in acute severe colitis."
+ ]
+}

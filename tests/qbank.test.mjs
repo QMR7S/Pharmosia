@@ -104,13 +104,29 @@ test('Question bank: owner-only authoring, curriculum versions, student practice
  r=await S('catalog');assert.equal(r.data.sets[0].outdated,1);
  assert.equal((await S('attempt','s1','POST',{set_id:set,mode:'exam',answers:{}})).data.error,'outdated_curriculum');
  assert.equal((await S('attempt','s1','POST',{set_id:set,mode:'practice',answers:{[ids[1]]:[0]}})).status,200);
- // sample access: non-free sets need an active enrolment
- await O('/set','boss','POST',{id:set,title:'Autonomic drugs',type:'general',level:2,status:'published',free:false});
- assert.equal((await O('/settings','boss','POST',{access:'sample'})).status,200);
- r=await S('catalog','s1');assert.equal(r.data.sets[0].locked,true);assert.equal((await S('set?id='+set,'s1')).status,403);
+ // locks: a locked set opens only with the question-bank subscription code (an enrolment is not enough)
+ assert.equal((await O('/lock','boss','POST',{set_id:set,free:0})).status,200);
+ assert.equal((await O('/settings','boss','POST',{price_text:'15,000 IQD',pay_note:'Pay on Telegram @pharmosia then enter your code'})).status,200);
+ r=await S('catalog','s1');assert.equal(r.data.sets[0].locked,true);assert.equal(r.data.price_text,'15,000 IQD');assert.equal((await S('set?id='+set,'s1')).status,403);
  assert.equal((await S('answers','s1','POST',{items:[{question_id:ids[1],picks:[0]}]})).data.recorded,0);
- r=await S('catalog','s2');assert.equal(r.data.sets[0].locked,false);assert.equal((await S('set?id='+set,'s2')).status,200);
- await O('/settings','boss','POST',{access:'free'});
+ r=await S('catalog','s2');assert.equal(r.data.sets[0].locked,true,'an enrolment alone does not open the bank');
+ assert.equal((await O('/codes/issue','adm','POST',{count:1})).status,403,'only the owner issues codes');
+ r=await O('/codes/issue','boss','POST',{count:2,note:'two students'});assert.equal(r.data.codes.length,2);const [c1,c2]=r.data.codes;
+ assert.match(c1.code,/^PQB-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+ assert.equal(f.run('query','SELECT count(*) AS n FROM qb_codes WHERE code_hash LIKE ?',['%'+c1.code+'%']).results[0].n,0,'plain code never stored');
+ assert.equal((await S('redeem','s1','POST',{code:'PQB-AAAA-AAAA-AAAA-AAAA'})).data.error,'invalid_code');
+ assert.equal((await S('redeem','s1','POST',{code:c1.code.toLowerCase().replace(/-/g,' ')})).status,200,'case and separators do not matter');
+ r=await S('catalog','s1');assert.equal(r.data.unlocked,true);assert.equal(r.data.sets[0].locked,false);assert.equal((await S('set?id='+set,'s1')).status,200);
+ assert.equal((await S('redeem','s2','POST',{code:c1.code})).data.error,'code_used','one code, one student');
+ for(let i=0;i<9;i++)await S('redeem','s2','POST',{code:'PQB-BBBB-BBBB-BBBB-BB'+'CDEFGHJKL'[i]+'Z'});
+ assert.equal((await S('redeem','s2','POST',{code:c2.code})).status,429,'ten wrong codes a day, then wait');
+ f.run('query',"DELETE FROM qb_redeem_fails");assert.equal((await S('redeem','s2','POST',{code:c2.code})).status,200);
+ r=await O('/codes','boss');assert.equal(r.data.items.length,2);assert.ok(r.data.items.every(x=>x.redeemed_at));
+ assert.equal((await O('/codes/revoke','boss','POST',{id:c2.id})).status,200);
+ r=await S('catalog','s2');assert.equal(r.data.sets[0].locked,true,'revoking a code closes the bank again');
+ // bulk: open everything again
+ r=await O('/lock','boss','POST',{free:1});assert.equal(r.data.changed,1);
+ r=await S('catalog','s2');assert.equal(r.data.sets[0].locked,false);
  // deleting: answered questions are retired, not erased; a used set is archived
  assert.equal((await O('/question/delete','boss','POST',{id:ids[0]})).status,200);
  assert.equal(f.run('query','SELECT status FROM qb_questions WHERE id=?',[ids[0]]).results[0].status,'removed');
@@ -133,5 +149,26 @@ test('Question bank: cases group questions under a shared vignette',async()=>{co
  let r=await f.S('set?id='+set);assert.equal(r.data.cases.length,1);assert.equal(r.data.questions[0].case_id,cs);
  r=await f.S('questions?ids='+q1);assert.equal(r.data.questions[0].case.body.startsWith('A 58'),true);
  assert.equal((await f.S('questions?ids=')).status,400);
+}finally{f.close()}});
+test('Question bank: one-click import of the prepared bank (idempotent, published, figures, staged cases, multi-answer)',async()=>{const f=await fixture();try{
+ const {QB_BUNDLE_INFO:I}=await import('../src/qbank-bundle.mjs');
+ assert.equal((await f.O('/import','adm','POST',{part:0})).status,403);
+ for(let p=0;p<I.parts;p++){const r=await f.O('/import','boss','POST',{part:p});assert.equal(r.status,200,JSON.stringify(r.data))}
+ const n=t=>f.run('query','SELECT count(*) AS n FROM '+t).results[0].n;
+ assert.equal(n('qb_questions'),I.questions);assert.equal(n('qb_cases'),I.cases);assert.equal(n('qb_sets'),I.sets);assert.equal(n('qb_figures'),I.figures);
+ for(let p=0;p<I.parts;p++)await f.O('/import','boss','POST',{part:p});
+ assert.equal(n('qb_questions'),I.questions,'importing twice adds nothing');
+ let r=await f.S('catalog');assert.equal(r.data.sets.length,I.sets);assert.ok(r.data.sets.every(s=>!s.locked&&s.count>0),'free and published');
+ const cs=r.data.sets.find(s=>s.type==='cases');r=await f.S('set?id='+cs.id);
+ assert.ok(r.data.cases[0].data&&Array.isArray(r.data.cases[0].data.vitals),'structured presentation');assert.ok(r.data.questions.length>=3&&r.data.questions.every(q=>q.case_id===r.data.cases[0].id&&q.extra&&q.extra.points>0),JSON.stringify(r.data.questions[0]).slice(0,300));
+ const fig=f.run('query','SELECT id FROM qb_figures LIMIT 1').results[0].id;
+ const fr=await (await import('../src/qbank.mjs')).qbank(new Request('https://example.test/api/qbank/figure?id='+fig),{DB:null},null,(b,s)=>Response.json(b,{status:s}));assert.equal(fr.status,401,'figures need a session');
+ // a multi-answer question is graded as a whole set of picks
+ const m=f.run('query',"SELECT id,answer,options FROM qb_questions WHERE kind='multi' LIMIT 1").results[0],ans=JSON.parse(m.answer);
+ r=await f.S('answers','s1','POST',{items:[{question_id:m.id,picks:ans.slice(0,1)}]});assert.equal(r.data.results[m.id],false);
+ r=await f.S('answers','s1','POST',{items:[{question_id:m.id,picks:[...ans].reverse()}]});assert.equal(r.data.results[m.id],true);
+ // the owner's own edits survive a plain re-import
+ const q1=f.run('query',"SELECT id FROM qb_questions WHERE kind='single' LIMIT 1").results[0].id;f.run('query','UPDATE qb_questions SET stem=? WHERE id=?',['Edited by the owner',q1]);
+ await f.O('/import','boss','POST',{part:2});assert.equal(f.run('query','SELECT stem FROM qb_questions WHERE id=?',[q1]).results[0].stem,'Edited by the owner');
 }finally{f.close()}});
 async function O2(f,path,body){const r=await f.O(path,'boss','POST',body);assert.equal(r.status,200,JSON.stringify(r.data));return r.data}

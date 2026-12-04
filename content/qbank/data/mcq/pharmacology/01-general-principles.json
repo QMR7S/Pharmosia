@@ -1,0 +1,1269 @@
+{
+ "id": "pcol.general",
+ "title": "General Principles: Pharmacokinetics & Pharmacodynamics",
+ "title_ar": "المبادئ العامة: الحرائك الدوائية والديناميكا الدوائية",
+ "stage": 3,
+ "refs": [
+  "KAT|Ch 1–4",
+  "LIP|Ch 1–2",
+  "RANG|Ch 2–10"
+ ],
+ "topics": [
+  {
+   "id": "absorption",
+   "title": "Absorption, ionization & bioavailability"
+  },
+  {
+   "id": "distribution",
+   "title": "Distribution & protein binding"
+  },
+  {
+   "id": "metabolism",
+   "title": "Metabolism & CYP450 interactions"
+  },
+  {
+   "id": "elimination",
+   "title": "Elimination, half-life & dosing calculations"
+  },
+  {
+   "id": "receptors",
+   "title": "Receptors & signal transduction"
+  },
+  {
+   "id": "dose-response",
+   "title": "Dose–response, agonists & antagonists"
+  },
+  {
+   "id": "pharmacogenetics",
+   "title": "Pharmacogenetics & variability"
+  }
+ ],
+ "questions": [
+  {
+   "id": "GP-01",
+   "topic": "absorption",
+   "level": 1,
+   "q": "Bioavailability (F) of an orally administered drug is best defined as:",
+   "options": [
+    "The fraction of the administered dose that reaches the systemic circulation unchanged",
+    "The fraction of drug bound to plasma albumin",
+    "The rate at which the drug is absorbed from the gut",
+    "The fraction of the dose excreted unchanged in urine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. F is the fraction of unchanged drug reaching the systemic circulation; by definition an IV dose has F = 1 (100%).",
+    "Protein binding affects distribution and free fraction, not bioavailability.",
+    "Rate of absorption determines Tmax and Cmax; bioavailability is about the extent (fraction), not the speed.",
+    "The fraction excreted unchanged (fe) describes renal elimination, not how much of the dose reached the circulation."
+   ],
+   "pearl": "Low oral F is usually due to incomplete absorption and/or **first-pass metabolism** in gut wall and liver. F = AUC(oral) / AUC(IV) at equal doses.",
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GP-02",
+   "topic": "absorption",
+   "level": 1,
+   "q": "Glyceryl trinitrate is given sublingually for acute angina mainly because this route:",
+   "options": [
+    "Produces a longer duration of action than oral tablets",
+    "Avoids extensive hepatic first-pass metabolism",
+    "Prevents tolerance to nitrates",
+    "Allows the drug to be absorbed in its ionized form"
+   ],
+   "answer": 1,
+   "rationale": [
+    "Sublingual GTN has a short duration (minutes); long-acting effects require oral isosorbide mononitrate or transdermal patches.",
+    "Correct. Venous drainage of the oral mucosa bypasses the portal circulation, so the high first-pass extraction of GTN is avoided and onset is within 1–3 minutes.",
+    "Tolerance is prevented by a nitrate-free interval, not by the route of administration.",
+    "Drugs cross membranes mainly in the un-ionized (lipid-soluble) form; GTN is a small lipophilic non-ionized molecule."
+   ],
+   "pearl": "Drugs with high first-pass metabolism: GTN, lidocaine (not given orally), propranolol, morphine, verapamil.",
+   "ref": "KAT|Ch 12"
+  },
+  {
+   "id": "GP-03",
+   "topic": "absorption",
+   "level": 2,
+   "q": "Aspirin is a weak acid (pKa ≈ 3.5). In a salicylate overdose, why is urinary alkalinization with sodium bicarbonate used?",
+   "options": [
+    "It increases hepatic glucuronidation of salicylate",
+    "It neutralizes salicylate in plasma so it becomes inactive",
+    "It increases the ionized fraction of salicylate in tubular fluid, reducing reabsorption (ion trapping)",
+    "It increases glomerular filtration rate"
+   ],
+   "answer": 2,
+   "rationale": [
+    "Urinary pH has no meaningful effect on hepatic conjugation.",
+    "Salicylate is not 'neutralized' into an inactive form; the aim is to enhance its elimination.",
+    "Correct. In alkaline urine a weak acid is predominantly ionized; ionized molecules cannot diffuse back across tubular cells and are trapped and excreted.",
+    "Bicarbonate does not increase GFR; the benefit comes from altering tubular reabsorption."
+   ],
+   "pearl": "Weak acids are trapped in alkaline media; weak bases (e.g. amphetamine) are trapped in acidic media. Henderson–Hasselbalch: for an acid, log(ionized/un-ionized) = pH − pKa.",
+   "ref": "KAT|Ch 1"
+  },
+  {
+   "id": "GP-04",
+   "topic": "absorption",
+   "level": 2,
+   "q": "A weak acid with pKa 4.4 is in gastric juice at pH 1.4. What is the approximate ratio of un-ionized to ionized drug?",
+   "options": [
+    "1 : 1000",
+    "1 : 1",
+    "100 : 1",
+    "1000 : 1"
+   ],
+   "answer": 3,
+   "rationale": [
+    "This would be the ratio if the drug were a weak base, or if pH were 3 units above the pKa.",
+    "A 1:1 ratio occurs only when pH = pKa.",
+    "A 100-fold ratio corresponds to a 2-unit difference; here pKa − pH = 3 units.",
+    "Correct. For an acid, log(un-ionized/ionized) = pKa − pH = 4.4 − 1.4 = 3, so the ratio is 10^{3} = 1000 : 1."
+   ],
+   "pearl": "Each pH unit of difference from the pKa changes the ratio 10-fold.",
+   "ref": "KAT|Ch 1",
+   "keepOrder": true
+  },
+  {
+   "id": "GP-05",
+   "topic": "distribution",
+   "level": 1,
+   "q": "Which statement about the apparent volume of distribution (Vd) is correct?",
+   "options": [
+    "A drug with very high tissue binding can have a Vd much larger than total body water",
+    "Vd is a real anatomical volume and cannot exceed 42 L in an adult",
+    "Drugs highly bound to plasma proteins usually have a very large Vd",
+    "Vd determines the maintenance dose rate"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Vd = amount in body / plasma concentration; extensive tissue binding (e.g. digoxin, amiodarone, chloroquine) keeps plasma levels low and gives Vd values of hundreds of litres.",
+    "Vd is 'apparent' — a proportionality constant, not a physical space — so it can greatly exceed body water.",
+    "Extensive plasma-protein binding keeps drug in plasma and gives a small Vd (e.g. warfarin ≈ 8 L).",
+    "Vd determines the loading dose; clearance determines the maintenance dose rate."
+   ],
+   "pearl": "Loading dose = Vd × target Cp / F. Maintenance dose rate = CL × target Css / F.",
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GP-06",
+   "topic": "distribution",
+   "level": 2,
+   "q": "Which plasma protein mainly binds basic drugs such as lidocaine and propranolol?",
+   "options": [
+    "Albumin",
+    "α_{1}-acid glycoprotein",
+    "Transferrin",
+    "Sex-hormone–binding globulin"
+   ],
+   "answer": 1,
+   "rationale": [
+    "Albumin binds mainly acidic drugs (warfarin, phenytoin, NSAIDs, valproate).",
+    "Correct. α_{1}-acid glycoprotein, an acute-phase reactant, binds basic drugs; its level rises after myocardial infarction and inflammation, lowering the free fraction of lidocaine.",
+    "Transferrin carries iron, not drugs in a clinically meaningful way.",
+    "SHBG binds endogenous sex steroids, not lidocaine or propranolol."
+   ],
+   "pearl": "Hypoalbuminaemia raises the free fraction of phenytoin: interpret total levels using a corrected concentration.",
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GP-07",
+   "topic": "metabolism",
+   "level": 1,
+   "q": "Which of the following is a potent inducer of CYP3A4 that can cause failure of combined oral contraceptives?",
+   "options": [
+    "Clarithromycin",
+    "Ketoconazole",
+    "Rifampicin",
+    "Grapefruit juice"
+   ],
+   "answer": 2,
+   "rationale": [
+    "Clarithromycin is a CYP3A4 inhibitor — it raises levels of substrates such as simvastatin.",
+    "Ketoconazole is a strong CYP3A4 inhibitor.",
+    "Correct. Rifampicin is one of the most potent enzyme inducers; it accelerates oestrogen and progestogen metabolism, so additional or alternative contraception is required.",
+    "Grapefruit juice inhibits intestinal CYP3A4 and increases the bioavailability of some substrates."
+   ],
+   "pearl": "Inducers (mnemonic 'CRAP GPS'): Carbamazepine, Rifampicin, Alcohol (chronic), Phenytoin, Griseofulvin, Phenobarbital, St John's wort. Induction takes days to weeks to develop and to wear off.",
+   "ref": "KAT|Ch 4"
+  },
+  {
+   "id": "GP-08",
+   "topic": "metabolism",
+   "level": 1,
+   "q": "Grey baby syndrome caused by chloramphenicol in neonates results mainly from:",
+   "options": [
+    "Excess renal secretion of the drug",
+    "Deficient hepatic glucuronidation (UDP-glucuronosyltransferase) in neonates",
+    "Rapid acetylation of the drug",
+    "Displacement of bilirubin from albumin"
+   ],
+   "answer": 1,
+   "rationale": [
+    "Neonatal renal function is immature, which would reduce, not increase, excretion.",
+    "Correct. Immature glucuronyl transferase activity lets chloramphenicol accumulate, causing vomiting, hypotension, cyanosis (grey colour) and cardiovascular collapse.",
+    "Chloramphenicol is inactivated by glucuronidation, not acetylation.",
+    "Bilirubin displacement causing kernicterus is the classic neonatal toxicity of sulfonamides, not chloramphenicol."
+   ],
+   "ref": "LIP|Ch 1"
+  },
+  {
+   "id": "GP-09",
+   "topic": "metabolism",
+   "level": 2,
+   "q": "A patient stable on simvastatin 40 mg is prescribed clarithromycin for pneumonia. What is the most appropriate action?",
+   "options": [
+    "Continue both; the interaction is not clinically significant",
+    "Double the simvastatin dose to maintain lipid control",
+    "Withhold simvastatin during the clarithromycin course (or use azithromycin instead)",
+    "Add rifampicin to counteract the interaction"
+   ],
+   "answer": 2,
+   "rationale": [
+    "Clarithromycin, a strong CYP3A4 inhibitor, can raise simvastatin exposure several-fold — a well-documented cause of rhabdomyolysis.",
+    "Increasing the dose would worsen the risk of myopathy.",
+    "Correct. The BNF advises avoiding the combination: stop simvastatin temporarily for the short antibiotic course, or choose a macrolide that does not inhibit CYP3A4 meaningfully (azithromycin).",
+    "Adding an inducer is not a rational way to manage an interaction and introduces many new interactions."
+   ],
+   "pearl": "Statins most affected by CYP3A4 inhibitors: simvastatin, lovastatin (and atorvastatin to a lesser extent). Pravastatin and rosuvastatin are least affected.",
+   "ref": "BNF|Interactions: simvastatin"
+  },
+  {
+   "id": "GP-10",
+   "topic": "metabolism",
+   "level": 1,
+   "q": "Which reaction is a Phase II (conjugation) reaction?",
+   "options": [
+    "Oxidation by CYP2D6",
+    "Hydrolysis of an ester by plasma esterases",
+    "Glucuronidation",
+    "Reduction of a nitro group"
+   ],
+   "answer": 2,
+   "rationale": [
+    "CYP-mediated oxidation is a Phase I (functionalization) reaction.",
+    "Hydrolysis is a Phase I reaction.",
+    "Correct. Phase II reactions attach an endogenous polar group: glucuronidation, sulfation, acetylation, methylation and glutathione and glycine conjugation.",
+    "Reduction is a Phase I reaction."
+   ],
+   "pearl": "Phase I adds or unmasks a functional group; Phase II conjugates it, usually making the product more water-soluble and inactive (morphine-6-glucuronide is an active exception).",
+   "ref": "KAT|Ch 4"
+  },
+  {
+   "id": "GP-11",
+   "topic": "elimination",
+   "level": 1,
+   "q": "A drug follows first-order elimination with a half-life of 6 hours. Regardless of dose, approximately how long does it take to reach steady state with regular dosing?",
+   "options": [
+    "6 hours",
+    "12 hours",
+    "24–30 hours",
+    "72 hours"
+   ],
+   "answer": 2,
+   "rationale": [
+    "After one half-life only 50% of the steady-state level is reached.",
+    "After two half-lives about 75% is reached.",
+    "Correct. Steady state is reached after about 4–5 half-lives (94–97%), i.e. 24–30 hours here. The same time applies to washout after stopping.",
+    "Twelve half-lives is far more than needed."
+   ],
+   "pearl": "A loading dose reaches the target concentration quickly; it does not change the time to true steady state for the maintenance regimen.",
+   "ref": "KAT|Ch 3",
+   "keepOrder": true
+  },
+  {
+   "id": "GP-12",
+   "topic": "elimination",
+   "level": 2,
+   "q": "A drug has Vd = 50 L and clearance = 5 L/h. What is its elimination half-life?",
+   "options": [
+    "About 0.7 h",
+    "About 7 h",
+    "About 10 h",
+    "About 35 h"
+   ],
+   "answer": 1,
+   "rationale": [
+    "This mixes up the units; 0.693 must be multiplied by Vd/CL (10 h).",
+    "Correct. t_{1/2} = 0.693 × Vd / CL = 0.693 × 50 / 5 ≈ 6.9 h.",
+    "10 h is Vd/CL (the mean residence time) without multiplying by 0.693.",
+    "This would require a much larger Vd or smaller clearance."
+   ],
+   "pearl": "Half-life is a dependent variable: it rises if Vd rises (e.g. obesity with lipophilic drugs) or if clearance falls (renal or hepatic impairment).",
+   "ref": "KAT|Ch 3",
+   "keepOrder": true
+  },
+  {
+   "id": "GP-13",
+   "topic": "elimination",
+   "level": 2,
+   "q": "Target plasma concentration of a drug is 10 mg/L, Vd = 40 L and oral bioavailability F = 0.8. What oral loading dose is required?",
+   "options": [
+    "320 mg",
+    "400 mg",
+    "500 mg",
+    "800 mg"
+   ],
+   "answer": 2,
+   "rationale": [
+    "320 mg is obtained by multiplying by F instead of dividing by it.",
+    "400 mg would be correct for IV administration (F = 1).",
+    "Correct. Loading dose = Cp × Vd / F = 10 × 40 / 0.8 = 500 mg.",
+    "800 mg is double the correct dose (dividing by 0.5 instead of 0.8)."
+   ],
+   "ref": "KAT|Ch 3",
+   "keepOrder": true
+  },
+  {
+   "id": "GP-14",
+   "topic": "elimination",
+   "level": 2,
+   "q": "Clearance of a drug is 6 L/h, desired steady-state concentration is 2 mg/L and oral F = 0.5. What is the oral maintenance dose rate?",
+   "options": [
+    "6 mg/h",
+    "12 mg/h",
+    "24 mg/h",
+    "48 mg/h"
+   ],
+   "answer": 2,
+   "rationale": [
+    "This ignores both target concentration and bioavailability.",
+    "12 mg/h would be the IV rate (CL × Css); it has not been corrected for F.",
+    "Correct. Dose rate = CL × Css / F = 6 × 2 / 0.5 = 24 mg/h (e.g. 288 mg every 12 h).",
+    "This divides by F twice."
+   ],
+   "ref": "KAT|Ch 3",
+   "keepOrder": true
+  },
+  {
+   "id": "GP-15",
+   "topic": "elimination",
+   "level": 2,
+   "q": "Which drug shows saturable (zero-order / Michaelis–Menten) elimination at therapeutic doses, so that a small dose increase can cause a disproportionate rise in plasma level?",
+   "options": [
+    "Phenytoin",
+    "Gentamicin",
+    "Amoxicillin",
+    "Lithium"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Phenytoin's hepatic metabolism saturates within the therapeutic range (10–20 mg/L total), so dose increments should be small (e.g. 25–50 mg) with level monitoring.",
+    "Gentamicin elimination is renal and first-order.",
+    "Amoxicillin is eliminated by first-order renal excretion.",
+    "Lithium is renally cleared by first-order kinetics; toxicity comes from reduced renal clearance, not saturation."
+   ],
+   "pearl": "Other drugs with zero-order kinetics at high doses: ethanol, high-dose aspirin (salicylate).",
+   "ref": "KAT|Ch 24"
+  },
+  {
+   "id": "GP-16",
+   "topic": "elimination",
+   "level": 2,
+   "q": "Probenecid prolongs the action of penicillin because it:",
+   "options": [
+    "Inhibits β-lactamase",
+    "Inhibits active tubular secretion of penicillin by organic anion transporters",
+    "Increases protein binding of penicillin",
+    "Inhibits hepatic metabolism of penicillin"
+   ],
+   "answer": 1,
+   "rationale": [
+    "Probenecid has no β-lactamase inhibitory activity (that is clavulanic acid or tazobactam).",
+    "Correct. Penicillins are actively secreted in the proximal tubule by organic anion transporters; probenecid competes for them and raises and prolongs plasma penicillin levels.",
+    "Probenecid does not increase penicillin protein binding; higher binding would reduce filtration but is not the mechanism.",
+    "Penicillins are mainly renally eliminated, not hepatically metabolized."
+   ],
+   "ref": "KAT|Ch 43"
+  },
+  {
+   "id": "GP-17",
+   "topic": "receptors",
+   "level": 1,
+   "q": "The nicotinic acetylcholine receptor at the neuromuscular junction is an example of:",
+   "options": [
+    "A G protein–coupled receptor",
+    "A receptor tyrosine kinase",
+    "A ligand-gated ion channel",
+    "An intracellular (nuclear) receptor"
+   ],
+   "answer": 2,
+   "rationale": [
+    "Muscarinic, adrenergic and opioid receptors are GPCRs; nicotinic receptors are not.",
+    "Insulin and growth-factor receptors are receptor tyrosine kinases.",
+    "Correct. The nicotinic receptor is a pentameric cation channel; binding of 2 ACh molecules opens it within milliseconds.",
+    "Steroid and thyroid hormone receptors are intracellular and act on gene transcription (hours)."
+   ],
+   "pearl": "Speed of response: ion channel (ms) > GPCR (s) > kinase-linked (min) > nuclear receptor (h).",
+   "ref": "RANG|Ch 3"
+  },
+  {
+   "id": "GP-18",
+   "topic": "receptors",
+   "level": 2,
+   "q": "Stimulation of α_{1}-adrenoceptors and M_{3} muscarinic receptors causes smooth-muscle contraction through which signalling pathway?",
+   "options": [
+    "G_{s} → adenylyl cyclase → ↑cAMP",
+    "G_{i} → ↓adenylyl cyclase → ↓cAMP",
+    "G_{q} → phospholipase C → IP_{3}/DAG → ↑intracellular Ca^{2+}",
+    "Guanylyl cyclase → ↑cGMP"
+   ],
+   "answer": 2,
+   "rationale": [
+    "G_{s} coupling is typical of β-adrenoceptors, D_{1}, H_{2} and V_{2} receptors.",
+    "G_{i} coupling is typical of α_{2}, M_{2}, D_{2} and opioid receptors.",
+    "Correct. α_{1}, M_{1}, M_{3}, H_{1}, V_{1} and AT_{1} receptors couple to G_{q}; IP_{3} releases Ca^{2+} from the sarcoplasmic reticulum.",
+    "cGMP mediates relaxation (nitric oxide, nitrates, natriuretic peptides, PDE5 inhibitors)."
+   ],
+   "pearl": "Mnemonic for G_{q}: 'H_{1}, α_{1}, V_{1}, M_{1}, M_{3}' — 'HAVe 1 M&M'.",
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GP-19",
+   "topic": "dose-response",
+   "level": 1,
+   "q": "On a log dose–response curve, adding a reversible competitive antagonist to a full agonist produces:",
+   "options": [
+    "A parallel shift to the right with no change in maximal response",
+    "A decrease in maximal response with no shift",
+    "A shift to the left",
+    "No change in the curve"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. A competitive antagonist can be overcome by more agonist: EC_{50} increases (lower apparent potency) but E_{max} is unchanged.",
+    "Lowering E_{max} is characteristic of irreversible or non-competitive antagonism (e.g. phenoxybenzamine).",
+    "A leftward shift indicates increased potency (e.g. sensitization), not antagonism.",
+    "A competitive antagonist always shifts the curve in proportion to its concentration (Schild relationship)."
+   ],
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GP-20",
+   "topic": "dose-response",
+   "level": 1,
+   "q": "Drug A has an EC_{50} of 1 nM and E_{max} of 60%; drug B has an EC_{50} of 10 nM and E_{max} of 100%. Which statement is correct?",
+   "options": [
+    "A is more efficacious and more potent",
+    "B is more potent; A is more efficacious",
+    "A is more potent; B is more efficacious",
+    "Both have equal efficacy"
+   ],
+   "answer": 2,
+   "rationale": [
+    "A has the higher potency but the lower efficacy.",
+    "This reverses the definitions: potency relates to EC_{50}, efficacy to E_{max}.",
+    "Correct. Potency is reflected by EC_{50} (lower = more potent → A); efficacy by E_{max} (B reaches 100%, so A behaves as a partial agonist).",
+    "E_{max} values differ (60% vs 100%)."
+   ],
+   "pearl": "Clinically, efficacy usually matters more than potency: a less potent drug can simply be given at a higher dose.",
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GP-21",
+   "topic": "dose-response",
+   "level": 2,
+   "q": "Buprenorphine given to a patient dependent on high-dose heroin may precipitate withdrawal. This is because buprenorphine is:",
+   "options": [
+    "A pure μ-opioid antagonist",
+    "A high-affinity partial agonist at μ-receptors that displaces the full agonist",
+    "An inducer of heroin metabolism",
+    "A κ-receptor full agonist"
+   ],
+   "answer": 1,
+   "rationale": [
+    "Buprenorphine is not a pure antagonist (that is naloxone or naltrexone); it relieves pain and withdrawal at appropriate times.",
+    "Correct. With high affinity but low intrinsic activity, it displaces heroin/morphine and gives a smaller effect — acting as a functional antagonist in someone with high opioid tone.",
+    "Buprenorphine does not induce heroin metabolism.",
+    "Buprenorphine is a κ antagonist, not a κ full agonist."
+   ],
+   "pearl": "Start buprenorphine only when objective withdrawal signs are present to avoid precipitated withdrawal.",
+   "ref": "KAT|Ch 31"
+  },
+  {
+   "id": "GP-22",
+   "topic": "dose-response",
+   "level": 1,
+   "q": "Which group of drugs all have a narrow therapeutic index requiring therapeutic drug monitoring?",
+   "options": [
+    "Amoxicillin, paracetamol, omeprazole",
+    "Lithium, digoxin, phenytoin, theophylline",
+    "Atorvastatin, amlodipine, losartan",
+    "Metformin, sitagliptin, empagliflozin"
+   ],
+   "answer": 1,
+   "rationale": [
+    "These drugs have wide safety margins and do not need routine level monitoring.",
+    "Correct. Lithium, digoxin, phenytoin, theophylline, aminoglycosides, vancomycin, ciclosporin/tacrolimus and carbamazepine are classic TDM drugs.",
+    "These are monitored clinically (lipids, BP), not by plasma levels.",
+    "These are monitored by glycaemic response (HbA1c), not drug levels."
+   ],
+   "pearl": "Therapeutic index = TD_{50} / ED_{50}. A narrow index means small changes in level (interactions, renal function) can cause toxicity.",
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GP-23",
+   "topic": "receptors",
+   "level": 2,
+   "q": "Repeated doses of glyceryl trinitrate over 24 hours lose effect. Which strategy prevents this?",
+   "options": [
+    "Increase the dose every day",
+    "Combine with sildenafil",
+    "Asymmetric dosing of isosorbide mononitrate to allow a nitrate-low interval (8–12 h)",
+    "Switch to intravenous nitrate continuously"
+   ],
+   "answer": 2,
+   "rationale": [
+    "Increasing the dose does not overcome nitrate tolerance and increases headache and hypotension.",
+    "Sildenafil with nitrates is contraindicated — profound hypotension through additive cGMP accumulation.",
+    "Correct. A daily nitrate-free (or nitrate-low) period, e.g. ISMN at 8 am and 2 pm, restores sensitivity.",
+    "Continuous infusion causes tolerance within 24 hours."
+   ],
+   "ref": "KAT|Ch 12"
+  },
+  {
+   "id": "GP-24",
+   "topic": "pharmacogenetics",
+   "level": 2,
+   "q": "Why are codeine and tramadol contraindicated in children under 12 years and in breastfeeding mothers (MHRA/EMA advice)?",
+   "options": [
+    "CYP2D6 ultra-rapid metabolizers convert them to active metabolites (e.g. morphine) too quickly, causing respiratory depression",
+    "They are not absorbed orally in children",
+    "They cause severe hepatotoxicity in children",
+    "They are inactivated by breast milk enzymes"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Codeine is a prodrug activated by CYP2D6 to morphine; ultra-rapid metabolizers produce high morphine levels, which has caused fatal respiratory depression in children and in breastfed infants.",
+    "Codeine is well absorbed orally.",
+    "Hepatotoxicity is not the issue; the risk is opioid toxicity.",
+    "Breast milk does not inactivate codeine; morphine passes into milk."
+   ],
+   "pearl": "Poor CYP2D6 metabolizers get little analgesia from codeine; ultra-rapid metabolizers risk toxicity.",
+   "ref": "BNF|Codeine phosphate — important safety information"
+  },
+  {
+   "id": "GP-25",
+   "topic": "pharmacogenetics",
+   "level": 2,
+   "q": "A patient of Southeast Asian (Han Chinese/Thai) ancestry needs carbamazepine. Which test is recommended before starting, and why?",
+   "options": [
+    "HLA-B*57:01 — abacavir hypersensitivity",
+    "TPMT activity — myelotoxicity",
+    "HLA-B*15:02 — risk of Stevens–Johnson syndrome/TEN",
+    "G6PD — haemolysis"
+   ],
+   "answer": 2,
+   "rationale": [
+    "HLA-B*57:01 is screened before abacavir, not carbamazepine.",
+    "TPMT is tested before azathioprine and mercaptopurine.",
+    "Correct. HLA-B*15:02 is strongly associated with carbamazepine-induced SJS/TEN in people of Han Chinese, Thai and other Southeast Asian ancestry; carbamazepine should be avoided if positive.",
+    "G6PD testing is relevant to primaquine, dapsone, rasburicase, etc."
+   ],
+   "pearl": "Pharmacogenetic pairs: HLA-B*57:01–abacavir; HLA-B*15:02–carbamazepine; HLA-B*58:01–allopurinol; TPMT–thiopurines; DPD–fluorouracil; CYP2C19–clopidogrel.",
+   "ref": "BNF|Carbamazepine"
+  },
+  {
+   "id": "GP-26",
+   "topic": "pharmacogenetics",
+   "level": 1,
+   "q": "Slow acetylators are at increased risk of which adverse effect?",
+   "options": [
+    "Isoniazid-induced peripheral neuropathy",
+    "Codeine toxicity",
+    "Suxamethonium apnoea",
+    "Warfarin resistance"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Isoniazid is inactivated by N-acetyltransferase 2 (NAT2); slow acetylators accumulate it (neuropathy — prevented with pyridoxine). Hydralazine- and procainamide-induced lupus is also more common in slow acetylators.",
+    "Codeine toxicity relates to CYP2D6 ultra-rapid metabolism.",
+    "Prolonged apnoea after suxamethonium is due to plasma (pseudo)cholinesterase deficiency.",
+    "Warfarin sensitivity and resistance relate to CYP2C9 and VKORC1 variants."
+   ],
+   "ref": "KAT|Ch 5"
+  },
+  {
+   "id": "GP-27",
+   "topic": "pharmacogenetics",
+   "level": 1,
+   "q": "Which drug can precipitate acute haemolysis in a patient with G6PD deficiency?",
+   "options": [
+    "Paracetamol at normal doses",
+    "Primaquine",
+    "Amlodipine",
+    "Omeprazole"
+   ],
+   "answer": 1,
+   "rationale": [
+    "Paracetamol at therapeutic doses is generally considered safe in G6PD deficiency.",
+    "Correct. Primaquine (also dapsone, rasburicase, methylene blue, nitrofurantoin, sulfonamides, quinolones in some patients) produces oxidant stress that G6PD-deficient red cells cannot neutralize.",
+    "Amlodipine has no oxidant haemolytic risk.",
+    "Omeprazole is not associated with haemolysis in G6PD deficiency."
+   ],
+   "pearl": "G6PD deficiency is common in Iraq and the Middle East (favism) — always ask before prescribing oxidant drugs.",
+   "ref": "BNF|Ch 9 — G6PD deficiency"
+  },
+  {
+   "id": "GP-28",
+   "topic": "distribution",
+   "level": 2,
+   "q": "Which statement about the blood–brain barrier (BBB) is correct?",
+   "options": [
+    "Quaternary ammonium compounds (e.g. neostigmine) readily cross the BBB",
+    "Lipid-soluble, un-ionized drugs cross the BBB more easily; P-glycoprotein actively pumps some drugs out",
+    "Penicillin always reaches therapeutic CSF levels regardless of meningeal inflammation",
+    "The BBB is fully developed and less permeable in neonates than adults"
+   ],
+   "answer": 1,
+   "rationale": [
+    "Permanently charged quaternary compounds cross poorly — hence neostigmine has no central effects while physostigmine (tertiary) does.",
+    "Correct. Tight junctions limit paracellular passage so lipophilicity favours entry; efflux transporters such as P-gp limit entry of drugs such as loperamide (which is why loperamide lacks central opioid effects).",
+    "Penicillin enters CSF adequately mainly when meninges are inflamed; high doses are needed for meningitis.",
+    "The neonatal BBB is more permeable (e.g. kernicterus from unconjugated bilirubin)."
+   ],
+   "ref": "KAT|Ch 21"
+  },
+  {
+   "id": "GPX-01",
+   "topic": "absorption",
+   "level": 1,
+   "q": "Which route gives 100% bioavailability by definition?",
+   "options": [
+    "Intravenous",
+    "Oral",
+    "Intramuscular",
+    "Transdermal"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. All the dose enters the systemic circulation.",
+    "Subject to incomplete absorption and first-pass metabolism.",
+    "Usually high but not by definition 100%.",
+    "Slow and incomplete."
+   ],
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GPX-02",
+   "topic": "absorption",
+   "level": 1,
+   "q": "A drug avoids hepatic first-pass metabolism when given by which route?",
+   "options": [
+    "Sublingual",
+    "Oral tablet swallowed",
+    "Oral solution",
+    "Enteric-coated tablet"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Venous drainage from the mouth bypasses the portal circulation (e.g. glyceryl trinitrate).",
+    "Absorbed into the portal vein.",
+    "Still portal.",
+    "Still portal; coating only protects from gastric acid."
+   ],
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GPX-03",
+   "topic": "absorption",
+   "level": 2,
+   "q": "100 mg of a drug is given orally and 60 mg reaches the systemic circulation unchanged. Its oral bioavailability (F) is:",
+   "options": [
+    "60%",
+    "40%",
+    "100%",
+    "Cannot be calculated"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. F = amount reaching systemic circulation ÷ dose = 60/100.",
+    "That is the fraction lost.",
+    "Only IV.",
+    "It can — F is a simple ratio."
+   ],
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GPX-04",
+   "topic": "absorption",
+   "level": 2,
+   "q": "Why are enteric-coated tablets used?",
+   "options": [
+    "To protect acid-labile drugs from gastric acid or protect the stomach from irritant drugs; the coat dissolves at the higher pH of the duodenum",
+    "To make the drug act faster",
+    "To allow crushing",
+    "To increase first-pass metabolism"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Enteric coating delays absorption.",
+    "Coated tablets should not be crushed.",
+    "No."
+   ],
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GPX-05",
+   "topic": "distribution",
+   "level": 2,
+   "q": "A single 100 mg dose produces an initial plasma concentration of 20 mg/L. What is the apparent volume of distribution?",
+   "options": [
+    "5 L",
+    "0.2 L",
+    "20 L",
+    "2,000 L"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Vd = dose ÷ C₀ = 100 mg ÷ 20 mg/L.",
+    "Inverted.",
+    "No.",
+    "Units error."
+   ],
+   "ref": "KAT|Ch 3",
+   "keepOrder": true
+  },
+  {
+   "id": "GPX-06",
+   "topic": "distribution",
+   "level": 2,
+   "q": "A drug has a volume of distribution of 4 L in a 70-kg adult. Where is it mainly confined?",
+   "options": [
+    "Plasma (highly protein-bound or very large molecule, e.g. heparin)",
+    "Total body water",
+    "Extracellular fluid",
+    "Extensively bound in tissues"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Plasma volume ≈ 3–4 L.",
+    "≈ 42 L.",
+    "≈ 14 L.",
+    "Vd would be much larger than total body water."
+   ],
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GPX-07",
+   "topic": "distribution",
+   "level": 2,
+   "q": "The short duration of action of a single IV dose of thiopental is mainly due to:",
+   "options": [
+    "Redistribution from brain to muscle and fat",
+    "Rapid hepatic metabolism",
+    "Rapid renal excretion",
+    "Binding to plasma esterases"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Highly lipid-soluble: rapid brain entry then redistribution.",
+    "Metabolism is slow; this explains accumulation after repeated doses.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 25"
+  },
+  {
+   "id": "GPX-08",
+   "topic": "distribution",
+   "level": 2,
+   "q": "What is the role of P-glycoprotein (ABCB1) in drug disposition?",
+   "options": [
+    "An efflux pump that limits intestinal absorption and brain entry and pumps drugs into bile and urine",
+    "It carries drugs from gut lumen into blood",
+    "It metabolizes drugs by oxidation",
+    "It is a plasma binding protein"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Inhibitors (verapamil, amiodarone, clarithromycin) raise digoxin and dabigatran levels.",
+    "It pumps OUT of cells.",
+    "That is CYP450.",
+    "Albumin/α₁-acid glycoprotein."
+   ],
+   "ref": "KAT|Ch 4"
+  },
+  {
+   "id": "GPX-09",
+   "topic": "metabolism",
+   "level": 1,
+   "q": "Phase I drug metabolism reactions are mainly:",
+   "options": [
+    "Oxidation, reduction and hydrolysis",
+    "Glucuronidation",
+    "Sulfation",
+    "Acetylation"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Often by CYP450 enzymes in the smooth endoplasmic reticulum.",
+    "Phase II conjugation.",
+    "Phase II.",
+    "Phase II."
+   ],
+   "ref": "KAT|Ch 4"
+  },
+  {
+   "id": "GPX-10",
+   "topic": "metabolism",
+   "level": 2,
+   "q": "Which CYP isoform metabolizes the largest share of clinically used drugs?",
+   "options": [
+    "CYP3A4",
+    "CYP1A2",
+    "CYP2E1",
+    "CYP2D6"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. ≈ 50% of drugs; inhibited by clarithromycin, ketoconazole, grapefruit; induced by rifampicin, carbamazepine, St John's wort.",
+    "Theophylline, caffeine, clozapine.",
+    "Ethanol, paracetamol (toxic pathway).",
+    "≈ 20–25% (codeine, many antidepressants/β-blockers)."
+   ],
+   "ref": "KAT|Ch 4"
+  },
+  {
+   "id": "GPX-11",
+   "topic": "metabolism",
+   "level": 2,
+   "q": "Neonates develop 'grey baby syndrome' with chloramphenicol mainly because of:",
+   "options": [
+    "Immature glucuronidation (UGT) capacity",
+    "Excess acetylation",
+    "High renal clearance",
+    "High plasma albumin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Chloramphenicol accumulates → cardiovascular collapse.",
+    "No.",
+    "Neonatal renal function is immature.",
+    "No."
+   ],
+   "ref": "KAT|Ch 4"
+  },
+  {
+   "id": "GPX-12",
+   "topic": "metabolism",
+   "level": 3,
+   "q": "Chronic heavy alcohol use increases the risk of paracetamol hepatotoxicity because:",
+   "options": [
+    "CYP2E1 is induced and glutathione stores are depleted, increasing and failing to detoxify NAPQI",
+    "Alcohol inhibits paracetamol absorption",
+    "Alcohol increases glucuronidation",
+    "Alcohol blocks renal excretion of paracetamol"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "No.",
+    "Not the mechanism.",
+    "No."
+   ],
+   "ref": "KAT|Ch 4"
+  },
+  {
+   "id": "GPX-13",
+   "topic": "elimination",
+   "level": 2,
+   "q": "A drug has a half-life of 12 h. Given regularly, approximately when is steady state reached?",
+   "options": [
+    "About 48–60 h (4–5 half-lives)",
+    "12 h",
+    "24 h",
+    "1 week"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Steady state depends only on half-life, not dose or interval.",
+    "One half-life → 50%.",
+    "75%.",
+    "Too long."
+   ],
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GPX-14",
+   "topic": "elimination",
+   "level": 2,
+   "q": "Which dosing method keeps plasma concentration most constant over a 2-week admission?",
+   "options": [
+    "Continuous IV infusion",
+    "Once-weekly IV injection",
+    "Twice-weekly injection",
+    "Single daily injection"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. No peaks and troughs once at steady state.",
+    "Large fluctuations.",
+    "Fluctuations.",
+    "Peaks and troughs."
+   ],
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GPX-15",
+   "topic": "elimination",
+   "level": 2,
+   "q": "Steady-state concentration of a drug at a fixed infusion rate is determined by:",
+   "options": [
+    "Infusion rate ÷ clearance (Css = R/CL)",
+    "Volume of distribution only",
+    "Half-life only",
+    "Protein binding only"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Clearance alone (with F for oral) determines average Css.",
+    "Vd affects time course and loading dose.",
+    "Half-life determines TIME to steady state.",
+    "Indirectly through clearance."
+   ],
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GPX-16",
+   "topic": "elimination",
+   "level": 2,
+   "q": "A loading dose is calculated from:",
+   "options": [
+    "Target concentration × volume of distribution (÷ F if oral)",
+    "Target concentration × clearance",
+    "Half-life × dose",
+    "Clearance ÷ Vd"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Loading dose = Cp × Vd / F.",
+    "That gives the maintenance rate.",
+    "No.",
+    "That is the elimination rate constant k."
+   ],
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GPX-17",
+   "topic": "elimination",
+   "level": 2,
+   "q": "In aspirin overdose, alkalinizing the urine increases salicylate excretion because:",
+   "options": [
+    "Salicylic acid (weak acid) becomes ionized in alkaline urine and is 'trapped' — less tubular reabsorption",
+    "Bicarbonate increases glomerular filtration",
+    "Alkalinization increases protein binding",
+    "Bicarbonate is a salicylate antidote that binds it"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Ion trapping.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 3"
+  },
+  {
+   "id": "GPX-18",
+   "topic": "elimination",
+   "level": 2,
+   "q": "A weak base with pKa 7.0 is at pH 7.0. What fraction is ionized?",
+   "options": [
+    "50%",
+    "10%",
+    "90%",
+    "99%"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. When pH = pKa, ionized = un-ionized.",
+    "That is at pH 8.0 for a base.",
+    "That is at pH 6.0 for a base.",
+    "pH 5.0 for a base."
+   ],
+   "ref": "KAT|Ch 1"
+  },
+  {
+   "id": "GPX-19",
+   "topic": "receptors",
+   "level": 1,
+   "q": "Which receptor type acts fastest (milliseconds)?",
+   "options": [
+    "Ligand-gated ion channel (e.g. nicotinic, GABA-A)",
+    "G-protein-coupled receptor",
+    "Tyrosine-kinase receptor",
+    "Nuclear receptor"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Direct channel opening.",
+    "Seconds.",
+    "Minutes.",
+    "Hours (gene transcription)."
+   ],
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GPX-20",
+   "topic": "receptors",
+   "level": 2,
+   "q": "Which receptor class do steroid and thyroid hormones act on?",
+   "options": [
+    "Intracellular (nuclear) receptors that regulate gene transcription",
+    "Ligand-gated ion channels",
+    "Tyrosine-kinase receptors",
+    "Gs-coupled receptors"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Slow onset, persistent effects.",
+    "No.",
+    "Insulin and growth factors.",
+    "β-agonists."
+   ],
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GPX-21",
+   "topic": "receptors",
+   "level": 2,
+   "q": "Protamine reverses heparin by which type of antagonism?",
+   "options": [
+    "Chemical antagonism — it binds heparin directly to form an inactive complex",
+    "Competitive receptor antagonism",
+    "Physiological antagonism",
+    "Pharmacokinetic antagonism"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "No receptor involved.",
+    "Opposing effects through different receptors (e.g. adrenaline vs histamine).",
+    "Altering absorption/metabolism."
+   ],
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GPX-22",
+   "topic": "receptors",
+   "level": 2,
+   "q": "Adrenaline reversing histamine-induced bronchospasm is an example of:",
+   "options": [
+    "Physiological (functional) antagonism",
+    "Competitive antagonism",
+    "Chemical antagonism",
+    "Irreversible antagonism"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Opposite effects via different receptors.",
+    "They act on different receptors.",
+    "No binding between them.",
+    "No."
+   ],
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GPX-23",
+   "topic": "receptors",
+   "level": 2,
+   "q": "Rapidly diminishing response to repeated doses over minutes (e.g. ephedrine, nitrates) is called:",
+   "options": [
+    "Tachyphylaxis",
+    "Idiosyncrasy",
+    "Supersensitivity",
+    "Addiction"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Acute tolerance (e.g. depletion of transmitter stores).",
+    "Unusual genetically determined reaction.",
+    "Opposite.",
+    "Behavioural."
+   ],
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GPX-24",
+   "topic": "dose-response",
+   "level": 2,
+   "q": "Drug A has a lower EC₅₀ than drug B but the same maximal effect. Therefore drug A is:",
+   "options": [
+    "More potent, equally efficacious",
+    "More efficacious",
+    "Less potent",
+    "A partial agonist"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Potency = position on the dose axis; efficacy = Emax.",
+    "Emax is the same.",
+    "Lower EC₅₀ = more potent.",
+    "Same Emax as B."
+   ],
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GPX-25",
+   "topic": "dose-response",
+   "level": 2,
+   "q": "A competitive antagonist added to an agonist produces which change on the log dose–response curve?",
+   "options": [
+    "Parallel rightward shift with the same maximum",
+    "Reduced maximum with no shift",
+    "Leftward shift",
+    "No change"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Surmountable: ↑ EC₅₀, Emax unchanged.",
+    "Non-competitive/irreversible.",
+    "Potentiation.",
+    "No."
+   ],
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GPX-26",
+   "topic": "dose-response",
+   "level": 2,
+   "q": "A competitive enzyme inhibitor affects Michaelis–Menten parameters by:",
+   "options": [
+    "Increasing Km with no change in Vmax",
+    "Decreasing Vmax with no change in Km",
+    "Decreasing both",
+    "Increasing Vmax"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Overcome by more substrate.",
+    "Non-competitive inhibition.",
+    "Uncompetitive.",
+    "No."
+   ],
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GPX-27",
+   "topic": "dose-response",
+   "level": 1,
+   "q": "The therapeutic index is defined as:",
+   "options": [
+    "TD₅₀ ÷ ED₅₀ (or LD₅₀ ÷ ED₅₀ in animals)",
+    "ED₅₀ ÷ TD₅₀",
+    "Emax ÷ EC₅₀",
+    "Dose ÷ clearance"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. A large value means a wide safety margin.",
+    "Inverted.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GPX-28",
+   "topic": "dose-response",
+   "level": 2,
+   "q": "Which drug pair is an example of synergism (effect greater than the sum)?",
+   "options": [
+    "Trimethoprim + sulfamethoxazole (sequential folate blockade)",
+    "Two short-acting β₂ agonists",
+    "Naloxone + morphine",
+    "Heparin + protamine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Additive.",
+    "Antagonism.",
+    "Chemical antagonism."
+   ],
+   "ref": "KAT|Ch 2"
+  },
+  {
+   "id": "GPX-29",
+   "topic": "pharmacogenetics",
+   "level": 2,
+   "q": "A patient develops prolonged apnoea after succinylcholine. The most likely cause is:",
+   "options": [
+    "Genetic pseudocholinesterase (butyrylcholinesterase) deficiency",
+    "CYP2D6 poor metabolism",
+    "Slow acetylation",
+    "G6PD deficiency"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Succinylcholine is normally hydrolysed in minutes.",
+    "Not involved.",
+    "Isoniazid/hydralazine.",
+    "Haemolysis."
+   ],
+   "ref": "KAT|Ch 5"
+  },
+  {
+   "id": "GPX-30",
+   "topic": "pharmacogenetics",
+   "level": 2,
+   "q": "Which drug is most associated with haemolysis in G6PD deficiency?",
+   "options": [
+    "Primaquine",
+    "Paracetamol in normal doses",
+    "Amoxicillin",
+    "Metformin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Also dapsone, rasburicase, nitrofurantoin, sulfonamides.",
+    "Generally safe.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 5"
+  },
+  {
+   "id": "GPX-31",
+   "topic": "pharmacogenetics",
+   "level": 3,
+   "q": "Which drug is CONTRAINDICATED in pregnancy because it is a known teratogen (formerly FDA category X)?",
+   "options": [
+    "Isotretinoin",
+    "Paracetamol",
+    "Penicillin",
+    "Insulin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Severe craniofacial, cardiac and CNS malformations — pregnancy prevention programme.",
+    "Considered safe.",
+    "Safe.",
+    "Safe and preferred."
+   ],
+   "ref": "KAT|Ch 59"
+  },
+  {
+   "id": "GPX-32",
+   "topic": "pharmacogenetics",
+   "level": 2,
+   "q": "When is the embryo most sensitive to structural teratogenic damage?",
+   "options": [
+    "Organogenesis — about days 18–55 after conception (weeks 3–8)",
+    "First 2 weeks after conception",
+    "Third trimester",
+    "During labour"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Before this: 'all-or-none' effect.",
+    "All-or-none period.",
+    "Functional, not major structural, effects.",
+    "No."
+   ],
+   "ref": "KAT|Ch 59"
+  }
+ ]
+}

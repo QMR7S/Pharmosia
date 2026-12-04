@@ -1,0 +1,107 @@
+{
+ "id": "cf.alcohol-withdrawal",
+ "order": 33,
+ "title": "Acute alcohol withdrawal",
+ "title_ar": "انسحاب الكحول الحاد",
+ "system": "toxicology",
+ "system_ar": "الإدمان والسموم",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 23",
+  "KAT|Ch 23",
+  "BNF|Alcohol dependence"
+ ],
+ "presentation": {
+  "text": "A 50-year-old man admitted for a fracture becomes tremulous, sweaty, anxious and tachycardic 36 hours after his last drink. He drinks about 20 units daily. He is malnourished.",
+  "vitals": [
+   [
+    "HR",
+    "124/min",
+    true
+   ],
+   [
+    "BP",
+    "162/96 mmHg",
+    true
+   ],
+   [
+    "Temp",
+    "37.9 °C"
+   ]
+  ]
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "العلاج",
+   "points": 4,
+   "q": "Which treatment prevents progression to seizures and delirium tremens?",
+   "options": [
+    "A reducing-dose benzodiazepine regimen (e.g. chlordiazepoxide), adjusted to symptoms",
+    "Haloperidol alone",
+    "Disulfiram",
+    "No treatment — withdrawal is never dangerous"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Cross-tolerance at GABA-A receptors.",
+    "Lowers seizure threshold; not first-line.",
+    "For maintaining abstinence, never in withdrawal.",
+    "Alcohol withdrawal can be fatal."
+   ],
+   "ref": "BNF|Alcohol dependence"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الثيامين",
+   "points": 4,
+   "q": "Why must IV thiamine (Pabrinex) be given before glucose?",
+   "options": [
+    "To prevent/treat Wernicke encephalopathy (confusion, ataxia, ophthalmoplegia); glucose loads can precipitate it in thiamine deficiency",
+    "To prevent hypoglycaemia",
+    "To speed alcohol metabolism",
+    "To treat withdrawal seizures"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Thiamine does not raise glucose.",
+    "No.",
+    "No."
+   ],
+   "ref": "BNF|Alcohol dependence"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الوقاية من الانتكاس",
+   "points": 4,
+   "q": "Which drugs help maintain abstinence, with correct mechanisms? (Select ALL that apply.)",
+   "options": [
+    "Acamprosate — modulates glutamate (NMDA) transmission, reduces craving",
+    "Naltrexone — opioid antagonist, reduces reward from drinking",
+    "Disulfiram — inhibits aldehyde dehydrogenase; acetaldehyde accumulates if alcohol is drunk",
+    "Flumazenil — reduces craving",
+    "Metronidazole — first-line aversive therapy"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect.",
+    "Incorrect. It causes a disulfiram-like reaction but is not used for this."
+   ],
+   "ref": "KAT|Ch 23"
+  }
+ ],
+ "summary": [
+  "Alcohol withdrawal: 6–24 h tremor; 12–48 h seizures; 48–72 h delirium tremens.",
+  "Benzodiazepines (chlordiazepoxide; lorazepam in liver failure) + parenteral thiamine.",
+  "Relapse prevention: acamprosate, naltrexone, disulfiram (needs commitment; reaction with any alcohol)."
+ ]
+}

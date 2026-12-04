@@ -1455,3 +1455,37 @@ html[data-contrast=high] .chip,html[data-contrast=high] .btn,html[data-contrast=
 .qcase{border-inline-start:3px solid #f43f5e}
 .qcase p{white-space:normal;line-height:1.7}
 .qb-stage{margin:8px 0 2px;width:100%}
+/* question bank: staged cases, explanations, subscription */
+.qtext{line-height:1.75}
+.qtext b{font-weight:800}
+.qvit{display:flex;flex-wrap:wrap;gap:6px}
+.qv{display:inline-flex;gap:6px;align-items:baseline;padding:5px 10px;border-radius:10px;background:var(--field);border:1px solid var(--bd);font-size:13px}
+.qv b{font-size:12px;color:var(--muted)}
+.qv.hot{border-color:#f43f5e;background:rgba(244,63,94,.08)}
+.qlabs{display:grid;border:1px solid var(--bd);border-radius:12px;overflow:hidden;font-size:13px}
+.qlabs .ql{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;padding:7px 10px;border-top:1px solid var(--bd);direction:ltr;text-align:left}
+.qlabs .ql:first-child{border-top:0}
+.qlabs .ql.h{background:var(--field);font-weight:800;font-size:12px}
+.qlabs .ql.hi{background:rgba(244,63,94,.08)}.qlabs .ql.hi .flag{color:#e11d48}
+.qlabs .ql.lo{background:rgba(59,130,246,.08)}.qlabs .ql.lo .flag{color:#2563eb}
+.qmeds ul{margin:6px 0 0;padding-inline-start:20px;font-size:13px;line-height:1.7}
+.qfig{margin:0;display:grid;gap:4px}
+.qfig-b{display:block;width:100%;padding:0;border:1px solid var(--bd);border-radius:12px;overflow:hidden;background:#fff;cursor:zoom-in}
+.qfig img{display:block;width:100%;height:auto}
+.qfig.zoom{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.88);padding:16px;align-content:center;overflow:auto}
+.qfig.zoom .qfig-b{cursor:zoom-out;max-width:1100px;margin:0 auto}
+.qfig.zoom figcaption{color:#fff;text-align:center}
+.qreveal{padding:10px 12px;border-radius:14px;background:var(--field);border-inline-start:3px solid #38bdf8}
+.qtags{gap:6px}
+.qx{padding:8px 10px;border-radius:12px;background:var(--field)}
+.qx.bad{border-inline-start:3px solid #f43f5e}
+.qx.good{border-inline-start:3px solid #22c55e}
+.qx.pearl{border-inline-start:3px solid #eab308}
+.qall-i{padding:6px 8px;border-radius:10px}
+.qall-i.ok{background:rgba(34,197,94,.1)}
+.qsum{margin:0;padding-inline-start:20px;line-height:1.8;font-size:14px}
+.answers.multi .ans.sel{border-color:var(--ring);box-shadow:0 0 0 2px color-mix(in srgb,var(--ring) 30%,transparent)}
+.qsub h2{display:flex;gap:8px;align-items:center;font-size:17px;margin:0}
+.qcode{gap:8px;align-items:stretch}
+.qcode input{letter-spacing:.06em;font-family:var(--fe),monospace}
+.qpay{white-space:pre-line}

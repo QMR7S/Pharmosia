@@ -1,0 +1,105 @@
+{
+ "id": "cf.levothyroxine",
+ "order": 51,
+ "title": "Hypothyroidism and levothyroxine",
+ "title_ar": "قصور الغدة الدرقية والليفوثيروكسين",
+ "system": "endocrine",
+ "system_ar": "الغدد الصم",
+ "stage": 3,
+ "level": 1,
+ "refs": [
+  "CFP|Case 42",
+  "KAT|Ch 38",
+  "BNF|Levothyroxine sodium"
+ ],
+ "presentation": {
+  "text": "A 44-year-old woman has fatigue, weight gain, cold intolerance and constipation. TSH 18 mU/L, free T4 low. She takes calcium carbonate and ferrous sulfate. Levothyroxine is started.",
+  "labs": [
+   [
+    "TSH",
+    "18 mU/L",
+    "0.4–4.0",
+    "H"
+   ],
+   [
+    "Free T4",
+    "7 pmol/L",
+    "10–22",
+    "L"
+   ]
+  ]
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الجرعة",
+   "points": 4,
+   "q": "How should therapy be started and monitored?",
+   "options": [
+    "Start ~1.6 µg/kg/day in a healthy younger adult (25–50 µg in elderly/IHD), check TSH 6–8 weeks after each change",
+    "Check TSH after 3 days",
+    "Start at full dose in a patient with angina",
+    "Adjust dose by symptoms only"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. T4 half-life ≈ 7 days; steady state in ~6 weeks.",
+    "Too early.",
+    "Risk of precipitating ischaemia.",
+    "TSH guides therapy."
+   ],
+   "ref": "BNF|Levothyroxine sodium"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الامتصاص",
+   "points": 4,
+   "q": "Which counselling points about absorption are correct? (Select ALL that apply.)",
+   "options": [
+    "Take on an empty stomach, 30–60 minutes before breakfast",
+    "Separate from calcium and iron by at least 4 hours",
+    "PPIs and coffee can reduce absorption",
+    "Take with milk to protect the stomach",
+    "Double the dose if she feels tired"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct. They bind levothyroxine.",
+    "Correct.",
+    "Incorrect.",
+    "Incorrect."
+   ],
+   "ref": "BNF|Levothyroxine sodium"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الإفراط",
+   "points": 4,
+   "q": "Which findings suggest over-replacement?",
+   "options": [
+    "Suppressed TSH with palpitations, tremor, weight loss — risk of AF and osteoporosis",
+    "High TSH and weight gain",
+    "Bradycardia and constipation",
+    "Low free T4"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Under-replacement.",
+    "Under-replacement.",
+    "Under-replacement."
+   ],
+   "ref": "KAT|Ch 38"
+  }
+ ],
+ "summary": [
+  "Levothyroxine (T4) is converted to active T3 peripherally; long half-life.",
+  "Empty stomach; separate from Ca, Fe, PPIs; TSH 6–8 weeks after changes.",
+  "Enzyme inducers and pregnancy increase requirements (increase dose by ~25–30% in pregnancy)."
+ ]
+}

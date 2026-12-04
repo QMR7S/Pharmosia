@@ -1,0 +1,91 @@
+{
+ "id": "cf.lead",
+ "order": 62,
+ "title": "Lead poisoning in a child",
+ "title_ar": "التسمم بالرصاص لدى طفل",
+ "system": "toxicology",
+ "system_ar": "السموم والطوارئ",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 53",
+  "KAT|Ch 57",
+  "BNF|Poisoning"
+ ],
+ "presentation": {
+  "text": "A 5-year-old boy living in an old house with peeling paint has abdominal pain, constipation, irritability and anaemia. Blood shows basophilic stippling and a high lead level."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "Why does lead cause anaemia?",
+   "options": [
+    "Inhibits δ-aminolaevulinic acid dehydratase and ferrochelatase in haem synthesis (↑ protoporphyrin)",
+    "Causes B₁₂ malabsorption",
+    "Haemolysis by oxidant stress only",
+    "Bone-marrow aplasia"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "No.",
+    "Not the main mechanism.",
+    "No."
+   ],
+   "ref": "KAT|Ch 57"
+  },
+  {
+   "id": "s2",
+   "title_ar": "المخلبات",
+   "points": 4,
+   "q": "Which chelators are used for lead? (Select ALL that apply.)",
+   "options": [
+    "Succimer (DMSA) — oral, for moderate levels",
+    "Dimercaprol (BAL) followed by sodium calcium edetate — for encephalopathy/very high levels",
+    "Removal from the source of exposure",
+    "Deferoxamine",
+    "Penicillamine as first choice for acute encephalopathy"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. Iron.",
+    "Incorrect."
+   ],
+   "ref": "KAT|Ch 57"
+  },
+  {
+   "id": "s3",
+   "title_ar": "المطابقة",
+   "points": 4,
+   "q": "Match the poison and the chelator/antidote. Which pairing is correct?",
+   "options": [
+    "Iron — desferrioxamine; copper (Wilson) — penicillamine/trientine; arsenic/mercury — dimercaprol",
+    "Iron — EDTA",
+    "Lead — desferrioxamine",
+    "Mercury — fomepizole"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Desferrioxamine.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 57"
+  }
+ ],
+ "summary": [
+  "Lead: anaemia (basophilic stippling), abdominal colic, neuropathy (wrist drop), encephalopathy in children.",
+  "Chelation: succimer; BAL + CaNa₂EDTA when severe; remove exposure.",
+  "Never use Na₂EDTA (hypocalcaemia) — use calcium disodium EDTA."
+ ]
+}

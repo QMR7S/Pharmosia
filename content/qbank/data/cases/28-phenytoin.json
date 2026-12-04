@@ -1,0 +1,91 @@
+{
+ "id": "cf.phenytoin",
+ "order": 28,
+ "title": "Status epilepticus and phenytoin",
+ "title_ar": "الحالة الصرعية والفينيتوين",
+ "system": "neurology",
+ "system_ar": "الأعصاب",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 18",
+  "KAT|Ch 24",
+  "BNF|Status epilepticus"
+ ],
+ "presentation": {
+  "text": "An 18-year-old man (70 kg) has a generalized tonic–clonic seizure lasting 7 minutes that does not stop. IV access is available."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الخط الأول",
+   "points": 4,
+   "q": "What is the first-line drug?",
+   "options": [
+    "IV lorazepam 4 mg (repeat once after 5–10 min if needed)",
+    "IV phenytoin first",
+    "Oral carbamazepine",
+    "IM haloperidol"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Buccal midazolam or rectal diazepam if no IV access.",
+    "Second-line after a benzodiazepine.",
+    "Not for status.",
+    "Lowers seizure threshold."
+   ],
+   "ref": "BNF|Status epilepticus"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الفينيتوين الوريدي",
+   "points": 4,
+   "q": "Seizures continue; phenytoin 20 mg/kg IV is given. Which precautions apply? (Select ALL that apply.)",
+   "options": [
+    "Rate ≤ 50 mg/min with ECG and BP monitoring (arrhythmia, hypotension)",
+    "Give in sodium chloride 0.9% only — it precipitates in glucose",
+    "Watch for extravasation (purple glove syndrome)",
+    "Give IM for faster effect",
+    "No monitoring is needed"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect. IM phenytoin is erratic and painful.",
+    "Incorrect."
+   ],
+   "ref": "BNF|Phenytoin"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الحرائك",
+   "points": 4,
+   "q": "Why can a small phenytoin dose increase cause a large rise in level?",
+   "options": [
+    "Saturable (zero-order, Michaelis–Menten) metabolism within the therapeutic range",
+    "It is renally excreted unchanged",
+    "It has a very large volume of distribution",
+    "It is a prodrug"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "It is hepatically metabolized (CYP2C9/2C19).",
+    "Not the reason.",
+    "Fosphenytoin is the prodrug."
+   ],
+   "ref": "KAT|Ch 24"
+  }
+ ],
+ "summary": [
+  "Status: benzodiazepine → (levetiracetam/valproate/phenytoin) → anaesthesia.",
+  "Phenytoin: Na⁺-channel blocker; zero-order kinetics; enzyme inducer; highly protein-bound (correct for low albumin).",
+  "Adverse: gingival hyperplasia, hirsutism, nystagmus/ataxia, teratogenic (fetal hydantoin), SJS (HLA-B*1502)."
+ ]
+}

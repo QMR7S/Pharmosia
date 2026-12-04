@@ -1,0 +1,91 @@
+{
+ "id": "cf.clomiphene",
+ "order": 49,
+ "title": "Clomifene for anovulatory infertility",
+ "title_ar": "الكلوميفين لعقم عدم الإباضة",
+ "system": "endocrine",
+ "system_ar": "الغدد والتناسل",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 40",
+  "KAT|Ch 40",
+  "BNF|Clomifene citrate"
+ ],
+ "presentation": {
+  "text": "A 28-year-old woman has irregular cycles and anovulation confirmed by low mid-luteal progesterone. Her husband's semen analysis is normal and tubes are patent."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How does clomifene induce ovulation?",
+   "options": [
+    "Selective oestrogen-receptor modulator that blocks hypothalamic oestrogen feedback → ↑ GnRH → ↑ FSH/LH → follicle development",
+    "Direct FSH agonist",
+    "Aromatase inhibitor",
+    "Progesterone antagonist"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Recombinant FSH.",
+    "Letrozole (also used off-label for ovulation induction).",
+    "Mifepristone."
+   ],
+   "ref": "KAT|Ch 40"
+  },
+  {
+   "id": "s2",
+   "title_ar": "المخاطر",
+   "points": 4,
+   "q": "Which risks must she be counselled about? (Select ALL that apply.)",
+   "options": [
+    "Multiple pregnancy",
+    "Ovarian hyperstimulation syndrome",
+    "Visual disturbances — stop and seek review",
+    "Permanent infertility",
+    "Severe hypoglycaemia"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct. Ultrasound monitoring is advised at least in the first cycle.",
+    "Correct.",
+    "Incorrect.",
+    "Incorrect."
+   ],
+   "ref": "BNF|Clomifene citrate"
+  },
+  {
+   "id": "s3",
+   "title_ar": "المدة",
+   "points": 4,
+   "q": "Which statement about the course of treatment is correct?",
+   "options": [
+    "Usually 50 mg daily for 5 days early in the cycle (from day 2), for up to 6 cycles",
+    "Daily continuously for 2 years",
+    "A single injection",
+    "Started only after a positive pregnancy test"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Longer use may increase ovarian cancer risk.",
+    "No.",
+    "Oral.",
+    "No."
+   ],
+   "ref": "BNF|Clomifene citrate"
+  }
+ ],
+ "summary": [
+  "Clomifene: SERM antagonizing hypothalamic oestrogen feedback → ↑ FSH/LH.",
+  "Risks: multiple pregnancy, OHSS, visual symptoms, hot flushes; ≤ 6 cycles.",
+  "Letrozole (aromatase inhibitor) is an alternative, especially in PCOS."
+ ]
+}

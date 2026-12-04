@@ -1,0 +1,91 @@
+{
+ "id": "cf.shingles",
+ "order": 56,
+ "title": "Herpes zoster and aciclovir",
+ "title_ar": "الحزام الناري والأسيكلوفير",
+ "system": "infection",
+ "system_ar": "الأمراض المعدية",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CFP|Case 47",
+  "KAT|Ch 49",
+  "BNF|Herpes zoster"
+ ],
+ "presentation": {
+  "text": "A 58-year-old man has a painful vesicular rash in a band over the right T6 dermatome, started 36 hours ago. eGFR 42."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "How does aciclovir act selectively on infected cells?",
+   "options": [
+    "Viral thymidine kinase phosphorylates it; cellular kinases form aciclovir triphosphate, which inhibits viral DNA polymerase and terminates the chain",
+    "Inhibits neuraminidase",
+    "Blocks viral uncoating (M2)",
+    "Inhibits reverse transcriptase"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Oseltamivir.",
+    "Amantadine.",
+    "HIV NRTIs."
+   ],
+   "ref": "KAT|Ch 49"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الجرعة",
+   "points": 4,
+   "q": "Which statements are correct? (Select ALL that apply.)",
+   "options": [
+    "Start within 72 hours of rash onset (oral aciclovir 800 mg five times daily or valaciclovir/famciclovir for 7 days)",
+    "Reduce the dose in renal impairment and keep well hydrated",
+    "Valaciclovir is a prodrug with better oral bioavailability",
+    "Aciclovir eradicates latent virus from ganglia",
+    "Resistant HSV with thymidine-kinase deficiency responds to ganciclovir"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct. Crystal nephropathy and neurotoxicity.",
+    "Correct.",
+    "Incorrect. It does not eliminate latency.",
+    "Incorrect. Use foscarnet (does not need TK)."
+   ],
+   "ref": "BNF|Herpes zoster"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الوقاية",
+   "points": 4,
+   "q": "What prevents shingles in older adults?",
+   "options": [
+    "Recombinant zoster vaccine (Shingrix)",
+    "Daily aciclovir in all over-50s",
+    "Varicella immunoglobulin for everyone",
+    "Oseltamivir"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Not recommended.",
+    "Only for susceptible high-risk contacts.",
+    "Influenza."
+   ],
+   "ref": "BNF|Herpes zoster"
+  }
+ ],
+ "summary": [
+  "Aciclovir: activated by viral TK → inhibits viral DNA polymerase.",
+  "Ganciclovir for CMV (myelosuppression); foscarnet for TK-deficient resistant HSV (nephrotoxic, ↓Ca/Mg).",
+  "Dose-adjust in renal impairment; hydrate."
+ ]
+}

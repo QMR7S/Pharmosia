@@ -1,0 +1,108 @@
+{
+ "id": "cf.opioid-od",
+ "order": 29,
+ "title": "Opioid overdose",
+ "title_ar": "التسمم بالأفيونات",
+ "system": "toxicology",
+ "system_ar": "السموم والطوارئ",
+ "stage": 3,
+ "level": 1,
+ "refs": [
+  "CFP|Case 19",
+  "KAT|Ch 31",
+  "BNF|Naloxone hydrochloride"
+ ],
+ "presentation": {
+  "text": "An 18-year-old man is found unresponsive with pinpoint pupils, RR 5/min and needle marks on both arms.",
+  "vitals": [
+   [
+    "RR",
+    "5/min",
+    true
+   ],
+   [
+    "SpO₂",
+    "78%",
+    true
+   ],
+   [
+    "GCS",
+    "6/15",
+    true
+   ]
+  ]
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الترياق",
+   "points": 4,
+   "q": "What is the antidote and its mechanism?",
+   "options": [
+    "Naloxone — competitive μ-opioid receptor antagonist; IV 400 micrograms, repeat (or titrate 100–200 µg increments in dependence)",
+    "Flumazenil",
+    "Atropine",
+    "Physostigmine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Support ventilation first (bag-valve-mask).",
+    "Benzodiazepine antagonist.",
+    "For organophosphate/bradycardia.",
+    "For anticholinergic toxicity."
+   ],
+   "ref": "BNF|Naloxone hydrochloride"
+  },
+  {
+   "id": "s2",
+   "title_ar": "المتابعة",
+   "points": 4,
+   "q": "He wakes, then becomes drowsy again 45 minutes later. Why?",
+   "options": [
+    "Naloxone's duration (~1 h) is shorter than that of many opioids (e.g. methadone) — repeat doses or an infusion",
+    "Naloxone overdose",
+    "Allergy to naloxone",
+    "A new head injury is the only possibility"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "Naloxone has no sedative effect.",
+    "No.",
+    "Re-sedation from the opioid is most likely."
+   ],
+   "ref": "KAT|Ch 31"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الانسحاب",
+   "points": 4,
+   "q": "Which features suggest precipitated opioid withdrawal after naloxone? (Select ALL that apply.)",
+   "options": [
+    "Yawning, rhinorrhoea, lacrimation",
+    "Mydriasis and piloerection",
+    "Agitation, vomiting, diarrhoea, abdominal cramps",
+    "Pinpoint pupils",
+    "Respiratory depression"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect — sign of opioid excess.",
+    "Incorrect — opioid excess."
+   ],
+   "ref": "KAT|Ch 31"
+  }
+ ],
+ "summary": [
+  "Opioid toxidrome: coma, miosis, respiratory depression.",
+  "Naloxone short-acting — watch for re-sedation; naltrexone is the oral long-acting antagonist.",
+  "Withdrawal: mydriasis, rhinorrhoea, yawning, piloerection, diarrhoea, agitation — unpleasant but rarely life-threatening."
+ ]
+}

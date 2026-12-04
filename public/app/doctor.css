@@ -334,3 +334,9 @@
 .qa-q.hl{border-color:#f43f5e}
 .qa-case{padding:10px 12px;border-radius:14px;background:var(--field);border:1px solid var(--bd)}
 @media (max-width:600px){.qa .la-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.qa .la-kpis b{font-size:17px}}
+.qa-setw{display:flex;gap:6px;align-items:center}
+.qa-setw .qa-set{flex:1;min-width:0}
+.qa-lock.on{background:rgba(234,179,8,.16);border-color:#eab308;color:#a16207}
+.qa-hr{border:0;border-top:1px dashed var(--bd);margin:4px 0;width:100%}
+.qa-code{display:block;font-size:15px;font-weight:700;letter-spacing:.05em;padding:6px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--bd);user-select:all;-webkit-user-select:all}
+.qa-crow{padding:6px 0;border-top:1px solid var(--bd)}

@@ -121,7 +121,7 @@ window.PH_ASSIST = function (H) {
   }
 
   /* ---------- sending & streaming ---------- */
-  function newConv(cx) { var l = convs(), c = { id: 'c' + Date.now().toString(36), title: '', at: Date.now(), up: Date.now(), pin: false, ctx: cx || null, msgs: [] }; l.push(c); save(l); st.cur = c.id; H.lset('aiCur', st.cur); return c; }
+  function newConv(cx) { st.qid = null; var l = convs(), c = { id: 'c' + Date.now().toString(36), title: '', at: Date.now(), up: Date.now(), pin: false, ctx: cx || null, msgs: [] }; l.push(c); save(l); st.cur = c.id; H.lset('aiCur', st.cur); return c; }
   function send(text, mode) {
     text = String(text || '').trim(); var atts = st.att.slice();
     if ((!text && !atts.length) || st.stream || st.thinking) return;
@@ -192,6 +192,7 @@ window.PH_ASSIST = function (H) {
     if (li) src.push({ t: L('المحاضرة ' + n(li.no) + ' · ', 'Lecture ' + li.no + ' · ') + T(li.it.l.t), h: '#lesson-' + li.c.id + '-' + li.it.key });
     st.stream = { full: '', shown: 0, r: { src: src }, timer: null, open: true, live: true, via: null };
     var payload = { messages: history(), mode: { explain: 'explain', summary: 'summary', quiz: 'quiz', plan: 'plan' }[mode] || 'free', lang: S.lang, page: st.from || 'assistant' };
+    if (st.qid) { ctx = ctx || {}; ctx.question_id = st.qid; }
     if (ctx) payload.context = ctx; if (atts.length) payload.attachments = atts.map(AL.payload);
     st.req = AL.stream(payload, {
       meta: function (m0) { if (st.stream) st.stream.via = m0.provider; st.via = m0.provider; AL.bump(m0.used, m0.limit); },
@@ -460,8 +461,8 @@ window.PH_ASSIST = function (H) {
   function input(t) { if (t.id === 'as-q') { count(t); return true; } if (t.id === 'as-search') { st.q = t.value; var pos = t.selectionStart; H.render(); var s2 = document.getElementById('as-search'); if (s2) { s2.focus(); try { s2.setSelectionRange(pos, pos); } catch (e) { /* ignore */ } } return true; } return false; }
   function keydown(e) { if (e.target && e.target.id === 'as-q' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); click('as-send'); return true; } return false; }
   /* open from a lecture: set the context and ask straight away */
-  function fromLesson(cid, key, mode) { stopMic(); st.voice = null; st.from = 'lesson'; newConv({ cid: cid, key: key }); st.ctx = { cid: cid, key: key }; st.mode = mode === 'sum' ? 'summary' : mode === 'quiz' ? 'quiz' : 'explain'; var li = lecInfo(st.ctx); setTimeout(function () { send(st.mode === 'summary' ? L('لخّص المحاضرة ' + n(li.no) + ': ' + T(li.it.l.t), 'Summarise lecture ' + li.no + ': ' + T(li.it.l.t)) : st.mode === 'quiz' ? L('اختبرني في المحاضرة ' + n(li.no), 'Quiz me on lecture ' + li.no) : L('اشرح لي المحاضرة ' + n(li.no) + ': ' + T(li.it.l.t), 'Explain lecture ' + li.no + ': ' + T(li.it.l.t)), st.mode); }, 250); }
+  function fromLesson(cid, key, mode) { st.qid = null; stopMic(); st.voice = null; st.from = 'lesson'; newConv({ cid: cid, key: key }); st.ctx = { cid: cid, key: key }; st.mode = mode === 'sum' ? 'summary' : mode === 'quiz' ? 'quiz' : 'explain'; var li = lecInfo(st.ctx); setTimeout(function () { send(st.mode === 'summary' ? L('لخّص المحاضرة ' + n(li.no) + ': ' + T(li.it.l.t), 'Summarise lecture ' + li.no + ': ' + T(li.it.l.t)) : st.mode === 'quiz' ? L('اختبرني في المحاضرة ' + n(li.no), 'Quiz me on lecture ' + li.no) : L('اشرح لي المحاضرة ' + n(li.no) + ': ' + T(li.it.l.t), 'Explain lecture ' + li.no + ': ' + T(li.it.l.t)), st.mode); }, 250); }
   function leave() { document.documentElement.classList.remove('as-route'); stopMic(); if (st.voice) st.voice = null; st.from = null; st.tray = false; st.drag = false; }
-  function ask(text) { stopMic(); st.voice = null; st.from = 'qbank'; newConv(null); st.ctx = null; st.mode = 'explain'; setTimeout(function () { send(text, 'explain'); }, 250); }
+  function ask(text, qid) { stopMic(); st.voice = null; st.from = 'qbank'; newConv(null); st.ctx = null; st.qid = qid || null; st.mode = 'explain'; setTimeout(function () { send(text, 'explain'); }, 250); }
   return { page: page, click: click, input: input, keydown: keydown, fromLesson: fromLesson, ask: ask, leave: leave, state: stateNow };
 };

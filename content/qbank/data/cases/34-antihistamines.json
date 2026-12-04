@@ -1,0 +1,91 @@
+{
+ "id": "cf.antihistamines",
+ "order": 34,
+ "title": "Sedating vs non-sedating antihistamines",
+ "title_ar": "مضادات الهيستامين المنومة وغير المنومة",
+ "system": "respiratory",
+ "system_ar": "الحساسية والتنفس",
+ "stage": 3,
+ "level": 1,
+ "refs": [
+  "CFP|Case 24",
+  "KAT|Ch 16",
+  "BNF|Antihistamines"
+ ],
+ "presentation": {
+  "text": "An 8-year-old girl with seasonal allergic rhinitis takes diphenhydramine and has become drowsy at school with poor concentration. Her mother asks for an alternative."
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الآلية",
+   "points": 4,
+   "q": "Why does diphenhydramine cause sedation?",
+   "options": [
+    "First-generation H₁ antagonists are lipophilic, cross the BBB and block central H₁ (and muscarinic) receptors",
+    "It is an H₂ antagonist",
+    "It stimulates GABA-B receptors",
+    "It lowers blood glucose"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct.",
+    "No.",
+    "No.",
+    "No."
+   ],
+   "ref": "KAT|Ch 16"
+  },
+  {
+   "id": "s2",
+   "title_ar": "البديل",
+   "points": 4,
+   "q": "Which is the best alternative for daytime use?",
+   "options": [
+    "A second-generation antihistamine such as cetirizine, loratadine or fexofenadine",
+    "Promethazine",
+    "Chlorphenamine at night only and nothing by day",
+    "Cimetidine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Poor CNS penetration (P-gp substrates/less lipophilic).",
+    "Strongly sedating.",
+    "Leaves daytime symptoms untreated.",
+    "H₂ antagonist — no effect on rhinitis."
+   ],
+   "ref": "BNF|Antihistamines"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الآثار",
+   "points": 4,
+   "q": "Which effects are characteristic of first-generation antihistamines? (Select ALL that apply.)",
+   "options": [
+    "Dry mouth, urinary retention, blurred vision (antimuscarinic)",
+    "Anti-emetic/anti-motion-sickness action (e.g. promethazine, cyclizine)",
+    "Paradoxical excitation in young children",
+    "Bronchoconstriction",
+    "Increased gastric acid secretion"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "Correct.",
+    "Correct.",
+    "Correct.",
+    "Incorrect.",
+    "Incorrect."
+   ],
+   "ref": "KAT|Ch 16"
+  }
+ ],
+ "summary": [
+  "H₁ antagonists: 1st generation sedating & antimuscarinic; 2nd generation non-sedating.",
+  "Uses: allergy, urticaria, motion sickness (cyclizine, promethazine), insomnia (OTC).",
+  "Fexofenadine: active metabolite of terfenadine without QT risk; reduce cetirizine dose in renal impairment."
+ ]
+}

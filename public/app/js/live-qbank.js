@@ -24,7 +24,7 @@
         var keep = self.sets; self.sets = {};
         (self.cat.sets || []).forEach(function (x) {
           var sub = self.subjects[x.subject_id] || {}, old = keep[x.id];
-          self.sets[x.id] = { id: x.id, live: true, t: pair(x.title), subj: pair(sub.name || ''), type: x.type, disc: sub.field, sub: x.subject_id, subName: sub.name, stage: sub.stage, lvl: x.level, count: x.count, cases: x.cases, minutes: x.minutes, outdated: !!x.outdated, locked: !!x.locked, curriculum: x.curriculum, qs: old && !x.locked ? old.qs : null };
+          self.sets[x.id] = { id: x.id, live: true, t: pair(x.title), desc: x.description || '', subj: pair(sub.name || ''), type: x.type, disc: sub.field, sub: x.subject_id, subName: sub.name, stage: sub.stage, lvl: x.level, count: x.count, cases: x.cases, minutes: x.minutes, outdated: !!x.outdated, locked: !!x.locked, curriculum: x.curriculum, qs: old && !x.locked ? old.qs : null };
         });
         self.me = self.merge(r[1].data);
         self.state = 'ok';
@@ -41,7 +41,8 @@
     q: function (id) { return this.qs[id] || null; },
     toQ: function (x, set, cases) {
       var c = x.case || (x.case_id && cases ? cases[x.case_id] : null);
-      return { id: x.id, live: true, kind: x.kind, q: pair(x.stem), o: x.options.map(pair), a: x.answer[0], answer: x.answer, why: pair(x.explanation), ref: x.reference, subj: pair(x.subject || (set && set.subName) || ''), case: c ? { title: c.title || '', body: c.body } : null, set: x.set_id };
+      return { id: x.id, live: true, kind: x.kind, q: pair(x.stem), o: x.options.map(pair), a: x.answer[0], answer: x.answer, why: pair(x.explanation), ref: x.reference, subj: pair(x.subject || (set && set.subName) || ''),
+        case: c ? { id: c.id, title: c.title || '', body: c.body, data: c.data || null } : null, set: x.set_id, rat: x.rationale || null, pearl: x.pearl || null, topic: x.topic || null, lvl: x.level || null, step: x.extra || null };
     },
     loadSet: function (id) {
       var self = this, set = this.sets[id];
@@ -52,6 +53,7 @@
         delete self.loadingSets[id];
         if (!r || !r.ok) { set.err = r && r.data && r.data.error || 'network'; return false; }
         var cases = {}; (r.data.cases || []).forEach(function (c) { cases[c.id] = c; });
+        set.caseList = r.data.cases || [];
         set.qs = r.data.questions.map(function (x) { var q = self.toQ(x, set, cases); self.qs[q.id] = q; return q.id; });
         set.err = null; return true;
       }).catch(function () { delete self.loadingSets[id]; set.err = 'network'; return false; }));
@@ -95,6 +97,7 @@
     },
     mark: function (id, on) { return post('/api/qbank/mark', { question_id: id, on: !!on }); },
     report: function (id, reason) { return post('/api/qbank/report', { question_id: id, reason: reason }); },
+    redeem: function (code) { var self = this; return post('/api/qbank/redeem', { code: code }).then(function (r) { if (r && r.ok) { Object.keys(self.sets).forEach(function (k) { self.sets[k].qs = null; }); return self.load(true).then(function () { return r; }); } return r; }); },
     reset: function () { this.state = 'idle'; this.cat = null; this.me = null; this.sets = {}; this.qs = {}; this.gone = {}; }
   };
   window.addEventListener('pagehide', function () { if (QB.queue.length) QB.flush(); });
