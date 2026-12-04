@@ -229,3 +229,12 @@ Preview code deployed 2026-12-02 by workflow run 46949285884 (commit a633ed5 via
 - Comments and questions are for subscribers (current access), the course instructor and the platform team; others read the discussion with a «for subscribers» notice.
 - Player settings (speed, quality, subtitles) close with an × or a tap anywhere outside the panel; the «video comes later» notice shows only once the lesson is known to have no video.
 - Tests: server 99/99 (watch tickets); UI test_live_social covers the Telegram path and the player page.
+
+## 0.16.0 — 2026-12-04 (Phase 4, batch 4b «Telegram panels»)
+- @Pharmoapp gets panels for linked accounts (src/botpanel.mjs): /menu /courses /me /teacher /owner /cancel, edited in place with inline buttons.
+  - Student: my courses (progress bar, days left or unlimited), lectures → one-tap private player link (watch ticket, protect_content), course Telegram channel (subscribers only), message the instructor (Telegram/WhatsApp), instructor's channel, notifications, profile, browse courses.
+  - Instructor (approved): overview (courses, students, new requests, unanswered questions, rating, licence), courses, accept/decline requests (student told in-app and on Telegram), answer questions by replying in the chat (appears under the question on the course page), add a PDF/picture to a lecture by sending it (same checks and limits as the studio: licence, 20 MB, 10 per lecture, type sniffed).
+  - Owner (OWNER_TELEGRAM_IDS 8853123027, 6246913670; production var): platform overview, pending instructors, courses awaiting review, open reports, new accounts, recent reviews/comments, system health. Read-only: decisions stay behind admin MFA in the app.
+- New questions/comments/reviews and replies also reach the people concerned on Telegram.
+- Migration 0036_bot_panel (bot_state) applied by hand (restore point 2026-12-04T05:01:24Z).
+- Tests: server 100/100 (new tests/botpanel.test.mjs).

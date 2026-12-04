@@ -12,6 +12,7 @@ import {hash,randomToken,sameOrigin,allowed,cookie,sessionCookie,tokenFormat} fr
 import {platformSwitch} from './platform.mjs';
 import {verifyMiniAppInitData} from './connect-telegram.mjs';
 import {openSession,SESSION_TTL,deviceLabel} from './sessions.mjs';
+import {panelMessage,panelCallback,PANEL_COMMANDS} from './botpanel.mjs';
 const enc=new TextEncoder();
 const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
 const TOKEN_RX=/^[0-9]{1,20}:[A-Za-z0-9_-]{20,128}$/;
@@ -40,7 +41,8 @@ async function send(env,chatId,text,extra={},fetcher){return botCall(env,'sendMe
 /* ---------- identity cache + webhook upkeep (per isolate) ---------- */
 let INFO={at:0,data:null};
 export function _resetInfoCache(){INFO={at:0,data:null};}
-const COMMANDS=[{command:'start',description:'البداية وفتح فارموسيا'},{command:'status',description:'حالة ربط حسابك'},{command:'unlink',description:'فصل حسابك عن تيليجرام'},{command:'help',description:'المساعدة'}];
+const COMMANDS=[{command:'menu',description:'لوحتي في فارموسيا'},{command:'courses',description:'كورساتي'},{command:'me',description:'ملفي'},{command:'teacher',description:'لوحة الأستاذ'},{command:'start',description:'البداية وفتح فارموسيا'},{command:'status',description:'حالة ربط حسابك'},{command:'unlink',description:'فصل حسابك عن تيليجرام'},{command:'help',description:'المساعدة'}];
+let CMDS_SET=false;
 export async function botInfo(env,fetcher=fetch){
  if(INFO.data&&Date.now()-INFO.at<600000)return INFO.data;
  const me=await botCall(env,'getMe',{},fetcher);
@@ -51,6 +53,7 @@ export async function botInfo(env,fetcher=fetch){
   const s=await botCall(env,'setWebhook',{url,secret_token:secret,allowed_updates:['message','my_chat_member','callback_query'],max_connections:20},fetcher);
   set=s.ok;if(s.ok){await botCall(env,'setMyCommands',{commands:COMMANDS},fetcher);wh=await botCall(env,'getWebhookInfo',{},fetcher);}
  }
+ if(!CMDS_SET){const c=await botCall(env,'setMyCommands',{commands:COMMANDS},fetcher);CMDS_SET=c.ok;}
  const r=me.result,w=wh.ok?wh.result:{};
  const data={ok:true,bot:{username:r.username,name:r.first_name,has_main_web_app:r.has_main_web_app===true,inline:r.supports_inline_queries===true,groups:r.can_join_groups===true},
   webhook:{ok:w.url===url,pending:Number(w.pending_update_count)||0,last_error:w.last_error_date?{at:w.last_error_date,message:String(w.last_error_message||'').slice(0,120)}:null,just_set:set}};
@@ -114,7 +117,7 @@ export async function verifyTelegramCode(env,userId,purpose,code){
 }
 
 /* ---------- webhook ---------- */
-const HELP='<b>بوت فارموسيا الرسمي</b>\n\nأربط حسابك من داخل التطبيق: <b>حسابي ← الحسابات المرتبطة ← تيليجرام</b>.\nبعد الربط تصلك هنا رموز التحقق وتنبيهات حسابك.\n\n/status حالة الربط\n/unlink فصل الحساب\n\nالدعم: @Farmosia';
+const HELP='<b>بوت فارموسيا الرسمي</b>\n\nأربط حسابك من داخل التطبيق: <b>حسابي ← الحسابات المرتبطة ← تيليجرام</b>.\nبعد الربط تصلك هنا رموز التحقق وتنبيهات حسابك ولوحتك.\n\n/menu لوحتي\n/courses كورساتي\n/me ملفي\n/teacher لوحة الأستاذ\n/status حالة الربط\n/unlink فصل الحساب\n\nالدعم: @Farmosia';
 async function onStart(env,msg,payload,fetcher){
  const db=env.DB,from=msg.from,chat=String(msg.chat.id),tgid=String(from.id);
  const lg=/^login_([A-Za-z0-9_-]{43})$/.exec(payload||'');
@@ -122,6 +125,7 @@ async function onStart(env,msg,payload,fetcher){
  const m=/^link_([A-Za-z0-9_-]{43})$/.exec(payload||'');
  if(!m){
   const l=await q(db,'SELECT u.display_name FROM telegram_links l JOIN users u ON u.id=l.user_id WHERE l.telegram_user_id=?',tgid).first();
+  if(l||String(env.OWNER_TELEGRAM_IDS||'').split(/[\s,]+/).includes(tgid))return panelMessage(env,{...msg,text:'/menu'},fetcher);
   return send(env,chat,'أهلاً بك في <b>فارموسيا</b> 👋\n'+(l?'حسابك مرتبط بـ <b>'+escHtml(l.display_name)+'</b>.':'')+'\n\n'+HELP,{reply_markup:openKb(env)},fetcher);
  }
  const th=await hash(m[1]);
@@ -134,7 +138,7 @@ async function onStart(env,msg,payload,fetcher){
  const uname=typeof from.username==='string'&&/^[A-Za-z0-9_]{1,64}$/.test(from.username)?from.username:null,first=typeof from.first_name==='string'?from.first_name.slice(0,128):null;
  await db.batch([q(db,'INSERT INTO telegram_links(user_id,telegram_user_id,chat_id,username,first_name) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET telegram_user_id=excluded.telegram_user_id,chat_id=excluded.chat_id,username=excluded.username,first_name=excluded.first_name,linked_at=unixepoch(),blocked_at=NULL',t.user_id,tgid,chat,uname,first),
   q(db,'INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,?,?,?)',crypto.randomUUID(),t.user_id,'telegram_linked','user',t.user_id)]);
- return send(env,chat,'✅ <b>تم ربط حسابك</b>\n\n'+escHtml(t.display_name)+'\nستصلك هنا رموز التحقق وتنبيهات حسابك فقط.\nيمكنك فصل الربط في أي وقت من التطبيق أو بـ /unlink.',{reply_markup:openKb(env)},fetcher);
+ return send(env,chat,'✅ <b>تم ربط حسابك</b>\n\n'+escHtml(t.display_name)+'\nستصلك هنا رموز التحقق وتنبيهات حسابك، ولوحتك: /menu\nيمكنك فصل الربط في أي وقت من التطبيق أو بـ /unlink.',{reply_markup:{inline_keyboard:[[{text:'🏠 لوحتي',callback_data:'m:home'}],[{text:'افتح فارموسيا',web_app:{url:appUrl(env)}}]]}},fetcher);
 }
 export async function handleUpdate(env,u,fetcher=fetch){
  const db=env.DB;
@@ -148,9 +152,11 @@ export async function handleUpdate(env,u,fetcher=fetch){
   await q(db,'UPDATE telegram_links SET blocked_at='+(st==='kicked'?'unixepoch()':'NULL')+' WHERE telegram_user_id=?',String(cm.from.id)).run();
   return;
  }
+ if(u.callback_query&&/^[mtwo]:/.test(String(u.callback_query.data||'')))return panelCallback(env,u.callback_query,fetcher);
  if(u.callback_query)return onCallback(env,u.callback_query,fetcher);
  const msg=u.message;
  if(msg&&msg.chat&&msg.chat.type==='private'&&msg.from&&!msg.from.is_bot&&msg.contact)return onContact(env,msg,fetcher);
+ if(msg&&msg.chat&&msg.chat.type==='private'&&msg.from&&!msg.from.is_bot&&(msg.document||msg.photo))return panelMessage(env,msg,fetcher);
  if(!msg||!msg.chat||msg.chat.type!=='private'||!msg.from||msg.from.is_bot||typeof msg.text!=='string')return;
  const [cmd,arg]=msg.text.trim().split(/\s+/,2),c=cmd.replace(/@\w+$/,'').toLowerCase(),chat=String(msg.chat.id),tgid=String(msg.from.id);
  if(c==='/start')return onStart(env,msg,arg,fetcher);
@@ -165,6 +171,8 @@ export async function handleUpdate(env,u,fetcher=fetch){
    q(db,'INSERT INTO audit_events(id,actor_id,action,target_type,target_id) VALUES (?,?,?,?,?)',crypto.randomUUID(),l.user_id,'telegram_unlinked','user',l.user_id)]);
   return send(env,chat,'تم فصل حسابك عن تيليجرام. لن تصلك رموز أو تنبيهات هنا بعد الآن.',{},fetcher);
  }
+ // Panels: /menu /courses /me /teacher /owner /cancel /help, and plain text (an instructor's reply waiting for it).
+ if(PANEL_COMMANDS.includes(c)||!c.startsWith('/'))return panelMessage(env,msg,fetcher);
  return send(env,chat,HELP,{reply_markup:openKb(env)},fetcher);
 }
 

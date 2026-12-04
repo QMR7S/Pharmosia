@@ -29,6 +29,8 @@
     "REGISTRATION_ENABLED": "true",
     "PREVIEW_MODE": "false",
     "PUBLIC_ORIGIN": "https://pharmosia.pages.dev",
+    // Telegram accounts that see the read-only owner panel in @Pharmoapp (support account, owner's personal account)
+    "OWNER_TELEGRAM_IDS": "8853123027,6246913670",
     "PREVIEW_TEST_EMAIL": "supportpharmosia@gmail.com",
     "CONTROL_ENABLED": "true",
     "ADMIN_MFA_ENABLED": "true",

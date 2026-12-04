@@ -13,6 +13,8 @@
 import {sameOrigin,cookie,hash,tokenFormat} from './security.mjs';
 import {visible,joins} from './learn.mjs';
 import {ownership} from './studio.mjs';
+import {pushTelegram} from './notify.mjs';
+const escH=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
 const idOk=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const clean=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f‪-‮⁦-⁩]/g,'').replace(/\n{3,}/g,'\n\n').trim();
@@ -180,6 +182,7 @@ export async function social(req,env,p,json){
   }catch(e){if(/review_denied/.test(String(e)))return json({error:'own_course'},403);throw e}
   const row=await q(db,'SELECT r.id,a.owner_id,c.title FROM course_reviews r JOIN courses c ON c.id=r.course_id JOIN academies a ON a.id=c.academy_id WHERE r.course_id=? AND r.user_id=?',cid,uid).first();
   await note(db,row.owner_id,uid,'تقييم جديد ★'+stars+' — '+row.title,text||'',('#course-'+cid)).run().catch(()=>{});
+  await pushTelegram(env,[row.owner_id],'⭐'.repeat(stars)+' <b>تقييم جديد</b> لـ«'+escH(row.title)+'»'+(text?'\n«'+escH(text.slice(0,300))+'»':''),'course-'+cid);
   return json({id:row.id,stars},201);
  }
  if(path==='/api/social/review/delete'){
@@ -209,6 +212,11 @@ export async function social(req,env,p,json){
   if(to&&to.user_id!==uid)st.push(note(db,to.user_id,uid,(c.owner_id===uid?'ردّ الأستاذ على ':'ردّ جديد على ')+(review?'تقييمك':'تعليقك')+' — '+c.title,short,link));
   if(c.owner_id!==uid&&(!to||to.user_id!==c.owner_id))st.push(note(db,c.owner_id,uid,(kind==='question'&&!parent&&!review?'سؤال جديد على ':'تعليق جديد على ')+c.title,short,link));
   if(st.length)await db.batch(st).catch(()=>{});
+  // the same news on Telegram for linked accounts (never blocks or fails the answer)
+  const tasks=[];
+  if(to&&to.user_id!==uid)tasks.push(pushTelegram(env,[to.user_id],'💬 <b>'+(c.owner_id===uid?'ردّ الأستاذ':'ردّ جديد')+'</b> على '+(review?'تقييمك':'تعليقك')+' في «'+escH(c.title)+'»:\n'+escH(short),'course-'+cid));
+  if(c.owner_id!==uid&&(!to||to.user_id!==c.owner_id))tasks.push(pushTelegram(env,[c.owner_id],(kind==='question'&&!parent&&!review?'❓ <b>سؤال جديد</b>':'💬 <b>تعليق جديد</b>')+' على «'+escH(c.title)+'»:\n'+escH(short)+'\n\nردّ من البوت: /teacher ← الأسئلة','course-'+cid));
+  await Promise.all(tasks);
   return json({id},201);
  }
  if(path==='/api/social/comment/edit'){

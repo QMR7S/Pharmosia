@@ -74,7 +74,7 @@ test('Telegram linking: info sets the webhook, deep link links once, codes verif
  assert.equal(f.run('query','SELECT count(*) n FROM telegram_link_tokens WHERE token_hash=?',[m[1].slice(5)]).results[0].n,0,'only the hash is stored');
  assert.equal((await f.hook(msg(10,'/start '+m[1]))).status,200);
  assert.match(f.sent.at(-1).text,/تم ربط حسابك/);assert.match(f.sent.at(-1).text,/Student &lt;One&gt;/);
- assert.equal(f.sent.at(-1).reply_markup.inline_keyboard[0][0].web_app.url,origin+'/app/');
+ assert.equal(f.sent.at(-1).reply_markup.inline_keyboard[0][0].callback_data,'m:home');assert.equal(f.sent.at(-1).reply_markup.inline_keyboard[1][0].web_app.url,origin+'/app/');
  let st=await f.call('/api/telegram/status',{p:s1});assert.equal(st.data.linked,true);assert.equal(st.data.username,'ali_tg');
  // the same update again is ignored, the same token cannot link twice
  const n=f.sent.length;await f.hook(msg(10,'/start '+m[1]));assert.equal(f.sent.length,n);

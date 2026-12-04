@@ -67,3 +67,4 @@ export async function noteSignup(env,userId,via){
  const u=await q(env.DB,'SELECT display_name FROM users WHERE id=?',userId).first();
  return sendTo(env,await owners(env.DB),'👋 <b>حساب جديد</b>\n'+esc(u?.display_name||'')+' · عبر '+(via==='telegram'?'تيليجرام':'Google'),'');
 }
+export const pushTelegram=(env,ids,text,route)=>sendTo(env,ids,text,route).catch(()=>0);

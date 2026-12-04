@@ -40,7 +40,7 @@ export function validQuestion(x,allowed){
 }
 
 export const FILE_MAX=20*1024*1024, FILES_PER_LESSON=10;
-const MIMES={'application/pdf':'pdf','image/png':'png','image/jpeg':'jpg','image/webp':'webp'};
+export const MIMES={'application/pdf':'pdf','image/png':'png','image/jpeg':'jpg','image/webp':'webp'};
 // The 11-character id of a YouTube video, from a link or the id itself.
 export function youtubeId(v){
  if(typeof v!=='string')return null;const s=v.trim();if(/^[A-Za-z0-9_-]{11}$/.test(s))return s;
@@ -48,7 +48,7 @@ export function youtubeId(v){
  return m?m[1]:null;
 }
 // The file's real type from its first bytes (the name and the browser's label are not trusted).
-function sniff(b){
+export function sniff(b){
  if(b.length>=5&&b[0]===0x25&&b[1]===0x50&&b[2]===0x44&&b[3]===0x46&&b[4]===0x2d)return 'application/pdf';
  if(b.length>=8&&b[0]===0x89&&b[1]===0x50&&b[2]===0x4e&&b[3]===0x47)return 'image/png';
  if(b.length>=3&&b[0]===0xff&&b[1]===0xd8&&b[2]===0xff)return 'image/jpeg';
