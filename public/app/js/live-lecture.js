@@ -35,6 +35,7 @@
         l.ch = (d.chapters || []).map(function (x) { return { s: x.at, t: x.title }; });
         // Phase 2: the lesson's real video (unlisted YouTube) and its files
         if (d.media && d.media.youtube) { l.src = { kind: 'yt', url: 'https://www.youtube.com/watch?v=' + d.media.youtube }; l.yt = d.media.youtube; }
+        l.videos = d.media && d.media.videos && d.media.videos.length > 1 ? d.media.videos : null;
         if (d.files && d.files.length) l.files = d.files.map(function (f) { return { t: [f.name, f.name], d: (f.size >= 1048576 ? (f.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(f.size / 1024)) + ' KB'), srv: f }; });
         S.notes[lk] = (d.notes || []).map(function (x) { return { id: x.id, t: x.at, x: x.body }; });
         if (d.watch && d.watch.position && !(S.pos[lk] > d.watch.position)) S.pos[lk] = d.watch.position;

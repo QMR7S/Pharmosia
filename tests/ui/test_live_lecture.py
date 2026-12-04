@@ -49,11 +49,18 @@ async def run(b, c):
         # notes
         await tab(pg, 'notes'); await pg.fill('#note-in', 'Vd = dose / plasma concentration'); await pg.click('[data-act=note-add]'); await pg.wait_for_timeout(600)
         c.eq(sql(base, "SELECT body FROM lesson_notes WHERE user_id='s1'"), [{'body': 'Vd = dose / plasma concentration'}], 'note saved in D1')
-        # discussion: own thread with the instructor's reply, not other students' threads
-        await tab(pg, 'qa'); txt = await pg.locator('.disc').inner_text()
-        c.ok('distribute into fat' in txt and 'Another student' not in txt, 'own thread with instructor reply only')
-        await pg.fill('#qa-in', 'Is Vd affected by protein binding?'); await pg.click('[data-act=qa-send]'); await pg.wait_for_timeout(700)
+        # discussion as a feed: every subscriber sees the lesson's posts and replies, can reply and like
+        await tab(pg, 'qa'); txt = await pg.locator('.fd').inner_text()
+        c.ok('distribute into fat' in txt, 'own thread with the instructor reply')
+        await pg.fill('#fd-new', 'Is Vd affected by protein binding?'); await pg.click('[data-act=fd-post]'); await pg.wait_for_timeout(1200)
         c.eq(sql(base, "SELECT count(*) n FROM lesson_threads WHERE user_id='s1'")[0]['n'], 2, 'question posted to D1')
+        await pg.click('[data-act=fd-like][data-k=t] >> nth=0'); await pg.wait_for_timeout(700)
+        c.eq(sql(base, "SELECT count(*) n FROM lesson_likes WHERE user_id='s1'")[0]['n'], 1, 'like saved')
+        tid = sql(base, "SELECT id FROM lesson_threads WHERE user_id!='s1' AND hidden_at IS NULL LIMIT 1")
+        if tid:
+            await pg.click(f"[data-act=fd-reply][data-v='{tid[0]['id']}'] >> nth=0"); await pg.wait_for_timeout(200)
+            await pg.fill(f"#fd-r-{tid[0]['id']}", 'Same question here'); await pg.click(f"[data-act=fd-send][data-v='{tid[0]['id']}']"); await pg.wait_for_timeout(1000)
+            c.eq(sql(base, f"SELECT count(*) n FROM lesson_replies WHERE user_id='s1' AND thread_id='{tid[0]['id']}'")[0]['n'], 1, 'a classmate replies to another student')
         # resume point: play, pause → saved
         await pg.click('[data-act=pl-toggle] >> nth=0'); await pg.wait_for_timeout(2500); await pg.click('[data-act=pl-toggle] >> nth=0'); await pg.wait_for_timeout(600)
         w = sql(base, "SELECT position_seconds p,slices FROM lesson_watch WHERE user_id='s1' AND lesson_id='l2'")

@@ -16,15 +16,18 @@
   <header class="w-top">
     <img src="/app/assets/app-icon-192.png" alt="" width="36" height="36">
     <div class="w-t"><b id="w-course">فارموسيا</b><span id="w-lesson">جارٍ تجهيز المحاضرة…</span></div>
-    <a class="w-back" id="w-back" href="/app/index.html#home">العودة إلى فارموسيا</a>
+    <a class="w-back" id="w-back" href="/app/index.html#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>العودة للمحاضرة</a>
   </header>
   <section class="w-player" id="w-player" aria-live="polite">
     <div class="w-msg" id="w-msg"><span class="w-spin" aria-hidden="true"></span><span>جارٍ التحميل…</span></div>
   </section>
   <section class="w-help" id="w-help" hidden><b>لم يبدأ الفيديو؟</b><span>إذا طلب يوتيوب تسجيل الدخول: افتح هذه الصفحة في Chrome من قائمة ⋮ أعلى الشاشة، أو شاهدها في تطبيق يوتيوب.</span><a id="w-yta" href="#" target="_blank" rel="noopener noreferrer">افتح في يوتيوب</a></section>
-  <section class="w-ch" id="w-ch" hidden><b>فصول المحاضرة</b><div id="w-chl"></div></section>
+  <section class="w-parts" id="w-parts" hidden></section>
+  <nav class="w-tabs" id="w-tabs" role="tablist" hidden></nav>
+  <section class="w-pane" id="w-pane" hidden></section>
   <p class="w-note">يُحفظ موضع مشاهدتك تلقائياً ويظهر في فارموسيا. الفيديو خاص بحسابك — لا تشارك هذه الصفحة.</p>
 </main>
+<div class="w-toast" id="w-toast" role="status" hidden></div>
 <script src="watch.js"></script>
 </body>
 </html>

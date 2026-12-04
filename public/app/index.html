@@ -44,6 +44,7 @@
 <script src="js/live-engage.js" defer></script>
 <script src="js/live-platform.js" defer></script>
 <script src="js/live-ai.js" defer></script>
+<script src="js/fbfeed.js" defer></script>
 <script src="js/live-organize.js" defer></script>
 <script src="js/live-studio.js" defer></script>
 <script src="js/live-authoring.js" defer></script>
@@ -70,31 +71,13 @@
 </head>
 <body class="app-page">
 <div id="splash" class="splash" role="status" aria-live="polite" aria-label="جارٍ فتح فارموسيا">
- <div class="sp-bg" aria-hidden="true">
-  <div class="sp-lines"><svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="spLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#52E5C5" stop-opacity="0"/><stop offset=".5" stop-color="#52E5C5" stop-opacity=".75"/><stop offset="1" stop-color="#159D89" stop-opacity="0"/></linearGradient></defs><path d="M-80 210 C 70 120, 230 330, 480 190"/><path class="t" d="M-80 520 C 110 410, 270 650, 480 510"/><path class="f" d="M-80 670 C 130 600, 250 770, 480 690"/><path class="f t" d="M-80 80 C 90 20, 300 170, 480 50"/></svg></div>
-  <div class="sp-lines b"><svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice"><path d="M-80 330 C 100 260, 260 420, 480 300"/><path class="f" d="M-80 600 C 150 520, 230 700, 480 590"/></svg></div>
-  <div class="sp-haze"></div>
+ <div class="sp-glow" aria-hidden="true"></div>
+ <div class="sp-center" aria-hidden="true">
+  <div class="sp-ring"><img class="sp-logo" src="assets/logo-on-dark.png" alt="" width="112" height="126" decoding="sync" fetchpriority="high"></div>
+  <div class="sp-name"><b>Pharmosia</b><span>فارموسيا</span></div>
+  <p class="sp-tag">المعرفة بمنظور جديد · Knowledge. Evolved.</p>
  </div>
- <div class="sp-lock" aria-hidden="true">
-  <div class="sp-mark">
-   <img class="sp-g sp-g-mark" src="assets/sp/mark-glow.png" alt="">
-   <img class="sp-g sp-g-book" src="assets/sp/book-glow.png" alt="">
-   <img class="sp-l sp-book" src="assets/sp/book.png" alt="" width="120" height="138">
-   <img class="sp-g sp-g-p" src="assets/sp/p-glow.png" alt="">
-   <div class="sp-pw"><div class="sp-pi"><img class="sp-l" src="assets/sp/p.png" alt="" width="120" height="138"></div><i class="sp-front"></i></div>
-   <img class="sp-l sp-cap" src="assets/sp/cap.png" alt="" width="120" height="138">
-   <img class="sp-l sp-tassel" src="assets/sp/tassel.png" alt="" width="120" height="138">
-   <img class="sp-l sp-arc" src="assets/sp/arc.png" alt="" width="120" height="138">
-   <img class="sp-l sp-particle" src="assets/sp/particle.png" alt="" width="120" height="138">
-   <div class="sp-orbit"><i></i></div>
-  </div>
-  <div class="sp-div"></div>
-  <div class="sp-words"><div class="sp-en"><span>P</span><span>h</span><span>a</span><span>r</span><span>m</span><span>o</span><span>s</span><span>i</span><span>a</span></div><div class="sp-arw"><div class="sp-ari">فارموسيا</div></div></div>
-  <div class="sp-sweep"><i></i></div>
- </div>
- <div class="sp-tag" aria-hidden="true"><span>Knowledge. Evolved.</span><i></i><span>المعرفة بمنظور جديد</span></div>
- <div class="sp-load"><div class="sp-bar"><i class="sp-fill"></i></div><div class="sp-meta"><span class="sp-st">جارٍ التحضير</span><span class="sp-pct">0%</span></div></div>
- <button type="button" class="sp-skip" aria-label="تخطّي المقدمة · Skip intro">تخطّي</button>
+ <div class="sp-load"><div class="sp-bar"><i class="sp-fill"></i></div><span class="sp-st">جارٍ التحضير</span></div>
 </div>
 <a class="skip" href="#view">انتقل إلى المحتوى</a>
 <div class="orbs" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>

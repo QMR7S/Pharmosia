@@ -6,6 +6,7 @@
 // The ticket travels in the address fragment, so it never reaches server logs or referrers; only its SHA-256 is stored.
 import {sameOrigin,hash,randomToken} from './security.mjs';
 import {visible,joins} from './learn.mjs';
+import {lecture} from './lecture.mjs';
 const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
 const idOk=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const TTL=4*3600;
@@ -47,7 +48,24 @@ export async function watch(req,env,p,json){
  if(path==='/api/watch/open'){
   await q(db,'UPDATE watch_tickets SET opened_at=coalesce(opened_at,unixepoch()) WHERE token_hash=?',th).run();
   const chapters=(await q(db,'SELECT at_seconds AS at,title FROM lesson_chapters WHERE lesson_id=? ORDER BY position',row.id).all()).results;
-  return json({youtube:row.youtube_id,lesson:row.title,course:row.course,instructor:row.instructor,course_id:row.course_id,lesson_id:row.id,viewer:tk.display_name,position:row.position||0,chapters,app:'/app/index.html#course-'+row.course_id});
+  let videos=[];try{videos=(await q(db,'SELECT youtube_id AS youtube,title FROM lesson_videos WHERE lesson_id=? ORDER BY position',row.id).all()).results}catch{/* before 0040 */}
+  if(!videos.length)videos=[{youtube:row.youtube_id,title:null}];
+  return json({youtube:row.youtube_id,videos,lesson:row.title,course:row.course,instructor:row.instructor,course_id:row.course_id,lesson_id:row.id,viewer:tk.display_name,position:row.position||0,chapters,app:'/app/index.html#course-'+row.course_id});
+ }
+ // The lesson's own tools on the player page — discussion, notes, chapters — through the same rules as in the app,
+ // acting as the ticket's owner and only for the ticket's lesson.
+ if(path==='/api/watch/lecture'){
+  const op=b.op,d=b.data&&typeof b.data==='object'&&!Array.isArray(b.data)?b.data:{};
+  const ops={lesson:1,thread:1,reply:1,like:1,note:1,'note/delete':1,answer:1};if(!ops[op])return json({error:'invalid_input'},400);
+  if(op==='thread'||op==='note'){if(d.lesson_id!==tk.lesson_id)return json({error:'not_found'},404)}
+  if(op==='reply'){const x=await q(db,'SELECT lesson_id FROM lesson_threads WHERE id=?',String(d.thread_id||'')).first();if(!x||x.lesson_id!==tk.lesson_id)return json({error:'not_found'},404)}
+  if(op==='like'){const x=d.kind==='t'?await q(db,'SELECT lesson_id FROM lesson_threads WHERE id=?',String(d.id||'')).first():await q(db,'SELECT t.lesson_id FROM lesson_replies r JOIN lesson_threads t ON t.id=r.thread_id WHERE r.id=?',String(d.id||'')).first();if(!x||x.lesson_id!==tk.lesson_id)return json({error:'not_found'},404)}
+  if(op==='answer'){const x=await q(db,'SELECT lesson_id FROM lesson_questions WHERE id=?',String(d.question_id||'')).first();if(!x||x.lesson_id!==tk.lesson_id)return json({error:'not_found'},404)}
+  const roles=(await q(db,'SELECT role_code FROM user_roles WHERE user_id=?',tk.user_id).all()).results.map(r=>r.role_code);
+  const who={id:tk.user_id,status:'active',roles,display_name:tk.display_name};
+  const h={Origin:env.PUBLIC_ORIGIN,'CF-Connecting-IP':req.headers.get('CF-Connecting-IP')||ip,'Content-Type':'application/json'};
+  const inner=op==='lesson'?new Request(env.PUBLIC_ORIGIN+'/api/lecture/lesson?id='+encodeURIComponent(tk.lesson_id),{headers:h}):new Request(env.PUBLIC_ORIGIN+'/api/lecture/'+op,{method:'POST',headers:h,body:JSON.stringify(d)});
+  return lecture(inner,env,who,json);
  }
  if(path==='/api/watch/progress'){
   const pos=b.position,dur=b.duration;

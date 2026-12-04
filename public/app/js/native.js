@@ -95,14 +95,32 @@
       else { call('Browser', 'close').catch(function () {}); location.replace('/app/auth.html?error=' + (err === 'closed' ? 'closed' : 'login')); }
       return;
     }
-    if (u.origin === location.origin && /^\/app\//.test(u.pathname) && u.href !== location.href) location.assign(u.pathname + u.search + u.hash);
+    // back from the lesson player (…/app/index.html?back=lesson-… or pharmosia://watch?back=…): close it and show that same lesson
+    if ((u.protocol === 'pharmosia:' && (u.host === 'watch' || u.pathname.replace(/^\/+/, '') === 'watch')) || (u.origin === location.origin && /^\/app\//.test(u.pathname) && u.searchParams.get('back'))) {
+      call('Browser', 'close').catch(function () { /* already closed */ });
+      var back = u.searchParams.get('back') || '';
+      if (/^[A-Za-z0-9_-]{1,160}$/.test(back) && location.hash !== '#' + back) { if (/\/app\/(index\.html)?$/.test(location.pathname)) location.hash = back; else location.assign('/app/index.html#' + back); }
+      return;
+    }
+    // a link to a page of the app (opened from the bot, a notification, the website): show that page — on the same
+    // page only the address hash changes (no reload), so a launch link can never restart the app over and over
+    if (u.origin === location.origin && /^\/app\//.test(u.pathname)) {
+      var home = /^\/app\/(index\.html)?$/;
+      if (u.pathname === location.pathname || (home.test(u.pathname) && home.test(location.pathname))) { if (u.hash && u.hash !== location.hash) location.hash = u.hash; return; }
+      location.assign(u.pathname + u.search + u.hash);
+    }
   }
   on('App', 'appUrlOpen', function (d) { if (d.url) opened(d.url); });
   // Closed the browser without finishing: give the sign-in screen back (unless a hand-back is already on its way).
   on('Browser', 'browserFinished', function () {
     setTimeout(function () { if (!claiming && /\/auth(\.html)?$/.test(location.pathname)) location.reload(); }, 1500);
   });
-  call('App', 'getLaunchUrl').then(function (r) { if (r && r.url) opened(r.url); }).catch(function () {});
+  // the link that started the app is handled once per start (the page may load again later with the same launch link)
+  call('App', 'getLaunchUrl').then(function (r) {
+    if (!r || !r.url) return;
+    var seen = null; try { seen = sessionStorage.getItem('ph.launch'); sessionStorage.setItem('ph.launch', r.url); } catch (e) { /* */ }
+    if (seen !== r.url) opened(r.url);
+  }).catch(function () {});
 
   /* ---------- voice: speech recognition and reading aloud ---------- */
   var active = null;

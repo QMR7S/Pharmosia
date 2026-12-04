@@ -54,19 +54,31 @@
     /* ---- Phase 2: the lecture video (unlisted YouTube) and files (PDF / images in free storage) ---- */
     function ytId(v) { var s = String(v || '').trim(); if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s; var m = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/.exec(s); return m ? m[1] : ''; }
     function size(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+    /* the topic's videos: several parts in order, each with an optional title (first = the lesson's main video) */
+    function savedVids(d) { return ((d.media && d.media.videos) || []).map(function (v) { return { u: 'https://youtu.be/' + v.youtube, t: v.title || '' }; }); }
+    function vidsOf(d, lid) { if (!st.vids) st.vids = {}; if (!st.vids[lid]) st.vids[lid] = savedVids(d); if (!st.vids[lid].length) st.vids[lid].push({ u: '', t: '' }); return st.vids[lid]; }
+    function vidsKey(list) { return JSON.stringify(list.filter(function (v) { return v.u.trim(); }).map(function (v) { return [ytId(v.u), (v.t || '').trim()]; })); }
+    function videosSec(d, lid) {
+      var list = vidsOf(d, lid), saved = savedVids(d), dirty = vidsKey(list) !== vidsKey(saved), bad = list.some(function (v) { return v.u.trim() && !ytId(v.u); });
+      return '<div class="la-sec la-vids"><div class="row between"><b class="small">' + ic('video', 's') + ' ' + L('فيديوهات الموضوع', 'Topic videos') + ' <span class="xs muted">(' + n(list.filter(function (v) { return ytId(v.u); }).length) + '/20)</span></b></div>' +
+        '<p class="xs muted">' + L('أضف فيديو أو أكثر لنفس الموضوع (أجزاء بالترتيب). ارفع كل فيديو على يوتيوب بخصوصية «غير مدرج» (Unlisted) والصق رابطه. يظهر للطالب بأسماء الأجزاء، وعليه اسمه كعلامة مائية.', 'Add one or more videos for this topic (parts, in order). Upload each to YouTube as Unlisted and paste its link. Students see the part names, with their name as a watermark.') + '</p>' +
+        '<div class="la-vlist">' + list.map(function (v, i) {
+          var id = ytId(v.u);
+          return '<div class="la-v" data-key="lv-' + lid + '-' + i + '"><div class="la-vh"><span class="la-vn num">' + n(i + 1) + '</span><input data-la-vt="' + i + '" data-lid="' + lid + '" value="' + esc(v.t) + '" maxlength="120" placeholder="' + L('عنوان الجزء (اختياري) — مثل: الجزء الأول', 'Part title (optional) — e.g. Part one') + '"><span class="la-vb"><button type="button" class="ibtn sm" data-act="la-vup" data-v="' + i + '"' + (i ? '' : ' disabled') + ' aria-label="' + L('للأعلى', 'Up') + '">' + ic('chevu', 's') + '</button><button type="button" class="ibtn sm" data-act="la-vdn" data-v="' + i + '"' + (i < list.length - 1 ? '' : ' disabled') + ' aria-label="' + L('للأسفل', 'Down') + '">' + ic('chev', 's') + '</button><button type="button" class="ibtn sm k-rose" data-act="la-vdel" data-v="' + i + '" aria-label="' + L('حذف', 'Remove') + '">' + ic('trash', 's') + '</button></span></div>' +
+            '<div class="fld">' + ic('link') + '<input' + (i === 0 ? ' id="la-yt"' : '') + ' data-la-v="' + i + '" data-lid="' + lid + '" class="ltr" dir="ltr" inputmode="url" placeholder="https://youtu.be/…" value="' + esc(v.u) + '"></div>' +
+            (v.u.trim() && !id ? '<p class="err xs" role="alert">' + ic('warn') + L('هذا ليس رابط فيديو يوتيوب.', 'That isn’t a YouTube video link.') + '</p>' : '') +
+            (id ? (st.ytPlay === id + ':' + i
+              ? '<div class="la-yt-player"><iframe title="' + L('معاينة الفيديو', 'Video preview') + '" src="https://www.youtube.com/embed/' + id + '?rel=0&modestbranding=1&playsinline=1&autoplay=1&origin=' + encodeURIComponent(location.origin) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
+              : '<button type="button" class="la-yt-prev" data-act="la-ytplay" data-v="' + id + ':' + i + '" aria-label="' + L('تشغيل المعاينة', 'Play preview') + '"><span class="la-yt-thumb"><img src="https://i.ytimg.com/vi/' + id + '/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><i class="la-yt-play">' + ic('play') + '</i></span><span class="xs muted">' + L('معاينة', 'Preview') + '</span></button>') : '') + '</div>';
+        }).join('') + '</div>' +
+        '<div class="row wrap">' + (list.length < 20 ? '<button type="button" class="btn sm" data-act="la-vadd" data-v="' + lid + '">' + ic('plus', 's') + L('إضافة فيديو', 'Add a video') + '</button>' : '') + '<span class="grow"></span>' +
+        (dirty && !bad ? '<button type="button" class="gbtn sm" data-act="la-ytsave" data-v="' + lid + '"' + (st.busy ? ' disabled' : '') + '>' + ic('check', 's') + L('حفظ الفيديوهات', 'Save videos') + '</button>' : !dirty && saved.length ? H.pill('k-green', 'check', saved.length > 1 ? L('حُفظت ' + n(saved.length) + ' فيديوهات', saved.length + ' videos saved') : L('الفيديو محفوظ', 'Video saved')) : '') + '</div></div>';
+    }
     function media(d, lid) {
       var cur = d.media && d.media.youtube || '', val = st.yt[lid] !== undefined ? st.yt[lid] : (cur ? 'https://youtu.be/' + cur : ''), id = ytId(val), dirty = (id || '') !== cur;
       var fs = d.files || [], up = st.up && st.up.lid === lid ? st.up : null;
       return '<div class="la-media stack">' +
-        '<div class="la-sec"><b class="small">' + ic('video', 's') + ' ' + L('فيديو المحاضرة', 'Lecture video') + '</b>' +
-        '<p class="xs muted">' + L('ارفع الفيديو على يوتيوب بخصوصية «غير مدرج» (Unlisted)، ثم الصق رابطه هنا. لا يصل الرابط إلا لمن يحق له فتح الدرس، ويظهر عليه اسم الطالب كعلامة مائية.', 'Upload the video to YouTube as “Unlisted”, then paste its link here. Only people who may open the lesson receive it, with their name shown over the video.') + '</p>' +
-        '<div class="row"><div class="fld grow">' + ic('link') + '<input id="la-yt" data-la-yt="' + lid + '" class="ltr" dir="ltr" inputmode="url" placeholder="https://youtu.be/…" value="' + esc(val) + '"></div></div>' +
-        (val && !id ? '<p class="err xs" role="alert">' + ic('warn') + L('هذا ليس رابط فيديو يوتيوب.', 'That isn’t a YouTube video link.') + '</p>' : '') +
-        (id ? (st.ytPlay === id
-          ? '<div class="la-yt-player"><iframe title="' + L('معاينة الفيديو', 'Video preview') + '" src="https://www.youtube.com/embed/' + id + '?rel=0&modestbranding=1&playsinline=1&autoplay=1&origin=' + encodeURIComponent(location.origin) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
-          : '<button type="button" class="la-yt-prev" data-act="la-ytplay" data-v="' + id + '" aria-label="' + L('تشغيل المعاينة', 'Play preview') + '"><span class="la-yt-thumb"><img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="" loading="lazy"><i class="la-yt-play">' + ic('play') + '</i></span><span class="stack"><b class="small">' + L('معاينة قبل الإرسال', 'Preview before sending') + '</b><span class="xs muted">' + L('اضغط للتشغيل هنا داخل الاستوديو', 'Tap to play it here in the studio') + '</span></span></button>') : '') +
-        '<div class="row wrap">' + (dirty && (id || !val) ? '<button type="button" class="gbtn sm" data-act="la-ytsave" data-v="' + lid + '"' + (st.busy ? ' disabled' : '') + '>' + ic('check', 's') + (id ? L('حفظ الفيديو', 'Save video') : L('إزالة الفيديو', 'Remove video')) + '</button>' : '') +
-        (cur && !dirty ? H.pill('k-green', 'check', L('الفيديو محفوظ', 'Video saved')) : '') + '</div></div>' +
+        videosSec(d, lid) +
         '<div class="la-sec"><b class="small">' + ic('file', 's') + ' ' + L('ملفات المحاضرة', 'Lecture files') + ' <span class="xs muted">(' + n(fs.length) + '/10)</span></b>' +
         '<p class="xs muted">' + L('PDF أو صور (PNG وJPG وWebP) حتى ٢٠ ميغابايت للملف. يفتحها الطالب داخل التطبيق فقط مع علامة مائية باسمه.', 'PDF or images (PNG, JPG, WebP) up to 20 MB each. Students open them inside the app only, with their name as a watermark.') + '</p>' +
         (fs.length ? '<div class="la-files">' + fs.map(function (f) { return '<div class="li"><span class="ft ' + (/^image/.test(f.mime) ? 'img">' + L('صورة', 'IMG') : 'pdf">PDF') + '</span><span class="t"><b dir="auto">' + esc(f.name) + '</b><span>' + size(f.size) + '</span></span><button type="button" class="ibtn sm" data-act="la-fview" data-v="' + f.id + '" aria-label="' + L('عرض', 'View') + '">' + ic('eye', 's') + '</button><button type="button" class="ibtn sm" data-act="la-fdel" data-v="' + f.id + '" aria-label="' + L('حذف', 'Delete') + '">' + ic('trash', 's') + '</button></div>'; }).join('') + '</div>' : '') +
@@ -119,14 +131,8 @@
         (ed ? '<div class="row wrap la-acts">' + (st.ch.length < 30 ? '<button type="button" class="btn sm" data-act="la-chadd">' + ic('plus', 's') + L('أضف فصلاً', 'Add a chapter') + '</button>' : '') + '<span class="grow"></span><button type="button" class="gbtn sm" data-act="la-chsave"' + (st.busy ? ' disabled' : '') + '>' + ic('checkc', 's') + L('حفظ الفصول', 'Save chapters') + '</button></div><p class="xs muted">' + L('الوقت بصيغة دقائق:ثوانٍ، مثل 12:30.', 'Time as minutes:seconds, e.g. 12:30.') + '</p>' : '') + '</div>';
     }
     function discussion(d) {
-      var th = d.threads || [];
-      if (!th.length) return '<p class="small muted">' + L('لا أسئلة أو تعليقات من الطلاب بعد.', 'No questions or comments from students yet.') + '</p>';
-      return '<div class="stack la-disc">' + th.map(function (t) {
-        var mine = (t.replies || []).filter(function (r) { return r.instructor; });
-        return '<div class="th' + (mine.length ? ' answered' : '') + (t.hidden ? ' la-hidden' : '') + '" data-key="la-t-' + t.id + '"><div class="qa-i"><span class="av s32">' + esc(String(t.author || '؟').charAt(0)) + '</span><div class="grow"><b class="small">' + esc(t.author) + ' <span class="pill ' + (t.kind === 'q' ? 'k-gold' : 'k-slate') + ' plain xs">' + (t.kind === 'q' ? L('سؤال', 'Question') : L('تعليق', 'Comment')) + '</span>' + (t.hidden ? ' <span class="pill k-rose plain xs">' + L('مخفي', 'Hidden') + '</span>' : '') + '</b><p class="small" dir="auto">' + esc(t.body) + '</p></div>' + (t.hidden ? '' : '<button type="button" class="ibtn xs" data-act="la-hide" data-v="t:' + t.id + '" aria-label="' + L('إخفاء', 'Hide') + '">' + ic('eyeoff', 's') + '</button>') + '</div>' +
-          (t.replies || []).map(function (r) { return '<div class="qa-i reply"><span class="av s32">' + esc(String(r.author || '؟').charAt(0)) + '</span><div class="grow"><b class="small">' + esc(r.author) + (r.instructor ? ' <span class="pill k-mint plain xs">' + L('ردّك', 'Your reply') + '</span>' : '') + '</b><p class="small" dir="auto">' + esc(r.body) + '</p></div><button type="button" class="ibtn xs" data-act="la-hide" data-v="r:' + r.id + '" aria-label="' + L('إخفاء', 'Hide') + '">' + ic('eyeoff', 's') + '</button></div>'; }).join('') +
-          (t.hidden ? '' : '<div class="row fixed la-reply"><div class="fld grow">' + ic('msg') + '<input dir="auto" data-la-reply="' + t.id + '" value="' + esc(st.reply[t.id] || '') + '" maxlength="1000" placeholder="' + L('اكتب ردّك…', 'Write your reply…') + '"></div><button type="button" class="gbtn sm" data-act="la-reply" data-v="' + t.id + '">' + ic('send', 's') + '</button></div>') + '</div>';
-      }).join('') + '</div>';
+      var FD = H.FEED || (H.FEED = window.PH_FEED ? window.PH_FEED(H) : null);
+      return FD ? FD.render(d, { owner: true }) : '';
     }
 
     function validate(list) {
@@ -141,13 +147,21 @@
     function click(a, v, b) {
       var p, q, cid;
       switch (a) {
-        case 'la-open': st.open = st.open === v ? null : v; st.tab = 'md'; st.qs = null; st.ch = null; st.err = ''; st.editing = null; if (st.open) loadLesson(v); H.haptic(); H.render(); return true;
+        case 'la-open': st.vids = {}; st.open = st.open === v ? null : v; st.tab = 'md'; st.qs = null; st.ch = null; st.err = ''; st.editing = null; if (st.open) loadLesson(v); H.haptic(); H.render(); return true;
         case 'la-tab': st.tab = v; st.err = ''; H.haptic(); H.render(); return true;
         case 'la-ytplay': st.ytPlay = v; H.render(); return true;
         case 'la-ytsave':
-          var yv = st.yt[v] !== undefined ? st.yt[v] : ''; st.busy = true; H.render();
-          post('/api/lecture/media', { lesson_id: v, youtube: ytId(yv) || null }).then(function (r) { if (!r.ok) return fail(r); delete st.yt[v]; var dd = st.lesson[v]; if (dd && dd.media) dd.media.youtube = r.data.youtube; done(r.data.youtube ? L('حُفظ فيديو المحاضرة.', 'Lecture video saved.') : L('أُزيل الفيديو.', 'Video removed.')); });
+          var vl = ((st.vids || {})[v] || []).filter(function (x) { return x.u.trim(); }).map(function (x) { return { youtube: ytId(x.u), title: (x.t || '').trim() || null }; });
+          if (vl.some(function (x) { return !x.youtube; })) { H.haptic('err'); return true; }
+          st.busy = true; H.render();
+          post('/api/lecture/videos', { lesson_id: v, videos: vl }).then(function (r) { if (!r.ok) return fail(r); var dd = st.lesson[v]; if (dd) { dd.media = dd.media || {}; dd.media.videos = r.data.videos; dd.media.youtube = r.data.videos[0] ? r.data.videos[0].youtube : null; } if (st.vids) delete st.vids[v]; done(r.data.videos.length ? (r.data.videos.length > 1 ? L('حُفظت ' + n(r.data.videos.length) + ' فيديوهات للموضوع.', r.data.videos.length + ' videos saved.') : L('حُفظ فيديو المحاضرة.', 'Lecture video saved.')) : L('أُزيلت الفيديوهات.', 'Videos removed.')); });
           return true;
+        case 'la-vadd': if (st.vids && st.vids[v] && st.vids[v].length < 20) { st.vids[v].push({ u: '', t: '' }); H.haptic(); H.render('[data-la-v="' + (st.vids[v].length - 1) + '"][data-lid="' + v + '"]'); } return true;
+        case 'la-vup': case 'la-vdn': case 'la-vdel':
+          var vlist = st.vids && st.vids[st.open]; if (!vlist) return true; var vi = +v;
+          if (a === 'la-vdel') { vlist.splice(vi, 1); if (!vlist.length) vlist.push({ u: '', t: '' }); }
+          else { var vj = vi + (a === 'la-vup' ? -1 : 1); if (vj < 0 || vj >= vlist.length) return true; var vx = vlist[vi]; vlist[vi] = vlist[vj]; vlist[vj] = vx; }
+          H.haptic(); H.render(); return true;
         case 'la-fdel':
           if (st.busy) return true; st.busy = true; H.render();
           post('/api/lecture/file/delete', { file_id: v }).then(function (r) { if (!r.ok) return fail(r); loadLesson(st.open); done(L('حُذف الملف.', 'File deleted.')); });
@@ -200,6 +214,13 @@
       if (t.dataset.laO && st.qs) { var p = t.dataset.laO.split(':'); st.qs[+p[0]].options[+p[1]] = t.value; return true; }
       if (t.dataset.laCh && st.ch && st.ch[i]) { st.ch[i][t.dataset.laCh] = t.value; return true; }
       if (t.dataset.laReply) { st.reply[t.dataset.laReply] = t.value; return true; }
+      if (t.dataset.laV !== undefined || t.dataset.laVt !== undefined) {
+        var vl2 = st.vids && st.vids[t.dataset.lid]; if (!vl2) return true;
+        if (t.dataset.laVt !== undefined) { vl2[+t.dataset.laVt].t = t.value; var sb = document.querySelector('[data-act=la-ytsave]'); if (!sb) H.render('[data-la-vt="' + t.dataset.laVt + '"][data-lid="' + t.dataset.lid + '"]'); return true; }
+        var k = +t.dataset.laV, before = ytId(vl2[k].u) + '|' + !!vl2[k].u.trim(); vl2[k].u = t.value;
+        if (ytId(t.value) + '|' + !!t.value.trim() !== before || !document.querySelector('[data-act=la-ytsave]')) H.render('[data-la-v="' + k + '"][data-lid="' + t.dataset.lid + '"]');
+        return true;
+      }
       if (t.dataset.laYt) { var o0 = st.yt[t.dataset.laYt] || '', k0 = ytId(o0) + '|' + !!o0; st.yt[t.dataset.laYt] = t.value; if (ytId(t.value) + '|' + !!t.value !== k0 || (t.value && !ytId(t.value)) !== (o0 && !ytId(o0))) H.render('#la-yt'); return true; }
       return false;
     }

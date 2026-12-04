@@ -29,7 +29,7 @@ else:
  print(json.dumps({'results':rows,'meta':{'changes':max(0,cur.rowcount)}}))
 con.commit()
 `;
-const MIGRATIONS=['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql','0013_access_codes.sql','0014_code_renewals.sql','0015_application_workflow.sql','0016_code_policy_control.sql','0017_course_review_audit.sql','0018_account_profile.sql','0027_profile_photo.sql','0028_session_devices.sql','0029_lesson_media.sql','0030_client_errors.sql','0031_course_publish.sql','0033_publish_activates_academy.sql','0019_lecture_layer.sql','0020_engagement.sql','0034_showcase_social.sql','0035_watch_tickets.sql'];
+const MIGRATIONS=['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql','0013_access_codes.sql','0014_code_renewals.sql','0015_application_workflow.sql','0016_code_policy_control.sql','0017_course_review_audit.sql','0018_account_profile.sql','0027_profile_photo.sql','0028_session_devices.sql','0029_lesson_media.sql','0030_client_errors.sql','0031_course_publish.sql','0033_publish_activates_academy.sql','0019_lecture_layer.sql','0020_engagement.sql','0034_showcase_social.sql','0035_watch_tickets.sql','0040_lesson_videos.sql'];
 async function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'social-')),file=join(dir,'db.sqlite');
  function exec(o){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,...o}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
@@ -166,8 +166,18 @@ test('real SQLite watch tickets: one-tap player outside the web view, access che
  r=await W('open',null,{t:'x'.repeat(43)});assert.equal(r.status,410);
  // a subscriber's ticket stops working when access ends
  r=await W('link',P('s1'),{lesson_id:'l2'});assert.equal(r.status,201);const t2=r.data.url.split('#t=')[1];
- r=await W('open',null,{t:t2});assert.equal(r.status,200);
+ r=await W('open',null,{t:t2});assert.equal(r.status,200);assert.deepEqual(r.data.videos,[{youtube:'abcdefghijk',title:null}]);
+ // several videos for one topic: the player gets all parts, in order
+ f.run('script',"INSERT INTO lesson_videos(id,lesson_id,youtube_id,title,position,created_by) VALUES ('v1','l2','abcdefghijk','Part A',0,'teacher'),('v2','l2','dQw4w9WgXcQ','Part B',1,'teacher')");
+ r=await W('open',null,{t:t2});assert.deepEqual(r.data.videos.map(v=>v.title),['Part A','Part B']);
+ // the lesson's discussion and notes from the player page, as the ticket's owner and only for its lesson
+ r=await W('lecture',null,{t:t2,op:'lesson'});assert.equal(r.status,200);assert.equal(r.data.lesson_id,'l2');
+ r=await W('lecture',null,{t:t2,op:'thread',data:{lesson_id:'l2',kind:'q',body:'From the player page'}});assert.equal(r.status,200,JSON.stringify(r.data));
+ assert.equal(f.run('query',"SELECT user_id FROM lesson_threads WHERE body='From the player page'").results[0].user_id,'s1');
+ r=await W('lecture',null,{t:t2,op:'thread',data:{lesson_id:'l1',kind:'q',body:'Another lesson'}});assert.equal(r.status,404);
+ r=await W('lecture',null,{t:t2,op:'hide',data:{}});assert.equal(r.status,400);
  f.run('script',"UPDATE enrollment_grants SET revoked_at=unixepoch() WHERE user_id='s1'");
+ r=await W('lecture',null,{t:t2,op:'lesson'});assert.equal(r.status,403);
  r=await W('open',null,{t:t2});assert.equal(r.status,403);assert.equal(r.data.error,'no_access');
  // expired ticket
  f.run('script','UPDATE watch_tickets SET created_at=created_at-20000,expires_at=unixepoch()-1');

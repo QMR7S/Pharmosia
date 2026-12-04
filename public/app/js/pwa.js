@@ -9,7 +9,12 @@
       ['pointerdown', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { touched = true; }, { passive: true, capture: true }); });
       // A new version took over: reload — at once if the app is in the background or was only just opened (nothing
       // in use yet), otherwise the next time it is put away. Never on the very first install (no old version).
-      function freshLoad() { if (reloading) return; reloading = true; location.reload(); }
+      function freshLoad() {
+        if (reloading) return;
+        // never more than one automatic reload a minute (a misbehaving web view can't put the app in a loop)
+        try { var last = +sessionStorage.getItem('ph.swreload') || 0; if (Date.now() - last < 60000) return; sessionStorage.setItem('ph.swreload', String(Date.now())); } catch (e) { return; }
+        reloading = true; location.reload();
+      }
       navigator.serviceWorker.addEventListener('controllerchange', function () {
         if (!hadController) { hadController = true; return; }
         if (document.visibilityState === 'hidden' || (!touched && Date.now() - started < 15000)) freshLoad();

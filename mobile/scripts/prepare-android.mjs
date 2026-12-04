@@ -36,6 +36,7 @@ const filters=`
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="pharmosia" android:host="auth" />
+                <data android:scheme="pharmosia" android:host="watch" />
             </intent-filter>
             <!-- Links to the platform open in the app when it is installed (verified by /.well-known/assetlinks.json) -->
             <intent-filter android:autoVerify="true">

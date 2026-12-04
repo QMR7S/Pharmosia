@@ -179,3 +179,15 @@ svg.up{transform:rotate(180deg)}
   .org-u .unit-h .org-in{flex:1 1 calc(100% - 90px)}
   .org-u .unit-h .org-btns{width:100%;justify-content:flex-end}
 }
+.ed-tabs button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+/* several videos per topic */
+.la-vlist{display:flex;flex-direction:column;gap:10px}
+.la-v{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:16px;border:1px solid var(--bd);background:color-mix(in srgb,var(--field) 70%,transparent)}
+.la-vh{display:flex;align-items:center;gap:8px}
+.la-vn{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--accent);color:var(--accentInk);font-weight:800;font-size:13px}
+.la-vh input{flex:1;min-width:0;min-height:38px;padding:0 10px;border-radius:12px;border:1px solid var(--bd);background:var(--field);color:var(--ink);font:inherit;font-weight:700}
+.la-vb{display:flex;gap:4px;flex:none}
+.la-vb .ibtn[disabled]{opacity:.35}
+.la-v .la-yt-prev{flex-direction:row;align-items:center;gap:10px}
+.la-v .la-yt-thumb{width:128px;flex:none}
+@media (max-width:560px){.la-vh{flex-wrap:wrap}.la-vh input{flex:1 1 calc(100% - 40px)}.la-vb{width:100%;justify-content:flex-end}}

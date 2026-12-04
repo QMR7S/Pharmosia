@@ -24,7 +24,11 @@ async def run(b, c):
             errs = []
             pg = await new_page(b, errs, w=w, loc='en-US' if tag == 'desk' else 'ar-IQ')
             await pg.goto(base + '/__test/login?u=teacher&to=scourse-c1'); await pg.wait_for_timeout(2500)
+            c.eq(await pg.locator('.la-tools').count(), 0, f'{tag}: tools live in their own tab')
+            c.eq(await pg.locator('[data-act=ls-etab]').count(), 4, f'{tag}: editor tabs')
+            await pg.click('[data-act=ls-etab][data-v=tools]'); await pg.wait_for_timeout(500)
             c.eq(await pg.locator('.la-tools').count(), 1, f'{tag}: lesson tools panel')
+            await pg.click('[data-act=ls-etab][data-v=content]'); await pg.wait_for_timeout(500)
             c.ok(await pg.locator('[data-act=la-open][data-v=l2] .la-b').count() == 1, f'{tag}: lesson badges')
             if tag == 'mobile':
                 await pg.click('[data-act=la-open][data-v=l2]'); await pg.wait_for_timeout(900); await pg.click('[data-act=la-tab][data-v=qs]'); await pg.wait_for_timeout(300)
@@ -54,11 +58,12 @@ async def run(b, c):
             c.eq([r['at_seconds'] for r in sql(base, "SELECT at_seconds FROM lesson_chapters WHERE lesson_id='l2' ORDER BY position")], [0, 240, 450], 'chapters saved and ordered')
             # discussion: reply to s1, hide s2
             await pg.click('[data-act=la-tab][data-v=qa]'); await pg.wait_for_timeout(300)
-            await pg.fill('[data-la-reply=t2]', 'Good question — see the chapter on distribution.'); await pg.click('[data-act=la-reply][data-v=t2]'); await pg.wait_for_timeout(900)
+            await pg.click('[data-act=fd-reply][data-v=t2]'); await pg.wait_for_timeout(200); await pg.fill('#fd-r-t2', 'Good question — see the chapter on distribution.'); await pg.click('[data-act=fd-send][data-v=t2]'); await pg.wait_for_timeout(1200)
             c.eq(sql(base, "SELECT count(*) n FROM lesson_replies WHERE thread_id='t2' AND user_id='teacher'")[0]['n'], 1, 'reply saved')
-            await pg.click('[data-act=la-hide][data-v="t:t2"]'); await pg.wait_for_timeout(800)
+            await pg.click('[data-act=fd-hide][data-k=t][data-v=t2]'); await pg.wait_for_timeout(1000)
             c.ok(sql(base, "SELECT hidden_at FROM lesson_threads WHERE id='t2'")[0]['hidden_at'] is not None, 'thread hidden')
             # tools: switch off notes
+            await pg.click('[data-act=ls-etab][data-v=tools]'); await pg.wait_for_timeout(500)
             await pg.click('label:has([data-la-tool=notes]) .tr'); await pg.wait_for_timeout(900)
             c.eq(json.loads(sql(base, "SELECT tools FROM course_tools WHERE course_id='c1'")[0]['tools'])['notes'], False, 'tool switched off on the server')
             c.ok(sql(base, "SELECT count(*) n FROM audit_events WHERE action LIKE 'lecture_%' AND actor_id='teacher'")[0]['n'] >= 4, 'authoring audited')

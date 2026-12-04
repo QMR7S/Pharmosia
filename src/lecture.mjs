@@ -71,6 +71,21 @@ export async function lecture(req,env,p,json){
  }
  const none=()=>json({error:'not_found'},404),bad=e=>json({error:e||'invalid_input'},400);
  const own="a.status IN ('draft','active') AND "+ownership+' AND '+licensePredicate;
+ // in-app notification (+ the bot) for a new lesson post or reply: the instructor, the post's author, the person replied to
+ const tell=async(lid,tid,what,kind,text,replyTo)=>{
+  const info=await q(db,"SELECT l.title AS lesson,c.id AS cid,c.title AS course,a.owner_id FROM lessons l JOIN courses c ON c.id=l.course_id JOIN academies a ON a.id=c.academy_id WHERE l.id=?",lid).first();if(!info)return;
+  const me=await q(db,'SELECT display_name FROM users WHERE id=?',uid).first(),name=me?.display_name||'',to=new Set(),short=String(text).slice(0,160);
+  let title;
+  if(what==='thread'){if(info.owner_id!==uid)to.add(info.owner_id);title=(kind==='q'?'سؤال جديد في «':'تعليق جديد في «')+info.lesson+'» — '+name}
+  else{const th=await q(db,'SELECT user_id FROM lesson_threads WHERE id=?',tid).first();if(th&&th.user_id!==uid)to.add(th.user_id);
+   if(replyTo){const r=await q(db,'SELECT user_id FROM lesson_replies WHERE id=?',replyTo).first();if(r&&r.user_id!==uid)to.add(r.user_id)}
+   if(info.owner_id!==uid)to.add(info.owner_id);
+   title=(uid===info.owner_id?'ردّ الأستاذ في «':'ردّ جديد من '+name+' في «')+info.lesson+'»'}
+  if(!to.size)return;
+  const link='#course-'+info.cid;
+  await db.batch([...to].map(u=>q(db,"INSERT INTO user_notifications(id,user_id,actor_id,kind,title,body,link) VALUES (?,?,?,'system',?,?,?)",crypto.randomUUID(),u,uid,title.slice(0,120),short,link)));
+  try{const {pushTelegram}=await import('./notify.mjs');await pushTelegram(env,[...to],'💬 <b>'+title.replace(/[<>&]/g,'')+'</b>\n'+short.replace(/[<>&]/g,''),'course-'+info.cid)}catch{/* the in-app one is there */}
+ };
  // A lesson the user may open as a student. enrolled=1 only with an active grant.
  const asStudent=lid=>q(db,"SELECT l.id,l.course_id,l.preview,"+grant+" AS enrolled,ct.tools FROM lessons l "+joins.replace('FROM courses c','JOIN courses c ON c.id=l.course_id')+" LEFT JOIN course_tools ct ON ct.course_id=c.id WHERE l.id=? AND "+visible+" AND (l.preview=1 OR "+grant+")",uid,now,now,lid,uid,now,now).first();
  // A lesson of a course this user owns and may edit (licensed, course draft or published).
@@ -100,13 +115,25 @@ export async function lecture(req,env,p,json){
   out.notes=owner?[]:(await q(db,'SELECT id,at_seconds AS at,body FROM lesson_notes WHERE user_id=? AND lesson_id=? ORDER BY at_seconds,created_at LIMIT 200',uid,lid).all()).results;
   const w=owner?null:await q(db,'SELECT position_seconds AS position,max_seconds AS max,duration_seconds AS duration,slices FROM lesson_watch WHERE user_id=? AND lesson_id=?',uid,lid).first();out.watch=w||null;
   if(t.qa||owner){
-   const th=(await q(db,"SELECT t.id,t.kind,t.body,t.created_at,t.hidden_at,(t.user_id=?) AS mine,u.display_name AS author FROM lesson_threads t JOIN users u ON u.id=t.user_id WHERE t.lesson_id=? AND (t.hidden_at IS NULL OR ?=1) ORDER BY t.created_at DESC LIMIT 100",uid,lid,owner?1:0).all()).results;
+   const th=(await q(db,"SELECT t.id,t.kind,t.body,t.created_at,t.hidden_at,t.user_id,(t.user_id=?) AS mine,u.display_name AS author FROM lesson_threads t JOIN users u ON u.id=t.user_id WHERE t.lesson_id=? AND (t.hidden_at IS NULL OR ?=1) ORDER BY t.created_at DESC LIMIT 100",uid,lid,owner?1:0).all()).results;
    const rp=th.length?(await q(db,"SELECT r.id,r.thread_id,r.body,r.created_at,(r.user_id=?) AS mine,u.display_name AS author,(r.user_id=a.owner_id) AS instructor FROM lesson_replies r JOIN lesson_threads t ON t.id=r.thread_id JOIN users u ON u.id=r.user_id JOIN courses c ON c.id=t.course_id JOIN academies a ON a.id=c.academy_id WHERE t.lesson_id=? AND r.hidden_at IS NULL ORDER BY r.created_at LIMIT 500",uid,lid).all()).results:[];
-   out.threads=th.map(x=>({id:x.id,kind:x.kind,body:x.body,created_at:x.created_at,author:x.author,mine:!!x.mine,hidden:!!x.hidden_at,replies:rp.filter(r=>r.thread_id===x.id).map(r=>({id:r.id,body:r.body,created_at:r.created_at,author:r.author,mine:!!r.mine,instructor:!!r.instructor}))}));
+   // likes and "reply to a reply" (0041); quietly absent on an older database
+   let likes=[],rto={};
+   try{
+    likes=th.length?(await q(db,"SELECT target_kind AS k,target_id AS id,count(*) AS n,max(user_id=?) AS me FROM lesson_likes WHERE (target_kind='t' AND target_id IN (SELECT id FROM lesson_threads WHERE lesson_id=?)) OR (target_kind='r' AND target_id IN (SELECT r.id FROM lesson_replies r JOIN lesson_threads t ON t.id=r.thread_id WHERE t.lesson_id=?)) GROUP BY target_kind,target_id",uid,lid,lid).all()).results:[];
+    for(const r of (th.length?(await q(db,"SELECT r.id,u.display_name AS to_name FROM lesson_replies r JOIN lesson_threads t ON t.id=r.thread_id JOIN lesson_replies p ON p.id=r.reply_to JOIN users u ON u.id=p.user_id WHERE t.lesson_id=?",lid).all()).results:[]))rto[r.id]=r.to_name;
+   }catch{/* before 0041 */}
+   const lk=(k,id)=>likes.find(x=>x.k===k&&x.id===id)||{n:0,me:0};
+   const ownerId=(await q(db,'SELECT a.owner_id FROM lessons l JOIN courses c ON c.id=l.course_id JOIN academies a ON a.id=c.academy_id WHERE l.id=?',lid).first())?.owner_id;
+   out.threads=th.map(x=>({id:x.id,kind:x.kind,body:x.body,created_at:x.created_at,author:x.author,mine:!!x.mine,hidden:!!x.hidden_at,likes:lk('t',x.id).n,liked:!!lk('t',x.id).me,instructor:x.user_id===ownerId,
+    replies:rp.filter(r=>r.thread_id===x.id).map(r=>({id:r.id,body:r.body,created_at:r.created_at,author:r.author,mine:!!r.mine,instructor:!!r.instructor,to:rto[r.id]||null,likes:lk('r',r.id).n,liked:!!lk('r',r.id).me}))}));
+   out.can_post=!!(owner||row.enrolled);
   }else out.threads=[];
   try{
    const m=await q(db,'SELECT youtube_id FROM lesson_media WHERE lesson_id=?',lid).first();
-   out.media={youtube:m?.youtube_id||null};
+   out.media={youtube:m?.youtube_id||null,videos:[]};
+   try{out.media.videos=(await q(db,'SELECT youtube_id AS youtube,title FROM lesson_videos WHERE lesson_id=? ORDER BY position',lid).all()).results}catch{/* before 0040 */}
+   if(!out.media.videos.length&&out.media.youtube)out.media.videos=[{youtube:out.media.youtube,title:null}];
    out.files=t.files||owner?(await q(db,'SELECT id,name,mime,size FROM lesson_files WHERE lesson_id=? ORDER BY position,created_at',lid).all()).results:[];
   }catch{out.media={youtube:null};out.files=[];}
   return json(out);
@@ -141,8 +168,20 @@ export async function lecture(req,env,p,json){
   const row=await asOwner(b.lesson_id);if(!row)return json({error:'forbidden'},403);
   const yt=b.youtube===null||b.youtube===''?null:youtubeId(b.youtube);
   if(b.youtube&&!yt)return bad('invalid_youtube');
-  await db.batch([q(db,'INSERT INTO lesson_media(lesson_id,youtube_id,updated_by) VALUES (?,?,?) ON CONFLICT(lesson_id) DO UPDATE SET youtube_id=excluded.youtube_id,updated_by=excluded.updated_by,updated_at=unixepoch()',b.lesson_id,yt,uid),audit(yt?'lesson_video_set':'lesson_video_cleared','lesson',b.lesson_id)]);
+  const sync=yt?q(db,"INSERT INTO lesson_videos(id,lesson_id,youtube_id,title,position,created_by) VALUES (?,?,?,NULL,0,?) ON CONFLICT(lesson_id,position) DO UPDATE SET youtube_id=excluded.youtube_id",crypto.randomUUID(),b.lesson_id,yt,uid):q(db,'DELETE FROM lesson_videos WHERE lesson_id=?',b.lesson_id);
+  await db.batch([sync,q(db,'INSERT INTO lesson_media(lesson_id,youtube_id,updated_by) VALUES (?,?,?) ON CONFLICT(lesson_id) DO UPDATE SET youtube_id=excluded.youtube_id,updated_by=excluded.updated_by,updated_at=unixepoch()',b.lesson_id,yt,uid),audit(yt?'lesson_video_set':'lesson_video_cleared','lesson',b.lesson_id)]);
   return json({youtube:yt});
+ }
+ // the lesson's videos (parts, in order, up to 20): replaces the list; the first part is also the lesson's main video
+ if(!get&&path==='/api/lecture/videos'){
+  const b=await body(req,8192);if(!b||!idOk(b.lesson_id)||!Array.isArray(b.videos)||b.videos.length>20)return bad();
+  const list=[];for(const v of b.videos){if(!v||typeof v!=='object')return bad();const yt=youtubeId(v.youtube);if(!yt)return bad('invalid_youtube');const t=v.title==null||v.title===''?null:clean(String(v.title)).slice(0,120);list.push({yt,t:t||null})}
+  const row=await asOwner(b.lesson_id);if(!row)return json({error:'forbidden'},403);
+  const st=[q(db,'DELETE FROM lesson_videos WHERE lesson_id=?',b.lesson_id),...list.map((v,i)=>q(db,'INSERT INTO lesson_videos(id,lesson_id,youtube_id,title,position,created_by) VALUES (?,?,?,?,?,?)',crypto.randomUUID(),b.lesson_id,v.yt,v.t,i,uid)),
+   q(db,'INSERT INTO lesson_media(lesson_id,youtube_id,updated_by) VALUES (?,?,?) ON CONFLICT(lesson_id) DO UPDATE SET youtube_id=excluded.youtube_id,updated_by=excluded.updated_by,updated_at=unixepoch()',b.lesson_id,list[0]?.yt||null,uid),
+   audit('lesson_videos_saved','lesson',b.lesson_id)];
+  await db.batch(st);
+  return json({videos:list.map(v=>({youtube:v.yt,title:v.t}))});
  }
  // attach a file to a lesson: raw body, ?lesson_id=&name= ; PDF/PNG/JPEG/WebP checked by its bytes, ≤ 20 MB
  if(!get&&path==='/api/lecture/file/upload'){
@@ -222,12 +261,36 @@ export async function lecture(req,env,p,json){
   const row=await asStudent(b.lesson_id);if(!row||!row.enrolled||!tools(row).qa)return none();
   const today=await q(db,"SELECT count(*) AS n FROM lesson_threads WHERE user_id=? AND created_at>=datetime('now','-1 day')",uid).first();if(today.n>=20)return json({error:'daily_limit'},429);
   const id=crypto.randomUUID();await q(db,'INSERT INTO lesson_threads(id,lesson_id,course_id,user_id,kind,body) VALUES (?,?,?,?,?,?)',id,b.lesson_id,row.course_id,uid,b.kind,clean(b.body)).run();
+  await tell(b.lesson_id,null,'thread',b.kind,clean(b.body)).catch(()=>{});
   return json({id});
  }
  if(path==='/api/lecture/reply'){
   if(!idOk(b.thread_id)||!txt(b.body,1,1000))return bad();
-  const t=await q(db,"SELECT t.id FROM lesson_threads t JOIN courses c ON c.id=t.course_id JOIN academies a ON a.id=c.academy_id WHERE t.id=? AND t.hidden_at IS NULL AND c.status IN ('draft','published') AND "+own,b.thread_id,uid).first();if(!t)return none();
-  const id=crypto.randomUUID();await q(db,'INSERT INTO lesson_replies(id,thread_id,user_id,body) VALUES (?,?,?,?)',id,t.id,uid,clean(b.body)).run();return json({id});
+  // the course owner, or a subscriber of the lesson (classmates answer each other, like a social feed)
+  let t=await q(db,"SELECT t.id,t.lesson_id FROM lesson_threads t JOIN courses c ON c.id=t.course_id JOIN academies a ON a.id=c.academy_id WHERE t.id=? AND t.hidden_at IS NULL AND c.status IN ('draft','published') AND "+own,b.thread_id,uid).first();
+  if(!t){const x=await q(db,'SELECT id,lesson_id FROM lesson_threads WHERE id=? AND hidden_at IS NULL',b.thread_id).first();const r0=x&&await asStudent(x.lesson_id);if(r0&&r0.enrolled&&tools(r0).qa)t=x}
+  if(!t)return none();
+  let to=null;if(b.reply_to!==undefined&&b.reply_to!==null){if(!idOk(b.reply_to))return bad();to=await q(db,'SELECT id FROM lesson_replies WHERE id=? AND thread_id=? AND hidden_at IS NULL',b.reply_to,t.id).first();if(!to)return none()}
+  const today=await q(db,"SELECT count(*) AS n FROM lesson_replies WHERE user_id=? AND created_at>=datetime('now','-1 day')",uid).first();if(today.n>=100)return json({error:'daily_limit'},429);
+  const id=crypto.randomUUID();
+  try{await q(db,'INSERT INTO lesson_replies(id,thread_id,user_id,body,reply_to) VALUES (?,?,?,?,?)',id,t.id,uid,clean(b.body),to?to.id:null).run()}
+  catch(e){if(!/reply_to/.test(String(e)))throw e;await q(db,'INSERT INTO lesson_replies(id,thread_id,user_id,body) VALUES (?,?,?,?)',id,t.id,uid,clean(b.body)).run()}
+  await tell(t.lesson_id,t.id,'reply',null,clean(b.body),to?to.id:null).catch(()=>{});
+  return json({id});
+ }
+ // like / unlike a post or a reply (anyone who can see the lesson's discussion)
+ if(path==='/api/lecture/like'){
+  if(!['t','r'].includes(b.kind)||!idOk(b.id))return bad();
+  const x=b.kind==='t'?await q(db,'SELECT lesson_id FROM lesson_threads WHERE id=? AND hidden_at IS NULL',b.id).first():await q(db,'SELECT t.lesson_id FROM lesson_replies r JOIN lesson_threads t ON t.id=r.thread_id WHERE r.id=? AND r.hidden_at IS NULL AND t.hidden_at IS NULL',b.id).first();
+  if(!x)return none();
+  let ok=await asStudent(x.lesson_id);if(ok&&!(ok.enrolled&&tools(ok).qa))ok=null;
+  if(!ok)ok=await q(db,"SELECT l.id FROM lessons l JOIN courses c ON c.id=l.course_id JOIN academies a ON a.id=c.academy_id WHERE l.id=? AND a.owner_id=?",x.lesson_id,uid).first();
+  if(!ok)return none();
+  const had=await q(db,'SELECT 1 AS x FROM lesson_likes WHERE target_kind=? AND target_id=? AND user_id=?',b.kind,b.id,uid).first();
+  if(had)await q(db,'DELETE FROM lesson_likes WHERE target_kind=? AND target_id=? AND user_id=?',b.kind,b.id,uid).run();
+  else await q(db,'INSERT INTO lesson_likes(target_kind,target_id,user_id) VALUES (?,?,?)',b.kind,b.id,uid).run();
+  const c=await q(db,'SELECT count(*) AS n FROM lesson_likes WHERE target_kind=? AND target_id=?',b.kind,b.id).first();
+  return json({liked:!had,likes:c.n});
  }
  if(path==='/api/lecture/hide'){
   const isThread=idOk(b.thread_id),isReply=idOk(b.reply_id);if(isThread===isReply)return bad();

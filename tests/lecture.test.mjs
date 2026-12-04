@@ -28,7 +28,7 @@ else:
  print(json.dumps({'results':rows,'meta':{'changes':max(0,cur.rowcount)}}))
 con.commit()
 `;
-const MIGRATIONS=['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql','0013_access_codes.sql','0014_code_renewals.sql','0015_application_workflow.sql','0016_code_policy_control.sql','0017_course_review_audit.sql','0018_account_profile.sql','0027_profile_photo.sql','0028_session_devices.sql','0029_lesson_media.sql','0030_client_errors.sql','0031_course_publish.sql','0033_publish_activates_academy.sql','0019_lecture_layer.sql','0034_showcase_social.sql','0035_watch_tickets.sql'];
+const MIGRATIONS=['0001_core.sql','0002_auth.sql','0003_learn.sql','0004_studio.sql','0005_control.sql','0006_admin_mfa.sql','0007_management.sql','0008_support.sql','0009_owner_recovery.sql','0010_staff.sql','0011_catalog_control.sql','0012_course_review.sql','0013_access_codes.sql','0014_code_renewals.sql','0015_application_workflow.sql','0016_code_policy_control.sql','0017_course_review_audit.sql','0018_account_profile.sql','0027_profile_photo.sql','0028_session_devices.sql','0029_lesson_media.sql','0030_client_errors.sql','0031_course_publish.sql','0033_publish_activates_academy.sql','0019_lecture_layer.sql','0034_showcase_social.sql','0035_watch_tickets.sql','0040_lesson_videos.sql','0041_lesson_discussion.sql'];
 function fixture(){
  const dir=mkdtempSync(join(tmpdir(),'lecture-')),file=join(dir,'db.sqlite');
  function exec(o){const r=spawnSync('python3',['-c',py],{input:JSON.stringify({file,...o}),encoding:'utf8'});if(r.status!==0)throw Error(r.stderr);return JSON.parse(r.stdout)}
@@ -125,7 +125,13 @@ test('real SQLite lecture layer: authoring, hidden answers, scoring, notes, watc
  r=await f.call('thread','s2','POST',{lesson_id:'l1',kind:'q',body:'Question from outside'});assert.equal(r.status,404);
  // Q&A
  r=await f.call('thread','s1','POST',{lesson_id:'l2',kind:'q',body:'Why is Vd large for lipophilic drugs?'});assert.equal(r.status,200);const th=r.data.id;
- r=await f.call('reply','s3','POST',{thread_id:th,body:'I think...'});assert.equal(r.status,404);
+ r=await f.call('reply','s2','POST',{thread_id:th,body:'I think...'});assert.equal(r.status,404,'no access, no reply');
+ r=await f.call('reply','s3','POST',{thread_id:th,body:'I think...'});assert.equal(r.status,200,'a classmate may reply');const peer=r.data.id;
+ r=await f.call('reply','s1','POST',{thread_id:th,body:'Thanks!',reply_to:peer});assert.equal(r.status,200,'reply to a reply');
+ r=await f.call('like','s1','POST',{kind:'r',id:peer});assert.deepEqual(r.data,{liked:true,likes:1});
+ r=await f.call('like','s1','POST',{kind:'r',id:peer});assert.deepEqual(r.data,{liked:false,likes:0});
+ r=await f.call('like','s2','POST',{kind:'t',id:th});assert.equal(r.status,404);
+ f.run('script',"DELETE FROM lesson_replies WHERE thread_id='"+th+"'");
  r=await f.call('reply','teacher','POST',{thread_id:th,body:'They distribute into tissues.'});assert.equal(r.status,200);const rep=r.data.id;
  r=await f.call('lesson?id=l2','s3');assert.equal(r.data.threads.length,1);assert.equal(r.data.threads[0].replies[0].instructor,true);assert.equal(r.data.threads[0].mine,false);
  r=await f.call('hide','s3','POST',{thread_id:th});assert.equal(r.status,404);
@@ -165,6 +171,15 @@ test('lecture video (unlisted YouTube) and files (KV): owner sets them, only peo
  assert.equal((await f.call('media','teacher','POST',{lesson_id:'l2',youtube:'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=9'})).data.youtube,'dQw4w9WgXcQ');
  assert.equal((await f.call('lesson?id=l2','s1')).data.media.youtube,'dQw4w9WgXcQ','enrolled student gets the video');
  assert.equal((await f.call('lesson?id=l2','s2')).status,404,'expired grant gets nothing');
+ // several videos for one topic: owner saves the list, order and titles kept; the first stays the main video
+ assert.equal((await f.call('videos','teacher2','POST',{lesson_id:'l2',videos:[{youtube:'dQw4w9WgXcQ'}]})).status,403);
+ assert.equal((await f.call('videos','teacher','POST',{lesson_id:'l2',videos:[{youtube:'https://evil.test/x'}]})).data.error,'invalid_youtube');
+ let vr=await f.call('videos','teacher','POST',{lesson_id:'l2',videos:[{youtube:'https://youtu.be/abcdefghijk?si=x',title:'Part one'},{youtube:'dQw4w9WgXcQ',title:''}]});
+ assert.deepEqual(vr.data.videos,[{youtube:'abcdefghijk',title:'Part one'},{youtube:'dQw4w9WgXcQ',title:null}]);
+ let lm=(await f.call('lesson?id=l2','s1')).data.media;assert.equal(lm.youtube,'abcdefghijk');assert.equal(lm.videos.length,2);
+ vr=await f.call('videos','teacher','POST',{lesson_id:'l2',videos:[]});lm=(await f.call('lesson?id=l2','s1')).data.media;assert.equal(lm.youtube,null);assert.deepEqual(lm.videos,[]);
+ assert.equal((await f.call('media','teacher','POST',{lesson_id:'l2',youtube:'dQw4w9WgXcQ'})).data.youtube,'dQw4w9WgXcQ');
+ assert.deepEqual((await f.call('lesson?id=l2','s1')).data.media.videos,[{youtube:'dQw4w9WgXcQ',title:null}],'single-video save keeps the list in step');
  // files: bytes decide the type; size limit; owner only
  const pdf=new TextEncoder().encode('%PDF-1.7\n'+'x'.repeat(200));
  const up=async(who,lid,name,bytes,type='application/pdf')=>{const r=await f.lecture(new Request(origin+'/api/lecture/file/upload?lesson_id='+lid+'&name='+encodeURIComponent(name),{method:'POST',headers:{Origin:origin,'CF-Connecting-IP':'192.0.2.1','Content-Type':type},body:bytes}),f.env,{id:who,status:'active',roles:['instructor','student']},(b,s=200)=>Response.json(b,{status:s}));return {status:r.status,data:await r.json()}};

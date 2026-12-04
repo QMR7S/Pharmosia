@@ -251,12 +251,111 @@
     parts.forEach(function (p, i) { out += i % 2 ? '<table class="md-t">' + p + '</table>' : esc(p).replace(/```([\s\S]*?)```/g, '<pre class="code">$1</pre>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^#{1,4}\s*(.+)$/gm, '<b>$1</b>').replace(/^&gt;\s?(.+)$/gm, '<span class="md-q">$1</span>').replace(/^[-*]\s+(.+)$/gm, '• $1').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\n/g, '<br>'); });
     return out;
   }
+  /* ---------- owner: the bot's AI models (same rules as the Control panel; needs the authenticator code) ---------- */
+  function aiLoad() {
+    var X = S.aiset; X.loading = true; X.err = ''; render();
+    return call('/api/control/ai').then(function (r) {
+      X.loading = false;
+      if (r.ok) { X.step = 'list'; X.data = r.data; }
+      else if (r.data && r.data.error === 'mfa_required') X.step = 'mfa';
+      else if (r.status === 503) { X.step = 'off'; }
+      else { X.step = 'err'; X.err = r.status === 403 ? 'للمالك فقط' : 'تعذّر التحميل'; }
+      render();
+    });
+  }
+  var AIERR = { auth: 'المفتاح غير صحيح أو بلا صلاحية', rate_limited: 'تجاوزت حدّ المزوّد الآن — جرّب بعد قليل', model_not_found: 'اسم النموذج غير موجود عند المزوّد', bad_request: 'المزوّد رفض الطلب', network: 'تعذّر الوصول للمزوّد', interrupted: 'انقطع الفحص', key_missing: 'المفتاح غير مضاف', key_secret_missing: 'خزن المفاتيح غير مهيّأ على الخادم — استخدم «اسم السر» بدل اللصق', key_required: 'الصق المفتاح', too_many: 'الحد الأقصى ٢٠ نموذجاً', invalid_input: 'تحقق من الحقول: الاسم، رقم النموذج، والمفتاح' };
+  function aiErr(e) { var k = String(e || '').split(':')[0]; return AIERR[k] || String(e || 'خطأ غير معروف'); }
+  function vAiSet() {
+    var X = S.aiset, D = X.data, head = '<div class="sec"><button class="ib" data-a="ai-setx" aria-label="رجوع">' + ic('back') + '</button><h2>' + ic('settings') + 'نماذج المساعد</h2><span></span></div>';
+    if (X.loading && !D) return head + '<div class="boot"><span class="spin"></span></div>';
+    if (X.step === 'off') return head + empty('lock', 'لوحة التحكم متوقفة على الخادم', 'فعّلها أولاً ثم عد هنا.');
+    if (X.step === 'err') return head + empty('warn', X.err || 'تعذّر التحميل', '', '<button class="btn" data-a="ai-reload">' + ic('refresh', 's') + 'إعادة المحاولة</button>');
+    if (X.step === 'mfa') return head + '<section class="card stack"><div class="row"><span class="ti k-indigo">' + ic('shield') + '</span><div class="grow stack" data-gap="2"><b>تأكيد هويتك</b><span class="sm mut">إضافة النماذج ومفاتيحها تحتاج رمز تطبيق المصادقة (6 أرقام) — نفس رمز لوحة التحكم. يبقى التأكيد صالحاً لدقائق.</span></div></div>' +
+      '<div class="fld"><input class="ltr num" id="ai-mfa" data-f="mfa" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" value="' + esc(X.code || '') + '"></div>' + (X.err ? '<span class="sm err">' + esc(X.err) + '</span>' : '') + '<button class="btn pri full" data-a="ai-mfa"' + (X.busy ? ' disabled' : '') + '>' + ic('check', 's') + 'تأكيد</button></section>';
+    if (X.form) return head + aiForm();
+    var ps = (D.providers || []), bot = ps.filter(function (p) { return p.scope === 'bot'; }), app = ps.filter(function (p) { return p.scope !== 'bot'; });
+    function row(p) {
+      var t = X.res[p.id], ok = p.last_test_ok === 1 || p.last_test_ok === true;
+      return '<div class="ai-p' + (p.enabled ? '' : ' off') + '"><div class="row"><span class="ti ' + (p.enabled && p.key_ready ? 'k-mint' : 'k-gold') + '">' + ic('sparkle', 's') + '</span><div class="grow stack" data-gap="2"><b>' + esc(p.label) + '</b><span class="xs mut ltr">' + esc(p.model) + '</span></div>' +
+        '<label class="sw"><input type="checkbox" data-ai-on="' + esc(p.id) + '"' + (p.enabled ? ' checked' : '') + '><i></i></label></div>' +
+        '<div class="row wrap" data-gap="6"><span class="pill ' + (p.key_ready ? 'p-green' : 'p-red') + '">' + (p.key_ready ? 'المفتاح جاهز' : 'المفتاح ناقص') + '</span>' + (p.last_test_at ? '<span class="pill ' + (ok ? 'p-green' : 'p-red') + '">' + (ok ? 'آخر فحص ناجح' : 'آخر فحص فشل') + '</span>' : '<span class="pill p-slate">لم يُفحص</span>') + '</div>' +
+        (X.testing === p.id ? '<span class="sm mut">' + ic('refresh', 's') + ' جارٍ الفحص…</span>' : t ? '<span class="sm ' + (t.ok ? 'ok' : 'err') + '">' + (t.ok ? '✓ يعمل' + (t.ms ? ' · ' + n(t.ms) + ' ms' : '') + (t.sample ? ' — «' + esc(String(t.sample).slice(0, 60)) + '»' : '') : '✕ ' + esc(aiErr(t.error))) + '</span>' : '') +
+        (X.del === p.id ? '<div class="row" data-gap="6"><span class="sm grow">حذف هذا النموذج نهائياً؟</span><button class="btn" data-a="ai-delno">إلغاء</button><button class="btn danger" data-a="ai-delyes" data-id="' + esc(p.id) + '">حذف</button></div>'
+          : '<div class="row wrap" data-gap="6"><button class="btn sm" data-a="ai-test" data-id="' + esc(p.id) + '"' + (X.testing ? ' disabled' : '') + '>' + ic('pulse', 's') + 'فحص</button><button class="btn sm" data-a="ai-edit" data-id="' + esc(p.id) + '">' + ic('edit', 's') + 'تعديل</button><button class="btn sm" data-a="ai-move" data-v="up" data-id="' + esc(p.id) + '" aria-label="للأعلى">' + ic('chevu', 's') + '</button><button class="btn sm" data-a="ai-move" data-v="down" data-id="' + esc(p.id) + '" aria-label="للأسفل">' + ic('chev', 's') + '</button><button class="btn sm" data-a="ai-del" data-id="' + esc(p.id) + '" aria-label="حذف">' + ic('trash', 's') + '</button></div>') + '</div>';
+    }
+    return head + (X.err ? '<div class="al a-red"><div class="tx"><b>' + esc(X.err) + '</b></div></div>' : '') +
+      '<div class="al a-sky"><div class="tx"><b>نماذج البوت منفصلة عن نماذج التطبيق</b><p>يستخدم مساعد البوت نماذج «البوت» فقط وبمفاتيحها، بالترتيب: إن تعطّل الأول انتقل للتالي.</p></div></div>' +
+      '<div class="sec"><h2>' + ic('tg') + 'نماذج البوت <span class="xs mut">' + n(bot.length) + '</span></h2><button class="btn pri sm" data-a="ai-add">' + ic('plus', 's') + 'إضافة</button></div>' +
+      (bot.length ? '<div class="stack">' + bot.map(row).join('') + '</div>' : empty('sparkle', 'لا نماذج للبوت بعد', 'اضغط «إضافة» واختر مزوّداً مجانياً مثل Gemini أو Groq.')) +
+      (app.length ? '<details class="card"><summary><b>نماذج التطبيق والموقع (' + n(app.length) + ')</b></summary><div class="stack" data-gap="8">' + app.map(row).join('') + '</div></details>' : '') +
+      (D.today ? '<p class="xs mut">اليوم: ' + n(D.today.calls) + ' طلب · ' + n(D.today.users) + ' مستخدم' + (D.daily_limit ? ' · الحد اليومي لكل مستخدم ' + n(D.daily_limit) : '') + '</p>' : '');
+  }
+  function aiForm() {
+    var X = S.aiset, f = X.form, D = X.data, pre = (D.presets || []);
+    if (!f.step) return '<section class="card stack"><b>اختر المزوّد</b><span class="sm mut">المجانية مناسبة للبداية. تحصل على المفتاح من موقع المزوّد ثم تلصقه هنا.</span><div class="stack" data-gap="6">' + pre.map(function (p) { return '<button class="ai-pre" data-a="ai-pick" data-v="' + esc(p.id) + '"><b>' + esc(p.label) + '</b><span class="xs mut ltr">' + esc(p.model || '') + '</span>' + (p.free ? '<span class="pill p-green">مجاني</span>' : '') + '</button>'; }).join('') + '</div><button class="btn full" data-a="ai-formx">إلغاء</button></section>';
+    var site = f.site ? '<a class="link" href="' + esc(f.site) + '" data-ext="1">' + ic('link', 's') + 'احصل على المفتاح من موقع المزوّد</a>' : '';
+    return '<section class="card stack"><b>' + (f.id ? 'تعديل النموذج' : 'نموذج جديد للبوت') + '</b>' +
+      '<label class="sm">الاسم</label><div class="fld"><input data-f="label" maxlength="60" value="' + esc(f.label || '') + '"></div>' +
+      '<label class="sm">رقم النموذج</label><div class="fld"><input class="ltr" data-f="model" maxlength="120" value="' + esc(f.model || '') + '"></div>' +
+      (f.kind !== 'workers_ai' ? '<label class="sm">رابط الـ API</label><div class="fld"><input class="ltr" data-f="base_url" maxlength="300" inputmode="url" value="' + esc(f.base_url || '') + '"></div>' +
+        '<div class="chips"><button class="chip" data-a="ai-km" data-v="stored" aria-pressed="' + (f.key_mode === 'stored') + '">لصق المفتاح هنا</button><button class="chip" data-a="ai-km" data-v="secret" aria-pressed="' + (f.key_mode === 'secret') + '">اسم سر على الخادم</button></div>' +
+        (f.key_mode === 'stored' ? '<div class="fld"><input class="ltr" type="password" data-f="key" autocomplete="off" spellcheck="false" placeholder="' + (f.id && f.key_hint ? 'محفوظ ' + esc(f.key_hint) + ' — اتركه فارغاً للإبقاء' : 'الصق المفتاح') + '" value="' + esc(f.key || '') + '"></div><span class="xs mut">يُخزَّن مشفّراً على الخادم ولا يظهر مرة أخرى.</span>' + site
+          : '<div class="fld"><input class="ltr" data-f="key_ref" maxlength="64" placeholder="GEMINI_API_KEY" value="' + esc(f.key_ref || '') + '"></div><span class="xs mut">اسم سر مضاف مسبقاً على الخادم (ليس المفتاح نفسه).</span>') : '') +
+      (X.err ? '<span class="sm err">' + esc(X.err) + '</span>' : '') +
+      '<div class="row" data-gap="6"><button class="btn" data-a="ai-formx">إلغاء</button><span class="grow"></span><button class="btn pri" data-a="ai-save"' + (X.busy ? ' disabled' : '') + '>' + ic('check', 's') + 'حفظ وفحص</button></div></section>';
+  }
+  function aiPost(path, body) { return call(path, body).then(function (r) { if (r.data && r.data.error === 'mfa_required') { S.aiset.step = 'mfa'; S.aiset.form = null; } return r; }); }
+  function aiClick(a, b) {
+    var X = S.aiset, id = b.dataset.id, v = b.dataset.v;
+    if (a === 'ai-set') { S.aiset = { step: '', res: {}, data: null }; haptic(); aiLoad(); return true; }
+    if (!X) return false;
+    if (a === 'ai-setx') { S.aiset = null; S.ai.state = null; haptic(); render(); return true; }
+    if (a === 'ai-reload') { aiLoad(); return true; }
+    if (a === 'ai-mfa') {
+      var code = String(X.code || '').replace(/\D/g, ''); if (code.length !== 6) { X.err = 'اكتب الرمز من 6 أرقام'; haptic('err'); render(); return true; }
+      X.busy = true; X.err = ''; render();
+      call('/api/admin-mfa/stepup', { code: code }).then(function (r) { X.busy = false; X.code = ''; if (!r.ok) { X.err = r.status === 429 ? 'محاولات كثيرة — انتظر 5 دقائق' : 'الرمز غير صحيح أو انتهى وقته'; haptic('err'); render(); return; } haptic('ok'); aiLoad(); });
+      return true;
+    }
+    if (a === 'ai-add') { X.form = {}; X.err = ''; haptic(); render(); return true; }
+    if (a === 'ai-formx') { X.form = null; X.err = ''; render(); return true; }
+    if (a === 'ai-pick') { var p = (X.data.presets || []).find(function (y) { return y.id === v; }) || {}; X.form = { step: 1, label: p.label || '', kind: p.kind || 'openai', model: p.model || '', base_url: p.base_url || '', site: p.site || '', key_mode: X.data.key_secret_ready ? 'stored' : 'secret', key_ref: p.key_ref || '', vision: !!p.vision, files: !!p.files }; haptic(); render(); return true; }
+    if (a === 'ai-km') { X.form.key_mode = v; render(); return true; }
+    if (a === 'ai-edit') { var q = (X.data.providers || []).find(function (y) { return y.id === id; }); if (q) { X.form = { step: 1, id: q.id, label: q.label, kind: q.kind, model: q.model, base_url: q.base_url || '', key_mode: q.key_mode, key_ref: q.key_ref || '', key_hint: q.key_hint, vision: !!q.vision, files: !!q.files, enabled: q.enabled, priority: q.priority, temperature: q.temperature, max_tokens: q.max_tokens, scope: q.scope }; X.err = ''; render(); } return true; }
+    if (a === 'ai-save') {
+      var f = X.form, ps = X.data.providers || [];
+      var body = { scope: f.scope || 'bot', label: String(f.label || '').trim(), kind: f.kind, model: String(f.model || '').trim(), vision: !!f.vision, files: !!f.files, temperature: f.temperature != null ? +f.temperature : 0.3, max_tokens: f.max_tokens != null ? +f.max_tokens : 2048 };
+      if (f.id) { body.id = f.id; body.enabled = f.enabled !== false; body.priority = f.priority; } else body.priority = Math.min(99, ps.reduce(function (m, x) { return Math.max(m, x.priority); }, 0) + 1);
+      if (f.kind !== 'workers_ai') { body.base_url = String(f.base_url || '').trim(); body.key_mode = f.key_mode; if (f.key_mode === 'secret') body.key_ref = String(f.key_ref || '').trim().toUpperCase(); else if (String(f.key || '').trim()) body.key = String(f.key).trim(); } else body.key_mode = 'none';
+      if (body.label.length < 2 || !body.model) { X.err = 'اكتب الاسم ورقم النموذج'; haptic('err'); render(); return true; }
+      if (!f.id && body.key_mode === 'stored' && !body.key) { X.err = 'الصق المفتاح'; haptic('err'); render(); return true; }
+      X.busy = true; X.err = ''; render();
+      aiPost('/api/control/ai/save', body).then(function (r) {
+        X.busy = false; if (!r.ok) { X.err = aiErr(r.data && r.data.error); haptic('err'); render(); return; }
+        var nid = r.data.provider.id; X.form = null; haptic('ok'); toast('green', f.id ? 'حُفظ التعديل' : 'أُضيف النموذج', 'جارٍ الفحص…');
+        aiLoad().then(function () { aiTest(nid); });
+      });
+      return true;
+    }
+    if (a === 'ai-test') { aiTest(id); return true; }
+    if (a === 'ai-move') { aiPost('/api/control/ai/move', { id: id, dir: v }).then(function (r) { if (!r.ok) { X.err = aiErr(r.data && r.data.error); render(); return; } haptic(); aiLoad(); }); return true; }
+    if (a === 'ai-del') { X.del = id; haptic(); render(); return true; }
+    if (a === 'ai-delno') { X.del = null; render(); return true; }
+    if (a === 'ai-delyes') { X.del = null; aiPost('/api/control/ai/delete', { id: id }).then(function (r) { if (!r.ok) { X.err = aiErr(r.data && r.data.error); render(); return; } toast('green', 'حُذف النموذج', ''); aiLoad(); }); return true; }
+    return false;
+  }
+  function aiTest(id) {
+    var X = S.aiset; if (!X) return; X.testing = id; delete X.res[id]; render();
+    aiPost('/api/control/ai/test', { id: id }).then(function (r) { X.testing = null; X.res[id] = r.ok ? r.data : { ok: false, error: (r.data && r.data.error) || 'network' }; haptic(X.res[id].ok ? 'ok' : 'err'); S.ai.state = null; render(); });
+  }
   function vAi() {
     var A = S.ai;
     if (!A.state) { A.state = { loading: true }; call('/api/assistant/state?scope=bot').then(function (r) { A.state = r.ok ? r.data : { available: false }; render(); }); }
     var off = A.state && !A.state.loading && !A.state.available;
-    var head = '<div class="sec"><h2>' + ic('sparkle') + 'المساعد الذكي</h2>' + (A.msgs.length ? '<button class="link" data-a="ai-new">' + ic('plus', 's') + 'محادثة جديدة</button>' : '') + '</div><div class="chips">' + MODES.map(function (m) { return '<button class="chip" data-a="ai-mode" data-v="' + m[0] + '" aria-pressed="' + (A.mode === m[0]) + '">' + m[2] + '</button>'; }).join('') + '</div>';
-    if (off) return head + empty('sparkle', 'المساعد غير مفعّل في البوت بعد', 'يضيف المالك نماذجه ومفاتيحها الخاصة بالبوت من لوحة التحكم ← الذكاء الاصطناعي ← «بوت تيليجرام».');
+    if (S.aiset) return vAiSet();
+    var isOwner = !!(S.data && S.data.me && S.data.me.owner);
+    var head = '<div class="sec"><h2>' + ic('sparkle') + 'المساعد الذكي</h2><span class="row" data-gap="6">' + (A.msgs.length ? '<button class="link" data-a="ai-new">' + ic('plus', 's') + 'محادثة جديدة</button>' : '') + (isOwner ? '<button class="ib" data-a="ai-set" aria-label="إعدادات نماذج الذكاء الاصطناعي">' + ic('settings') + '</button>' : '') + '</span></div><div class="chips">' + MODES.map(function (m) { return '<button class="chip" data-a="ai-mode" data-v="' + m[0] + '" aria-pressed="' + (A.mode === m[0]) + '">' + m[2] + '</button>'; }).join('') + '</div>';
+    if (off) return head + (isOwner ? empty('sparkle', 'المساعد غير مفعّل في البوت بعد', 'أضف نموذجاً خاصاً بالبوت من هنا مباشرة: اختر المزوّد، الصق المفتاح، ثم افحصه.', '<button class="btn pri" data-a="ai-set">' + ic('plus', 's') + 'إضافة نموذج للبوت</button>') : empty('sparkle', 'المساعد غير مفعّل في البوت بعد', 'سيُفعَّل قريباً من إدارة فارموسيا.'));
     var log = A.msgs.length ? A.msgs.map(function (m) { return '<div class="msg ' + m.role + '">' + (m.role === 'assistant' ? '<span class="ai-av">' + ic('sparkle', 's') + '</span>' : '') + '<div class="bub" dir="auto">' + (m.text ? md(m.text) : '<span class="typing"><i></i><i></i><i></i></span>') + '</div></div>'; }).join('')
       : '<div class="card hero stack"><b>كيف أساعدك اليوم؟</b><span class="sm mut">اسأل عن أي محاضرة أو مفهوم، أو اطلب تلخيصاً أو اختباراً سريعاً.</span><div class="chips">' + ['اشرح لي الحرائك الدوائية ببساطة', 'اختبرني بخمسة أسئلة', 'ضع لي خطة مذاكرة لأسبوع'].map(function (t) { return '<button class="chip" data-a="ai-chip">' + t + '</button>'; }).join('') + '</div></div>';
     var used = A.state && A.state.limit && !A.state.unlimited ? '<span class="xs mut">' + n(A.state.used) + ' / ' + n(A.state.limit) + ' اليوم</span>' : '';
@@ -321,15 +420,21 @@
   /* ---------- actions ---------- */
   function openApp(route) { openLink(location.origin + '/app/index.html#' + route); }
   document.addEventListener('keydown', function (e) { if (e.target && e.target.id === 'ai-q' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); aiSend(); } });
-  document.addEventListener('input', function (e) { var t = e.target; if (t.id === 'ai-q') S.ai.draft = t.value; else if (t.id === 'code') S.code = t.value.trim(); else if (t.dataset.reply) S.reply[t.dataset.reply] = t.value; });
+  document.addEventListener('input', function (e) { var t = e.target; if (t.id === 'ai-q') S.ai.draft = t.value; else if (t.id === 'code') S.code = t.value.trim(); else if (t.dataset.reply) S.reply[t.dataset.reply] = t.value; else if (t.dataset.f && S.aiset) { if (t.dataset.f === 'mfa') S.aiset.code = t.value; else if (S.aiset.form) S.aiset.form[t.dataset.f] = t.value; } });
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (!t.dataset || !t.dataset.aiOn || !S.aiset) return;
+    var on = t.checked; aiPost('/api/control/ai/toggle', { id: t.dataset.aiOn, enabled: on }).then(function (r) { if (!r.ok) { t.checked = !on; toast('red', 'تعذّر التغيير', aiErr(r.data && r.data.error)); return; } haptic(); toast(on ? 'green' : 'sky', on ? 'فُعّل النموذج' : 'أُوقف النموذج', ''); S.ai.state = null; aiLoad(); });
+  });
   document.addEventListener('click', function (e) {
     var a0 = e.target.closest('a[data-out]'); if (a0) { e.preventDefault(); openLink(location.origin + a0.getAttribute('href')); return; }
+    var ax = e.target.closest('a[data-ext]'); if (ax) { e.preventDefault(); openLink(ax.getAttribute('href')); return; }
     var b = e.target.closest('[data-a]'); if (!b) return;
     var a = b.dataset.a, v = b.dataset.v, id = b.dataset.id;
     if (a === 'retry') { $m.innerHTML = '<div class="boot"><span class="spin"></span></div>'; boot(); return; }
     if (a === 'drawer') { haptic(); S.drawer = !S.drawer; render(); return; }
     if (a === 'lang') { haptic(); S.lang = v; lset('ph.tglang', v); applyLook(); render(); if (S.data && S.data.me) { S.data.me.lang = v; call('/api/tg/lang', { lang: v }); } return; }
     if (a === 'look') { haptic(); S.themeMode = v; lset('ph.tgtheme', v); applyLook(); render(); return; }
+    if (/^ai-(set|setx|reload|mfa|add|formx|pick|km|edit|save|test|move|del|delno|delyes)$/.test(a) && aiClick(a, b)) return;
     if (a === 'ai-mode') { haptic(); S.ai.mode = v; render(); return; }
     if (a === 'ai-new') { haptic(); S.ai.msgs = []; render(); return; }
     if (a === 'ai-send' || a === 'ai-chip') { aiSend(a === 'ai-chip' ? b.textContent : null); return; }
@@ -339,7 +444,7 @@
     if (a === 'open-app') { haptic(); openApp(v); return; }
     if (a === 'watch') {
       haptic(); b.disabled = true;
-      call('/api/watch/link', { lesson_id: id }).then(function (r) { b.disabled = false; if (!r.ok || !r.data.url) return fail(r, 'تعذّر تشغيل المحاضرة'); openLink(r.data.url); toast('green', 'جارٍ فتح المشغّل', 'يُحفظ موضع مشاهدتك تلقائياً.'); });
+      call('/api/watch/link', { lesson_id: id }).then(function (r) { b.disabled = false; if (!r.ok || !r.data.url) return fail(r, 'تعذّر تشغيل المحاضرة'); openLink(r.data.url + '&f=tg'); toast('green', 'جارٍ فتح المشغّل', 'يُحفظ موضع مشاهدتك تلقائياً.'); });
       return;
     }
     if (a === 'paste') { haptic(); if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function (t) { S.code = String(t || '').trim(); render(); }, function () { toast('gold', 'الصق يدوياً', 'اضغط مطولاً داخل الحقل واختر لصق.'); }); return; }

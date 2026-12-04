@@ -29,6 +29,7 @@ async def run(b, c):
         row = sql(base, "SELECT headline,telegram,telegram_channel,whatsapp,reply_time,photo_id IS NOT NULL AS ph,cover_id IS NOT NULL AS cv FROM instructor_showcase WHERE user_id='teacher'")
         c.eq(row, [{'headline': 'Pharmacology lecturer', 'telegram': 'dr_pharma', 'telegram_channel': 'pharma_ch', 'whatsapp': '9647701234567', 'reply_time': 'hours', 'ph': 1, 'cv': 1}], 'public page saved')
         await te.goto(base + '/app/index.html#scourse-c1'); await te.wait_for_timeout(1500)
+        await te.click('[data-act=ls-etab][data-v=page]'); await te.wait_for_timeout(1200)
         await te.set_input_files('[data-sc-img=course]', '/tmp/ph-cover.jpg'); await te.wait_for_timeout(1500)
         await te.fill('[data-scf=cs-tg]', 't.me/+AbCdEfGhIjKl'); await te.fill('[data-scf=cs-out]', 'Dose calculations\nDrug interactions')
         await te.click('[data-act=sc-cs-save]'); await te.wait_for_timeout(1000)

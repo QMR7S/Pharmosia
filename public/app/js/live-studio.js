@@ -154,7 +154,14 @@
       var submit = ed ? '<section class="card glass lg stack" data-key="lsub"><h2>' + ic('send') + L('إرسال للمراجعة', 'Send for review') + '</h2><ul class="cklist"><li class="' + (rv.description_present ? 'ok' : 'need') + '"><span class="ic">' + ic(rv.description_present ? 'checkc' : 'warn', 's') + '</span><span class="grow">' + L('وصف الكورس', 'Course description') + '</span></li><li class="' + (rv.lesson_count ? 'ok' : 'need') + '"><span class="ic">' + ic(rv.lesson_count ? 'checkc' : 'warn', 's') + '</span><span class="grow">' + L('درس واحد على الأقل', 'At least one lesson') + '</span></li></ul>' +
         '<label class="chk"><input type="checkbox" data-lsr="1"' + (f.rights ? ' checked' : '') + '><span class="box">' + ic('check', 's') + '</span><span class="t small">' + L('أؤكد أن المحتوى من إعدادي أو أملك حق نشره، وسأقدّم ما يثبت ذلك قبل النشر عند الطلب.', 'I confirm the content is mine or I have the right to publish it, and I’ll provide evidence before publication if asked.') + '</span></label>' + errP() +
         '<button type="button" class="' + (rv.metadata_submission_ready && f.rights ? 'gbtn' : 'btn') + ' full lg" data-act="ls-submit"' + (rv.metadata_submission_ready && f.rights ? '' : ' aria-disabled="true"') + '>' + ic('send', 's') + L('أرسل للإدارة', 'Send to the team') + '</button></section>' : '';
-      return head + banner + '<div class="cols wide-side fixed" data-la-cid="' + esc(co.id) + '"><div class="stack">' + details + (H.SOC && co.status !== 'archived' ? H.SOC.courseShowcase(co.id) : '') + '<section class="card glass lg stack" data-key="lsc"><div class="sec-h"><h2>' + L('الوحدات والدروس', 'Units & lessons') + '</h2>' + (OG && !OG.active(co.id) && c.sections.length ? OG.block(c) : '') + '</div>' + (OG && OG.active(co.id) ? OG.block(c) : (secs || '<p class="small muted">' + L('ابدأ بإضافة وحدة.', 'Start by adding a unit.') + '</p>') + addS + addL) + '</section></div><aside class="stack sticky">' + submit + (AU ? AU.tools(co.id) : '') + '</aside></div>';
+      /* the course editor in tabs: content (units, lessons, videos) · the course page students see · details · lesson tools */
+      var ET = [['content', 'layers', L('المحتوى', 'Content')], ['page', 'image', L('واجهة الكورس', 'Course page')], ['info', 'edit', L('المعلومات', 'Details')], ['tools', 'sliders', L('أدوات الطلاب', 'Student tools')]];
+      if (!f.etab || !ET.some(function (x) { return x[0] === f.etab; })) f.etab = 'content';
+      var etabs = '<nav class="tabs fixed ed-tabs" role="tablist" data-key="ledt">' + ET.map(function (x) { return '<button type="button" role="tab" data-act="ls-etab" data-v="' + x[0] + '" aria-selected="' + (f.etab === x[0]) + '">' + ic(x[1], 's') + x[2] + '</button>'; }).join('') + '</nav>';
+      if (f.etab === 'page') return head + banner + etabs + '<div class="stack ed-pane" data-la-cid="' + esc(co.id) + '">' + (H.SOC && co.status !== 'archived' ? H.SOC.courseShowcase(co.id) : '<p class="small muted">' + L('غير متاح لهذا الكورس.', 'Not available for this course.') + '</p>') + '</div>';
+      if (f.etab === 'info') return head + banner + etabs + '<div class="cols wide-side fixed ed-pane" data-la-cid="' + esc(co.id) + '"><div class="stack">' + details + '</div><aside class="stack sticky">' + submit + '</aside></div>';
+      if (f.etab === 'tools') return head + banner + etabs + '<div class="stack ed-pane" data-la-cid="' + esc(co.id) + '">' + (AU ? AU.tools(co.id) : '') + '</div>';
+      return head + banner + etabs + '<div class="cols wide-side fixed ed-pane" data-la-cid="' + esc(co.id) + '"><div class="stack">' + '<section class="card glass lg stack" data-key="lsc"><div class="sec-h"><h2>' + L('الوحدات والدروس', 'Units & lessons') + '</h2>' + (OG && !OG.active(co.id) && c.sections.length ? OG.block(c) : '') + '</div>' + (OG && OG.active(co.id) ? OG.block(c) : (secs || '<p class="small muted">' + L('ابدأ بإضافة وحدة.', 'Start by adding a unit.') + '</p>') + addS + addL) + '</section></div><aside class="stack sticky">' + (ed ? submit : '<section class="card glass stack" data-key="lshint"><h2>' + ic('info') + L('نصائح', 'Tips') + '</h2><p class="small muted">' + L('افتح أي درس لإضافة الفيديو والملفات والأسئلة والفصول. واجهة الكورس (الغلاف، القناة، ما سيتعلمه الطالب) في تبويب «واجهة الكورس» وتُحفظ مرة واحدة.', 'Open any lesson to add its video, files, questions and chapters. The course page (cover, channel, outcomes) lives in the “Course page” tab and is saved once.') + '</p></section>') + '</aside></div>';
     }
     /* student-code duration: a specific number of days, annual, or unlimited (server policy permitting) */
     function durField(lim) {
@@ -196,6 +203,7 @@
     function click(a, v, b) {
       if (AU && /^la-/.test(a)) return AU.click(a, v, b);
       if (OG && OG.click(a, v)) return true;
+      if (/^fd-/.test(a) && H.FEED && H.FEED.click(a, v, b)) return true;
       switch (a) {
         case 'ls-acad': if (f.academy.trim().length < 2) { err = L('اكتب اسماً للأكاديمية', 'Enter an academy name'); H.render(); return true; } run(LS.createAcademy(f.academy.trim()), function () { f.academy = ''; H.say('k-green', 'building', L('أُنشئت الأكاديمية.', 'Academy created.')); }); return true;
         case 'ls-newc-o': open.newc = true; err = ''; f.title = ''; f.desc = ''; f.price = ''; f.disc = null; H.haptic(); H.render('#ls-t'); return true;
@@ -206,6 +214,7 @@
           run(LS.createCourse({ academy_id: aid, discipline_id: f.disc, title: f.title.trim(), description: f.desc.trim(), price_iqd: +digits(f.price) || 0 }), function (r) { open.newc = false; location.hash = '#scourse-' + r.data.id; }); return true;
         case 'ls-save': run(LS.updateCourse({ course_id: f.cid, discipline_id: f.disc, title: f.title.trim(), description: f.desc.trim(), price_iqd: +digits(f.price) || 0 }), function () { H.say('k-green', 'checkc', L('حُفظت المعلومات.', 'Details saved.')); }); return true;
         case 'ls-sec': if (!f.sec.trim()) { H.haptic('err'); return true; } run(LS.addSection(f.cid, f.sec.trim()), function (r) { f.sec = ''; f.lsec = r.data.id; }, '#ls-sec'); return true;
+        case 'ls-etab': f.etab = v; H.haptic(); H.render(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (x) { /* */ } return true;
         case 'ls-lsec': f.lsec = v; H.render(); return true;
         case 'ls-lk': f.lk = v; H.render(); return true;
         case 'ls-les': if (!f.les.trim() || !f.lsec) { H.haptic('err'); return true; } run(LS.addLesson(f.cid, { section_id: f.lsec, title: f.les.trim(), kind: f.lk, preview: !!f.lp }), function () { f.les = ''; f.lp = false; }, '#ls-les'); return true;
@@ -230,6 +239,7 @@
     function input(t) {
       if (AU && AU.input(t)) return true;
       if (OG && OG.input(t)) return true;
+      if (H.FEED && H.FEED.input(t)) return true;
       if (t.dataset.ls) { var k = t.dataset.ls; if (k === 'price') { var d = digits(t.value).slice(0, 9); if (d !== t.value) t.value = d; } f[k] = t.value; return true; }
       if (t.dataset.lc) { if (t.dataset.lc === 'cdays') { var dd = digits(t.value).slice(0, 4); if (dd !== t.value) t.value = dd; f.code.cdays = dd; return true; } f.code[t.dataset.lc] = t.value; return true; }
       return false;

@@ -97,6 +97,7 @@ const PAIRS=[
  ['تقييم جديد','New review'],['ردّ الأستاذ</b>','Instructor reply</b>'],['ردّ جديد</b>','New reply</b>'],['سؤال جديد</b>','New question</b>'],['تعليق جديد</b>','New comment</b>'],[' على تقييمك',' to your review'],[' على تعليقك',' to your comment'],['ردّ من البوت: /teacher ← الأسئلة','Reply from the bot: /teacher → Questions'],
  ['ملخص فارموسيا اليومي','Pharmosia daily summary'],['حسابات جديدة:','New accounts:'],['· المجموع:','· Total:'],['نشطون آخر ٢٤ ساعة:','Active in the last 24 h:'],['ملفات الدروس:','Lesson files:'],['MB من 1024 MB مجاناً)','MB of 1024 MB free)'],
  ['طلبات أساتذة بانتظارك:','Instructor requests waiting:'],['· كورسات للمراجعة:','· Courses to review:'],['✅ لا أخطاء عند المستخدمين','✅ No user errors'],['⚠️ أخطاء عند المستخدمين:','⚠️ User errors:'],
+ ['سؤال جديد في «','New question in «'],['تعليق جديد في «','New comment in «'],['ردّ الأستاذ في «','Instructor reply in «'],['ردّ جديد من ','New reply from '],
  // reminders and weekly report (nudges.mjs)
  ['اشتقنا لك في فارموسيا','We miss you at Pharmosia'],['منذ آخر دراسة لك في «','since you last studied «'],['▶️ التالي: «','▶️ Next: «'],['عشر دقائق اليوم تكفي لتبقى على المسار 💪','Ten minutes today keep you on track 💪'],['▶️ تابع المحاضرة','▶️ Continue the lecture'],
  ['تقريرك الأسبوعي في فارموسيا','Your weekly Pharmosia report'],['🆕 مشتركون جدد:','🆕 New subscribers:'],['· المجموع الفعّال:','· Active in total:'],['👥 طلاب درسوا هذا الأسبوع:','👥 Students who studied this week:'],['✅ محاضرات أُكملت:','✅ Lectures completed:'],
