@@ -1,9 +1,9 @@
-# Hourly uptime check of the public addresses. If anything is down, an issue titled "Pharmosia is down" is opened
+# Uptime check every 6 hours of the public addresses. If anything is down, an issue titled "Pharmosia is down" is opened
 # (GitHub emails the owner); when everything is back, the issue is closed with a note. No secrets are needed.
 name: Uptime
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 permissions:
   contents: read
