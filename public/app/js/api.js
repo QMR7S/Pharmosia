@@ -10,6 +10,29 @@
   function sset(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* unavailable */ } }
   function lget(k) { try { return JSON.parse(localStorage.getItem('ph.' + k) || 'null'); } catch (e) { return null; } }
   function lset(k, v) { try { localStorage.setItem('ph.' + k, JSON.stringify(v)); } catch (e) { /* unavailable */ } }
+  /* One phone, several accounts: everything this app keeps in the browser for a person (assistant chats, notes,
+     saved items, progress…) belongs to the account that wrote it. When a different account signs in on the same
+     device — or someone signs out — that data is cleared, so no one ever sees another person's chats.
+     Device settings (language, theme, text size, numbers) stay. */
+  var KEEP = /^ph\.(lang|theme|fs|nums|font|ui|motion|contrast|a11y|live|owner|user)$/;
+  function clearPersonal(keepUser) {
+    try {
+      var ks = [];
+      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^ph\./.test(k) && !KEEP.test(k)) ks.push(k); }
+      ks.forEach(function (k) { localStorage.removeItem(k); });
+      if (!keepUser) { localStorage.removeItem('ph.user'); localStorage.removeItem('ph.owner'); }
+    } catch (e) { /* storage unavailable */ }
+  }
+  function claimDevice() {
+    try {
+      var u = JSON.parse(localStorage.getItem('ph.user') || 'null'), id = u && u.id ? String(u.id) : '', owner = localStorage.getItem('ph.owner');
+      if (!id) return;
+      if (owner !== id) { clearPersonal(true); localStorage.setItem('ph.owner', id); }
+    } catch (e) { /* storage unavailable */ }
+  }
+  claimDevice();
+  window.PH_CLAIM_DEVICE = claimDevice;
+  window.PH_CLEAR_PERSONAL = clearPersonal;
   function call(path, opt) {
     opt = opt || {};
     var ctl = window.AbortController ? new AbortController() : null, t = ctl ? setTimeout(function () { ctl.abort(); }, opt.timeout || TIMEOUT) : 0;
@@ -65,12 +88,13 @@
         if (!live) { boot(); return; }
         return API.me().then(function (u) {
           if (!u) { location.replace('auth.html'); return; }
+          try { if (localStorage.getItem('ph.owner') !== String(u.id)) { clearPersonal(true); localStorage.setItem('ph.owner', String(u.id)); } } catch (e) { /* */ }   // another account used this phone: its data goes first
           var prev = lget('user');
           if (!prev || prev.id !== u.id || !prev.live) { try { sessionStorage.setItem('ph.welcome', prev && prev.id === u.id ? '' : '1'); } catch (e) { /* */ } }
           var view = prev && prev.id === u.id && prev.view && u.roles.length ? prev.view : u.role;   // a real owner may look at the student view
           u.view = view; u.role = API.canView(u, view) ? view : u.role;
           return API.loadAccount(u).then(function () {
-          lset('user', u);
+          lset('user', u); claimDevice();
           if (!window.PH_LIVE || !window.DB) { boot(); return; }
           var studioLoad = u.role === 'doctor' && window.PH_LSTUDIO ? window.PH_LSTUDIO.load(u.roles).catch(function (e) { if (e && e.message === 'unauthenticated') throw e; window.PH_LSTUDIO.ready = false; }) : Promise.resolve();
           var ownerLoad = u.role === 'owner' && window.PH_LOWNER ? window.PH_LOWNER.load().catch(function (e) { if (e && e.message === 'unauthenticated') throw e; }) : Promise.resolve();
@@ -103,7 +127,7 @@
     },
     logout: function () {
       return call('/api/auth/logout', { method: 'POST', headers: { 'X-Pharmosia-Next': 'app' } }).then(function () {
-        try { localStorage.removeItem('ph.user'); sessionStorage.removeItem(KEY); } catch (e) { /* */ }
+        clearPersonal(false); try { sessionStorage.removeItem(KEY); } catch (e) { /* */ }
         location.replace('auth.html');
       });
     },

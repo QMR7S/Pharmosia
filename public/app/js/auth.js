@@ -580,7 +580,7 @@
   function openApp(user) {
     if (user.isNew && user.uniPending && window.PH_PLATFORM) PH_PLATFORM.addUniReq(user.uniPending, { name: user.name, contact: user.contact, role: user.role });
     if (String(user.contact || '').trim().toLowerCase() === OWNER) user.role = 'owner';
-    try { if (user.role === 'doctor' && user.isNew) localStorage.removeItem('ph.dj'); localStorage.setItem('ph.user', JSON.stringify(user)); localStorage.removeItem('ph.base'); localStorage.removeItem('ph.profiles'); sessionStorage.setItem('ph.welcome', user.isNew ? '1' : ''); } catch (e) { /* storage unavailable */ }
+    try { if (user.role === 'doctor' && user.isNew) localStorage.removeItem('ph.dj'); localStorage.setItem('ph.user', JSON.stringify(user)); if (window.PH_CLAIM_DEVICE) window.PH_CLAIM_DEVICE(); localStorage.removeItem('ph.base'); localStorage.removeItem('ph.profiles'); sessionStorage.setItem('ph.welcome', user.isNew ? '1' : ''); } catch (e) { /* storage unavailable */ }
     sSave('draft', null);
     location.href = 'index.html#' + (user.role === 'doctor' && user.isNew ? 'join' : 'home');
   }

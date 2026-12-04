@@ -62,7 +62,9 @@
         '<p class="xs muted">' + L('ارفع الفيديو على يوتيوب بخصوصية «غير مدرج» (Unlisted)، ثم الصق رابطه هنا. لا يصل الرابط إلا لمن يحق له فتح الدرس، ويظهر عليه اسم الطالب كعلامة مائية.', 'Upload the video to YouTube as “Unlisted”, then paste its link here. Only people who may open the lesson receive it, with their name shown over the video.') + '</p>' +
         '<div class="row"><div class="fld grow">' + ic('link') + '<input id="la-yt" data-la-yt="' + lid + '" class="ltr" dir="ltr" inputmode="url" placeholder="https://youtu.be/…" value="' + esc(val) + '"></div></div>' +
         (val && !id ? '<p class="err xs" role="alert">' + ic('warn') + L('هذا ليس رابط فيديو يوتيوب.', 'That isn’t a YouTube video link.') + '</p>' : '') +
-        (id ? '<div class="la-yt-prev"><img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="" loading="lazy"><span class="xs muted ltr">' + id + '</span></div>' : '') +
+        (id ? (st.ytPlay === id
+          ? '<div class="la-yt-player"><iframe title="' + L('معاينة الفيديو', 'Video preview') + '" src="https://www.youtube-nocookie.com/embed/' + id + '?rel=0&modestbranding=1&playsinline=1&autoplay=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
+          : '<button type="button" class="la-yt-prev" data-act="la-ytplay" data-v="' + id + '" aria-label="' + L('تشغيل المعاينة', 'Play preview') + '"><span class="la-yt-thumb"><img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="" loading="lazy"><i class="la-yt-play">' + ic('play') + '</i></span><span class="stack"><b class="small">' + L('معاينة قبل الإرسال', 'Preview before sending') + '</b><span class="xs muted">' + L('اضغط للتشغيل هنا داخل الاستوديو', 'Tap to play it here in the studio') + '</span></span></button>') : '') +
         '<div class="row wrap">' + (dirty && (id || !val) ? '<button type="button" class="gbtn sm" data-act="la-ytsave" data-v="' + lid + '"' + (st.busy ? ' disabled' : '') + '>' + ic('check', 's') + (id ? L('حفظ الفيديو', 'Save video') : L('إزالة الفيديو', 'Remove video')) + '</button>' : '') +
         (cur && !dirty ? H.pill('k-green', 'check', L('الفيديو محفوظ', 'Video saved')) : '') + '</div></div>' +
         '<div class="la-sec"><b class="small">' + ic('file', 's') + ' ' + L('ملفات المحاضرة', 'Lecture files') + ' <span class="xs muted">(' + n(fs.length) + '/10)</span></b>' +
@@ -141,6 +143,7 @@
       switch (a) {
         case 'la-open': st.open = st.open === v ? null : v; st.tab = 'md'; st.qs = null; st.ch = null; st.err = ''; st.editing = null; if (st.open) loadLesson(v); H.haptic(); H.render(); return true;
         case 'la-tab': st.tab = v; st.err = ''; H.haptic(); H.render(); return true;
+        case 'la-ytplay': st.ytPlay = v; H.render(); return true;
         case 'la-ytsave':
           var yv = st.yt[v] !== undefined ? st.yt[v] : ''; st.busy = true; H.render();
           post('/api/lecture/media', { lesson_id: v, youtube: ytId(yv) || null }).then(function (r) { if (!r.ok) return fail(r); delete st.yt[v]; var dd = st.lesson[v]; if (dd && dd.media) dd.media.youtube = r.data.youtube; done(r.data.youtube ? L('حُفظ فيديو المحاضرة.', 'Lecture video saved.') : L('أُزيل الفيديو.', 'Video removed.')); });
