@@ -11,12 +11,12 @@
   if (!sp) return;
   var root = document.documentElement, KEY = 'ph.splashAt', now = Date.now(), quick = false, en = false;
   try {
-    var last = +localStorage.getItem(KEY) || 0; quick = now - last < 20 * 3600 * 1000;   // the full opening once a day; a short one the rest of the day localStorage.setItem(KEY, String(now));
+    quick = root.classList.contains('sp-quick');   // decided before the first paint by splash-pre.js
     var lg = localStorage.getItem('ph.lang'); en = lg ? lg === 'en' : !/^ar/i.test(navigator.language || 'ar');
   } catch (e) { /* private mode */ }
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (quick) sp.classList.add('quick');
-  var minMs = reduce ? 500 : quick ? 1950 : 6600, fillMs = Math.max(400, minMs - 200);
+  var minMs = reduce ? 500 : quick ? 1500 : 3800, fillMs = Math.max(400, minMs - 200);
   sp.style.setProperty('--dur', fillMs + 'ms');
   var meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.setAttribute('content', '#081522');   // dark status bar under the splash
   var fill = sp.querySelector('.sp-fill'), pct = sp.querySelector('.sp-pct'), st = sp.querySelector('.sp-st'), t0 = performance.now();
@@ -28,7 +28,7 @@
   function tick() {
     if (done) return;
     var el = performance.now() - t0, target = Math.round(93 * curve((el - 150) / fillMs));
-    if (target > shown) { shown = target; if (pct) pct.textContent = shown + '%'; }
+    if (target > shown + 2 || (target > shown && target >= 93)) { shown = target; if (pct) pct.textContent = shown + '%'; }   // a few text updates, not one per frame
     if (ready && phase === 0 && st) { phase = 1; st.textContent = T[1]; }
     if (ready && loaded && el >= minMs) return complete();
     requestAnimationFrame(tick);

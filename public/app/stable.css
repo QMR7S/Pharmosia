@@ -152,3 +152,20 @@ html[data-theme=dark] .obtn{box-shadow:0 0 22px -8px rgba(82,229,197,.5)}
   html .btn.sm,html .gbtn.sm,html .tgbtn.sm,.wabtn.sm,.dbtn.sm{min-height:42px}
 }
 .btn.ok-t{border-color:color-mix(in srgb,#52E5C5 60%,transparent);color:var(--k-mint);background:color-mix(in srgb,#52E5C5 12%,var(--glass))}
+
+/* ---------- smoothness pass (Android app + phones) ----------
+   1. The background orbs were 340–520 px circles blurred by 80–90 px and moving forever: the phone re-blurred them on
+      every frame of every screen. They are now soft radial gradients (same look, no filter) that only move.
+   2. On touch devices nothing blurs what is behind it any more (backdrop-filter re-renders on every scroll frame);
+      fixed bars and sheets get a slightly more opaque surface instead, so text stays readable. */
+.orb{filter:none!important;background:radial-gradient(closest-side,var(--orb-c,var(--o1)) 0%,color-mix(in srgb,var(--orb-c,var(--o1)) 55%,transparent) 38%,transparent 100%)!important}
+.orb.o1{--orb-c:var(--o1)}.orb.o2{--orb-c:var(--o2)}.orb.o3{--orb-c:var(--o3)}
+@media (hover:none),(max-width:900px){
+  *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html[data-theme=light] .top.glass,html[data-theme=light] .dock,html[data-theme=light] .side.glass,html[data-theme=light] .tst,html[data-theme=light] .cta-bar,html[data-theme=light] .sendbar,html[data-theme=light] .ps-in,html[data-theme=light] .sheet,html[data-theme=light] .dd-menu{background-color:rgba(255,255,255,.94)}
+  html[data-theme=dark] .top.glass,html[data-theme=dark] .dock,html[data-theme=dark] .side.glass,html[data-theme=dark] .tst,html[data-theme=dark] .cta-bar,html[data-theme=dark] .sendbar,html[data-theme=dark] .ps-in,html[data-theme=dark] .sheet,html[data-theme=dark] .dd-menu{background-color:rgba(16,33,50,.96)}
+  .scrim{background-color:rgba(4,10,18,.55)}
+}
+/* While the opening plays, the moving background behind it is switched off, so the opening gets the whole GPU. */
+html.splashing .orbs{visibility:hidden}
+html.splashing .orb{animation-play-state:paused}

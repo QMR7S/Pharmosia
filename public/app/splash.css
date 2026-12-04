@@ -9,11 +9,12 @@
 html.splashing,html.splashing body{overflow:hidden}
 /* While the opening plays, the page itself is the opening's dark: no light frame before it (Android app, slow phones). */
 html.splashing,html.splashing body{background:#081522!important;color-scheme:dark}
-.splash{--k:1;position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+.splash{--k:.58;position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
   background:radial-gradient(120% 80% at 50% 42%,#0E2235 0%,#081522 50%,#050C14 100%);color:#F4F7FA;overflow:hidden;
   font-family:Tajawal,Inter,system-ui,sans-serif;contain:strict;-webkit-user-select:none;user-select:none;
   animation:spFailsafe .6s ease 14s forwards}   /* never trap the app if the script fails */
-.splash.quick{--k:.3}
+.splash.quick,html.sp-quick .splash{--k:.3}
+html.sp-quick .splash .sp-skip{display:none}
 .splash.out{animation:spOut .5s cubic-bezier(.4,0,.2,1) forwards;pointer-events:none}
 .splash img{display:block;-webkit-user-drag:none;pointer-events:none}
 @keyframes spOut{to{opacity:0;transform:scale(1.03);visibility:hidden}}

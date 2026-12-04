@@ -27,6 +27,7 @@ jobs:
     outputs:
       signed: ${{ steps.sign.outputs.signed }}
       version: ${{ steps.ver.outputs.version }}
+      code: ${{ steps.ver.outputs.code }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -36,7 +37,9 @@ jobs:
       - name: Android SDK 36
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
       - id: ver
-        run: echo "version=$(node -p "require('./mobile/package.json').version")" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "version=$(node -p "require('./mobile/package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "code=$(node -p "require('./mobile/package.json').pharmosia.versionCode")" >> "$GITHUB_OUTPUT"
       - name: Create the Android project
         working-directory: mobile
         run: |
@@ -122,12 +125,28 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { name: pharmosia-apk, path: out }
-      - name: Publish
+      - name: Publish on the official website (pharmosia.pages.dev/download)
+        env:
+          TOKEN: ${{ github.token }}
+          V: ${{ needs.build.outputs.version }}
+          CODE: ${{ needs.build.outputs.code }}
+        run: |
+          git clone -q --depth 1 -b main "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" site
+          mkdir -p site/public/download
+          rm -f site/public/download/pharmosia-*.apk
+          cp out/pharmosia.apk site/public/download/pharmosia.apk
+          SIZE=$(stat -c %s out/pharmosia.apk); SHA=$(sha256sum out/pharmosia.apk | cut -d' ' -f1)
+          printf '{\n "versionName": "%s",\n "versionCode": %s,\n "size": %s,\n "sha256": "%s",\n "date": "%s",\n "url": "/download/pharmosia.apk",\n "minAndroid": "7.0"\n}\n' "$V" "$CODE" "$SIZE" "$SHA" "$(date -u +%Y-%m-%d)" > site/public/download/latest.json
+          cd site && git add -A public/download
+          git -c user.name=pharmosia-ci -c user.email=ci@pharmosia.invalid commit -qm "Android app $V on the official website" || exit 0
+          git push -q origin main
+      - name: Keep a GitHub release as a backup copy
         env:
           GH_TOKEN: ${{ github.token }}
           V: ${{ needs.build.outputs.version }}
         run: |
+          gh release view "android-v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && exit 0
           gh release create "android-v$V" out/pharmosia.apk out/pharmosia.apk.sha256 \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "Pharmosia for Android $V" \
-            --notes "تطبيق فارموسيا لأندرويد — الإصدار $V. ثبّت الملف pharmosia.apk (أندرويد 7 فما فوق)."
+            --notes "تطبيق فارموسيا لأندرويد — الإصدار $V. التحميل الرسمي: https://pharmosia.pages.dev/download/pharmosia.apk"
