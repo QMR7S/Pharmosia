@@ -11,6 +11,7 @@ export async function clientError(req,env,json){
  if(env.AUTH_RATE_LIMIT&&!(await env.AUTH_RATE_LIMIT.limit({key:'clienterr:'+ip})).success)return json({ok:true},202);
  let b=null;try{const t=await req.text();b=t.length<=4096?JSON.parse(t):null}catch{b=null}
  const msg=clip(b&&b.message,300);if(!msg)return json({error:'invalid_input'},400);
+ if(/^Script error\.?$/.test(msg)&&!/[a-z]/i.test(String(b.source||'').replace(/:0$/,'')))return json({ok:true},202);   // another site's script (Telegram web view): no detail to act on
  const page=typeof b.page==='string'?(/^#?([a-z]{1,30})/i.exec(b.page)||[])[1]||null:null;   // the page name only, never an id after it
  await q(env.DB,'INSERT INTO client_errors(page,message,source,app,device) VALUES (?,?,?,?,?)',page,msg,clip(b.source,120),clip(b.app,40),deviceLabel(req).replace(/ — .*$/,'')).run();
  return json({ok:true},202);

@@ -217,6 +217,7 @@
     try { if (navigator.sendBeacon && navigator.sendBeacon('/api/log/error', body)) return; } catch (e) { /* */ }
     try { fetch('/api/log/error', { method: 'POST', body: body, keepalive: true, credentials: 'same-origin' }); } catch (e) { /* */ }
   }
-  window.addEventListener('error', function (e) { if (e && e.message) report(e.message, e.filename + ':' + e.lineno); });
+  // "Script error." without a file comes from scripts of other sites (the Telegram web view, extensions): not ours
+  window.addEventListener('error', function (e) { if (e && e.message && !(/^Script error\.?$/.test(e.message) && !e.filename)) report(e.message, e.filename + ':' + e.lineno); });
   window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason; report(r && (r.message || String(r)), r && r.stack && String(r.stack).split('\n')[1]); });
 })();
