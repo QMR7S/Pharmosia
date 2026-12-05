@@ -1,0 +1,102 @@
+{
+ "id": "case.ehc",
+ "order": 72,
+ "title": "Emergency contraception with an enzyme inducer",
+ "title_ar": "موانع الحمل الطارئة مع دواء محفّز للإنزيمات",
+ "system": "community",
+ "system_ar": "الصيدلية المجتمعية",
+ "stage": 4,
+ "level": 2,
+ "refs": [
+  "CPH|Emergency hormonal contraception",
+  "BNF|Levonorgestrel"
+ ],
+ "presentation": {
+  "text": "A 24-year-old woman requests emergency contraception. Unprotected intercourse was **40 hours ago**. She takes **carbamazepine** for epilepsy. She weighs 64 kg and is not breastfeeding. Last period started 12 days ago.",
+  "vitals": [
+   [
+    "Time since UPSI",
+    "40 h"
+   ],
+   [
+    "Weight",
+    "64 kg"
+   ]
+  ],
+  "labs": [],
+  "meds": [
+   "Carbamazepine 400 mg twice daily"
+  ],
+  "figures": []
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "الخيار الأكفأ",
+   "points": 4,
+   "q": "Which emergency contraception is most effective for her?",
+   "options": [
+    "Copper intrauterine device (up to 5 days) — offer and refer",
+    "Ulipristal acetate 30 mg",
+    "Levonorgestrel 1.5 mg",
+    "No method is suitable"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. The Cu-IUD is the most effective method and is not affected by enzyme inducers.",
+    "Ulipristal is reduced by enzyme inducers — not recommended.",
+    "Standard-dose levonorgestrel is reduced by inducers.",
+    "The Cu-IUD remains suitable."
+   ],
+   "teach": "Cu-IUD also provides ongoing contraception.",
+   "ref": "CPH|Emergency hormonal contraception"
+  },
+  {
+   "id": "s2",
+   "title_ar": "إذا رفضت اللولب",
+   "points": 4,
+   "q": "She declines the IUD. Oral option?",
+   "options": [
+    "Levonorgestrel 3 mg (two 1.5 mg tablets) as a single dose now",
+    "Levonorgestrel 1.5 mg single dose",
+    "Ulipristal 30 mg",
+    "Levonorgestrel 1.5 mg daily for 3 days"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. With enzyme inducers (within 4 weeks), double-dose levonorgestrel is advised; ulipristal is not recommended.",
+    "Standard dose may fail.",
+    "Inducer reduces efficacy.",
+    "Not a recognised regimen."
+   ],
+   "teach": "Effective up to 72 h; efficacy falls with time.",
+   "ref": "BNF|Levonorgestrel"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الاستشارة",
+   "points": 3,
+   "q": "Which advice is correct?",
+   "options": [
+    "Take a pregnancy test in 3 weeks if no normal period; discuss long-term contraception not affected by carbamazepine",
+    "The combined pill is the best ongoing method with carbamazepine",
+    "No follow-up is needed",
+    "Ulipristal can be taken next week if worried"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Carbamazepine reduces the efficacy of combined and progestogen-only pills and implants; IUD/IUS or depot are preferred.",
+    "COC efficacy is reduced.",
+    "Follow-up is needed.",
+    "Not appropriate."
+   ],
+   "teach": "Also offer STI testing advice.",
+   "ref": "BNF|Contraceptives — interactions"
+  }
+ ],
+ "summary": [
+  "Cu-IUD is the most effective EC and unaffected by enzyme inducers.",
+  "With enzyme inducers: levonorgestrel 3 mg single dose; avoid ulipristal.",
+  "Advise pregnancy test and suitable long-term contraception."
+ ]
+}

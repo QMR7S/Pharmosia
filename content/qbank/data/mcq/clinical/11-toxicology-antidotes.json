@@ -1,0 +1,458 @@
+{
+ "id": "clin.tox",
+ "title": "Clinical Toxicology & Antidotes",
+ "title_ar": "السموم السريرية والترياقات",
+ "stage": 5,
+ "refs": [
+  "TOX|Principles of Clinical Toxicology",
+  "BNF|Emergency treatment of poisoning"
+ ],
+ "topics": [
+  {
+   "id": "paracetamol",
+   "title": "Paracetamol"
+  },
+  {
+   "id": "antidotes",
+   "title": "Antidotes"
+  },
+  {
+   "id": "toxidromes",
+   "title": "Toxidromes"
+  },
+  {
+   "id": "decontam",
+   "title": "Decontamination"
+  },
+  {
+   "id": "enhanced",
+   "title": "Enhanced elimination"
+  },
+  {
+   "id": "specific",
+   "title": "Specific poisons"
+  }
+ ],
+ "questions": [
+  {
+   "id": "CTX-01",
+   "topic": "paracetamol",
+   "level": 2,
+   "q": "Paracetamol overdose: when is a timed plasma level first interpretable for a single acute ingestion?",
+   "options": [
+    "4 hours after ingestion",
+    "30 minutes after ingestion",
+    "Only after 24 hours",
+    "Any time, including 1 hour"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Absorption is incomplete before 4 h, so earlier levels under-estimate risk.",
+    "Too early.",
+    "Too late — acetylcysteine is most effective within 8 h.",
+    "Levels before 4 h are unreliable."
+   ],
+   "pearl": "UK treatment line: 100 mg/L at 4 h (all patients); staggered or unknown-time overdoses → treat regardless of level.",
+   "ref": "TOX|Paracetamol"
+  },
+  {
+   "id": "CTX-02",
+   "topic": "paracetamol",
+   "level": 2,
+   "q": "The antidote for paracetamol poisoning works by:",
+   "options": [
+    "Replenishing glutathione, which detoxifies NAPQI",
+    "Blocking paracetamol absorption",
+    "Increasing renal excretion of paracetamol",
+    "Antagonising paracetamol at opioid receptors"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Acetylcysteine is a glutathione precursor; NAPQI (from CYP2E1/3A4) is conjugated instead of binding hepatocytes.",
+    "Activated charcoal reduces absorption (within 1 h).",
+    "Not its mechanism.",
+    "Paracetamol does not act on opioid receptors."
+   ],
+   "pearl": "UK regimen: 21-hour acetylcysteine infusion (SNAP 12-h regimens are also used).",
+   "ref": "TOX|Paracetamol"
+  },
+  {
+   "id": "CTX-03",
+   "topic": "antidotes",
+   "level": 1,
+   "q": "Match: opioid overdose with respiratory depression →",
+   "options": [
+    "Naloxone",
+    "Flumazenil",
+    "Atropine",
+    "Glucagon"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Naloxone is a competitive opioid antagonist; short duration — repeat or infuse for long-acting opioids.",
+    "Benzodiazepine antagonist.",
+    "Used for organophosphate/bradycardia.",
+    "Used for β-blocker overdose."
+   ],
+   "pearl": "Naloxone can precipitate acute withdrawal in dependent patients.",
+   "ref": "TOX|Antidotes"
+  },
+  {
+   "id": "CTX-04",
+   "topic": "antidotes",
+   "level": 2,
+   "q": "Why is flumazenil rarely used for benzodiazepine overdose?",
+   "options": [
+    "It can precipitate seizures, especially in mixed overdoses (e.g. with TCAs) or benzodiazepine dependence",
+    "It has no effect on benzodiazepines",
+    "It causes severe hypertension in all patients",
+    "It must be given orally for 3 days"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Benzodiazepine overdose alone is rarely fatal; flumazenil's risks usually outweigh benefits.",
+    "It reverses benzodiazepines.",
+    "Not the main concern.",
+    "It is given IV and acts briefly."
+   ],
+   "pearl": "Supportive care is the mainstay.",
+   "ref": "TOX|Benzodiazepines"
+  },
+  {
+   "id": "CTX-05",
+   "topic": "antidotes",
+   "level": 2,
+   "q": "Organophosphate insecticide poisoning (pinpoint pupils, salivation, bronchorrhoea, bradycardia). First-line drug?",
+   "options": [
+    "Atropine (titrated to dry secretions) plus pralidoxime where indicated",
+    "Naloxone",
+    "Physostigmine",
+    "Neostigmine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Atropine blocks muscarinic effects of acetylcholine excess; pralidoxime reactivates acetylcholinesterase if given early.",
+    "Pupils are pinpoint, but this is cholinergic, not opioid.",
+    "Physostigmine increases acetylcholine — worsens poisoning.",
+    "Also a cholinesterase inhibitor."
+   ],
+   "pearl": "Remember SLUDGE/DUMBELS for the cholinergic toxidrome.",
+   "ref": "TOX|Organophosphates"
+  },
+  {
+   "id": "CTX-06",
+   "topic": "antidotes",
+   "level": 2,
+   "q": "Methanol or ethylene glycol poisoning: specific antidote?",
+   "options": [
+    "Fomepizole (or ethanol) to block alcohol dehydrogenase",
+    "N-acetylcysteine",
+    "Desferrioxamine",
+    "Vitamin K"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Blocking ADH prevents formation of toxic metabolites (formic acid, glycolic/oxalic acid); haemodialysis if severe.",
+    "Paracetamol antidote.",
+    "Iron antidote.",
+    "Warfarin antidote."
+   ],
+   "pearl": "Folinic acid helps formate clearance in methanol poisoning.",
+   "ref": "TOX|Toxic alcohols"
+  },
+  {
+   "id": "CTX-07",
+   "topic": "antidotes",
+   "level": 1,
+   "q": "Iron overdose — chelating antidote:",
+   "options": [
+    "Desferrioxamine",
+    "Dimercaprol",
+    "Penicillamine",
+    "Calcium disodium edetate"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Desferrioxamine binds free iron; urine may turn 'vin rosé'.",
+    "Dimercaprol is for arsenic, mercury, lead.",
+    "Penicillamine for copper (Wilson's) and lead.",
+    "Edetate for lead."
+   ],
+   "pearl": "Iron tablets are radio-opaque; charcoal does not bind iron.",
+   "ref": "TOX|Iron"
+  },
+  {
+   "id": "CTX-08",
+   "topic": "antidotes",
+   "level": 2,
+   "q": "β-blocker overdose with bradycardia and hypotension resistant to atropine. Which drug is a specific option?",
+   "options": [
+    "Glucagon (raises cAMP independent of β-receptors)",
+    "Flumazenil",
+    "Naloxone",
+    "Esmolol"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Glucagon activates adenylate cyclase via its own receptor; high-dose insulin euglycaemia therapy is another option.",
+    "Benzodiazepine antagonist.",
+    "Opioid antagonist.",
+    "Another β-blocker."
+   ],
+   "pearl": "Calcium-channel blocker overdose: IV calcium and high-dose insulin.",
+   "ref": "TOX|Beta-blockers"
+  },
+  {
+   "id": "CTX-09",
+   "topic": "antidotes",
+   "level": 2,
+   "q": "Digoxin toxicity with life-threatening arrhythmia. Specific treatment?",
+   "options": [
+    "Digoxin-specific antibody fragments (DigiFab)",
+    "Calcium gluconate as first-line",
+    "Potassium chloride infusion regardless of level",
+    "Haemodialysis"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Fab fragments bind digoxin and reverse toxicity within 30–60 min.",
+    "IV calcium is traditionally avoided in digoxin toxicity.",
+    "K⁺ should be corrected only if low; acute toxicity often causes hyperkalaemia.",
+    "Large Vd — dialysis removes little."
+   ],
+   "pearl": "Hyperkalaemia in acute digoxin poisoning is a marker of severity.",
+   "ref": "TOX|Digoxin"
+  },
+  {
+   "id": "CTX-10",
+   "topic": "toxidromes",
+   "level": 2,
+   "q": "Hot, dry, flushed skin, dilated pupils, urinary retention, confusion and tachycardia suggest:",
+   "options": [
+    "Anticholinergic toxidrome",
+    "Cholinergic toxidrome",
+    "Opioid toxidrome",
+    "Serotonin syndrome"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. 'Hot as a hare, dry as a bone, red as a beet, blind as a bat, mad as a hatter.'",
+    "Cholinergic: wet (sweating, secretions), small pupils.",
+    "Opioid: small pupils, respiratory depression.",
+    "Serotonin: sweating, clonus, diarrhoea."
+   ],
+   "pearl": "Causes: TCAs, antihistamines, atropine, hyoscine, some plants.",
+   "ref": "TOX|Toxidromes"
+  },
+  {
+   "id": "CTX-11",
+   "topic": "toxidromes",
+   "level": 2,
+   "q": "Which finding best distinguishes serotonin syndrome from neuroleptic malignant syndrome?",
+   "options": [
+    "Clonus and hyperreflexia with rapid onset (hours)",
+    "High temperature",
+    "Raised creatine kinase",
+    "Altered mental status"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Serotonin syndrome: rapid onset, clonus, hyperreflexia, diarrhoea; NMS: slow onset (days), lead-pipe rigidity, bradyreflexia.",
+    "Both can cause hyperthermia.",
+    "Both can raise CK (more in NMS).",
+    "Both alter mental state."
+   ],
+   "pearl": "NMS treatment: stop antipsychotic, cooling, dantrolene or bromocriptine.",
+   "ref": "TOX|Toxidromes"
+  },
+  {
+   "id": "CTX-12",
+   "topic": "decontam",
+   "level": 2,
+   "q": "Activated charcoal is NOT useful for which poisoning?",
+   "options": [
+    "Lithium",
+    "Carbamazepine",
+    "Aspirin within 1 hour",
+    "Theophylline"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Charcoal does not bind metals and alcohols (lithium, iron, ethanol, methanol).",
+    "Charcoal binds carbamazepine (multiple doses may be used).",
+    "Binds salicylates if given early.",
+    "Binds theophylline (multiple doses enhance elimination)."
+   ],
+   "pearl": "Give within 1 hour of ingestion; protect the airway.",
+   "ref": "TOX|Decontamination"
+  },
+  {
+   "id": "CTX-13",
+   "topic": "enhanced",
+   "level": 2,
+   "q": "Severe salicylate poisoning with acidosis — which measure enhances elimination?",
+   "options": [
+    "Urinary alkalinisation with IV sodium bicarbonate (haemodialysis if severe)",
+    "Forced acid diuresis",
+    "Oral ammonium chloride",
+    "Naloxone"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Alkaline urine traps ionised salicylate (weak acid) in the tubule, increasing excretion.",
+    "Acid diuresis would reduce excretion.",
+    "Acidifies urine — wrong direction.",
+    "Not relevant."
+   ],
+   "pearl": "Classic picture: tinnitus, vomiting, respiratory alkalosis then metabolic acidosis.",
+   "ref": "TOX|Salicylates"
+  },
+  {
+   "id": "CTX-14",
+   "topic": "enhanced",
+   "level": 3,
+   "q": "Which poisoning is most effectively treated by haemodialysis?",
+   "options": [
+    "Lithium",
+    "Amitriptyline",
+    "Digoxin",
+    "Diazepam"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Small Vd, low protein binding and water-solubility make lithium dialysable.",
+    "Large Vd, highly protein bound.",
+    "Large Vd.",
+    "Highly protein bound; supportive care."
+   ],
+   "pearl": "Other dialysable toxins: methanol, ethylene glycol, salicylate, metformin lactic acidosis.",
+   "ref": "TOX|Enhanced elimination"
+  },
+  {
+   "id": "CTX-15",
+   "topic": "specific",
+   "level": 2,
+   "q": "Carbon monoxide poisoning: definitive treatment?",
+   "options": [
+    "High-flow 100% oxygen (hyperbaric oxygen in selected severe cases)",
+    "Methylene blue",
+    "Sodium nitrite",
+    "Room air rest"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Oxygen shortens COHb half-life from ~4–5 h (air) to ~1 h (100% O₂).",
+    "Methylene blue treats methaemoglobinaemia.",
+    "Nitrites are used in cyanide poisoning.",
+    "Inadequate."
+   ],
+   "pearl": "Pulse oximetry falsely reads normal — use co-oximetry.",
+   "ref": "TOX|Carbon monoxide"
+  },
+  {
+   "id": "CTX-16",
+   "topic": "specific",
+   "level": 3,
+   "q": "Methaemoglobinaemia from dapsone or benzocaine (cyanosis, 'chocolate' blood, normal PaO₂). Antidote?",
+   "options": [
+    "Methylene blue (methylthioninium chloride)",
+    "Hydroxocobalamin",
+    "Desferrioxamine",
+    "Atropine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Methylene blue reduces methaemoglobin back to haemoglobin via NADPH methaemoglobin reductase.",
+    "Cyanide antidote.",
+    "Iron chelator.",
+    "Anticholinergic."
+   ],
+   "pearl": "Avoid methylene blue in G6PD deficiency (haemolysis).",
+   "ref": "TOX|Methaemoglobinaemia"
+  },
+  {
+   "id": "CTX-17",
+   "topic": "specific",
+   "level": 2,
+   "q": "Cyanide poisoning (fire smoke) with lactic acidosis — first-line antidote in the UK?",
+   "options": [
+    "Hydroxocobalamin",
+    "Naloxone",
+    "Glucagon",
+    "Fomepizole"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Hydroxocobalamin binds cyanide to form cyanocobalamin (excreted in urine).",
+    "Opioid antagonist.",
+    "β-blocker overdose.",
+    "Toxic alcohols."
+   ],
+   "pearl": "Sodium thiosulfate is also used.",
+   "ref": "TOX|Cyanide"
+  },
+  {
+   "id": "CTX-18",
+   "topic": "specific",
+   "level": 2,
+   "q": "Heparin overdose with bleeding — reversal agent:",
+   "options": [
+    "Protamine sulfate",
+    "Vitamin K",
+    "Idarucizumab",
+    "Tranexamic acid alone"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Protamine binds heparin (fully for UFH, partially for LMWH).",
+    "Warfarin.",
+    "Dabigatran.",
+    "Antifibrinolytic, not a heparin antidote."
+   ],
+   "pearl": "Protamine can cause hypotension and anaphylaxis; give slowly.",
+   "ref": "TOX|Antidotes"
+  },
+  {
+   "id": "CTX-19",
+   "topic": "specific",
+   "level": 2,
+   "q": "Isoniazid overdose causing seizures resistant to benzodiazepines. Specific antidote?",
+   "options": [
+    "Pyridoxine (vitamin B6)",
+    "Thiamine",
+    "Folic acid",
+    "Vitamin K"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Isoniazid depletes pyridoxine → reduced GABA synthesis → seizures.",
+    "Thiamine prevents Wernicke's in alcohol misuse.",
+    "Not relevant.",
+    "Not relevant."
+   ],
+   "pearl": "Pyridoxine is also given prophylactically with isoniazid to prevent neuropathy.",
+   "ref": "TOX|Isoniazid"
+  },
+  {
+   "id": "CTX-20",
+   "topic": "specific",
+   "level": 2,
+   "q": "Lead poisoning in a child (anaemia with basophilic stippling, abdominal pain). Chelating agent?",
+   "options": [
+    "Succimer (DMSA) or sodium calcium edetate",
+    "Desferrioxamine",
+    "Fomepizole",
+    "Flumazenil"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Lead chelators: succimer (oral), sodium calcium edetate, dimercaprol in severe encephalopathy.",
+    "Iron.",
+    "Toxic alcohols.",
+    "Benzodiazepines."
+   ],
+   "pearl": "Remove the source of exposure.",
+   "ref": "TOX|Heavy metals"
+  }
+ ]
+}

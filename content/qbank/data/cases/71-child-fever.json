@@ -1,0 +1,142 @@
+{
+ "id": "case.child-fever",
+ "order": 71,
+ "title": "A mother asks for fever medicine for her toddler",
+ "title_ar": "أم تطلب خافض حرارة لطفلها",
+ "system": "community",
+ "system_ar": "الصيدلية المجتمعية",
+ "stage": 4,
+ "level": 1,
+ "refs": [
+  "BNFC|Paracetamol",
+  "CPH|Fever in children"
+ ],
+ "presentation": {
+  "text": "A mother asks for 'something for fever' for her son, 2 years old, weighing **12 kg**. He has had a runny nose and fever for 1 day. He is drinking, playing between fever spikes, and has a normal rash-free skin. She already gave him a 'children's cold sachet' this morning.",
+  "vitals": [
+   [
+    "Age",
+    "2 years"
+   ],
+   [
+    "Weight",
+    "12 kg"
+   ],
+   [
+    "Temp (home)",
+    "38.6 °C",
+    true
+   ]
+  ],
+  "labs": [],
+  "meds": [
+   "Children's cold & flu sachet (contains paracetamol 120 mg + phenylephrine) — 1 dose this morning"
+  ],
+  "figures": [
+   {
+    "src": "child-dose-table",
+    "caption": "Child dose table by weight."
+   }
+  ]
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "تقييم الخطورة",
+   "points": 3,
+   "q": "Can this child be managed in the pharmacy?",
+   "options": [
+    "Yes — no red flags (alert, drinking, no rash, >3 months); give advice and safety-net",
+    "No — all fevers need a doctor",
+    "No — he needs antibiotics",
+    "Yes, but only with aspirin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Red flags: <3 months with ≥38 °C, non-blanching rash, drowsiness, breathing difficulty, dehydration, seizures, fever >5 days.",
+    "Most childhood fevers are viral and self-limiting.",
+    "Viral cold — antibiotics do not help.",
+    "Aspirin is contraindicated under 16 (Reye's syndrome)."
+   ],
+   "teach": "Safety-net: when to seek urgent help.",
+   "ref": "CPH|Fever in children"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الجرعة حسب الوزن",
+   "points": 4,
+   "q": "Paracetamol at 15 mg/kg for 12 kg — dose and volume of 120 mg/5 mL suspension?",
+   "options": [
+    "180 mg = 7.5 mL",
+    "120 mg = 5 mL",
+    "240 mg = 10 mL",
+    "360 mg = 15 mL"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. 15 × 12 = 180 mg; 180 ÷ 24 mg/mL = 7.5 mL. (OTC labels use age bands: 2–4 years 7.5 mL of 120 mg/5 mL.)",
+    "10 mg/kg — lower than needed.",
+    "20 mg/kg — above the standard dose.",
+    "30 mg/kg — double dose."
+   ],
+   "teach": "Use the oral syringe supplied.",
+   "ref": "BNFC|Paracetamol",
+   "reveal": {
+    "text": "She mentions the morning sachet — it contained paracetamol.",
+    "figures": [
+     {
+      "src": "child-dose-table",
+      "caption": "Weight-based doses for paracetamol and ibuprofen."
+     }
+    ]
+   }
+  },
+  {
+   "id": "s3",
+   "title_ar": "تكرار الباراسيتامول",
+   "points": 4,
+   "q": "What is the key safety advice now?",
+   "options": [
+    "Count the sachet's paracetamol: no more than 4 paracetamol doses in 24 h, at least 4 h apart; do not combine paracetamol products",
+    "Give the suspension now in addition to more sachets",
+    "Alternate both drugs every hour",
+    "Paracetamol is not in cold sachets"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Duplicate paracetamol from combination products is a common cause of accidental overdose.",
+    "Duplicate dosing.",
+    "Too frequent; NICE advises not to give both together routinely — alternate only if distress persists before the next dose.",
+    "Many cold products contain paracetamol."
+   ],
+   "teach": "Phenylephrine-containing cold products are not recommended under 6 years.",
+   "ref": "CPH|Fever in children"
+  },
+  {
+   "id": "s4",
+   "title_ar": "متى يراجع",
+   "points": 3,
+   "q": "Which safety-net advice is correct?",
+   "options": [
+    "Seek urgent help if drowsy, breathing fast, non-blanching rash, not drinking/fewer wet nappies, or fever lasting >5 days",
+    "Return only if fever lasts 3 weeks",
+    "Fever itself damages the brain at 38.5 °C",
+    "Cold sponging is essential"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Treat the child's distress, not the number; antipyretics do not prevent febrile seizures.",
+    "Too late.",
+    "Not true.",
+    "Tepid sponging is not recommended."
+   ],
+   "teach": "",
+   "ref": "CPH|Fever in children"
+  }
+ ],
+ "summary": [
+  "Check red flags first (age <3 months, rash, drowsiness, dehydration, fever >5 days).",
+  "Dose by weight: paracetamol 15 mg/kg (max 4 doses/24 h); ibuprofen 10 mg/kg (max 3 doses/24 h, from 3 months/5 kg).",
+  "Watch for hidden paracetamol in combination cold products."
+ ]
+}

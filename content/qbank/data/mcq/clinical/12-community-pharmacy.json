@@ -1,0 +1,474 @@
+{
+ "id": "clin.community",
+ "title": "Community Pharmacy & Minor Ailments",
+ "title_ar": "الصيدلية المجتمعية والأمراض البسيطة",
+ "stage": 5,
+ "refs": [
+  "CPH|Community pharmacy practice",
+  "BNF|Monographs"
+ ],
+ "topics": [
+  {
+   "id": "referral",
+   "title": "Red flags & referral"
+  },
+  {
+   "id": "pain",
+   "title": "Pain & headache"
+  },
+  {
+   "id": "git",
+   "title": "Gastrointestinal"
+  },
+  {
+   "id": "skin",
+   "title": "Skin & infestations"
+  },
+  {
+   "id": "eye",
+   "title": "Eye"
+  },
+  {
+   "id": "resp",
+   "title": "Respiratory & allergy"
+  },
+  {
+   "id": "smoking",
+   "title": "Smoking cessation"
+  },
+  {
+   "id": "women",
+   "title": "Women’s health"
+  },
+  {
+   "id": "children",
+   "title": "Children"
+  },
+  {
+   "id": "interactions",
+   "title": "Counselling & interactions"
+  }
+ ],
+ "questions": [
+  {
+   "id": "CP-01",
+   "topic": "referral",
+   "level": 2,
+   "q": "A 50-year-old asks for an antacid for 'heartburn' that started 2 weeks ago, with weight loss and difficulty swallowing. Best action?",
+   "options": [
+    "Refer urgently to a doctor (red-flag symptoms)",
+    "Sell an alginate and review in a month",
+    "Sell omeprazole 20 mg for 4 weeks",
+    "Advise smaller meals only"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. New dyspepsia over 55, dysphagia, weight loss, vomiting, GI bleeding or anaemia are alarm features for upper-GI cancer.",
+    "Delays diagnosis of a possible malignancy.",
+    "OTC PPIs can mask symptoms — not with red flags.",
+    "Lifestyle advice alone is unsafe here."
+   ],
+   "pearl": "WWHAM: Who, What symptoms, How long, Action taken, Medication.",
+   "ref": "CPH|Dyspepsia"
+  },
+  {
+   "id": "CP-02",
+   "topic": "referral",
+   "level": 2,
+   "q": "Which patient asking for an OTC cough remedy needs referral?",
+   "options": [
+    "Cough for 4 weeks with blood-stained sputum",
+    "Dry cough for 4 days with a cold",
+    "Child of 8 with a tickly cough for 3 days",
+    "Smoker with a 1-week productive cough and no other symptoms"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Haemoptysis and a cough lasting >3 weeks are red flags (TB, malignancy).",
+    "Typical self-limiting viral cough.",
+    "Usually self-limiting; honey and lemon (over 1 year).",
+    "Can be managed with advice; refer if persisting >3 weeks."
+   ],
+   "pearl": "Avoid OTC cough and cold medicines in children under 6.",
+   "ref": "CPH|Cough"
+  },
+  {
+   "id": "CP-03",
+   "topic": "pain",
+   "level": 1,
+   "q": "OTC ibuprofen should not be sold to which customer?",
+   "options": [
+    "A patient taking warfarin",
+    "A healthy 25-year-old with a sprain",
+    "A 30-year-old with period pain",
+    "A 40-year-old with a headache"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. NSAIDs increase bleeding risk with anticoagulants (GI ulceration and antiplatelet effect).",
+    "Suitable.",
+    "NSAIDs are first-line for dysmenorrhoea.",
+    "Suitable for short-term use."
+   ],
+   "pearl": "Also avoid in active peptic ulcer, severe heart failure, and caution in asthma (NSAID-sensitive).",
+   "ref": "CPH|Pain"
+  },
+  {
+   "id": "CP-04",
+   "topic": "pain",
+   "level": 2,
+   "q": "Medication-overuse headache is most likely when simple analgesics are taken on:",
+   "options": [
+    "15 or more days per month (10+ days for opioids/triptans/combination)",
+    "2 days per month",
+    "Only at night",
+    "1 day a week"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Frequent analgesic use causes daily headaches; management is withdrawal.",
+    "Infrequent use is safe.",
+    "Timing is not the criterion.",
+    "Below the threshold."
+   ],
+   "pearl": "Advise headache diary and referral if overuse.",
+   "ref": "CPH|Headache"
+  },
+  {
+   "id": "CP-05",
+   "topic": "git",
+   "level": 1,
+   "q": "Acute diarrhoea in an adult for 1 day, no blood or fever. First-line advice?",
+   "options": [
+    "Oral rehydration salts and fluids; loperamide may be used for symptom relief",
+    "Antibiotics",
+    "Stop all fluids",
+    "Codeine at high dose"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Most cases are viral and self-limiting; rehydration is key.",
+    "Not indicated for uncomplicated diarrhoea.",
+    "Dangerous — dehydration.",
+    "Not appropriate."
+   ],
+   "pearl": "Refer: blood, high fever, >3 days in adults, elderly or children with dehydration, recent travel/antibiotics (C. difficile).",
+   "ref": "CPH|Diarrhoea"
+  },
+  {
+   "id": "CP-06",
+   "topic": "git",
+   "level": 2,
+   "q": "Loperamide should not be used in which situation?",
+   "options": [
+    "Bloody diarrhoea or suspected C. difficile/infective colitis",
+    "Traveller's diarrhoea in an adult without fever",
+    "Short-term diarrhoea in a 30-year-old",
+    "Diarrhoea from IBS diagnosed by a doctor"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Slowing gut transit can worsen invasive infections and risk toxic megacolon.",
+    "Acceptable short-term.",
+    "Acceptable.",
+    "Licensed OTC for diagnosed IBS in adults."
+   ],
+   "pearl": "Not OTC under 12 years.",
+   "ref": "CPH|Diarrhoea"
+  },
+  {
+   "id": "CP-07",
+   "topic": "git",
+   "level": 1,
+   "q": "A pregnant woman asks for a laxative. First-line?",
+   "options": [
+    "Increase fibre and fluids; bulk-forming laxative (ispaghula) or lactulose",
+    "Senna as first-line every night",
+    "Bisacodyl suppository daily",
+    "Liquid paraffin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Bulk-forming and osmotic laxatives are not absorbed and are safe.",
+    "Stimulants are second-line.",
+    "Not first-line.",
+    "Liquid paraffin is not recommended."
+   ],
+   "pearl": "",
+   "ref": "CPH|Constipation"
+  },
+  {
+   "id": "CP-08",
+   "topic": "skin",
+   "level": 2,
+   "q": "A woman has vaginal thrush for the first time. Best action?",
+   "options": [
+    "Refer to the doctor (first episode should be diagnosed)",
+    "Sell clotrimazole pessary",
+    "Sell fluconazole 150 mg capsule",
+    "Advise yoghurt only"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. OTC treatment is for recurrence of previously diagnosed thrush; first episodes need diagnosis.",
+    "Only after a previous diagnosis.",
+    "Only after a previous diagnosis; not in pregnancy.",
+    "Not evidence-based."
+   ],
+   "pearl": "Refer also: pregnant, <16 or >60, >2 episodes in 6 months, abnormal discharge, diabetes.",
+   "ref": "CPH|Vaginal thrush"
+  },
+  {
+   "id": "CP-09",
+   "topic": "skin",
+   "level": 1,
+   "q": "Head lice treatment counselling:",
+   "options": [
+    "Use dimeticone 4% lotion, repeat after 7 days, and detection comb all family members",
+    "Treat everyone in the house even without lice",
+    "One application is always enough",
+    "Use permethrin 5% cream on the scalp"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Physical insecticides (dimeticone) are first-line; repeat to kill newly hatched lice.",
+    "Only treat those with live lice.",
+    "A second application is needed.",
+    "Permethrin 5% cream is for scabies."
+   ],
+   "pearl": "Wet combing is an alternative.",
+   "ref": "CPH|Head lice"
+  },
+  {
+   "id": "CP-10",
+   "topic": "skin",
+   "level": 2,
+   "q": "Scabies treatment with permethrin 5% cream:",
+   "options": [
+    "Apply to the whole body (including scalp/face in elderly and children), leave 8–12 h, repeat after 7 days; treat all contacts",
+    "Apply only to itchy areas once",
+    "Treat only the patient",
+    "Stop if itching persists after 1 day"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Mites spread widely; contacts must be treated simultaneously.",
+    "Insufficient.",
+    "Re-infestation.",
+    "Itch can persist 2–3 weeks after successful treatment."
+   ],
+   "pearl": "Wash clothing and bedding at ≥50 °C.",
+   "ref": "CPH|Scabies"
+  },
+  {
+   "id": "CP-11",
+   "topic": "skin",
+   "level": 1,
+   "q": "Which hydrocortisone cream may be sold OTC (UK) for adult eczema?",
+   "options": [
+    "Hydrocortisone 1% for up to 7 days, not on the face or broken skin",
+    "Betamethasone 0.1%",
+    "Clobetasol 0.05%",
+    "Hydrocortisone 1% on the face for months"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Mild steroid OTC with restrictions; potent steroids are POM.",
+    "Potent — prescription only.",
+    "Very potent — prescription only.",
+    "Not allowed on face OTC; long-term use causes atrophy."
+   ],
+   "pearl": "Fingertip unit: 1 FTU ≈ 0.5 g covers two adult palms.",
+   "ref": "CPH|Eczema"
+  },
+  {
+   "id": "CP-12",
+   "topic": "eye",
+   "level": 2,
+   "q": "Which eye symptom needs urgent referral rather than OTC treatment?",
+   "options": [
+    "Painful red eye with reduced vision and photophobia",
+    "Bilateral itchy eyes in hay fever season",
+    "Sticky eye with gritty feeling, normal vision",
+    "Bilateral watery eyes with a cold"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Pain, photophobia and visual loss suggest keratitis, iritis or acute glaucoma.",
+    "Allergic conjunctivitis — antihistamine/sodium cromoglicate.",
+    "Bacterial conjunctivitis — often self-limiting; chloramphenicol drops OTC (age ≥2).",
+    "Viral conjunctivitis."
+   ],
+   "pearl": "Contact lens wearers with red eye need referral (Acanthamoeba/pseudomonas keratitis).",
+   "ref": "CPH|Eye conditions"
+  },
+  {
+   "id": "CP-13",
+   "topic": "resp",
+   "level": 2,
+   "q": "Pseudoephedrine should be avoided in which patient?",
+   "options": [
+    "Uncontrolled hypertension or taking an MAOI",
+    "Seasonal rhinitis in a healthy adult",
+    "Common cold in a 30-year-old",
+    "Sinus congestion in a 40-year-old"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Sympathomimetic decongestants raise BP; with MAOIs they can cause hypertensive crisis.",
+    "Can be used short-term.",
+    "Can be used.",
+    "Can be used."
+   ],
+   "pearl": "Topical decongestants: max 7 days (rebound congestion).",
+   "ref": "CPH|Colds"
+  },
+  {
+   "id": "CP-14",
+   "topic": "resp",
+   "level": 1,
+   "q": "Hay fever in a driver. Which antihistamine is preferred?",
+   "options": [
+    "Loratadine or cetirizine (non-sedating)",
+    "Chlorphenamine",
+    "Promethazine",
+    "Diphenhydramine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Second-generation antihistamines cross the BBB less.",
+    "Sedating.",
+    "Sedating.",
+    "Sedating."
+   ],
+   "pearl": "Intranasal corticosteroids are most effective for persistent nasal symptoms.",
+   "ref": "CPH|Hay fever"
+  },
+  {
+   "id": "CP-15",
+   "topic": "smoking",
+   "level": 2,
+   "q": "A smoker of 20 cigarettes/day wants NRT. Best option?",
+   "options": [
+    "Combination NRT: 24-h or 16-h patch plus a short-acting form (gum, lozenge, spray)",
+    "Patch alone at the lowest strength",
+    "Gum only once a day",
+    "Varenicline OTC"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Combination NRT doubles quit rates compared with single products.",
+    "Under-dosing.",
+    "Inadequate.",
+    "Varenicline is POM (prescription)."
+   ],
+   "pearl": "Smoking cessation lowers clozapine/theophylline needs (CYP1A2 induction ends).",
+   "ref": "CPH|Smoking cessation"
+  },
+  {
+   "id": "CP-16",
+   "topic": "women",
+   "level": 2,
+   "q": "Levonorgestrel emergency contraception is effective up to:",
+   "options": [
+    "72 hours after unprotected intercourse (ulipristal up to 120 h)",
+    "12 hours",
+    "7 days",
+    "Only before intercourse"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Efficacy falls with time; the copper IUD is most effective (up to 5 days).",
+    "Too short.",
+    "Too long.",
+    "Not correct."
+   ],
+   "pearl": "Double the levonorgestrel dose (3 mg) with enzyme inducers or BMI >26/weight >70 kg.",
+   "ref": "CPH|Emergency contraception"
+  },
+  {
+   "id": "CP-17",
+   "topic": "children",
+   "level": 2,
+   "q": "Fever in a 2-month-old (temperature 38.5 °C). Pharmacist action?",
+   "options": [
+    "Refer immediately for medical assessment",
+    "Sell paracetamol suspension and review tomorrow",
+    "Sell ibuprofen suspension",
+    "Advise tepid sponging only"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Fever ≥38 °C in infants under 3 months is a red flag for serious infection.",
+    "Paracetamol use below 2 months only on medical advice (except post-vaccination).",
+    "Ibuprofen OTC is from 3 months and ≥5 kg.",
+    "Not appropriate."
+   ],
+   "pearl": "Post-vaccination fever at 2 and 4 months: paracetamol may be given per guidance.",
+   "ref": "BNFC|Fever"
+  },
+  {
+   "id": "CP-18",
+   "topic": "interactions",
+   "level": 2,
+   "q": "A customer on simvastatin asks about drinking grapefruit juice daily. Advice?",
+   "options": [
+    "Avoid grapefruit juice — it inhibits CYP3A4 and raises simvastatin levels",
+    "No interaction",
+    "Grapefruit lowers simvastatin levels",
+    "Only a problem with pravastatin"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Intestinal CYP3A4 inhibition increases exposure → myopathy risk.",
+    "There is an interaction.",
+    "Wrong direction.",
+    "Pravastatin is not CYP3A4-dependent."
+   ],
+   "pearl": "Also relevant for ciclosporin, some CCBs (felodipine).",
+   "ref": "CPH|Interactions"
+  },
+  {
+   "id": "CP-19",
+   "topic": "interactions",
+   "level": 2,
+   "q": "A patient on levothyroxine wants to buy calcium carbonate supplements. Advice?",
+   "options": [
+    "Separate the doses by at least 4 hours",
+    "Take them together for better absorption",
+    "Calcium increases levothyroxine toxicity",
+    "No advice needed"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Calcium binds levothyroxine in the gut and reduces absorption.",
+    "Reduces absorption.",
+    "Not toxicity.",
+    "Counselling is needed."
+   ],
+   "pearl": "The same applies to iron and antacids.",
+   "ref": "BNF|Levothyroxine sodium"
+  },
+  {
+   "id": "CP-20",
+   "topic": "interactions",
+   "level": 3,
+   "q": "A patient on sertraline asks for St John's wort for low mood. Advice?",
+   "options": [
+    "Do not combine — risk of serotonin syndrome; St John's wort also induces enzymes",
+    "Safe to combine",
+    "It will lower sertraline side effects",
+    "Take them at different times of day to avoid the interaction"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. St John's wort is serotonergic and a CYP3A4/P-gp inducer (reduces many drugs: ciclosporin, OCPs, warfarin).",
+    "Not safe.",
+    "Incorrect.",
+    "Timing does not prevent the interaction."
+   ],
+   "pearl": "",
+   "ref": "CPH|Herbal interactions"
+  }
+ ]
+}

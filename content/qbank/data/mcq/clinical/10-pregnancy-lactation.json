@@ -1,0 +1,345 @@
+{
+ "id": "clin.pregnancy",
+ "title": "Pregnancy & Breastfeeding",
+ "title_ar": "الحمل والرضاعة",
+ "stage": 5,
+ "refs": [
+  "PREG|Drugs in pregnancy handbook",
+  "BNF|Pregnancy and breast-feeding"
+ ],
+ "topics": [
+  {
+   "id": "principles",
+   "title": "Principles"
+  },
+  {
+   "id": "teratogens",
+   "title": "Teratogens"
+  },
+  {
+   "id": "conditions",
+   "title": "Conditions in pregnancy"
+  },
+  {
+   "id": "lactation",
+   "title": "Breastfeeding"
+  }
+ ],
+ "questions": [
+  {
+   "id": "PG-01",
+   "topic": "principles",
+   "level": 1,
+   "q": "During which period is the embryo most vulnerable to structural malformations from drugs?",
+   "options": [
+    "Weeks 3–8 after conception (organogenesis)",
+    "The first 2 weeks after conception",
+    "The third trimester only",
+    "During labour"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Organogenesis (roughly days 15–60) is when teratogens cause major structural defects.",
+    "Days 0–14 follow an 'all-or-none' pattern: loss of the embryo or normal development.",
+    "Later exposure mainly affects growth and function (e.g. ACE inhibitors, NSAIDs), not major structure.",
+    "Labour exposure affects the neonate (e.g. opioid respiratory depression), not organ formation."
+   ],
+   "pearl": "Many women do not know they are pregnant during organogenesis — review teratogens in all women of child-bearing potential.",
+   "ref": "PREG|General principles"
+  },
+  {
+   "id": "PG-02",
+   "topic": "principles",
+   "level": 1,
+   "q": "Which supplement is recommended before conception and through the first 12 weeks for a woman with no extra risk factors?",
+   "options": [
+    "Folic acid 400 micrograms daily",
+    "Folic acid 5 mg daily",
+    "Vitamin A 10,000 units daily",
+    "Iron 200 mg three times daily"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Folic acid 400 micrograms daily from before conception to week 12 reduces neural tube defects.",
+    "5 mg is for higher risk: previous NTD, antiepileptics, diabetes, BMI ≥30, sickle cell, thalassaemia.",
+    "High-dose vitamin A (retinol) is teratogenic.",
+    "Routine iron is not given to all women; treat deficiency if present."
+   ],
+   "pearl": "Vitamin D 10 micrograms daily is also advised in pregnancy and breastfeeding (UK).",
+   "ref": "BNF|Folic acid"
+  },
+  {
+   "id": "PG-03",
+   "topic": "principles",
+   "level": 2,
+   "q": "A woman taking lamotrigine for epilepsy plans pregnancy. Which folic acid dose is advised?",
+   "options": [
+    "5 mg daily",
+    "400 micrograms daily",
+    "Folic acid is not needed",
+    "1 mg weekly"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Antiepileptic drugs raise the risk of neural tube defects; high-dose folic acid (5 mg) is advised before conception and in the first trimester.",
+    "Standard dose is for low-risk women.",
+    "Supplementation is recommended.",
+    "Weekly dosing is not a recommended regimen."
+   ],
+   "pearl": "Lamotrigine levels fall in pregnancy (increased clearance) — monitor clinically and adjust.",
+   "ref": "BNF|Folic acid"
+  },
+  {
+   "id": "PG-04",
+   "topic": "teratogens",
+   "level": 1,
+   "q": "Which drug is a major teratogen that requires a pregnancy prevention programme?",
+   "options": [
+    "Isotretinoin",
+    "Paracetamol",
+    "Amoxicillin",
+    "Levothyroxine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Oral retinoids cause severe craniofacial, cardiac and CNS defects; a pregnancy prevention programme with testing is mandatory.",
+    "Paracetamol is the analgesic of choice in pregnancy.",
+    "Penicillins are considered safe.",
+    "Levothyroxine must be continued (dose often increases)."
+   ],
+   "pearl": "Other major teratogens: valproate, warfarin, methotrexate, mycophenolate, thalidomide, lithium (Ebstein's).",
+   "ref": "PREG|Teratogens"
+  },
+  {
+   "id": "PG-05",
+   "topic": "teratogens",
+   "level": 2,
+   "q": "A woman on warfarin for a mechanical heart valve becomes pregnant. What is the key concern in weeks 6–12?",
+   "options": [
+    "Warfarin embryopathy (nasal hypoplasia, stippled epiphyses) — specialist switch to LMWH is usually advised",
+    "Warfarin has no fetal effects",
+    "Neonatal grey baby syndrome",
+    "Fetal hypothyroidism"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Warfarin crosses the placenta; first-trimester exposure causes embryopathy and later exposure causes fetal bleeding.",
+    "It is teratogenic.",
+    "Grey baby syndrome is chloramphenicol.",
+    "Fetal hypothyroidism is related to iodine/antithyroid drugs."
+   ],
+   "pearl": "Heparins do not cross the placenta.",
+   "ref": "PREG|Anticoagulants"
+  },
+  {
+   "id": "PG-06",
+   "topic": "teratogens",
+   "level": 2,
+   "q": "Which drug class should be avoided in the third trimester because it can cause premature closure of the ductus arteriosus?",
+   "options": [
+    "NSAIDs (e.g. ibuprofen)",
+    "Penicillins",
+    "Paracetamol",
+    "Labetalol"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Prostaglandins keep the ductus open; NSAIDs inhibit them and can also cause oligohydramnios.",
+    "Penicillins are safe.",
+    "Paracetamol is preferred.",
+    "Labetalol is first-line for hypertension in pregnancy."
+   ],
+   "pearl": "Low-dose aspirin (75–150 mg) from 12 weeks is used to prevent pre-eclampsia in high-risk women.",
+   "ref": "PREG|Analgesics"
+  },
+  {
+   "id": "PG-07",
+   "topic": "conditions",
+   "level": 1,
+   "q": "First-line treatment of a lower UTI in pregnancy (UK) with normal renal function:",
+   "options": [
+    "Nitrofurantoin (avoid at term) or cefalexin/amoxicillin guided by sensitivity",
+    "Trimethoprim in the first trimester",
+    "Ciprofloxacin",
+    "Doxycycline"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Nitrofurantoin is first-line except near term (neonatal haemolysis); amoxicillin if sensitive, cefalexin alternative.",
+    "Trimethoprim is a folate antagonist — avoid in the first trimester.",
+    "Quinolones are avoided in pregnancy.",
+    "Tetracyclines are contraindicated (teeth and bone)."
+   ],
+   "pearl": "Send a urine culture in pregnancy — asymptomatic bacteriuria must be treated too.",
+   "ref": "BNF|Urinary-tract infections"
+  },
+  {
+   "id": "PG-08",
+   "topic": "conditions",
+   "level": 2,
+   "q": "Nausea and vomiting of pregnancy not controlled by diet. A first-line antiemetic is:",
+   "options": [
+    "Cyclizine or promethazine (or prochlorperazine)",
+    "Ondansetron as the routine first choice",
+    "Metoclopramide for long-term use",
+    "Domperidone at high dose"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Antihistamines (cyclizine, promethazine) and phenothiazines are first-line; ondansetron and metoclopramide are second-line.",
+    "Second-line; small signal for orofacial clefts in the first trimester.",
+    "Second-line, limited to 5 days (extrapyramidal effects).",
+    "Not first-line; cardiac risk at high doses."
+   ],
+   "pearl": "Hyperemesis needs fluids, thiamine and VTE prophylaxis assessment.",
+   "ref": "BNF|Nausea and vomiting in pregnancy"
+  },
+  {
+   "id": "PG-09",
+   "topic": "conditions",
+   "level": 2,
+   "q": "Which antihypertensive is first line for hypertension in pregnancy (UK)?",
+   "options": [
+    "Labetalol",
+    "Ramipril",
+    "Losartan",
+    "Bendroflumethiazide"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Labetalol is first-line; nifedipine MR and methyldopa are alternatives.",
+    "ACE inhibitors are fetotoxic.",
+    "ARBs are fetotoxic.",
+    "Diuretics are avoided (reduce plasma volume)."
+   ],
+   "pearl": "Avoid labetalol in asthma; use nifedipine instead.",
+   "ref": "DIP|Hypertension in pregnancy"
+  },
+  {
+   "id": "PG-10",
+   "topic": "conditions",
+   "level": 2,
+   "q": "Pre-existing hypothyroidism: what happens to the levothyroxine requirement in pregnancy?",
+   "options": [
+    "It usually increases — raise the dose (often by 25–50 micrograms) as soon as pregnancy is confirmed and check TFTs",
+    "It falls, so stop levothyroxine",
+    "No change is needed",
+    "Switch to carbimazole"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Increased thyroid-binding globulin and fetal needs raise the requirement; maternal hypothyroidism harms fetal neurodevelopment.",
+    "Stopping is harmful.",
+    "Requirements usually rise.",
+    "Carbimazole treats hyperthyroidism."
+   ],
+   "pearl": "Propylthiouracil is preferred over carbimazole in the first trimester for hyperthyroidism.",
+   "ref": "BNF|Levothyroxine sodium"
+  },
+  {
+   "id": "PG-11",
+   "topic": "lactation",
+   "level": 1,
+   "q": "Which analgesic is preferred for a breastfeeding mother?",
+   "options": [
+    "Paracetamol (ibuprofen is also acceptable)",
+    "Codeine",
+    "Aspirin 600 mg regularly",
+    "Tramadol at high dose"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Paracetamol and ibuprofen pass into milk in small, safe amounts.",
+    "Codeine: risk of morphine toxicity in infants of ultra-rapid metabolisers.",
+    "Aspirin: theoretical risk of Reye's syndrome in the infant.",
+    "Opioids can sedate the infant."
+   ],
+   "pearl": "Use the LactMed database or UK Drugs in Lactation Advisory Service for specific drugs.",
+   "ref": "BNF|Prescribing in breast-feeding"
+  },
+  {
+   "id": "PG-12",
+   "topic": "lactation",
+   "level": 2,
+   "q": "Which drug is generally avoided in breastfeeding?",
+   "options": [
+    "Amiodarone",
+    "Sertraline",
+    "Amoxicillin",
+    "Labetalol"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Amiodarone (iodine content, long half-life) can affect the infant's thyroid; avoid.",
+    "Sertraline is a preferred antidepressant in breastfeeding.",
+    "Amoxicillin is compatible.",
+    "Labetalol is compatible."
+   ],
+   "pearl": "Also avoid: lithium (specialist), cytotoxics, high-dose iodine, combined hormonal contraceptives before 6 weeks.",
+   "ref": "BNF|Prescribing in breast-feeding"
+  },
+  {
+   "id": "PG-13",
+   "topic": "lactation",
+   "level": 2,
+   "q": "Contraception for a woman exclusively breastfeeding at 4 weeks postpartum:",
+   "options": [
+    "A progestogen-only pill or implant (combined pill avoided before 6 weeks)",
+    "Combined oral contraceptive from day 1",
+    "No contraception needed ever while breastfeeding",
+    "Emergency contraception every week"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Oestrogen can reduce milk supply and raises VTE risk early postpartum; progestogen-only methods are fine.",
+    "UKMEC 4 before 6 weeks when breastfeeding.",
+    "Lactational amenorrhoea works only if all criteria are met (<6 months, amenorrhoeic, fully breastfeeding).",
+    "Not a regular method."
+   ],
+   "pearl": "",
+   "ref": "BNF|Contraceptives"
+  },
+  {
+   "id": "PG-14",
+   "topic": "conditions",
+   "level": 3,
+   "q": "A pregnant woman with epilepsy is stable on sodium valproate and is 8 weeks pregnant. What is the correct immediate step?",
+   "options": [
+    "Urgent specialist review — do not stop abruptly; discuss risks and switching while continuing treatment",
+    "Stop valproate immediately",
+    "Double the dose",
+    "Switch to carbamazepine yourself today"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Abrupt withdrawal risks status epilepticus (dangerous to mother and fetus); decisions are made by a specialist.",
+    "Abrupt cessation risks seizures and status epilepticus.",
+    "Raising the dose increases fetal exposure without benefit.",
+    "A switch needs specialist planning and cross-titration, not an unsupervised change."
+   ],
+   "pearl": "Offer high-dose folic acid and detailed anomaly scanning.",
+   "ref": "BNF|Sodium valproate"
+  },
+  {
+   "id": "PG-15",
+   "topic": "conditions",
+   "level": 2,
+   "q": "Which vaccine is CONTRAINDICATED in pregnancy?",
+   "options": [
+    "MMR (live vaccine)",
+    "Inactivated influenza vaccine",
+    "Pertussis (Tdap) vaccine",
+    "COVID-19 mRNA vaccine"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Live attenuated vaccines are avoided in pregnancy (theoretical fetal risk).",
+    "Inactivated influenza vaccine is recommended in any trimester.",
+    "Pertussis vaccine is recommended at 16–32 weeks to protect the newborn.",
+    "mRNA COVID-19 vaccines are recommended in pregnancy."
+   ],
+   "pearl": "Avoid pregnancy for 1 month after MMR.",
+   "ref": "BNF|Vaccines"
+  }
+ ]
+}

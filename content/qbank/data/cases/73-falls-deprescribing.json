@@ -1,0 +1,129 @@
+{
+ "id": "case.falls",
+ "order": 73,
+ "title": "Falls in an older patient with polypharmacy",
+ "title_ar": "السقوط عند مسن يتناول أدوية كثيرة",
+ "system": "elderly",
+ "system_ar": "كبار السن والمراجعة الدوائية",
+ "stage": 5,
+ "level": 2,
+ "refs": [
+  "DIP|Geriatrics",
+  "BNF|Prescribing in the elderly"
+ ],
+ "presentation": {
+  "text": "Mrs N., 84 years, has had two falls this month and feels dizzy when standing. She lives alone. A medication review is requested.",
+  "vitals": [
+   [
+    "BP lying",
+    "142/80 mmHg"
+   ],
+   [
+    "BP standing (3 min)",
+    "112/66 mmHg",
+    true
+   ],
+   [
+    "HR",
+    "64/min"
+   ]
+  ],
+  "labs": [
+   [
+    "Sodium",
+    "129 mmol/L",
+    "133–146",
+    "L"
+   ],
+   [
+    "eGFR",
+    "48 mL/min/1.73 m²",
+    ">60",
+    "L"
+   ]
+  ],
+  "meds": [
+   "Amlodipine 10 mg daily",
+   "Doxazosin 4 mg daily",
+   "Bendroflumethiazide 2.5 mg daily",
+   "Zopiclone 7.5 mg at night",
+   "Amitriptyline 25 mg at night (for sleep)",
+   "Omeprazole 20 mg daily (no clear indication, 6 years)"
+  ],
+  "figures": []
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "title_ar": "التشخيص",
+   "points": 3,
+   "q": "Her blood pressure readings show:",
+   "options": [
+    "Orthostatic (postural) hypotension — systolic fall ≥20 mmHg",
+    "Normal response",
+    "Hypertensive crisis",
+    "White-coat hypertension"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. A drop of ≥20 systolic or ≥10 diastolic within 3 min of standing.",
+    "Fall of 30 mmHg is abnormal.",
+    "Not crisis-level.",
+    "Not relevant."
+   ],
+   "teach": "",
+   "ref": "DIP|Geriatrics"
+  },
+  {
+   "id": "s2",
+   "title_ar": "الأدوية المسببة",
+   "points": 4,
+   "q": "Which medicines most likely contribute to her falls? (select all that apply)",
+   "options": [
+    "Doxazosin",
+    "Zopiclone",
+    "Amitriptyline",
+    "Omeprazole is the main cause of dizziness"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "rationale": [
+    "α-blockers (postural hypotension), Z-drugs and TCAs (sedation, anticholinergic, hypotension) are 'fall-risk increasing drugs'. The thiazide adds hyponatraemia.",
+    "Correct — Z-drugs cause sedation, ataxia and next-morning impairment.",
+    "Correct — amitriptyline is sedating, anticholinergic and causes postural hypotension.",
+    "A PPI is not a direct cause of dizziness (long-term it is linked to fractures and low magnesium)."
+   ],
+   "teach": "STOPP criteria list these drugs in people who fall.",
+   "ref": "BNF|Prescribing in the elderly"
+  },
+  {
+   "id": "s3",
+   "title_ar": "الخطة",
+   "points": 4,
+   "q": "Best deprescribing plan?",
+   "options": [
+    "Stop doxazosin, taper zopiclone and amitriptyline gradually, review the thiazide (low Na), review PPI need",
+    "Stop everything today",
+    "Add fludrocortisone and continue all",
+    "Add a second hypnotic for better sleep"
+   ],
+   "answer": 0,
+   "rationale": [
+    "Correct. Withdraw one drug at a time where possible; taper hypnotics to avoid rebound insomnia/withdrawal.",
+    "Abrupt stopping can cause withdrawal and BP rebound.",
+    "Treating side effects with more drugs (cascade).",
+    "Worsens fall risk."
+   ],
+   "teach": "Recheck lying/standing BP and sodium after changes.",
+   "ref": "DIP|Geriatrics"
+  }
+ ],
+ "summary": [
+  "Measure lying and standing BP in anyone who falls.",
+  "Fall-risk drugs: α-blockers, hypnotics, TCAs, antipsychotics, diuretics (Na).",
+  "Deprescribe stepwise and monitor."
+ ]
+}
