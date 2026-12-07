@@ -122,6 +122,7 @@ const PAIRS=[
  ['هذا السؤال لم يعد متاحاً','This question is no longer available'],['اختر إجابة أولاً','Choose an answer first'],['بلغت حدّ الإجابات اليومي. عُد غداً 🌙','You have reached today’s answer limit. Come back tomorrow 🌙'],['تعذّر تسجيل الإجابة','Could not record the answer'],
  ['✅ صحيح','✅ Correct'],['❌ غير صحيح','❌ Incorrect'],['تعذّر الحفظ','Could not save'],['وصلت حدّ المحفوظات','You reached the saved-questions limit'],['أُزيل من المحفوظات','Removed from saved'],['🔖 حُفظ','🔖 Saved'],
  ['/qbank بنك الأسئلة','/qbank Question bank'],
+ ['💡 اكتب <b>@Pharmoapp</b> في أي محادثة أو مجموعة لتبحث وتشارك الكورسات وبنك الأسئلة، أو ابدأ بعلامة <b>؟</b> لتسأل المساعد الذكي.','💡 Type <b>@Pharmoapp</b> in any chat or group to search and share courses and the question bank, or start with <b>?</b> to ask the AI assistant.'],
 ];
 const MAP=new Map(PAIRS);
 const RX=new RegExp(PAIRS.map(p=>p[0]).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\/]/g,'\\$&')).join('|'),'g');

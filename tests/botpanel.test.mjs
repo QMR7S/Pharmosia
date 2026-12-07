@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {telegram,telegramAuth,webhookSecret,_resetInfoCache} from '../src/telegram.mjs';
 import {readdirSync} from 'node:fs';
+import {createServer} from 'node:http';
 const origin='https://example.test',BOT='123456:'+'A'.repeat(35);
 const py=`import sys,json,sqlite3
 p=json.load(sys.stdin)
@@ -33,7 +34,7 @@ function fixture(){
  run('script',"INSERT INTO users(id,display_name,status) VALUES ('s1','Student <One>','active'),('s2','Student Two','active');INSERT INTO user_roles(user_id,role_code) VALUES ('s1','student'),('s2','student');");
  const st=(sql,params)=>({sql,params,bind(...p){return st(sql,p)},first:async()=>run('query',sql,params||[]).results[0]||null,all:async()=>run('query',sql,params||[]),run:async()=>run('query',sql,params||[])});
  const DB={prepare:sql=>st(sql,[]),async batch(list){const r=exec({kind:'batch',stmts:list.map(s=>({sql:s.sql,params:s.params||[]}))});if(!r.ok)throw Error(r.error);return []}};
- const sent=[];let webhookUrl='';
+ const sent=[],cfg={linked:null,member:false};let webhookUrl='';
  const fetcher=async(url,init)=>{
   if(/\/file\/bot/.test(url))return new Response(new TextEncoder().encode('%PDF-1.7\n'+'x'.repeat(200)));
   const m=/\/bot([^/]+)\/(\w+)$/.exec(url),b=JSON.parse(init.body);assert.equal(m[1],BOT);
@@ -45,6 +46,9 @@ function fixture(){
   if(m[2]==='sendMessage'){sent.push(b);return ok({message_id:sent.length});}
   if(m[2]==='answerCallbackQuery'||m[2]==='editMessageText'||m[2]==='editMessageReplyMarkup'){sent.push({method:m[2],...b});return ok(true);}
   if(m[2]==='getFile')return ok({file_id:b.file_id,file_path:'documents/x.pdf'});
+  if(m[2]==='answerInlineQuery'||m[2]==='deleteMessage'||m[2]==='setMyDefaultAdministratorRights'){sent.push({method:m[2],...b});return ok(true);}
+  if(m[2]==='getChat')return ok({id:b.chat_id,type:'channel',title:'Test Channel',username:'testchan',...(cfg.linked?{linked_chat_id:cfg.linked}:{})});
+  if(m[2]==='getChatMember')return ok({status:cfg.member?'administrator':'left'});
   throw Error('unexpected '+m[2]);
  };
  const KV=new Map();const env={DB,TELEGRAM_BOT_TOKEN:BOT,PUBLIC_ORIGIN:origin,REGISTRATION_ENABLED:'true',OWNER_TELEGRAM_IDS:'8853123027,6246913670',FILES:{put:async(k,v)=>KV.set(k,v),delete:async k=>KV.delete(k)}};
@@ -57,7 +61,7 @@ function fixture(){
  const hook=async(update)=>call('/api/telegram/webhook',{method:'POST',body:update,headers:{'X-Telegram-Bot-Api-Secret-Token':headers.secret}});
  const headers={secret:''};
  const auth=async(path,cookies='',o=origin)=>{const r=await telegramAuth(new Request(origin+path,{method:'POST',headers:{Origin:o,Cookie:cookies,'User-Agent':'Mozilla/5.0 (Linux; Android 14) Chrome/130.0 Mobile'}}),env,{fetcher});return {status:r.status,data:await r.json(),cookies:r.headers.getSetCookie()};};
- return {KV,auth,run,call,hook,sent,env,headers,init:async()=>{headers.secret=await webhookSecret(BOT);},close:()=>rmSync(dir,{recursive:true,force:true}),get webhookUrl(){return webhookUrl}};
+ return {KV,cfg,auth,run,call,hook,sent,env,headers,init:async()=>{headers.secret=await webhookSecret(BOT);},close:()=>rmSync(dir,{recursive:true,force:true}),get webhookUrl(){return webhookUrl}};
 }
 
 const msg=(id,text,from)=>({update_id:id,message:{message_id:id,chat:{id:from,type:'private'},from:{id:from,is_bot:false,first_name:'X'},text}});
@@ -230,3 +234,118 @@ test('Telegram question bank: panel from /qbank, grading and review boxes shared
  // English reader gets English buttons
  f.run('query',"UPDATE users SET locale='en' WHERE id='s1'");await f.hook(cbq(21,'q:home',101));m=edits().at(-1);assert.match(m.text,/Question bank/);assert.match(keys(m),/Quick question/);
 }finally{f.close()}});
+
+/* ---------- inline mode and channel comments ---------- */
+async function aiUpstream(reply){
+ const seen=[];const srv=createServer(async(req,res)=>{const parts=[];for await(const c of req)parts.push(c);const raw=Buffer.concat(parts).toString();seen.push({url:req.url,auth:req.headers.authorization,body:raw?JSON.parse(raw):null});
+  if(req.url==='/oa/chat/completions'){res.writeHead(200,{'Content-Type':'text/event-stream'});res.write('data: '+JSON.stringify({choices:[{delta:{content:reply}}]})+'\n\n');res.write('data: [DONE]\n\n');return res.end()}
+  res.writeHead(404);res.end('{}')});
+ await new Promise(r=>srv.listen(0,'127.0.0.1',r));
+ return {base:'http://127.0.0.1:'+srv.address().port,seen,close:()=>new Promise(r=>srv.close(r))};
+}
+const seedInline=(f,base)=>f.run('script',`INSERT INTO users(id,display_name,status) VALUES ('t','Dr Teacher','active'),('rev','Owner','active');
+ INSERT INTO user_roles(user_id,role_code) VALUES ('t','instructor'),('t','student'),('rev','owner'),('rev','student');
+ INSERT INTO instructor_profiles(user_id,verification_status,reviewed_by,reviewed_at) VALUES ('t','approved','rev',CURRENT_TIMESTAMP);
+ INSERT INTO disciplines VALUES ('pharm','pharm','الصيدلة','Pharmacy');
+ INSERT INTO academies(id,owner_id,slug,name,status) VALUES ('a','t','a','Academy','active');
+ INSERT INTO courses(id,academy_id,discipline_id,slug,title,price_iqd,status,reviewed_by,reviewed_at) VALUES ('c1','a','pharm','c1','Pharmacology Basics',25000,'published','rev',CURRENT_TIMESTAMP),('c2','a','pharm','c2','Hidden draft course',0,'draft',NULL,NULL);
+ INSERT INTO telegram_links(user_id,telegram_user_id,chat_id,username,first_name) VALUES ('s1','101','101','s1tg','S');
+ INSERT INTO qb_subjects(id,field,stage,name,curriculum) VALUES ('sub1','pharmacy',3,'Pharmacology','2025-2026');
+ INSERT INTO qb_sets(id,subject_id,title,type,curriculum,status,free,created_by) VALUES ('set1','sub1','Basics','general','2025-2026','published',1,'rev'),('set2','sub1','Premium','general','2025-2026','published',0,'rev');
+ INSERT INTO qb_questions(id,set_id,kind,stem,options,answer,explanation,position) VALUES
+  ('q1','set1','single','Which is a beta blocker?','["Atenolol","Amlodipine","Lisinopril"]','[0]','Atenolol is a beta-1 selective blocker.',0),
+  ('q3','set2','single','Locked question about heparin','["A","B"]','[1]','x',0);
+ INSERT INTO ai_providers(id,label,kind,base_url,model,key_mode,key_ref,vision,files,priority,enabled,created_by,scope) VALUES ('bp1','Bot test','openai','${base}/oa','m','secret','BOTAI_KEY',0,0,1,1,'rev','bot');`);
+const iq=(id,query,from,lang='ar')=>({update_id:id,inline_query:{id:'iq'+id,from:{id:from,is_bot:false,first_name:'X',language_code:lang},query,offset:''}});
+const answers=f=>f.sent.filter(x=>x.method==='answerInlineQuery');
+const edits=f=>f.sent.filter(x=>x.method==='editMessageText');
+
+test('Telegram inline mode: public search of courses, sets and questions without answers; assistant answer edited in for linked students within their allowance',async()=>{_resetInfoCache();const up=await aiUpstream('**الفرق** بين الجرعتين:\n- التحميلية سريعة\n- الصيانة ثابتة\n`Vd` مهم');const f=fixture();await f.init();f.env.BOTAI_KEY='sk-bot-test-1234567890';try{
+ seedInline(f,up.base);
+ // empty query: a short guide, never an answer key
+ await f.hook(iq(1,'',999));let a=answers(f).at(-1);assert.ok(a.results.some(r=>r.id==='hint')&&a.results.some(r=>r.id==='qbank'));assert.doesNotMatch(JSON.stringify(a.results),/beta-1 selective/);
+ // search: published courses only, with a link into the app; sets; free questions only
+ await f.hook(iq(2,'Pharmacology',999));a=answers(f).at(-1);const ids=a.results.map(r=>r.id);assert.ok(ids.includes('c:c1'));assert.ok(!ids.includes('c:c2'),'drafts never appear');assert.ok(ids.includes('s:set1'));assert.ok(ids.includes('ai'));
+ const course=a.results.find(r=>r.id==='c:c1');assert.match(course.input_message_content.message_text,/25,000 IQD/);assert.match(JSON.stringify(course.reply_markup),/index\.html#course-c1/);
+ assert.equal(a.is_personal,true);
+ await f.hook(iq(3,'beta blocker',999));a=answers(f).at(-1);const qc=a.results.find(r=>r.id==='q:q1');assert.ok(qc);assert.match(JSON.stringify(qc.reply_markup),/start=qq_q1/);assert.doesNotMatch(JSON.stringify(a.results),/beta-1 selective/);
+ await f.hook(iq(4,'heparin',999));a=answers(f).at(-1);assert.ok(!a.results.some(r=>r.id==='q:q3'),'questions of subscriber sets are never shared');
+ await f.hook(iq(5,'Premium',999));a=answers(f).at(-1);const ps=a.results.find(r=>r.id==='s:set2');assert.ok(ps);assert.match(ps.input_message_content.message_text,/للمشتركين/);
+ await f.hook(iq(6,'LIKE%_',999));a=answers(f).at(-1);assert.ok(!a.results.some(r=>/^(c|s|q):/.test(r.id)),'wildcards are literal');
+ // English readers get English cards
+ await f.hook(iq(7,'Pharmacology',999,'en'));a=answers(f).at(-1);assert.match(a.results.find(r=>r.id==='c:c1').input_message_content.message_text,/IQD/);assert.match(a.results.find(r=>r.id==='ai').title,/Ask the assistant/);
+ // assistant mode: a placeholder that can be edited, and a link prompt for people without an account
+ await f.hook(iq(8,'? ما الفرق بين الجرعة التحميلية وجرعة الصيانة',101));a=answers(f).at(-1);assert.deepEqual(a.results.map(r=>r.id),['ai']);assert.ok(a.results[0].reply_markup.inline_keyboard.length>0);assert.equal(a.cache_time,0);assert.equal(a.button,undefined);
+ await f.hook(iq(9,'? hello there',999));a=answers(f).at(-1);assert.equal(a.button.start_parameter,'inline');
+ // picking it: the answer replaces the placeholder, in HTML, with the signature; costs one of the student's daily questions
+ await f.hook({update_id:10,chosen_inline_result:{result_id:'ai',from:{id:101,language_code:'ar'},query:'? ما الفرق بين الجرعة التحميلية وجرعة الصيانة',inline_message_id:'im1'}});
+ let e=edits(f).at(-1);assert.equal(e.inline_message_id,'im1');assert.match(e.text,/<b>الفرق<\/b>/);assert.match(e.text,/• التحميلية سريعة/);assert.match(e.text,/<code>Vd<\/code>/);assert.match(e.text,/Pharmosia<\/b> · @Pharmoapp/);assert.equal(e.parse_mode,'HTML');
+ assert.equal(f.run('query',"SELECT count FROM ai_usage WHERE user_id='s1'").results[0].count,1);
+ assert.equal(up.seen.at(-1).auth,'Bearer sk-bot-test-1234567890');assert.match(JSON.stringify(up.seen.at(-1).body.messages),/الفرق بين الجرعة/);
+ assert.equal(f.run('query',"SELECT ok FROM ai_events WHERE user_id='s1' ORDER BY rowid DESC LIMIT 1").results[0].ok,1);
+ // an unlinked person cannot spend anything
+ await f.hook({update_id:11,chosen_inline_result:{result_id:'ai',from:{id:999,language_code:'ar'},query:'? hi',inline_message_id:'im2'}});
+ e=edits(f).at(-1);assert.equal(e.inline_message_id,'im2');assert.match(e.text,/لحسابات فارموسيا المرتبطة/);assert.equal(f.run('query',"SELECT count(*) n FROM ai_usage").results[0].n,1);
+ // other results are not edited, and the daily allowance is respected
+ const before=edits(f).length;await f.hook({update_id:12,chosen_inline_result:{result_id:'c:c1',from:{id:101},query:'x',inline_message_id:'im3'}});assert.equal(edits(f).length,before);
+ f.run('query',"UPDATE ai_usage SET count=20 WHERE user_id='s1'");const calls=up.seen.length;
+ await f.hook({update_id:13,chosen_inline_result:{result_id:'ai',from:{id:101,language_code:'ar'},query:'? another question',inline_message_id:'im4'}});
+ assert.match(edits(f).at(-1).text,/حدّك اليومي/);assert.equal(up.seen.length,calls,'no model call once the allowance is used');
+ // a model failure gives the question back
+ f.run('query',"UPDATE ai_usage SET count=3 WHERE user_id='s1'");f.run('query',"UPDATE ai_providers SET enabled=0");
+ await f.hook({update_id:14,chosen_inline_result:{result_id:'ai',from:{id:101,language_code:'ar'},query:'? fails',inline_message_id:'im5'}});
+ assert.match(edits(f).at(-1).text,/تعذّر على المساعد/);assert.equal(f.run('query',"SELECT count FROM ai_usage WHERE user_id='s1'").results[0].count,3);
+ // deep link from a shared question card opens it for a linked student, explains linking otherwise
+ await f.hook({update_id:15,message:{message_id:15,chat:{id:101,type:'private'},from:{id:101,is_bot:false,first_name:'S'},text:'/start qq_q1'}});
+ let m=last(f,x=>!x.method);assert.match(m.text,/Which is a beta blocker/);assert.match(keys(m),/q:a:q1:1:g/);
+ await f.hook({update_id:16,message:{message_id:16,chat:{id:999,type:'private'},from:{id:999,is_bot:false,first_name:'Z'},text:'/start qs_set1'}});
+ m=last(f,x=>!x.method);assert.match(m.text,/اربط حسابك/);
+}finally{f.close();await up.close()}});
+
+test('Telegram channels: the bot comments once per post with the Pharmosia signature, in the discussion group when there is one; switches, daily cap and removal',async()=>{_resetInfoCache();const up=await aiUpstream('منشور مفيد عن المضادات الحيوية، ويذكّر بإكمال الجرعة كاملة.');const f=fixture();await f.init();f.env.BOTAI_KEY='sk-bot-test-1234567890';f.env.BOT_CHANNEL_DAILY_CAP='3';try{
+ seedInline(f,up.base);
+ const CH=-1001234567890,GR=-1009876543210;
+ const post=(id,text,extra={})=>({update_id:id,channel_post:{message_id:id,chat:{id:CH,type:'channel',title:'Test Channel',username:'testchan'},date:1,text,...extra}});
+ const comments=()=>f.sent.filter(x=>!x.method&&String(x.chat_id)===String(CH));
+ const row=()=>f.run('query',"SELECT * FROM bot_channels WHERE chat_id=?",[String(CH)]).results[0];
+ // added as administrator → registered; a post gets a reply with the signature and a button
+ await f.hook({update_id:1,my_chat_member:{chat:{id:CH,type:'channel',title:'Test Channel'},from:{id:5},date:1,old_chat_member:{status:'left'},new_chat_member:{status:'administrator',user:{id:123456}}}});
+ assert.equal(row().title,'Test Channel');assert.equal(row().comments_enabled,1);
+ await f.hook(post(2,'اليوم نتكلم عن المضادات الحيوية ولماذا يجب إكمال الجرعة'));
+ let c=comments().at(-1);assert.ok(c,'a comment was posted');assert.match(c.text,/المضادات الحيوية/);assert.match(c.text,/Pharmosia<\/b> · @Pharmoapp/);assert.equal(c.reply_parameters.message_id,2);assert.match(JSON.stringify(c.reply_markup),/t\.me\/Pharmoapp/);
+ assert.match(JSON.stringify(up.seen.at(-1).body.messages),/POST:/);assert.match(JSON.stringify(up.seen.at(-1).body.messages),/إكمال الجرعة/);
+ assert.equal(row().count_today,1);
+ // posts that are not for a comment: replies, via bots, album items without caption, empty posts
+ const n=comments().length;
+ await f.hook(post(3,'رد',{reply_to_message:{message_id:2}}));await f.hook(post(4,'via',{via_bot:{id:9}}));await f.hook(post(5,undefined,{media_group_id:'g1',photo:[{file_id:'x',file_size:10}]}));await f.hook(post(6,undefined));
+ assert.equal(comments().length,n);
+ // an admin switches comments off with a post; the bot removes it and confirms; no comments until switched on again
+ await f.hook(post(7,'/pharmo_off'));assert.ok(f.sent.some(x=>x.method==='deleteMessage'&&x.message_id===7));assert.match(comments().at(-1).text,/تم إيقاف/);assert.equal(row().comments_enabled,0);
+ const m1=comments().length;await f.hook(post(8,'منشور جديد لا يُعلَّق عليه'));assert.equal(comments().length,m1);
+ await f.hook(post(9,'/pharmo_on@Pharmoapp'));assert.match(comments().at(-1).text,/تم تفعيل/);
+ await f.hook(post(10,'منشور ثانٍ عن الأدوية'));assert.equal(comments().at(-1).reply_parameters.message_id,10);
+ await f.hook(post(11,'منشور ثالث'));
+ // the daily cap per channel (3 here) stops the rest
+ const m2=comments().length;await f.hook(post(12,'منشور رابع'));assert.equal(comments().length,m2);assert.equal(row().count_today,3);
+ // a model failure posts nothing and gives the slot back
+ f.run('query',"UPDATE bot_channels SET count_today=0");f.run('query',"UPDATE ai_providers SET enabled=0");const m3=comments().length;await f.hook(post(13,'منشور خامس'));assert.equal(comments().length,m3);assert.equal(row().count_today,0);f.run('query',"UPDATE ai_providers SET enabled=1");
+ // the owner's kill switch
+ f.env.BOT_CHANNEL_COMMENTS='false';await f.hook(post(14,'منشور سادس'));assert.equal(comments().length,m3);delete f.env.BOT_CHANNEL_COMMENTS;
+ // a channel with a discussion group: the comment is made under the automatic forward there, not in the channel
+ f.cfg.linked=String(GR);f.cfg.member=true;
+ await f.hook({update_id:20,my_chat_member:{chat:{id:CH,type:'channel',title:'Test Channel'},from:{id:5},date:1,old_chat_member:{status:'administrator'},new_chat_member:{status:'administrator',user:{id:123456}}}});
+ assert.equal(row().linked_ok,1);
+ const m4=comments().length;await f.hook(post(21,'منشور عن مضادات الحمل'));assert.equal(comments().length,m4,'not in the channel when the discussion group handles it');
+ await f.hook({update_id:22,message:{message_id:300,chat:{id:GR,type:'supergroup'},date:1,is_automatic_forward:true,forward_origin:{type:'channel',chat:{id:CH,type:'channel'},message_id:21},sender_chat:{id:CH,type:'channel'},text:'منشور عن مضادات الحمل'}});
+ const g=f.sent.filter(x=>!x.method&&String(x.chat_id)===String(GR)).at(-1);assert.ok(g);assert.equal(g.reply_parameters.message_id,300);assert.match(g.text,/Pharmosia<\/b>/);
+ // forwards from channels that never added the bot, or from another discussion group, are ignored
+ const m5=f.sent.length;await f.hook({update_id:23,message:{message_id:301,chat:{id:GR,type:'supergroup'},date:1,is_automatic_forward:true,forward_origin:{type:'channel',chat:{id:-100555,type:'channel'},message_id:1},text:'غريب'}});
+ await f.hook({update_id:24,message:{message_id:302,chat:{id:-100777,type:'supergroup'},date:1,is_automatic_forward:true,forward_origin:{type:'channel',chat:{id:CH,type:'channel'},message_id:1},text:'مجموعة أخرى'}});
+ assert.equal(f.sent.length,m5);
+ // the bot loses its place in the discussion group: posts get a comment in the channel again
+ await f.hook({update_id:25,my_chat_member:{chat:{id:GR,type:'supergroup'},from:{id:5},date:1,old_chat_member:{status:'administrator'},new_chat_member:{status:'left',user:{id:123456}}}});
+ f.cfg.member=false;await f.hook(post(26,'منشور بعد خروج البوت من المجموعة'));assert.equal(comments().at(-1).reply_parameters.message_id,26);
+ // removed from the channel: forgotten
+ await f.hook({update_id:27,my_chat_member:{chat:{id:CH,type:'channel'},from:{id:5},date:1,old_chat_member:{status:'administrator'},new_chat_member:{status:'kicked',user:{id:123456}}}});
+ assert.equal(f.run('query',"SELECT count(*) n FROM bot_channels").results[0].n,0);
+}finally{f.close();await up.close()}});

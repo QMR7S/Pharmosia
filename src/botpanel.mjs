@@ -291,6 +291,13 @@ export async function panelMessage(env,msg,fetcher){
  if(c==='/owner'&&w.owner)return oHome(env,ctx);
  return home(env,ctx,w);
 }
+
+// t.me/<bot>?start=qq_<question> or qs_<set>: the shared card from inline mode opens that question or set for a linked student.
+export async function qbDeepLink(env,msg,kind,id,fetcher){
+ const chat=String(msg.chat.id),w=await who(env,String(msg.from.id)),ctx={chat,f:fetcher};
+ if(!w.u)return botCall(env,'sendMessage',{chat_id:chat,text:'🧠 <b>بنك الأسئلة</b>\n\nلحل الأسئلة داخل البوت اربط حسابك أولاً: <b>حسابي ← الحسابات المرتبطة ← تيليجرام</b>.',parse_mode:'HTML',reply_markup:{inline_keyboard:[[{text:'📱 افتح بنك الأسئلة',...app(env,'qbank')}]]}},fetcher);
+ return qbPanel(env,{data:kind==='qs'?'q:st:'+id:'q:qo:'+id},ctx,w,()=>null,QH);
+}
 export async function panelCallback(env,cb,fetcher){
  const data=typeof cb.data==='string'?cb.data:'',tgid=String(cb.from?.id||''),chat=String(cb.message?.chat?.id||'');
  const answer=t=>botCall(env,'answerCallbackQuery',{callback_query_id:cb.id,text:t||''},fetcher);

@@ -371,6 +371,37 @@ export async function assistant(req,env,p,json){
  return new Response(stream,{status:200,headers:sseHeaders});
 }
 
+
+/* One short answer for the bot (inline replies and channel comments): same connections, health order and event log as the chat,
+   always from the bot's own connections (scope 'bot'), collected into text instead of streamed. */
+export async function assistantOnce(env,{system,text,images=[],uid=null,scope='bot',temperature=0.5,max_tokens=700,timeout=22000,maxChars=3200}){
+ const db=env.DB,ready=(await providers(db,scope)).filter(r=>keyReady(env,r)),able=ready.filter(r=>!images.length||r.vision);
+ if(!able.length)return {ok:false,error:'assistant_not_configured'};
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),timeout);
+ try{
+  for(const row of (await healthOrder(db,able)).slice(0,3)){
+   if(ctl.signal.aborted)break;
+   const t0=Date.now(),inp={system,messages:[{role:'user',text,parts:images.map(i=>({kind:'image',mime:i.mime,data:i.data}))}],temperature,max_tokens:Math.min(row.max_tokens||2048,max_tokens)};
+   const r=await openChecked(env,row,inp,ctl.signal,12000);
+   if(!r.ok){await event(db,uid,row.id,'chat',false,Date.now()-t0,0,images.length,r.error);continue}
+   let out=r.first;
+   try{while(out.length<maxChars){const n=await r.it.next();if(n.done)break;out+=n.value}}catch{if(!out){await event(db,uid,row.id,'chat',false,Date.now()-t0,0,images.length,'interrupted');continue}}
+   try{r.it.return?.()}catch{}
+   await event(db,uid,row.id,'chat',true,Date.now()-t0,out.length,images.length,null);
+   return {ok:true,text:out.trim().slice(0,maxChars),vision:!!images.length};
+  }
+  return {ok:false,error:'assistant_unavailable'};
+ }finally{clearTimeout(timer)}
+}
+// A student's daily allowance is shared with the app and the Mini App (ai_usage); false when it is used up.
+export async function spendAssistant(db,uid,isOwner){
+ if(isOwner)return {ok:true,refund:()=>null};
+ const s=await q(db,'SELECT ai_daily_limit FROM platform_settings WHERE singleton=1').first().catch(()=>null),limit=s?.ai_daily_limit||20,day=today();
+ const r=await q(db,'INSERT INTO ai_usage(user_id,day,count) VALUES (?,?,1) ON CONFLICT(user_id,day) DO UPDATE SET count=count+1 WHERE count<?',uid,day,limit).run();
+ if(!r.meta?.changes)return {ok:false,limit};
+ return {ok:true,limit,refund:()=>q(db,'UPDATE ai_usage SET count=max(0,count-1) WHERE user_id=? AND day=?',uid,day).run().catch(()=>{})};
+}
+
 /* ---------- owner: model connections ---------- */
 const PUBLIC_COLS='id,scope,label,kind,base_url,model,key_mode,key_ref,key_hint,vision,files,priority,enabled,temperature,max_tokens,last_test_at,last_test_ok,last_test_ms,last_test_note,created_at,updated_at';
 function validProvider(b,env){

@@ -1,4 +1,12 @@
 # Changelog
+## 0.24.0 (December 2026)
+- Inline mode: type @Pharmoapp in any private chat, group or channel to search and share published courses, question-bank sets
+  and free-set questions (never answers), or start with `?` to ask the assistant — the answer is edited into the message, costs one of
+  the linked student's daily questions and uses the bot's own model connections. Needs BotFather: /setinline and /setinlinefeedback.
+- Channels: when the bot is made an administrator of a channel it comments on each new post (a short description with the
+  Pharmosia signature); with a linked discussion group the comment is made under the forwarded post there. Daily cap per channel
+  (`BOT_CHANNEL_DAILY_CAP`, default 40), `/pharmo_off` and `/pharmo_on` posted by a channel admin, env kill switch
+  `BOT_CHANNEL_COMMENTS=false`. Migration 0044 adds `bot_channels`. Deep links `?start=qq_<question>` and `?start=qs_<set>`.
 ## 0.21 – 0.23.1 (December 2026)
 - 0.21–0.22.x: question bank (subjects, sets, cases, timed exams, mistakes review, saved questions, owner authoring, ready-made
   bank of 904 questions), unlimited subscription codes paid outside the platform, assistant reads bank questions and lecture video.

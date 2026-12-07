@@ -132,6 +132,7 @@ export async function qbPanel(env,cb,ctx,w,answer,h){
  if(a==='home'){await answer();return homeScreen()}
  if(a==='subs'){await answer();return subjects()}
  if(a==='sj'&&p1){await answer();return subject(p1,numOk(p2)?Math.min(+p2,50):0)}
+ if(a==='qo'&&p1&&ID.test(p1)){await answer();return go(p1,'g')}
  if(a==='go'){await answer();const id=await quick();return id?go(id,'g'):show(env,ctx,'لا توجد أسئلة متاحة لك الآن.',rows(open(),[homeBtn()]))}
  if(a==='st'&&p1&&ID.test(p1)){await answer();const id=await setStart(p1);if(!id){const locked=await q(db,"SELECT 1 FROM qb_sets s JOIN qb_subjects sub ON sub.id=s.subject_id WHERE s.id=? AND "+LIVE,p1).first();return locked?lockedView():homeScreen()}return go(id,'s')}
  if(a==='sx'&&p1){
