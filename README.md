@@ -32,3 +32,9 @@ Never commit API keys, merchant credentials, customer records, course videos or 
 
 The website and the platform share folder names (`public/`, `database/`, `wrangler.jsonc`), so they live on separate
 branches. Website changes go through a pull request into `main`. Do not merge PR #1.
+
+## License
+
+Original source code and project documentation authored by Mahmoud Al-Nuaimi in this repository are licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) and [LICENSE_SCOPE.md](LICENSE_SCOPE.md) for the applicable terms and scope.
+
+The Pharmosia name, brand identity, logos, icons, artwork, other visual assets, and third-party materials are not covered by this code license unless a separate notice expressly says otherwise. No trademark or brand-use rights are granted.
