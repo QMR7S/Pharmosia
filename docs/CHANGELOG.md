@@ -1,4 +1,12 @@
 # Changelog
+## 0.21 – 0.23.0 (December 2026)
+- 0.21–0.22.x: question bank (subjects, sets, cases, timed exams, mistakes review, saved questions, owner authoring, ready-made
+  bank of 904 questions), unlimited subscription codes paid outside the platform, assistant reads bank questions and lecture video.
+- 0.23.0: the question bank inside Telegram. Bot: `/qbank` and a 🧠 button in the menu (quick question, mistakes review, saved
+  questions, subjects → sets → questions in order, single/multi/true-false answers with per-option explanations, save/unsave,
+  locked sets stay closed, English labels). Mini App: side-panel group, home card and a native bank screen with practice
+  sessions that record answers and attempts. One shared grading and review-box implementation (`src/qbank.mjs`) serves the
+  app, the bot and the Mini App, so progress is the same everywhere for the linked account. No database change.
 ## 0.16 – 0.20.1 (December 2026)
 - Telegram panels and Mini App, bot in the reader's language, reminders and weekly reports, several videos per topic,
   lesson discussion feed, player page with tools, studio organise and editor tabs, My downloads, notification centre,

@@ -15,6 +15,7 @@ import {visible,joins} from './learn.mjs';
 import {ownership} from './studio.mjs';
 import {licensePredicate} from './codes.mjs';
 import {sniff,MIMES,FILE_MAX,FILES_PER_LESSON} from './lecture.mjs';
+import {qbPanel} from './qbbot.mjs';
 const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ID=/^[A-Za-z0-9_-]{1,40}$/;
@@ -38,6 +39,7 @@ async function show(env,ctx,text,kb){
  return botCall(env,'sendMessage',{chat_id:ctx.chat,...body},ctx.f);
 }
 const back=(to='m:home')=>[btn('↩️ رجوع',to)];
+const QH={show,btn,rows,esc,n,cut,app,back};
 // shows the other language in its own words, so it reads right whichever language the panel is in
 const langBtn=ctx=>btn(ctx.f&&ctx.f.lang==='en'?'🌐 العربية':'🌐 English','m:lang');
 async function switchLang(env,ctx,w,tgid,code){
@@ -59,6 +61,7 @@ async function home(env,ctx,w){
  return show(env,ctx,head,rows(
   u?[btn('📚 كورساتي','m:my'),btn('🔔 الإشعارات','m:notes')]:null,
   u?[btn('👤 ملفي','m:me'),btn('🔎 تصفّح الكورسات','m:browse')]:null,
+  u?[btn('🧠 بنك الأسئلة','q:home')]:null,
   w.teacher?[btn('🧑‍🏫 لوحة الأستاذ','t:home')]:null,
   w.owner?[btn('👑 لوحة المالك','o:home')]:null,
   [{text:'🚀 افتح فارموسيا',web_app:{url:env.PUBLIC_ORIGIN+'/app/tg.html'}}],
@@ -260,7 +263,7 @@ async function saveFile(env,ctx,w,st,msg){
 }
 
 /* ---------- entry points (called from telegram.mjs) ---------- */
-export const PANEL_COMMANDS=['/menu','/courses','/me','/teacher','/owner','/cancel','/emoji_reset','/lang'];
+export const PANEL_COMMANDS=['/menu','/courses','/me','/teacher','/owner','/qbank','/cancel','/emoji_reset','/lang'];
 export async function panelMessage(env,msg,fetcher){
  const chat=String(msg.chat.id),tgid=String(msg.from.id),ctx={chat,f:fetcher},w=await who(env,tgid);
  const text=typeof msg.text==='string'?msg.text.trim():'',c=text.split(/\s+/)[0].replace(/@\w+$/,'').toLowerCase();
@@ -283,6 +286,7 @@ export async function panelMessage(env,msg,fetcher){
  if(c==='/lang'){await switchLang(env,ctx,w,tgid,msg.from.language_code);return home(env,ctx,w)}
  if(c==='/courses'&&w.u)return myCourses(env,ctx,w);
  if(c==='/me'&&w.u)return profile(env,ctx,w);
+ if(c==='/qbank'&&w.u)return qbPanel(env,{data:'q:home'},ctx,w,()=>null,QH);
  if(c==='/teacher'&&w.teacher)return tHome(env,ctx,w);
  if(c==='/owner'&&w.owner)return oHome(env,ctx);
  return home(env,ctx,w);
@@ -292,6 +296,7 @@ export async function panelCallback(env,cb,fetcher){
  const answer=t=>botCall(env,'answerCallbackQuery',{callback_query_id:cb.id,text:t||''},fetcher);
  if(!chat||cb.message?.chat?.type!=='private')return answer('');
  const ctx={chat,msgId:cb.message.message_id,f:fetcher},w=await who(env,tgid);
+ if(data.startsWith('q:')){if(!w.u){await answer();return home(env,ctx,w)}return qbPanel(env,cb,ctx,w,answer,QH)}
  const m=/^([mtwo]):([a-z]+)(?::([A-Za-z0-9_-]{1,40}))?$/.exec(data)||/^(w):([A-Za-z0-9_-]{1,40})$/.exec(data);
  if(!m)return answer('');
  const [_,area,a,id]=m;

@@ -43,7 +43,7 @@ function fixture(){
   if(m[2]==='setWebhook'){webhookUrl=b.url;assert.equal(b.secret_token,await webhookSecret(BOT));return ok(true);}
   if(m[2]==='setMyCommands'||m[2]==='setChatMenuButton')return ok(true);
   if(m[2]==='sendMessage'){sent.push(b);return ok({message_id:sent.length});}
-  if(m[2]==='answerCallbackQuery'||m[2]==='editMessageText'){sent.push({method:m[2],...b});return ok(true);}
+  if(m[2]==='answerCallbackQuery'||m[2]==='editMessageText'||m[2]==='editMessageReplyMarkup'){sent.push({method:m[2],...b});return ok(true);}
   if(m[2]==='getFile')return ok({file_id:b.file_id,file_path:'documents/x.pdf'});
   throw Error('unexpected '+m[2]);
  };
@@ -181,4 +181,52 @@ test('Bot reminders: one nudge per quiet spell for inactive subscribers, weekly 
  // the evening run sends the report only on Thursday (Baghdad)
  let d=now;while(new Date((d+3*3600)*1000).getUTCDay()!==3)d+=86400;
  assert.equal((await eveningRun(f.env,fetcher,d+7*86400)).reports,0,'Wednesday: no report');assert.equal((await eveningRun(f.env,fetcher,d+8*86400)).reports,1,'Thursday: the report');
+}finally{f.close()}});
+
+test('Telegram question bank: panel from /qbank, grading and review boxes shared with the app, locked sets stay closed, accounts stay separate',async()=>{_resetInfoCache();const f=fixture();await f.init();try{
+ f.run('script',`INSERT INTO users(id,display_name,status) VALUES ('rev','Owner','active');
+ INSERT INTO telegram_links(user_id,telegram_user_id,chat_id,username,first_name) VALUES ('s1','101','101','s1tg','S'),('s2','303','303','s2tg','S2');
+ INSERT INTO qb_subjects(id,field,stage,name,curriculum) VALUES ('sub1','pharmacy',3,'Pharmacology','2025-2026');
+ INSERT INTO qb_sets(id,subject_id,title,type,curriculum,status,free,created_by) VALUES ('set1','sub1','Basics','general','2025-2026','published',1,'rev'),('set2','sub1','Premium','general','2025-2026','published',0,'rev');
+ INSERT INTO qb_questions(id,set_id,kind,stem,options,answer,explanation,position) VALUES
+  ('q1','set1','single','Which is a beta blocker?','["Atenolol","Amlodipine","Lisinopril"]','[0]','Atenolol is a beta-1 selective blocker.',0),
+  ('q2','set1','multi','Select ALL ACE inhibitors','["Lisinopril","Losartan","Enalapril"]','[0,2]','Losartan is an ARB.',1),
+  ('q3','set2','single','Locked question','["A","B"]','[1]','x',0);`);
+ const edits=()=>f.sent.filter(x=>x.method==='editMessageText');
+ // /qbank opens the panel for a linked account only
+ await f.hook(msg(1,'/qbank',101));let m=last(f);assert.match(m.text,/بنك الأسئلة/);assert.match(keys(m),/q:go/);assert.match(keys(m),/q:subs/);assert.match(keys(m),/index\.html#qbank/);
+ await f.hook(msg(2,'/menu',101));m=last(f);assert.match(keys(m),/q:home/);
+ await f.hook(cbq(3,'q:home',999));m=last(f,x=>x.method==='editMessageText'||!x.method);assert.doesNotMatch(keys(m),/q:go/);
+ // subjects → sets → first question of the set
+ await f.hook(cbq(4,'q:subs',101));assert.match(keys(edits().at(-1)),/q:sj:sub1:0/);
+ await f.hook(cbq(5,'q:sj:sub1:0',101));m=edits().at(-1);assert.match(keys(m),/q:st:set1/);assert.match(keys(m),/q:st:set2/);assert.match(m.text,/Pharmacology/);
+ await f.hook(cbq(6,'q:st:set1',101));m=edits().at(-1);assert.match(m.text,/Which is a beta blocker/);assert.match(keys(m),/q:a:q1:1:s/);
+ // a correct answer is recorded in the student's own progress, same columns the app writes
+ await f.hook(cbq(7,'q:a:q1:1:s',101));m=edits().at(-1);assert.match(m.text,/إجابة صحيحة/);assert.match(m.text,/beta-1 selective/);assert.match(keys(m),/q:sx:q1/);
+ let pr=f.run('query',"SELECT tries,correct,box,marked FROM qb_progress WHERE user_id='s1' AND question_id='q1'").results[0];assert.deepEqual(pr,{tries:1,correct:1,box:null,marked:0});
+ // next question is the multi-answer one: toggling does not record anything until it is confirmed
+ await f.hook(cbq(8,'q:sx:q1',101));m=edits().at(-1);assert.match(m.text,/ACE inhibitors/);assert.match(keys(m),/q:t:q2:1:s/);
+ await f.hook(cbq(9,'q:t:q2:1:s',101));m=edits().at(-1);assert.match(keys(m),/q:a:q2:1:s/);assert.equal(f.run('query',"SELECT count(*) n FROM qb_progress WHERE question_id='q2'").results[0].n,0);
+ await f.hook(cbq(10,'q:a:q2:1:s',101));m=edits().at(-1);assert.match(m.text,/إجابة غير صحيحة/);
+ pr=f.run('query',"SELECT tries,correct,box FROM qb_progress WHERE user_id='s1' AND question_id='q2'").results[0];assert.deepEqual(pr,{tries:1,correct:0,box:0});
+ // the mistake is due now: it opens the review, and answering it right moves it out of "due"
+ await f.hook(cbq(11,'q:home',101));m=edits().at(-1);assert.match(m.text,/<b>٢<\/b>/);assert.match(keys(m),/q:ms/);
+ await f.hook(cbq(12,'q:ms',101));m=edits().at(-1);assert.match(m.text,/ACE inhibitors/);
+ await f.hook(cbq(13,'q:a:q2:5:m',101));m=edits().at(-1);assert.match(m.text,/إجابة صحيحة/);
+ await f.hook(cbq(14,'q:ms',101));m=edits().at(-1);assert.match(m.text,/لا أخطاء مستحقة/);
+ pr=f.run('query',"SELECT box FROM qb_progress WHERE user_id='s1' AND question_id='q2'").results[0];assert.equal(pr.box,1);
+ // saving a question works and flips the button
+ await f.hook(cbq(15,'q:k:q2:s',101));m=f.sent.filter(x=>x.method==='editMessageReplyMarkup').at(-1);assert.match(keys(m),/محفوظ/);
+ assert.equal(f.run('query',"SELECT marked FROM qb_progress WHERE user_id='s1' AND question_id='q2'").results[0].marked,1);
+ await f.hook(cbq(16,'q:sv',101));assert.match(edits().at(-1).text,/ACE inhibitors/);
+ // a premium set is closed without a subscription: it can be neither opened nor answered by crafting the callback
+ await f.hook(cbq(17,'q:st:set2',101));assert.match(edits().at(-1).text,/للمشتركين/);
+ await f.hook(cbq(18,'q:a:q3:2:s',101));assert.equal(f.run('query',"SELECT count(*) n FROM qb_progress WHERE question_id='q3'").results[0].n,0);
+ // another account has its own progress: nothing leaks from s1, and an unlinked chat never reaches the bank
+ await f.hook(cbq(19,'q:home',303));m=edits().at(-1);assert.match(m.text,/أجبت: <b>٠<\/b>/);
+ assert.equal(f.run('query',"SELECT count(*) n FROM qb_progress WHERE user_id='s2'").results[0].n,0);
+ // malformed callback data is ignored
+ await f.hook(cbq(20,'q:a:q1:zz:s',101));assert.equal(f.run('query',"SELECT tries FROM qb_progress WHERE user_id='s1' AND question_id='q1'").results[0].tries,1);
+ // English reader gets English buttons
+ f.run('query',"UPDATE users SET locale='en' WHERE id='s1'");await f.hook(cbq(21,'q:home',101));m=edits().at(-1);assert.match(m.text,/Question bank/);assert.match(keys(m),/Quick question/);
 }finally{f.close()}});

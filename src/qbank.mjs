@@ -35,6 +35,51 @@ const hasAccess=async(db,uid)=>!!await q(db,'SELECT 1 FROM qb_access WHERE user_
 const CODE=/^PQB[A-Z2-9]{16}$/;
 const normCode=x=>typeof x==='string'?x.toUpperCase().replace(/[\s-]/g,''):'';
 
+/* ---- shared by the app, the Telegram bot and the Mini App: one place for access, grading and the review boxes ---- */
+export const QB_LIVE=LIVE;
+export const qbParse=parse;
+export const qbSame=same;
+export const qbValidPick=validPick;
+export async function qbGate(db,uid){
+ const cfg=await settings(db),paid=await hasAccess(db,uid);
+ return {cfg,paid,open:s=>s.free===1||paid};
+}
+// Writes one answer per question into the student's own progress (tries, correct, the review box and when it is due).
+export async function qbProgressWrites(db,uid,graded,now){
+ const ids=[...graded.keys()];if(!ids.length)return [];
+ const cur=new Map((await q(db,"SELECT question_id,box FROM qb_progress WHERE user_id=? AND question_id IN ("+ids.map(()=>'?').join(',')+")",uid,...ids).all()).results.map(r=>[r.question_id,r.box]));
+ return ids.map(id=>{
+  const ok=graded.get(id),had=cur.has(id),box0=had?cur.get(id):null;
+  let box=box0,due=null;
+  if(!ok){box=0;due=now}else if(box0!=null){box=box0+1;if(box>3)box=null;else due=now+BOX[box-1]*DAY}
+  if(box!=null&&due==null)due=now;
+  return q(db,"INSERT INTO qb_progress(user_id,question_id,tries,correct,last_ok,box,due_at,updated_at) VALUES (?,?,1,?,?,?,?,?) ON CONFLICT(user_id,question_id) DO UPDATE SET tries=tries+1,correct=correct+excluded.correct,last_ok=excluded.last_ok,box=excluded.box,due_at=excluded.due_at,updated_at=excluded.updated_at",uid,id,ok?1:0,ok?1:0,box,due,now);
+ });
+}
+// Same daily ceiling as the app: 5000 recorded answers per student per 24 hours.
+export async function qbDayCap(db,uid,add){const r=await q(db,"SELECT coalesce(sum(CASE WHEN updated_at>unixepoch()-86400 THEN 1 ELSE 0 END),0) AS n FROM qb_progress WHERE user_id=?",uid).first();return (r?.n||0)+add>5000}
+// Grades one pick for a student and records it exactly as the app does (used by the bot).
+export async function qbAnswerOne(db,uid,questionId,picks){
+ if(!idOk(questionId))return {error:'invalid_input'};
+ const {open}=await qbGate(db,uid);
+ const r=await q(db,"SELECT x.id,x.kind,x.options,x.answer,s.free FROM qb_questions x JOIN qb_sets s ON s.id=x.set_id JOIN qb_subjects sub ON sub.id=s.subject_id WHERE x.status='active' AND "+LIVE+" AND x.id=?",questionId).first();
+ if(!r)return {error:'not_found'};
+ if(!open(r))return {error:'locked'};
+ const options=parse(r.options),answer=parse(r.answer);
+ if(!validPick(picks,options.length,r.kind))return {error:'invalid_input'};
+ if(await qbDayCap(db,uid,1))return {error:'daily_limit'};
+ const ok=same(picks,answer);
+ await db.batch(await qbProgressWrites(db,uid,new Map([[r.id,ok]]),Math.floor(Date.now()/1000)));
+ return {ok:true,correct:ok,answer};
+}
+// The student's own totals: answered, accuracy, mistakes due now, saved questions and what is published.
+export async function qbSummary(db,uid){
+ const r=await q(db,"SELECT coalesce(sum(g.tries),0) AS ans,coalesce(sum(g.correct),0) AS cor,coalesce(sum(CASE WHEN g.box IS NOT NULL AND g.due_at<=unixepoch() THEN 1 ELSE 0 END),0) AS due,coalesce(sum(CASE WHEN g.box IS NOT NULL THEN 1 ELSE 0 END),0) AS wrong,coalesce(sum(g.marked),0) AS marks FROM qb_progress g JOIN qb_questions x ON x.id=g.question_id AND x.status='active' JOIN qb_sets s ON s.id=x.set_id JOIN qb_subjects sub ON sub.id=s.subject_id WHERE g.user_id=? AND "+LIVE,uid).first()||{};
+ const c=await q(db,"SELECT count(DISTINCT s.id) AS sets,count(x.id) AS questions FROM qb_sets s JOIN qb_subjects sub ON sub.id=s.subject_id JOIN qb_questions x ON x.set_id=s.id AND x.status='active' WHERE "+LIVE).first()||{};
+ const ans=r.ans||0,cor=r.cor||0;
+ return {ans,cor,pct:ans?Math.round(cor*100/ans):0,due:r.due||0,wrong:r.wrong||0,marks:r.marks||0,sets:c.sets||0,questions:c.questions||0};
+}
+
 /* ============================ students: /api/qbank/* ============================ */
 export async function qbank(req,env,p,json){
  if(!p||p.status!=='active')return json({error:'unauthenticated'},401);
@@ -89,18 +134,8 @@ export async function qbank(req,env,p,json){
   const rows=(await q(db,"SELECT x.id,x.kind,x.options,x.answer,x.set_id,s.free FROM qb_questions x JOIN qb_sets s ON s.id=x.set_id JOIN qb_subjects sub ON sub.id=s.subject_id WHERE x.status='active' AND "+LIVE+" AND x.id IN ("+ids.map(()=>'?').join(',')+")",...ids).all()).results;
   return new Map(rows.filter(open).map(r=>[r.id,{...r,options:parse(r.options),answer:parse(r.answer)}]));
  };
- const progressStmts=async(graded,now)=>{
-  const ids=[...graded.keys()];if(!ids.length)return [];
-  const cur=new Map((await q(db,"SELECT question_id,box FROM qb_progress WHERE user_id=? AND question_id IN ("+ids.map(()=>'?').join(',')+")",uid,...ids).all()).results.map(r=>[r.question_id,r.box]));
-  return ids.map(id=>{
-   const ok=graded.get(id),had=cur.has(id),box0=had?cur.get(id):null;
-   let box=box0,due=null;
-   if(!ok){box=0;due=now}else if(box0!=null){box=box0+1;if(box>3)box=null;else due=now+BOX[box-1]*DAY}
-   if(box!=null&&due==null)due=now;
-   return q(db,"INSERT INTO qb_progress(user_id,question_id,tries,correct,last_ok,box,due_at,updated_at) VALUES (?,?,1,?,?,?,?,?) ON CONFLICT(user_id,question_id) DO UPDATE SET tries=tries+1,correct=correct+excluded.correct,last_ok=excluded.last_ok,box=excluded.box,due_at=excluded.due_at,updated_at=excluded.updated_at",uid,id,ok?1:0,ok?1:0,box,due,now);
-  });
- };
- const dayCap=async n=>{const r=await q(db,"SELECT coalesce(sum(CASE WHEN updated_at>unixepoch()-86400 THEN 1 ELSE 0 END),0) AS n FROM qb_progress WHERE user_id=?",uid).first();return (r?.n||0)+n>5000};
+ const progressStmts=(graded,now)=>qbProgressWrites(db,uid,graded,now);
+ const dayCap=n=>qbDayCap(db,uid,n);
 
  if(path==='/api/qbank/answers'){
   const items=b.items;if(!Array.isArray(items)||!items.length||items.length>50)return bad();

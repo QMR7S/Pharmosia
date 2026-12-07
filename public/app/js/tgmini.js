@@ -148,6 +148,7 @@
     if (reqs.length) out += '<div class="sec"><h2>' + ic('gift') + 'اشتراك جاهز للتفعيل</h2></div><div class="stack">' + reqs.map(function (r) { return '<div class="al a-green"><div class="tx grow"><b>' + esc(r.course) + '</b><p>أصدر الأستاذ اشتراكك. فعّله بضغطة واحدة.</p></div><button class="btn ok sm" data-a="activate-req" data-id="' + esc(r.id) + '">' + ic('unlock', 's') + 'فعّل</button></div>'; }).join('') + '</div>';
     out += '<div class="sec"><h2>' + ic('grid') + 'اختصارات</h2></div><div class="grid2">' + [
       ['courses', 'book', 'k-indigo', 'كورساتي', n(cs.length) + ' فعّال'], ['activate', 'key', 'k-mint', 'تفعيل كود', 'لصق وتفعيل'], ['alerts', 'bell', 'k-gold', 'الإشعارات', n((d.notifications || []).length)], ['saved', 'bookmark', 'k-rose', 'المحفوظات', n((d.saved || []).length)]].map(function (t) { return '<button class="tile" data-a="' + (t[0] === 'courses' || t[0] === 'activate' || t[0] === 'alerts' ? 'tab' : 'go') + '" data-v="' + t[0] + '"><span class="ti ' + t[2] + '">' + ic(t[1]) + '</span><b>' + t[3] + '</b><span>' + t[4] + '</span></button>'; }).join('') + '</div>';
+    if (d.qb && d.qb.questions) out += '<div class="sec"><h2>' + ic('quiz') + T('بنك الأسئلة', 'Question bank') + '</h2><button class="link" data-a="go" data-v="qb">' + T('فتح', 'Open') + '</button></div><div class="grid2">' + stat((d.qb.pct || 0) / 100, '#52E5C5', '<bdi>' + n(d.qb.pct || 0) + '٪</bdi>', T('دقة إجاباتك', 'Your accuracy')) + stat(Math.min(1, (d.qb.due || 0) / 20), '#FB7185', n(d.qb.due || 0), T('أخطاء للمراجعة', 'Mistakes to review')) + '</div>';
     if (d.teacher) { var ts = d.teacher.stats || {}; out += '<div class="sec"><h2>' + ic('teacher') + 'لوحة الأستاذ</h2><button class="link" data-a="go" data-v="teacher">فتح</button></div><div class="grid3">' + [[n(ts.students), 'مشترك', 'k-mint'], [n(d.teacher.requests.length), 'طلب', 'k-gold'], [n(d.teacher.questions.length), 'سؤال', 'k-sky']].map(function (s) { return '<button class="tile" data-a="go" data-v="teacher"><span class="ti ' + s[2] + '">' + ic(s[1] === 'مشترك' ? 'users' : s[1] === 'طلب' ? 'send' : 'help') + '</span><b>' + s[0] + '</b><span>' + s[1] + '</span></button>'; }).join('') + '</div>'; }
     if (d.owner) { var os = d.owner.stats || {}; out += '<div class="sec"><h2>' + ic('shield') + 'لوحة المالك</h2><button class="link" data-a="go" data-v="owner">فتح</button></div><div class="grid2">' + stat(Math.min(1, (os.new7 || 0) / Math.max(1, os.users || 1)), '#38BDF8', n(os.users), 'مستخدم · +' + n(os.new7) + ' أسبوع') + stat(Math.min(1, (os.subscriptions || 0) / 50), '#F5B83D', n(os.subscriptions), 'اشتراك فعّال') + '</div>'; }
     var last = (d.notifications || []).slice(0, 3);
@@ -391,10 +392,141 @@
     nodes.forEach(function (t) { var k = t.nodeValue.trim(); if (EN[k]) t.nodeValue = t.nodeValue.replace(k, EN[k]); });
     root.querySelectorAll('[placeholder]').forEach(function (el) { var p = el.getAttribute('placeholder'); if (p === 'الصق الكود هنا') el.setAttribute('placeholder', 'Paste the code here'); else if (p === 'اكتب سؤالك…') el.setAttribute('placeholder', 'Ask anything…'); else if (p === 'اكتب ردّك…') el.setAttribute('placeholder', 'Write your reply…'); });
   }
+  /* ---------- question bank (the same /api/qbank/* the app uses: answers land in the account's own progress) ---------- */
+  function T(ar, en) { return S.lang === 'en' ? en : ar; }
+  var QL = 'ABCDEF';
+  S.qb = { cat: null, me: null, loading: false, err: '' }; S.qs = null;
+  function qSame(a, b) { if (a.length !== b.length) return false; var x = a.slice().sort(), y = b.slice().sort(); return x.every(function (v, i) { return v === y[i]; }); }
+  function qbLoad(force) {
+    if (S.qb.loading || (S.qb.cat && !force) || (S.qb.err && !force)) return;
+    S.qb.loading = true; S.qb.err = '';
+    Promise.all([call('/api/qbank/catalog'), call('/api/qbank/me')]).then(function (r) {
+      S.qb.loading = false;
+      if (!r[0].ok || !r[1].ok) S.qb.err = 'x'; else { S.qb.cat = r[0].data; S.qb.me = r[1].data; }
+      if (S.view === 'qb') render();
+    });
+  }
+  function qbWhenReady(fn) {
+    if (S.qb.cat && S.qb.me) return fn();
+    S.qb.cat = null; S.qb.loading = false; qbLoad(true);
+    var t = setInterval(function () { if (S.qb.cat && S.qb.me) { clearInterval(t); fn(); } else if (!S.qb.loading) { clearInterval(t); toast('red', T('تعذّر تحميل بنك الأسئلة', 'Could not load the question bank'), ''); } }, 150);
+  }
+  function qbStart(title, qs, cases, kind, setId) {
+    if (!qs || !qs.length) { toast('gold', T('لا أسئلة هنا الآن', 'Nothing here right now'), ''); return; }
+    S.qs = { title: title, qs: qs, cases: cases || {}, kind: kind, setId: setId || null, i: 0, picks: [], res: null, ok: 0, ans: {}, t0: Date.now(), done: false };
+    go('qbs');
+  }
+  function qbSet(id) {
+    var s = ((S.qb.cat && S.qb.cat.sets) || []).filter(function (x) { return x.id === id; })[0];
+    if (s && s.locked) { haptic('err'); toast('gold', T('هذه المجموعة للمشتركين', 'This set is for subscribers'), T('فعّل اشتراك بنك الأسئلة من التطبيق.', 'Activate the question-bank subscription in the app.')); return; }
+    call('/api/qbank/set?id=' + encodeURIComponent(id)).then(function (r) {
+      if (!r.ok) return fail(r, T('تعذّر فتح المجموعة', 'Could not open the set'));
+      var cs = {}; (r.data.cases || []).forEach(function (c) { cs[c.id] = c; });
+      qbStart(r.data.set.title, r.data.questions, cs, 'set', id);
+    });
+  }
+  function qbIds(ids, title, kind) {
+    ids = ids.slice(0, 50);
+    if (!ids.length) { toast('gold', T('لا أسئلة هنا الآن', 'Nothing here right now'), ''); return; }
+    call('/api/qbank/questions?ids=' + ids.map(encodeURIComponent).join(',')).then(function (r) {
+      if (!r.ok) return fail(r, T('تعذّر فتح الأسئلة', 'Could not open the questions'));
+      var cs = {}; r.data.questions.forEach(function (x) { if (x.case) cs[x.case.id] = x.case; });
+      qbStart(title, r.data.questions, cs, kind);
+    });
+  }
+  function qbDue() { var w = (S.qb.me && S.qb.me.wrong) || {}, now = Date.now(); return Object.keys(w).filter(function (k) { return w[k].due <= now; }); }
+  function qbQuick() {
+    qbWhenReady(function () {
+      var due = qbDue(); if (due.length) return qbIds(due, T('مراجعة أخطائي', 'Review my mistakes'), 'mist');
+      var sets = (S.qb.cat.sets || []).filter(function (x) { return !x.locked; });
+      var fresh = sets.filter(function (x) { return !S.qb.me.sets[x.id]; })[0] || sets[0];
+      if (!fresh) { toast('gold', T('لا مجموعات متاحة لك الآن', 'No sets are available to you right now'), ''); return; }
+      qbSet(fresh.id);
+    });
+  }
+  function qbPick(i) {
+    var Z = S.qs, q = Z && Z.qs[Z.i]; if (!q || Z.res) return;
+    if (q.kind === 'multi') { var k = Z.picks.indexOf(i); if (k >= 0) Z.picks.splice(k, 1); else Z.picks.push(i); haptic(); render(); return; }
+    Z.picks = [i]; qbSubmit();
+  }
+  function qbSubmit() {
+    var Z = S.qs, q = Z && Z.qs[Z.i]; if (!q || Z.res || !Z.picks.length) return;
+    var ok = qSame(Z.picks, q.answer), picks = Z.picks.slice();
+    Z.res = { ok: ok }; Z.ans[q.id] = picks; if (ok) Z.ok++; haptic(ok ? 'ok' : 'err'); render();
+    call('/api/qbank/answers', { items: [{ question_id: q.id, picks: picks }] }).then(function (r) {
+      if (!r.ok) toast('gold', r.status === 429 ? T('بلغت حدّ الإجابات اليومي', 'You reached the daily answer limit') : T('لم يُحفظ تقدّمك لهذا السؤال', 'Your progress for this question was not saved'), '');
+    });
+  }
+  function qbNext() {
+    var Z = S.qs; if (!Z) return;
+    if (Z.i + 1 >= Z.qs.length) { qbFinish(); return; }
+    Z.i++; Z.picks = []; Z.res = null; render(); window.scrollTo(0, 0);
+  }
+  function qbFinish() {
+    var Z = S.qs; Z.done = true; render(); window.scrollTo(0, 0);
+    var after = function () { qbLoad(true); load(true); };
+    if (Z.kind === 'set' && Z.setId && Object.keys(Z.ans).length) call('/api/qbank/attempt', { set_id: Z.setId, mode: 'practice', answers: Z.ans, seconds: Math.min(86400, Math.round((Date.now() - Z.t0) / 1000)) }).then(after); else after();
+  }
+  function qbMark() {
+    var Z = S.qs, q = Z && Z.qs[Z.i]; if (!q || !S.qb.me) return;
+    var on = S.qb.me.marks.indexOf(q.id) < 0;
+    call('/api/qbank/mark', { question_id: q.id, on: on }).then(function (r) {
+      if (!r.ok) return fail(r, T('تعذّر الحفظ', 'Could not save'));
+      var m = S.qb.me.marks, k = m.indexOf(q.id); if (on && k < 0) m.push(q.id); if (!on && k >= 0) m.splice(k, 1);
+      if (S.data.qb) S.data.qb.marks = m.length; haptic('ok'); render();
+    });
+  }
+  function qbTxt(s) { return '<span dir="auto" class="qt">' + esc(s) + '</span>'; }
+  function vQb() {
+    qbLoad(false);
+    var sm = S.data.qb || {}, Q = S.qb, cat = Q.cat, me = Q.me, out = '';
+    out += '<div class="sec"><h2>' + ic('quiz') + T('بنك الأسئلة', 'Question bank') + '</h2></div>';
+    if (!sm.questions && !cat) return out + (Q.err ? empty('quiz', T('تعذّر التحميل', 'Could not load'), T('تحقق من الاتصال وحاول مجدداً.', 'Check your connection and try again.'), '<button class="btn pri" data-a="qb-reload">' + ic('refresh', 's') + T('إعادة المحاولة', 'Try again') + '</button>') : '<div class="boot"><span class="spin"></span></div>');
+    out += '<div class="grid2">' + stat((sm.pct || 0) / 100, '#52E5C5', '<bdi>' + n(sm.pct || 0) + '٪</bdi>', T('دقة إجاباتك', 'Your accuracy')) + stat(Math.min(1, (sm.ans || 0) / 300), '#A78BFA', n(sm.ans || 0), T('سؤالاً أجبته', 'Answered')) + '</div>';
+    out += '<div class="grid2">' + [
+      ['qb-quick', 'play', 'k-mint', T('سؤال سريع', 'Quick practice'), T('ابدأ من حيث تحتاج', 'Start where you need it')],
+      ['qb-mist', 'refresh', 'k-rose', T('مراجعة أخطائي', 'Review mistakes'), n(sm.due || 0) + ' ' + T('حان وقتها', 'due')],
+      ['qb-saved', 'bookmark', 'k-gold', T('أسئلتي المحفوظة', 'Saved questions'), n(sm.marks || 0)],
+      ['open-app', 'expand', 'k-sky', T('الامتحانات الموقوتة', 'Timed exams'), T('في التطبيق الكامل', 'In the full app')]
+    ].map(function (t) { return '<button class="tile" data-a="' + t[0] + '"' + (t[0] === 'open-app' ? ' data-v="qbank"' : '') + '><span class="ti ' + t[2] + '">' + ic(t[1]) + '</span><b>' + t[3] + '</b><span>' + t[4] + '</span></button>'; }).join('') + '</div>';
+    if (!cat) return out + '<div class="boot"><span class="spin"></span></div>';
+    var bySub = {}; (cat.sets || []).forEach(function (s) { (bySub[s.subject_id] = bySub[s.subject_id] || []).push(s); });
+    (cat.subjects || []).forEach(function (sub) {
+      var list = bySub[sub.id]; if (!list || !list.length) return;
+      out += '<div class="sec-t" dir="auto">' + esc(sub.name) + '</div><div class="stack">' + list.map(function (s) {
+        var best = me && me.sets && me.sets[s.id] ? me.sets[s.id].best : null;
+        return '<button class="crs" data-a="qb-set" data-id="' + esc(s.id) + '"><span class="cv">' + ic(s.locked ? 'lock' : 'quiz', 'l') + '</span><span class="grow stack"><b class="sm" dir="auto">' + esc(s.title) + '</b><span class="xs mut">' + n(s.count) + ' ' + T('سؤال', 'questions') + (best != null ? ' · ' + T('أفضل نتيجة', 'best') + ' ' + n(Math.round(best)) + '٪' : '') + (s.locked ? ' · ' + T('للمشتركين', 'subscribers') : '') + '</span></span>' + ic('chevl', 's') + '</button>';
+      }).join('') + '</div>';
+    });
+    return out;
+  }
+  function vQbs() {
+    var Z = S.qs;
+    if (!Z) return empty('quiz', T('لا جلسة مفتوحة', 'No open session'), '', '<button class="btn pri" data-a="go" data-v="qb">' + T('بنك الأسئلة', 'Question bank') + '</button>');
+    var total = Z.qs.length;
+    if (Z.done) {
+      var p = Math.round(Z.ok * 100 / Math.max(1, Object.keys(Z.ans).length || total));
+      return '<section class="card hero stack"><span class="hi">' + T('انتهت الجلسة', 'Session finished') + ' 🏁</span><h1 dir="auto">' + esc(Z.title) + '</h1><div class="grid2">' + stat(p / 100, '#52E5C5', '<bdi>' + n(p) + '٪</bdi>', T('دقتك', 'Accuracy')) + stat(Z.ok / total, '#A78BFA', n(Z.ok) + '/' + n(total), T('إجابة صحيحة', 'Correct')) + '</div><button class="btn pri full" data-a="go" data-v="qb">' + T('العودة إلى بنك الأسئلة', 'Back to the question bank') + '</button><button class="btn full" data-a="qb-again">' + ic('refresh', 's') + T('أعد الجلسة', 'Practise again') + '</button></section>';
+    }
+    var q = Z.qs[Z.i], c = q.case_id && Z.cases[q.case_id], multi = q.kind === 'multi', marked = S.qb.me && S.qb.me.marks.indexOf(q.id) >= 0;
+    var o = '<div class="sec"><h2 dir="auto">' + ic('quiz') + esc(Z.title) + '</h2><span class="xs mut">' + n(Z.i + 1) + '/' + n(total) + '</span></div><div class="bar"><i data-w="' + Math.round(Z.i * 100 / total) + '"></i></div>';
+    if (c) o += '<section class="card stack"><b class="sm" dir="auto">' + esc(c.title || T('الحالة', 'Case')) + '</b><div class="sm qt-body" dir="auto">' + esc(c.body) + '</div></section>';
+    o += '<section class="card stack"><div class="qstem" dir="auto">' + esc(q.stem) + '</div>' + (multi && !Z.res ? '<span class="xs mut">' + T('اختر كل الإجابات الصحيحة ثم أكّد', 'Select all correct answers, then confirm') + '</span>' : '') + '<div class="stack">' + q.options.map(function (t, i) {
+      var cls = Z.res ? (q.answer.indexOf(i) >= 0 ? ' ok' : Z.picks.indexOf(i) >= 0 ? ' no' : '') : (Z.picks.indexOf(i) >= 0 ? ' sel' : '');
+      return '<button class="qopt' + cls + '" data-a="qb-pick" data-v="' + i + '"' + (Z.res ? ' disabled' : '') + '><b class="ql">' + QL[i] + '</b>' + qbTxt(t) + '</button>';
+    }).join('') + '</div>' + (multi && !Z.res ? '<button class="btn pri full" data-a="qb-confirm"' + (Z.picks.length ? '' : ' disabled') + '>' + ic('check', 's') + T('تأكيد الإجابة', 'Confirm answer') + '</button>' : '') + '</section>';
+    if (Z.res) {
+      var rat = q.rationale || [], lines = q.options.map(function (t, i) { return (q.answer.indexOf(i) >= 0 || Z.picks.indexOf(i) >= 0) && rat[i] ? '<p class="sm" dir="auto"><b>' + QL[i] + ')</b> ' + esc(rat[i]) + '</p>' : ''; }).join('');
+      o += '<section class="card stack"><span class="pill ' + (Z.res.ok ? 'p-green' : 'p-red') + '">' + ic(Z.res.ok ? 'checkc' : 'x') + (Z.res.ok ? T('إجابة صحيحة', 'Correct answer') : T('إجابة غير صحيحة', 'Incorrect answer')) + '</span>' + lines + (q.explanation ? '<p class="sm" dir="auto">' + esc(q.explanation) + '</p>' : '') + (q.pearl ? '<p class="sm" dir="auto">🌟 ' + esc(q.pearl) + '</p>' : '') + (q.reference ? '<p class="xs mut" dir="auto">📖 ' + esc(q.reference) + '</p>' : '') + '</section>';
+      o += '<div class="row"><button class="btn pri grow" data-a="qb-next">' + (Z.i + 1 >= total ? T('إنهاء', 'Finish') : T('التالي', 'Next')) + '</button><button class="btn" data-a="qb-mark" aria-pressed="' + !!marked + '">' + ic('bookmark', 's') + (marked ? T('محفوظ', 'Saved') : T('احفظ', 'Save')) + '</button></div>';
+    }
+    return o;
+  }
   function drawer() {
     var d = S.data;
     var g = function (t, items) { return '<span class="dg-t">' + t + '</span><div class="dg">' + items.map(function (x) { return '<button class="di" data-a="' + x[0] + '" data-v="' + (x[1] || '') + '"' + (x[5] ? ' data-url="' + x[5] + '"' : '') + '><span class="ti ' + x[2] + '">' + ic(x[3]) + '</span><span class="grow">' + x[4] + '</span>' + ic('chevl', 's ch') + '</button>'; }).join('') + '</div>'; };
     return '<div class="scrim' + (S.drawer ? ' open' : '') + '" data-a="drawer"></div><aside class="drawer' + (S.drawer ? ' open' : '') + '"' + (S.drawer ? '' : ' inert') + '><div class="row">' + avatar() + '<span class="grow"><b>' + esc(d.me.name) + '</b><span class="xs mut ltr" data-block="1">' + (S.tg.username ? '@' + esc(S.tg.username) : '') + '</span></span><button class="ib" data-a="drawer" aria-label="إغلاق">' + ic('x') + '</button></div>' +
+      g(T('بنك الأسئلة', 'Question bank'), [['go', 'qb', 'k-mint', 'quiz', T('بنك الأسئلة', 'Question bank')], ['qb-mist', '', 'k-rose', 'refresh', T('مراجعة أخطائي', 'Review mistakes') + ((d.qb && d.qb.due) ? ' <span class="pill p-gold">' + n(d.qb.due) + '</span>' : '')], ['qb-saved', '', 'k-gold', 'bookmark', T('أسئلتي المحفوظة', 'Saved questions') + ((d.qb && d.qb.marks) ? ' <span class="pill p-sky">' + n(d.qb.marks) + '</span>' : '')], ['open-app', 'qbank', 'k-sky', 'expand', T('الامتحانات والأسئلة الوزارية', 'Exams and ministerial papers')]]) +
       g('حسابي', [['go', 'me', 'k-indigo', 'user', 'ملفي الشخصي'], ['tab', 'courses', 'k-mint', 'book', 'كورساتي'], ['go', 'saved', 'k-rose', 'bookmark', 'المحفوظات'], ['open-app', 'my', 'k-sky', 'download', 'التنزيلات والملفات']].concat(d.teacher ? [['go', 'teacher', 'k-gold', 'teacher', 'لوحة الأستاذ']] : []).concat(d.owner ? [['go', 'owner', 'k-violet', 'shield', 'لوحة المالك']] : [])) +
       g('فارموسيا', [['open', '', 'k-sky', 'globe', 'الموقع الرسمي', 'https://pharmosia.pages.dev/'], ['open', '', 'k-green', 'download', 'تثبيت التطبيق (أندرويد)', 'https://pharmosia.pages.dev/download/pharmosia.apk'], ['open-app', 'home', 'k-indigo', 'expand', 'فتح المنصة كاملة']]) +
       g('المساعدة', [['go', 'info:bot', 'k-mint', 'help', 'تعليمات البوت'], ['go', 'info:link', 'k-sky', 'link', 'ربط الحساب والمزامنة'], ['go', 'info:terms', 'k-slate', 'review', 'شروط الاستخدام'], ['go', 'info:privacy', 'k-slate', 'shield', 'الخصوصية']]) +
@@ -410,7 +542,7 @@
   function render() {
     if (!S.data) return;
     post('web_app_setup_back_button', { is_visible: S.stack.length > 0 || S.drawer });
-    var v = S.view, body = v === 'courses' ? vCourses() : v === 'course' ? vCourse(S.arg) : v === 'activate' ? vActivate() : v === 'alerts' ? vAlerts() : v === 'ai' ? vAi() : v === 'me' ? vMe() : v === 'teacher' ? vTeacher() : v === 'owner' ? vOwner() : v === 'saved' ? '<div class="sec"><h2>' + ic('bookmark') + 'المحفوظات</h2></div>' + vSavedList() : /^info:/.test(v) ? vInfo(v.slice(5)) : vHome();
+    var v = S.view, body = v === 'courses' ? vCourses() : v === 'course' ? vCourse(S.arg) : v === 'activate' ? vActivate() : v === 'alerts' ? vAlerts() : v === 'ai' ? vAi() : v === 'qb' ? vQb() : v === 'qbs' ? vQbs() : v === 'me' ? vMe() : v === 'teacher' ? vTeacher() : v === 'owner' ? vOwner() : v === 'saved' ? '<div class="sec"><h2>' + ic('bookmark') + 'المحفوظات</h2></div>' + vSavedList() : /^info:/.test(v) ? vInfo(v.slice(5)) : vHome();
     $m.innerHTML = header() + '<main class="view stack" data-k="' + esc(v) + '">' + body + '</main>' + drawer() + dock();
     $m.querySelectorAll('.bar i[data-w]').forEach(function (el) { el.style.setProperty('width', el.getAttribute('data-w') + '%'); });
     if (S.lang === 'en') translate($m);
@@ -438,6 +570,16 @@
     if (a === 'ai-mode') { haptic(); S.ai.mode = v; render(); return; }
     if (a === 'ai-new') { haptic(); S.ai.msgs = []; render(); return; }
     if (a === 'ai-send' || a === 'ai-chip') { aiSend(a === 'ai-chip' ? b.textContent : null); return; }
+    if (a === 'qb-quick') { haptic(); S.drawer = false; qbQuick(); return; }
+    if (a === 'qb-mist') { haptic(); S.drawer = false; qbWhenReady(function () { qbIds(qbDue(), T('مراجعة أخطائي', 'Review my mistakes'), 'mist'); }); return; }
+    if (a === 'qb-saved') { haptic(); S.drawer = false; qbWhenReady(function () { qbIds((S.qb.me.marks || []).slice().reverse(), T('أسئلتي المحفوظة', 'Saved questions'), 'saved'); }); return; }
+    if (a === 'qb-set') { haptic(); qbSet(id); return; }
+    if (a === 'qb-pick') { qbPick(+v); return; }
+    if (a === 'qb-confirm') { qbSubmit(); return; }
+    if (a === 'qb-next') { haptic(); qbNext(); return; }
+    if (a === 'qb-mark') { qbMark(); return; }
+    if (a === 'qb-reload') { S.qb.cat = null; qbLoad(true); render(); return; }
+    if (a === 'qb-again') { var Z = S.qs; if (Z) { Z.i = 0; Z.picks = []; Z.res = null; Z.ok = 0; Z.ans = {}; Z.t0 = Date.now(); Z.done = false; haptic(); render(); window.scrollTo(0, 0); } return; }
     if (a === 'tab') { tab(v); return; }
     if (a === 'go') { if (v === 'course') go('course', id); else go(v); return; }
     if (a === 'open') { haptic(); S.drawer = false; openLink(b.dataset.url); render(); return; }

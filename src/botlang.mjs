@@ -105,6 +105,23 @@ const PAIRS=[
  ['⭐ تقييمات جديدة:','⭐ New reviews:'],['· متوسط تقييمك:','· Your average rating:'],['❓ أسئلة جديدة:','❓ New questions:'],['· بانتظار ردّك:','· Awaiting your reply:'],['📥 طلبات اشتراك مفتوحة:','📥 Open subscription requests:'],['🔥 الأكثر مشاهدة: «','🔥 Most watched: «'],
  ['البداية وفتح فارموسيا','Start and open Pharmosia'],['حالة ربط حسابك','Your account link status'],['فصل حسابك عن تيليجرام','Unlink your account from Telegram'],['المساعدة','Help'],
  ['تسجيل الدخول','signing in'],['\n\nلـ','\n\nFor '],['</b> على «','</b> on «'],[' في «',' in «'],['لـ«','for «'],
+ // question bank (qbbot.mjs)
+ ['📱 افتح في التطبيق','📱 Open in the app'],['📱 افتحه في التطبيق','📱 Open it in the app'],['🧠 <b>بنك الأسئلة</b>','🧠 <b>Question bank</b>'],['🧠 بنك الأسئلة','🧠 Question bank'],
+ ['🔒 <b>هذه المجموعة للمشتركين</b>','🔒 <b>This set is for subscribers</b>'],['تُفتح بكود اشتراك بنك الأسئلة. فعّله من التطبيق:','It opens with a question-bank subscription code. Activate it in the app:'],['<b>بنك الأسئلة ← تفعيل الاشتراك</b>.','<b>Question bank → Activate subscription</b>.'],
+ ['✅ تأكيد الإجابة','✅ Confirm answer'],['لا توجد أسئلة متاحة هنا الآن.','No questions are available here right now.'],['☑️ <i>اختر كل الإجابات الصحيحة ثم اضغط تأكيد الإجابة</i>','☑️ <i>Select all correct answers, then tap Confirm answer</i>'],
+ ['🎉 <b>إجابة صحيحة</b>','🎉 <b>Correct answer</b>'],['❌ <b>إجابة غير صحيحة</b>','❌ <b>Incorrect answer</b>'],['⏭ التالي','⏭ Next'],['🔖 محفوظ ✓','🔖 Saved ✓'],['🔖 احفظ','🔖 Save'],
+ ['لا توجد أسئلة منشورة بعد. سيعلن عنها هنا حال نشرها.','No questions are published yet. They will appear here once published.'],
+ ['✅ أجبت: <b>','✅ Answered: <b>'],['</b> · 🎯 الدقة: <b>','</b> · 🎯 Accuracy: <b>'],['🔁 أخطاء حان وقت مراجعتها: <b>','🔁 Mistakes due for review: <b>'],['🔖 أسئلة محفوظة: <b>','🔖 Saved questions: <b>'],
+ ['📚 المتاح: <b>','📚 Available: <b>'],['</b> سؤالاً في <b>','</b> questions in <b>'],['</b> مجموعة','</b> sets'],['🔓 اشتراكك فعّال: كل المجموعات مفتوحة','🔓 Your subscription is active: every set is open'],
+ ['تقدّمك هنا هو نفسه في التطبيق والتطبيق المصغّر.','Your progress here is the same in the app and the Mini App.'],['▶️ سؤال سريع','▶️ Quick question'],['🔁 راجع أخطائي (','🔁 Review my mistakes ('],['🔖 أسئلتي المحفوظة (','🔖 My saved questions ('],
+ ['📚 المواد والمجموعات','📚 Subjects and sets'],['لا توجد مواد منشورة بعد.','No subjects are published yet.'],['📚 <b>المواد</b>','📚 <b>Subjects</b>'],['اختر مادة لترى مجموعاتها.','Choose a subject to see its sets.'],
+ ['📄 صفحة ','📄 Page '],['🔒 للمشتركين · ✅ نسبة ما أجبته','🔒 subscribers only · ✅ answered so far'],['↩️ المواد','↩️ Subjects'],['📚 المواد','📚 Subjects'],
+ ['لا توجد أسئلة متاحة لك الآن.','No questions are available to you right now.'],['🏁 <b>انتهت المجموعة</b>','🏁 <b>Set finished</b>'],['دقتك في أسئلتها:','Your accuracy on its questions:'],
+ ['🎉 <b>لا أخطاء مستحقة الآن</b>','🎉 <b>No mistakes due right now</b>'],['أحسنت! ستظهر أخطاؤك هنا حين يحين وقت مراجعتها.','Well done! Your mistakes will appear here when they are due for review.'],
+ ['لا أسئلة محفوظة بعد. اضغط «🔖 احفظ» تحت أي سؤال.','No saved questions yet. Tap “🔖 Save” under any question.'],['🏁 <b>انتهت أسئلتك المحفوظة</b>','🏁 <b>You have finished your saved questions</b>'],
+ ['هذا السؤال لم يعد متاحاً','This question is no longer available'],['اختر إجابة أولاً','Choose an answer first'],['بلغت حدّ الإجابات اليومي. عُد غداً 🌙','You have reached today’s answer limit. Come back tomorrow 🌙'],['تعذّر تسجيل الإجابة','Could not record the answer'],
+ ['✅ صحيح','✅ Correct'],['❌ غير صحيح','❌ Incorrect'],['تعذّر الحفظ','Could not save'],['وصلت حدّ المحفوظات','You reached the saved-questions limit'],['أُزيل من المحفوظات','Removed from saved'],['🔖 حُفظ','🔖 Saved'],
+ ['/qbank بنك الأسئلة','/qbank Question bank'],
 ];
 const MAP=new Map(PAIRS);
 const RX=new RegExp(PAIRS.map(p=>p[0]).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\/]/g,'\\$&')).join('|'),'g');

@@ -74,8 +74,8 @@ async function send(env,chatId,text,extra={},fetcher){return botCall(env,'sendMe
 /* ---------- identity cache + webhook upkeep (per isolate) ---------- */
 let INFO={at:0,data:null};
 export function _resetInfoCache(){INFO={at:0,data:null};}
-const COMMANDS=[{command:'menu',description:'لوحتي في فارموسيا'},{command:'courses',description:'كورساتي'},{command:'me',description:'ملفي'},{command:'teacher',description:'لوحة الأستاذ'},{command:'lang',description:'English / العربية'},{command:'start',description:'البداية وفتح فارموسيا'},{command:'status',description:'حالة ربط حسابك'},{command:'unlink',description:'فصل حسابك عن تيليجرام'},{command:'help',description:'المساعدة'}];
-const COMMANDS_EN=[{command:'menu',description:'My Pharmosia dashboard'},{command:'courses',description:'My courses'},{command:'me',description:'My profile'},{command:'teacher',description:'Instructor dashboard'},{command:'lang',description:'العربية / English'},{command:'start',description:'Start and open Pharmosia'},{command:'status',description:'Your account link status'},{command:'unlink',description:'Unlink your account from Telegram'},{command:'help',description:'Help'}];
+const COMMANDS=[{command:'menu',description:'لوحتي في فارموسيا'},{command:'courses',description:'كورساتي'},{command:'me',description:'ملفي'},{command:'teacher',description:'لوحة الأستاذ'},{command:'qbank',description:'بنك الأسئلة'},{command:'lang',description:'English / العربية'},{command:'start',description:'البداية وفتح فارموسيا'},{command:'status',description:'حالة ربط حسابك'},{command:'unlink',description:'فصل حسابك عن تيليجرام'},{command:'help',description:'المساعدة'}];
+const COMMANDS_EN=[{command:'menu',description:'My Pharmosia dashboard'},{command:'courses',description:'My courses'},{command:'me',description:'My profile'},{command:'teacher',description:'Instructor dashboard'},{command:'qbank',description:'Question bank'},{command:'lang',description:'العربية / English'},{command:'start',description:'Start and open Pharmosia'},{command:'status',description:'Your account link status'},{command:'unlink',description:'Unlink your account from Telegram'},{command:'help',description:'Help'}];
 let CMDS_SET=false;
 export async function botInfo(env,fetcher=fetch){
  if(INFO.data&&Date.now()-INFO.at<600000)return INFO.data;
@@ -151,7 +151,7 @@ export async function verifyTelegramCode(env,userId,purpose,code){
 }
 
 /* ---------- webhook ---------- */
-const HELP='<b>بوت فارموسيا الرسمي</b>\n\nأربط حسابك من داخل التطبيق: <b>حسابي ← الحسابات المرتبطة ← تيليجرام</b>.\nبعد الربط تصلك هنا رموز التحقق وتنبيهات حسابك ولوحتك.\n\n/menu لوحتي\n/courses كورساتي\n/me ملفي\n/teacher لوحة الأستاذ\n/lang English / العربية\n/status حالة الربط\n/unlink فصل الحساب\n\nالدعم: @Farmosia';
+const HELP='<b>بوت فارموسيا الرسمي</b>\n\nأربط حسابك من داخل التطبيق: <b>حسابي ← الحسابات المرتبطة ← تيليجرام</b>.\nبعد الربط تصلك هنا رموز التحقق وتنبيهات حسابك ولوحتك.\n\n/menu لوحتي\n/courses كورساتي\n/me ملفي\n/teacher لوحة الأستاذ\n/qbank بنك الأسئلة\n/lang English / العربية\n/status حالة الربط\n/unlink فصل الحساب\n\nالدعم: @Farmosia';
 async function onStart(env,msg,payload,fetcher){
  const db=env.DB,from=msg.from,chat=String(msg.chat.id),tgid=String(from.id);
  const lg=/^login_([A-Za-z0-9_-]{43})$/.exec(payload||'');
@@ -190,7 +190,7 @@ export async function handleUpdate(env,u,fetcher=fetch){
   await q(db,'UPDATE telegram_links SET blocked_at='+(st==='kicked'?'unixepoch()':'NULL')+' WHERE telegram_user_id=?',String(cm.from.id)).run();
   return;
  }
- if(u.callback_query&&/^[mtwo]:/.test(String(u.callback_query.data||'')))return panelCallback(env,u.callback_query,fetcher);
+ if(u.callback_query&&/^[mtwoq]:/.test(String(u.callback_query.data||'')))return panelCallback(env,u.callback_query,fetcher);
  if(u.callback_query)return onCallback(env,u.callback_query,fetcher);
  const msg=u.message;
  if(msg&&msg.chat&&msg.chat.type==='private'&&msg.from&&!msg.from.is_bot&&msg.contact)return onContact(env,msg,fetcher);

@@ -5,6 +5,7 @@
 import {visible,joins} from './learn.mjs';
 import {sameOrigin} from './security.mjs';
 import {setBotLang} from './botlang.mjs';
+import {qbSummary,qbGate} from './qbank.mjs';
 const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
 const idOk=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const G="g.revoked_at IS NULL AND g.starts_at<=unixepoch() AND (g.ends_at IS NULL OR g.ends_at>unixepoch())";
@@ -37,6 +38,8 @@ export async function tgMini(req,env,p,json){
   const requests=(await q(db,"SELECT r.id,r.course_id,c.title AS course,r.status,r.note,r.created_at FROM subscription_requests r JOIN courses c ON c.id=r.course_id WHERE r.student_id=? AND r.status IN ('sent','accepted','issued') ORDER BY r.created_at DESC LIMIT 10",uid).all()).results;
   const saved=(await q(db,"SELECT c.id,c.title,teacher.display_name AS instructor,cs.cover_id "+joins+" LEFT JOIN course_showcase cs ON cs.course_id=c.id JOIN favorites f ON f.course_id=c.id AND f.user_id=? WHERE "+visible+" ORDER BY f.created_at DESC LIMIT 20",uid).all()).results;
   const out={me:{...me,roles,teacher,owner},courses,notifications:notes,requests,saved};
+  // The question bank, from the same rows the app and the bot use (read-only here; answers go through /api/qbank/*).
+  try{const sm=await qbSummary(db,uid),g=await qbGate(db,uid);out.qb={...sm,unlocked:g.paid}}catch{out.qb=null}
   if(teacher){
    out.teacher={
     stats:await q(db,`SELECT (SELECT count(*) FROM courses c JOIN academies a ON a.id=c.academy_id WHERE a.owner_id=?1 AND c.status='published') AS published,
