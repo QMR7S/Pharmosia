@@ -374,7 +374,7 @@ export async function assistant(req,env,p,json){
 
 /* One short answer for the bot (inline replies and channel comments): same connections, health order and event log as the chat,
    always from the bot's own connections (scope 'bot'), collected into text instead of streamed. */
-export async function assistantOnce(env,{system,text,images=[],uid=null,scope='bot',temperature=0.5,max_tokens=700,timeout=22000,maxChars=3200}){
+export async function assistantOnce(env,{system,text,images=[],uid=null,scope='bot',temperature=0.5,max_tokens=700,timeout=22000,maxChars=3200,onDelta=null}){
  const db=env.DB,ready=(await providers(db,scope)).filter(r=>keyReady(env,r)),able=ready.filter(r=>!images.length||r.vision);
  if(!able.length)return {ok:false,error:'assistant_not_configured'};
  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),timeout);
@@ -384,8 +384,8 @@ export async function assistantOnce(env,{system,text,images=[],uid=null,scope='b
    const t0=Date.now(),inp={system,messages:[{role:'user',text,parts:images.map(i=>({kind:'image',mime:i.mime,data:i.data}))}],temperature,max_tokens:Math.min(row.max_tokens||2048,max_tokens)};
    const r=await openChecked(env,row,inp,ctl.signal,12000);
    if(!r.ok){await event(db,uid,row.id,'chat',false,Date.now()-t0,0,images.length,r.error);continue}
-   let out=r.first;
-   try{while(out.length<maxChars){const n=await r.it.next();if(n.done)break;out+=n.value}}catch{if(!out){await event(db,uid,row.id,'chat',false,Date.now()-t0,0,images.length,'interrupted');continue}}
+   let out=r.first;if(onDelta)await Promise.resolve(onDelta(out)).catch(()=>{});
+   try{while(out.length<maxChars){const n=await r.it.next();if(n.done)break;out+=n.value;if(onDelta)await Promise.resolve(onDelta(out)).catch(()=>{})}}catch{if(!out){await event(db,uid,row.id,'chat',false,Date.now()-t0,0,images.length,'interrupted');continue}}
    try{r.it.return?.()}catch{}
    await event(db,uid,row.id,'chat',true,Date.now()-t0,out.length,images.length,null);
    return {ok:true,text:out.trim().slice(0,maxChars),vision:!!images.length};

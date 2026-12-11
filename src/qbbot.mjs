@@ -18,6 +18,9 @@ const WHERE=" WHERE x.status='active' AND "+LIVE+" AND length(x.id)<=40";
 const maskPicks=(m,n)=>{const out=[];for(let i=0;i<n;i++)if(m&(1<<i))out.push(i);return out};
 const numOk=x=>/^\d{1,3}$/.test(String(x));
 const CTX=new Set(['g','m','v','s']);
+const sty=(b,style)=>({...b,style});   // coloured buttons (Bot API 9.4); botCall resends without them where unsupported
+const pollFits=r=>!r.case_id&&r.stem.length<=300&&r.options.length>=2&&r.options.length<=12&&r.options.every(o=>String(o).length<=100);
+const CONFETTI='5046509860389126442';
 
 export async function qbPanel(env,cb,ctx,w,answer,h){
  const {show,btn,rows,esc,n,cut,app,back}=h;
@@ -50,7 +53,8 @@ export async function qbPanel(env,cb,ctx,w,answer,h){
    ?btn((mask&(1<<i)?'☑️ ':'⬜ ')+L[i],'q:t:'+r.id+':'+(mask^(1<<i))+':'+c)
    :btn(L[i],'q:a:'+r.id+':'+(1<<i)+':'+c));
   const rowsB=[];for(let i=0;i<b.length;i+=3)rowsB.push(b.slice(i,i+3));
-  if(multi&&mask)rowsB.push([btn('✅ تأكيد الإجابة','q:a:'+r.id+':'+mask+':'+c)]);
+  if(multi&&mask)rowsB.push([sty(btn('✅ تأكيد الإجابة','q:a:'+r.id+':'+mask+':'+c),'success')]);
+  if(pollFits(r))rowsB.push([btn('🗳 كاختبار تيليجرام','q:pl:'+r.id+':'+c)]);
   rowsB.push([homeBtn()]);
   return rows(...rowsB);
  };
@@ -68,13 +72,14 @@ export async function qbPanel(env,cb,ctx,w,answer,h){
   const tiers=[{rat:300,exp:900,pearl:400},{rat:160,exp:500,pearl:200},{rat:0,exp:300,pearl:0}];
   for(const t of tiers){
    const rat=t.rat&&r.rationale?r.options.map((_,i)=>(r.answer.includes(i)||picks.includes(i))&&r.rationale[i]?'💡 <b>'+L[i]+'</b>) '+esc(cut(r.rationale[i],t.rat)):null).filter(Boolean).join('\n'):'';
-   const body=[head(r),caseBlock(r).trim(),'<b>'+esc(cut(r.stem,900))+'</b>',optLines(r,mark),verdict,rat,r.explanation?'📝 '+esc(cut(r.explanation,t.exp)):'',t.pearl&&r.pearl?'🌟 <i>'+esc(cut(r.pearl,t.pearl))+'</i>':'',r.reference?'📖 '+esc(cut(r.reference,160)):''].filter(Boolean).join('\n\n');
+   const why=[rat,r.explanation?'📝 '+esc(cut(r.explanation,t.exp)):''].filter(Boolean).join('\n\n');
+   const body=[head(r),caseBlock(r).trim(),'<b>'+esc(cut(r.stem,900))+'</b>',optLines(r,mark),verdict,why?'<blockquote expandable>'+why+'</blockquote>':'',t.pearl&&r.pearl?'🌟 <i>'+esc(cut(r.pearl,t.pearl))+'</i>':'',r.reference?'📖 '+esc(cut(r.reference,160)):''].filter(Boolean).join('\n\n');
    if(body.length<=3800)return body;
   }
   return (head(r)+'\n\n'+verdict).slice(0,3800);
  };
  const afterKb=(r,c,isMarked)=>rows(
-  [btn('⏭ التالي',nextOf(c,r.id)),btn(isMarked?'🔖 محفوظ ✓':'🔖 احفظ','q:k:'+r.id+':'+c)],
+  [sty(btn('⏭ التالي',nextOf(c,r.id)),'primary'),btn(isMarked?'🔖 محفوظ ✓':'🔖 احفظ','q:k:'+r.id+':'+c)],
   [{text:'📱 افتحه في التطبيق',web_app:{url:env.PUBLIC_ORIGIN+'/app/index.html#practice-'+r.set_id}}],
   [homeBtn()]);
 
@@ -106,10 +111,11 @@ export async function qbPanel(env,cb,ctx,w,answer,h){
   if(!s.questions)return show(env,ctx,'🧠 <b>بنك الأسئلة</b>\n\nلا توجد أسئلة منشورة بعد. سيعلن عنها هنا حال نشرها.',rows(open(),[btn('↩️ رجوع','m:home')]));
   const t='🧠 <b>بنك الأسئلة</b>\n\n✅ أجبت: <b>'+n(s.ans)+'</b> · 🎯 الدقة: <b>'+n(s.pct)+'٪</b>\n🔁 أخطاء حان وقت مراجعتها: <b>'+n(s.due)+'</b>\n🔖 أسئلة محفوظة: <b>'+n(s.marks)+'</b>\n📚 المتاح: <b>'+n(s.questions)+'</b> سؤالاً في <b>'+n(s.sets)+'</b> مجموعة'+(gate.paid?'\n🔓 اشتراكك فعّال: كل المجموعات مفتوحة':'')+'\n\nتقدّمك هنا هو نفسه في التطبيق والتطبيق المصغّر.';
   return show(env,ctx,t,rows(
-   [btn('▶️ سؤال سريع','q:go'),s.due?btn('🔁 راجع أخطائي ('+n(s.due)+')','q:ms'):null].filter(Boolean),
+   [sty(btn('▶️ سؤال سريع','q:go'),'primary'),s.due?sty(btn('🔁 راجع أخطائي ('+n(s.due)+')','q:ms'),'danger'):null].filter(Boolean),
    s.marks?[btn('🔖 أسئلتي المحفوظة ('+n(s.marks)+')','q:sv')]:null,
    [btn('📚 المواد والمجموعات','q:subs')],
    open(),
+   [{text:'📤 شارك البنك',switch_inline_query_chosen_chat:{query:'',allow_user_chats:true,allow_group_chats:true,allow_channel_chats:true}},{text:'📋 نسخ رابط الدعوة',copy_text:{text:'https://t.me/'+(env.BOT_USERNAME||'Pharmoapp')+'?start=qbank'}}],
    [btn('↩️ رجوع','m:home')]));
  };
  const subjects=async()=>{
@@ -132,6 +138,18 @@ export async function qbPanel(env,cb,ctx,w,answer,h){
  if(a==='home'){await answer();return homeScreen()}
  if(a==='subs'){await answer();return subjects()}
  if(a==='sj'&&p1){await answer();return subject(p1,numOk(p2)?Math.min(+p2,50):0)}
+if(a==='pl'&&p1&&CTX.has(p2)){
+  const r=await getQ(p1);if(!r||r.locked){await answer('تعذّر فتح السؤال');return}
+  if(!pollFits(r)){await answer('هذا السؤال طويل لاختبار تيليجرام — أجبه من الأزرار');return}
+  const multi=r.kind==='multi',base={chat_id:ctx.chat,question:cut(r.stem,300),options:r.options.map(o=>({text:cut(o,100)})),type:'quiz',is_anonymous:false,allows_multiple_answers:multi,allows_revoting:false,explanation:cut(r.explanation||r.pearl||'',200)||undefined,reply_markup:rows([sty(btn('⏭ التالي',nextOf(p2,r.id)),'primary')])};
+  let res=await botCall(env,'sendPoll',{...base,correct_option_ids:r.answer},ctx.f);
+  if(!res.ok&&!multi&&/correct_option/i.test(res.description||''))res=await botCall(env,'sendPoll',{...base,correct_option_id:r.answer[0]},ctx.f);
+  if(!res.ok){await answer('تعذّر إنشاء الاختبار');return}
+  await answer();
+  await q(db,'DELETE FROM bot_polls WHERE created_at<unixepoch()-604800').run();
+  await q(db,'INSERT OR REPLACE INTO bot_polls(poll_id,user_id,question_id) VALUES (?,?,?)',String(res.result.poll.id),uid,r.id).run();
+  return;
+ }
  if(a==='qo'&&p1&&ID.test(p1)){await answer();return go(p1,'g')}
  if(a==='go'){await answer();const id=await quick();return id?go(id,'g'):show(env,ctx,'لا توجد أسئلة متاحة لك الآن.',rows(open(),[homeBtn()]))}
  if(a==='st'&&p1&&ID.test(p1)){await answer();const id=await setStart(p1);if(!id){const locked=await q(db,"SELECT 1 FROM qb_sets s JOIN qb_subjects sub ON sub.id=s.subject_id WHERE s.id=? AND "+LIVE,p1).first();return locked?lockedView():homeScreen()}return go(id,'s')}
@@ -139,7 +157,9 @@ export async function qbPanel(env,cb,ctx,w,answer,h){
   await answer();const r=await setNext(p1);
   if(r.id)return go(r.id,'s');
   const st=await q(db,"SELECT coalesce(sum(g.tries),0) AS t,coalesce(sum(g.correct),0) AS c FROM qb_progress g JOIN qb_questions x ON x.id=g.question_id WHERE g.user_id=? AND x.set_id=? AND x.status='active'",uid,r.set||'').first()||{};
-  return show(env,ctx,'🏁 <b>انتهت المجموعة</b>\n\nدقتك في أسئلتها: <b>'+n(st.t?Math.round(st.c*100/st.t):0)+'٪</b> (✍️ '+n(st.c||0)+'/'+n(st.t||0)+')',rows([btn('📚 المواد','q:subs'),homeBtn()]));
+  const pct=st.t?Math.round(st.c*100/st.t):0,done='🏁 <b>انتهت المجموعة</b>\n\nدقتك في أسئلتها: <b>'+n(pct)+'٪</b> (✍️ '+n(st.c||0)+'/'+n(st.t||0)+')'+(pct>=80?'\n\n🎉 أداء ممتاز!':''),dk=rows([btn('📚 المواد','q:subs'),homeBtn()]);
+  if(pct>=80&&ctx.chat)return botCall(env,'sendMessage',{chat_id:ctx.chat,text:done,parse_mode:'HTML',reply_markup:dk,message_effect_id:CONFETTI},ctx.f);
+  return show(env,ctx,done,dk);
  }
  if(a==='ms'){await answer();const d=await dueOne();return d?go(d.id,'m'):show(env,ctx,'🎉 <b>لا أخطاء مستحقة الآن</b>\n\nأحسنت! ستظهر أخطاؤك هنا حين يحين وقت مراجعتها.',rows([btn('▶️ سؤال سريع','q:go'),homeBtn()]))}
  if(a==='sv'||a==='sn'){
@@ -167,4 +187,15 @@ export async function qbPanel(env,cb,ctx,w,answer,h){
   return botCall(env,'editMessageReplyMarkup',{chat_id:ctx.chat,message_id:ctx.msgId,reply_markup:afterKb(r,p2,!now)},ctx.f);
  }
  return answer('');
+}
+
+// A Telegram quiz poll answered from the bot: it counts exactly like a button answer (same progress, same review boxes).
+export async function onPollAnswer(env,pa,f){
+ const db=env.DB;if(!pa||!pa.poll_id||!pa.user||!Array.isArray(pa.option_ids)||!pa.option_ids.length)return;
+ const row=await q(db,'SELECT user_id,question_id FROM bot_polls WHERE poll_id=?',String(pa.poll_id)).first();if(!row)return;
+ const l=await q(db,'SELECT user_id FROM telegram_links WHERE telegram_user_id=? AND blocked_at IS NULL',String(pa.user.id)).first();
+ if(!l||l.user_id!==row.user_id)return;
+ await q(db,'DELETE FROM bot_polls WHERE poll_id=?',String(pa.poll_id)).run();
+ const picks=[...new Set(pa.option_ids.filter(x=>Number.isInteger(x)&&x>=0&&x<12))];
+ if(picks.length)await qbAnswerOne(db,row.user_id,row.question_id,picks).catch(()=>null);
 }

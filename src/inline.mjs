@@ -97,7 +97,7 @@ function aiQuestion(text){const m=AI_PREFIX.exec(text||'');return m?String(text)
 function questionCard(env,x,bot,t){
  let opts=[];try{opts=JSON.parse(x.options)}catch{}
  const body='🧩 <b>'+esc(cut(x.stem,700))+'</b>\n\n'+opts.slice(0,6).map((o,i)=>'<b>'+L[i]+'</b>) '+esc(cut(o,160))).join('\n')+'\n\n📘 '+esc(cut(x.subject,60))+' · '+esc(cut(x.set_title,60));
- return article('q:'+x.id,'🧩 '+cut(x.stem,80),cut(x.subject,60)+' · '+cut(x.set_title,40),body,[[urlBtn(t('🧩 حلّ السؤال','🧩 Answer it'),'https://t.me/'+bot+'?start=qq_'+x.id)]]);
+ return article('q:'+x.id,'🧩 '+cut(x.stem,80),cut(x.subject,60)+' · '+cut(x.set_title,40),body,[[urlBtn(t('🧩 حلّ السؤال','🧩 Answer it'),'https://t.me/'+bot+'?start=qq_'+x.id),{text:t('👁 الإجابة','👁 Answer'),callback_data:'ia:'+x.id}]]);
 }
 
 export async function onChosenInline(env,cr,f){
@@ -130,18 +130,27 @@ async function register(env,chat,f){
  await q(db,"INSERT INTO bot_channels(chat_id,kind,title,username,linked_chat_id,linked_ok) VALUES (?,'channel',?,?,?,?) ON CONFLICT(chat_id) DO UPDATE SET title=excluded.title,username=excluded.username,linked_chat_id=excluded.linked_chat_id,linked_ok=excluded.linked_ok",String(chat.id),cut(chat.title||r.title||'',200)||null,(chat.username||r.username||null)&&String(chat.username||r.username).slice(0,64),linked,ok).run();
  return q(db,'SELECT * FROM bot_channels WHERE chat_id=?',String(chat.id)).first();
 }
-// my_chat_member in a channel, group or supergroup: administrator in a channel = registered; removed = forgotten.
+// my_chat_member in a channel, group or supergroup: administrator in a channel = registered (and the person who added the bot is told
+// what is still needed); the bot joining or leaving a discussion group refreshes the channels that use it.
+const dm=async(env,uid,text,f)=>uid?botCall(env,'sendMessage',{chat_id:uid,text,parse_mode:'HTML',link_preview_options:{is_disabled:true}},f):null;
 export async function onBotChatMember(env,cm,f){
  const chat=cm.chat,st=cm.new_chat_member&&cm.new_chat_member.status;if(!chat||!st)return;
+ const en=(await botLang(env.DB,String(cm.from&&cm.from.id),cm.from&&cm.from.language_code))==='en',t=(ar,e)=>en?e:ar,adder=cm.from&&!cm.from.is_bot?cm.from.id:null;
  if(chat.type==='channel'){
-  if(st==='administrator')await register(env,chat,f).catch(()=>{});
-  else if(st==='left'||st==='kicked'||st==='member')await q(env.DB,'DELETE FROM bot_channels WHERE chat_id=?',String(chat.id)).run();
+  if(st==='administrator'){
+   const row=await register(env,chat,f).catch(()=>null);if(!row)return;
+   if(!row.linked_chat_id)await dm(env,adder,'📣 <b>'+esc(cut(chat.title,80))+'</b>\n\n'+t('سُجّلت القناة ✅. ليعلّق Pharmosia على منشوراتها <b>داخل المجموعة</b>: اربط القناة بمجموعة نقاش (إعدادات القناة ← النقاش)، ثم أضف البوت إلى المجموعة وارفعه مشرفاً.','The channel is registered ✅. For Pharmosia to comment on its posts <b>inside the group</b>: link the channel to a discussion group (channel settings → Discussion), then add the bot to that group and make it an administrator.'),f);
+   else if(!row.linked_ok)await dm(env,adder,'📣 <b>'+esc(cut(chat.title,80))+'</b>\n\n'+t('سُجّلت القناة ✅. بقيت خطوة: أضف البوت إلى مجموعة النقاش المرتبطة وارفعه <b>مشرفاً</b> — بعدها يعلّق على كل منشور جديد هناك.','The channel is registered ✅. One step left: add the bot to the linked discussion group and make it an <b>administrator</b> — then it comments on every new post there.'),f);
+   else await dm(env,adder,'📣 <b>'+esc(cut(chat.title,80))+'</b>\n\n'+t('جاهز ✅ سيعلّق Pharmosia على كل منشور جديد داخل مجموعة النقاش.','Ready ✅ Pharmosia will comment on every new post inside the discussion group.'),f);
+  }else if(st==='left'||st==='kicked'||st==='member')await q(env.DB,'DELETE FROM bot_channels WHERE chat_id=?',String(chat.id)).run();
   return;
  }
- // the bot joined or left a discussion group: refresh the channels that use it
  if(chat.type==='supergroup'||chat.type==='group'){
   const ok=['member','administrator','creator'].includes(st)?1:0;
   await q(env.DB,'UPDATE bot_channels SET linked_ok=? WHERE linked_chat_id=?',ok,String(chat.id)).run();
+  const ch=await q(env.DB,'SELECT title FROM bot_channels WHERE linked_chat_id=? LIMIT 1',String(chat.id)).first();
+  if(ch&&st==='administrator')await botCall(env,'sendMessage',{chat_id:chat.id,text:'✅ <b>Pharmosia</b>\n'+t('سأعلّق هنا على كل منشور جديد من قناة','I will comment here on every new post from')+' «'+esc(cut(ch.title,80))+'».',parse_mode:'HTML'},f);
+  else if(ch&&st==='member')await dm(env,adder,t('أضفتَ البوت إلى مجموعة النقاش ✅. ارفعه <b>مشرفاً</b> فيها ليرى منشورات القناة ويعلّق عليها.','You added the bot to the discussion group ✅. Make it an <b>administrator</b> there so it can see the channel posts and comment on them.'),f);
  }
 }
 
@@ -203,20 +212,74 @@ export async function onChannelPost(env,post,f){
  if(!row)row=await register(env,post.chat,f).catch(()=>null);
  if(!row||!row.comments_enabled)return;
  if(post.media_group_id&&!post.caption)return;   // one comment per album: the item that carries the caption
- // linked discussion group: the comment is made on the automatic forward there (see onGroupForward) — unless the bot is not in it
- if(row.linked_chat_id){
-  if(!row.linked_ok){const m=await botCall(env,'getChatMember',{chat_id:row.linked_chat_id,user_id:Number(botId(env))},f);if(m.ok&&['member','administrator','creator'].includes(m.result&&m.result.status)){await q(db,'UPDATE bot_channels SET linked_ok=1 WHERE chat_id=?',row.chat_id).run();return}}
-  else return;
- }
- await postComment(env,row,post.chat.id,post,f);
+ // The comment is made under the post's automatic forward in the linked discussion group (see onGroupForward), never in the channel.
+ // Here we only keep the link status fresh, so a group linked or joined after the bot became the channel's administrator is picked up.
+ if(!row.linked_chat_id||!row.linked_ok)await register(env,post.chat,f).catch(()=>{});
 }
 // A post forwarded automatically into the channel's discussion group: comment under it.
 export async function onGroupForward(env,msg,f){
  if(off(env)||!msg||!msg.is_automatic_forward||!msg.chat||!msg.message_id)return;
  const origin=msg.forward_origin&&msg.forward_origin.type==='channel'?msg.forward_origin.chat:msg.forward_from_chat;if(!origin)return;
- const row=await q(env.DB,'SELECT * FROM bot_channels WHERE chat_id=? AND linked_chat_id=?',String(origin.id),String(msg.chat.id)).first();
- if(!row||!row.comments_enabled)return;
- if(!row.linked_ok)await q(env.DB,'UPDATE bot_channels SET linked_ok=1 WHERE chat_id=?',row.chat_id).run();
+ // Telegram itself created this forward, so it proves msg.chat is the channel's discussion group; the channel must have added the bot.
+ const row=await q(env.DB,'SELECT * FROM bot_channels WHERE chat_id=?',String(origin.id)).first();
+ if(!row)return;
+ if(row.linked_chat_id!==String(msg.chat.id)||!row.linked_ok){await q(env.DB,'UPDATE bot_channels SET linked_chat_id=?,linked_ok=1 WHERE chat_id=?',String(msg.chat.id),row.chat_id).run();row.linked_chat_id=String(msg.chat.id)}
+ if(!row.comments_enabled)return;
  if(msg.media_group_id&&!msg.caption)return;
  await postComment(env,row,msg.chat.id,msg,f);
+}
+
+// "👁 Answer" under a question card shared in a chat: only the person who presses sees it (a private alert), and only for free sets.
+export async function onInlineReveal(env,cb,f){
+ const id=String(cb.data||'').slice(3),db=env.DB;
+ const en=(await botLang(db,String(cb.from&&cb.from.id),cb.from&&cb.from.language_code))==='en';
+ const reply=text=>botCall(env,'answerCallbackQuery',{callback_query_id:cb.id,text:String(text).slice(0,200),show_alert:true},f);
+ if(!ID.test(id))return reply('—');
+ const r=await q(db,"SELECT x.options,x.answer,x.explanation FROM qb_questions x JOIN qb_sets s ON s.id=x.set_id JOIN qb_subjects sub ON sub.id=s.subject_id WHERE x.id=? AND x.status='active' AND "+QB_LIVE+" AND s.free=1",id).first();
+ if(!r)return reply(en?'This question is no longer shared.':'هذا السؤال لم يعد متاحاً للمشاركة.');
+ let opts=[],ans=[];try{opts=JSON.parse(r.options);ans=JSON.parse(r.answer)}catch{}
+ const right=ans.map(i=>L[i]+') '+cut(opts[i]||'',60)).join(' · ');
+ return reply((en?'✅ Answer: ':'✅ الإجابة: ')+right+(r.explanation?'\n\n'+cut(r.explanation,110):''));
+}
+
+// A private question to the assistant (/ask, the 🤖 button, ?start=ask): the answer is streamed as a draft (Bot API 9.3+) and then sent.
+export const ASK_PROMPT=/^🤖 (?:اكتب سؤالك لمساعد فارموسيا|Type your question for the Pharmosia assistant)/;
+export async function askPrompt(env,chat,f){
+ return botCall(env,'sendMessage',{chat_id:chat,text:'🤖 اكتب سؤالك لمساعد فارموسيا',reply_markup:{force_reply:true,selective:true,input_field_placeholder:'اسأل عن أي شيء في الصيدلة… / Ask anything…'}},f);
+}
+export async function askPrivate(env,msg,w,question,f){
+ const db=env.DB,chat=String(msg.chat.id),en=(await botLang(db,String(msg.from.id),msg.from.language_code))==='en',t=(ar,e)=>en?e:ar;
+ question=String(question||'').replace(/\s+/g,' ').trim().slice(0,1200);
+ const say=(text,kb)=>botCall(env,'sendMessage',{chat_id:chat,text,parse_mode:'HTML',link_preview_options:{is_disabled:true},...(kb?{reply_markup:kb}:{})},f);
+ if(question.length<2)return askPrompt(env,chat,f);
+ if(env.AUTH_RATE_LIMIT&&!(await env.AUTH_RATE_LIMIT.limit({key:'ai:'+w.u.id})).success)return say('⏳ '+t('كثرت الأسئلة، انتظر قليلاً.','Too many questions — wait a moment.'));
+ const spent=await spendAssistant(db,w.u.id,!!w.owner);
+ if(!spent.ok)return say('🌙 '+t('بلغت حدّك اليومي من أسئلة المساعد ('+spent.limit+'). يتجدد غداً.','You used today\'s assistant allowance ('+spent.limit+'). It renews tomorrow.'));
+ await botCall(env,'sendChatAction',{chat_id:chat,action:'typing'},f);
+ const draftId=1+Math.floor(Math.random()*2147483000);let last=0;
+ const onDelta=async txt=>{const now=Date.now();if(!txt||now-last<900)return;last=now;await botCall(env,'sendMessageDraft',{chat_id:Number(chat),draft_id:draftId,text:txt.replace(/\*\*/g,'').slice(0,3800)},f)};
+ const r=await assistantOnce(env,{system:aiSystem(en?'en':'ar'),text:question,uid:w.u.id,max_tokens:1100,timeout:40000,maxChars:3600,onDelta}).catch(()=>({ok:false}));
+ if(!r.ok||!r.text){await spent.refund();return say('⚠️ '+t('تعذّر على المساعد الإجابة الآن. حاول بعد قليل.','The assistant could not answer right now. Try again shortly.'))}
+ const bot=await botUser(env,f);
+ return say('🤖 <b>'+t('مساعد فارموسيا','Pharmosia assistant')+'</b>\n\n'+tgHtml(r.text,3500)+'\n\n— 💊 <b>Pharmosia</b> · @'+esc(bot),{inline_keyboard:[[{text:t('💬 سؤال جديد','💬 New question'),callback_data:'m:ask'},urlBtn(t('🚀 فارموسيا','🚀 Pharmosia'),appLink(env))]]});
+}
+
+// A card the Mini App offers to share with Telegram's share sheet (savePreparedInlineMessage): the whole bank, one set, or one free question.
+export async function shareCard(env,kind,id,en,f){
+ const db=env.DB,t=(ar,e)=>en?e:ar,bot=await botUser(env,f);
+ if(kind==='bank'){
+  const n=await q(db,"SELECT count(x.id) AS qs FROM qb_questions x JOIN qb_sets s ON s.id=x.set_id JOIN qb_subjects sub ON sub.id=s.subject_id WHERE x.status='active' AND "+QB_LIVE).first().catch(()=>null);
+  return article('share-bank',t('🧠 بنك أسئلة فارموسيا','🧠 Pharmosia question bank'),t('أسئلة وزارية وحالات سريرية مع شرح كل خيار','Ministerial questions and clinical cases with an explanation for every option'),'🧠 <b>'+t('بنك أسئلة فارموسيا','Pharmosia question bank')+'</b>\n'+(n&&n.qs?'📚 '+n.qs+' '+t('سؤال','questions')+'\n':'')+t('أسئلة وزارية وحالات سريرية، بشرح كل خيار ومراجعة ذكية لأخطائك.','Ministerial questions and clinical cases, with an explanation for every option and smart review of your mistakes.'),[[urlBtn(t('🧠 افتح في البوت','🧠 Open in the bot'),'https://t.me/'+bot+'?start=qbank'),urlBtn(t('📱 التطبيق','📱 The app'),appLink(env,'qbank'))]]);
+ }
+ if(!ID.test(id||''))return null;
+ if(kind==='set'){
+  const s=await q(db,"SELECT s.id,s.title,s.type,s.free,sub.name AS subject,(SELECT count(*) FROM qb_questions x WHERE x.set_id=s.id AND x.status='active') AS qs FROM qb_sets s JOIN qb_subjects sub ON sub.id=s.subject_id WHERE s.id=? AND "+QB_LIVE,id).first();
+  if(!s||!s.qs)return null;
+  return article('share-set',s.title,s.subject,'🧠 <b>'+esc(cut(s.title,160))+'</b>\n📘 '+esc(cut(s.subject,80))+'\n'+s.qs+' '+t('سؤال','questions')+' · '+(s.free===1?t('🆓 مجانية','🆓 free'):t('🔒 للمشتركين','🔒 for subscribers')),[[urlBtn(t('▶️ ابدأ في البوت','▶️ Start in the bot'),'https://t.me/'+bot+'?start=qs_'+s.id),urlBtn(t('📱 في التطبيق','📱 In the app'),appLink(env,'practice-'+s.id))]]);
+ }
+ if(kind==='question'){
+  const x=await q(db,"SELECT x.id,x.stem,x.options,x.kind,s.title AS set_title,sub.name AS subject FROM qb_questions x JOIN qb_sets s ON s.id=x.set_id JOIN qb_subjects sub ON sub.id=s.subject_id WHERE x.id=? AND x.status='active' AND "+QB_LIVE+" AND s.free=1",id).first();
+  return x?questionCard(env,x,bot,t):null;
+ }
+ return null;
 }

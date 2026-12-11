@@ -6,10 +6,12 @@ import {visible,joins} from './learn.mjs';
 import {sameOrigin} from './security.mjs';
 import {setBotLang} from './botlang.mjs';
 import {qbSummary,qbGate} from './qbank.mjs';
+import {shareCard} from './inline.mjs';
+import {botCall} from './telegram.mjs';
 const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
 const idOk=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const G="g.revoked_at IS NULL AND g.starts_at<=unixepoch() AND (g.ends_at IS NULL OR g.ends_at>unixepoch())";
-export async function tgMini(req,env,p,json){
+export async function tgMini(req,env,p,json,{fetcher=fetch}={}){
  if(!p||p.status!=='active')return json({error:'unauthenticated'},401);
  const url=new URL(req.url),db=env.DB,uid=p.id,roles=p.roles||[];
  // The language chosen in the Mini App becomes the account's language, so the bot (and the app) follow it.
@@ -21,6 +23,18 @@ export async function tgMini(req,env,p,json){
   if(l)await setBotLang(db,l.telegram_user_id,lang,uid);
   else await q(db,"UPDATE users SET locale=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='active'",lang,uid).run();
   return json({lang});
+ }
+ // Share sheet: the Mini App asks for a prepared card (the bank, a set or a free question) and Telegram lets the student send it to any chat.
+ if(url.pathname==='/api/tg/share'&&req.method==='POST'){
+  if(!sameOrigin(req,env.PUBLIC_ORIGIN))return json({error:'request_origin_rejected'},403);
+  let b=null;try{const t=await req.text();if(t.length<400)b=JSON.parse(t)}catch{}
+  const kind=b&&['bank','set','question'].includes(b.kind)?b.kind:null;if(!kind)return json({error:'invalid_input'},400);
+  const l=await q(db,'SELECT telegram_user_id FROM telegram_links WHERE user_id=?',uid).first();if(!l)return json({error:'not_linked'},409);
+  const me=await q(db,'SELECT locale FROM users WHERE id=?',uid).first();
+  const result=await shareCard(env,kind,b.id,me&&me.locale==='en',fetcher).catch(()=>null);if(!result)return json({error:'not_found'},404);
+  const r=await botCall(env,'savePreparedInlineMessage',{user_id:Number(l.telegram_user_id),result,allow_user_chats:true,allow_bot_chats:false,allow_group_chats:true,allow_channel_chats:true},fetcher);
+  if(!r.ok||!r.result||!r.result.id)return json({error:'share_unavailable'},502);
+  return json({id:String(r.result.id)});
  }
  if(req.method!=='GET')return json({error:'method'},405);
  const teacher=roles.includes('instructor')&&!!(await q(db,"SELECT 1 AS x FROM instructor_profiles WHERE user_id=? AND verification_status='approved'",uid).first());

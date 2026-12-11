@@ -16,6 +16,7 @@ import {ownership} from './studio.mjs';
 import {licensePredicate} from './codes.mjs';
 import {sniff,MIMES,FILE_MAX,FILES_PER_LESSON} from './lecture.mjs';
 import {qbPanel} from './qbbot.mjs';
+import {askPrompt,askPrivate,ASK_PROMPT} from './inline.mjs';
 const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ID=/^[A-Za-z0-9_-]{1,40}$/;
@@ -61,7 +62,7 @@ async function home(env,ctx,w){
  return show(env,ctx,head,rows(
   u?[btn('📚 كورساتي','m:my'),btn('🔔 الإشعارات','m:notes')]:null,
   u?[btn('👤 ملفي','m:me'),btn('🔎 تصفّح الكورسات','m:browse')]:null,
-  u?[btn('🧠 بنك الأسئلة','q:home')]:null,
+  u?[btn('🧠 بنك الأسئلة','q:home'),btn('🤖 اسأل المساعد','m:ask')]:null,
   w.teacher?[btn('🧑‍🏫 لوحة الأستاذ','t:home')]:null,
   w.owner?[btn('👑 لوحة المالك','o:home')]:null,
   [{text:'🚀 افتح فارموسيا',web_app:{url:env.PUBLIC_ORIGIN+'/app/tg.html'}}],
@@ -263,7 +264,7 @@ async function saveFile(env,ctx,w,st,msg){
 }
 
 /* ---------- entry points (called from telegram.mjs) ---------- */
-export const PANEL_COMMANDS=['/menu','/courses','/me','/teacher','/owner','/qbank','/cancel','/emoji_reset','/lang'];
+export const PANEL_COMMANDS=['/menu','/courses','/me','/teacher','/owner','/qbank','/ask','/cancel','/emoji_reset','/lang'];
 export async function panelMessage(env,msg,fetcher){
  const chat=String(msg.chat.id),tgid=String(msg.from.id),ctx={chat,f:fetcher},w=await who(env,tgid);
  const text=typeof msg.text==='string'?msg.text.trim():'',c=text.split(/\s+/)[0].replace(/@\w+$/,'').toLowerCase();
@@ -286,6 +287,8 @@ export async function panelMessage(env,msg,fetcher){
  if(c==='/lang'){await switchLang(env,ctx,w,tgid,msg.from.language_code);return home(env,ctx,w)}
  if(c==='/courses'&&w.u)return myCourses(env,ctx,w);
  if(c==='/me'&&w.u)return profile(env,ctx,w);
+ if(w.u&&msg.reply_to_message&&msg.reply_to_message.from&&msg.reply_to_message.from.is_bot&&ASK_PROMPT.test(String(msg.reply_to_message.text||''))&&text&&!text.startsWith('/'))return askPrivate(env,msg,w,text,fetcher);
+ if(c==='/ask'&&w.u)return askPrivate(env,msg,w,text.replace(/^\/ask(?:@\w+)?\s*/i,''),fetcher);
  if(c==='/qbank'&&w.u)return qbPanel(env,{data:'q:home'},ctx,w,()=>null,QH);
  if(c==='/teacher'&&w.teacher)return tHome(env,ctx,w);
  if(c==='/owner'&&w.owner)return oHome(env,ctx);
@@ -303,6 +306,7 @@ export async function panelCallback(env,cb,fetcher){
  const answer=t=>botCall(env,'answerCallbackQuery',{callback_query_id:cb.id,text:t||''},fetcher);
  if(!chat||cb.message?.chat?.type!=='private')return answer('');
  const ctx={chat,msgId:cb.message.message_id,f:fetcher},w=await who(env,tgid);
+ if(data==='m:ask'){await answer();return w.u?askPrompt(env,chat,fetcher):home(env,ctx,w)}
  if(data.startsWith('q:')){if(!w.u){await answer();return home(env,ctx,w)}return qbPanel(env,cb,ctx,w,answer,QH)}
  const m=/^([mtwo]):([a-z]+)(?::([A-Za-z0-9_-]{1,40}))?$/.exec(data)||/^(w):([A-Za-z0-9_-]{1,40})$/.exec(data);
  if(!m)return answer('');

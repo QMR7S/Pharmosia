@@ -1,4 +1,16 @@
 # Changelog
+## 0.25.0 (December 2026)
+- Invite links: `t.me/Pharmoapp?start=qbank` opens the bot on the question-bank panel (also `menu`, `courses`, `me`, `ask`); `t.me/Pharmoapp/app?startapp=qbank`
+  opens the Mini App on the bank. The bank panel has a copy-link button and a share-to-chat button; the Mini App shares a prepared card
+  (`savePreparedInlineMessage`, `POST /api/tg/share`) and can add itself to the home screen.
+- Channel comments are made only in the linked discussion group, under the automatic forward of the post — never in the channel. The
+  forward itself proves which group is the discussion group, so a missing or changed link is repaired. The person who adds the bot is
+  told what is still missing. Needs the bot as administrator of the channel and of the discussion group.
+- Newest Telegram features (Bot API up to 10.5): coloured buttons (`style`), expandable quotes for explanations, confetti effect on a
+  great result, native quiz polls from the bank (single and multiple answers; votes counted via `poll_answer`; migration 0045),
+  `/ask` and the 🤖 button with the answer streamed as a message draft (`sendMessageDraft`), a «👁 Answer» button under shared questions that
+  only the presser sees, inline mode and its feedback switched on by the bot itself (`setMySettings`), bot descriptions in Arabic and
+  English. Buttons or effects Telegram refuses are resent in the classic form.
 ## 0.24.0 (December 2026)
 - Inline mode: type @Pharmoapp in any private chat, group or channel to search and share published courses, question-bank sets
   and free-set questions (never answers), or start with `?` to ask the assistant — the answer is edited into the message, costs one of

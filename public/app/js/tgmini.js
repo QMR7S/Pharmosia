@@ -18,6 +18,7 @@
   var raw = location.hash.slice(1), init = '';
   try { var hp = new URLSearchParams(raw); init = hp.get('tgWebAppData') || ''; if (init) sessionStorage.setItem('ph.tgmini', raw); else { hp = new URLSearchParams(sessionStorage.getItem('ph.tgmini') || ''); init = hp.get('tgWebAppData') || ''; }
     var th = JSON.parse(hp.get('tgWebAppThemeParams') || '{}'); S.theme = th;
+    S.start = String(hp.get('tgWebAppStartParam') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32);   // t.me/<bot>/app?startapp=qbank opens that screen
     try { history.replaceState(null, '', location.pathname); } catch (e) { /* */ }
     var u = new URLSearchParams(init).get('user'); S.tg = u ? JSON.parse(u) : {};
   } catch (e) { /* not in Telegram */ }
@@ -86,6 +87,7 @@
       if (!r.ok) return screen('error');
       // the account on the server must be the Telegram account that opened us (never someone else's)
       S.data = r.data; if (!silent) S.view = S.view || 'home';
+      if (!silent && S.start && !S.startDone) { S.startDone = true; var sv = { qbank: 'qb', qb: 'qb', ask: 'ai', ai: 'ai', assistant: 'ai', me: 'me', courses: 'courses' }[S.start]; if (sv) S.view = sv; }
       // one language everywhere: the account's language (also changed from the bot or the app) wins
       var sl = r.data && r.data.me && r.data.me.lang; if ((sl === 'ar' || sl === 'en') && sl !== S.lang) { S.lang = sl; lset('ph.tglang', sl); applyLook(); }
       render();
@@ -489,6 +491,7 @@
       ['qb-saved', 'bookmark', 'k-gold', T('أسئلتي المحفوظة', 'Saved questions'), n(sm.marks || 0)],
       ['open-app', 'expand', 'k-sky', T('الامتحانات الموقوتة', 'Timed exams'), T('في التطبيق الكامل', 'In the full app')]
     ].map(function (t) { return '<button class="tile" data-a="' + t[0] + '"' + (t[0] === 'open-app' ? ' data-v="qbank"' : '') + '><span class="ti ' + t[2] + '">' + ic(t[1]) + '</span><b>' + t[3] + '</b><span>' + t[4] + '</span></button>'; }).join('') + '</div>';
+    out += '<button class="btn full" data-a="qb-share">' + ic('sparkle', 's') + T('شارك بنك الأسئلة مع زملائك', 'Share the question bank with your classmates') + '</button>';
     if (!cat) return out + '<div class="boot"><span class="spin"></span></div>';
     var bySub = {}; (cat.sets || []).forEach(function (s) { (bySub[s.subject_id] = bySub[s.subject_id] || []).push(s); });
     (cat.subjects || []).forEach(function (sub) {
@@ -526,7 +529,7 @@
     var d = S.data;
     var g = function (t, items) { return '<span class="dg-t">' + t + '</span><div class="dg">' + items.map(function (x) { return '<button class="di" data-a="' + x[0] + '" data-v="' + (x[1] || '') + '"' + (x[5] ? ' data-url="' + x[5] + '"' : '') + '><span class="ti ' + x[2] + '">' + ic(x[3]) + '</span><span class="grow">' + x[4] + '</span>' + ic('chevl', 's ch') + '</button>'; }).join('') + '</div>'; };
     return '<div class="scrim' + (S.drawer ? ' open' : '') + '" data-a="drawer"></div><aside class="drawer' + (S.drawer ? ' open' : '') + '"' + (S.drawer ? '' : ' inert') + '><div class="row">' + avatar() + '<span class="grow"><b>' + esc(d.me.name) + '</b><span class="xs mut ltr" data-block="1">' + (S.tg.username ? '@' + esc(S.tg.username) : '') + '</span></span><button class="ib" data-a="drawer" aria-label="إغلاق">' + ic('x') + '</button></div>' +
-      g(T('بنك الأسئلة', 'Question bank'), [['go', 'qb', 'k-mint', 'quiz', T('بنك الأسئلة', 'Question bank')], ['qb-mist', '', 'k-rose', 'refresh', T('مراجعة أخطائي', 'Review mistakes') + ((d.qb && d.qb.due) ? ' <span class="pill p-gold">' + n(d.qb.due) + '</span>' : '')], ['qb-saved', '', 'k-gold', 'bookmark', T('أسئلتي المحفوظة', 'Saved questions') + ((d.qb && d.qb.marks) ? ' <span class="pill p-sky">' + n(d.qb.marks) + '</span>' : '')], ['open-app', 'qbank', 'k-sky', 'expand', T('الامتحانات والأسئلة الوزارية', 'Exams and ministerial papers')]]) +
+      g(T('بنك الأسئلة', 'Question bank'), [['go', 'qb', 'k-mint', 'quiz', T('بنك الأسئلة', 'Question bank')], ['qb-mist', '', 'k-rose', 'refresh', T('مراجعة أخطائي', 'Review mistakes') + ((d.qb && d.qb.due) ? ' <span class="pill p-gold">' + n(d.qb.due) + '</span>' : '')], ['qb-saved', '', 'k-gold', 'bookmark', T('أسئلتي المحفوظة', 'Saved questions') + ((d.qb && d.qb.marks) ? ' <span class="pill p-sky">' + n(d.qb.marks) + '</span>' : '')], ['open-app', 'qbank', 'k-sky', 'expand', T('الامتحانات والأسئلة الوزارية', 'Exams and ministerial papers')], ['home-screen', '', 'k-mint', 'play', T('أضِف فارموسيا إلى الشاشة الرئيسية', 'Add Pharmosia to the home screen')]]) +
       g('حسابي', [['go', 'me', 'k-indigo', 'user', 'ملفي الشخصي'], ['tab', 'courses', 'k-mint', 'book', 'كورساتي'], ['go', 'saved', 'k-rose', 'bookmark', 'المحفوظات'], ['open-app', 'my', 'k-sky', 'download', 'التنزيلات والملفات']].concat(d.teacher ? [['go', 'teacher', 'k-gold', 'teacher', 'لوحة الأستاذ']] : []).concat(d.owner ? [['go', 'owner', 'k-violet', 'shield', 'لوحة المالك']] : [])) +
       g('فارموسيا', [['open', '', 'k-sky', 'globe', 'الموقع الرسمي', 'https://pharmosia.pages.dev/'], ['open', '', 'k-green', 'download', 'تثبيت التطبيق (أندرويد)', 'https://pharmosia.pages.dev/download/pharmosia.apk'], ['open-app', 'home', 'k-indigo', 'expand', 'فتح المنصة كاملة']]) +
       g('المساعدة', [['go', 'info:bot', 'k-mint', 'help', 'تعليمات البوت'], ['go', 'info:link', 'k-sky', 'link', 'ربط الحساب والمزامنة'], ['go', 'info:terms', 'k-slate', 'review', 'شروط الاستخدام'], ['go', 'info:privacy', 'k-slate', 'shield', 'الخصوصية']]) +
@@ -570,6 +573,8 @@
     if (a === 'ai-mode') { haptic(); S.ai.mode = v; render(); return; }
     if (a === 'ai-new') { haptic(); S.ai.msgs = []; render(); return; }
     if (a === 'ai-send' || a === 'ai-chip') { aiSend(a === 'ai-chip' ? b.textContent : null); return; }
+    if (a === 'qb-share') { haptic(); call('/api/tg/share', { kind: 'bank' }).then(function (r) { if (r.ok && r.data && r.data.id) post('web_app_send_prepared_message', { id: r.data.id }); else openLink('https://t.me/share/url?url=' + encodeURIComponent('https://t.me/Pharmoapp?start=qbank') + '&text=' + encodeURIComponent(T('بنك أسئلة فارموسيا 🧠', 'Pharmosia question bank 🧠'))); }); return; }
+    if (a === 'home-screen') { haptic(); S.drawer = false; post('web_app_add_to_home_screen'); render(); return; }
     if (a === 'qb-quick') { haptic(); S.drawer = false; qbQuick(); return; }
     if (a === 'qb-mist') { haptic(); S.drawer = false; qbWhenReady(function () { qbIds(qbDue(), T('مراجعة أخطائي', 'Review my mistakes'), 'mist'); }); return; }
     if (a === 'qb-saved') { haptic(); S.drawer = false; qbWhenReady(function () { qbIds((S.qb.me.marks || []).slice().reverse(), T('أسئلتي المحفوظة', 'Saved questions'), 'saved'); }); return; }

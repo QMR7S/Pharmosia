@@ -13,7 +13,8 @@ import {platformSwitch} from './platform.mjs';
 import {verifyMiniAppInitData} from './connect-telegram.mjs';
 import {openSession,SESSION_TTL,deviceLabel} from './sessions.mjs';
 import {panelMessage,panelCallback,qbDeepLink,PANEL_COMMANDS} from './botpanel.mjs';
-import {onInlineQuery,onChosenInline,onChannelPost,onGroupForward,onBotChatMember} from './inline.mjs';
+import {onInlineQuery,onChosenInline,onChannelPost,onGroupForward,onBotChatMember,onInlineReveal} from './inline.mjs';
+import {onPollAnswer} from './qbbot.mjs';
 import {langFetch,botLang,localize} from './botlang.mjs';
 const enc=new TextEncoder();
 const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
@@ -66,7 +67,18 @@ export async function botCall(env,method,body,fetcher=fetch,plain=false){
  }catch{return {ok:false,code:0,description:'network'};}
  // Older clients or a bot without custom-emoji rights: send it again exactly as written.
  if(!out.ok&&out.code===400&&body!==raw&&!/not modified/.test(out.description))return botCall(env,method,raw,fetcher,true);
+ // Newer Telegram features (button colours, message effects): a client or chat that refuses them gets the classic message instead.
+ if(!out.ok&&out.code===400&&!/not modified/.test(out.description)){const c=classic(raw);if(c)return botCall(env,method,c,fetcher,plain)}
  return out;
+}
+function classic(b){
+ if(!b||typeof b!=='object')return null;let changed=false,o={...b};
+ if('message_effect_id' in o){delete o.message_effect_id;changed=true}
+ const kb=o.reply_markup&&o.reply_markup.inline_keyboard;
+ if(Array.isArray(kb)&&kb.some(r=>Array.isArray(r)&&r.some(x=>x&&('style' in x||'icon_custom_emoji_id' in x)))){
+  o.reply_markup={...o.reply_markup,inline_keyboard:kb.map(r=>r.map(x=>{if(!x||!('style' in x||'icon_custom_emoji_id' in x))return x;const {style,icon_custom_emoji_id,...rest}=x;return rest}))};changed=true;
+ }
+ return changed?o:null;
 }
 const appUrl=env=>env.PUBLIC_ORIGIN+'/app/tg.html';
 const openKb=env=>({inline_keyboard:[[{text:'افتح فارموسيا',web_app:{url:appUrl(env)}}]]});
@@ -74,23 +86,32 @@ async function send(env,chatId,text,extra={},fetcher){return botCall(env,'sendMe
 
 /* ---------- identity cache + webhook upkeep (per isolate) ---------- */
 let INFO={at:0,data:null};
-export function _resetInfoCache(){INFO={at:0,data:null};}
-const COMMANDS=[{command:'menu',description:'لوحتي في فارموسيا'},{command:'courses',description:'كورساتي'},{command:'me',description:'ملفي'},{command:'teacher',description:'لوحة الأستاذ'},{command:'qbank',description:'بنك الأسئلة'},{command:'lang',description:'English / العربية'},{command:'start',description:'البداية وفتح فارموسيا'},{command:'status',description:'حالة ربط حسابك'},{command:'unlink',description:'فصل حسابك عن تيليجرام'},{command:'help',description:'المساعدة'}];
-const COMMANDS_EN=[{command:'menu',description:'My Pharmosia dashboard'},{command:'courses',description:'My courses'},{command:'me',description:'My profile'},{command:'teacher',description:'Instructor dashboard'},{command:'qbank',description:'Question bank'},{command:'lang',description:'العربية / English'},{command:'start',description:'Start and open Pharmosia'},{command:'status',description:'Your account link status'},{command:'unlink',description:'Unlink your account from Telegram'},{command:'help',description:'Help'}];
+export function _resetInfoCache(){INFO={at:0,data:null};CMDS_SET=false;}
+const COMMANDS=[{command:'menu',description:'لوحتي في فارموسيا'},{command:'courses',description:'كورساتي'},{command:'me',description:'ملفي'},{command:'teacher',description:'لوحة الأستاذ'},{command:'qbank',description:'بنك الأسئلة'},{command:'ask',description:'اسأل المساعد الذكي'},{command:'lang',description:'English / العربية'},{command:'start',description:'البداية وفتح فارموسيا'},{command:'status',description:'حالة ربط حسابك'},{command:'unlink',description:'فصل حسابك عن تيليجرام'},{command:'help',description:'المساعدة'}];
+const COMMANDS_EN=[{command:'menu',description:'My Pharmosia dashboard'},{command:'courses',description:'My courses'},{command:'me',description:'My profile'},{command:'teacher',description:'Instructor dashboard'},{command:'qbank',description:'Question bank'},{command:'ask',description:'Ask the AI assistant'},{command:'lang',description:'العربية / English'},{command:'start',description:'Start and open Pharmosia'},{command:'status',description:'Your account link status'},{command:'unlink',description:'Unlink your account from Telegram'},{command:'help',description:'Help'}];
 let CMDS_SET=false;
-const UPDATES=['message','my_chat_member','callback_query','inline_query','chosen_inline_result','channel_post'];
+const PLACEHOLDER='اكتب كلمة للبحث، أو ؟ ثم سؤالك';
+const UPDATES=['message','my_chat_member','callback_query','inline_query','chosen_inline_result','channel_post','poll_answer'];
 export async function botInfo(env,fetcher=fetch){
  if(INFO.data&&Date.now()-INFO.at<600000)return INFO.data;
  const me=await botCall(env,'getMe',{},fetcher);
  if(!me.ok)return {ok:false,error:me.code===401||me.code===404?'token_rejected':'unreachable'};
  const url=env.PUBLIC_ORIGIN+'/api/telegram/webhook',secret=await webhookSecret(env.TELEGRAM_BOT_TOKEN);
  let wh=await botCall(env,'getWebhookInfo',{},fetcher),set=false;
- if(wh.ok&&(wh.result.url!==url||!['callback_query','inline_query','chosen_inline_result','channel_post'].every(k=>(wh.result.allowed_updates||[]).includes(k)))){
+ if(wh.ok&&(wh.result.url!==url||!['callback_query','inline_query','chosen_inline_result','channel_post','poll_answer'].every(k=>(wh.result.allowed_updates||[]).includes(k)))){
   const s=await botCall(env,'setWebhook',{url,secret_token:secret,allowed_updates:UPDATES,max_connections:20},fetcher);
   set=s.ok;if(s.ok){await botCall(env,'setMyCommands',{commands:COMMANDS},fetcher);wh=await botCall(env,'getWebhookInfo',{},fetcher);}
  }
  if(!CMDS_SET){const c=await botCall(env,'setMyCommands',{commands:COMMANDS},fetcher);CMDS_SET=c.ok;if(c.ok)await botCall(env,'setMyCommands',{commands:COMMANDS_EN,language_code:'en'},fetcher);if(c.ok)await botCall(env,'setMyDefaultAdministratorRights',{rights:{can_manage_chat:true,can_post_messages:true,can_edit_messages:false,can_delete_messages:true,can_invite_users:false,can_restrict_members:false,can_pin_messages:false,can_promote_members:false,can_change_info:false,can_manage_video_chats:false,is_anonymous:false},for_channels:true},fetcher);if(c.ok)await botCall(env,'setMyDefaultAdministratorRights',{rights:{can_manage_chat:true,can_delete_messages:true,can_invite_users:false,can_restrict_members:false,can_pin_messages:false,can_promote_members:false,can_change_info:false,can_manage_video_chats:false,is_anonymous:false}},fetcher);
-  if(c.ok)await botCall(env,'setChatMenuButton',{menu_button:{type:'web_app',text:'فارموسيا',web_app:{url:appUrl(env)}}},fetcher);}
+  if(c.ok)await botCall(env,'setChatMenuButton',{menu_button:{type:'web_app',text:'فارموسيا',web_app:{url:appUrl(env)}}},fetcher);
+  // Bot API 10.5: inline mode, its placeholder and the chosen-result feedback are switched on from here (no BotFather steps needed).
+  if(c.ok&&(me.result.supports_inline_queries!==true||me.result.inline_query_placeholder!==PLACEHOLDER))await botCall(env,'setMySettings',{supports_inline_queries:true,inline_query_placeholder:PLACEHOLDER,inline_feedback_share_denominator:1},fetcher);
+  if(c.ok){
+   await botCall(env,'setMyShortDescription',{short_description:'منصة طلبة الصيدلة: كورسات، بنك أسئلة، ومساعد ذكي 💊'},fetcher);
+   await botCall(env,'setMyShortDescription',{short_description:'The pharmacy students platform: courses, a question bank and an AI assistant 💊',language_code:'en'},fetcher);
+   await botCall(env,'setMyDescription',{description:'فارموسيا — منصة طلبة الصيدلة.\n\n🧠 بنك أسئلة بشرح كل خيار ومراجعة ذكية لأخطائك\n🤖 مساعد ذكي: اكتب /ask أو @Pharmoapp ثم ؟ وسؤالك\n📚 كورسات الأساتذة وتنبيهات حسابك\n\nاضغط «ابدأ» وأربط حسابك من التطبيق.'},fetcher);
+   await botCall(env,'setMyDescription',{description:'Pharmosia — the pharmacy students platform.\n\n🧠 A question bank with an explanation for every option and smart review of your mistakes\n🤖 An AI assistant: type /ask, or @Pharmoapp then ? and your question\n📚 Instructors\' courses and your account alerts\n\nTap Start and link your account from the app.',language_code:'en'},fetcher);
+  }}
  const r=me.result,w=wh.ok?wh.result:{};
  const data={ok:true,bot:{username:r.username,name:r.first_name,has_main_web_app:r.has_main_web_app===true,inline:r.supports_inline_queries===true,groups:r.can_join_groups===true},
   webhook:{ok:w.url===url,pending:Number(w.pending_update_count)||0,last_error:w.last_error_date?{at:w.last_error_date,message:String(w.last_error_message||'').slice(0,120)}:null,just_set:set}};
@@ -154,9 +175,15 @@ export async function verifyTelegramCode(env,userId,purpose,code){
 }
 
 /* ---------- webhook ---------- */
-const HELP='<b>بوت فارموسيا الرسمي</b>\n\nأربط حسابك من داخل التطبيق: <b>حسابي ← الحسابات المرتبطة ← تيليجرام</b>.\nبعد الربط تصلك هنا رموز التحقق وتنبيهات حسابك ولوحتك.\n\n/menu لوحتي\n/courses كورساتي\n/me ملفي\n/teacher لوحة الأستاذ\n/qbank بنك الأسئلة\n/lang English / العربية\n/status حالة الربط\n/unlink فصل الحساب\n\n💡 اكتب <b>@Pharmoapp</b> في أي محادثة أو مجموعة لتبحث وتشارك الكورسات وبنك الأسئلة، أو ابدأ بعلامة <b>؟</b> لتسأل المساعد الذكي.\n\nالدعم: @Farmosia';
+const HELP='<b>بوت فارموسيا الرسمي</b>\n\nأربط حسابك من داخل التطبيق: <b>حسابي ← الحسابات المرتبطة ← تيليجرام</b>.\nبعد الربط تصلك هنا رموز التحقق وتنبيهات حسابك ولوحتك.\n\n/menu لوحتي\n/courses كورساتي\n/me ملفي\n/teacher لوحة الأستاذ\n/qbank بنك الأسئلة\n/ask اسأل المساعد\n/lang English / العربية\n/status حالة الربط\n/unlink فصل الحساب\n\n💡 اكتب <b>@Pharmoapp</b> في أي محادثة أو مجموعة لتبحث وتشارك الكورسات وبنك الأسئلة، أو ابدأ بعلامة <b>؟</b> لتسأل المساعد الذكي.\n\nالدعم: @Farmosia';
 async function onStart(env,msg,payload,fetcher){
  const db=env.DB,from=msg.from,chat=String(msg.chat.id),tgid=String(from.id);
+ const route={qbank:'/qbank',qb:'/qbank',menu:'/menu',home:'/menu',courses:'/courses',me:'/me',ask:'/ask',assistant:'/ask'}[String(payload||'').toLowerCase()];
+ if(route){
+  const l=await q(db,'SELECT 1 FROM telegram_links WHERE telegram_user_id=?',tgid).first();
+  if(l)return panelMessage(env,{...msg,text:route},fetcher);
+  return send(env,chat,'أهلاً بك في <b>فارموسيا</b> 👋\n\nاربط حسابك أولاً لتستخدم بنك الأسئلة والمساعد من هنا.\n\n'+HELP,{reply_markup:openKb(env)},fetcher);
+ }
  const dl=/^(qq|qs)_([A-Za-z0-9_-]{1,40})$/.exec(payload||'');
  if(dl)return qbDeepLink(env,msg,dl[1],dl[2],fetcher);
  const lg=/^login_([A-Za-z0-9_-]{43})$/.exec(payload||'');
@@ -189,6 +216,8 @@ export async function handleUpdate(env,u,fetcher=fetch){
  if(u.update_id%50===0)await q(db,'DELETE FROM telegram_updates WHERE received_at<unixepoch()-259200').run();
  // Inline mode, channel posts and discussion groups: public places, outside the panel language wrapper (inline.mjs speaks the reader's language itself).
  if(u.chosen_inline_result)return onChosenInline(env,u.chosen_inline_result,fetcher);
+ if(u.poll_answer)return onPollAnswer(env,u.poll_answer,fetcher);
+ if(u.callback_query&&/^ia:/.test(String(u.callback_query.data||'')))return onInlineReveal(env,u.callback_query,fetcher);
  if(u.channel_post)return onChannelPost(env,u.channel_post,fetcher);
  if(u.my_chat_member&&u.my_chat_member.chat&&u.my_chat_member.chat.type!=='private')return onBotChatMember(env,u.my_chat_member,fetcher);
  if(u.message&&u.message.is_automatic_forward)return onGroupForward(env,u.message,fetcher);

@@ -119,6 +119,13 @@ async def run(b, c):
         c.eq(sql(base, "SELECT box FROM qb_progress WHERE user_id='s1' AND question_id='tq2'")[0]['box'], 0, 'the mistake enters the review')
         await pg5.click('[data-a=go][data-v=qb]'); await pg5.wait_for_timeout(1200)
         c.ok('١' in await pg5.locator('.tile[data-a=qb-mist]').inner_text() or '1' in await pg5.locator('.tile[data-a=qb-mist]').inner_text(), 'one mistake is due for review')
+        # t.me/<bot>/app?startapp=qbank opens the question bank directly
+        pg6 = await ctx.new_page(); pg6.on('pageerror', lambda e: errs.append(str(e)))
+        await pg6.goto(base + '/app/tg.html' + launch({'id': 777, 'first_name': 'Ali', 'username': 'ali_tg'}) + '&tgWebAppStartParam=qbank'); await pg6.wait_for_timeout(2200)
+        c.ok(await pg6.locator('.tile[data-a=qb-quick]').count() == 1, 'the start parameter opens the question bank screen')
+        c.ok(await pg6.locator('[data-a=qb-share]').count() == 1, 'the share button is there')
+        await pg6.click('.hd [data-a=drawer]'); await pg6.wait_for_timeout(400)
+        c.ok('الشاشة الرئيسية' in await pg6.locator('.drawer').inner_text(), 'the home-screen item is in the side panel')
         await ctx.close()
         c.eq(errs, [], 'no page errors')
     finally:
