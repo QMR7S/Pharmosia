@@ -1,4 +1,13 @@
 # Changelog
+## 0.26.0 (December 2026)
+- The assistant answers as Telegram rich messages (Bot API 10.1+): headings, tables, bullet and numbered lists, block quotes for the
+  clinical pearl, collapsible sections for the deeper explanation, formulas, embedded links and a footer with the Pharmosia signature.
+  In a private chat (`/ask`, 🤖) the reply streams with Telegram's own "Thinking…" block (`sendRichMessageDraft`) and ends as a rich
+  message with buttons; inline answers are edited in as rich messages; the question bank's feedback after an answer is a table of the
+  options with the reason for each, the explanation as an open collapsible section and the pearl as a quote. Under every answer, free
+  bank sets and questions matching the question are offered as «اختبر نفسك» links. `src/richfmt.mjs` converts the model's markdown into
+  the documented Rich HTML (escaping everything else; half-written answers stay valid; limits kept) and every place falls back to the
+  classic formatting where Telegram refuses rich messages.
 ## 0.25.0 (December 2026)
 - Invite links: `t.me/Pharmoapp?start=qbank` opens the bot on the question-bank panel (also `menu`, `courses`, `me`, `ask`); `t.me/Pharmoapp/app?startapp=qbank`
   opens the Mini App on the bank. The bank panel has a copy-link button and a share-to-chat button; the Mini App shares a prepared card

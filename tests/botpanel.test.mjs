@@ -35,7 +35,7 @@ function fixture(){
  run('script',"INSERT INTO users(id,display_name,status) VALUES ('s1','Student <One>','active'),('s2','Student Two','active');INSERT INTO user_roles(user_id,role_code) VALUES ('s1','student'),('s2','student');");
  const st=(sql,params)=>({sql,params,bind(...p){return st(sql,p)},first:async()=>run('query',sql,params||[]).results[0]||null,all:async()=>run('query',sql,params||[]),run:async()=>run('query',sql,params||[])});
  const DB={prepare:sql=>st(sql,[]),async batch(list){const r=exec({kind:'batch',stmts:list.map(s=>({sql:s.sql,params:s.params||[]}))});if(!r.ok)throw Error(r.error);return []}};
- const sent=[],cfg={linked:null,member:false,noStyle:false,inlineOn:false};let webhookUrl='';
+ const sent=[],cfg={linked:null,member:false,noStyle:false,inlineOn:false,noRich:false};let webhookUrl='';
  const fetcher=async(url,init)=>{
   if(/\/file\/bot/.test(url))return new Response(new TextEncoder().encode('%PDF-1.7\n'+'x'.repeat(200)));
   const m=/\/bot([^/]+)\/(\w+)$/.exec(url),b=JSON.parse(init.body);assert.equal(m[1],BOT);
@@ -46,6 +46,7 @@ function fixture(){
   if(m[2]==='setMyCommands'||m[2]==='setChatMenuButton')return ok(true);
   if(m[2]==='sendMessage'){if(cfg.noStyle&&(b.message_effect_id||JSON.stringify(b.reply_markup||{}).includes('"style"')))return new Response(JSON.stringify({ok:false,error_code:400,description:'Bad Request: button style invalid'}),{status:400});sent.push(b);return ok({message_id:sent.length});}
   if(m[2]==='savePreparedInlineMessage'){sent.push({method:m[2],...b});return ok({id:'prep'+sent.length,expiration_date:9999999999});}
+  if(m[2]==='sendRichMessage'||m[2]==='sendRichMessageDraft'||(m[2]==='editMessageText'&&b.rich_message)){if(cfg.noRich)return new Response(JSON.stringify({ok:false,error_code:400,description:'Bad Request: rich messages are not supported'}),{status:400});sent.push({method:m[2],...b,...(b.rich_message&&m[2]!=='sendRichMessageDraft'?{text:b.rich_message.html}:{})});return ok(m[2]==='sendRichMessageDraft'?true:{message_id:sent.length});}
   if(m[2]==='sendPoll'){sent.push({method:m[2],...b});return ok({message_id:sent.length,poll:{id:'poll'+sent.length}});}
   if(m[2]==='sendMessageDraft'||m[2]==='sendChatAction'||m[2]==='setMySettings'||m[2]==='setMyDescription'||m[2]==='setMyShortDescription'){sent.push({method:m[2],...b});return ok(true);}
   if(m[2]==='answerCallbackQuery'||m[2]==='editMessageText'||m[2]==='editMessageReplyMarkup'){sent.push({method:m[2],...b});return ok(true);}
@@ -210,7 +211,7 @@ test('Telegram question bank: panel from /qbank, grading and review boxes shared
  await f.hook(cbq(5,'q:sj:sub1:0',101));m=edits().at(-1);assert.match(keys(m),/q:st:set1/);assert.match(keys(m),/q:st:set2/);assert.match(m.text,/Pharmacology/);
  await f.hook(cbq(6,'q:st:set1',101));m=edits().at(-1);assert.match(m.text,/Which is a beta blocker/);assert.match(keys(m),/q:a:q1:1:s/);
  // a correct answer is recorded in the student's own progress, same columns the app writes
- await f.hook(cbq(7,'q:a:q1:1:s',101));m=edits().at(-1);assert.match(m.text,/إجابة صحيحة/);assert.match(m.text,/beta-1 selective/);assert.match(keys(m),/q:sx:q1/);
+ await f.hook(cbq(7,'q:a:q1:1:s',101));m=edits().at(-1);assert.match(m.text,/إجابة صحيحة/);assert.match(m.rich_message.html,/<table bordered striped>/);assert.match(m.rich_message.html,/<td>✅<\/td><td><b>A<\/b>\) Atenolol<\/td>/);assert.match(m.rich_message.html,/<details open><summary>📝 الشرح<\/summary><p>Atenolol is a beta-1 selective blocker\.<\/p><\/details>/);assert.match(JSON.stringify(m.reply_markup),/q:sx:q1/);assert.match(m.text,/beta-1 selective/);assert.match(keys(m),/q:sx:q1/);
  let pr=f.run('query',"SELECT tries,correct,box,marked FROM qb_progress WHERE user_id='s1' AND question_id='q1'").results[0];assert.deepEqual(pr,{tries:1,correct:1,box:null,marked:0});
  // next question is the multi-answer one: toggling does not record anything until it is confirmed
  await f.hook(cbq(8,'q:sx:q1',101));m=edits().at(-1);assert.match(m.text,/ACE inhibitors/);assert.match(keys(m),/q:t:q2:1:s/);
@@ -235,6 +236,8 @@ test('Telegram question bank: panel from /qbank, grading and review boxes shared
  assert.equal(f.run('query',"SELECT count(*) n FROM qb_progress WHERE user_id='s2'").results[0].n,0);
  // malformed callback data is ignored
  await f.hook(cbq(20,'q:a:q1:zz:s',101));assert.equal(f.run('query',"SELECT tries FROM qb_progress WHERE user_id='s1' AND question_id='q1'").results[0].tries,1);
+ // where Telegram refuses rich messages the classic feedback is shown
+ f.cfg.noRich=true;await f.hook(cbq(30,'q:a:q2:5:m',101));m=edits().at(-1);assert.match(m.text,/إجابة صحيحة/);assert.ok(!m.rich_message);f.cfg.noRich=false;
  // English reader gets English buttons
  f.run('query',"UPDATE users SET locale='en' WHERE id='s1'");await f.hook(cbq(21,'q:home',101));m=edits().at(-1);assert.match(m.text,/Question bank/);assert.match(keys(m),/Quick question/);
 }finally{f.close()}});
@@ -283,10 +286,16 @@ test('Telegram inline mode: public search of courses, sets and questions without
  await f.hook(iq(9,'? hello there',999));a=answers(f).at(-1);assert.equal(a.button.start_parameter,'inline');
  // picking it: the answer replaces the placeholder, in HTML, with the signature; costs one of the student's daily questions
  await f.hook({update_id:10,chosen_inline_result:{result_id:'ai',from:{id:101,language_code:'ar'},query:'? ما الفرق بين الجرعة التحميلية وجرعة الصيانة',inline_message_id:'im1'}});
- let e=edits(f).at(-1);assert.equal(e.inline_message_id,'im1');assert.match(e.text,/<b>الفرق<\/b>/);assert.match(e.text,/• التحميلية سريعة/);assert.match(e.text,/<code>Vd<\/code>/);assert.match(e.text,/Pharmosia<\/b> · @Pharmoapp/);assert.equal(e.parse_mode,'HTML');
+ let e=edits(f).at(-1);assert.equal(e.inline_message_id,'im1');const h=e.rich_message.html;assert.match(h,/<b>الفرق<\/b>/);assert.match(h,/<li>التحميلية سريعة<\/li>/);assert.match(h,/<code>Vd<\/code>/);assert.match(h,/<footer>— 💊 <b>Pharmosia<\/b> · @Pharmoapp<\/footer>/);assert.equal(e.rich_message.skip_entity_detection,true);assert.equal(e.rich_message.is_rtl,true);assert.match(JSON.stringify(e.reply_markup),/index\.html#assistant/);
  assert.equal(f.run('query',"SELECT count FROM ai_usage WHERE user_id='s1'").results[0].count,1);
  assert.equal(up.seen.at(-1).auth,'Bearer sk-bot-test-1234567890');assert.match(JSON.stringify(up.seen.at(-1).body.messages),/الفرق بين الجرعة/);
  assert.equal(f.run('query',"SELECT ok FROM ai_events WHERE user_id='s1' ORDER BY rowid DESC LIMIT 1").results[0].ok,1);
+ // embedded links: free sets and questions that match the question are offered under the answer ("test yourself")
+ f.run('query',"UPDATE ai_usage SET count=0 WHERE user_id='s1'");await f.hook({update_id:101,chosen_inline_result:{result_id:'ai',from:{id:101,language_code:'ar'},query:'? basics of beta blocker drugs',inline_message_id:'imR'}});
+ const hr=edits(f).at(-1).rich_message.html;assert.match(hr,/اختبر نفسك/);assert.match(hr,/start=qs_set1/);assert.match(hr,/start=qq_q1/);assert.doesNotMatch(hr,/qq_q3|qs_set2/,'never the subscriber set');
+ // Telegram refuses rich messages for this inline message: the classic edit with the same content
+ f.cfg.noRich=true;f.run('query',"UPDATE ai_usage SET count=0 WHERE user_id='s1'");await f.hook({update_id:102,chosen_inline_result:{result_id:'ai',from:{id:101,language_code:'ar'},query:'? classic please',inline_message_id:'imC'}});
+ e=edits(f).at(-1);assert.equal(e.inline_message_id,'imC');assert.match(e.text,/<b>الفرق<\/b>/);assert.equal(e.parse_mode,'HTML');f.cfg.noRich=false;f.run('query',"UPDATE ai_usage SET count=1 WHERE user_id='s1'");
  // an unlinked person cannot spend anything
  await f.hook({update_id:11,chosen_inline_result:{result_id:'ai',from:{id:999,language_code:'ar'},query:'? hi',inline_message_id:'im2'}});
  e=edits(f).at(-1);assert.equal(e.inline_message_id,'im2');assert.match(e.text,/لحسابات فارموسيا المرتبطة/);assert.equal(f.run('query',"SELECT count(*) n FROM ai_usage").results[0].n,1);
@@ -383,10 +392,13 @@ test('Telegram bot: invite links open the panels, coloured buttons and effects f
  // /ask and the 🤖 button: a prompt that waits for the question, then a streamed draft and the answer; the allowance is the app's
  await f.hook({update_id:12,message:{message_id:12,chat:{id:101,type:'private'},from:{id:101,is_bot:false,first_name:'S'},text:'/ask'}});m=texts().at(-1);assert.match(m.text,/اكتب سؤالك/);assert.equal(m.reply_markup.force_reply,true);
  await f.hook({update_id:13,message:{message_id:13,chat:{id:101,type:'private'},from:{id:101,is_bot:false,first_name:'S'},text:'ما الجرعة التحميلية؟',reply_to_message:{message_id:12,from:{is_bot:true},text:'🤖 اكتب سؤالك لمساعد فارموسيا'}}});
- assert.ok(f.sent.some(x=>x.method==='sendMessageDraft'&&x.chat_id===101&&Number.isInteger(x.draft_id)&&x.draft_id>0),'the answer is streamed as a draft');
- m=texts().at(-1);assert.match(m.text,/<b>الجرعة التحميلية<\/b>/);assert.match(m.text,/Pharmosia<\/b> · @Pharmoapp/);assert.equal(f.run('query',"SELECT count FROM ai_usage WHERE user_id='s1'").results[0].count,1);
+ const drafts=f.sent.filter(x=>x.method==='sendRichMessageDraft'&&x.chat_id===101);assert.ok(drafts.length>=2&&drafts.every(d=>Number.isInteger(d.draft_id)&&d.draft_id>0&&d.draft_id===drafts[0].draft_id),'streamed as rich drafts with one draft id');assert.match(drafts[0].rich_message.html,/<tg-thinking>/,'Telegrams thinking block first');assert.match(drafts.at(-1).rich_message.html,/<b>الجرعة التحميلية<\/b>/);
+ const fin=f.sent.filter(x=>x.method==='sendRichMessage').at(-1);assert.match(fin.rich_message.html,/<b>الجرعة التحميلية<\/b>/);assert.match(fin.rich_message.html,/<footer>— 💊 <b>Pharmosia<\/b> · @Pharmoapp<\/footer>/);assert.equal(fin.rich_message.is_rtl,true);assert.match(JSON.stringify(fin.reply_markup),/m:ask/);assert.match(JSON.stringify(fin.reply_markup),/"style":"primary"/);assert.equal(f.run('query',"SELECT count FROM ai_usage WHERE user_id='s1'").results[0].count,1);
  await f.hook({update_id:14,message:{message_id:14,chat:{id:101,type:'private'},from:{id:101,is_bot:false,first_name:'S'},text:'/ask سؤال مباشر'}});assert.equal(f.run('query',"SELECT count FROM ai_usage WHERE user_id='s1'").results[0].count,2);
  await f.hook({update_id:15,message:{message_id:15,chat:{id:999,type:'private'},from:{id:999,is_bot:false,first_name:'Z'},text:'/ask hello'}});assert.equal(f.run('query',"SELECT count(*) n FROM ai_usage").results[0].n,1,'unlinked people cannot spend');
+ // where Telegram refuses rich messages the same answer arrives as a classic message, streamed as a plain draft
+ f.cfg.noRich=true;const nrich=f.sent.filter(x=>x.method==='sendRichMessage').length;await f.hook({update_id:150,message:{message_id:150,chat:{id:101,type:'private'},from:{id:101,is_bot:false,first_name:'S'},text:'/ask مرة ثالثة'}});
+ assert.equal(f.sent.filter(x=>x.method==='sendRichMessage').length,nrich);m=texts().at(-1);assert.match(m.text,/<b>الجرعة التحميلية<\/b>/);assert.match(m.text,/Pharmosia<\/b> · @Pharmoapp/);assert.ok(f.sent.some(x=>x.method==='sendMessageDraft'&&x.chat_id===101),'plain draft where rich is refused');f.cfg.noRich=false;
  // the bot turns on inline mode and its feedback by itself and sets its profile texts
  assert.ok(f.sent.some(x=>x.method==='setMySettings'&&x.supports_inline_queries===true&&x.inline_feedback_share_denominator===1&&/؟/.test(x.inline_query_placeholder)));
  assert.ok(f.sent.some(x=>x.method==='setMyShortDescription')&&f.sent.some(x=>x.method==='setMyDescription'));

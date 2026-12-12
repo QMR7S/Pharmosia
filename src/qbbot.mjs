@@ -6,6 +6,8 @@
 //   q:t:<question>:<mask>:<c> (toggle an option) · q:a:<question>:<mask>:<c> (answer) · q:k:<question>:<c> (save/unsave)
 // <c> is the way the student arrived: g quick question · m mistakes review · v saved · s a set, in order.
 import {botCall} from './telegram.mjs';
+import {botLang} from './botlang.mjs';
+import {escRich} from './richfmt.mjs';
 import {qbGate,qbSummary,qbAnswerOne,qbParse,qbSame,QB_LIVE} from './qbank.mjs';
 const q=(db,sql,...p)=>db.prepare(sql).bind(...p);
 const ID=/^[A-Za-z0-9_-]{1,40}$/;
@@ -78,6 +80,22 @@ export async function qbPanel(env,cb,ctx,w,answer,h){
   }
   return (head(r)+'\n\n'+verdict).slice(0,3800);
  };
+ // The same feedback as a rich message (Bot API 10.1+): a table of the options with the verdict and the reason for each, the explanation
+ // as an open collapsible section, the clinical pearl as a block quote. Where Telegram refuses it, the classic text above is sent.
+ const feedbackRich=(r,picks,ok,en)=>{
+  const E=x=>escRich(cut(x,2000)),T=(a,e)=>en?e:a,hasRat=!!(r.rationale&&r.rationale.some(Boolean));
+  const body=r.options.map((o,i)=>{const good=r.answer.includes(i),bad=picks.includes(i)&&!good;return '<tr><td>'+(good?'✅':bad?'❌':'▫️')+'</td><td><b>'+L[i]+'</b>) '+escRich(cut(o,300))+'</td>'+(hasRat?'<td>'+(r.rationale[i]?escRich(cut(r.rationale[i],600)):'')+'</td>':'')+'</tr>'}).join('');
+  return '<h4>🧠 '+escRich(cut(r.subject,60))+' · '+escRich(cut(r.set_title,60))+'</h4>'
+   +(r.case_id&&r.case_body?'<blockquote>'+(r.case_title?'<p><b>'+escRich(cut(r.case_title,100))+'</b></p>':'')+'<p>'+E(r.case_body)+'</p></blockquote>':'')
+   +'<p><b>'+E(r.stem)+'</b></p>'
+   +'<p>'+(ok?'🎉 <b>'+T('إجابة صحيحة','Correct answer')+'</b>':'❌ <b>'+T('إجابة غير صحيحة','Incorrect answer')+'</b>')+'</p>'
+   +'<table bordered striped><tr><th></th><th>'+T('الخيار','Option')+'</th>'+(hasRat?'<th>'+T('لماذا؟','Why?')+'</th>':'')+'</tr>'+body+'</table>'
+   +(r.explanation?'<details open><summary>📝 '+T('الشرح','Explanation')+'</summary><p>'+E(r.explanation)+'</p></details>':'')
+   +(r.pearl?'<blockquote><p>🌟 '+E(r.pearl)+'</p></blockquote>':'')
+   +(r.reference?'<p>📖 '+escRich(cut(r.reference,200))+'</p>':'')
+   +'<footer>💊 Pharmosia</footer>';
+ };
+ const richShow=(html,kb)=>{const b={rich_message:{html,skip_entity_detection:true},reply_markup:kb};return ctx.msgId?botCall(env,'editMessageText',{chat_id:ctx.chat,message_id:ctx.msgId,...b},ctx.f):botCall(env,'sendRichMessage',{chat_id:ctx.chat,...b},ctx.f)};
  const afterKb=(r,c,isMarked)=>rows(
   [sty(btn('⏭ التالي',nextOf(c,r.id)),'primary'),btn(isMarked?'🔖 محفوظ ✓':'🔖 احفظ','q:k:'+r.id+':'+c)],
   [{text:'📱 افتحه في التطبيق',web_app:{url:env.PUBLIC_ORIGIN+'/app/index.html#practice-'+r.set_id}}],
@@ -176,7 +194,10 @@ if(a==='pl'&&p1&&CTX.has(p2)){
   if(res.error==='daily_limit')return answer('بلغت حدّ الإجابات اليومي. عُد غداً 🌙');
   if(!res.ok)return answer('تعذّر تسجيل الإجابة');
   await answer(res.correct?'✅ صحيح':'❌ غير صحيح');
-  return show(env,ctx,feedbackText(r,picks,res.correct),afterKb(r,p3,await marked(r.id)));
+  const kbA=afterKb(r,p3,await marked(r.id)),enA=cb.from?(await botLang(db,String(cb.from.id),cb.from.language_code))==='en':false;
+  const rr=await richShow(feedbackRich(r,picks,res.correct,enA),kbA).catch(()=>({ok:false}));
+  if(rr&&rr.ok)return rr;
+  return show(env,ctx,feedbackText(r,picks,res.correct),kbA);
  }
  if(a==='k'&&p1&&CTX.has(p2)){
   const r=await getQ(p1);if(!r||r.locked)return answer('تعذّر الحفظ');
