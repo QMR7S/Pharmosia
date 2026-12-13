@@ -126,7 +126,7 @@ const PAIRS=[
  ['🗳 كاختبار تيليجرام','🗳 As a Telegram quiz'],['📤 شارك البنك','📤 Share the bank'],['📋 نسخ رابط الدعوة','📋 Copy invite link'],['🎉 أداء ممتاز!','🎉 Excellent performance!'],
  ['تعذّر فتح السؤال','Could not open the question'],['هذا السؤال طويل لاختبار تيليجرام — أجبه من الأزرار','This question is too long for a Telegram quiz — answer it with the buttons'],['تعذّر إنشاء الاختبار','Could not create the quiz'],
  ['اربط حسابك أولاً لتستخدم بنك الأسئلة والمساعد من هنا.','Link your account first to use the question bank and the assistant here.'],
- ['💡 اكتب <b>@Pharmoapp</b> في أي محادثة أو مجموعة لتبحث وتشارك الكورسات وبنك الأسئلة، أو ابدأ بعلامة <b>؟</b> لتسأل المساعد الذكي.','💡 Type <b>@Pharmoapp</b> in any chat or group to search and share courses and the question bank, or start with <b>?</b> to ask the AI assistant.'],
+ ['💡 اكتب سؤالك هنا مباشرة (أو أرسل صورة) وسيجيبك المساعد، وردّ على إجابته لتكمل. وفي أي محادثة أو مجموعة اذكر <b>@Pharmoapp</b> مع سؤالك، أو اكتبه ثم كلمة للبحث ومشاركة الكورسات وبنك الأسئلة.','💡 Write your question here directly (or send a picture) and the assistant answers; reply to its answer to continue. In any chat or group mention <b>@Pharmoapp</b> with your question, or type it followed by a word to search and share courses and the question bank.'],
 ];
 const MAP=new Map(PAIRS);
 const RX=new RegExp(PAIRS.map(p=>p[0]).sort((a,b)=>b.length-a.length).map(s=>s.replace(/[.*+?^${}()|[\]\\/]/g,'\\$&')).join('|'),'g');

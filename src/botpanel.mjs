@@ -283,6 +283,7 @@ export async function panelMessage(env,msg,fetcher){
   if(st.kind==='reply'&&w.teacher&&text)return saveReply(env,ctx,w,st,text);
   if(st.kind==='file'&&w.teacher&&(msg.document||msg.photo))return saveFile(env,ctx,w,st,msg);
  }
+ if(w.u&&!w.teacher&&msg.photo&&msg.chat.type==='private')return askPrivate(env,msg,w,String(msg.caption||''),fetcher);
  if(msg.document||msg.photo)return w.teacher?botCall(env,'sendMessage',{chat_id:chat,text:'لإضافة ملف لمحاضرة: لوحة الأستاذ ← 📎 إضافة ملف، ثم اختر المحاضرة وأرسل الملف.',reply_markup:rows([btn('📎 إضافة ملف لمحاضرة','t:files')])},fetcher):null;
  if(c==='/lang'){await switchLang(env,ctx,w,tgid,msg.from.language_code);return home(env,ctx,w)}
  if(c==='/courses'&&w.u)return myCourses(env,ctx,w);
@@ -292,6 +293,7 @@ export async function panelMessage(env,msg,fetcher){
  if(c==='/qbank'&&w.u)return qbPanel(env,{data:'q:home'},ctx,w,()=>null,QH);
  if(c==='/teacher'&&w.teacher)return tHome(env,ctx,w);
  if(c==='/owner'&&w.owner)return oHome(env,ctx);
+ if(w.u&&text&&!text.startsWith('/')&&!msg.via_bot&&msg.chat.type==='private')return askPrivate(env,msg,w,text,fetcher);
  return home(env,ctx,w);
 }
 

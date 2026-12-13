@@ -47,6 +47,8 @@ function fixture(){
   if(m[2]==='sendMessage'){if(cfg.noStyle&&(b.message_effect_id||JSON.stringify(b.reply_markup||{}).includes('"style"')))return new Response(JSON.stringify({ok:false,error_code:400,description:'Bad Request: button style invalid'}),{status:400});sent.push(b);return ok({message_id:sent.length});}
   if(m[2]==='savePreparedInlineMessage'){sent.push({method:m[2],...b});return ok({id:'prep'+sent.length,expiration_date:9999999999});}
   if(m[2]==='sendRichMessage'||m[2]==='sendRichMessageDraft'||(m[2]==='editMessageText'&&b.rich_message)){if(cfg.noRich)return new Response(JSON.stringify({ok:false,error_code:400,description:'Bad Request: rich messages are not supported'}),{status:400});sent.push({method:m[2],...b,...(b.rich_message&&m[2]!=='sendRichMessageDraft'?{text:b.rich_message.html}:{})});return ok(m[2]==='sendRichMessageDraft'?true:{message_id:sent.length});}
+  if(m[2]==='setMessageReaction'){sent.push({method:m[2],...b});return ok(true);}
+  if(m[2]==='answerGuestQuery'){const ic=b.result&&b.result.input_message_content;if(ic&&ic.rich_message&&cfg.noRich)return new Response(JSON.stringify({ok:false,error_code:400,description:'Bad Request: rich messages are not supported'}),{status:400});sent.push({method:m[2],...b});return ok({inline_message_id:'gim'+sent.length});}
   if(m[2]==='sendPoll'){sent.push({method:m[2],...b});return ok({message_id:sent.length,poll:{id:'poll'+sent.length}});}
   if(m[2]==='sendMessageDraft'||m[2]==='sendChatAction'||m[2]==='setMySettings'||m[2]==='setMyDescription'||m[2]==='setMyShortDescription'){sent.push({method:m[2],...b});return ok(true);}
   if(m[2]==='answerCallbackQuery'||m[2]==='editMessageText'||m[2]==='editMessageReplyMarkup'){sent.push({method:m[2],...b});return ok(true);}
@@ -418,3 +420,71 @@ test('Mini App sharing: the bank, a set and a free question become prepared mess
  r=await share('s9',{kind:'bank'});assert.equal(r.status,409,'an account without a linked Telegram cannot');
  r=await share('s1',{kind:'bank'},{Origin:'https://evil.test'});assert.equal(r.status,403);
 }finally{f.close()}});
+
+const lastUser=up=>up.seen.at(-1).body.messages.filter(m=>m.role==='user').at(-1).content;
+
+test('Telegram guest mode: @mention in any chat is answered through answerGuestQuery and edited as it is written; a reply continues the conversation',async()=>{_resetInfoCache();const up=await aiUpstream('## الجرعة\n\n**الخلاصة:** تُعطى مرة واحدة.\n\nFOLLOWUPS: ما حجم التوزيع؟ | متى تُستعمل؟');const f=fixture();await f.init();f.env.BOTAI_KEY='sk-bot-test-1234567890';try{
+ seedInline(f,up.base);
+ const guest=(id,from,text,extra={})=>({update_id:id,guest_message:{message_id:id,chat:{id:-100555,type:'supergroup'},from:{id:from,is_bot:false,first_name:'X',language_code:'ar'},guest_bot_caller_user:{id:from,is_bot:false,first_name:'X',language_code:'ar'},guest_bot_caller_chat:{id:-100555,type:'supergroup'},guest_query_id:'gq'+id,date:1,text,...extra}});
+ const gAns=()=>f.sent.filter(x=>x.method==='answerGuestQuery');
+ const usage=()=>f.run('query',"SELECT coalesce(sum(count),0) n FROM ai_usage").results[0].n;
+ // a person without a linked account is asked to link, and costs nothing
+ await f.hook(guest(1,999,'@Pharmoapp ما الجرعة التحميلية؟'));assert.equal(gAns().length,1);assert.match(gAns().at(-1).result.input_message_content.rich_message.html,/المرتبطة/);assert.equal(up.seen.length,0);assert.equal(usage(),0);
+ // a bare mention gets a short introduction with an example
+ await f.hook(guest(2,101,'@Pharmoapp'));assert.match(gAns().at(-1).result.input_message_content.rich_message.html,/أنا مساعد فارموسيا/);assert.equal(up.seen.length,0);
+ // a question: a "thinking" message first, then the answer edited in as a rich message, with the mention removed from the question
+ await f.hook(guest(3,101,'@Pharmoapp قارن بين الجرعة التحميلية وجرعة الصيانة'));
+ const ph=gAns().at(-1);assert.match(ph.result.input_message_content.rich_message.html,/جارٍ التفكير/);assert.equal(ph.guest_query_id,'gq3');
+ const ed=f.sent.filter(x=>x.method==='editMessageText'&&String(x.inline_message_id).startsWith('gim')).at(-1);assert.ok(ed,'the placeholder was edited');
+ const h=ed.rich_message.html;assert.match(h,/<h3>الجرعة<\/h3>/);assert.match(h,/<b>الخلاصة:<\/b>/);assert.match(h,/<li>ما حجم التوزيع؟<\/li>/);assert.match(h,/<footer>— 💊 <b>Pharmosia<\/b> · @Pharmoapp<\/footer>/);assert.equal(ed.rich_message.is_rtl,true);
+ const body=lastUser(up);assert.match(body,/قارن بين الجرعة التحميلية وجرعة الصيانة/);assert.doesNotMatch(body,/@Pharmoapp/);assert.doesNotMatch(body,/FOLLOWUPS: ما حجم/,'the follow-up line is not part of the shown answer');
+ assert.equal(usage(),1);assert.equal(f.run('query',"SELECT count(*) n FROM bot_ai_turns WHERE chat_id='-100555'").results[0].n,1);
+ // replying to the answer (no mention needed) continues it: the model sees the previous exchange
+ await f.hook(guest(4,101,'لماذا؟',{reply_to_message:{message_id:50,from:{is_bot:true},text:'x'}}));
+ const b4=lastUser(up);assert.match(b4,/PREVIOUS EXCHANGE/);assert.match(b4,/قارن بين الجرعة التحميلية وجرعة الصيانة/);assert.match(b4,/NEW MESSAGE: لماذا؟/);
+ // the daily allowance is the app's: nothing is asked of the model once it is used
+ f.run('query',"UPDATE ai_usage SET count=20");const seen=up.seen.length;await f.hook(guest(5,101,'@Pharmoapp سؤال آخر'));assert.match(gAns().at(-1).result.input_message_content.rich_message.html,/حدّك اليومي/);assert.equal(up.seen.length,seen);
+ // where Telegram refuses rich messages the same flow runs classic
+ f.cfg.noRich=true;f.run('query',"UPDATE ai_usage SET count=0");await f.hook(guest(6,101,'@Pharmoapp ما الفرق؟'));
+ const cl=gAns().at(-1);assert.ok(cl.result.input_message_content.message_text&&!cl.result.input_message_content.rich_message);assert.match(cl.result.input_message_content.message_text,/جارٍ التفكير/);
+ const ec=f.sent.filter(x=>x.method==='editMessageText'&&x.inline_message_id===cl.result?undefined:x.method==='editMessageText').at(-1);assert.match(ec.text,/<b>الجرعة<\/b>/);assert.match(ec.text,/ما حجم التوزيع؟/);assert.equal(ec.parse_mode,'HTML');f.cfg.noRich=false;
+ // a bot calling is ignored
+ const n=gAns().length;await f.hook(guest(7,101,'@Pharmoapp hi',{guest_bot_caller_user:{id:5,is_bot:true,first_name:'B'},from:{id:5,is_bot:true,first_name:'B'}}));assert.equal(gAns().length,n);
+}finally{f.close();await up.close()}});
+
+test('Telegram private chat: any message is a question for the assistant, a reply continues the conversation, follow-up buttons ask the suggested question',async()=>{_resetInfoCache();const up=await aiUpstream('جواب أول مفصّل.\n\nFOLLOWUPS: سؤال أول؟ | سؤال ثانٍ؟');const f=fixture();await f.init();f.env.BOTAI_KEY='sk-bot-test-1234567890';try{
+ seedInline(f,up.base);
+ const plain=(id,text,from=101,extra={})=>({update_id:id,message:{message_id:id,chat:{id:from,type:'private'},from:{id:from,is_bot:false,first_name:'S',language_code:'ar'},text,...extra}});
+ const rich=()=>f.sent.filter(x=>x.method==='sendRichMessage');
+ const usage=()=>f.run('query',"SELECT coalesce(sum(count),0) n FROM ai_usage").results[0].n;
+ // no command needed
+ await f.hook(plain(1,'ما الجرعة التحميلية؟'));
+ const reacts=f.sent.filter(x=>x.method==='setMessageReaction'&&x.message_id===1);assert.deepEqual(reacts.map(x=>x.reaction.length),[1,0],'👀 while it thinks, removed when the answer arrives');assert.equal(reacts[0].reaction[0].emoji,'👀');assert.equal(rich().length,1);let m=rich().at(-1);assert.match(m.rich_message.html,/جواب أول مفصّل/);assert.doesNotMatch(m.rich_message.html,/FOLLOWUPS/);assert.equal(usage(),1);
+ const t1=f.run('query',"SELECT id,message_id,q,followups FROM bot_ai_turns ORDER BY id LIMIT 1").results[0];assert.equal(t1.q,'ما الجرعة التحميلية؟');assert.ok(Number.isInteger(t1.message_id));assert.deepEqual(JSON.parse(t1.followups),['سؤال أول؟','سؤال ثانٍ؟']);
+ assert.match(JSON.stringify(m.reply_markup),new RegExp('ai:f:'+t1.id+':0'));assert.match(JSON.stringify(m.reply_markup),new RegExp('ai:f:'+t1.id+':1'));assert.match(JSON.stringify(m.reply_markup),/m:ask/);
+ // replying to that answer continues it; a fresh message does not
+ await f.hook(plain(2,'وما حجم التوزيع؟',101,{reply_to_message:{message_id:t1.message_id,from:{is_bot:true}}}));let b=lastUser(up);assert.match(b,/PREVIOUS EXCHANGE/);assert.match(b,/ما الجرعة التحميلية؟/);assert.match(b,/NEW MESSAGE: وما حجم التوزيع؟/);
+ await f.hook(plain(3,'سؤال جديد تماماً'));b=lastUser(up);assert.doesNotMatch(b,/PREVIOUS EXCHANGE/);
+ // a follow-up button asks the suggested question as a continuation
+ const before=rich().length;await f.hook(cbq(4,'ai:f:'+t1.id+':0',101));assert.equal(rich().length,before+1);b=lastUser(up);assert.match(b,/PREVIOUS EXCHANGE/);assert.match(b,/NEW MESSAGE: سؤال أول؟/);
+ // somebody else's button, or an unlinked person, does nothing
+ const u0=usage(),r0=rich().length;await f.hook(cbq(5,'ai:f:'+t1.id+':0',999));assert.equal(rich().length,r0);assert.equal(usage(),u0);
+ await f.hook(plain(6,'مرحبا',999));assert.equal(rich().length,r0);assert.equal(usage(),u0);assert.equal(up.seen.length,4,'an unlinked person never reaches the model');
+ // commands are not questions
+ await f.hook(plain(7,'/menu'));assert.equal(up.seen.length,4);
+}finally{f.close();await up.close()}});
+
+test('Telegram private chat: a picture is a question too (vision connections), and the words alone are used where none reads pictures',async()=>{_resetInfoCache();const up=await aiUpstream('هذه صورة لجدول جرعات.');const f=fixture();await f.init();f.env.BOTAI_KEY='sk-bot-test-1234567890';f.env.TG_FILE_FETCH=async()=>new Response(new Uint8Array([1,2,3,4,5]));try{
+ seedInline(f,up.base);
+ const photo=(id,caption)=>({update_id:id,message:{message_id:id,chat:{id:101,type:'private'},from:{id:101,is_bot:false,first_name:'S',language_code:'ar'},photo:[{file_id:'p1',file_size:100}],...(caption?{caption}:{})}});
+ const rich=()=>f.sent.filter(x=>x.method==='sendRichMessage');
+ const usage=()=>f.run('query',"SELECT coalesce(sum(count),0) n FROM ai_usage").results[0].n;
+ // a connection that reads pictures receives the picture with the caption
+ f.run('query',"UPDATE ai_providers SET vision=1");await f.hook(photo(1,'ما هذا الجدول؟'));assert.equal(rich().length,1);assert.match(JSON.stringify(up.seen.at(-1).body),/AQIDBAU=/,'the picture reached the model');assert.match(JSON.stringify(up.seen.at(-1).body.messages),/ما هذا الجدول؟/);
+ // a picture without words is explained
+ await f.hook(photo(2));assert.equal(rich().length,2);assert.match(JSON.stringify(up.seen.at(-1).body.messages),/Explain this picture|اشرح هذه الصورة/);
+ // no connection reads pictures: the caption is answered as text; without a caption the student is told, and keeps the question
+ f.run('query',"UPDATE ai_providers SET vision=0");const n=up.seen.length;
+ await f.hook(photo(3,'ما الجرعة التحميلية؟'));assert.equal(rich().length,3);assert.doesNotMatch(JSON.stringify(up.seen.at(-1).body),/AQIDBAU=/);
+ const u0=usage();await f.hook(photo(4));assert.equal(rich().length,3);assert.equal(usage(),u0,'no question is spent');assert.match(f.sent.at(-1).text,/لا تقرأ الصور/);assert.equal(up.seen.length,n+1);
+}finally{f.close();await up.close()}});

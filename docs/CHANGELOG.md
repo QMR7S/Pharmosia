@@ -1,4 +1,14 @@
 # Changelog
+## 0.27.0 (December 2026)
+- Guest mode (Bot API 10.0): mention @Pharmoapp with a question in ANY chat — private, group or supergroup, even where the bot is not a member — and
+  the answer is posted there (`answerGuestQuery`), first as a "thinking" message and then edited in rich formatting as it is written. A
+  reply to the bot's answer continues the conversation without mentioning it again. The bot switches guest mode on itself
+  (`setMySettings`, `supports_guest_queries`) and asks Telegram for `guest_message` updates.
+- Private chat with the bot: any message (or picture, with an optional caption) is a question for the assistant — no `/ask` needed; replying
+  to one of its answers continues that conversation; 💡 follow-up buttons ask the suggested questions; 👀 reaction on the student's message while the answer is
+  written; the answer streams with Telegram's "Thinking…" block. Conversations are remembered per chat for replies (`bot_ai_turns`, migration 0046, purged after a week).
+- The assistant's answers follow a clearer layout (heading, table for comparisons, key-point quote, collapsible depth, a one-line bottom line) and the
+  inline placeholder is a rich message, so inline answers are edited in rich as well.
 ## 0.26.0 (December 2026)
 - The assistant answers as Telegram rich messages (Bot API 10.1+): headings, tables, bullet and numbered lists, block quotes for the
   clinical pearl, collapsible sections for the deeper explanation, formulas, embedded links and a footer with the Pharmosia signature.
