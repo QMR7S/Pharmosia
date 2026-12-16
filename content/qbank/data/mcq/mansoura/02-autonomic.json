@@ -1,0 +1,306 @@
+{
+ "id": "mans-02-autonomic",
+ "title": "Mansoura Clinical Pharmacology · Ch 2 — Autonomic Pharmacology",
+ "title_ar": "المنصورة ف2 — فارماكولوجيا الجهاز العصبي الذاتي",
+ "stage": 4,
+ "refs": [
+  "MANS"
+ ],
+ "type": "general",
+ "questions": [
+  {
+   "id": "m02-q01",
+   "level": 2,
+   "q": "The sympathetic preganglionic neurons mainly originate from which spinal regions?",
+   "options": [
+    "Cervical only",
+    "Thoracic and lumbar",
+    "Sacral only",
+    "Cranial and sacral",
+    "Entire spinal cord uniformly"
+   ],
+   "answer": 1,
+   "explain": "منشأ sympathetic preganglionic axons من المناطق الصدرية والقطنية.",
+   "ref": "MANS|Ch 2"
+  },
+  {
+   "id": "m02-q02",
+   "level": 2,
+   "q": "Parasympathetic ganglia are generally located:",
+   "options": [
+    "Close to the spinal cord",
+    "In the adrenal cortex",
+    "Close to or within the innervated organ",
+    "Inside skeletal muscle",
+    "Only in the thoracic cavity"
+   ],
+   "answer": 2,
+   "explain": "الألياف قبل العقدية طويلة، والعقد عادة قريبة من العضو أو داخله.",
+   "ref": "MANS|Ch 2"
+  },
+  {
+   "id": "m02-q04",
+   "level": 2,
+   "q": "Which receptor mediates increased heart rate and contractility?",
+   "options": [
+    "α1",
+    "α2",
+    "β1",
+    "β2",
+    "M3"
+   ],
+   "answer": 2,
+   "explain": "مستقبلات β1 في القلب تزيد معدل القلب (chronotropy) والانقباضية (inotropy) وسرعة التوصيل (dromotropy)، وتحرر الرينين من الكلية.",
+   "ref": "MANS|Ch 2"
+  },
+  {
+   "id": "m02-q06",
+   "level": 2,
+   "q": "Presynaptic α2 receptors mainly cause:",
+   "options": [
+    "Increased norepinephrine release",
+    "Reduced norepinephrine release",
+    "Bronchodilatation",
+    "Increased cardiac contractility",
+    "Increased renin release"
+   ],
+   "answer": 1,
+   "explain": "α2 قبل المشبكي يثبط إطلاق norepinephrine (negative feedback).",
+   "ref": "MANS|Ch 2"
+  },
+  {
+   "id": "m02-q07",
+   "level": 2,
+   "q": "Stimulation of β2 receptors in bronchial smooth muscle causes:",
+   "options": [
+    "Bronchoconstriction",
+    "Bronchodilatation",
+    "Increased mucus viscosity",
+    "Reduced airway diameter",
+    "No smooth-muscle effect"
+   ],
+   "answer": 1,
+   "explain": "β2 يرفع cAMP ويؤدي إلى ارتخاء العضلات الملساء القصبية.",
+   "ref": "MANS|Ch 2"
+  },
+  {
+   "id": "m02-q08",
+   "level": 2,
+   "q": "Which muscarinic receptor slows SA-node activity and AV conduction?",
+   "options": [
+    "M1",
+    "M2",
+    "M3",
+    "Nn",
+    "Nm"
+   ],
+   "answer": 1,
+   "explain": "M2 القلبي مرتبط بـ Gi ويقلل نشاط SA والتوصيل عبر AV.",
+   "ref": "MANS|Ch 2"
+  },
+  {
+   "id": "m02-q09",
+   "level": 2,
+   "q": "M3 receptor stimulation in the eye produces:",
+   "options": [
+    "Mydriasis",
+    "Miosis and ciliary muscle contraction",
+    "Cycloplegia",
+    "Reduced lacrimation",
+    "Increased pupil diameter"
+   ],
+   "answer": 1,
+   "explain": "M3 يسبب انقباض sphincter pupillae (miosis) وانقباض ciliary muscle للرؤية القريبة.",
+   "ref": "MANS|Ch 2"
+  },
+  {
+   "id": "m02-q10",
+   "level": 2,
+   "q": "Norepinephrine is mainly terminated at nerve endings by:",
+   "options": [
+    "Renal filtration only",
+    "Reuptake",
+    "Acetylcholinesterase",
+    "Glucuronidation only",
+    "Biliary secretion"
+   ],
+   "answer": 1,
+   "explain": "neuronal/granular reuptake تمثل معظم إنهاء NE، والاستقلاب بنسبة أقل.",
+   "ref": "MANS|Ch 2"
+  },
+  {
+   "id": "m02-q11",
+   "level": 2,
+   "q": "Which enzyme metabolizes norepinephrine in neuronal cytoplasm?",
+   "options": [
+    "Acetylcholinesterase",
+    "Monoamine oxidase",
+    "Tyrosine hydroxylase",
+    "Cyclooxygenase",
+    "Renin"
+   ],
+   "answer": 1,
+   "explain": "MAO يستقلب catecholamines داخل الخلية العصبية؛ COMT يعمل في الحيز المشبكي.",
+   "ref": "MANS|Ch 2"
+  },
+  {
+   "id": "m02-q12",
+   "level": 2,
+   "q": "The normal end-product of catecholamine metabolism is:",
+   "options": [
+    "VMA",
+    "Uric acid",
+    "Hippuric acid",
+    "5-HIAA",
+    "Bilirubin"
+   ],
+   "answer": 0,
+   "explain": "Vanillyl mandelic acid في البول؛ ارتفاعه قد يشير إلى pheochromocytoma.",
+   "ref": "MANS|Ch 2"
+  },
+  {
+   "id": "m02-q13",
+   "level": 2,
+   "q": "Which drug is a selective β2 agonist used as a bronchodilator?",
+   "options": [
+    "Dobutamine",
+    "Phenylephrine",
+    "Salbutamol",
+    "Clonidine",
+    "Prazosin"
+   ],
+   "answer": 2,
+   "explain": "Salbutamol محفز β2 انتقائي قصير التأثير يوسع القصبات ويُستعمل لإسعاف نوبات الربو.",
+   "ref": "MANS|Ch 2"
+  },
+  {
+   "id": "m02-q14",
+   "level": 2,
+   "q": "Which drug is a selective α1 agonist?",
+   "options": [
+    "Clonidine",
+    "Phenylephrine",
+    "Dobutamine",
+    "Atenolol",
+    "Yohimbine"
+   ],
+   "answer": 1,
+   "explain": "Phenylephrine محفز α1 انتقائي يسبب تقبضاً وعائياً فيرفع الضغط، ويُستعمل لرفع الضغط الحاد ومزيلاً لاحتقان الأنف ولتوسيع الحدقة.",
+   "ref": "MANS|Ch 2"
+  },
+  {
+   "id": "m02-q15",
+   "level": 2,
+   "q": "Dobutamine acts predominantly on:",
+   "options": [
+    "α2 receptors",
+    "β1 receptors",
+    "M2 receptors",
+    "Nicotinic receptors",
+    "H1 receptors"
+   ],
+   "answer": 1,
+   "explain": "Dobutamine محفز β1 (مع تأثير β2 خفيف) يزيد الانقباضية أكثر من معدل القلب، ويُعطى بالتسريب في الفشل القلبي الحاد وصدمة القلب.",
+   "ref": "MANS|Ch 2"
+  },
+  {
+   "id": "m02-q16",
+   "level": 2,
+   "q": "Which drug is a non-selective β-adrenoceptor blocker?",
+   "options": [
+    "Atenolol",
+    "Metoprolol",
+    "Propranolol",
+    "Nebivolol",
+    "Bisoprolol"
+   ],
+   "answer": 2,
+   "explain": "Propranolol يحصر β1 وβ2؛ بينما atenolol/metoprolol انتقائيان نسبياً لـ β1.",
+   "ref": "MANS|Ch 2"
+  },
+  {
+   "id": "m02-q18",
+   "level": 2,
+   "q": "Which drug is a reversible acetylcholinesterase inhibitor used for myasthenia gravis?",
+   "options": [
+    "Atropine",
+    "Neostigmine",
+    "Scopolamine",
+    "Phenoxybenzamine",
+    "Tubocurarine"
+   ],
+   "answer": 1,
+   "explain": "Neostigmine يرفع ACh عند الوصلة العصبية العضلية ويستخدم في myasthenia gravis.",
+   "ref": "MANS|Ch 2"
+  },
+  {
+   "id": "m02-q19",
+   "level": 2,
+   "q": "Atropine causes which ocular effect?",
+   "options": [
+    "Miosis",
+    "Mydriasis with cycloplegia",
+    "Increased accommodation for near vision",
+    "Increased lacrimation",
+    "Contraction of ciliary muscle"
+   ],
+   "answer": 1,
+   "explain": "حصر M3 يسبب توسع الحدقة وشلل المطابقة؛ قد يستخدم للفحص العيني.",
+   "ref": "MANS|Ch 2"
+  },
+  {
+   "id": "m02-q20",
+   "level": 2,
+   "q": "Which neuromuscular blocker is a depolarizing blocker?",
+   "options": [
+    "Tubocurarine",
+    "Pancuronium",
+    "Succinylcholine",
+    "Atracurium",
+    "Vecuronium"
+   ],
+   "answer": 2,
+   "explain": "Succinylcholine يسبب depolarizing neuromuscular blockade، ويُستقلب بواسطة pseudocholinesterase.",
+   "ref": "MANS|Ch 2"
+  },
+  {
+   "id": "m02-x01",
+   "level": 2,
+   "q": "Compared with the parasympathetic division, the sympathetic division typically has:",
+   "options": [
+    "Short preganglionic fibres with ganglia close to the spinal cord",
+    "Long preganglionic fibres with ganglia near the effector organs",
+    "Craniosacral outflow",
+    "Acetylcholine as the postganglionic transmitter at all effector organs"
+   ],
+   "answer": 0,
+   "explain": "الودّي: ألياف قبل عقدية قصيرة من المنطقة الصدرية القطنية وعقد قريبة من الحبل الشوكي، وألياف بعد عقدية طويلة غالباً نورأدرينالينية. اللاودّي: ألياف قبل عقدية طويلة من الجمجمة والعجز وعقد قريبة من العضو أو داخله."
+  },
+  {
+   "id": "m02-x02",
+   "level": 3,
+   "q": "Which statement correctly distinguishes true acetylcholinesterase from plasma (pseudo)cholinesterase?",
+   "options": [
+    "True cholinesterase is found at the neuromuscular junction, ganglia and CNS and is specific for ACh; plasma cholinesterase is found in plasma and liver and also hydrolyses succinylcholine",
+    "True cholinesterase is found only in plasma and hydrolyses succinylcholine",
+    "Plasma cholinesterase terminates the action of ACh released at the neuromuscular junction",
+    "Both enzymes are inhibited by neostigmine but only plasma cholinesterase is specific for ACh"
+   ],
+   "answer": 0,
+   "explain": "الكولينستراز الحقيقي (AChE) يوجد عند الوصلة العصبية العضلية والعقد والجهاز العصبي المركزي وهو نوعي للـ ACh. أما الكولينستراز البلازمي فيوجد في البلازما والكبد وأقل نوعية، ويستقلب succinylcholine وmivacurium وبعض الإسترات؛ ونقصه الوراثي يطيل شلل succinylcholine."
+  },
+  {
+   "id": "m02-x03",
+   "level": 2,
+   "q": "Which drug is first-line for anaphylaxis, opposing the effects of histamine through α and β adrenergic receptors?",
+   "options": [
+    "Intramuscular adrenaline (epinephrine)",
+    "Intravenous chlorphenamine",
+    "Oral prednisolone",
+    "Inhaled salbutamol alone"
+   ],
+   "answer": 0,
+   "explain": "الأدرينالين العضلي (IM) هو العلاج الأول والأهم في التأق: يقبض الأوعية (α1) فيرفع الضغط ويقلل الوذمة، ويوسع القصبات (β2) ويقوي القلب (β1). مضادات الهيستامين والستيرويدات مساعدة فقط ولا تنقذ الحياة."
+  }
+ ]
+}

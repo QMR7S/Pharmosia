@@ -47,5 +47,22 @@
    "02-kinetics",
    "03-interfacial"
   ]
+ },
+ {
+  "id": "mansoura",
+  "chapters": [
+   "01-principles",
+   "02-autonomic",
+   "03-diuretics",
+   "04-autacoids",
+   "05-cardiovascular",
+   "06-blood-lipids",
+   "07-respiratory",
+   "08-gastrointestinal",
+   "09-endocrine",
+   "10-cns",
+   "11-antimicrobials",
+   "12-vignettes"
+  ]
  }
 ]

@@ -1,0 +1,624 @@
+{
+ "id": "mans-11-antimicrobials",
+ "title": "Mansoura Clinical Pharmacology · Ch 11 — Antimicrobial Agents",
+ "title_ar": "المنصورة ف11 — مضادات الميكروبات",
+ "stage": 4,
+ "refs": [
+  "MANS"
+ ],
+ "type": "general",
+ "questions": [
+  {
+   "id": "m11-q01",
+   "level": 2,
+   "q": "A narrow-spectrum antimicrobial is one that mainly affects:",
+   "options": [
+    "A very wide range of bacteria and fungi",
+    "A limited bacterial group or species",
+    "Only human cells",
+    "All viruses",
+    "All parasites"
+   ],
+   "answer": 1,
+   "explain": "Narrow spectrum يستهدف مجموعة محدودة؛ broad spectrum يغطي مجموعات أوسع من Gram-positive وGram-negative.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q02",
+   "level": 2,
+   "q": "Before starting antibiotics, infected body material should generally be:",
+   "options": [
+    "Discarded",
+    "Cultured when feasible",
+    "Mixed with antacid",
+    "Stored indefinitely without labeling",
+    "Tested only after treatment ends"
+   ],
+   "answer": 1,
+   "explain": "يُنصح بأخذ عينات (دم، بول، بلغم، جرح…) للزرع والحساسية قبل بدء المضاد متى أمكن دون تأخير العلاج الضروري، لأن العلاج المسبق يقلل فرص عزل الجرثوم.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q03",
+   "level": 2,
+   "q": "Empirical antimicrobial therapy should not be delayed in which situation?",
+   "options": [
+    "Mild uncomplicated cold",
+    "Neutropenic patient with suspected infection or meningitis",
+    "Asymptomatic colonization",
+    "Every viral infection",
+    "Any fever without evaluation"
+   ],
+   "answer": 1,
+   "explain": "لا يجوز تأخير العلاج التجريبي (empirical) في المريض شديد المرض أو المصاب بقلة العدلات (neutropenia) أو التهاب السحايا، فالتأخير يزيد الوفيات.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q04",
+   "level": 2,
+   "q": "Which age-related antimicrobial adverse-effect pairing is correct?",
+   "options": [
+    "Neonates—gray baby syndrome with chloramphenicol",
+    "Children—kernicterus with tetracycline",
+    "Older adults—fluoroquinolone tooth staining",
+    "Pregnancy—aminoglycosides are always harmless",
+    "Neonates—tendon rupture with penicillin"
+   ],
+   "answer": 0,
+   "explain": "عدم نضج استقلاب الكبد عند حديثي الولادة قد يؤدي إلى gray baby syndrome مع chloramphenicol.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q05",
+   "level": 2,
+   "q": "In growing children, tetracyclines may cause:",
+   "options": [
+    "Kernicterus",
+    "Abnormal teeth and bone formation",
+    "Gray baby syndrome",
+    "Severe hypoglycemia",
+    "Cataracts"
+   ],
+   "answer": 1,
+   "explain": "التتراسيكلينات ترتبط بالكالسيوم وتترسب في العظام والأسنان النامية فتسبب تلوّن الأسنان وتشوه المينا وتأخر نمو العظام؛ لذلك تُتجنب في الحمل وعند الأطفال دون 8 سنوات.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q06",
+   "level": 2,
+   "q": "Aminoglycosides exhibit which pattern of bacterial killing?",
+   "options": [
+    "Time-dependent killing only",
+    "Concentration-dependent killing",
+    "No post-antibiotic effect",
+    "Only bacteriostatic action",
+    "Action independent of MIC"
+   ],
+   "answer": 1,
+   "explain": "ارتفاع peak concentration فوق MIC يعزز القتل؛ الجرعة اليومية المفردة كاستراتيجية لهذه المجموعة.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q07",
+   "level": 2,
+   "q": "The efficacy of β-lactam antibiotics depends mainly on:",
+   "options": [
+    "Peak concentration only",
+    "Time that concentration remains above MIC",
+    "Urinary pH only",
+    "Binding to albumin only",
+    "Postprandial timing only"
+   ],
+   "answer": 1,
+   "explain": "β-lactams دواء time-dependent: الفعالية تتناسب مع الزمن الذي يبقى فيه التركيز الحر فوق MIC (%fT>MIC)، ولذلك تُعطى جرعات متكررة أو تسريباً ممتداً. (بعض المجموعات الأخرى كالماكروليدات وlinezolid تعتمد أكثر على AUC/MIC أو الاثنين.)",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q08",
+   "level": 2,
+   "q": "Which antimicrobial groups are known for a prolonged post-antibiotic effect (PAE)?",
+   "options": [
+    "Aminoglycosides and fluoroquinolones",
+    "Penicillins and macrolides only",
+    "Sulfonamides and antacids",
+    "Tetracyclines and H2 blockers",
+    "All agents equally"
+   ],
+   "answer": 0,
+   "explain": "PAE هو استمرار تثبيط نمو الجرثومة بعد هبوط التركيز تحت MIC؛ وهو بارز مع aminoglycosides وfluoroquinolones.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q09",
+   "level": 2,
+   "q": "Which is a mechanism of acquired antimicrobial resistance?",
+   "options": [
+    "Altered drug-binding site",
+    "Increased susceptibility to the drug",
+    "Loss of all bacterial genes",
+    "Increased host immunity",
+    "Reduced bacterial replication only"
+   ],
+   "answer": 0,
+   "explain": "الآليات تشمل تعطيل الدواء بإنزيم، تغيير موقع الارتباط، تقليل الدخول، أو مسارات أيضية بديلة.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q10",
+   "level": 2,
+   "q": "Long-term broad-spectrum antibiotic use may cause superinfection because it:",
+   "options": [
+    "Stimulates all normal flora equally",
+    "Suppresses normal flora and permits opportunistic organisms to multiply",
+    "Prevents fungal growth permanently",
+    "Increases vitamin synthesis by gut flora",
+    "Eliminates all resistance genes"
+   ],
+   "answer": 1,
+   "explain": "تغير flora الطبيعية يسمح بنمو Candida أو C. difficile أو غيرها؛ وقد يظهر الإسهال مبكراً.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q11",
+   "level": 2,
+   "q": "Which combination is a classic example of antibiotic synergism?",
+   "options": [
+    "Penicillin plus aminoglycoside",
+    "Tetracycline plus an antacid",
+    "Chloramphenicol plus warfarin",
+    "Two antagonists at the same receptor",
+    "Loperamide plus atropine"
+   ],
+   "answer": 0,
+   "explain": "البنسلين (أو ampicillin) يثبط تخليق جدار الخلية فيسهّل دخول aminoglycoside إلى الجرثومة؛ مثال: التهاب شغاف القلب بالمكورات المعوية.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q12",
+   "level": 2,
+   "q": "Which antibiotic class is associated with nephrotoxicity and ototoxicity?",
+   "options": [
+    "Aminoglycosides",
+    "Macrolides",
+    "Tetracyclines",
+    "Penicillins",
+    "Sulfonamides"
+   ],
+   "answer": 0,
+   "explain": "Aminoglycosides من أشهر أسباب أذية الكلية والأذن؛ الخطر يزيد في كبار السن وقصور الكلية.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q13",
+   "level": 2,
+   "q": "Tetracyclines inhibit bacterial protein synthesis by binding to:",
+   "options": [
+    "30S ribosomal subunit",
+    "50S ribosomal subunit",
+    "DNA gyrase",
+    "RNA polymerase",
+    "Cell-wall transpeptidase"
+   ],
+   "answer": 0,
+   "explain": "Tetracyclines ترتبط بوحدة 30S وتمنع دخول aminoacyl-tRNA؛ وهي غالباً bacteriostatic.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q14",
+   "level": 2,
+   "q": "Macrolides inhibit protein synthesis by binding to:",
+   "options": [
+    "30S",
+    "50S",
+    "DNA gyrase",
+    "Dihydrofolate reductase",
+    "PBP only"
+   ],
+   "answer": 1,
+   "explain": "Macrolides مثل erythromycin ترتبط 50S وتثبط elongation/translocation.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q16",
+   "level": 2,
+   "q": "Clindamycin is associated with which important complication?",
+   "options": [
+    "Pseudomembranous colitis due to C. difficile",
+    "Permanent tooth staining",
+    "Gray baby syndrome",
+    "Severe hypoglycemia",
+    "Kernicterus"
+   ],
+   "answer": 0,
+   "explain": "تغيير flora المعوية قد يسمح بنمو C. difficile وحدوث antibiotic-associated colitis.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q17",
+   "level": 2,
+   "q": "Which first-line anti-tuberculous drug inhibits mycolic acid synthesis?",
+   "options": [
+    "Isoniazid",
+    "Ethambutol",
+    "Rifampicin",
+    "Pyrazinamide",
+    "Streptomycin"
+   ],
+   "answer": 0,
+   "explain": "Isoniazid يثبط تصنيع mycolic acid في جدار المتفطرة؛ من أدوية الخط الأول.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q18",
+   "level": 2,
+   "q": "Which first-line antituberculous drug is a potent enzyme inducer and may cause orange discoloration of body fluids?",
+   "options": [
+    "Ethambutol",
+    "Rifampicin",
+    "Isoniazid",
+    "Pyrazinamide",
+    "Streptomycin"
+   ],
+   "answer": 1,
+   "explain": "Rifampicin محفز قوي للإنزيمات وقد يسبب تغير لون البول والدموع والعرق إلى البرتقالي.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q19",
+   "level": 2,
+   "q": "Which anti-tuberculous drug is associated with optic neuritis and red-green color impairment?",
+   "options": [
+    "Ethambutol",
+    "Isoniazid",
+    "Rifampicin",
+    "Pyrazinamide",
+    "Streptomycin"
+   ],
+   "answer": 0,
+   "explain": "Ethambutol قد يسبب optic neuritis واضطراب تمييز الألوان، لذلك تراقب الرؤية.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q20",
+   "level": 2,
+   "q": "Which antiviral nucleoside analogue is used for herpes simplex and varicella-zoster infections and must be activated by viral thymidine kinase?",
+   "options": [
+    "Acyclovir",
+    "Fluconazole",
+    "Amphotericin B",
+    "Chloroquine",
+    "Metronidazole"
+   ],
+   "answer": 0,
+   "explain": "Acyclovir يُفسفَر أولاً بواسطة thymidine kinase الفيروسي داخل الخلية المصابة فقط، ثم يثبط DNA polymerase الفيروسي ويوقف تسلسل DNA، وهذا سبب انتقائيته العالية وقلة سميته.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q21",
+   "level": 2,
+   "q": "Ganciclovir is particularly active against:",
+   "options": [
+    "HSV only",
+    "Cytomegalovirus (CMV)",
+    "Influenza A only",
+    "HIV protease",
+    "Hepatitis C only"
+   ],
+   "answer": 1,
+   "explain": "Ganciclovir مشابه لـ acyclovir لكنه أشد فعالية ضد CMV؛ قد يسبب neutropenia وthrombocytopenia.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q22",
+   "level": 2,
+   "q": "Oseltamivir and zanamivir inhibit viral:",
+   "options": [
+    "DNA polymerase",
+    "Neuraminidase",
+    "Reverse transcriptase",
+    "Integrase",
+    "Protease"
+   ],
+   "answer": 1,
+   "explain": "Oseltamivir وzanamivir يثبطان neuraminidase فيمنعان تحرر الفيروسات الجديدة من الخلية؛ يُستعملان لعلاج ووقاية إنفلونزا A وB، وأفضل نتيجة عند البدء خلال 48 ساعة من الأعراض.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q23",
+   "level": 2,
+   "q": "Which adverse effects are characteristic of ribavirin?",
+   "options": [
+    "Hemolytic anemia and teratogenicity",
+    "Optic neuritis",
+    "Gray baby syndrome",
+    "Ototoxicity",
+    "Hyperkalemia"
+   ],
+   "answer": 0,
+   "explain": "Ribavirin نظير للغوانين؛ يسبب فقر دم انحلالياً وهو مسخ للجنين، لذلك يُمنع في الحمل.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q24",
+   "level": 2,
+   "q": "Azole antifungal drugs act mainly by inhibiting:",
+   "options": [
+    "Fungal cytochrome P450 involved in ergosterol synthesis",
+    "Bacterial cell-wall transpeptidase",
+    "Viral neuraminidase",
+    "Human acetylcholinesterase",
+    "Mycobacterial mycolic acid only"
+   ],
+   "answer": 0,
+   "explain": "Azoles تثبط fungal CYP450 الضروري لتكوين ergosterol، وهو مكوّن أساسي في غشاء الخلية الفطرية.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q25",
+   "level": 2,
+   "q": "Which antifungal is listed as a systemic agent for severe fungal infections but has important nephrotoxicity?",
+   "options": [
+    "Amphotericin B",
+    "Nystatin topical",
+    "Terbinafine topical",
+    "Griseofulvin",
+    "Clotrimazole cream"
+   ],
+   "answer": 0,
+   "explain": "Amphotericin B دواء جهازي واسع الاستخدام للفطريات الشديدة؛ السمية الكلوية من أهم آثاره.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q26",
+   "level": 2,
+   "q": "Metronidazole kills susceptible anaerobes and protozoa mainly by:",
+   "options": [
+    "Inhibiting folic acid absorption",
+    "Formation of cytotoxic metabolites that damage DNA",
+    "Blocking 30S ribosomes",
+    "Inhibiting fungal ergosterol synthesis",
+    "Blocking viral neuraminidase"
+   ],
+   "answer": 1,
+   "explain": "اختزال مجموعة nitro بواسطة الأنظمة المختزلة في الكائنات اللاهوائية يُنتج مستقلبات تسبب تلف DNA وتثبط إصلاحه.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q27",
+   "level": 2,
+   "q": "In intestinal amoebiasis, metronidazole is NOT effective against which form of the parasite?",
+   "options": [
+    "Trophozoites",
+    "Cysts",
+    "Invasive trophozoites",
+    "Anaerobic bacteria",
+    "Giardia trophozoites"
+   ],
+   "answer": 1,
+   "explain": "ميترونيدازول يقتل الأطوار النشطة (trophozoites) في الأمعاء والأنسجة لكنه لا يؤثر على الأكياس (cysts) في اللمعة؛ لذلك يُتبع بدواء luminal (مثل diloxanide أو paromomycin) للقضاء على الأكياس.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q28",
+   "level": 2,
+   "q": "Which antimalarial is used for radical cure of dormant hepatic hypnozoites of P. vivax and P. ovale?",
+   "options": [
+    "Primaquine",
+    "Chloroquine",
+    "Quinine",
+    "Ethambutol",
+    "Rifampicin"
+   ],
+   "answer": 0,
+   "explain": "Primaquine hepatic schizonticide يقتل hypnozoites ويمنع relapse، لكنه قد يسبب hemolysis شديداً في G6PD deficiency.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q29",
+   "level": 2,
+   "q": "Which antimalarial adverse effect makes G6PD testing especially relevant before primaquine?",
+   "options": [
+    "Severe hemolysis",
+    "Agranulocytosis only",
+    "Optic neuritis",
+    "Gray baby syndrome",
+    "Tendon rupture"
+   ],
+   "answer": 0,
+   "explain": "Primaquine مؤكسد قد يسبب انحلال دم شديداً عند نقص G6PD؛ لذلك يُفحص G6PD قبل بدء primaquine أو tafenoquine.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q30",
+   "level": 2,
+   "q": "Albendazole and mebendazole impair helminths by inhibiting:",
+   "options": [
+    "Microtubule synthesis and glucose uptake",
+    "DNA gyrase",
+    "Neuraminidase",
+    "Ergosterol synthesis",
+    "Dopamine reuptake"
+   ],
+   "answer": 0,
+   "explain": "تثبيط microtubules وامتصاص الغلوكوز يقلل ATP ويسبب شلل الدودة.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q31",
+   "level": 2,
+   "q": "Praziquantel causes worm paralysis by increasing membrane permeability to:",
+   "options": [
+    "Sodium only",
+    "Calcium",
+    "Chloride only",
+    "Glucose",
+    "Potassium only"
+   ],
+   "answer": 1,
+   "explain": "زيادة نفاذية Ca2+ تسبب تقلصاً عضلياً شديداً ومستمراً ثم شلل الدودة.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q32",
+   "level": 2,
+   "q": "Which antiviral class blocks integration of viral DNA into the host cell genome?",
+   "options": [
+    "Integrase inhibitors",
+    "Neuraminidase inhibitors",
+    "NRTIs only",
+    "Protease inhibitors",
+    "Fusion inhibitors"
+   ],
+   "answer": 0,
+   "explain": "Integrase inhibitors مثل raltegravir تمنع إدخال المادة الوراثية الفيروسية في DNA الخلية المضيفة.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q33",
+   "level": 2,
+   "q": "A major adverse effect associated with zidovudine is:",
+   "options": [
+    "Myopathy and anemia",
+    "Optic neuritis",
+    "Nephrogenic diabetes insipidus",
+    "Hypercalcemia",
+    "Tendon rupture"
+   ],
+   "answer": 0,
+   "explain": "Zidovudine (AZT) من NRTIs؛ أشهر سمّيته: تثبيط نقي العظم (فقر دم ونقص عدلات) واعتلال عضلي (myopathy)، وقد يسبب أيضاً حماضاً لبنياً وتشحم كبد نادراً.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-q34",
+   "level": 2,
+   "q": "Which antimalarial can cause cinchonism with tinnitus and blurred vision?",
+   "options": [
+    "Quinine",
+    "Primaquine",
+    "Proguanil",
+    "Primaquine only",
+    "Albendazole"
+   ],
+   "answer": 0,
+   "explain": "Cinchonism مع quinine يتضمن tinnitus وblurred vision وheadache وvomiting.",
+   "ref": "MANS|Ch 11"
+  },
+  {
+   "id": "m11-x01",
+   "level": 2,
+   "q": "The minimum inhibitory concentration (MIC) is:",
+   "options": [
+    "The lowest concentration of an antimicrobial that inhibits visible growth of an organism after overnight incubation",
+    "The lowest concentration that kills 99.9% of the inoculum",
+    "The peak serum concentration after a standard dose",
+    "The concentration that is equal to the plasma half-life"
+   ],
+   "answer": 0,
+   "explain": "MIC أدنى تركيز يمنع النمو المرئي بعد حضن ليلة، بينما MBC أدنى تركيز يقتل 99.9% من الجراثيم. تُستعمل النسبة Cmax/MIC (أو AUC/MIC) لتقدير فعالية أدوية تعتمد على التركيز كالأمينوغليكوزيدات."
+  },
+  {
+   "id": "m11-x02",
+   "level": 1,
+   "q": "Which group of antibiotics inhibits bacterial cell-wall synthesis?",
+   "options": [
+    "β-lactams (penicillins and cephalosporins)",
+    "Aminoglycosides",
+    "Macrolides",
+    "Tetracyclines"
+   ],
+   "answer": 0,
+   "explain": "البنسلينات والسيفالوسبورينات تثبط ترابط الببتيدوغليكان (PBPs) فتقتل الجراثيم بتحلل جدارها. الأمينوغليكوزيدات والتتراسيكلينات تعمل على الوحدة 30S، والماكروليدات على 50S."
+  },
+  {
+   "id": "m11-x03",
+   "level": 3,
+   "q": "Which statement about cross-reactivity between penicillins and cephalosporins is correct?",
+   "options": [
+    "Cross-reactivity is low (roughly 1–2%) and depends mainly on similar R1 side chains; a non-severe penicillin allergy does not rule out all cephalosporins",
+    "Every patient with a penicillin allergy reacts to all cephalosporins",
+    "There is no cross-reactivity because the nuclei are different",
+    "Cross-reactivity depends only on the β-lactam ring and is about 50%"
+   ],
+   "answer": 0,
+   "explain": "الحساسية المتصالبة بين البنسلين والسيفالوسبورين أقل بكثير مما كان يُظن (حوالي 1–2%) وتعتمد خصوصاً على تشابه السلسلة الجانبية R1 (مثل ampicillin وcefalexin). في الحساسية الشديدة المباشرة يُفضل الاحتياط واستشارة الاختصاصي."
+  },
+  {
+   "id": "m11-x04",
+   "level": 3,
+   "q": "High doses of imipenem (a carbapenem), especially in renal impairment, can cause:",
+   "options": [
+    "Seizures",
+    "Gray baby syndrome",
+    "Tendon rupture",
+    "Red man syndrome"
+   ],
+   "answer": 0,
+   "explain": "الكاربابينيمات (imipenem أكثر من meropenem) قد تخفض عتبة التشنج خصوصاً في قصور الكلية أو مع جرعات عالية؛ تُعدّل الجرعة حسب الكلية وتُتجنب مع valproate لأنها تخفض مستواه."
+  },
+  {
+   "id": "m11-x05",
+   "level": 2,
+   "q": "Co-trimoxazole acts by inhibiting which sequential steps in folate metabolism?",
+   "options": [
+    "Dihydropteroate synthase (sulfamethoxazole) and dihydrofolate reductase (trimethoprim)",
+    "DNA gyrase and topoisomerase IV",
+    "Peptidyl transferase and translocation",
+    "Transpeptidase and carboxypeptidase"
+   ],
+   "answer": 0,
+   "explain": "السلفاميثوكسازول يثبط dihydropteroate synthase وtrimethoprim يثبط dihydrofolate reductase فيحدث تآزر وتأثير قاتل للجراثيم. من آثاره: طفح (متلازمة ستيفنز–جونسون)، فرط بوتاسيوم، تثبيط نقي العظم، ويُتجنب في الأشهر الثلاثة الأولى من الحمل وعند نقص G6PD."
+  },
+  {
+   "id": "m11-x06",
+   "level": 3,
+   "q": "A child with infectious mononucleosis who takes amoxicillin develops a maculopapular rash. This is most often:",
+   "options": [
+    "A non-allergic rash that does not prove true penicillin allergy",
+    "Anaphylaxis requiring adrenaline",
+    "Stevens–Johnson syndrome",
+    "Gray baby syndrome"
+   ],
+   "answer": 0,
+   "explain": "إعطاء aminopenicillins (amoxicillin/ampicillin) في وحمة الفيروس EBV يسبب طفحاً حطاطياً بقعياً في نسبة كبيرة من المرضى وهو لا يعني بالضرورة حساسية حقيقية للبنسلين، لكن يُتجنب إعطاؤها عند الاشتباه بهذا المرض."
+  },
+  {
+   "id": "m11-x07",
+   "level": 2,
+   "q": "Which regimen is recommended by WHO as first-line treatment for uncomplicated Plasmodium falciparum malaria?",
+   "options": [
+    "An artemisinin-based combination therapy (ACT)",
+    "Chloroquine alone",
+    "Quinine alone",
+    "Primaquine alone"
+   ],
+   "answer": 0,
+   "explain": "WHO توصي بالعلاج المركب القائم على الأرتيميسينين (ACT) مثل artemether–lumefantrine كخط أول لملاريا P. falciparum غير المعقدة، وتُهمل chloroquine وحدها بسبب المقاومة الواسعة. للملاريا الشديدة artesunate الوريدي."
+  },
+  {
+   "id": "m11-x08",
+   "level": 2,
+   "q": "Terbinafine is mainly used for:",
+   "options": [
+    "Dermatophyte infections of the skin and nails (it inhibits squalene epoxidase)",
+    "Invasive aspergillosis",
+    "Cryptococcal meningitis",
+    "Candidaemia"
+   ],
+   "answer": 0,
+   "explain": "Terbinafine يثبط squalene epoxidase فيقلل ergosterol ويتراكم squalene السام، وهو علاج رئيسي للفطريات الجلدية والأظافر (فموياً)، أما الأمراض الجهازية فتُعالج بـ azoles أو amphotericin أو echinocandins."
+  },
+  {
+   "id": "m11-x09",
+   "level": 3,
+   "q": "Echinocandins such as caspofungin act by inhibiting:",
+   "options": [
+    "β-(1,3)-D-glucan synthesis in the fungal cell wall",
+    "Ergosterol synthesis through lanosterol demethylase",
+    "Binding to ergosterol in the cell membrane",
+    "Fungal DNA synthesis through conversion to 5-fluorouracil"
+   ],
+   "answer": 0,
+   "explain": "Echinocandins (caspofungin, micafungin, anidulafungin) تثبط synthase للـ β-glucan في جدار الفطر، فعالة ضد Candida وAspergillus وتفتقر للتأثير على Cryptococcus. أما azoles فتثبط تخليق ergosterol، وamphotericin يرتبط بـ ergosterol."
+  }
+ ]
+}

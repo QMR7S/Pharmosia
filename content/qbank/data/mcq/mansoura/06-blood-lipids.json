@@ -1,0 +1,323 @@
+{
+ "id": "mans-06-blood-lipids",
+ "title": "Mansoura Clinical Pharmacology · Ch 6 — Blood and Lipid-lowering Drugs",
+ "title_ar": "المنصورة ف6 — فارماكولوجيا الدم ومخفِّضات الدهون",
+ "stage": 4,
+ "refs": [
+  "MANS"
+ ],
+ "type": "general",
+ "questions": [
+  {
+   "id": "m06-q02",
+   "level": 2,
+   "q": "Fibrates act mainly through activation of:",
+   "options": [
+    "PPAR-α receptors",
+    "AT1 receptors",
+    "H1 receptors",
+    "M2 receptors",
+    "NMDA receptors"
+   ],
+   "answer": 0,
+   "explain": "تنشيط PPAR-α يزيد lipoprotein lipase وتقويض VLDL/TG.",
+   "ref": "MANS|Ch 6"
+  },
+  {
+   "id": "m06-q03",
+   "level": 2,
+   "q": "Which drug selectively inhibits intestinal cholesterol absorption?",
+   "options": [
+    "Ezetimibe",
+    "Warfarin",
+    "Niacin",
+    "Fenofibrate",
+    "Heparin"
+   ],
+   "answer": 0,
+   "explain": "Ezetimibe يثبط امتصاص الكوليسترول من الأمعاء حتى في غياب cholesterol من الغذاء.",
+   "ref": "MANS|Ch 6"
+  },
+  {
+   "id": "m06-q04",
+   "level": 2,
+   "q": "Bile-acid-binding resins lower plasma cholesterol mainly by:",
+   "options": [
+    "Inhibiting platelet aggregation",
+    "Binding bile acids in the intestine and increasing their loss",
+    "Inhibiting HMG-CoA reductase directly",
+    "Stimulating hepatic VLDL synthesis",
+    "Activating vitamin K"
+   ],
+   "answer": 1,
+   "explain": "تربط bile acids وتقلل إعادة امتصاصها، فيستهلك الكبد مزيداً من الكوليسترول لتصنيعها.",
+   "ref": "MANS|Ch 6"
+  },
+  {
+   "id": "m06-q05",
+   "level": 2,
+   "q": "Which adverse effect is characteristic of niacin therapy?",
+   "options": [
+    "Skin flushing",
+    "Ototoxicity",
+    "Gray baby syndrome",
+    "Cough",
+    "Agranulocytosis in all patients"
+   ],
+   "answer": 0,
+   "explain": "Niacin يسبب flushing mediated by prostaglandins/histamine؛ قد يقل باستخدام aspirin قبل الجرعة.",
+   "ref": "MANS|Ch 6"
+  },
+  {
+   "id": "m06-q06",
+   "level": 2,
+   "q": "A major concern when combining fibrates with statins is increased risk of:",
+   "options": [
+    "Myopathy",
+    "Hypothyroidism",
+    "Bronchospasm",
+    "Kernicterus",
+    "Hemolysis"
+   ],
+   "answer": 0,
+   "explain": "ارتفاع خطر myopathy عند الجمع بين fibrate وstatin.",
+   "ref": "MANS|Ch 6"
+  },
+  {
+   "id": "m06-q07",
+   "level": 2,
+   "q": "Heparin exerts anticoagulant action mainly by enhancing:",
+   "options": [
+    "Antithrombin III activity",
+    "Vitamin K synthesis",
+    "Platelet aggregation",
+    "Fibrin formation",
+    "Thromboxane synthesis"
+   ],
+   "answer": 0,
+   "explain": "Heparin يفعّل antithrombin III فيثبط thrombin وعوامل تخثر أخرى.",
+   "ref": "MANS|Ch 6"
+  },
+  {
+   "id": "m06-q08",
+   "level": 2,
+   "q": "Warfarin inhibits:",
+   "options": [
+    "Cyclooxygenase",
+    "Vitamin K epoxide reductase",
+    "Plasminogen activation",
+    "Thrombin directly at the active site",
+    "Platelet ADP receptor irreversibly"
+   ],
+   "answer": 1,
+   "explain": "منع إعادة تدوير فيتامين K يقلل تصنيع عوامل التخثر المعتمدة عليه.",
+   "ref": "MANS|Ch 6"
+  },
+  {
+   "id": "m06-q09",
+   "level": 2,
+   "q": "Which laboratory test is used to monitor unfractionated heparin?",
+   "options": [
+    "INR",
+    "APTT",
+    "Bleeding time only",
+    "Serum potassium",
+    "Reticulocyte count"
+   ],
+   "answer": 1,
+   "explain": "heparin بمراقبة APTT، بينما warfarin يراقب بـ PT/INR.",
+   "ref": "MANS|Ch 6"
+  },
+  {
+   "id": "m06-q10",
+   "level": 2,
+   "q": "Which test is used to monitor warfarin therapy?",
+   "options": [
+    "APTT",
+    "INR",
+    "Serum iron",
+    "D-dimer only",
+    "Platelet aggregation time"
+   ],
+   "answer": 1,
+   "explain": "INR يقيّم المسار الخارجي والمشترك (عوامل II وVII وX) لذلك يُراقب به warfarin؛ والهدف عادة 2–3 لمعظم الاستطبابات (و2.5–3.5 للصمامات الميكانيكية).",
+   "ref": "MANS|Ch 6"
+  },
+  {
+   "id": "m06-q11",
+   "level": 2,
+   "q": "Which drug group dissolves established fibrin clots?",
+   "options": [
+    "Antiplatelet drugs",
+    "Fibrinolytic/thrombolytic drugs",
+    "Vitamin K",
+    "Iron preparations",
+    "Statins"
+   ],
+   "answer": 1,
+   "explain": "Thrombolytics تنشّط plasminogen إلى plasmin الذي يحلل fibrin.",
+   "ref": "MANS|Ch 6"
+  },
+  {
+   "id": "m06-q12",
+   "level": 2,
+   "q": "Aspirin prevents platelet aggregation mainly by:",
+   "options": [
+    "Reversible blockade of P2Y12",
+    "Irreversible inhibition of platelet COX and TXA2 formation",
+    "Activation of thrombin",
+    "Increasing vitamin K recycling",
+    "Inhibiting plasmin"
+   ],
+   "answer": 1,
+   "explain": "Aspirin يثبط COX-1 في الصفيحات بشكل غير عكوس ويقلل TXA2.",
+   "ref": "MANS|Ch 6"
+  },
+  {
+   "id": "m06-q13",
+   "level": 2,
+   "q": "Which drug is a P2Y12 (ADP) receptor antagonist?",
+   "options": [
+    "Clopidogrel",
+    "Protamine",
+    "Vitamin K",
+    "Tranexamic acid",
+    "Erythropoietin"
+   ],
+   "answer": 0,
+   "explain": "Clopidogrel (وprasugrel وticagrelor) يحصر مستقبل P2Y12 للـ ADP على الصفيحات فيمنع تنشيطها وتجمعها؛ وclopidogrel دواء أولي (prodrug) يحتاج تنشيطاً بواسطة CYP2C19.",
+   "ref": "MANS|Ch 6"
+  },
+  {
+   "id": "m06-q14",
+   "level": 2,
+   "q": "Vitamin K is required for synthesis of:",
+   "options": [
+    "Factors II, VII, IX and X",
+    "Factors V and VIII only",
+    "Plasmin only",
+    "Albumin and fibrinogen only",
+    "Hemoglobin"
+   ],
+   "answer": 0,
+   "explain": "فيتامين K ضروري لجَمْلَنة (γ-carboxylation) العوامل II وVII وIX وX وبروتيني C وS؛ نقصه أو مضادات فيتامين K تسبب اضطراب التخثر والنزف.",
+   "ref": "MANS|Ch 6"
+  },
+  {
+   "id": "m06-q15",
+   "level": 2,
+   "q": "Which treatment is the antidote for heparin overdose?",
+   "options": [
+    "Protamine",
+    "Vitamin K",
+    "Naloxone",
+    "Atropine",
+    "N-acetylcysteine"
+   ],
+   "answer": 0,
+   "explain": "Protamine موجب الشحنة فيعادل heparin السالب؛ كل 1 mg منه يعادل نحو 100 وحدة heparin، ويُعطى ببطء لتجنب هبوط الضغط وتفاعلات الحساسية.",
+   "ref": "MANS|Ch 6"
+  },
+  {
+   "id": "m06-q16",
+   "level": 2,
+   "q": "Absorption of oral ferrous iron is increased by:",
+   "options": [
+    "Ascorbic acid (vitamin C) and an acidic gastric pH",
+    "Concomitant tetracycline",
+    "Antacids or proton-pump inhibitors",
+    "Tea or dairy products taken with the dose",
+    "Phytate-rich bran"
+   ],
+   "answer": 0,
+   "explain": "الحديد الحديدوزي (Fe2+) يُمتص في الاثني عشر بشكل أفضل مع الحموضة وفيتامين C. أما التتراسيكلين وأملاح الكالسيوم/الألبان والشاي والـ phytates ومضادات الحموضة وPPIs فتقلل الامتصاص بالارتباط أو برفع pH.",
+   "ref": "MANS|Ch 6"
+  },
+  {
+   "id": "m06-q17",
+   "level": 2,
+   "q": "Which vitamin deficiency causes megaloblastic anemia and neurological manifestations?",
+   "options": [
+    "Vitamin C",
+    "Vitamin B12",
+    "Vitamin K",
+    "Vitamin D",
+    "Vitamin E"
+   ],
+   "answer": 1,
+   "explain": "B12 deficiency قد تسبب megaloblastic anemia إضافة إلى أعراض عصبية؛ folate يسبب megaloblastic anemia دون نفس الصورة العصبية التقليدية.",
+   "ref": "MANS|Ch 6"
+  },
+  {
+   "id": "m06-q18",
+   "level": 2,
+   "q": "Erythropoietin is particularly useful in anemia associated with:",
+   "options": [
+    "Chronic renal failure",
+    "Acute asthma",
+    "Peptic ulcer",
+    "Hyperthyroidism",
+    "Gout"
+   ],
+   "answer": 0,
+   "explain": "الكلى مصدر رئيسي لـ EPO، ويقل في CKD؛ لذلك يستخدم recombinant EPO.",
+   "ref": "MANS|Ch 6"
+  },
+  {
+   "id": "m06-q19",
+   "level": 2,
+   "q": "Which drug can be used to prevent fibrinolysis and reduce bleeding?",
+   "options": [
+    "Tranexamic acid",
+    "Streptokinase",
+    "Alteplase",
+    "Heparin",
+    "Clopidogrel"
+   ],
+   "answer": 0,
+   "explain": "Tranexamic acid مضاد لانحلال الفيبرين؛ أما streptokinase وalteplase فهما thrombolytics.",
+   "ref": "MANS|Ch 6"
+  },
+  {
+   "id": "m06-q20",
+   "level": 2,
+   "q": "A major complication of acute iron overdose, particularly in children, is:",
+   "options": [
+    "Severe gastrointestinal toxicity and systemic toxicity",
+    "Bronchodilatation",
+    "Hyperthyroidism",
+    "Miosis",
+    "Hypoglycemia only"
+   ],
+   "answer": 0,
+   "explain": "ابتلاع الحديد الحاد (خاصة عند الأطفال) يسبب التهاباً معوياً نزفياً شديداً وقيئاً، ثم قد يتبعه حماض استقلابي وصدمة وتلف كبدي. العلاج الداعم مع deferoxamine عند السمّية الشديدة.",
+   "ref": "MANS|Ch 6"
+  },
+  {
+   "id": "m06-x01",
+   "level": 2,
+   "q": "Megaloblastic anaemia results mainly from:",
+   "options": [
+    "Impaired DNA synthesis, most often due to vitamin B12 or folate deficiency",
+    "Inadequate iron for haemoglobin synthesis",
+    "Reduced erythropoietin production",
+    "Excessive destruction of red cells by the spleen"
+   ],
+   "answer": 0,
+   "explain": "نقص B12 أو الفولات يعطل تخليق DNA فتنمو الخلايا الحمراء دون انقسام سليم (macrocytes ونوى متضخمة). نقص الحديد يعطي فقر دم صغير الكريات ناقص الصباغ، ونقص EPO يعطي فقر دم سوي الكريات في أمراض الكلى المزمنة."
+  },
+  {
+   "id": "m06-x02",
+   "level": 2,
+   "q": "Which drug dissolves an existing thrombus by converting plasminogen to plasmin?",
+   "options": [
+    "Alteplase (recombinant tissue plasminogen activator)",
+    "Tranexamic acid",
+    "Aminocaproic acid",
+    "Phytomenadione (vitamin K)"
+   ],
+   "answer": 0,
+   "explain": "Alteplase وstreptokinase مذيبات للخثرة (fibrinolytics) بتحويل plasminogen إلى plasmin. أما tranexamic وaminocaproic acid فمضادات انحلال الفبرين (antifibrinolytics) تمنع انحلال الخثرة وتوقف النزف، وvitamin K يعيد تخليق عوامل التخثر."
+  }
+ ]
+}

@@ -31,7 +31,7 @@ def check_q(where, stem, options, answer):
     if len(set(o.lower() for o in options)) != len(options): errors.append(where + ': duplicate options')
     if not answer or any(a < 0 or a >= len(options) for a in answer): errors.append(where + ': answer')
 subjects = {s['id']: s for s in J(SRC / 'data/subjects.json')}
-SUB = {'pharmacology': ('sub_pharmacology', 'Pharmacology — علم الأدوية', 3, 0), 'clinical': ('sub_clinical', 'Clinical Pharmacy & Therapeutics — الصيدلة السريرية', 5, 0), 'physical': ('sub_physical', 'Physical Pharmacy II — الصيدلانيات الفيزياوية', 2, 1)}
+SUB = {'pharmacology': ('sub_pharmacology', 'Pharmacology — علم الأدوية', 3, 0), 'clinical': ('sub_clinical', 'Clinical Pharmacy & Therapeutics — الصيدلة السريرية', 5, 0), 'physical': ('sub_physical', 'Physical Pharmacy II — الصيدلانيات الفيزياوية', 2, 1), 'mansoura': ('sub_mansoura', 'Clinical Pharmacology (Mansoura) — الفارماكولوجي السريري', 4, 0)}
 out = {'subjects': [{'id': v[0], 'name': v[1], 'stage': v[2], 'ministerial': v[3], 'curriculum': CURRICULUM, 'position': i} for i, v in enumerate(SUB.values())], 'sets': [], 'cases': [], 'questions': [], 'figures': {}}
 used = set(); qids = set()
 for key, s in subjects.items():

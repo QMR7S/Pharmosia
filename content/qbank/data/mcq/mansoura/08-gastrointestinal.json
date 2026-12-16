@@ -1,0 +1,336 @@
+{
+ "id": "mans-08-gastrointestinal",
+ "title": "Mansoura Clinical Pharmacology · Ch 8 — Gastrointestinal Pharmacology",
+ "title_ar": "المنصورة ف8 — فارماكولوجيا الجهاز الهضمي",
+ "stage": 4,
+ "refs": [
+  "MANS"
+ ],
+ "type": "general",
+ "questions": [
+  {
+   "id": "m08-q01",
+   "level": 2,
+   "q": "Which prostaglandins reduce gastric acid secretion by parietal cells?",
+   "options": [
+    "PGE2 and PGI2",
+    "TXA2 and PGF2α",
+    "Leukotriene B4 and C4",
+    "Histamine and gastrin",
+    "Thromboxane and serotonin"
+   ],
+   "answer": 0,
+   "explain": "PGE2 وPGI2 تنشطان مستقبلات البروستاغلاندين وتقللان cAMP في الخلايا الجدارية، فينخفض إفراز HCl.",
+   "ref": "MANS|Ch 8"
+  },
+  {
+   "id": "m08-q02",
+   "level": 2,
+   "q": "Which antacid can cause systemic sodium and water retention with metabolic alkalosis?",
+   "options": [
+    "Magnesium hydroxide",
+    "Aluminium hydroxide",
+    "Sodium bicarbonate",
+    "Bismuth subcitrate",
+    "Sucralfate"
+   ],
+   "answer": 2,
+   "explain": "Sodium bicarbonate يُمتص جهازياً؛ لذلك قد يسبب احتباس الملح والماء والقلاء الاستقلابي، ويُتجنب في HF وHTN.",
+   "ref": "MANS|Ch 8"
+  },
+  {
+   "id": "m08-q03",
+   "level": 2,
+   "q": "Magnesium hydroxide commonly causes:",
+   "options": [
+    "Constipation",
+    "Diarrhea",
+    "Hypercalcemia",
+    "Metabolic acidosis",
+    "Gynecomastia"
+   ],
+   "answer": 1,
+   "explain": "أملاح المغنيسيوم غير الممتصة تسحب الماء أسموزياً وتسبب الإسهال؛ أما الألمنيوم فيسبب الإمساك.",
+   "ref": "MANS|Ch 8"
+  },
+  {
+   "id": "m08-q04",
+   "level": 2,
+   "q": "Which H2 blocker is most associated with antiandrogenic effects and CYP450 inhibition?",
+   "options": [
+    "Famotidine",
+    "Cimetidine",
+    "Nizatidine",
+    "Ranitidine",
+    "Omeprazole"
+   ],
+   "answer": 1,
+   "explain": "Cimetidine قد يسبب gynecomastia/impotence ويثبط الإنزيمات الكبدية، ما يرفع مستويات بعض الأدوية.",
+   "ref": "MANS|Ch 8"
+  },
+  {
+   "id": "m08-q05",
+   "level": 2,
+   "q": "Proton pump inhibitors reduce acid secretion by inhibiting:",
+   "options": [
+    "H2 receptors",
+    "M1 receptors",
+    "H+/K+ ATPase",
+    "Carbonic anhydrase",
+    "Gastrin receptors"
+   ],
+   "answer": 2,
+   "explain": "PPIs مثل omeprazole prodrugs تُفعّل في الوسط الحمضي وتثبط مضخة البروتون بصورة غير عكوسة.",
+   "ref": "MANS|Ch 8"
+  },
+  {
+   "id": "m08-q06",
+   "level": 2,
+   "q": "Which mucosal protective drug forms a barrier over the ulcer base in an acidic environment?",
+   "options": [
+    "Sucralfate",
+    "Metoclopramide",
+    "Loperamide",
+    "Omeprazole",
+    "Atropine"
+   ],
+   "answer": 0,
+   "explain": "Sucralfate يلتصق ببروتينات قاعدة القرحة ويشكل حاجزاً واقياً؛ يحتاج وسطاً حامضياً لتفعيله.",
+   "ref": "MANS|Ch 8"
+  },
+  {
+   "id": "m08-q07",
+   "level": 2,
+   "q": "Misoprostol is a synthetic analogue of:",
+   "options": [
+    "PGE1",
+    "PGI2",
+    "TXA2",
+    "Leukotriene C4",
+    "Histamine"
+   ],
+   "answer": 0,
+   "explain": "Misoprostol هو PGE1 analogue يزيد المخاط والبيكربونات وتروية المخاطية، ويُستخدم للوقاية من قرحة NSAIDs.",
+   "ref": "MANS|Ch 8"
+  },
+  {
+   "id": "m08-q08",
+   "level": 2,
+   "q": "Which drug is contraindicated in pregnancy because it can cause uterine contractions?",
+   "options": [
+    "Famotidine",
+    "Misoprostol",
+    "Sucralfate",
+    "Aluminium hydroxide",
+    "Ondansetron"
+   ],
+   "answer": 1,
+   "explain": "Misoprostol يحفز تقلص الرحم وقد يسبب الإجهاض؛ لذلك يمنع استخدامه لهذا الغرض في الحمل.",
+   "ref": "MANS|Ch 8"
+  },
+  {
+   "id": "m08-q09",
+   "level": 2,
+   "q": "Metoclopramide promotes gastric emptying mainly through:",
+   "options": [
+    "D2 receptor blockade",
+    "H1 receptor blockade",
+    "H2 receptor stimulation",
+    "Mu-opioid receptor stimulation",
+    "COX inhibition"
+   ],
+   "answer": 0,
+   "explain": "حصر D2 يرفع النشاط الكوليني في الجهاز الهضمي ويزيد LES tone وحركة المعدة؛ قد يسبب extrapyramidal effects.",
+   "ref": "MANS|Ch 8"
+  },
+  {
+   "id": "m08-q10",
+   "level": 2,
+   "q": "Which antiemetic class is especially useful for chemotherapy-induced vomiting?",
+   "options": [
+    "5-HT3 antagonists",
+    "H2 agonists",
+    "β2 agonists",
+    "Loop diuretics",
+    "Antimuscarinic eye drops"
+   ],
+   "answer": 0,
+   "explain": "Ondansetron وgranisetron من 5-HT3 blockers وتستخدمان في القيء المرتبط بالعلاج الكيميائي وبعد العمليات.",
+   "ref": "MANS|Ch 8"
+  },
+  {
+   "id": "m08-q11",
+   "level": 2,
+   "q": "Which antiemetic is particularly useful in motion sickness?",
+   "options": [
+    "Hyoscine",
+    "Omeprazole",
+    "Lactulose",
+    "Aprepitant",
+    "Bismuth"
+   ],
+   "answer": 0,
+   "explain": "Hyoscine/Scopolamine مضاد مسكاريني ويُستخدم للدوار الحركي.",
+   "ref": "MANS|Ch 8"
+  },
+  {
+   "id": "m08-q12",
+   "level": 2,
+   "q": "Loperamide reduces diarrhea primarily by:",
+   "options": [
+    "Increasing intestinal secretion",
+    "Stimulating μ-opioid receptors in the gut and reducing propulsive motility",
+    "Blocking H1 receptors",
+    "Increasing gastric acid",
+    "Inhibiting pancreatic lipase"
+   ],
+   "answer": 1,
+   "explain": "Loperamide يقلل الحركة الدافعة ويزيد وقت امتصاص الماء؛ لا يعالج سبب الإسهال.",
+   "ref": "MANS|Ch 8"
+  },
+  {
+   "id": "m08-q13",
+   "level": 2,
+   "q": "Which laxative is also used in hepatic encephalopathy?",
+   "options": [
+    "Senna",
+    "Lactulose",
+    "Liquid paraffin",
+    "Bisacodyl",
+    "Glycerin suppository"
+   ],
+   "answer": 1,
+   "explain": "Lactulose يحمّض محتويات الأمعاء ويزيد طرح الأمونيا بالبراز، إضافة إلى عمله كملين أسموزي.",
+   "ref": "MANS|Ch 8"
+  },
+  {
+   "id": "m08-q14",
+   "level": 2,
+   "q": "Which laxative group includes senna and bisacodyl?",
+   "options": [
+    "Bulk-forming",
+    "Osmotic",
+    "Stimulant/contact",
+    "Stool softener",
+    "Lubricant"
+   ],
+   "answer": 2,
+   "explain": "Senna وbisacodyl من المنبهات التي تزيد حركة الأمعاء وإفرازها.",
+   "ref": "MANS|Ch 8"
+  },
+  {
+   "id": "m08-q15",
+   "level": 2,
+   "q": "Which agent is used to dissolve selected non-calcified cholesterol gallstones?",
+   "options": [
+    "Ursodeoxycholic acid",
+    "Loperamide",
+    "Ondansetron",
+    "Sucralfate",
+    "Metoclopramide"
+   ],
+   "answer": 0,
+   "explain": "UDCA وCDCA أحماض صفراوية قد تذيب حصوات الكوليسترول غير المتكلسة في مرضى مختارين.",
+   "ref": "MANS|Ch 8"
+  },
+  {
+   "id": "m08-q16",
+   "level": 2,
+   "q": "A recognised adverse effect of long-term proton-pump inhibitor therapy is reduced absorption of:",
+   "options": [
+    "Vitamin B12",
+    "Vitamin C",
+    "Vitamin K only",
+    "Folate only",
+    "Vitamin E"
+   ],
+   "answer": 0,
+   "explain": "تثبيط حموضة المعدة لفترة طويلة قد يقلل امتصاص B12.",
+   "ref": "MANS|Ch 8"
+  },
+  {
+   "id": "m08-q17",
+   "level": 2,
+   "q": "Which antacid salt is most likely to cause constipation?",
+   "options": [
+    "Magnesium hydroxide",
+    "Aluminium hydroxide",
+    "Sodium bicarbonate",
+    "Magnesium trisilicate",
+    "Potassium citrate"
+   ],
+   "answer": 1,
+   "explain": "هيدروكسيد الألمنيوم يسبب الإمساك (ويرتبط بالفوسفات)، بينما أملاح المغنيسيوم تسبب الإسهال؛ لذلك يُدمجان غالباً لتقليل اضطراب الإخراج. (كربونات الكالسيوم أيضاً قد تسبب إمساكاً.)",
+   "ref": "MANS|Ch 8"
+  },
+  {
+   "id": "m08-q18",
+   "level": 2,
+   "q": "Cimetidine may increase warfarin concentration by:",
+   "options": [
+    "Inducing CYP450",
+    "Inhibiting hepatic microsomal enzymes",
+    "Increasing renal filtration",
+    "Reducing protein binding of all drugs",
+    "Increasing intestinal motility"
+   ],
+   "answer": 1,
+   "explain": "تثبيط CYP450 يقلل استقلاب warfarin وقد يزيد خطر النزف.",
+   "ref": "MANS|Ch 8"
+  },
+  {
+   "id": "m08-q20",
+   "level": 2,
+   "q": "The first-line general measure for uncomplicated constipation is:",
+   "options": [
+    "Immediate chronic stimulant laxatives",
+    "Non-drug measures including fiber, fluids and exercise",
+    "Long-term opioid therapy",
+    "Routine antibiotics",
+    "Antacid monotherapy"
+   ],
+   "answer": 1,
+   "explain": "التدابير غير الدوائية أول خطوة، ومنها الألياف والسوائل والنشاط البدني.",
+   "ref": "MANS|Ch 8"
+  },
+  {
+   "id": "m08-x01",
+   "level": 2,
+   "q": "Which drug is generally preferred for gastroprotection in patients at high risk of NSAID-induced ulcers?",
+   "options": [
+    "A proton-pump inhibitor",
+    "Aluminium hydroxide gel",
+    "Hyoscine butylbromide",
+    "Sucralfate"
+   ],
+   "answer": 0,
+   "explain": "مثبطات مضخة البروتون هي الخيار المفضل للوقاية من تقرحات NSAIDs (أفضل تحملاً)، ويُعد misoprostol فعالاً لكن الإسهال والألم المعوي يحدّان استعماله وهو ممنوع في الحمل. مضادات الحموضة لا تكفي للوقاية."
+  },
+  {
+   "id": "m08-x02",
+   "level": 2,
+   "q": "Aprepitant prevents chemotherapy-induced vomiting by blocking:",
+   "options": [
+    "Neurokinin-1 (substance P) receptors",
+    "5-HT3 receptors",
+    "D2 receptors",
+    "H1 receptors"
+   ],
+   "answer": 0,
+   "explain": "Aprepitant (وfosaprepitant) مضاد لمستقبل NK1، ويُجمع مع حاصرات 5-HT3 (ondansetron) وdexamethasone للوقاية من القيء الشديد ببعض العلاجات الكيميائية، خصوصاً القيء المتأخر."
+  },
+  {
+   "id": "m08-x03",
+   "level": 1,
+   "q": "The cornerstone of management of acute watery diarrhoea is:",
+   "options": [
+    "Replacement of fluid and electrolytes, preferably with oral rehydration solution",
+    "Loperamide for every child",
+    "Empirical broad-spectrum antibiotics for everyone",
+    "Fasting for 48 hours"
+   ],
+   "answer": 0,
+   "explain": "الإماهة (ORS) هي أساس العلاج وتنقذ الحياة، بينما لا تُعطى المضادات الحيوية إلا بدواعٍ محددة (الإسهال الدموي أو الكوليرا أو أسباب معروفة)، ويُتجنب loperamide عند الأطفال الصغار والإسهال الدموي."
+  }
+ ]
+}

@@ -1,4 +1,13 @@
 # Changelog
+## 0.28.0 (December 2026)
+- Question bank: Mansoura Clinical Pharmacology added as a new subject (stage 4) — 290 new questions in 12 sets (11 chapters + short clinical vignettes). Every
+  source question was reviewed for accuracy against current guidelines (ESC/ESH, ADA/JBDS, ACR 2020, IDSA 2021, WHO), outdated or unsafe items were corrected or removed, 17 duplicates of
+  existing questions were dropped, book references were removed from stems and explanations, and gaps (β-lactams, co-trimoxazole, antifungals, SGLT2, HFrEF therapy…) were completed.
+  Bank total: 1194 questions. Import: Control → question bank → import (new items only).
+- The assistant's connection to the model: each attempt has its own deadline and a hung or overloaded (503) connection is retried (twice per connection, then the next one);
+  a stall after the first words ends the answer with what arrived; a failed private question keeps itself behind a 🔁 retry button.
+- The bot's settings (inline mode, placeholder, feedback) are re-applied and read back from Telegram on every refresh and reported by `/api/telegram/info`; guest-mode code
+  stays in place but is not switched on (it needs a paid username for the bot).
 ## 0.27.0 (December 2026)
 - Guest mode (Bot API 10.0): mention @Pharmoapp with a question in ANY chat — private, group or supergroup, even where the bot is not a member — and
   the answer is posted there (`answerGuestQuery`), first as a "thinking" message and then edited in rich formatting as it is written. A

@@ -1,0 +1,321 @@
+{
+ "id": "mans-03-diuretics",
+ "title": "Mansoura Clinical Pharmacology · Ch 3 — Diuretics and Fluid Balance",
+ "title_ar": "المنصورة ف3 — المدرّات وتوازن السوائل",
+ "stage": 4,
+ "refs": [
+  "MANS"
+ ],
+ "type": "general",
+ "questions": [
+  {
+   "id": "m03-q01",
+   "level": 2,
+   "q": "Approximately what fraction of filtered fluid is reabsorbed along the proximal convoluted tubule?",
+   "options": [
+    "About 10%",
+    "About 25%",
+    "About 50%",
+    "About 65–70% (roughly two-thirds)",
+    "About 99%"
+   ],
+   "answer": 3,
+   "explain": "الأنبوب الملتف القريب (PCT) يعيد امتصاص نحو ثلثي (65–70%) الرشاحة الكبيبية من الصوديوم والماء، وهو أكبر موقع لإعادة الامتصاص. ويعيد الجزء الصاعد السميك من عروة هنلي امتصاص نحو 25% من الصوديوم المرشَّح.",
+   "ref": "MANS|Ch 3"
+  },
+  {
+   "id": "m03-q02",
+   "level": 2,
+   "q": "Which segment actively reabsorbs about 25% of filtered sodium and also reabsorbs calcium and magnesium?",
+   "options": [
+    "Descending loop of Henle",
+    "Thick ascending limb of loop of Henle",
+    "Collecting tubule",
+    "Glomerulus",
+    "Renal pelvis"
+   ],
+   "answer": 1,
+   "explain": "الجزء الصاعد من عروة هنلي يعيد امتصاص Na+ وCa2+ وMg2+؛ وهو موقع عمل loop diuretics.",
+   "ref": "MANS|Ch 3"
+  },
+  {
+   "id": "m03-q03",
+   "level": 2,
+   "q": "ADH primarily increases water reabsorption at the:",
+   "options": [
+    "Proximal convoluted tubule",
+    "Descending limb only",
+    "Collecting tubules",
+    "Glomerulus",
+    "Renal artery"
+   ],
+   "answer": 2,
+   "explain": "ADH (vasopressin) يرتبط بمستقبلات V2 في الأنبوب الجامع فيُدخل قنوات aquaporin-2 في الغشاء الطرفي فيزيد إعادة امتصاص الماء ويركّز البول.",
+   "ref": "MANS|Ch 3"
+  },
+  {
+   "id": "m03-q04",
+   "level": 2,
+   "q": "A diuretic that inhibits the Na+/K+/2Cl− cotransporter is:",
+   "options": [
+    "Hydrochlorothiazide",
+    "Furosemide",
+    "Spironolactone",
+    "Amiloride",
+    "Mannitol"
+   ],
+   "answer": 1,
+   "explain": "Furosemide من loop diuretics ويثبط NKCC في الجزء الصاعد السميك من عروة هنلي.",
+   "ref": "MANS|Ch 3"
+  },
+  {
+   "id": "m03-q05",
+   "level": 2,
+   "q": "Loop diuretics are described as high-ceiling drugs because they can increase excretion of up to approximately:",
+   "options": [
+    "2% of filtered sodium",
+    "5–7% of filtered sodium",
+    "10% of filtered sodium",
+    "25% of filtered sodium",
+    "75% of filtered sodium"
+   ],
+   "answer": 3,
+   "explain": "تأثيرها قوي ويمكن أن يصل طرح Na+ إلى نحو 25% من الحمولة المرشحة.",
+   "ref": "MANS|Ch 3"
+  },
+  {
+   "id": "m03-q07",
+   "level": 2,
+   "q": "Thiazide diuretics inhibit which transporter?",
+   "options": [
+    "Na+/K+/2Cl− in the loop",
+    "Na+/Cl− in the distal convoluted tubule",
+    "Epithelial Na+ channel in collecting duct",
+    "Na+/glucose cotransporter",
+    "H+/K+ ATPase"
+   ],
+   "answer": 1,
+   "explain": "الثيازيدات تثبط ناقل Na+/Cl− (NCC) في الجزء القريب من الأنبوب الملتف البعيد (DCT).",
+   "ref": "MANS|Ch 3"
+  },
+  {
+   "id": "m03-q08",
+   "level": 2,
+   "q": "Which electrolyte effect is characteristic of thiazides?",
+   "options": [
+    "Increased urinary calcium excretion",
+    "Reduced urinary calcium excretion",
+    "Marked hyperkalemia",
+    "Severe hypermagnesemia",
+    "No effect on calcium"
+   ],
+   "answer": 1,
+   "explain": "الثيازايد يقلل طرح الكالسيوم ويزيد إعادة امتصاصه؛ لذلك قد يفيد في حصيات الكالسيوم.",
+   "ref": "MANS|Ch 3"
+  },
+  {
+   "id": "m03-q09",
+   "level": 2,
+   "q": "Thiazides are generally ineffective when GFR is below approximately:",
+   "options": [
+    "90–100 mL/min",
+    "60–70 mL/min",
+    "30–40 mL/min",
+    "10–15 mL/min only",
+    "They are equally effective at any GFR"
+   ],
+   "answer": 2,
+   "explain": "معظم الثيازايدات تفقد فعاليتها عندما ينخفض GFR إلى أقل من 30–40 mL/min.",
+   "ref": "MANS|Ch 3"
+  },
+  {
+   "id": "m03-q10",
+   "level": 2,
+   "q": "Which diuretic may reduce urine volume in nephrogenic diabetes insipidus?",
+   "options": [
+    "Mannitol",
+    "Furosemide",
+    "Hydrochlorothiazide",
+    "Acetazolamide",
+    "Ethacrynic acid"
+   ],
+   "answer": 2,
+   "explain": "الثيازايدات قد تُحدث paradoxical antidiuretic action في nephrogenic DI.",
+   "ref": "MANS|Ch 3"
+  },
+  {
+   "id": "m03-q11",
+   "level": 2,
+   "q": "Spironolactone acts mainly by:",
+   "options": [
+    "Blocking Na+/K+/2Cl− cotransport",
+    "Competitive antagonism of aldosterone receptors",
+    "Increasing ADH release",
+    "Inhibiting carbonic anhydrase",
+    "Increasing glomerular filtration"
+   ],
+   "answer": 1,
+   "explain": "Spironolactone ينافس aldosterone على مستقبلاته في الجزء البعيد من DCT.",
+   "ref": "MANS|Ch 3"
+  },
+  {
+   "id": "m03-q12",
+   "level": 2,
+   "q": "Amiloride and triamterene act by:",
+   "options": [
+    "Blocking epithelial Na+ channels",
+    "Blocking aldosterone synthesis",
+    "Inhibiting Na+/Cl− transport in PCT",
+    "Inhibiting carbonic anhydrase",
+    "Increasing calcium excretion"
+   ],
+   "answer": 0,
+   "explain": "هما مثبطان مباشران لقنوات Na+ في الجزء البعيد من DCT/القناة الجامعة.",
+   "ref": "MANS|Ch 3"
+  },
+  {
+   "id": "m03-q13",
+   "level": 2,
+   "q": "A major adverse effect shared by potassium-sparing diuretics is:",
+   "options": [
+    "Hypokalemia",
+    "Hyperkalemia",
+    "Hypocalcemia",
+    "Ototoxicity",
+    "Hyperuricemia"
+   ],
+   "answer": 1,
+   "explain": "تقليل طرح البوتاسيوم قد يسبب hyperkalemia، خاصة مع القصور الكلوي أو ACEIs.",
+   "ref": "MANS|Ch 3"
+  },
+  {
+   "id": "m03-q15",
+   "level": 2,
+   "q": "Which statement about edema is correct?",
+   "options": [
+    "Exudative edema has low protein content",
+    "Transudative edema is caused only by local inflammation",
+    "Decreased plasma oncotic pressure can cause edema",
+    "Edema cannot be associated with renal sodium retention",
+    "Diuretics reliably treat lymphatic obstruction"
+   ],
+   "answer": 2,
+   "explain": "انخفاض oncotic pressure أحد أسباب الوذمة؛ exudate عالي البروتين عن transudate منخفض البروتين.",
+   "ref": "MANS|Ch 3"
+  },
+  {
+   "id": "m03-q16",
+   "level": 2,
+   "q": "Which condition commonly causes generalized transudative edema through reduced plasma albumin synthesis?",
+   "options": [
+    "Acute bronchitis",
+    "Liver cirrhosis",
+    "Allergic rhinitis",
+    "Migraine",
+    "Hyperthyroidism"
+   ],
+   "answer": 1,
+   "explain": "في تليف الكبد يقل تصنيع albumin، وينخفض oncotic pressure مع portal hypertension وRAAS.",
+   "ref": "MANS|Ch 3"
+  },
+  {
+   "id": "m03-q17",
+   "level": 2,
+   "q": "A combination of a loop diuretic and a potassium-sparing diuretic may be used to:",
+   "options": [
+    "Increase the risk of ototoxicity",
+    "Reduce electrolyte imbalance",
+    "Cause severe hyperkalemia in every patient",
+    "Stop all urine production",
+    "Treat inflammatory edema"
+   ],
+   "answer": 1,
+   "explain": "الجمع قد يقلل اضطراب الشوارد: loop يسبب hypokalemia وK-sparing يحد منه، مع ضرورة المراقبة.",
+   "ref": "MANS|Ch 3"
+  },
+  {
+   "id": "m03-q18",
+   "level": 2,
+   "q": "Which acid-base disturbance may follow loop or thiazide diuretic use?",
+   "options": [
+    "Hypokalemic metabolic alkalosis",
+    "Hyperkalemic metabolic acidosis",
+    "Respiratory acidosis",
+    "Respiratory alkalosis",
+    "No acid-base change"
+   ],
+   "answer": 0,
+   "explain": "زيادة إفراز K+ وH+ في النبيبات تؤدي إلى hypokalemic metabolic alkalosis.",
+   "ref": "MANS|Ch 3"
+  },
+  {
+   "id": "m03-q19",
+   "level": 2,
+   "q": "Alkalinization of urine enhances excretion of:",
+   "options": [
+    "Weak acids",
+    "Weak bases",
+    "All drugs equally",
+    "Only protein-bound drugs",
+    "Only neutral drugs"
+   ],
+   "answer": 0,
+   "explain": "الدواء الحمضي الضعيف يصبح أكثر تأيناً في البول القلوي، فيقل امتصاصه العكسي.",
+   "ref": "MANS|Ch 3"
+  },
+  {
+   "id": "m03-q20",
+   "level": 2,
+   "q": "Which statement about loop diuretics and NSAIDs is correct?",
+   "options": [
+    "NSAIDs potentiate loop-induced prostaglandin synthesis",
+    "NSAIDs may antagonize part of the loop-diuretic effect",
+    "NSAIDs convert loop diuretics into thiazides",
+    "NSAIDs prevent potassium loss completely",
+    "There is no relevant interaction"
+   ],
+   "answer": 1,
+   "explain": "الـ NSAIDs تثبط تصنيع البروستاغلاندينات، بينما جزء من تأثير loop diuretics يعتمد على PG-mediated vasodilatation.",
+   "ref": "MANS|Ch 3"
+  },
+  {
+   "id": "m03-x01",
+   "level": 2,
+   "q": "Which statement about urinary calcium handling is correct?",
+   "options": [
+    "Loop diuretics increase calcium excretion, while thiazides reduce it",
+    "Loop diuretics reduce calcium excretion, while thiazides increase it",
+    "Both loop diuretics and thiazides increase calcium excretion",
+    "Neither affects calcium excretion"
+   ],
+   "answer": 0,
+   "explain": "المدرات العروية تثبط NKCC2 فتضعف الشحنة الكهربائية الموجبة اللمعية فيزداد طرح Ca2+ وMg2+، لذلك تفيد في فرط كالسيوم الدم. الثيازيدات تزيد إعادة امتصاص Ca2+ في الأنبوب البعيد فتقل بيلة الكالسيوم وتفيد في حصيات الكالسيوم وهشاشة العظام."
+  },
+  {
+   "id": "m03-x02",
+   "level": 2,
+   "q": "Which statement about potassium-sparing diuretics is correct?",
+   "options": [
+    "Spironolactone blocks aldosterone receptors, whereas amiloride and triamterene block distal epithelial Na+ channels",
+    "Amiloride blocks aldosterone receptors, whereas spironolactone blocks Na+ channels",
+    "All potassium-sparing diuretics inhibit the Na+/K+/2Cl− co-transporter",
+    "They are first-choice diuretics for rapid relief of pulmonary oedema"
+   ],
+   "answer": 0,
+   "explain": "اسبيرونولاكتون مضاد لمستقبل الألدوستيرون (ويسبب تثدي الرجال وعدم انتظام الطمث)، أما amiloride وtriamterene فيسدّان قنوات الصوديوم الطلائية (ENaC) البعيدة. يشتركان في فرط بوتاسيوم الدم لذلك يجب الحذر مع مثبطات ACE وفي الفشل الكلوي."
+  },
+  {
+   "id": "m03-x03",
+   "level": 2,
+   "q": "Loop diuretics can precipitate gout mainly because they:",
+   "options": [
+    "Cause volume depletion that increases proximal urate reabsorption and compete with urate for tubular secretion",
+    "Inhibit xanthine oxidase",
+    "Increase hepatic urate synthesis",
+    "Alkalinise the urine"
+   ],
+   "answer": 0,
+   "explain": "نقص الحجم يزيد إعادة امتصاص اليورات في الأنبوب القريب، كما يزاحم المدر (وكذلك الثيازيدات) اليورات على نظام إفراز الأحماض العضوية فيرتفع حمض اليوريك. لذلك يُراقب حمض اليوريك وقد تُستعمل أدوية بديلة في مرضى النقرس."
+  }
+ ]
+}

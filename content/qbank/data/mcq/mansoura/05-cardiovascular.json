@@ -1,0 +1,375 @@
+{
+ "id": "mans-05-cardiovascular",
+ "title": "Mansoura Clinical Pharmacology · Ch 5 — Cardiovascular Pharmacology",
+ "title_ar": "المنصورة ف5 — فارماكولوجيا القلب والأوعية",
+ "stage": 4,
+ "refs": [
+  "MANS"
+ ],
+ "type": "general",
+ "questions": [
+  {
+   "id": "m05-q01",
+   "level": 2,
+   "q": "In ESC/ESH and WHO guidelines, hypertension is defined as persistent office blood pressure of at least:",
+   "options": [
+    "120/80 mmHg",
+    "130/80 mmHg",
+    "140/90 mmHg",
+    "160/100 mmHg",
+    "180/110 mmHg"
+   ],
+   "answer": 2,
+   "explain": "تعتمد ESC/ESH وWHO تعريف ارتفاع الضغط عند قيمة مكتبية مستمرة ≥140/90 mmHg، بينما تعتمد إرشادات ACC/AHA لعام 2017 العتبة ≥130/80 mmHg. المهم معرفة المرجع المعتمد عند الإجابة.",
+   "ref": "MANS|Ch 5"
+  },
+  {
+   "id": "m05-q02",
+   "level": 2,
+   "q": "For most adults with diabetes or chronic kidney disease, current guidelines suggest a blood pressure target of about:",
+   "options": [
+    "150/100 mmHg",
+    "140/90 mmHg",
+    "130/80 mmHg",
+    "120/60 mmHg",
+    "110/70 mmHg"
+   ],
+   "answer": 2,
+   "explain": "تقترح الإرشادات الحالية (ADA وKDIGO وACC/AHA) هدفاً قريباً من <130/80 mmHg لمعظم مرضى السكري أو CKD إذا تحمّلوه، مع تفريد الهدف حسب المريض.",
+   "ref": "MANS|Ch 5"
+  },
+  {
+   "id": "m05-q03",
+   "level": 2,
+   "q": "Which drug class is a first-choice option for chronic hypertension, especially with diabetes, CKD with proteinuria or heart failure?",
+   "options": [
+    "ACE inhibitors",
+    "Ergot alkaloids",
+    "Opioid agonists",
+    "Antifungals",
+    "Anticholinesterases"
+   ],
+   "answer": 0,
+   "explain": "المجموعات الأولى تُلخّص بـ ABCD: ACEIs, beta-blockers, CCBs, diuretics.",
+   "ref": "MANS|Ch 5"
+  },
+  {
+   "id": "m05-q04",
+   "level": 2,
+   "q": "ACE inhibitors reduce angiotensin II formation and also:",
+   "options": [
+    "Increase bradykinin breakdown",
+    "Prevent bradykinin degradation",
+    "Directly stimulate aldosterone",
+    "Increase AT1 receptor number",
+    "Increase vasoconstriction"
+   ],
+   "answer": 1,
+   "explain": "ACE يساهم بتكسير bradykinin؛ تثبيطه يزيد bradykinin ويعزز vasodilatation وقد يسبب cough.",
+   "ref": "MANS|Ch 5"
+  },
+  {
+   "id": "m05-q05",
+   "level": 2,
+   "q": "Which adverse effect is most characteristic of ACE inhibitors?",
+   "options": [
+    "Dry cough",
+    "Ototoxicity",
+    "Gingival hyperplasia",
+    "Gray baby syndrome",
+    "Tinnitus"
+   ],
+   "answer": 0,
+   "explain": "تراكم bradykinin والبروستاغلاندينات يساهم في السعال الجاف الشائع.",
+   "ref": "MANS|Ch 5"
+  },
+  {
+   "id": "m05-q06",
+   "level": 2,
+   "q": "Compared with ACE inhibitors, ARBs cause less cough because they:",
+   "options": [
+    "Increase bradykinin",
+    "Do not inhibit bradykinin breakdown",
+    "Activate H2 receptors",
+    "Inhibit COX-1",
+    "Stimulate renin release directly"
+   ],
+   "answer": 1,
+   "explain": "ARBs تحصر AT1 ولا تزيد bradykinin؛ لذلك السعال والوذمة الوعائية أقل.",
+   "ref": "MANS|Ch 5"
+  },
+  {
+   "id": "m05-q07",
+   "level": 2,
+   "q": "ACE inhibitors are particularly dangerous in bilateral renal artery stenosis because they may:",
+   "options": [
+    "Increase glomerular filtration pressure",
+    "Cause a marked reduction in GFR",
+    "Cause severe hypercalcemia",
+    "Stimulate erythropoietin release",
+    "Increase renal vasoconstriction at the afferent arteriole"
+   ],
+   "answer": 1,
+   "explain": "توسيع الشريان الصادر efferent arteriole يقلل ضغط الترشيح، وقد يفاقم الفشل الكلوي عند وجود ischemia شديدة.",
+   "ref": "MANS|Ch 5"
+  },
+  {
+   "id": "m05-q08",
+   "level": 2,
+   "q": "Which calcium-channel blocker has prominent cardiac effects and slows AV conduction?",
+   "options": [
+    "Nifedipine",
+    "Amlodipine",
+    "Verapamil",
+    "Nicardipine",
+    "Nimodipine"
+   ],
+   "answer": 2,
+   "explain": "Verapamil وdiltiazem non-dihydropyridines؛ لهما negative inotropy وdromotropy.",
+   "ref": "MANS|Ch 5"
+  },
+  {
+   "id": "m05-q09",
+   "level": 2,
+   "q": "Nifedipine belongs to which class?",
+   "options": [
+    "Non-dihydropyridine CCB",
+    "Dihydropyridine CCB",
+    "ACE inhibitor",
+    "Direct renin inhibitor",
+    "β1 blocker"
+   ],
+   "answer": 1,
+   "explain": "Nifedipine وamlodipine من dihydropyridines ذات تأثير وعائي أوضح.",
+   "ref": "MANS|Ch 5"
+  },
+  {
+   "id": "m05-q10",
+   "level": 2,
+   "q": "A common adverse effect of dihydropyridine calcium-channel blockers is:",
+   "options": [
+    "Reflex tachycardia",
+    "Severe bradycardia in every patient",
+    "Hypoglycemia",
+    "Ototoxicity",
+    "Agranulocytosis"
+   ],
+   "answer": 0,
+   "explain": "التوسع الوعائي قد يسبب reflex tachycardia؛ وقد يحدث أيضاً edema وgingival hyperplasia.",
+   "ref": "MANS|Ch 5"
+  },
+  {
+   "id": "m05-q11",
+   "level": 2,
+   "q": "Which CCB is highlighted for prevention of cerebral vasospasm after subarachnoid hemorrhage?",
+   "options": [
+    "Verapamil",
+    "Nimodipine",
+    "Amlodipine",
+    "Diltiazem",
+    "Nifedipine"
+   ],
+   "answer": 1,
+   "explain": "Nimodipine له affinity للأوعية الدماغية ويستخدم للوقاية من cerebral vasospasm.",
+   "ref": "MANS|Ch 5"
+  },
+  {
+   "id": "m05-q12",
+   "level": 2,
+   "q": "Organic nitrates relieve angina mainly by:",
+   "options": [
+    "Increasing preload",
+    "Venodilatation and reduced myocardial oxygen demand",
+    "Increasing platelet aggregation",
+    "Increasing afterload",
+    "Blocking β2 receptors"
+   ],
+   "answer": 1,
+   "explain": "النترات تطلق NO وتوسع الأوردة، فتقلل venous return وpreload واحتياج القلب للأكسجين.",
+   "ref": "MANS|Ch 5"
+  },
+  {
+   "id": "m05-q13",
+   "level": 2,
+   "q": "Which drug group is a first-line option for chronic stable exertional angina (together with calcium-channel blockers)?",
+   "options": [
+    "Beta-blockers",
+    "Thrombolytics",
+    "Antibiotics",
+    "Anticholinesterases",
+    "Loop diuretics"
+   ],
+   "answer": 0,
+   "explain": "beta-blockers كخط أول للذبحة المستقرة، وCCBs كخيار ثانٍ.",
+   "ref": "MANS|Ch 5"
+  },
+  {
+   "id": "m05-q14",
+   "level": 2,
+   "q": "A major therapeutic aim in acute myocardial infarction is to:",
+   "options": [
+    "Increase the area of myocardial necrosis",
+    "Reduce the area of myocardial damage",
+    "Increase platelet aggregation",
+    "Increase afterload",
+    "Suppress all coronary blood flow"
+   ],
+   "answer": 1,
+   "explain": "الهدف خفض مساحة الضرر القلبي مع إعادة التروية والعلاج الداعم.",
+   "ref": "MANS|Ch 5"
+  },
+  {
+   "id": "m05-q15",
+   "level": 2,
+   "q": "Which drug may be used for acute relief of anginal pain by sublingual administration?",
+   "options": [
+    "Nitroglycerin",
+    "Warfarin",
+    "Digoxin",
+    "Aspirin only",
+    "Spironolactone"
+   ],
+   "answer": 0,
+   "explain": "Nitroglycerin تحت اللسان سريع في تخفيف ألم الذبحة بسبب توسع الأوردة والشرايين التاجية.",
+   "ref": "MANS|Ch 5"
+  },
+  {
+   "id": "m05-q16",
+   "level": 2,
+   "q": "Digoxin inhibits which membrane transporter?",
+   "options": [
+    "Na+/K+ ATPase",
+    "Na+/K+/2Cl− cotransporter",
+    "Na+/Cl− cotransporter",
+    "H+/K+ ATPase",
+    "Carbonic anhydrase"
+   ],
+   "answer": 0,
+   "explain": "تثبيط Na+/K+ ATPase يرفع Na+ داخل الخلية ويؤثر في Na+/Ca2+ exchange، فيزيد Ca2+ والانقباض.",
+   "ref": "MANS|Ch 5"
+  },
+  {
+   "id": "m05-q17",
+   "level": 2,
+   "q": "Which electrolyte abnormality can increase digitalis toxicity?",
+   "options": [
+    "Hyperkalemia",
+    "Hypokalemia",
+    "Hypernatremia",
+    "Hypercalcemia only",
+    "Hypermagnesemia"
+   ],
+   "answer": 1,
+   "explain": "نقص K+ يزيد ارتباط/تأثير digitalis على Na+/K+ ATPase وقد يهيئ لاضطراب النظم.",
+   "ref": "MANS|Ch 5"
+  },
+  {
+   "id": "m05-q18",
+   "level": 2,
+   "q": "Class II antiarrhythmic drugs are:",
+   "options": [
+    "Sodium-channel blockers",
+    "Beta-blockers",
+    "Potassium-channel blockers",
+    "Calcium-channel blockers",
+    "Thrombolytics"
+   ],
+   "answer": 1,
+   "explain": "تصنيف Vaughan Williams: I Na blockers، II β-blockers، III K blockers، IV non-DHP CCBs.",
+   "ref": "MANS|Ch 5"
+  },
+  {
+   "id": "m05-q20",
+   "level": 2,
+   "q": "Which type of shock is caused primarily by pump failure of the heart?",
+   "options": [
+    "Hypovolemic",
+    "Neurogenic",
+    "Cardiogenic",
+    "Septic",
+    "Anaphylactic"
+   ],
+   "answer": 2,
+   "explain": "Cardiogenic shock ينتج من فشل ضخ القلب، بخلاف hypovolemic الذي سببه نقص الحجم وseptic الذي سببه عدوى/توسع وعائي.",
+   "ref": "MANS|Ch 5"
+  },
+  {
+   "id": "m05-x01",
+   "level": 1,
+   "q": "Which combination of lifestyle measures lowers blood pressure?",
+   "options": [
+    "Reduce sodium intake, lose excess weight and exercise regularly",
+    "Increase salt intake to maintain renal perfusion",
+    "Drink alcohol heavily to cause vasodilatation",
+    "Avoid all physical activity to reduce cardiac work"
+   ],
+   "answer": 0,
+   "explain": "تعديل نمط الحياة أساس علاج ارتفاع الضغط: تقليل الملح، فقدان الوزن الزائد، نشاط هوائي منتظم، الحد من الكحول، التوقف عن التدخين، نظام غني بالخضار والفواكه (DASH). كل إجراء يخفض الضغط بضعة ملم زئبق."
+  },
+  {
+   "id": "m05-x02",
+   "level": 2,
+   "q": "Which drug class has been shown to reduce mortality in heart failure with reduced ejection fraction (HFrEF)?",
+   "options": [
+    "β-blockers (bisoprolol, carvedilol or metoprolol succinate)",
+    "Loop diuretics",
+    "Digoxin",
+    "Verapamil"
+   ],
+   "answer": 0,
+   "explain": "في HFrEF تخفض الوفيات: مثبطات ACE/ARBs/ARNI، وحاصرات بيتا المعتمدة، ومضادات مستقبل المعدنيات (MRAs)، ومثبطات SGLT2. أما المدرات العروية فتخفف الاحتقان والأعراض فقط، وdigoxin يقلل الاستشفاء دون خفض الوفيات، وverapamil ممنوع لأنه سالب التقلصية."
+  },
+  {
+   "id": "m05-x03",
+   "level": 3,
+   "q": "In HFrEF, which two classes of drugs reduce mortality in addition to ACE inhibitors/ARNI and β-blockers?",
+   "options": [
+    "Mineralocorticoid-receptor antagonists and SGLT2 inhibitors",
+    "Loop diuretics and digoxin",
+    "Thiazides and dihydropyridine calcium-channel blockers",
+    "Nitrates and class I antiarrhythmics"
+   ],
+   "answer": 0,
+   "explain": "العلاج الرباعي لـ HFrEF (ESC 2021): ARNI أو ACEI، وβ-blocker، وMRA (spironolactone/eplerenone)، وSGLT2i (dapagliflozin/empagliflozin). كل منها يقلل الوفيات واستشفاء الفشل القلبي."
+  },
+  {
+   "id": "m05-x04",
+   "level": 2,
+   "q": "Amiodarone belongs to which class of the Vaughan Williams classification?",
+   "options": [
+    "Class III (potassium-channel blockers)",
+    "Class I (sodium-channel blockers)",
+    "Class II (β-blockers)",
+    "Class IV (calcium-channel blockers)"
+   ],
+   "answer": 0,
+   "explain": "تصنيف Vaughan Williams: I حاصرات قنوات الصوديوم، II حاصرات بيتا، III حاصرات البوتاسيوم (amiodarone, sotalol, dofetilide) وتطيل جهد الفعل وفترة QT، IV حاصرات الكالسيوم غير DHP (verapamil, diltiazem). لـ amiodarone خصائص من كل الأصناف."
+  },
+  {
+   "id": "m05-x05",
+   "level": 1,
+   "q": "Which type of shock results from loss of circulating blood or plasma volume?",
+   "options": [
+    "Hypovolaemic shock",
+    "Cardiogenic shock",
+    "Septic shock",
+    "Neurogenic shock"
+   ],
+   "answer": 0,
+   "explain": "الصدمة نقص الحجم تنتج عن فقدان الدم أو السوائل (نزف، حروق، إسهال): انخفاض الضخ القلبي، تسرع القلب، أطراف باردة. المعالجة بتعويض السوائل/الدم أولاً. القلبية فشل الضخ، والإنتانية توسع وعائي مع خلل في الدورة، والعصبية فقدان المقوية الودية."
+  },
+  {
+   "id": "m05-x06",
+   "level": 3,
+   "q": "Neurogenic shock (for example after high spinal-cord injury) is caused by:",
+   "options": [
+    "Loss of sympathetic vascular tone with widespread vasodilatation and often bradycardia",
+    "Pump failure after myocardial infarction",
+    "Massive haemorrhage",
+    "Bacterial toxins causing endothelial injury"
+   ],
+   "answer": 0,
+   "explain": "إصابة الحبل الشوكي العلوية تفقد الخرج الودّي فتتوسع الأوعية ويهبط الضغط مع بطء قلب نسبي وأطراف دافئة. العلاج: سوائل ثم مقبضات وعائية (مثل noradrenaline) وأتروبين عند بطء القلب."
+  }
+ ]
+}

@@ -1,0 +1,375 @@
+{
+ "id": "mans-01-principles",
+ "title": "Mansoura Clinical Pharmacology · Ch 1 — General Principles of Clinical Pharmacology",
+ "title_ar": "المنصورة ف1 — المبادئ العامة للفارماكولوجيا السريرية",
+ "stage": 4,
+ "refs": [
+  "MANS"
+ ],
+ "type": "general",
+ "questions": [
+  {
+   "id": "m01-q01",
+   "level": 2,
+   "q": "Which statement best defines pharmacodynamics?",
+   "options": [
+    "What the drug does to the body",
+    "What the body does to the drug",
+    "Only drug excretion",
+    "Only drug formulation",
+    "The cost of drug therapy"
+   ],
+   "answer": 0,
+   "explain": "الديناميكا الدوائية تشرح تأثير الدواء وآلية عمله على الجسم؛ أما الحركية الدوائية فتشرح ما يفعله الجسم بالدواء.",
+   "ref": "MANS|Ch 1"
+  },
+  {
+   "id": "m01-q02",
+   "level": 2,
+   "q": "Which receptor type produces the fastest response, usually of very short duration?",
+   "options": [
+    "Intracellular receptor",
+    "Tyrosine-kinase-linked receptor",
+    "Ion-channel-linked receptor",
+    "G-protein-linked receptor",
+    "Nuclear steroid receptor"
+   ],
+   "answer": 2,
+   "explain": "المستقبلات المرتبطة بالقنوات الأيونية تفتح القناة مباشرة بعد ارتباط الليغاند، لذلك الاستجابة سريعة وقصيرة.",
+   "ref": "MANS|Ch 1"
+  },
+  {
+   "id": "m01-q03",
+   "level": 2,
+   "q": "Activation of a Gs-coupled receptor causes:",
+   "options": [
+    "Decreased cAMP",
+    "Increased cAMP",
+    "Decreased IP3 and DAG",
+    "Direct inhibition of DNA transcription",
+    "Irreversible receptor blockade"
+   ],
+   "answer": 1,
+   "explain": "Gs ينشّط adenylate cyclase فيرفع cAMP؛ ومن أمثلته مستقبلات β1 وβ2 وD1 وH2.",
+   "ref": "MANS|Ch 1"
+  },
+  {
+   "id": "m01-q04",
+   "level": 2,
+   "q": "Which receptor is coupled to Gi?",
+   "options": [
+    "α1 adrenergic",
+    "β1 adrenergic",
+    "β2 adrenergic",
+    "α2 adrenergic",
+    "Insulin receptor"
+   ],
+   "answer": 3,
+   "explain": "مستقبل α2 مرتبط بـ Gi فيثبط adenylyl cyclase ويخفض cAMP؛ وكذلك مستقبلات M2 وM4 وD2.",
+   "ref": "MANS|Ch 1"
+  },
+  {
+   "id": "m01-q05",
+   "level": 2,
+   "q": "Which receptor group is classically linked to Gq and increased IP3/DAG?",
+   "options": [
+    "α1, M1 and M3",
+    "β1 and β2",
+    "α2 and M2",
+    "Insulin receptor only",
+    "GABA-A and nicotinic"
+   ],
+   "answer": 0,
+   "explain": "Gq يفعّل phospholipase C فيولّد IP3 وDAG؛ IP3 يحرر الكالسيوم من الشبكة الإندوبلازمية وDAG ينشط PKC. ومن أمثلته مستقبلات α1 وM1 وM3 وH1.",
+   "ref": "MANS|Ch 1"
+  },
+  {
+   "id": "m01-q06",
+   "level": 2,
+   "q": "Insulin acts through which receptor family?",
+   "options": [
+    "Ligand-gated ion channel",
+    "G-protein-linked receptor",
+    "Tyrosine kinase-linked receptor",
+    "Intracellular steroid receptor",
+    "Nicotinic receptor"
+   ],
+   "answer": 2,
+   "explain": "مستقبل الإنسولين من نوع tyrosine kinase المرتبط بالغشاء: ارتباط الإنسولين يفعّل كيناز التيروزين داخل الخلية فيفسفر مواد وسيطة ويطلق مساري PI3K وMAPK (خلافاً لمستقبلات GPCR وقنوات الأيونات).",
+   "ref": "MANS|Ch 1"
+  },
+  {
+   "id": "m01-q07",
+   "level": 2,
+   "q": "Which drug-receptor bond is very strong and generally irreversible?",
+   "options": [
+    "Hydrogen bond",
+    "Ionic bond",
+    "Van der Waals interaction",
+    "Covalent bond",
+    "Electrostatic attraction only"
+   ],
+   "answer": 3,
+   "explain": "الرابطة التساهمية (covalent) قوية جداً وغير عكوسة غالباً، ومثالها aspirin مع COX وphenoxybenzamine مع مستقبلات α؛ فيستمر التأثير حتى يُصنَّع مستقبل جديد. أما الروابط الأيونية والهيدروجينية وقوى فان دير فالس فضعيفة وعكوسة.",
+   "ref": "MANS|Ch 1"
+  },
+  {
+   "id": "m01-q08",
+   "level": 2,
+   "q": "A partial agonist produces which response at full receptor occupancy?",
+   "options": [
+    "No response",
+    "A submaximal response",
+    "A response greater than Emax",
+    "Only an inhibitory response",
+    "The same maximal response as every full agonist"
+   ],
+   "answer": 1,
+   "explain": "الـ partial agonist يرتبط بالمستقبل لكنه لا يصل إلى Emax حتى مع إشغال المستقبلات بالكامل.",
+   "ref": "MANS|Ch 1"
+  },
+  {
+   "id": "m01-q09",
+   "level": 2,
+   "q": "ED50 is best described as:",
+   "options": [
+    "Dose causing toxicity in 50% of subjects",
+    "Dose causing death in 50% of animals",
+    "Dose producing 50% of Emax or desired effect in 50% of a population",
+    "Maximum effective concentration",
+    "Dose at which all receptors are occupied"
+   ],
+   "answer": 2,
+   "explain": "ED50 مقياس للـ potency؛ وهو الجرعة التي تعطي 50% من التأثير الأقصى أو التأثير المطلوب في نصف العينة.",
+   "ref": "MANS|Ch 1"
+  },
+  {
+   "id": "m01-q10",
+   "level": 2,
+   "q": "Which parameter is as a measure of drug efficacy?",
+   "options": [
+    "ED50",
+    "Emax",
+    "LD50",
+    "Clearance",
+    "Half-life"
+   ],
+   "answer": 1,
+   "explain": "Efficacy هي أقصى استجابة (Emax) يمكن للدواء إحداثها، وهي مستقلة عن الجرعة اللازمة لبلوغها (potency).",
+   "ref": "MANS|Ch 1"
+  },
+  {
+   "id": "m01-q11",
+   "level": 2,
+   "q": "A high therapeutic index generally indicates:",
+   "options": [
+    "A narrow safety margin",
+    "A wider margin between effective and toxic/lethal doses",
+    "A short half-life",
+    "Poor absorption",
+    "Low receptor affinity"
+   ],
+   "answer": 1,
+   "explain": "المؤشر العلاجي TI = LD50/ED50 (أو TD50/ED50)؛ كلما زاد الفرق بين الجرعة الفعالة والجرعة السامة زادت السلامة النسبية للدواء.",
+   "ref": "MANS|Ch 1"
+  },
+  {
+   "id": "m01-q12",
+   "level": 2,
+   "q": "In reversible competitive antagonism, increasing the agonist concentration can usually:",
+   "options": [
+    "Restore the maximal response",
+    "Permanently destroy receptors",
+    "Decrease the agonist affinity irreversibly",
+    "Convert the antagonist into an agonist",
+    "Prevent all receptor binding"
+   ],
+   "answer": 0,
+   "explain": "المنافسة تكون على الموقع نفسه وبشكل عكوس؛ لذلك يمكن تجاوز الحصر بزيادة تركيز agonist (surmountable).",
+   "ref": "MANS|Ch 1"
+  },
+  {
+   "id": "m01-q14",
+   "level": 2,
+   "q": "Which process is included in pharmacokinetics?",
+   "options": [
+    "Receptor activation",
+    "Efficacy",
+    "Absorption",
+    "Intrinsic activity",
+    "Agonism"
+   ],
+   "answer": 2,
+   "explain": "الحركية الدوائية (PK) تصف ما يفعله الجسم بالدواء: امتصاص (A) وتوزيع (D) واستقلاب (M) وإطراح (E)؛ أما الديناميكية الدوائية فتصف ما يفعله الدواء بالجسم.",
+   "ref": "MANS|Ch 1"
+  },
+  {
+   "id": "m01-q15",
+   "level": 2,
+   "q": "For most weak drugs, which form crosses biological membranes more readily?",
+   "options": [
+    "Ionized form",
+    "Unionized form",
+    "Protein-bound form only",
+    "Covalently bound form",
+    "Precipitated form"
+   ],
+   "answer": 1,
+   "explain": "الأشكال غير المتأينة أكثر ذوباناً في الدهون فتعبر الأغشية بالانتشار البسيط، بينما يبقى المتأين محصوراً (ion trapping). ويحدد pH وpKa نسبة كل شكل.",
+   "ref": "MANS|Ch 1"
+  },
+  {
+   "id": "m01-q16",
+   "level": 2,
+   "q": "The pKa of a drug is the pH at which:",
+   "options": [
+    "All of the drug is ionized",
+    "All of the drug is unionized",
+    "50% is ionized and 50% is unionized",
+    "The drug is completely absorbed",
+    "The drug is completely metabolized"
+   ],
+   "answer": 2,
+   "explain": "pKa هو قيمة pH التي يتساوى عندها الشكلان المتأين وغير المتأين (50%:50%). وفق معادلة Henderson–Hasselbalch يكون الحمض الضعيف غير متأين أكثر عند pH أقل من pKa (فيُمتص في المعدة)، وتكون القاعدة الضعيفة غير متأينة أكثر عند pH أعلى من pKa.",
+   "ref": "MANS|Ch 1"
+  },
+  {
+   "id": "m01-q17",
+   "level": 2,
+   "q": "A drug with a very large volume of distribution is generally:",
+   "options": [
+    "Confined to plasma",
+    "Restricted to extracellular fluid",
+    "Highly distributed into tissues",
+    "Always removed easily by dialysis",
+    "Not absorbed from the gut"
+   ],
+   "answer": 2,
+   "explain": "Vd الكبير يشير إلى وجود نسبة كبيرة من الدواء خارج البلازما وارتباطه/توزعه في الأنسجة؛ لذلك لا يكون الديال فعالاً عادة.",
+   "ref": "MANS|Ch 1"
+  },
+  {
+   "id": "m01-q18",
+   "level": 2,
+   "q": "With first-order elimination, the body removes:",
+   "options": [
+    "A constant amount per unit time",
+    "A constant fraction per unit time",
+    "All drug after one half-life",
+    "Drug independently of concentration",
+    "Only protein-bound drug"
+   ],
+   "answer": 1,
+   "explain": "في first-order elimination تُطرح نسبة ثابتة من الدواء في وحدة الزمن (لا كمية ثابتة)، لذلك يبقى نصف العمر t1/2 ثابتاً ويتناسب الطرح مع التركيز. أما zero-order فتُطرح كمية ثابتة (مثل phenytoin عند التشبع والإيثانول).",
+   "ref": "MANS|Ch 1"
+  },
+  {
+   "id": "m01-q19",
+   "level": 2,
+   "q": "Steady-state concentration during constant infusion is generally reached after about:",
+   "options": [
+    "One half-life",
+    "Two half-lives",
+    "Four to five half-lives",
+    "Ten half-lives exactly",
+    "Thirty minutes for every drug"
+   ],
+   "answer": 2,
+   "explain": "عند التسريب الثابت يبلغ الدواء حالة الاستقرار (steady state) بعد نحو 4–5 أنصاف أعمار، وهذا الزمن مستقل عن معدل التسريب الذي يحدد مستوى التركيز فقط.",
+   "ref": "MANS|Ch 1"
+  },
+  {
+   "id": "m01-q20",
+   "level": 2,
+   "q": "Which adverse drug reaction type is predictable and usually dose-dependent?",
+   "options": [
+    "Type A (augmented)",
+    "Type B (bizarre)",
+    "Idiosyncratic only",
+    "Immunologic only",
+    "Delayed teratogenic only"
+   ],
+   "answer": 0,
+   "explain": "Type A متوقعة من الفارماكولوجي المعروف وترتبط غالباً بالجرعة؛ Type B أقل توقعاً وغير معتمدة عادة على الجرعة.",
+   "ref": "MANS|Ch 1"
+  },
+  {
+   "id": "m01-x01",
+   "level": 2,
+   "q": "Drug X and drug Y produce the same maximal effect, but drug X reaches it at a 10-fold lower dose. Which statement is correct?",
+   "options": [
+    "Drug X is more potent; their efficacy is the same",
+    "Drug X has greater efficacy",
+    "Drug Y is more potent",
+    "Drug X has a larger therapeutic index"
+   ],
+   "answer": 0,
+   "explain": "الفعالية (efficacy) هي الاستجابة العظمى Emax، أما الفاعلية/القوة (potency) فهي الجرعة اللازمة لإحداث استجابة معينة (تُقارَن عادة بـ ED50). هنا الأقصى متساوٍ فالـ efficacy متساوية، والدواء الذي يحتاج جرعة أقل هو الأقوى (potency أعلى). القوة الأعلى لا تعني بالضرورة أماناً أو فائدة سريرية أكبر."
+  },
+  {
+   "id": "m01-x02",
+   "level": 2,
+   "q": "A quantal dose–response curve describes:",
+   "options": [
+    "The percentage of individuals in a population that show an all-or-none response at each dose",
+    "The increasing magnitude of response in a single subject as the dose rises",
+    "The rate of drug absorption from the gut",
+    "The binding affinity of a drug for its receptor"
+   ],
+   "answer": 0,
+   "explain": "منحنى الاستجابة المتدرجة (graded) يقيس مقدار الاستجابة مع زيادة الجرعة في نسيج أو فرد واحد، أما المنحنى الكمّي (quantal) فيقيس استجابة الكل-أو-لا-شيء (مثل النوم أو التشنج أو الوفاة) كنسبة الأفراد المستجيبين، ومنه نشتق ED50 وTD50 وLD50."
+  },
+  {
+   "id": "m01-x03",
+   "level": 2,
+   "q": "Which of the following is a Type B (unpredictable, idiosyncratic or immunological) adverse drug reaction?",
+   "options": [
+    "Anaphylaxis to penicillin",
+    "Hypotension after an excessive dose of an antihypertensive",
+    "Bleeding from an excessive dose of warfarin",
+    "Dry mouth caused by an antimuscarinic drug"
+   ],
+   "answer": 0,
+   "explain": "التفاعلات من النوع A متوقعة وتعتمد على الجرعة وشائعة وتتحسن بتعديل الجرعة (فرط الأثر الدوائي المعروف). التفاعلات من النوع B غير متوقعة، لا تعتمد غالباً على الجرعة، وأقل شيوعاً وقد تتطلب إيقاف الدواء مثل تأق البنسلين."
+  },
+  {
+   "id": "m01-x04",
+   "level": 2,
+   "q": "Patients with TPMT (thiopurine methyltransferase) deficiency are at risk of severe bone-marrow suppression with which drugs?",
+   "options": [
+    "Azathioprine and mercaptopurine",
+    "Warfarin and phenytoin",
+    "Isoniazid and hydralazine",
+    "Succinylcholine and mivacurium"
+   ],
+   "answer": 0,
+   "explain": "TPMT يستقلب الثيوبورينات؛ نقصه الوراثي يؤدي إلى تراكم مستقلبات thioguanine السامة وتثبيط نقي العظم الشديد، لذلك يُفحص TPMT قبل بدء azathioprine أو mercaptopurine ويُخفَّض الجرعة عند النقص."
+  },
+  {
+   "id": "m01-x05",
+   "level": 3,
+   "q": "A drug is 99% protein-bound. Another drug displaces a small part of it so that the free fraction rises from 1% to 2%. What happens to the free (active) drug concentration?",
+   "options": [
+    "It doubles, so the effect or toxicity may rise markedly",
+    "It rises by only 1%",
+    "It is unchanged",
+    "It halves"
+   ],
+   "answer": 0,
+   "explain": "الجزء الحر وحده هو الفعّال. عندما يكون الارتباط البروتيني عالياً جداً فإن إزاحة نسبة صغيرة تضاعف الجزء الحر تقريباً (من 1% إلى 2%) فقد تظهر السمية، خصوصاً مع الأدوية ذات المدى العلاجي الضيق. لكن التأثير السريري المستمر يتراجع لأن الطرح يزداد أيضاً."
+  },
+  {
+   "id": "m01-x06",
+   "level": 2,
+   "q": "Abrupt withdrawal of a long-term β-blocker can cause rebound tachycardia, angina or arrhythmia. This is explained by:",
+   "options": [
+    "Up-regulation (increased number and sensitivity) of β receptors during prolonged blockade",
+    "Down-regulation of β receptors",
+    "Induction of drug-metabolising enzymes",
+    "Increased renal clearance of catecholamines"
+   ],
+   "answer": 0,
+   "explain": "الحصر المزمن يزيد عدد المستقبلات وحساسيتها (up-regulation)، فإذا توقف الدواء فجأة تتعرض هذه المستقبلات لتأثير أدرينالين طبيعي بتأثير مبالغ فيه. لذلك يجب خفض جرعة حاصرات بيتا تدريجياً خصوصاً في أمراض الشريان التاجي."
+  }
+ ]
+}

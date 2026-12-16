@@ -13,7 +13,7 @@ import {lecture} from './lecture.mjs';
 import {engage} from './engage.mjs';
 import {platformPublic,platformSwitch} from './platform.mjs';
 import {assistant} from './assistant.mjs';
-import {telegram,telegramAuth} from './telegram.mjs';
+import {telegram,telegramAuth,botInfo} from './telegram.mjs';
 import {openSession,SESSION_TTL} from './sessions.mjs';
 import {notePre,noteAfter,noteSignup} from './notify.mjs';
 import {clientError,dailyDigest} from './monitor.mjs';
@@ -96,7 +96,7 @@ async function callback(req,env,url,ctxRef){
  }catch{return fail(stage)}
 }
 export const ACCOUNT_DELETION_CRON='23 2 * * *';
-export default {async scheduled(controller,env){if(controller?.cron===ACCOUNT_DELETION_CRON){if(env.ACCOUNT_DELETION_ENABLED==='true')await finalizeDueDeletions(env.DB,'schedule').catch(()=>{});await dailyDigest(env).catch(()=>{});return}if(controller?.cron===NUDGE_CRON){await eveningRun(env).catch(()=>{});return}await scheduledIntegrity(controller,env);},async fetch(req,env,ctx){
+export default {async scheduled(controller,env){if(controller?.cron===ACCOUNT_DELETION_CRON){if(env.ACCOUNT_DELETION_ENABLED==='true')await finalizeDueDeletions(env.DB,'schedule').catch(()=>{});await dailyDigest(env).catch(()=>{});return}if(controller?.cron===NUDGE_CRON){await eveningRun(env).catch(()=>{});await botInfo(env).catch(()=>{});return}await scheduledIntegrity(controller,env);},async fetch(req,env,ctx){
  // Phase 2, batch 5: after a successful action, the people it concerns are told through the bot (never blocks the answer)
  let pre=null;try{pre=env.DB&&env.TELEGRAM_BOT_TOKEN?await notePre(req,()=>principal(req,env.DB)):null}catch{pre=null}
  const res=await route(req,env,ctx);
@@ -106,7 +106,7 @@ export default {async scheduled(controller,env){if(controller?.cron===ACCOUNT_DE
 async function route(req,env,ctx){
  const url=new URL(req.url);
  if(url.pathname!=='/api'&&!url.pathname.startsWith('/api/')){if(env.PREVIEW_MODE==='true'){const asset=previewControlAsset(req,{fallback:!env.ASSETS||typeof env.ASSETS.fetch!=='function'});if(asset)return asset;}if(!env.ASSETS||typeof env.ASSETS.fetch!=='function')return json({error:'assets_unavailable'},503);return env.ASSETS.fetch(req);}
- if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.27.0',authentication:authReady(env)?'configured':'disabled',registration:env.REGISTRATION_ENABLED==='true'&&!!env.DB&&await platformSwitch(env.DB,'student_signup')?'open':'closed',telegram:!!env.TELEGRAM_BOT_TOKEN});
+ if(url.pathname==='/api/health'&&req.method==='GET')return json({service:'pharmosia',version:'0.28.0',authentication:authReady(env)?'configured':'disabled',registration:env.REGISTRATION_ENABLED==='true'&&!!env.DB&&await platformSwitch(env.DB,'student_signup')?'open':'closed',telegram:!!env.TELEGRAM_BOT_TOKEN});
  if(!authReady(env))return json({error:'authentication_unavailable'},503);
  if(url.origin!==env.PUBLIC_ORIGIN)return json({error:'host_origin_rejected'},403);
  try{

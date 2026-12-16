@@ -1,0 +1,308 @@
+{
+ "id": "mans-09-endocrine",
+ "title": "Mansoura Clinical Pharmacology · Ch 9 — Endocrine Pharmacology",
+ "title_ar": "المنصورة ف9 — فارماكولوجيا الغدد الصماء",
+ "stage": 4,
+ "refs": [
+  "MANS"
+ ],
+ "type": "general",
+ "questions": [
+  {
+   "id": "m09-q02",
+   "level": 2,
+   "q": "A serious adverse effect of metformin, especially in severe renal/hepatic disease or alcohol use, is:",
+   "options": [
+    "Agranulocytosis",
+    "Lactic acidosis",
+    "Ototoxicity",
+    "Hyperthyroidism",
+    "Nephrogenic diabetes insipidus"
+   ],
+   "answer": 1,
+   "explain": "lactic acidosis بزيادة anaerobic glycolysis وخطرها مع قصور الكلية/الكبد والكحول.",
+   "ref": "MANS|Ch 9"
+  },
+  {
+   "id": "m09-q03",
+   "level": 2,
+   "q": "Pioglitazone improves insulin sensitivity through activation of:",
+   "options": [
+    "PPAR-γ",
+    "D2 receptors",
+    "H1 receptors",
+    "H+/K+ ATPase",
+    "ACE"
+   ],
+   "answer": 0,
+   "explain": "Thiazolidinediones تعمل نووياً على PPAR-γ وتزيد حساسية مستقبل الإنسولين وناقلات الغلوكوز.",
+   "ref": "MANS|Ch 9"
+  },
+  {
+   "id": "m09-q05",
+   "level": 2,
+   "q": "Acarbose reduces postprandial glucose by inhibiting:",
+   "options": [
+    "DPP-4",
+    "α-glucosidase in the intestine",
+    "Insulin receptors",
+    "Renal glucose transporters",
+    "Thyroid peroxidase"
+   ],
+   "answer": 1,
+   "explain": "يقلل هضم وامتصاص الكربوهيدرات؛ من آثاره flatulence وdiarrhea وألم البطن.",
+   "ref": "MANS|Ch 9"
+  },
+  {
+   "id": "m09-q06",
+   "level": 2,
+   "q": "GLP-1 mimetics such as exenatide generally:",
+   "options": [
+    "Decrease insulin and increase glucagon",
+    "Increase insulin, decrease glucagon and slow gastric emptying",
+    "Cause rapid gastric emptying",
+    "Act as sulfonylurea receptor blockers",
+    "Increase appetite"
+   ],
+   "answer": 1,
+   "explain": "تأثير incretin: ↑ insulin و↓ glucagon، وإبطاء gastric emptying وتقليل الشهية.",
+   "ref": "MANS|Ch 9"
+  },
+  {
+   "id": "m09-q07",
+   "level": 2,
+   "q": "Gliptins (e.g. sitagliptin) act by inhibiting:",
+   "options": [
+    "DPP-4",
+    "COX-1",
+    "MAO-A",
+    "Aldose reductase",
+    "Thyroid peroxidase"
+   ],
+   "answer": 0,
+   "explain": "تثبط gliptins إنزيم DPP-4 الذي يكسّر GLP-1 وGIP، فتطيل أثر incretins وتزيد إفراز الإنسولين المعتمد على الجلوكوز دون هبوط سكر كبير ودون زيادة وزن.",
+   "ref": "MANS|Ch 9"
+  },
+  {
+   "id": "m09-q08",
+   "level": 2,
+   "q": "A conscious patient with symptomatic hypoglycemia should initially receive:",
+   "options": [
+    "Oral sugar solution",
+    "IV bicarbonate",
+    "Oral potassium",
+    "Radioactive iodine",
+    "Insulin infusion"
+   ],
+   "answer": 0,
+   "explain": "المريض الواعي (أو شبه الواعي) يتلقى سكراً فموياً سريع الامتصاص؛ أما الغيبوبة فتحتاج glucose/dextrose وريدياً أو glucagon عضلياً.",
+   "ref": "MANS|Ch 9"
+  },
+  {
+   "id": "m09-q09",
+   "level": 2,
+   "q": "Diabetic ketoacidosis (DKA) is characterised by:",
+   "options": [
+    "Glucose >600 mg/dL, pH >7.3, no ketones",
+    "Acidosis with pH <7.3 and ketones",
+    "Normal glucose and alkalosis",
+    "Isolated hypokalemia",
+    "Low glucose with no dehydration"
+   ],
+   "answer": 1,
+   "explain": "DKA: hyperglycemia، ketosis/ketonuria، metabolic acidosis pH<7.3 وجفاف.",
+   "ref": "MANS|Ch 9"
+  },
+  {
+   "id": "m09-q10",
+   "level": 2,
+   "q": "In DKA, intravenous bicarbonate is not given routinely; current ADA/JBDS guidance considers it only when the arterial pH falls below:",
+   "options": [
+    "pH 7.4",
+    "pH 7.3",
+    "pH 7.2",
+    "pH 7.0",
+    "pH 6.5"
+   ],
+   "answer": 3,
+   "explain": "الإنسولين والسوائل وتعويض البوتاسيوم هي أساس علاج DKA وتصحح الحماض تدريجياً. الإرشادات الحالية (ADA وJBDS) تعتبر البيكربونات فقط عند pH أقل من 7.0 لأنها قد تسبب نقص البوتاسيوم وحماضاً دماغياً مفارقاً؛ بعض المراجع الأقدم تذكر 7.1.",
+   "ref": "MANS|Ch 9"
+  },
+  {
+   "id": "m09-q11",
+   "level": 2,
+   "q": "Which finding distinguishes HHS from DKA in the comparison table?",
+   "options": [
+    "Marked ketonuria and ketonaemia",
+    "pH <7.3 with low bicarbonate",
+    "Severe hyperglycaemia and hyperosmolality with pH >7.3 and little or no ketosis",
+    "Mild dehydration only",
+    "Hypoglycaemia"
+   ],
+   "answer": 2,
+   "explain": "HHS يتميز بفرط سكر شديد وجفاف وفرط أسمولية مع غياب ketoacidosis غالباً.",
+   "ref": "MANS|Ch 9"
+  },
+  {
+   "id": "m09-q12",
+   "level": 2,
+   "q": "Which drug is an established first-line option for painful diabetic peripheral neuropathy?",
+   "options": [
+    "Duloxetine",
+    "Metoclopramide",
+    "Sildenafil",
+    "Acarbose",
+    "L-thyroxine"
+   ],
+   "answer": 0,
+   "explain": "duloxetine كخيار أول وpregabalin كخيار ثانٍ للألم العصبي.",
+   "ref": "MANS|Ch 9"
+  },
+  {
+   "id": "m09-q13",
+   "level": 2,
+   "q": "Carbimazole and methimazole reduce thyroid hormone synthesis by inhibiting:",
+   "options": [
+    "Aromatase",
+    "Thyroid peroxidase",
+    "5α-reductase",
+    "DPP-4",
+    "Aldosterone synthase"
+   ],
+   "answer": 1,
+   "explain": "تمنع أكسدة iodide ويودنة tyrosine وربط iodotyrosines لتكوين T3/T4.",
+   "ref": "MANS|Ch 9"
+  },
+  {
+   "id": "m09-q14",
+   "level": 2,
+   "q": "Which antithyroid drug also inhibits peripheral conversion of T4 to T3?",
+   "options": [
+    "Methimazole",
+    "Propylthiouracil",
+    "Radioactive iodine",
+    "Levothyroxine",
+    "Potassium iodide only"
+   ],
+   "answer": 1,
+   "explain": "PTU يثبط thyroid peroxidase ويثبط أيضاً التحويل المحيطي من T4 إلى T3، لذلك يُفضَّل في عاصفة الدرق (thyroid storm).",
+   "ref": "MANS|Ch 9"
+  },
+  {
+   "id": "m09-q15",
+   "level": 2,
+   "q": "The major dangerous adverse effect requiring vigilance during thiouracil therapy is:",
+   "options": [
+    "Agranulocytosis",
+    "Hyperkalemia",
+    "Ototoxicity",
+    "Hypoglycemia",
+    "Peptic ulcer"
+   ],
+   "answer": 0,
+   "explain": "Agranulocytosis وتثبيط نخاع العظم من أخطر آثار الثايوأميدات؛ ينبّه المريض لأعراض مثل التهاب الحلق والحمى فيُجرى تعداد WBC فوراً.",
+   "ref": "MANS|Ch 9"
+  },
+  {
+   "id": "m09-q16",
+   "level": 2,
+   "q": "Radioactive iodine (131I) is contraindicated in:",
+   "options": [
+    "Adults with toxic multinodular goiter",
+    "Pregnancy and lactation",
+    "All patients older than 40",
+    "All patients with tachycardia",
+    "Mild hypothyroidism treated with T4"
+   ],
+   "answer": 1,
+   "explain": "اليود المشع (radioiodine) يعبر المشيمة ويُفرز في الحليب ويُتلف درق الجنين أو الرضيع؛ لذلك يُمنع في الحمل والإرضاع، وتُؤكَّد النساء بعدم الحمل قبله وتجنب الحمل بعده لفترة.",
+   "ref": "MANS|Ch 9"
+  },
+  {
+   "id": "m09-q17",
+   "level": 2,
+   "q": "Which drug is used to control tachycardia and tremor in thyrotoxicosis?",
+   "options": [
+    "Propranolol",
+    "Loperamide",
+    "Acarbose",
+    "Sucralfate",
+    "Naloxone"
+   ],
+   "answer": 0,
+   "explain": "Propranolol يحصر التأثير السمبثاوي ويخفف tachycardia/tremor، ويقلل التحويل المحيطي لـ T4 إلى T3.",
+   "ref": "MANS|Ch 9"
+  },
+  {
+   "id": "m09-q18",
+   "level": 2,
+   "q": "Aspirin is avoided in thyroid storm because it:",
+   "options": [
+    "Blocks thyroid peroxidase irreversibly",
+    "Displaces protein-bound T3/T4 and may worsen the metabolic state",
+    "Causes immediate hypothyroidism",
+    "Blocks β1 receptors",
+    "Increases iodine uptake"
+   ],
+   "answer": 1,
+   "explain": "الساليسيلات تزاحم الهرمونات الدرقية على بروتينات البلازما فيزيد الهرمون الحر، كما تفصل التأكسد الفسفري (uncoupling) فترفع الحرارة؛ لذلك يُفضَّل paracetamol لخفض الحرارة في عاصفة الدرق.",
+   "ref": "MANS|Ch 9"
+  },
+  {
+   "id": "m09-q19",
+   "level": 2,
+   "q": "Long-term systemic corticosteroids should generally be withdrawn:",
+   "options": [
+    "Abruptly",
+    "Gradually",
+    "Only after doubling the dose",
+    "By replacing with insulin only",
+    "Without regard to duration"
+   ],
+   "answer": 1,
+   "explain": "الإيقاف المفاجئ بعد العلاج الطويل قد يسبب adrenal insufficiency/Addisonian crisis؛ لذلك يجب tapering.",
+   "ref": "MANS|Ch 9"
+  },
+  {
+   "id": "m09-q20",
+   "level": 2,
+   "q": "Which corticosteroid is listed for accelerating fetal lung maturation in threatened preterm delivery?",
+   "options": [
+    "Betamethasone",
+    "Hydrocortisone only",
+    "Fludrocortisone",
+    "Aldosterone",
+    "Dexamethasone eye drops"
+   ],
+   "answer": 0,
+   "explain": "يُعطى betamethasone (أو dexamethasone) للأم قبل ولادة مبكرة متوقعة لتحفيز نضج رئة الجنين وتقليل متلازمة الضائقة التنفسية.",
+   "ref": "MANS|Ch 9"
+  },
+  {
+   "id": "m09-x01",
+   "level": 2,
+   "q": "Which adverse effect is characteristic of SGLT2 inhibitors (for example empagliflozin)?",
+   "options": [
+    "Genital mycotic infections (and, rarely, euglycaemic ketoacidosis)",
+    "Hypoglycaemia as the main adverse effect",
+    "Weight gain",
+    "Acute pancreatitis"
+   ],
+   "answer": 0,
+   "explain": "تثبط SGLT2 إعادة امتصاص الجلوكوز في الأنبوب القريب فتزيد بيلة الغلوكوز: خفض الوزن والضغط وحماية قلبية وكلوية، ومن آثارها فطريات تناسلية وإنتانات بولية وجفاف، وحماض كيتوني بجلوكوز طبيعي نادر (وتُوقف قبل الجراحة أو المرض الحاد)."
+  },
+  {
+   "id": "m09-x02",
+   "level": 2,
+   "q": "Which is a recognised adverse effect of long-term systemic corticosteroids?",
+   "options": [
+    "Osteoporosis",
+    "Hypoglycaemia",
+    "Hypotension with weight loss",
+    "Improved wound healing"
+   ],
+   "answer": 0,
+   "explain": "الاستعمال المزمن يسبب هشاشة العظام، فرط سكر الدم، ارتفاع الضغط واحتباس السوائل، قابلية للإنتانات، متلازمة كوشنغ، قرحة معدية مع NSAIDs، ماء زرقاء وساد، وتثبيط محور HPA، وبطء التئام الجروح."
+  }
+ ]
+}

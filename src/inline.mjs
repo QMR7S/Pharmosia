@@ -136,8 +136,8 @@ const asker=(db,tg)=>q(db,"SELECT l.user_id,u.display_name,EXISTS(SELECT 1 FROM 
 async function priorTurn(db,chat,uid,replied){
  if(!replied||!replied.from||!replied.from.is_bot)return null;
  let r=null;
- if(replied.message_id)r=await q(db,'SELECT q,a FROM bot_ai_turns WHERE chat_id=? AND message_id=? AND user_id=? ORDER BY id DESC LIMIT 1',chat,replied.message_id,uid).first();
- if(!r)r=await q(db,'SELECT q,a FROM bot_ai_turns WHERE chat_id=? AND user_id=? AND created_at>unixepoch()-1800 ORDER BY id DESC LIMIT 1',chat,uid).first();
+ if(replied.message_id)r=await q(db,"SELECT q,a FROM bot_ai_turns WHERE chat_id=? AND message_id=? AND user_id=? AND a<>'' ORDER BY id DESC LIMIT 1",chat,replied.message_id,uid).first();
+ if(!r)r=await q(db,"SELECT q,a FROM bot_ai_turns WHERE chat_id=? AND user_id=? AND a<>'' AND created_at>unixepoch()-1800 ORDER BY id DESC LIMIT 1",chat,uid).first();
  if(r)return {q:r.q,a:r.a};
  const txt=String(replied.text||replied.caption||'').slice(0,2200);
  return txt?{q:'',a:txt}:null;
@@ -204,11 +204,20 @@ export async function onGuestMessage(env,msg,f){
  const db=env.DB,caller=msg.guest_bot_caller_user||msg.from;if(!caller||caller.is_bot)return;
  const bot=await botUser(env,f),en=(await botLang(db,String(caller.id),caller.language_code))==='en',t=(ar,e)=>en?e:ar;
  const chat=String((msg.guest_bot_caller_chat&&msg.guest_bot_caller_chat.id)||msg.chat.id);
- const question=String(msg.text||msg.caption||'').replace(new RegExp('@'+bot+'\\b','ig'),' ').replace(/\s+/g,' ').trim().slice(0,1200);
+ const typed=String(msg.text||msg.caption||'').replace(new RegExp('@'+bot+'\\b','ig'),' ').replace(/\s+/g,' ').trim().slice(0,1200);
+ // "@Pharmoapp" as a reply to somebody's message: that message is what gets explained or answered (what is typed is the instruction)
+ const rep=msg.reply_to_message,refText=rep&&!(rep.from&&rep.from.is_bot)?String(rep.text||rep.caption||'').replace(/\s+/g,' ').trim().slice(0,1500):'';
+ const question=refText?(typed?typed+'\n\n[THE MESSAGE BEING REPLIED TO]\n'+refText:t('اشرح هذه الرسالة وأجب عمّا فيها:','Explain and answer this message:')+'\n'+refText).slice(0,2600):typed;
  const kb=[[urlBtn(t('🚀 فارموسيا','🚀 Pharmosia'),'https://t.me/'+bot),urlBtn(t('🧠 بنك الأسئلة','🧠 Question bank'),'https://t.me/'+bot+'?start=qbank')]];
  const art=(html,classicText)=>({type:'article',id:'g'+Date.now().toString(36),title:'Pharmosia',input_message_content:html?{rich_message:{html,skip_entity_detection:true}}:{message_text:classicText,parse_mode:'HTML',link_preview_options:{is_disabled:true}},reply_markup:{inline_keyboard:kb}});
  // the first answer must come quickly: rich where Telegram allows it, classic otherwise
- const reply=async(html,classicText)=>{let r=await botCall(env,'answerGuestQuery',{guest_query_id:gq,result:art(html,classicText)},f);let rich=true;if(!r.ok){rich=false;r=await botCall(env,'answerGuestQuery',{guest_query_id:gq,result:art(null,classicText)},f)}return {r,rich,imid:r.ok&&r.result?r.result.inline_message_id:null}};
+ const reply=async(html,classicText)=>{
+  let r=await botCall(env,'answerGuestQuery',{guest_query_id:gq,result:art(html,classicText)},f);let rich=true;
+  if(!r.ok){rich=false;r=await botCall(env,'answerGuestQuery',{guest_query_id:gq,result:art(null,classicText)},f)}
+  // Telegram refused both: the caller learns why in the bot's private chat (nothing is written into the other chat)
+  if(!r.ok)await botCall(env,'sendMessage',{chat_id:String(caller.id),text:'⚠️ '+t('تعذّر ردّ فارموسيا في تلك المحادثة','Pharmosia could not answer in that chat')+': '+esc(String(r.description||('code '+r.code)).slice(0,160))},f).catch(()=>{});
+  return {r,rich,imid:r.ok&&r.result?r.result.inline_message_id:null};
+ };
  const note=(htmlRich,classicText)=>reply(htmlRich,classicText);
  const u=await asker(db,String(caller.id));
  if(!u)return note('<h4>🔒 '+t('المساعد لحسابات فارموسيا المرتبطة','The assistant is for linked Pharmosia accounts')+'</h4><p>'+t('اربط حسابك مع البوت (حسابي ← الحسابات المرتبطة ← تيليجرام) ثم اسأل من أي محادثة بذكر @','Link your account with the bot (Account → Linked accounts → Telegram), then ask from any chat by mentioning @')+escRich(bot)+'</p>','🔒 <b>'+t('المساعد لحسابات فارموسيا المرتبطة','The assistant is for linked Pharmosia accounts')+'</b>\n'+t('اربط حسابك مع البوت ثم اسأل من أي محادثة.','Link your account with the bot, then ask from any chat.'));
@@ -255,7 +264,12 @@ export async function askPrivate(env,msg,w,question,f,opts={}){
  const onDelta=async txt=>{const now=Date.now(),c=stripFu(txt);if(!c||now-last<800)return;last=now;await draft(richHtml(c),plainFallback(c).replace(/\*\*/g,''))};
  const r=await modelAnswer(env,{question,prior,uid:w.u.id,en,onDelta,images:imgs,textOnlyOk:hadWords});
  if(!r.ok&&imgs.length&&r.error==='assistant_not_configured'){await spent.refund();await react(null);return say('🖼 '+t('اتصالات الذكاء الاصطناعي الحالية لا تقرأ الصور بعد. اكتب سؤالك نصاً.','The current AI connections cannot read pictures yet. Write your question as text.'))}
- if(!r.ok||!r.text){await spent.refund();await react(null);return say('⚠️ '+t('تعذّر على المساعد الإجابة الآن. حاول بعد قليل.','The assistant could not answer right now. Try again shortly.'))}
+ if(!r.ok||!r.text){
+  await spent.refund();await react(null);
+  // the question is kept: one tap asks it again (the allowance was given back)
+  const rid=await saveTurn(db,{chat,messageId:null,uid:w.u.id,question,answer:'',followups:[]});
+  return say('⚠️ '+t('المساعد مشغول الآن ولم يستجب في الوقت المناسب. سؤالك محفوظ، اضغط للمحاولة مرة أخرى.','The assistant is busy and did not answer in time. Your question is saved — tap to try again.'),rid?{inline_keyboard:[[{text:t('🔁 أعد المحاولة','🔁 Try again'),callback_data:'ai:r:'+rid,style:'primary'}]]}:undefined);
+ }
  await react(null);
  const {text,followups}=splitFollowups(r.text),bot=await botUser(env,f),related=await relatedLinks(env,question,t,bot);
  const turnId=await saveTurn(db,{chat,messageId:null,uid:w.u.id,question,answer:text,followups});
@@ -269,6 +283,14 @@ export async function askPrivate(env,msg,w,question,f,opts={}){
 // 💡 follow-up buttons under an answer: the suggested question is asked as a continuation of that answer.
 export async function onAiCallback(env,cb,f){
  const ack=text=>botCall(env,'answerCallbackQuery',{callback_query_id:cb.id,...(text?{text}:{})},f);
+ const retry=/^ai:r:(\d{1,12})$/.exec(String(cb.data||''));
+ if(retry&&cb.from&&cb.message&&cb.message.chat&&cb.message.chat.type==='private'){
+  const u0=await asker(env.DB,String(cb.from.id));if(!u0){await ack();return}
+  const t0=await q(env.DB,"SELECT q FROM bot_ai_turns WHERE id=? AND user_id=? AND a=''",Number(retry[1]),u0.user_id).first();
+  if(!t0){await ack('…');return}
+  await ack();
+  return askPrivate(env,{chat:cb.message.chat,from:cb.from},{u:{id:u0.user_id},owner:!!u0.owner},t0.q,f);
+ }
  const m=/^ai:f:(\d{1,12}):([0-2])$/.exec(String(cb.data||''));
  if(!m||!cb.from||!cb.message||!cb.message.chat||cb.message.chat.type!=='private'){await ack();return}
  const u=await asker(env.DB,String(cb.from.id));if(!u){await ack();return}

@@ -1,0 +1,413 @@
+{
+ "id": "mans-04-autacoids",
+ "title": "Mansoura Clinical Pharmacology · Ch 4 — Autacoids and Anti-inflammatory Drugs",
+ "title_ar": "المنصورة ف4 — الأوتاكويدات ومضادات الالتهاب",
+ "stage": 4,
+ "refs": [
+  "MANS"
+ ],
+ "type": "general",
+ "questions": [
+  {
+   "id": "m04-q01",
+   "level": 2,
+   "q": "Histamine is synthesized from which amino acid?",
+   "options": [
+    "Tyrosine",
+    "Tryptophan",
+    "Histidine",
+    "Phenylalanine",
+    "Glutamate"
+   ],
+   "answer": 2,
+   "explain": "Histamine يتكون من histidine بواسطة histidine decarboxylase.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q02",
+   "level": 2,
+   "q": "H1 receptors are coupled to which G-protein?",
+   "options": [
+    "Gs",
+    "Gi",
+    "Gq",
+    "Gs and Gi equally",
+    "No G-protein"
+   ],
+   "answer": 2,
+   "explain": "H1 مرتبط بـ Gq ويرفع IP3/DAG؛ يسبب bronchospasm وزيادة النفاذية والحكة.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q03",
+   "level": 2,
+   "q": "Histamine stimulation of H2 receptors in gastric parietal cells causes:",
+   "options": [
+    "Reduced HCl secretion",
+    "Increased HCl secretion",
+    "Reduced heart rate",
+    "Bronchodilatation",
+    "Reduced capillary permeability"
+   ],
+   "answer": 1,
+   "explain": "H2 مرتبط بـ Gs فيرفع cAMP ويزيد إفراز HCl من الخلايا الجدارية؛ لذلك تفيد حاصرات H2 (مثل famotidine) في خفض الحموضة.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q04",
+   "level": 2,
+   "q": "Which histamine receptor acts as a presynaptic auto-/heteroreceptor in the CNS, regulating the release of histamine and other neurotransmitters?",
+   "options": [
+    "H1",
+    "H2",
+    "H3",
+    "H4",
+    "H5"
+   ],
+   "answer": 2,
+   "explain": "H3 مستقبل مرتبط بـ Gi يعمل كمستقبل ذاتي قبل مشبكي يثبط إطلاق الهستامين، ومستقبل غيري يعدل إطلاق نواقل أخرى (ACh وNA و5-HT) في الجهاز العصبي المركزي.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q05",
+   "level": 2,
+   "q": "Which feature best distinguishes many first-generation H1 blockers from second-generation agents?",
+   "options": [
+    "First-generation drugs do not enter the CNS",
+    "First-generation drugs commonly cause sedation",
+    "Second-generation drugs are more anticholinergic",
+    "Second-generation drugs are used mainly for motion sickness",
+    "First-generation drugs have no peripheral actions"
+   ],
+   "answer": 1,
+   "explain": "الجيل الأول أكثر lipophilic ويعبر BBB، بينما الجيل الثاني أقل عبوراً وله تأثيرات CNS قليلة.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q06",
+   "level": 2,
+   "q": "Which first-generation H1 blocker is useful for prevention of motion sickness?",
+   "options": [
+    "Loratadine",
+    "Fexofenadine",
+    "Diphenhydramine",
+    "Cetirizine",
+    "Azelastine"
+   ],
+   "answer": 2,
+   "explain": "diphenhydramine وpromethazine كأمثلة فعالة في motion sickness.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q07",
+   "level": 2,
+   "q": "Cyproheptadine may be used in carcinoid syndrome because it blocks:",
+   "options": [
+    "Only H2 receptors",
+    "5-HT receptors",
+    "β1 receptors",
+    "COX-2",
+    "Bradykinin B2 receptors"
+   ],
+   "answer": 1,
+   "explain": "Carcinoid syndrome ناتج عن serotonin؛ cyproheptadine مضاد 5-HT ويملك أيضاً H1 ومضاد مسكاريني.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q08",
+   "level": 2,
+   "q": "Which serotonin receptor is an ion channel associated with nausea and vomiting?",
+   "options": [
+    "5-HT1A",
+    "5-HT2A",
+    "5-HT3",
+    "5-HT4",
+    "5-HT7"
+   ],
+   "answer": 2,
+   "explain": "5-HT3 هو مستقبل قناة Na+ في area postrema وENS؛ حاصراته مثل ondansetron مضادة للقيء.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q09",
+   "level": 2,
+   "q": "Triptans relieve acute migraine mainly by activating:",
+   "options": [
+    "5-HT1B/1D receptors",
+    "5-HT3 receptors",
+    "H1 receptors",
+    "B2 receptors",
+    "ETA receptors"
+   ],
+   "answer": 0,
+   "explain": "تنشيط 5-HT1B/1D يسبب تأثيراً على الأوعية القحفية ومسارات الألم العصبي؛ يجب الانتباه لموانعها في IHD.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q10",
+   "level": 2,
+   "q": "Bradykinin produces which combination of effects?",
+   "options": [
+    "Vasoconstriction and reduced permeability",
+    "Vasodilatation, increased permeability and pain",
+    "Only platelet aggregation",
+    "Only gastric acid secretion",
+    "Bronchodilatation without pain"
+   ],
+   "answer": 1,
+   "explain": "تفعيل B2 يؤدي إلى vasodilatation وزيادة النفاذية وbronchoconstriction/ألم بحسب النسيج.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q11",
+   "level": 2,
+   "q": "Icatibant is a selective antagonist at:",
+   "options": [
+    "H1 receptors",
+    "5-HT1B receptors",
+    "Bradykinin B2 receptors",
+    "ETA receptors",
+    "Adenosine A1 receptors"
+   ],
+   "answer": 2,
+   "explain": "Icatibant مضاد انتقائي لمستقبل B2 للـ bradykinin ويُستعمل في النوبات الحادة من الوذمة الوعائية الوراثية (HAE).",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q12",
+   "level": 2,
+   "q": "Endothelin-1 is best described as a potent:",
+   "options": [
+    "Vasodilator",
+    "Vasoconstrictor peptide",
+    "Antiplatelet prostanoid",
+    "Mucolytic agent",
+    "Histamine metabolite"
+   ],
+   "answer": 1,
+   "explain": "ET-1 يسبب تضيقاً وعائياً قوياً ويرتبط بارتفاع الضغط الرئوي وأمراض وعائية.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q13",
+   "level": 2,
+   "q": "Adenosine is used clinically for:",
+   "options": [
+    "Chronic asthma control",
+    "Termination of supraventricular tachycardia",
+    "Treatment of gout",
+    "Prevention of peptic ulcers",
+    "Treatment of rheumatoid arthritis"
+   ],
+   "answer": 1,
+   "explain": "Adenosine قصير المفعول ويثبط التوصيل عبر AV node، ويستخدم لإيقاف بعض حالات SVT.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q14",
+   "level": 2,
+   "q": "Which COX isoenzyme is mainly constitutive and involved in gastric mucosal protection and platelet function?",
+   "options": [
+    "COX-1",
+    "COX-2",
+    "COX-3 only",
+    "LOX-5",
+    "CYP3A4"
+   ],
+   "answer": 0,
+   "explain": "COX-1 فسيولوجي ويسهم في حماية المعدة وتنظيم RBF ووظيفة الصفائح.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q15",
+   "level": 2,
+   "q": "Which prostanoid is the major platelet aggregator?",
+   "options": [
+    "PGI2",
+    "PGE2",
+    "TXA2",
+    "PGF2α",
+    "PGE1"
+   ],
+   "answer": 2,
+   "explain": "TXA2 يسبب platelet aggregation وvasoconstriction؛ PGI2 يعاكسه ويثبط تجمع الصفائح.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q16",
+   "level": 2,
+   "q": "Leukotriene C4, D4 and E4 together are associated with:",
+   "options": [
+    "Bronchodilatation",
+    "Bronchoconstriction and increased mucus",
+    "Platelet inhibition",
+    "Reduced vascular permeability",
+    "Gastric mucosal protection"
+   ],
+   "answer": 1,
+   "explain": "Cys-leukotrienes تشكل SRS-A وتسبب bronchoconstriction وزيادة النفاذية والمخاط.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q17",
+   "level": 2,
+   "q": "Aspirin differs from many other NSAIDs because it:",
+   "options": [
+    "Selectively inhibits COX-2",
+    "Irreversibly inhibits cyclooxygenase",
+    "Activates lipoxygenase",
+    "Blocks H1 receptors",
+    "Stimulates platelet TXA2 synthesis"
+   ],
+   "answer": 1,
+   "explain": "Aspirin يثبط COX بشكل غير عكوس، وهذا يفسر التأثير المضاد للصفيحات طوال عمر الصفيحة.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q18",
+   "level": 2,
+   "q": "Which NSAID-related toxicity is emphasized in acute aspirin poisoning?",
+   "options": [
+    "Tinnitus and acid-base disturbance",
+    "Severe hypercalcemia",
+    "Agranulocytosis only",
+    "Hypothyroidism",
+    "Bronchial dilation"
+   ],
+   "answer": 0,
+   "explain": "tachypnea المبكر، tinnitus، vomiting، metabolic acidosis، hyperthermia والجفاف.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q19",
+   "level": 2,
+   "q": "Which disease-modifying drug is a folic-acid antagonist used in rheumatoid arthritis?",
+   "options": [
+    "Methotrexate",
+    "Colchicine",
+    "Allopurinol",
+    "Aspirin",
+    "Probenecid"
+   ],
+   "answer": 0,
+   "explain": "Methotrexate من أهم DMARDs في RA وله تأثير cytotoxic/immunosuppressant.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q20",
+   "level": 2,
+   "q": "Which drug is used to lower uric acid by inhibiting xanthine oxidase?",
+   "options": [
+    "Colchicine",
+    "Allopurinol",
+    "Indomethacin",
+    "Probenecid",
+    "Icatibant"
+   ],
+   "answer": 1,
+   "explain": "Allopurinol يقلل تصنيع uric acid؛ أما colchicine وNSAIDs فتستخدم للسيطرة على الالتهاب الحاد.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q21",
+   "level": 2,
+   "q": "Which of the following does NOT relieve the acute inflammation of a gout attack (it lowers urate and is used for long-term prevention)?",
+   "options": [
+    "Colchicine",
+    "An NSAID",
+    "Allopurinol",
+    "A glucocorticoid",
+    "A local analgesic"
+   ],
+   "answer": 2,
+   "explain": "Allopurinol يثبط xanthine oxidase ويخفض اليورات للوقاية طويلة الأمد، لكنه لا يعالج التهاب النوبة الحادة نفسها. بدء الدواء أو تغيير جرعته قد يثير نوبة، لذلك يُغطّى بوقاية مضادة للالتهاب (colchicine أو NSAID بجرعة منخفضة). الإرشادات الحديثة (ACR 2020) تسمح بالبدء أثناء النوبة مع هذه التغطية، بينما كان كتاب 2016 يوصي بالتأجيل.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q22",
+   "level": 2,
+   "q": "Which mediator is a powerful chemotactic factor for leukocytes?",
+   "options": [
+    "LTB4",
+    "TXA2",
+    "PGI2",
+    "Adenosine",
+    "Histamine H2"
+   ],
+   "answer": 0,
+   "explain": "LTB4 قوي في جذب leukocytes، بينما LTC4/D4/E4 ترتبط بالـ bronchoconstriction.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q23",
+   "level": 2,
+   "q": "Which drug class is particularly effective for allergic rhinitis and urticaria when histamine is the primary mediator?",
+   "options": [
+    "H1 antagonists",
+    "H2 antagonists",
+    "PPI",
+    "Adenosine agonists",
+    "COX-2 inhibitors"
+   ],
+   "answer": 0,
+   "explain": "H1 blockers فعالة في حالات يكون فيها الهيستامين هو الوسيط الأساسي، لكن ليست علاجاً فعالاً للربو متعدد الوسطاء.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q24",
+   "level": 2,
+   "q": "Compared with non-selective NSAIDs, selective COX-2 inhibitors cause less inhibition of:",
+   "options": [
+    "Inflammatory prostaglandin production",
+    "COX-1–dependent protective gastric prostaglandins and platelet thromboxane",
+    "Prostaglandin-mediated pain sensitisation",
+    "Prostaglandin-mediated fever",
+    "Prostaglandin-mediated inflammation"
+   ],
+   "answer": 1,
+   "explain": "COX-1 تأسيسي ويحمي مخاطية المعدة ويولّد TXA2 في الصفائح؛ لذلك الأدوية الانتقائية لـ COX-2 تثبّطه بدرجة أقل فتقل أضرار المعدة ولا تثبط الصفائح. وتبقى مضادة للالتهاب والألم والحمى عبر تثبيط COX-2.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-q25",
+   "level": 2,
+   "q": "Which drug is a 5-HT3 receptor antagonist used for chemotherapy-associated nausea and vomiting?",
+   "options": [
+    "Buspirone",
+    "Ondansetron",
+    "Sumatriptan",
+    "Cyproheptadine",
+    "Tegaserod"
+   ],
+   "answer": 1,
+   "explain": "Ondansetron يحصر 5-HT3 مركزياً ومحيطياً ويستخدم كمضاد للقيء.",
+   "ref": "MANS|Ch 4"
+  },
+  {
+   "id": "m04-x01",
+   "level": 2,
+   "q": "Which of the following is NOT a recognised adverse effect of NSAIDs?",
+   "options": [
+    "Hypokalaemia",
+    "Gastric ulceration and bleeding",
+    "Fluid retention and renal impairment",
+    "Bronchospasm in aspirin-sensitive asthmatics"
+   ],
+   "answer": 0,
+   "explain": "مضادات الالتهاب غير الستيرويدية تسبب تقرحات ونزف الجهاز الهضمي، واحتباس الصوديوم والماء وتدهور الوظيفة الكلوية (خصوصاً مع مدرات ومثبطات ACE)، وتشنج قصبي في حساسية الأسبرين، وزيادة خطر الأحداث القلبية الوعائية. ومن الآثار الكلوية فرط البوتاسيوم لا نقصه."
+  },
+  {
+   "id": "m04-x02",
+   "level": 2,
+   "q": "Which of the following is a conventional synthetic disease-modifying antirheumatic drug (DMARD) used in rheumatoid arthritis?",
+   "options": [
+    "Methotrexate",
+    "Ibuprofen",
+    "Colchicine",
+    "Allopurinol"
+   ],
+   "answer": 0,
+   "explain": "DMARDs التقليدية (methotrexate وsulfasalazine وhydroxychloroquine وleflunomide) تبطئ تقدم المرض، بينما NSAIDs تخفف الأعراض فقط. methotrexate هو الدواء المرجعي (anchor drug) ويُعطى مرة واحدة أسبوعياً مع حمض الفوليك."
+  }
+ ]
+}

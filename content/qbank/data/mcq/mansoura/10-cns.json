@@ -1,0 +1,426 @@
+{
+ "id": "mans-10-cns",
+ "title": "Mansoura Clinical Pharmacology · Ch 10 — Central Nervous System Pharmacology",
+ "title_ar": "المنصورة ف10 — فارماكولوجيا الجهاز العصبي المركزي",
+ "stage": 4,
+ "refs": [
+  "MANS"
+ ],
+ "type": "general",
+ "questions": [
+  {
+   "id": "m10-q01",
+   "level": 2,
+   "q": "Morphine analgesia is mediated mainly through which opioid receptor?",
+   "options": [
+    "H1",
+    "μ",
+    "β1",
+    "D2",
+    "5-HT3"
+   ],
+   "answer": 1,
+   "explain": "تنشيط μ يساهم في analgesia مع respiratory depression وsedation وdecreased GI motility.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q02",
+   "level": 2,
+   "q": "Which triad strongly suggests acute opioid toxicity?",
+   "options": [
+    "Fever, mydriasis, diarrhea",
+    "Coma, respiratory depression and miosis",
+    "Hypertension, tremor and rash",
+    "Jaundice, ascites and edema",
+    "Seizures, hyperreflexia and clonus only"
+   ],
+   "answer": 1,
+   "explain": "الصورة الكلاسيكية للتسمم بالأفيونات: غيبوبة وتثبيط تنفسي وتضيق حدقة دبوسي؛ وتحدث الوفاة غالباً بسبب تثبيط التنفس.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q03",
+   "level": 2,
+   "q": "The specific opioid antagonist used to reverse acute morphine-induced respiratory depression is:",
+   "options": [
+    "Methadone",
+    "Naloxone",
+    "Codeine",
+    "Tramadol",
+    "Loperamide"
+   ],
+   "answer": 1,
+   "explain": "Naloxone مضاد أفيوني خالص ويمكنه عكس تثبيط مركز التنفس خلال دقائق؛ قد يلزم تكراره.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q04",
+   "level": 2,
+   "q": "Why must a patient treated with naloxone for opioid overdose be observed carefully?",
+   "options": [
+    "Naloxone causes permanent receptor activation",
+    "Its duration may be shorter than that of the opioid, allowing recurrent toxicity",
+    "It causes irreversible renal failure",
+    "It has no effect on respiration",
+    "It increases opioid absorption"
+   ],
+   "answer": 1,
+   "explain": "قد يعود تثبيط التنفس بعد زوال naloxone قبل زوال تأثير opioid؛ لذلك تستمر المراقبة.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q06",
+   "level": 2,
+   "q": "Which opioid is used for maintenance treatment of chronic opioid dependence because of its long duration?",
+   "options": [
+    "Methadone",
+    "Naloxone",
+    "Codeine",
+    "Fentanyl only",
+    "Tramadol"
+   ],
+   "answer": 0,
+   "explain": "Methadone نصف عمره طويل (نحو 24 ساعة أو أكثر) ويُستعمل في علاج الاعتماد على الأفيونات وتقليل الاشتهاء (craving) وأعراض الانسحاب.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q07",
+   "level": 2,
+   "q": "Tramadol has an additional analgesic mechanism through inhibition of reuptake of:",
+   "options": [
+    "GABA and glycine",
+    "Serotonin and norepinephrine",
+    "Histamine and acetylcholine",
+    "Dopamine only",
+    "Glutamate only"
+   ],
+   "answer": 1,
+   "explain": "إضافة إلى ارتباطه بمستقبل μ، يثبط إعادة امتصاص 5-HT وNA؛ قد يحفز الاختلاجات عند مرضى الصرع.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q08",
+   "level": 2,
+   "q": "Paracetamol overdose causes hepatic injury through formation of:",
+   "options": [
+    "N-acetyl-p-benzoquinone imine (NAPQI)",
+    "Uric acid",
+    "VMA",
+    "Acetaldehyde only",
+    "Bilirubin"
+   ],
+   "answer": 0,
+   "explain": "NAPQI مستقلب سام يتعادل طبيعياً بالـ glutathione؛ عند نفاده يرتبط ببروتينات الخلية ويسبب أذية كبدية.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q09",
+   "level": 2,
+   "q": "Which drug is the antidote for paracetamol (acetaminophen) overdose?",
+   "options": [
+    "Atropine",
+    "N-acetylcysteine",
+    "Flumazenil",
+    "Naloxone",
+    "Vitamin K"
+   ],
+   "answer": 1,
+   "explain": "N-acetylcysteine يوفر sulfhydryl groups ويساعد على استعادة glutathione؛ البدء المبكر مهم.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q10",
+   "level": 2,
+   "q": "Benzodiazepines enhance GABA-A receptor action by increasing:",
+   "options": [
+    "Na+ conductance",
+    "Cl− conductance",
+    "Ca2+ release from SR",
+    "Dopamine release",
+    "Glutamate release"
+   ],
+   "answer": 1,
+   "explain": "تعدّل BDZ عمل GABA-A ألوستيرياً وتزيد توصيل الكلوريد وفرط الاستقطاب.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q11",
+   "level": 2,
+   "q": "Which benzodiazepine antidote is a competitive antagonist at the benzodiazepine receptor?",
+   "options": [
+    "Naloxone",
+    "Flumazenil",
+    "Atropine",
+    "Pralidoxime",
+    "Dantrolene"
+   ],
+   "answer": 1,
+   "explain": "Flumazenil مضاد تنافسي لموقع benzodiazepine على GABA-A فيعكس التخدير وتثبيط التنفس الناتجين عن البنزوديازيبينات؛ ويُحذَّر منه عند المدمنين أو التسمم المختلط بمضادات الاكتئاب ثلاثية الحلقات لأنه قد يثير تشنجات.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q12",
+   "level": 2,
+   "q": "Which benzodiazepines are preferred in patients with liver impairment because they are cleared mainly by glucuronidation without active metabolites?",
+   "options": [
+    "Diazepam and flurazepam",
+    "Lorazepam and oxazepam",
+    "Midazolam and triazolam",
+    "Clorazepate and diazepam",
+    "Phenobarbital and thiopental"
+   ],
+   "answer": 1,
+   "explain": "لورازيبام وأوكسازيبام (وكذلك temazepam) يخضعان للـ glucuronidation مباشرة دون مستقلبات فعالة ولا يتأثران كثيراً بأمراض الكبد وكبر السن، بينما diazepam وflurazepam لهما مستقلبات فعالة طويلة تتراكم.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q13",
+   "level": 2,
+   "q": "Which drug directly inhibits calcium release from skeletal muscle sarcoplasmic reticulum and treats malignant hyperthermia?",
+   "options": [
+    "Baclofen",
+    "Tizanidine",
+    "Dantrolene",
+    "Botulinum toxin",
+    "Succinylcholine"
+   ],
+   "answer": 2,
+   "explain": "Dantrolene يعمل مباشرة في العضلة ويقلل إطلاق Ca2+ من sarcoplasmic reticulum.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q15",
+   "level": 2,
+   "q": "Which broad-spectrum antiepileptic is a recognised major teratogen (neural-tube defects)?",
+   "options": [
+    "Valproic acid",
+    "Ethosuximide",
+    "Naloxone",
+    "Buspirone",
+    "Flumazenil"
+   ],
+   "answer": 0,
+   "explain": "Valproate يزيد GABA ويُستخدم لأنواع متعددة، لكن له teratogenicity وpancreatitis وalopecia ضمن الآثار.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q16",
+   "level": 2,
+   "q": "Carbamazepine is also used to treat:",
+   "options": [
+    "Trigeminal neuralgia",
+    "Peptic ulcer",
+    "Hyperthyroidism",
+    "Hepatic encephalopathy",
+    "Acute asthma"
+   ],
+   "answer": 0,
+   "explain": "يُستعمل Carbamazepine في النوبات الجزئية والمعممة (tonic-clonic) وفي ألم العصب مثلث التوائم (trigeminal neuralgia)، ويحصر قنوات الصوديوم المعتمدة على الجهد.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q17",
+   "level": 2,
+   "q": "Which antidepressant class selectively inhibits serotonin reuptake?",
+   "options": [
+    "TCAs",
+    "SSRIs",
+    "MAO inhibitors",
+    "Barbiturates",
+    "Typical antipsychotics"
+   ],
+   "answer": 1,
+   "explain": "SSRIs مثل fluoxetine وsertraline تمنع إعادة امتصاص 5-HT بصورة انتقائية.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q18",
+   "level": 2,
+   "q": "The “cheese reaction” with non-selective MAO inhibitors is caused by dietary:",
+   "options": [
+    "Glucose",
+    "Tyramine",
+    "Calcium",
+    "Vitamin B12",
+    "Lactose"
+   ],
+   "answer": 1,
+   "explain": "Tyramine عادةً يُستقلب بواسطة MAO-A؛ تثبيط MAO قد يؤدي إلى hypertensive crisis بعد أطعمة غنية به.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q19",
+   "level": 2,
+   "q": "Typical antipsychotics reduce hallucinations and delusions mainly by blocking:",
+   "options": [
+    "D2 receptors",
+    "β2 receptors",
+    "H2 receptors",
+    "M3 receptors",
+    "Insulin receptors"
+   ],
+   "answer": 0,
+   "explain": "حصر D2 في mesolimbic/mesocortical pathways يقلل positive symptoms لكنه قد يسبب extrapyramidal effects.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q20",
+   "level": 2,
+   "q": "Which mood stabilizer has a narrow therapeutic index and is excreted mainly by the kidney?",
+   "options": [
+    "Lithium",
+    "Fluoxetine",
+    "Haloperidol",
+    "Levodopa",
+    "Diazepam"
+   ],
+   "answer": 0,
+   "explain": "Lithium يحتاج مراقبة مستواه؛ يمكن أن تتسبب thiazides والجفاف وبعض التداخلات بارتفاع مستواه وسمّيته.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q21",
+   "level": 2,
+   "q": "Which agent inhibits COMT and can increase the efficacy of levodopa in Parkinsonism?",
+   "options": [
+    "Tolcapone",
+    "Naloxone",
+    "Flumazenil",
+    "Ethosuximide",
+    "Aprepitant"
+   ],
+   "answer": 0,
+   "explain": "Tolcapone يثبط COMT فيقلل تكسير levodopa المحيطي، لكنه قد يسبب سمية كبدية شديدة (fulminant hepatic necrosis) لذلك يتطلب مراقبة وظائف الكبد.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q22",
+   "level": 2,
+   "q": "Selegiline is a selective inhibitor of:",
+   "options": [
+    "MAO-A",
+    "MAO-B",
+    "COMT",
+    "DOPA decarboxylase",
+    "Acetylcholinesterase"
+   ],
+   "answer": 1,
+   "explain": "Selegiline يثبط MAO-B في الدماغ فيقلل تكسير dopamine؛ لا يسبب cheese reaction المرتبط بتثبيط MAO-A.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q23",
+   "level": 2,
+   "q": "Which anticholinergic drug group is used to reduce tremor and sialorrhea in Parkinsonism?",
+   "options": [
+    "Benztropine and trihexyphenidyl",
+    "SSRIs",
+    "Aminoglycosides",
+    "Thioamides",
+    "PPIs"
+   ],
+   "answer": 0,
+   "explain": "الأدوية المضادة للمسكارين المركزية تحسن tremor وsialorrhea، لكن يجب الحذر في glaucoma وprostatic hypertrophy والضعف المعرفي.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q24",
+   "level": 2,
+   "q": "Which drug is an acetylcholinesterase inhibitor used in Alzheimer disease?",
+   "options": [
+    "Donepezil",
+    "Memantine",
+    "Selegiline",
+    "Tolcapone",
+    "Bromocriptine"
+   ],
+   "answer": 0,
+   "explain": "Donepezil وrivastigmine يرفعان النقل الكوليني؛ يعطيان تحسناً متواضعاً في الوظيفة المعرفية.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q25",
+   "level": 2,
+   "q": "Memantine is best described as a:",
+   "options": [
+    "NMDA receptor antagonist",
+    "D2 receptor agonist",
+    "MAO-A inhibitor",
+    "COMT inhibitor",
+    "GABA-A antagonist"
+   ],
+   "answer": 0,
+   "explain": "Memantine مشتق adamantane ويمنع فرط نشاط glutamate عبر NMDA receptor.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q26",
+   "level": 2,
+   "q": "Which statement about general anesthesia is correct?",
+   "options": [
+    "It produces analgesia only without loss of consciousness",
+    "It combines loss of consciousness, analgesia, amnesia and muscle relaxation",
+    "It always preserves all autonomic reflexes",
+    "It is identical to local anesthesia",
+    "It never requires airway support"
+   ],
+   "answer": 1,
+   "explain": "هذا تعريف general anesthesia في بداية جزء التخدير؛ وقد تُستخدم أدوية متوازنة لتحقيق هذه المكونات.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-q27",
+   "level": 2,
+   "q": "Which anesthetic stage is described as surgical anesthesia with loss of consciousness?",
+   "options": [
+    "Stage I",
+    "Stage II",
+    "Stage III",
+    "Stage IV",
+    "Pre-anesthetic stage"
+   ],
+   "answer": 2,
+   "explain": "Stage III هي مرحلة التخدير الجراحي؛ Stage IV تمثل medullary depression وفشل التنفس والدورة الدموية.",
+   "ref": "MANS|Ch 10"
+  },
+  {
+   "id": "m10-x01",
+   "level": 3,
+   "q": "Compared with barbiturates, benzodiazepines are safer in overdose because they:",
+   "options": [
+    "Increase the frequency of GABA-A chloride-channel opening only when GABA is present, so there is a ceiling effect",
+    "Open the chloride channel directly even without GABA",
+    "Prolong the duration of channel opening",
+    "Block NMDA receptors"
+   ],
+   "answer": 0,
+   "explain": "البنزوديازيبينات تعزز تأثير GABA فقط (تزيد تكرار فتح القناة) فلها سقف للتثبيط وهامش أمان واسع، أما الباربيتورات فتطيل زمن الفتح وتفتح القناة مباشرة بجرعات عالية فيحدث تثبيط تنفسي مميت وهامش أمان ضيق."
+  },
+  {
+   "id": "m10-x02",
+   "level": 2,
+   "q": "Postural hypotension, dry mouth and cardiac arrhythmias after overdose are characteristic of:",
+   "options": [
+    "Tricyclic antidepressants",
+    "SSRIs",
+    "Buspirone",
+    "Sodium valproate"
+   ],
+   "answer": 0,
+   "explain": "TCAs (amitriptyline وغيرها) تحصر استرجاع 5-HT وNA وتملك أثراً مضاداً للمسكارين وحاصراً لـ α1 وللقنوات الصوديومية، فتسبب جفاف الفم وإمساكاً واحتباس بول وهبوط وضعي وتطويل QRS وعدم انتظام النظم في فرط الجرعة. SSRIs أقل سمية قلبية."
+  },
+  {
+   "id": "m10-x03",
+   "level": 2,
+   "q": "Which statement distinguishes atypical from typical antipsychotics?",
+   "options": [
+    "Atypicals block 5-HT2A as well as D2 receptors and cause fewer extrapyramidal effects",
+    "Atypicals block only D2 receptors but with higher potency",
+    "Atypicals cause more parkinsonism than typicals",
+    "Typicals do not cause hyperprolactinaemia"
+   ],
+   "answer": 0,
+   "explain": "الأنماط غير النموذجية (olanzapine, risperidone, clozapine, quetiapine) تحصر D2 بدرجة أقل مع حصر 5-HT2A فتقل الأعراض خارج الهرمية لكن تزيد آثار الأيض (وزن، سكر، دهون). النموذجية (haloperidol, chlorpromazine) تحصر D2 بقوة وتسبب EPS وفرط البرولاكتين."
+  }
+ ]
+}

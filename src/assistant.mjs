@@ -374,21 +374,39 @@ export async function assistant(req,env,p,json){
 
 /* One short answer for the bot (inline replies and channel comments): same connections, health order and event log as the chat,
    always from the bot's own connections (scope 'bot'), collected into text instead of streamed. */
-export async function assistantOnce(env,{system,text,images=[],uid=null,scope='bot',temperature=0.5,max_tokens=700,timeout=22000,maxChars=3200,onDelta=null}){
+export async function assistantOnce(env,{system,text,images=[],uid=null,scope='bot',temperature=0.5,max_tokens=700,timeout=22000,maxChars=3200,onDelta=null,firstWait=11000}){
  const db=env.DB,ready=(await providers(db,scope)).filter(r=>keyReady(env,r)),able=ready.filter(r=>!images.length||r.vision);
  if(!able.length)return {ok:false,error:'assistant_not_configured'};
- const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),timeout);
+ const ctl=new AbortController(),started=Date.now(),timer=setTimeout(()=>ctl.abort(),timeout);
+ // A connection that hangs or answers 503 is tried again (twice per connection, then the next one) instead of making the student wait for the whole timeout.
+ const RETRY=new Set(['timeout','network','interrupted','empty_reply','rate_limited','upstream','upstream_500','upstream_502','upstream_503','upstream_504','upstream_529']);
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  try{
   for(const row of (await healthOrder(db,able)).slice(0,3)){
-   if(ctl.signal.aborted)break;
-   const t0=Date.now(),inp={system,messages:[{role:'user',text,parts:images.map(i=>({kind:'image',mime:i.mime,data:i.data}))}],temperature,max_tokens:Math.min(row.max_tokens||2048,max_tokens)};
-   const r=await openChecked(env,row,inp,ctl.signal,12000);
-   if(!r.ok){await event(db,uid,row.id,'chat',false,Date.now()-t0,0,images.length,r.error);continue}
-   let out=r.first;if(onDelta)await Promise.resolve(onDelta(out)).catch(()=>{});
-   try{while(out.length<maxChars){const n=await r.it.next();if(n.done)break;out+=n.value;if(onDelta)await Promise.resolve(onDelta(out)).catch(()=>{})}}catch{if(!out){await event(db,uid,row.id,'chat',false,Date.now()-t0,0,images.length,'interrupted');continue}}
-   try{r.it.return?.()}catch{}
-   await event(db,uid,row.id,'chat',true,Date.now()-t0,out.length,images.length,null);
-   return {ok:true,text:out.trim().slice(0,maxChars),vision:!!images.length};
+   const inp={system,messages:[{role:'user',text,parts:images.map(i=>({kind:'image',mime:i.mime,data:i.data}))}],temperature,max_tokens:Math.min(row.max_tokens||2048,max_tokens)};
+   for(let attempt=0;attempt<2;attempt++){
+    const left=timeout-(Date.now()-started);
+    if(ctl.signal.aborted||left<4000)break;
+    const wait=Math.max(1000,Math.min(attempt?9000:firstWait,left-1500));
+    // one deadline for the request itself (headers and first words), tied to the overall one
+    const sub=new AbortController(),link=()=>sub.abort();ctl.signal.addEventListener('abort',link,{once:true});
+    const guard=setTimeout(()=>sub.abort(),wait+800),t0=Date.now();
+    let r;try{r=await openChecked(env,row,inp,sub.signal,wait)}finally{clearTimeout(guard)}
+    if(!r.ok){
+     ctl.signal.removeEventListener('abort',link);
+     await event(db,uid,row.id,'chat',false,Date.now()-t0,0,images.length,r.error);
+     if(!RETRY.has(r.error))break;
+     await sleep(450*(attempt+1));continue;
+    }
+    let out=r.first;if(onDelta)await Promise.resolve(onDelta(out)).catch(()=>{});
+    // after the first words: a stall of ten seconds ends the answer with what has arrived
+    const next=()=>{let tm;return Promise.race([r.it.next(),new Promise((_,no)=>{tm=setTimeout(()=>no(Error('stall')),10000)})]).finally(()=>clearTimeout(tm))};
+    try{while(out.length<maxChars){const n=await next();if(n.done)break;out+=n.value;if(onDelta)await Promise.resolve(onDelta(out)).catch(()=>{})}}catch{}
+    try{r.it.return?.()}catch{}
+    ctl.signal.removeEventListener('abort',link);
+    await event(db,uid,row.id,'chat',true,Date.now()-t0,out.length,images.length,null);
+    return {ok:true,text:out.trim().slice(0,maxChars),vision:!!images.length};
+   }
   }
   return {ok:false,error:'assistant_unavailable'};
  }finally{clearTimeout(timer)}

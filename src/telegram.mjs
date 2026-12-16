@@ -104,17 +104,24 @@ export async function botInfo(env,fetcher=fetch){
  }
  if(!CMDS_SET){const c=await botCall(env,'setMyCommands',{commands:COMMANDS},fetcher);CMDS_SET=c.ok;if(c.ok)await botCall(env,'setMyCommands',{commands:COMMANDS_EN,language_code:'en'},fetcher);if(c.ok)await botCall(env,'setMyDefaultAdministratorRights',{rights:{can_manage_chat:true,can_post_messages:true,can_edit_messages:false,can_delete_messages:true,can_invite_users:false,can_restrict_members:false,can_pin_messages:false,can_promote_members:false,can_change_info:false,can_manage_video_chats:false,is_anonymous:false},for_channels:true},fetcher);if(c.ok)await botCall(env,'setMyDefaultAdministratorRights',{rights:{can_manage_chat:true,can_delete_messages:true,can_invite_users:false,can_restrict_members:false,can_pin_messages:false,can_promote_members:false,can_change_info:false,can_manage_video_chats:false,is_anonymous:false}},fetcher);
   if(c.ok)await botCall(env,'setChatMenuButton',{menu_button:{type:'web_app',text:'فارموسيا',web_app:{url:appUrl(env)}}},fetcher);
-  // Bot API 10.5: inline mode, its placeholder and the chosen-result feedback are switched on from here (no BotFather steps needed).
-  if(c.ok&&(me.result.supports_inline_queries!==true||me.result.inline_query_placeholder!==PLACEHOLDER||me.result.supports_guest_queries!==true))await botCall(env,'setMySettings',{supports_inline_queries:true,inline_query_placeholder:PLACEHOLDER,inline_feedback_share_denominator:1,supports_guest_queries:true},fetcher);
   if(c.ok){
    await botCall(env,'setMyShortDescription',{short_description:'منصة طلبة الصيدلة: كورسات، بنك أسئلة، ومساعد ذكي 💊'},fetcher);
    await botCall(env,'setMyShortDescription',{short_description:'The pharmacy students platform: courses, a question bank and an AI assistant 💊',language_code:'en'},fetcher);
    await botCall(env,'setMyDescription',{description:'فارموسيا — منصة طلبة الصيدلة.\n\n🧠 بنك أسئلة بشرح كل خيار ومراجعة ذكية لأخطائك\n🤖 مساعد ذكي: اكتب /ask أو @Pharmoapp ثم ؟ وسؤالك\n📚 كورسات الأساتذة وتنبيهات حسابك\n\nاضغط «ابدأ» وأربط حسابك من التطبيق.'},fetcher);
    await botCall(env,'setMyDescription',{description:'Pharmosia — the pharmacy students platform.\n\n🧠 A question bank with an explanation for every option and smart review of your mistakes\n🤖 An AI assistant: type /ask, or @Pharmoapp then ? and your question\n📚 Instructors\' courses and your account alerts\n\nTap Start and link your account from the app.',language_code:'en'},fetcher);
   }}
- const r=me.result,w=wh.ok?wh.result:{};
- const data={ok:true,bot:{username:r.username,name:r.first_name,has_main_web_app:r.has_main_web_app===true,inline:r.supports_inline_queries===true,groups:r.can_join_groups===true},
-  webhook:{ok:w.url===url,pending:Number(w.pending_update_count)||0,last_error:w.last_error_date?{at:w.last_error_date,message:String(w.last_error_message||'').slice(0,120)}:null,just_set:set}};
+ // Bot API 10.5: inline mode, its placeholder and the chosen-result feedback are switched on from here (guest mode is not: it needs a paid username) — checked on
+ // every refresh (not once per isolate), then read back from Telegram so the result is known, not assumed.
+ let settings=null;
+ if(me.result.supports_inline_queries!==true||me.result.inline_query_placeholder!==PLACEHOLDER){
+  const st=await botCall(env,'setMySettings',{supports_inline_queries:true,inline_query_placeholder:PLACEHOLDER,inline_feedback_share_denominator:1},fetcher);
+  settings={ok:st.ok===true,error:st.ok?null:String(st.description||('code '+st.code)).slice(0,140)};
+  if(st.ok){const again=await botCall(env,'getMe',{},fetcher);if(again.ok)me.result=again.result}
+ }
+ const r=me.result,w=wh.ok?wh.result:{},allowed=w.allowed_updates||[];
+ const data={ok:true,bot:{username:r.username,name:r.first_name,has_main_web_app:r.has_main_web_app===true,inline:r.supports_inline_queries===true,guest:r.supports_guest_queries===true,groups:r.can_join_groups===true},
+  settings,
+  webhook:{ok:w.url===url,pending:Number(w.pending_update_count)||0,guest_updates:allowed.includes('guest_message'),last_error:w.last_error_date?{at:w.last_error_date,message:String(w.last_error_message||'').slice(0,120)}:null,just_set:set}};
  await ensureSecondBot(env,fetcher).catch(()=>{});
  INFO={at:Date.now(),data};return data;
 }
@@ -215,6 +222,7 @@ export async function handleUpdate(env,u,fetcher=fetch){
  if(!fresh.meta||fresh.meta.changes!==1)return;
  if(u.update_id%50===0)await q(db,'DELETE FROM telegram_updates WHERE received_at<unixepoch()-259200').run();
  // Inline mode, channel posts and discussion groups: public places, outside the panel language wrapper (inline.mjs speaks the reader's language itself).
+ await botInfo(env,fetcher).catch(()=>{});   // applies and verifies the bot's settings (inline, guest mode…) at most every ten minutes
  if(u.chosen_inline_result)return onChosenInline(env,u.chosen_inline_result,fetcher);
  if(u.poll_answer)return onPollAnswer(env,u.poll_answer,fetcher);
  if(u.callback_query&&/^ia:/.test(String(u.callback_query.data||'')))return onInlineReveal(env,u.callback_query,fetcher);
@@ -287,7 +295,7 @@ export async function telegram(req,env,p,json,{fetcher=fetch,wait}={}){
  }
  if(path==='/api/telegram/info'){
   if(req.method!=='GET')return json({error:'method'},405);
-  const i=await botInfo(env,fetcher);return json(i.ok?{enabled:true,bot:i.bot,webhook:{ok:i.webhook.ok,pending:i.webhook.pending,has_error:!!i.webhook.last_error}}:{enabled:false,error:i.error},i.ok?200:503,{'Cache-Control':'no-store'});
+  const i=await botInfo(env,fetcher);return json(i.ok?{enabled:true,bot:i.bot,settings:i.settings?{ok:i.settings.ok,error:i.settings.error}:null,webhook:{ok:i.webhook.ok,pending:i.webhook.pending,guest_updates:i.webhook.guest_updates,has_error:!!i.webhook.last_error,last_error:i.webhook.last_error?i.webhook.last_error.message:null}}:{enabled:false,error:i.error},i.ok?200:503,{'Cache-Control':'no-store'});
  }
  if(!p)return json({error:'unauthenticated'},401);
  if(!allowed(p,['student','instructor','owner','admin','support']))return json({error:'forbidden'},403);

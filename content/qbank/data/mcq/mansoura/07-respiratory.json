@@ -1,0 +1,321 @@
+{
+ "id": "mans-07-respiratory",
+ "title": "Mansoura Clinical Pharmacology · Ch 7 — Respiratory Pharmacology",
+ "title_ar": "المنصورة ف7 — فارماكولوجيا الجهاز التنفسي",
+ "stage": 4,
+ "refs": [
+  "MANS"
+ ],
+ "type": "general",
+ "questions": [
+  {
+   "id": "m07-q01",
+   "level": 2,
+   "q": "In adults, a chronic cough is defined as one lasting longer than:",
+   "options": [
+    "1 week",
+    "3 weeks",
+    "4 weeks",
+    "8 weeks",
+    "12 weeks"
+   ],
+   "answer": 3,
+   "explain": "acute أقل من 3 أسابيع، subacute 3–8 أسابيع، chronic أكثر من 8 أسابيع.",
+   "ref": "MANS|Ch 7"
+  },
+  {
+   "id": "m07-q02",
+   "level": 2,
+   "q": "The most common cause of acute cough is:",
+   "options": [
+    "Lung cancer",
+    "Respiratory infection",
+    "ACE inhibitor use",
+    "Heart failure",
+    "Gastroesophageal reflux"
+   ],
+   "answer": 1,
+   "explain": "العدوى التنفسية هي السبب الأكثر شيوعاً للسعال الحاد.",
+   "ref": "MANS|Ch 7"
+  },
+  {
+   "id": "m07-q03",
+   "level": 2,
+   "q": "Which drug is a centrally acting opioid antitussive?",
+   "options": [
+    "Bromhexine",
+    "Codeine",
+    "Ambroxol",
+    "Acetylcysteine",
+    "Guaifenesin"
+   ],
+   "answer": 1,
+   "explain": "Codeine يثبط مركز السعال في medulla لكنه قد يسبب sedation/constipation/respiratory depression.",
+   "ref": "MANS|Ch 7"
+  },
+  {
+   "id": "m07-q04",
+   "level": 2,
+   "q": "Dextromethorphan is best described as:",
+   "options": [
+    "A strong opioid analgesic with high addiction liability",
+    "A dextrorotatory, non-analgesic opioid derivative with central antitussive action",
+    "A β2 agonist",
+    "A mucolytic that breaks disulfide bonds",
+    "An expectorant that increases water secretion"
+   ],
+   "answer": 1,
+   "explain": "ديكستروميثورفان هو الأيزومر الأيمن (d-isomer) لمشتق مورفيني؛ يثبط مركز السعال في النخاع دون تسكين يُذكر ومع احتمال اعتماد منخفض بالجرعات العلاجية (يعمل أيضاً كمضاد NMDA)، لذلك لا يُصنَّف مسكناً أفيونياً. ويجب الحذر من الجرعات العالية ومن التداخل مع مثبطات MAO ومضادات الاكتئاب السيروتونينية.",
+   "ref": "MANS|Ch 7"
+  },
+  {
+   "id": "m07-q05",
+   "level": 2,
+   "q": "N-acetylcysteine reduces mucus viscosity by:",
+   "options": [
+    "Stimulating β2 receptors",
+    "Breaking disulfide bonds through sulfhydryl groups",
+    "Blocking H1 receptors",
+    "Inhibiting COX-2",
+    "Increasing chloride absorption"
+   ],
+   "answer": 1,
+   "explain": "N-acetylcysteine يحتوي مجموعة –SH تكسر جسور disulfide بين جزيئات mucin فتقل لزوجة المخاط ويسهل طرده.",
+   "ref": "MANS|Ch 7"
+  },
+  {
+   "id": "m07-q06",
+   "level": 2,
+   "q": "Ambroxol acts mainly by:",
+   "options": [
+    "Blocking cough receptors",
+    "Stimulating surfactant synthesis and release",
+    "Inhibiting muscarinic receptors",
+    "Blocking leukotriene receptors",
+    "Inhibiting thrombin"
+   ],
+   "answer": 1,
+   "explain": "Surfactant يقلل التصاق المخاط بجدار القصبات ويسهل طرحه.",
+   "ref": "MANS|Ch 7"
+  },
+  {
+   "id": "m07-q08",
+   "level": 2,
+   "q": "An expectorant is intended to:",
+   "options": [
+    "Suppress the medullary cough center",
+    "Increase water content/volume of respiratory secretions",
+    "Inhibit bronchial β2 receptors",
+    "Reduce mucus water content",
+    "Block H1 receptors"
+   ],
+   "answer": 1,
+   "explain": "الـ expectorants تزيد مائية الإفرازات لتسهيل إخراجها؛ hydration أهم إجراء.",
+   "ref": "MANS|Ch 7"
+  },
+  {
+   "id": "m07-q09",
+   "level": 2,
+   "q": "Short-acting selective β2 agonists listed for acute asthma include:",
+   "options": [
+    "Salmeterol and formoterol",
+    "Salbutamol and terbutaline",
+    "Propranolol and atenolol",
+    "Ipratropium and atropine",
+    "Montelukast and zafirlukast"
+   ],
+   "answer": 1,
+   "explain": "Salbutamol وterbutaline short acting، بينما salmeterol/formoterol طويلان.",
+   "ref": "MANS|Ch 7"
+  },
+  {
+   "id": "m07-q11",
+   "level": 2,
+   "q": "Ipratropium improves airflow by blocking:",
+   "options": [
+    "β1 receptors",
+    "Muscarinic receptors",
+    "H1 receptors",
+    "Leukotriene synthesis",
+    "COX-1"
+   ],
+   "answer": 1,
+   "explain": "Ipratropium مضاد مسكاريني يقلل bronchoconstriction المبهمي.",
+   "ref": "MANS|Ch 7"
+  },
+  {
+   "id": "m07-q12",
+   "level": 2,
+   "q": "Theophylline belongs to which bronchodilator group?",
+   "options": [
+    "Xanthines",
+    "Anticholinesterases",
+    "Opioids",
+    "Corticosteroids",
+    "Antihistamines"
+   ],
+   "answer": 0,
+   "explain": "التيوفيلين من الميثيل زانثينات؛ وتُصنَّف موسعات القصبات إلى منبهات β2 ومضادات المسكارين (ipratropium وtiotropium) والزانثينات (theophylline وaminophylline).",
+   "ref": "MANS|Ch 7"
+  },
+  {
+   "id": "m07-q13",
+   "level": 2,
+   "q": "Which class is used to reduce chronic bronchial inflammation in asthma?",
+   "options": [
+    "Inhaled corticosteroids",
+    "Opioid antitussives",
+    "Antacids",
+    "Loop diuretics",
+    "H1 blockers alone"
+   ],
+   "answer": 0,
+   "explain": "الكورتيكوستيرويدات المستنشقة أساس السيطرة على الالتهاب المزمن في asthma.",
+   "ref": "MANS|Ch 7"
+  },
+  {
+   "id": "m07-q14",
+   "level": 2,
+   "q": "Omalizumab acts by targeting:",
+   "options": [
+    "IgE",
+    "TNF-α",
+    "IL-2 receptor",
+    "COX-1",
+    "Thrombin"
+   ],
+   "answer": 0,
+   "explain": "Omalizumab جسم مضاد وحيد النسيلة ضد IgE يُعطى في الربو التحسسي الشديد غير المسيطر عليه بالـ ICS مع LABA.",
+   "ref": "MANS|Ch 7"
+  },
+  {
+   "id": "m07-q15",
+   "level": 2,
+   "q": "Which mediator group contributes to bronchoconstriction in asthma?",
+   "options": [
+    "Leukotrienes",
+    "Erythropoietin",
+    "Vitamin K",
+    "Aldosterone",
+    "Insulin"
+   ],
+   "answer": 0,
+   "explain": "Leukotrienes من وسطاء الالتهاب وتسبب تضيق القصبات وزيادة المخاط.",
+   "ref": "MANS|Ch 7"
+  },
+  {
+   "id": "m07-q16",
+   "level": 2,
+   "q": "Which statement about acute severe asthma is correct?",
+   "options": [
+    "It is characterized by mild intermittent symptoms only",
+    "It may involve severe bronchospasm, airway edema and mucus accumulation",
+    "It is always responsive to one oral antihistamine",
+    "It is caused only by infection",
+    "It does not cause dyspnea"
+   ],
+   "answer": 1,
+   "explain": "acute severe asthma بتفاقم الالتهاب والوذمة والمخاط والتشنج القصبي وقد تكون الاستجابة للموسعات ضعيفة.",
+   "ref": "MANS|Ch 7"
+  },
+  {
+   "id": "m07-q17",
+   "level": 2,
+   "q": "For patients with COPD at risk of hypercapnic respiratory failure who need oxygen, the usual target oxygen saturation is:",
+   "options": [
+    "100%",
+    "98–100%",
+    "94–98%",
+    "88–92%",
+    "70–75%"
+   ],
+   "answer": 3,
+   "explain": "في مرضى COPD المعرضين لاحتباس CO2 يُستهدف تشبع أكسجين 88–92% لتجنب تثبيط التنفس وزيادة احتباس CO2 بالأكسجين العالي.",
+   "ref": "MANS|Ch 7"
+  },
+  {
+   "id": "m07-q18",
+   "level": 2,
+   "q": "Which mechanism can contribute to CO2 retention in COPD patients receiving excessive oxygen?",
+   "options": [
+    "Reduced oxygen delivery to the brain only",
+    "Altered ventilation/perfusion and reduced hypoxic drive",
+    "Increased renal bicarbonate excretion",
+    "Increased mucociliary clearance",
+    "Inhibition of hemoglobin synthesis"
+   ],
+   "answer": 1,
+   "explain": "آليات تشمل تغير V/Q وارتفاع CO2 بعد إعطاء الأكسجين؛ لذلك يُضبط الهدف ولا يعطى بلا مراقبة.",
+   "ref": "MANS|Ch 7"
+  },
+  {
+   "id": "m07-q19",
+   "level": 2,
+   "q": "Which of the following is most appropriate for a productive cough with thick mucus?",
+   "options": [
+    "A strong central opioid antitussive in every case",
+    "Hydration and a mucolytic/expectorant when indicated",
+    "A beta blocker",
+    "A proton pump inhibitor only",
+    "Atropine"
+   ],
+   "answer": 1,
+   "explain": "الهدف تسهيل إخراج البلغم وتقليل لزوجته بدلاً من تثبيط السعال الضروري لإخراج الإفرازات.",
+   "ref": "MANS|Ch 7"
+  },
+  {
+   "id": "m07-q20",
+   "level": 2,
+   "q": "Which adverse effect can occur with β2 agonists?",
+   "options": [
+    "Tremor and tachycardia",
+    "Severe constipation only",
+    "Ototoxicity",
+    "Kernicterus",
+    "Hypothyroidism"
+   ],
+   "answer": 0,
+   "explain": "تنبيه β2 قد يسبب tremor، وقد تظهر tachycardia/arrhythmia خاصة بالجرعات أو الطرق الجهازية.",
+   "ref": "MANS|Ch 7"
+  },
+  {
+   "id": "m07-x01",
+   "level": 1,
+   "q": "A drug that reduces the viscosity of sputum so that it is easier to cough up is called a:",
+   "options": [
+    "Mucolytic",
+    "Antitussive",
+    "Bronchodilator",
+    "Antihistamine"
+   ],
+   "answer": 0,
+   "explain": "المذيبات المخاطية (mucolytics) مثل N-acetylcysteine وbromhexine وambroxol تقلل لزوجة المخاط؛ الطاردات (expectorants) تزيد حجم الإفرازات المائية؛ والمضادات للسعال (antitussives) تكبح منعكس السعال."
+  },
+  {
+   "id": "m07-x02",
+   "level": 2,
+   "q": "Which β2 agonist is long-acting (about 12 hours)?",
+   "options": [
+    "Salmeterol (or formoterol)",
+    "Salbutamol",
+    "Terbutaline",
+    "Fenoterol"
+   ],
+   "answer": 0,
+   "explain": "Salbutamol وterbutaline وfenoterol قصيرة التأثير (3–4 ساعات) للإسعاف، أما salmeterol وformoterol فطويلة التأثير (≈12 ساعة) للسيطرة، ولا يجوز استعمال LABA منفرداً في الربو بل مع كورتيكوستيرويد مستنشق."
+  },
+  {
+   "id": "m07-x03",
+   "level": 2,
+   "q": "What is the preferred long-term controller therapy for persistent asthma?",
+   "options": [
+    "An inhaled corticosteroid",
+    "Regular oral salbutamol",
+    "Oral theophylline alone",
+    "Ipratropium alone"
+   ],
+   "answer": 0,
+   "explain": "الربو التهاب مزمن في المجاري الهوائية؛ الـ ICS هو الأساس في السيطرة ويقلل التفاقمات والوفيات، ثم تُضاف LABA أو مضادات اللوكوترين أو علاجات بيولوجية حسب الشدة. موسعات القصبات وحدها لا تعالج الالتهاب."
+  }
+ ]
+}

@@ -1,0 +1,246 @@
+{
+ "id": "mans-12-vignettes",
+ "title": "Mansoura Clinical Pharmacology · Short Clinical Vignettes",
+ "title_ar": "المنصورة — حالات سريرية قصيرة",
+ "stage": 4,
+ "refs": [
+  "MANS"
+ ],
+ "type": "cases",
+ "questions": [
+  {
+   "id": "m12-x01",
+   "level": 3,
+   "q": "A patient remains apnoeic for hours after receiving succinylcholine for surgery. What is the most likely cause?",
+   "options": [
+    "Plasma (pseudo)cholinesterase deficiency",
+    "Malignant hyperthermia",
+    "G6PD deficiency",
+    "Myasthenia gravis"
+   ],
+   "answer": 0,
+   "explain": "Succinylcholine يُحلل بسرعة بواسطة الكولينستراز البلازمي؛ النقص الوراثي أو الأدوي يطيل الحصر العضلي لساعات (apnoea). العلاج داعم: تهوية ميكانيكية وتخدير حتى زوال الحصر. نقص الإنزيم لا يؤثر على AChE الحقيقي."
+  },
+  {
+   "id": "m12-x02",
+   "level": 2,
+   "q": "A patient develops acute haemolysis after taking primaquine. Which inherited condition should be suspected?",
+   "options": [
+    "G6PD deficiency",
+    "TPMT deficiency",
+    "Slow acetylation",
+    "Pseudocholinesterase deficiency"
+   ],
+   "answer": 0,
+   "explain": "نقص G6PD يقلل NADPH وغلوتاثيون المختزل فتتأذى الكريات الحمراء بالأكسدة عند تعرضها لأدوية مؤكسدة (primaquine, dapsone, nitrofurantoin، فول الفول، وغيرها) فتحدث انحلال حاد."
+  },
+  {
+   "id": "m12-x03",
+   "level": 2,
+   "q": "An elderly patient receives promethazine for motion sickness and becomes drowsy with a dry mouth. These effects are explained by:",
+   "options": [
+    "Central H1 blockade and peripheral antimuscarinic action",
+    "β-adrenergic blockade",
+    "Dopamine agonism",
+    "Opioid receptor agonism"
+   ],
+   "answer": 0,
+   "explain": "مضادات H1 من الجيل الأول تعبر الحاجز الدموي الدماغي فتسبب النعاس، وتحصر المسكارينية المحيطية فتسبب جفاف الفم واحتباس البول وإمساكاً؛ ويُفضّل تجنبها لدى المسنين (معايير Beers)."
+  },
+  {
+   "id": "m12-x04",
+   "level": 2,
+   "q": "A patient with cirrhosis and ascites has secondary hyperaldosteronism. Which diuretic is the preferred add-on or first choice?",
+   "options": [
+    "Spironolactone",
+    "Mannitol",
+    "Acetazolamide",
+    "Hydrochlorothiazide alone"
+   ],
+   "answer": 0,
+   "explain": "في تشمع الكبد يرتفع الألدوستيرون الثانوي، لذلك يُفضّل spironolactone (وغالباً مع furosemide بنسبة 100:40) لعلاج الحبن، مع مراقبة البوتاسيوم والكرياتينين."
+  },
+  {
+   "id": "m12-x05",
+   "level": 2,
+   "q": "A patient with chronic kidney disease has hyperkalaemia and metabolic acidosis. Which diuretic should be avoided?",
+   "options": [
+    "Spironolactone or amiloride (potassium-sparing diuretics)",
+    "Furosemide",
+    "Bumetanide",
+    "Indapamide"
+   ],
+   "answer": 0,
+   "explain": "مدرات البوتاسيوم تقلل طرح K+ وتسبب فرط بوتاسيوم وحماضاً استقلابياً، فهي خطرة في CKD المتقدم مع فرط بوتاسيوم. المدرات العروية والثيازيدية تزيد طرح K+."
+  },
+  {
+   "id": "m12-x06",
+   "level": 2,
+   "q": "A patient with acute pulmonary oedema improves within minutes of IV furosemide, before significant diuresis. Which action mainly explains the early relief?",
+   "options": [
+    "Venodilatation that lowers preload and pulmonary venous pressure",
+    "Bronchodilatation",
+    "Positive inotropic action on the heart",
+    "Reduction of afterload through ACE inhibition"
+   ],
+   "answer": 0,
+   "explain": "furosemide الوريدي يوسع الأوردة فيقلل العودة الوريدية والضغط الشعري الرئوي خلال دقائق، ثم يحدث الإدرار البولي. لهذا يفيد في وذمة الرئة الحادة."
+  },
+  {
+   "id": "m12-x07",
+   "level": 2,
+   "q": "Why are triptans avoided in a migraine patient with ischaemic heart disease?",
+   "options": [
+    "They cause vasoconstriction (including of coronary arteries) through 5-HT1B receptors",
+    "They block β1 receptors",
+    "They inhibit COX-1",
+    "They cause bradycardia through M2 receptors"
+   ],
+   "answer": 0,
+   "explain": "Triptans (sumatriptan وغيرها) منبهات 5-HT1B/1D تقبض الأوعية الدماغية وتخفف الصداع النصفي، لكن 5-HT1B ينشأ أيضاً في الشرايين التاجية فتمنع في IHD وارتفاع الضغط غير المسيطر عليه ومتلازمات الاحتشاء."
+  },
+  {
+   "id": "m12-x08",
+   "level": 3,
+   "q": "A patient on allopurinol for recurrent gout develops an acute flare. What is the recommended approach?",
+   "options": [
+    "Continue allopurinol and treat the flare with an NSAID, colchicine or a glucocorticoid",
+    "Stop allopurinol immediately and restart in 3 months",
+    "Double the allopurinol dose",
+    "Replace all anti-inflammatory drugs with probenecid"
+   ],
+   "answer": 0,
+   "explain": "عدم إيقاف خافض اليورات أثناء النوبة (فإيقافه يؤدي لتقلبات اليورات). تعالج النوبة بمضاد التهاب (NSAID/colchicine/ستيرويد). هذه هي توصية ACR 2020، وتختلف عن بعض النصوص القديمة."
+  },
+  {
+   "id": "m12-x09",
+   "level": 2,
+   "q": "A patient develops a dry cough after starting ramipril. What is the most appropriate change?",
+   "options": [
+    "Switch to an ARB such as losartan",
+    "Switch to another ACE inhibitor",
+    "Add codeine",
+    "Stop all antihypertensive treatment"
+   ],
+   "answer": 0,
+   "explain": "السعال الجاف بسبب تراكم bradykinin مع مثبطات ACE (تأثير فئة). تُستبدل بحاصرات AT1 (ARBs) التي لا ترفع bradykinin فتفيد وتتجنب السعال، لكنها لا تُعطى مع مثبط ACE معاً."
+  },
+  {
+   "id": "m12-x10",
+   "level": 3,
+   "q": "A patient on warfarin has life-threatening bleeding with an INR of 9. What is the appropriate reversal?",
+   "options": [
+    "IV vitamin K plus prothrombin complex concentrate (or fresh frozen plasma if it is unavailable)",
+    "Oral vitamin K alone",
+    "Protamine sulfate",
+    "Tranexamic acid alone"
+   ],
+   "answer": 0,
+   "explain": "في النزف الخطير مع warfarin: vitamin K الوريدي لإعادة تخليق العوامل مع PCC (أو FFP) للتصحيح الفوري لأن vitamin K يحتاج ساعات. Protamine هو ترياق heparin وليس warfarin."
+  },
+  {
+   "id": "m12-x11",
+   "level": 3,
+   "q": "A patient with type 1 diabetes has dehydration, deep rapid breathing, glucose 420 mg/dL and pH 7.18. What is the initial cornerstone of treatment?",
+   "options": [
+    "IV isotonic fluids, then an IV insulin infusion with potassium monitoring and replacement",
+    "An immediate IV bicarbonate bolus",
+    "An oral sulfonylurea",
+    "Subcutaneous glucagon"
+   ],
+   "answer": 0,
+   "explain": "هذه DKA: تُصحَّح بالسوائل الوريدية أولاً (0.9% NaCl)، ثم إنسولين وريدي مستمر مع قياس K+ وتعويضه (لا يبدأ الإنسولين إذا K+ أقل من 3.3 mmol/L قبل التعويض). البيكربونات لا تُعطى روتينياً."
+  },
+  {
+   "id": "m12-x12",
+   "level": 3,
+   "q": "An elderly patient has glucose 780 mg/dL, profound dehydration, pH 7.36 and no ketonuria. What is the first priority?",
+   "options": [
+    "Aggressive IV isotonic fluid replacement",
+    "IV bicarbonate",
+    "A large insulin bolus",
+    "Oral metformin"
+   ],
+   "answer": 0,
+   "explain": "هذه حالة فرط الأسمولية (HHS): الجفاف الشديد هو المشكلة الأساسية، فالسوائل أولاً، ثم إنسولين منخفض الجرعة مع تعويض K+ ومعالجة السبب المحرّض (إنتان، احتشاء)."
+  },
+  {
+   "id": "m12-x13",
+   "level": 3,
+   "q": "A patient treated with high-dose prednisolone for months stops it abruptly and develops weakness, hypotension and vomiting. What is the mechanism?",
+   "options": [
+    "Suppression of the HPA axis leading to adrenal insufficiency",
+    "Steroid allergy",
+    "Cushing syndrome",
+    "Hyperthyroidism"
+   ],
+   "answer": 0,
+   "explain": "الستيرويدات الخارجية تثبط محور HPA وتضمر قشرة الكظر، فالإيقاف المفاجئ يسبب قصوراً كظرياً حاداً (أزمة أديسون). يجب التدرج في خفض الجرعة وإعطاء تغطية ستيرويدية عند الشدة (جراحة/إنتان)."
+  },
+  {
+   "id": "m12-x14",
+   "level": 3,
+   "q": "A patient with Graves’ disease develops fever, agitation and tachyarrhythmia after surgery (thyroid storm). Which treatment combination is appropriate?",
+   "options": [
+    "Propranolol, a thionamide (propylthiouracil), iodide given after the thionamide, and hydrocortisone",
+    "Aspirin and radioiodine",
+    "Levothyroxine and amiodarone",
+    "Atropine and digoxin"
+   ],
+   "answer": 0,
+   "explain": "عاصفة الدرق: حاصر بيتا (propranolol) للأعراض ولخفض T4→T3، وثايوأميد (PTU) لمنع تخليق الهرمون، ثم يود بعد ساعة على الأقل لمنع إفراز الهرمون، وهيدروكورتيزون، مع السوائل وخافض حرارة غير الأسبرين (paracetamol). الأسبرين وamiodarone يجب تجنبهما."
+  },
+  {
+   "id": "m12-x15",
+   "level": 3,
+   "q": "A patient with Parkinson disease on levodopa/carbidopa develops end-of-dose wearing-off. Which add-on can prolong the effect of levodopa?",
+   "options": [
+    "A COMT inhibitor (entacapone) or a MAO-B inhibitor (rasagiline or selegiline)",
+    "Haloperidol",
+    "Metoclopramide",
+    "Pyridoxine alone"
+   ],
+   "answer": 0,
+   "explain": "التقلبات نهاية الجرعة (wearing-off) تُعالج بإطالة فاعلية levodopa: مثبطات COMT (entacapone, opicapone) أو MAO-B أو منبهات الدوبامين. haloperidol وmetoclopramide مضادات دوبامين تفاقم الأعراض."
+  },
+  {
+   "id": "m12-x16",
+   "level": 2,
+   "q": "How does lactulose reduce ammonia in hepatic encephalopathy?",
+   "options": [
+    "It acidifies the colon, converting NH3 to non-absorbable NH4+ and speeding its faecal excretion",
+    "It inhibits urease in the liver",
+    "It stimulates the hepatic urea cycle",
+    "It chelates ammonia in plasma"
+   ],
+   "answer": 0,
+   "explain": "Lactulose يتحلل بالبكتيريا القولونية إلى أحماض فيحمّض اللمعة فيتحول الأمونيا (NH3) إلى أيون الأمونيوم غير الممتص ويُطرح مع البراز، كما يسرّع العبور المعوي ويقلل الفلورا المنتجة للأمونيا."
+  },
+  {
+   "id": "m12-x17",
+   "level": 3,
+   "q": "A patient develops watery diarrhoea one week after clindamycin. What is the preferred treatment of a first episode of Clostridioides difficile infection?",
+   "options": [
+    "Oral vancomycin or fidaxomicin, stopping the offending antibiotic if possible",
+    "Oral metronidazole as the preferred first-line",
+    "Loperamide",
+    "Oral ciprofloxacin"
+   ],
+   "answer": 0,
+   "explain": "القضاء على الفلورا الطبيعية بالمضادات الحيوية (خصوصاً clindamycin وcephalosporins وfluoroquinolones) يسمح بتكاثر C. difficile. الإرشادات الحديثة (IDSA 2021) تفضل fidaxomicin أو vancomycin الفموي، ويُحتفظ بـ metronidazole لحالات خاصة لعدم توفر البدائل، ويُتجنب loperamide."
+  },
+  {
+   "id": "m12-x18",
+   "level": 2,
+   "q": "Why is pulmonary tuberculosis treated with several drugs together instead of a single antibiotic?",
+   "options": [
+    "To prevent the emergence of resistant mutants and to act on bacilli in different compartments and growth phases",
+    "Because each drug works only at a different time of the day",
+    "Because tuberculosis bacilli are not inhibited by single drugs at any dose",
+    "To reduce the cost of treatment"
+   ],
+   "answer": 0,
+   "explain": "المتفطرات بطيئة النمو وتوجد داخل الخلايا وفي مواد جبنية، والعلاج بدواء واحد يختار طفرات مقاومة. تُعطى HRZE (isoniazid, rifampicin, pyrazinamide, ethambutol) لمدة شهرين ثم HR لأربعة أشهر في التدرن الرئوي الحساس."
+  }
+ ]
+}
