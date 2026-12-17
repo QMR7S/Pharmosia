@@ -59,6 +59,8 @@ export async function botCall(env,method,body,fetcher=fetch,plain=false){
  const raw=body;
  if(!plain&&body&&body.reply_markup&&body.reply_markup.inline_keyboard)body={...body,reply_markup:decorate(env,body.reply_markup)};
  if(!plain&&body&&body.parse_mode==='HTML'&&typeof body.text==='string'){const map=emojiMap(env),ks=Object.keys(map);if(ks.length){let t=body.text;for(const k of ks)t=t.split(k).join('<tg-emoji emoji-id="'+map[k]+'">'+k+'</tg-emoji>');body={...body,text:t}}}
+ // rich messages and drafts: the owner's animated emoji replace the plain ones too (e.g. the ⏳ before "Thinking…"); a refusal retries the plain text below
+ if(!plain&&body&&body.rich_message&&typeof body.rich_message.html==='string'){const map=emojiMap(env),ks=Object.keys(map);if(ks.length){let h=body.rich_message.html;for(const k of ks)h=h.split(k).join('<tg-emoji emoji-id="'+map[k]+'">'+k+'</tg-emoji>');if(h!==body.rich_message.html)body={...body,rich_message:{...body.rich_message,html:h}}}}
  let out;
  try{
   const r=await fetcher('https://api.telegram.org/bot'+env.TELEGRAM_BOT_TOKEN+'/'+method,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});

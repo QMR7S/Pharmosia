@@ -1,4 +1,8 @@
 # Changelog
+## 0.29.0 (December 2026)
+- The assistant in the bot answered nothing: its only bot-scope connection (Gemini 3.5 Flash) timed out / returned 503. Now the bot's connections are followed by the app's
+  connections as a fallback, and a Flash-Lite connection was added to the bot scope in the database.
+- "Thinking…" in the live draft is preceded by the owner's animated ⏳ custom emoji (`<tg-emoji>` in rich HTML, taken from the emoji the owner sent to the bot); refused → plain text.
 ## 0.28.0 (December 2026)
 - Question bank: Mansoura Clinical Pharmacology added as a new subject (stage 4) — 290 new questions in 12 sets (11 chapters + short clinical vignettes). Every
   source question was reviewed for accuracy against current guidelines (ESC/ESH, ADA/JBDS, ACR 2020, IDSA 2021, WHO), outdated or unsafe items were corrected or removed, 17 duplicates of

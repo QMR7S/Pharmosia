@@ -85,5 +85,5 @@ export function richHtml(md,{footer='',links=''}={}){
 export function plainFallback(md){
  return String(md||'').replace(/<details[^>]*>\s*<summary>(.*?)<\/summary>/gi,'**$1**\n').replace(/<\/details>/gi,'').replace(/^[ \t]*\|?[ \t:|-]{3,}\|?[ \t]*$/gm,'').replace(/^[ \t]*\|(.+)\|[ \t]*$/gm,(_,r)=>'• '+r.split('|').map(c=>c.trim()).filter(Boolean).join(' — ')).replace(/^\s*\$\$\s*$/gm,'').replace(/\$\$([^$]+)\$\$/g,'$1');
 }
-export const thinking=en=>'<tg-thinking>'+(en?'Thinking…':'جاري التفكير…')+'</tg-thinking>';
+export const thinking=en=>'<tg-thinking>⏳ '+(en?'Thinking…':'جاري التفكير…')+'</tg-thinking>';
 export {esc as escRich};

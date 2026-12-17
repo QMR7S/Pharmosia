@@ -25,5 +25,5 @@ test('rich messages: the assistant\'s markdown becomes the documented Rich HTML,
  const long=richHtml(Array.from({length:3000},(_,i)=>'- سطر رقم '+i).join('\n')+'\n\n'+'نص '.repeat(20000));assert.ok(long.length<=30500);assert.ok((long.match(/<li>/g)||[]).length<=420);
  // plain fallback for clients without rich messages: tables become bullet lines, details become bold titles
  const fb=plainFallback(md);assert.match(fb,/• الحرف — العرض/);assert.match(fb,/• S — Salivation ✅/);assert.match(fb,/\*\*الآلية\*\*/);assert.doesNotMatch(fb,/<details|\|:--/);
- assert.equal(inline('**a** *b* ~~c~~ `d<e`'),'<b>a</b> <i>b</i> <s>c</s> <code>d&lt;e</code>');assert.match(thinking(true),/^<tg-thinking>Thinking…<\/tg-thinking>$/);assert.equal(mdToRich(''),'');
+ assert.equal(inline('**a** *b* ~~c~~ `d<e`'),'<b>a</b> <i>b</i> <s>c</s> <code>d&lt;e</code>');assert.match(thinking(true),/^<tg-thinking>⏳ Thinking…<\/tg-thinking>$/);assert.equal(mdToRich(''),'');
 });

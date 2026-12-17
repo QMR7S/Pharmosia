@@ -375,7 +375,7 @@ export async function assistant(req,env,p,json){
 /* One short answer for the bot (inline replies and channel comments): same connections, health order and event log as the chat,
    always from the bot's own connections (scope 'bot'), collected into text instead of streamed. */
 export async function assistantOnce(env,{system,text,images=[],uid=null,scope='bot',temperature=0.5,max_tokens=700,timeout=22000,maxChars=3200,onDelta=null,firstWait=11000}){
- const db=env.DB,ready=(await providers(db,scope)).filter(r=>keyReady(env,r)),able=ready.filter(r=>!images.length||r.vision);
+ const db=env.DB,own=await providers(db,scope),extra=scope==='bot'?await providers(db,'app').catch(()=>[]):[],ready=[...own,...extra.filter(x=>!own.some(o=>o.id===x.id))].filter(r=>keyReady(env,r)),able=ready.filter(r=>!images.length||r.vision);
  if(!able.length)return {ok:false,error:'assistant_not_configured'};
  const ctl=new AbortController(),started=Date.now(),timer=setTimeout(()=>ctl.abort(),timeout);
  // A connection that hangs or answers 503 is tried again (twice per connection, then the next one) instead of making the student wait for the whole timeout.
