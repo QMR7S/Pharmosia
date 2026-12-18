@@ -132,6 +132,12 @@ test('Telegram panels: student courses and one-tap lecture link, instructor requ
  assert.match(m.text,/<tg-emoji emoji-id="5368324170671202286">📚<\/tg-emoji>/);
  await f.hook(msg(22,'🔔 hello',101));   // a student can't set emoji
  assert.equal(f.run('query','SELECT count(*) n FROM bot_emoji').results[0].n,2);
+ // reset asks first; only the confirm button deletes
+ const tap=(id,data)=>f.hook({update_id:id,callback_query:{id:'er'+id,data,from:{id:6246913670},message:{message_id:20,chat:{id:6246913670,type:'private'}}}});
+ const count=()=>f.run('query','SELECT count(*) n FROM bot_emoji').results[0].n;
+ await f.hook(msg(9001,'/emoji_reset',6246913670));assert.equal(count(),2);
+ await tap(9002,'er:no');assert.equal(count(),2);
+ await tap(9003,'er:yes');assert.equal(count(),0);
  // /cancel clears a waiting step
  await f.hook(cbq(18,'t:qr:q1',202));await f.hook(msg(19,'/cancel',202));assert.equal(f.run('query','SELECT count(*) n FROM bot_state').results[0].n,0);
 }finally{f.close()}});

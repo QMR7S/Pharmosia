@@ -242,7 +242,7 @@ export async function handleUpdate(env,u,fetcher=fetch){
   return;
  }
  if(u.callback_query&&/^ai:/.test(String(u.callback_query.data||'')))return onAiCallback(env,u.callback_query,fetcher);
- if(u.callback_query&&/^[mtwoq]:/.test(String(u.callback_query.data||'')))return panelCallback(env,u.callback_query,fetcher);
+ if(u.callback_query&&/^([mtwoq]|er):/.test(String(u.callback_query.data||'')))return panelCallback(env,u.callback_query,fetcher);
  if(u.callback_query)return onCallback(env,u.callback_query,fetcher);
  const msg=u.message;
  if(msg&&msg.chat&&msg.chat.type==='private'&&msg.from&&!msg.from.is_bot&&msg.contact)return onContact(env,msg,fetcher);

@@ -276,7 +276,8 @@ export async function panelMessage(env,msg,fetcher){
   const {_resetBotEmoji}=await import('./telegram.mjs');_resetBotEmoji();
   return botCall(env,'sendMessage',{chat_id:chat,text:'✨ حُفظت '+n(pairs.length)+' إيموجي مميّزة:\n'+pairs.map(p=>p[0]+' ← '+p[1]).join('\n')+'\n\nتظهر الآن مكان الإيموجي العادية في أزرار البوت ورسائله (يلزم أن يكون مالك البوت مشتركاً في Telegram Premium). لحذفها أرسل /emoji_reset',reply_markup:rows([btn('🏠 لوحتي','m:home')])},fetcher);
  }
- if(c==='/emoji_reset'&&w.owner){await q(env.DB,'DELETE FROM bot_emoji').run();const {_resetBotEmoji}=await import('./telegram.mjs');_resetBotEmoji();return botCall(env,'sendMessage',{chat_id:chat,text:'تمت إعادة الإيموجي العادية.'},fetcher)}
+ // deleting the saved emoji asks first: one mistaken tap or command must not lose them
+ if(c==='/emoji_reset'&&w.owner)return botCall(env,'sendMessage',{chat_id:chat,text:'⚠️ هل تريد حذف كل الإيموجي المميّزة المحفوظة؟ لا يمكن التراجع.',reply_markup:rows([btn('🗑 نعم، احذفها','er:yes')],[btn('↩️ إلغاء','er:no')])},fetcher);
  if(c==='/cancel'){await clearState(env.DB,chat);return botCall(env,'sendMessage',{chat_id:chat,text:'تم الإلغاء.',reply_markup:{remove_keyboard:true}},fetcher)}
  const st=w.u?await getState(env.DB,chat):null;
  if(st&&st.user_id===w.u.id&&!text.startsWith('/')){
@@ -309,6 +310,12 @@ export async function panelCallback(env,cb,fetcher){
  if(!chat||cb.message?.chat?.type!=='private')return answer('');
  const ctx={chat,msgId:cb.message.message_id,f:fetcher},w=await who(env,tgid);
  if(data==='m:ask'){await answer();return w.u?askPrompt(env,chat,fetcher):home(env,ctx,w)}
+ if(data.startsWith('er:')){
+  if(!w.owner)return answer();
+  if(data==='er:yes'){await q(env.DB,'DELETE FROM bot_emoji').run();const {_resetBotEmoji}=await import('./telegram.mjs');_resetBotEmoji()}
+  await answer();
+  return botCall(env,'editMessageText',{chat_id:ctx.chat,message_id:cb.message?.message_id,text:data==='er:yes'?'تمت إعادة الإيموجي العادية.':'أُلغي الحذف، الإيموجي باقية.'},fetcher);
+ }
  if(data.startsWith('q:')){if(!w.u){await answer();return home(env,ctx,w)}return qbPanel(env,cb,ctx,w,answer,QH)}
  const m=/^([mtwo]):([a-z]+)(?::([A-Za-z0-9_-]{1,40}))?$/.exec(data)||/^(w):([A-Za-z0-9_-]{1,40})$/.exec(data);
  if(!m)return answer('');

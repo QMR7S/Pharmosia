@@ -1,4 +1,7 @@
 # Changelog
+## 0.30.0 (December 2026)
+- `/emoji_reset` asks for confirmation before deleting the saved custom emoji.
+- A bot model connection that hangs is tried once when another connection follows, so the fallback is reached within the time limit.
 ## 0.29.0 (December 2026)
 - The assistant in the bot answered nothing: its only bot-scope connection (Gemini 3.5 Flash) timed out / returned 503. Now the bot's connections are followed by the app's
   connections as a fallback, and a Flash-Lite connection was added to the bot scope in the database.

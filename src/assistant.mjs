@@ -382,7 +382,8 @@ export async function assistantOnce(env,{system,text,images=[],uid=null,scope='b
  const RETRY=new Set(['timeout','network','interrupted','empty_reply','rate_limited','upstream','upstream_500','upstream_502','upstream_503','upstream_504','upstream_529']);
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  try{
-  for(const row of (await healthOrder(db,able)).slice(0,3)){
+  const rows=(await healthOrder(db,able)).slice(0,3);
+  for(const [at,row] of rows.entries()){
    const inp={system,messages:[{role:'user',text,parts:images.map(i=>({kind:'image',mime:i.mime,data:i.data}))}],temperature,max_tokens:Math.min(row.max_tokens||2048,max_tokens)};
    for(let attempt=0;attempt<2;attempt++){
     const left=timeout-(Date.now()-started);
@@ -395,7 +396,7 @@ export async function assistantOnce(env,{system,text,images=[],uid=null,scope='b
     if(!r.ok){
      ctl.signal.removeEventListener('abort',link);
      await event(db,uid,row.id,'chat',false,Date.now()-t0,0,images.length,r.error);
-     if(!RETRY.has(r.error))break;
+     if(!RETRY.has(r.error)||(r.error==='timeout'&&at<rows.length-1))break;
      await sleep(450*(attempt+1));continue;
     }
     let out=r.first;if(onDelta)await Promise.resolve(onDelta(out)).catch(()=>{});
