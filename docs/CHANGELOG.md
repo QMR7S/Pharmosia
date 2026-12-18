@@ -1,4 +1,6 @@
 # Changelog
+## 0.31.0 (December 2026)
+- Inline mode and the "test yourself" links under answers: Arabic spelling variants match each other (أ إ آ = ا، ة = ه، ى = ي) and the tashkeel/tatweel are ignored, on both the stored text and the search words.
 ## 0.30.0 (December 2026)
 - `/emoji_reset` asks for confirmation before deleting the saved custom emoji.
 - A bot model connection that hangs is tried once when another connection follows, so the fallback is reached within the time limit.

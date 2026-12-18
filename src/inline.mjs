@@ -36,7 +36,10 @@ export function tgHtml(md,max=3600){
 }
 
 const botUser=async(env,f)=>{const i=await botInfo(env,f).catch(()=>null);return i&&i.ok?i.bot.username:'Pharmoapp'};
-const likeAll=(cols,terms)=>{const params=[];const sql=terms.map(t=>{const p='%'+t.replace(/[\\%_]/g,'\\$&')+'%';return '('+cols.map(c=>{params.push(p);return c+" LIKE ? ESCAPE '\\'"}).join(' OR ')+')'}).join(' AND ');return {sql,params}};
+// Arabic spelling variants match each other: أ إ آ → ا · ة → ه · ى → ي (and the tashkeel is ignored) on both the column and the search words
+const nAr=t=>String(t).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+const nCol=c=>"REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(lower("+c+"),'أ','ا'),'إ','ا'),'آ','ا'),'ة','ه'),'ى','ي'),'ـ','')";
+const likeAll=(cols,terms)=>{const params=[];const sql=terms.map(t=>{const p='%'+nAr(t).replace(/[\\%_]/g,'\\$&')+'%';return '('+cols.map(c=>{params.push(p);return nCol(c)+" LIKE ? ESCAPE '\\'"}).join(' OR ')+')'}).join(' AND ');return {sql,params}};
 const urlBtn=(text,url)=>({text,url});
 const appLink=(env,hash)=>env.PUBLIC_ORIGIN+'/app/index.html'+(hash?'#'+hash:'');
 
@@ -115,7 +118,7 @@ async function relatedLinks(env,question,t,bot){
   const stop=new Set(['what','which','is','are','the','and','for','with','how','why','ما','هو','هي','ماذا','كيف','لماذا','الفرق','بين','عن','في','من','على','هل','لكن','أو']);
   const terms=[...new Set(String(question).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>=4&&!stop.has(w)))].slice(0,4);
   if(!terms.length)return '';
-  const like=cols=>'('+terms.map(()=>'('+cols.map(c=>c+" LIKE ? ESCAPE '\\'").join(' OR ')+')').join(' OR ')+')',par=cols=>terms.flatMap(w=>cols.map(()=>'%'+w.replace(/[\\%_]/g,'\\$&')+'%'));
+  const like=cols=>'('+terms.map(()=>'('+cols.map(c=>nCol(c)+" LIKE ? ESCAPE '\\'").join(' OR ')+')').join(' OR ')+')',par=cols=>terms.flatMap(w=>cols.map(()=>'%'+nAr(w).replace(/[\\%_]/g,'\\$&')+'%'));
   const db=env.DB;
   const sets=(await q(db,"SELECT s.id,s.title,(SELECT count(*) FROM qb_questions x WHERE x.set_id=s.id AND x.status='active') AS qs FROM qb_sets s JOIN qb_subjects sub ON sub.id=s.subject_id WHERE "+QB_LIVE+" AND s.free=1 AND length(s.id)<=40 AND "+like(['s.title'])+" AND EXISTS(SELECT 1 FROM qb_questions x WHERE x.set_id=s.id AND x.status='active') ORDER BY s.position LIMIT 2",...par(['s.title'])).all()).results;
   const qs=(await q(db,"SELECT x.id,x.stem FROM qb_questions x JOIN qb_sets s ON s.id=x.set_id JOIN qb_subjects sub ON sub.id=s.subject_id WHERE x.status='active' AND "+QB_LIVE+" AND s.free=1 AND length(x.id)<=40 AND "+like(['x.stem','x.topic'])+" LIMIT 2",...par(['x.stem','x.topic'])).all()).results;
