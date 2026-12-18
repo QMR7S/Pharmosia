@@ -1,4 +1,6 @@
 # Changelog
+## 0.32.0 (December 2026)
+- Inline mode: paged results (`next_offset`, up to 10 pages) — scrolling to the end of the list loads more courses, sets and questions; the assistant card and the "no results" card appear on the first page only.
 ## 0.31.0 (December 2026)
 - Inline mode and the "test yourself" links under answers: Arabic spelling variants match each other (أ إ آ = ا، ة = ه، ى = ي) and the tashkeel/tatweel are ignored, on both the stored text and the search words.
 ## 0.30.0 (December 2026)
